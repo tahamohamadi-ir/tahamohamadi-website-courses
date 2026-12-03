@@ -24,7 +24,7 @@ What to produce:
 - Every lesson: a predict box, a stage widget, ≥ 3 quizzes of ≥ 2 types, a worked
   example with numbered solution steps, a pitfall, an exercise with hints,
   a summary and ≥ 3 review cards.
-- New glossary terms (slug, fa, en, def_fa, def_en) if the lesson introduces them.
+- New glossary terms (slug, fa, en, def_fa, def_en) for every concept slug the lesson uses that the glossary does not have yet.
 
 Rules:
 - Write in your own words. Never copy textbook or slide text, examples or exercises.

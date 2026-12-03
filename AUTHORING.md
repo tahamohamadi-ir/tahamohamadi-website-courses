@@ -119,7 +119,7 @@ Rules:
   `concepts`, `requires`. Then `@@@ fa` and `@@@ en`, each followed by its body.
   - `kind`: `lesson` (default, omit it), `review` (chapter review), `exam`
     (chapter test: a run of quizzes the site turns into a scored exam), `lab`.
-  - `concepts`: 2–5 slugs of the main ideas. Reuse glossary slugs when they exist.
+  - `concepts`: 2–5 slugs of the main ideas. Reuse glossary slugs when they exist; a new slug needs a new term in `glossary.lmd` (fa, en, def_fa, def_en). The chapter x-ray shows each concept by its glossary term.
   - `requires`: slugs of lessons in this course a reader should finish first.
     They may be in another chapter file. Every slug must exist in the course.
 - Slugs: lowercase Latin letters, digits and single dashes (`row-echelon-form`).
