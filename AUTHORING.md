@@ -294,7 +294,7 @@ Each card needs `id` and `q`, plus `a` or a `{{cloze}}` in `q`. Kinds: `why`,
 ### 4.7 Widgets (interactive scenes)
 
 Put each widget inside `:::stage … :::`. Every widget needs `id` and `caption` or `alt`.
-The site renders these four:
+The site renders these:
 
 ```widget vectors
 id: ch4-l1-s1
@@ -336,8 +336,79 @@ goal: { matrix: [[1, 0], [0, -1]], tol: 0.01 }   # optional challenge
 caption: "…"
 ```
 
-Other widget names are accepted by the importer but **not drawn yet**
-(`plot`, `formula`, `hotspot`, …). Don't use them.
+```widget matmul
+id: ch2-l1-s1
+a: [[1, -2], [3, 0]]
+b: [[5, 1], [1/2, 2]]
+names: [A, B]          # optional
+fill: false            # true: the reader types every entry of AB (a small game)
+compose: true          # 2×2 only: also show B, then A, then AB acting on the plane
+caption: "Click an entry of AB to see its row × column"
+```
+
+```widget cofactor
+id: ch3-l2-s1
+matrix: [[1, 2, 0], [3, -1, 2], [0, 1, 4]]
+along: best            # best (most zeros) | r1 … r4 | c1 … c4
+caption: "Pick a row or column to expand along"
+```
+
+```widget planes3d
+id: ch1-l1-s3
+planes: [[1, 1, 1, 6], [1, -1, 0, 0], [0, 1, -1, d]]   # (a, b, c, d) means ax + by + cz = d
+box: 5                 # optional half-size of the cube
+caption: "Rotate the view; the status line says one point, a line, a plane or none"
+```
+
+A coefficient may be a page variable (here `d`, see below). The reader rotates the
+view with sliders or by dragging.
+
+```widget plot
+id: ch2-l4-s1
+fns: ["a*x^2 + b", { f: "x", label: "y = x" }]    # 1–4 functions of x
+params: { a: [-2, 2, 0.5, 1], b: [-3, 3, 1, 0] }   # name: [min, max, step, default]
+x: [-4, 4]
+y: [-3, 6]             # optional; chosen from the functions when absent
+points: [[1, "a+b", "P"]]                          # x, y (expressions allowed), label
+shade: { fn: 0, from: 0, to: 1 }                   # optional area under fns[0]
+trace: { fn: 0, var: a }                           # optional draggable point; var is a param
+caption: "…"
+```
+
+```widget formula
+id: ch2-l4-s2
+tex: 'y = \var{a}x^2 + \var{b}'        # \var{name} shows the live value
+symbols: [{ tex: a, text: "how steep" }, { tex: b, text: "vertical shift" }]
+```
+
+```widget hotspot
+id: ch4-l2-h1
+prompt: "Tap the tip of u + v"
+diagram: { view: [-1, 5, -1, 4], items: [{ vector: [3, 1], label: u }] }  # or media: <media key>
+regions:
+  - { id: tip, rect: [70, 20, 15, 15], label: "tip of u + v" }   # x, y, w, h in % of the figure
+  - { id: tail, poly: [[10, 80], [20, 80], [15, 90]] }           # polygon in %
+answer: tip            # one id, or a list
+```
+
+A hotspot is graded like a quiz and counts toward the lesson's quizzes.
+
+#### Page variables
+
+Inside prose, `:num[3]{#k min=1 max=5 step=1}` is a number the reader can drag
+(or type into). `:out{e="k*k" digits=2}` shows a value computed from it.
+Plot `params` are page variables too. Every variable has one name for the whole
+lesson and must be declared before it is used.
+
+Expressions allow numbers, variable names, `+ - * / ^`, brackets, the
+functions `abs sqrt round floor ceil sin cos tan exp log min max` and the
+constants `pi`, `e`. Don't name a variable `x`, `pi` or `e`.
+
+In the English bundle half write only the text: `caption`, `alt`, `prompt`,
+`fns[].label`, `regions[].label`, `symbols[].text`. Numbers, expressions and
+ids come from the Persian half.
+
+Any other widget name is accepted by the importer but not drawn. Don't use it.
 
 ### 4.8 Static figures: `diagram`
 
@@ -402,6 +473,10 @@ edges:
   - [minor, cofactor]
   - [cofactor, det]
 ```
+
+Edges go from the idea you need first to the idea built on it; a third item
+names the relation (`[a, b, "gives"]`). The site lays nodes out in layers from
+left to right; the reader clicks a node to see what it needs and what it leads to.
 
 ---
 

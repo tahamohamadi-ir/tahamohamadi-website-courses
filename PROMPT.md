@@ -24,6 +24,9 @@ What to produce:
 - Every lesson: a predict box, a stage widget, ≥ 3 quizzes of ≥ 2 types, a worked
   example with numbered solution steps, a pitfall, an exercise with hints,
   a summary and ≥ 3 review cards.
+- Pick the stage widget that fits the idea (AUTHORING §4.7): vectors, lines, rowops,
+  matrix2d, matmul, cofactor, planes3d, plot, formula or hotspot. Use :num/:out page
+  variables where a reader should change a number and watch the result.
 - New glossary terms (slug, fa, en, def_fa, def_en) for every concept slug the lesson uses that the glossary does not have yet.
 
 Rules:
