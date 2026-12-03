@@ -580,5 +580,8 @@ python manage.py lmd_bundle_import --course <slug> - < chapter.lmd \
     [--accept-warnings] [--update-published] [--publish]
 ```
 
-or paste one chapter file into the admin panel → course editor → *Import chapter*
+A published lesson keeps its public snapshot until it is published again, so an
+edit to live lessons needs both `--update-published` and `--publish`.
+
+Or paste one chapter file into the admin panel → course editor → *Import chapter*
 → *Check* → *Import*. Then rebuild the public site.
