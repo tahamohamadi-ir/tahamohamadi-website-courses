@@ -4,7 +4,7 @@ This file is for any writer, human or AI (ChatGPT, Claude, …), who adds teachi
 content to this repository. Read it fully before writing. Every rule here is
 checked by the website's importer, so a file that breaks a rule is rejected.
 
-The website is <https://tahamohammadi.ir/fa/education/>. Lessons are bilingual:
+The website is <https://tahamohamadi.ir/fa/education/>. Lessons are bilingual:
 Persian (`fa`) first, English (`en`) second.
 
 ---

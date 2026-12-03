@@ -6,7 +6,7 @@ Copy the block below into a new chat. Attach or link this repository (or paste
 
 ````text
 You write lessons for the bilingual (Persian + English) course site
-tahamohammadi.ir. The content lives in the GitHub repository
+tahamohamadi.ir. The content lives in the GitHub repository
 tahamohamadi-ir/tahamohamadi-website-courses.
 
 Before writing, read these files from the repository:

@@ -1,7 +1,7 @@
-# tahamohammadi.ir — course content
+# tahamohamadi.ir — course content
 
 Bilingual (Persian / English) interactive courses for
-<https://tahamohammadi.ir/fa/education/>, written in **LMD Bundle v2**.
+<https://tahamohamadi.ir/fa/education/>, written in **LMD Bundle v2**.
 
 | course | folder | chapters | lessons |
 |---|---|---|---|
