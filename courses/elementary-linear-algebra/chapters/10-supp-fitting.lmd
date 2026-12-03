@@ -1,0 +1,3499 @@
+@@@ bundle
+version: 2
+course: elementary-linear-algebra
+@@@
+@@@ chapter
+slug: supp-fitting
+position: 10
+source_ref: Larson 8e Ch. 5; M. M. Pedram, Mathematics of Learning; MIT 18.06; CMU 36-402
+@@@
+@@@ fa
+title: برازش، تجزیه و کاهش بُعد
+@@@
+@@@ en
+title: Fitting, Factorization, and Dimensionality Reduction
+@@@
+@@@ lesson
+slug: least-squares-with-qr
+chapter: supp-fitting
+minutes: 38
+source_ref: Larson 8e §5.4; MIT 18.06 lectures 16–17; Boyd and Vandenberghe §6.1
+concepts:
+- residual
+- normal-equations
+- qr
+requires:
+- gram-schmidt
+@@@
+@@@ fa
+title: کمترین مربعات و تجزیهٔ کیوآر
+summary: از دستگاه ناسازگار به بهترین تقریب اقلیدسی و باقیمانده می‌رسیم.
+objectives:
+- شرط عمود بودن باقیمانده را استخراج کنید.
+- دستگاه کمترین مربعات را از راه QR حل کنید.
+@@@
+## از دستگاه ناسازگار تا تقریب
+
+::::stage
+```diagram
+id: scene-least-squares-with-qr-start
+view:
+- -2
+- 2
+- -1
+- 5
+items:
+- grid: 1
+- axis: true
+- point:
+  - -1
+  - 0
+  label: A
+  color: 3
+- point:
+  - 0
+  - 3
+  label: B
+  color: 3
+- point:
+  - 1
+  - 3
+  label: C
+  color: 3
+- segment:
+  - - -2
+    - -1
+  - - 2
+    - 5
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -1
+    - 0
+  - - -1
+    - 0.5
+  color: 4
+  label: ''
+  dashed: true
+- segment:
+  - - 0
+    - 2
+  - - 0
+    - 3
+  color: 4
+  label: ''
+  dashed: true
+- segment:
+  - - 1
+    - 3
+  - - 1
+    - 3.5
+  color: 4
+  label: ''
+  dashed: true
+alt: سه مشاهده و خطوط نقطه‌چین تا برازش y=2+1.5t.
+caption: سه مشاهده و خطوط نقطه‌چین تا برازش y=2+1.5t.
+```
+
+:::hint[برازش فقط با میانگین را مقایسه کن]
+```diagram
+id: scene-least-squares-with-qr-compare
+view:
+- -2
+- 2
+- -1
+- 5
+items:
+- grid: 1
+- axis: true
+- point:
+  - -1
+  - 0
+  label: A
+  color: 3
+- point:
+  - 0
+  - 3
+  label: B
+  color: 3
+- point:
+  - 1
+  - 3
+  label: C
+  color: 3
+- segment:
+  - - -2
+    - 2
+  - - 2
+    - 2
+  color: 2
+  label: ''
+  dashed: false
+- segment:
+  - - -1
+    - 0
+  - - -1
+    - 2
+  color: 4
+  label: ''
+  dashed: true
+- segment:
+  - - 0
+    - 2
+  - - 0
+    - 3
+  color: 4
+  label: ''
+  dashed: true
+- segment:
+  - - 1
+    - 2
+  - - 1
+    - 3
+  color: 4
+  label: ''
+  dashed: true
+alt: خط y=2 مجموع مربع خطای ۶ دارد. با شیب، این مقدار به ۱٫۵ می‌رسد.
+caption: خط y=2 مجموع مربع خطای ۶ دارد. با شیب، این مقدار به ۱٫۵ می‌رسد.
+```
+:::
+::::
+
+:::definition
+
+در $Ax\approx b$ می‌خواهیم $\lVert Ax-b\rVert_2^2$ کمینه شود. بردار $Ax$ در فضای ستون‌های $A$ است. نزدیک‌ترین نقطه تصویر عمودی $b$ روی آن فضاست، پس $r=b-Ax$ بر همهٔ ستون‌ها عمود است و $A^\mathsf{T}r=0$. این رابطه معادلات نرمال $A^\mathsf{T}Ax=A^\mathsf{T}b$ را می‌دهد.
+
+:::
+
+## راه حل با QR
+
+:::definition
+
+اگر ستون‌ها مستقل باشند، $A=QR$ با $Q^\mathsf{T}Q=I$ و $R$ مثلثی بالایی وارون‌پذیر است. شرط عمود بودن باقیمانده معادل $Q^\mathsf{T}(b-QRx)=0$ است. در نتیجه با جایگذاری از سطر آخر $Rx=Q^\mathsf{T}b$ را حل می‌کنیم.
+
+:::
+
+## معنی باقیمانده
+
+:::definition
+
+باقیمانده بردار اختلاف مشاهده و پیش‌بینی در فضای داده است. برای مدل خطی با عرض از مبدأ، یک ستون از $A$ برابر $\mathbf{1}$ است و بنابراین مجموع مؤلفه‌های باقیمانده صفر می‌شود.
+
+:::
+
+## مثال حل‌شده
+
+
+:::::example
+خط $y=a+bt$ را بر نقاط $(-1,0),(0,3),(1,3)$ برازش دهید.
+
+::::predict[عرض از مبدأ در مثال چند است؟]
+```quiz
+id: least-squares-with-qr-q1
+type: numeric
+answer: 2
+explain: مؤلفهٔ ثابت برابر میانگین مشاهدات است چون ستون زمان میانگین صفر دارد.
+tags:
+- least-squares-with-qr
+```
+
+:::reveal
+$2$. مؤلفهٔ ثابت برابر میانگین مشاهدات است چون ستون زمان میانگین صفر دارد.
+:::
+::::
+
+:::solution
+
+1. ستون‌های $A$ برابر $(1,1,1)^\mathsf{T}$ و $(-1,0,1)^\mathsf{T}$ هستند. عمودند و نرم‌هایشان $\sqrt{3}$ و $\sqrt{2}$ است.
+
+2. با نرمال‌سازی، $R=\operatorname{diag}(\sqrt3,\sqrt2)$ و $Q^\mathsf{T}y=(6/\sqrt3,3/\sqrt2)^\mathsf{T}$. حل مثلثی $a=2$ و $b=3/2$ می‌دهد.
+
+3. پیش‌بینی‌ها $(1/2,2,7/2)$ و باقیمانده $(-1/2,1,-1/2)$ است. ضرب داخلی آن با هر دو ستون صفر می‌شود.
+
+:::
+:::::
+
+:::pitfall
+تشکیل صریح $A^\mathsf{T}A$ عدد وضعیت ۲-نرمی را برای ستون‌های مستقل مربع می‌کند. برای محاسبهٔ عددی QR گزینهٔ مناسب‌تری است و کاهش رتبه به تحلیل جداگانه نیاز دارد.
+:::
+
+:::summary
+تصویر $b$ بهترین پیش‌بینی را می‌دهد. عمود بودن باقیمانده معادلات نرمال را می‌سازد و QR راه حل مثلثی به دست می‌دهد.
+:::
+
+## آزمون پایان درس
+
+
+```quiz
+id: least-squares-with-qr-q2
+type: mcq
+prompt: باقیمانده بر کدام فضا عمود است؟
+answer: 1
+choices:
+- فضای سطری A
+- فضای ستونی A
+- فضای پوچ A
+explain: ضرب A ترانهاده در باقیمانده صفر است.
+tags:
+- least-squares-with-qr
+```
+
+```quiz
+id: least-squares-with-qr-q3
+type: numeric
+prompt: مجموع اجزای باقیماندهٔ مثال چند است؟
+answer: 0
+explain: ستون ثابت یک‌ها در مدل وجود دارد.
+tags:
+- least-squares-with-qr
+```
+
+```cards
+- id: least-squares-with-qr-c1
+  kind: apply
+  q: عرض از مبدأ در مثال چند است؟
+  a: $2$. مؤلفهٔ ثابت برابر میانگین مشاهدات است چون ستون زمان میانگین صفر دارد.
+- id: least-squares-with-qr-c2
+  kind: why
+  q: باقیمانده بر کدام فضا عمود است؟
+  a: فضای ستونی A. ضرب A ترانهاده در باقیمانده صفر است.
+- id: least-squares-with-qr-c3
+  kind: apply
+  q: مجموع اجزای باقیماندهٔ مثال چند است؟
+  a: $0$. ستون ثابت یک‌ها در مدل وجود دارد.
+```
+@@@ en
+title: Least squares and QR factorization
+summary: Move from inconsistent equations to an optimal Euclidean fit and a residual.
+objectives:
+- Derive the residual orthogonality condition.
+- Solve a full-column-rank least-squares problem using QR.
+@@@
+## From inconsistent equations to a fit
+
+::::stage
+```diagram
+id: scene-least-squares-with-qr-start
+view:
+- -2
+- 2
+- -1
+- 5
+items:
+- grid: 1
+- axis: true
+- point:
+  - -1
+  - 0
+  label: A
+  color: 3
+- point:
+  - 0
+  - 3
+  label: B
+  color: 3
+- point:
+  - 1
+  - 3
+  label: C
+  color: 3
+- segment:
+  - - -2
+    - -1
+  - - 2
+    - 5
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -1
+    - 0
+  - - -1
+    - 0.5
+  color: 4
+  label: ''
+  dashed: true
+- segment:
+  - - 0
+    - 2
+  - - 0
+    - 3
+  color: 4
+  label: ''
+  dashed: true
+- segment:
+  - - 1
+    - 3
+  - - 1
+    - 3.5
+  color: 4
+  label: ''
+  dashed: true
+alt: Three observations and their dashed residuals from y=2+1.5t.
+caption: Three observations and their dashed residuals from y=2+1.5t.
+```
+
+:::hint[Compare the intercept-only fit]
+```diagram
+id: scene-least-squares-with-qr-compare
+view:
+- -2
+- 2
+- -1
+- 5
+items:
+- grid: 1
+- axis: true
+- point:
+  - -1
+  - 0
+  label: A
+  color: 3
+- point:
+  - 0
+  - 3
+  label: B
+  color: 3
+- point:
+  - 1
+  - 3
+  label: C
+  color: 3
+- segment:
+  - - -2
+    - 2
+  - - 2
+    - 2
+  color: 2
+  label: ''
+  dashed: false
+- segment:
+  - - -1
+    - 0
+  - - -1
+    - 2
+  color: 4
+  label: ''
+  dashed: true
+- segment:
+  - - 0
+    - 2
+  - - 0
+    - 3
+  color: 4
+  label: ''
+  dashed: true
+- segment:
+  - - 1
+    - 2
+  - - 1
+    - 3
+  color: 4
+  label: ''
+  dashed: true
+alt: The y=2 model has residual sum of squares 6. Fitting the slope reduces it to 1.5.
+caption: The y=2 model has residual sum of squares 6. Fitting the slope reduces it to 1.5.
+```
+:::
+::::
+
+:::definition
+
+For $Ax\approx b$, minimize $\lVert Ax-b\rVert_2^2$. The vector $Ax$ belongs to the column space of $A$. The nearest point is the orthogonal projection of $b$, so $r=b-Ax$ is perpendicular to every column and $A^\mathsf{T}r=0$. This yields $A^\mathsf{T}Ax=A^\mathsf{T}b$.
+
+:::
+
+## The QR solution
+
+:::definition
+
+With independent columns write $A=QR$, where $Q^\mathsf{T}Q=I$ and $R$ is invertible and upper triangular. Residual orthogonality gives $Q^\mathsf{T}(b-QRx)=0$. Solve $Rx=Q^\mathsf{T}b$ by back substitution.
+
+:::
+
+## Reading the residual
+
+:::definition
+
+The residual records observed minus predicted values in data space. When the design includes an intercept column $\mathbf{1}$, residuals must sum to zero.
+
+:::
+
+## Worked example
+
+
+:::::example
+Fit $y=a+bt$ to $(-1,0),(0,3),(1,3)$.
+
+::::predict[What is the fitted intercept?]
+```quiz
+id: least-squares-with-qr-q1
+type: numeric
+answer: 2
+explain: The constant coefficient is the mean outcome because the time column is centered.
+tags:
+- least-squares-with-qr
+```
+
+:::reveal
+$2$. The constant coefficient is the mean outcome because the time column is centered.
+:::
+::::
+
+:::solution
+
+1. The design columns $(1,1,1)^\mathsf{T}$ and $(-1,0,1)^\mathsf{T}$ are orthogonal and have norms $\sqrt3$ and $\sqrt2$.
+
+2. Normalizing them gives $R=\operatorname{diag}(\sqrt3,\sqrt2)$ and $Q^\mathsf{T}y=(6/\sqrt3,3/\sqrt2)^\mathsf{T}$. Solve to obtain $a=2$ and $b=3/2$.
+
+3. The predictions are $(1/2,2,7/2)$ and residual is $(-1/2,1,-1/2)$. Its inner product with either column is zero.
+
+:::
+:::::
+
+:::pitfall
+Forming $A^\mathsf{T}A$ squares the 2-norm condition number for independent columns. QR avoids that step. Rank deficiency needs additional care.
+:::
+
+:::summary
+Orthogonal projection gives the best prediction. It supplies the normal equations, and QR turns the full-column-rank solve into a triangular one.
+:::
+
+## Lesson check
+
+
+```quiz
+id: least-squares-with-qr-q2
+type: mcq
+prompt: The residual is orthogonal to which space?
+answer: 1
+choices:
+- Row space of A
+- Column space of A
+- Null space of A
+explain: Multiplication by the transpose produces zero.
+tags:
+- least-squares-with-qr
+```
+
+```quiz
+id: least-squares-with-qr-q3
+type: numeric
+prompt: What is the sum of the three residuals?
+answer: 0
+explain: The intercept column consists of ones.
+tags:
+- least-squares-with-qr
+```
+
+```cards
+- id: least-squares-with-qr-c1
+  kind: apply
+  q: What is the fitted intercept?
+  a: $2$. The constant coefficient is the mean outcome because the time column is centered.
+- id: least-squares-with-qr-c2
+  kind: why
+  q: The residual is orthogonal to which space?
+  a: Column space of A. Multiplication by the transpose produces zero.
+- id: least-squares-with-qr-c3
+  kind: apply
+  q: What is the sum of the three residuals?
+  a: $0$. The intercept column consists of ones.
+```
+@@@ lesson
+slug: functionals-and-ridge
+chapter: supp-fitting
+minutes: 36
+source_ref: Boyd and Vandenberghe §§4.2, 6.3; M. M. Pedram, Mathematics of Learning
+concepts:
+- quadratic-objective
+- weighted-least-squares
+- ridge
+requires:
+- calculus-quadratic-prerequisites
+- least-squares-with-qr
+- positive-definiteness-sylvester
+@@@
+@@@ fa
+title: کمینه‌سازی تابع هدف و رگرسیون ریج
+summary: با جریمهٔ اندازهٔ ضرایب و وزن‌دهی خطاها آشنا می‌شویم.
+objectives:
+- بسط و گرادیان تابع هدف درجهٔ دوم را بنویسید.
+- نقش جریمهٔ ریج در یکتایی حل را توضیح دهید.
+@@@
+## تابع هدف و شرط ایستایی
+
+::::stage
+```diagram
+id: scene-functionals-and-ridge-start
+view:
+- -0.7
+- 6.9
+- -0.7
+- 6.9
+items:
+- grid: 1
+- axis: true
+- segment:
+  - - 0
+    - 6
+  - - 6
+    - 0
+  color: 1
+  label: ''
+  dashed: false
+- point:
+  - 3
+  - 3
+  label: (3, 3)
+  color: 3
+alt: بدون ریج، همهٔ نقاط روی خط مجموع برابر ۶ جواب‌اند.
+caption: بدون ریج، همهٔ نقاط روی خط مجموع برابر ۶ جواب‌اند.
+```
+
+:::hint[جریمهٔ ریج را اعمال کن]
+```diagram
+id: scene-functionals-and-ridge-compare
+view:
+- -0.7
+- 6.9
+- -0.7
+- 6.9
+items:
+- grid: 1
+- axis: true
+- segment:
+  - - 0
+    - 6
+  - - 6
+    - 0
+  color: 1
+  label: ''
+  dashed: true
+- segment:
+  - - 0
+    - 4
+  - - 4
+    - 0
+  color: 2
+  label: ''
+  dashed: false
+- point:
+  - 2
+  - 2
+  label: (2, 2)
+  color: 3
+- vector:
+  - 2
+  - 2
+  color: 2
+  label: ''
+alt: برای λ=1، کمینه به (۲،۲) می‌آید. فاصله از مبدأ کمتر و خطای برازش بیشتر می‌شود.
+caption: برای λ=1، کمینه به (۲،۲) می‌آید. فاصله از مبدأ کمتر و خطای برازش بیشتر می‌شود.
+```
+:::
+::::
+
+:::definition
+
+تابعک، بردار یا تابع ورودی را به عدد می‌فرستد. برای بردار پارامتر $x$، هدف ریج $J(x)=\tfrac12\lVert Ax-b\rVert_2^2+\tfrac{\lambda}{2}\lVert x\rVert_2^2$ است. با بسط داریم $\nabla J=A^\mathsf{T}(Ax-b)+\lambda x$ و کمینهٔ سراسری شرط $(A^\mathsf{T}A+\lambda I)x=A^\mathsf{T}b$ را ارضا می‌کند.
+
+:::
+
+## یکتایی و وزن‌دهی
+
+:::definition
+
+برای $\lambda>0$ و $v\ne0$، مقدار $\lVert Av\rVert^2+\lambda\lVert v\rVert^2$ مثبت است. پس هسین مثبت‌معین و کمینه یکتا است، حتی با ستون‌های وابسته. در کمترین مربعات وزن‌دار، $\lVert r\rVert^2$ با $r^\mathsf{T}Wr$ جایگزین می‌شود. برای $W=\operatorname{diag}(w_i)$، سهم خطای مشاهدهٔ $i$ برابر $w_ir_i^2$ است.
+
+:::
+
+## انتخاب عملی
+
+:::definition
+
+مقیاس ویژگی‌ها بر جریمهٔ یکسان ضرایب اثر دارد. در برازش پیش‌بینی، تنظیم $\lambda$ با دادهٔ اعتبارسنجی و تبدیل ویژگی‌ها با آماره‌های دادهٔ آموزش انجام می‌شود. عرض از مبدأ معمولاً جداگانه در نظر گرفته می‌شود.
+
+:::
+
+## مثال حل‌شده
+
+
+:::::example
+برای دو ستون یکسان $A=(1,1)$، مشاهدهٔ $b=6$ و $\lambda=1$ جواب ریج را بیابید.
+
+::::predict[مؤلفهٔ اول جواب ریج مثال چیست؟]
+```quiz
+id: functionals-and-ridge-q1
+type: numeric
+answer: 2
+explain: از تقارن و جمع ضرایب در دستگاه ریج به دست می‌آید.
+tags:
+- functionals-and-ridge
+```
+
+:::reveal
+$2$. از تقارن و جمع ضرایب در دستگاه ریج به دست می‌آید.
+:::
+::::
+
+:::solution
+
+1. بدون جریمه هر زوج با $x_1+x_2=6$ خطای صفر دارد.
+
+2. دستگاه ریج $2x_1+x_2=6$ و $x_1+2x_2=6$ است. تفریق، $x_1=x_2$ را به دست می‌دهد.
+
+3. جواب $(2,2)$ است و مقدار پیش‌بینی ۴. به قیمت افزایش خطای برازش، اندازهٔ ضرایب کاهش یافته است.
+
+:::
+:::::
+
+:::pitfall
+شرط گرادیان صفر با هر تابعی کمینه را تضمین نمی‌کند. برای این هدف، مثبت‌معین بودن هسین در حالت $\lambda>0$ تضمین را فراهم می‌کند.
+:::
+
+:::summary
+وزن‌ها اهمیت خطاها را عوض می‌کنند. ریج جریمهٔ جداگانه بر ضرایب می‌گذارد و برای پارامتر مثبت یکتایی ایجاد می‌کند.
+:::
+
+## آزمون پایان درس
+
+
+```quiz
+id: functionals-and-ridge-q2
+type: mcq
+prompt: اگر ستون‌ها وابسته و لامبدا مثبت باشد، هسین چه وضعی دارد؟
+answer: 0
+choices:
+- مثبت‌معین
+- صفر
+- منفی‌معین
+explain: جملهٔ لامبدا ضرب در نرمِ مربع برای هر بردار ناصفر مثبت است.
+tags:
+- functionals-and-ridge
+```
+
+```quiz
+id: functionals-and-ridge-q3
+type: numeric
+prompt: مقدار پیش‌بینی در مثال چند است؟
+answer: 4
+explain: پیش‌بینی مجموع دو ضریب است.
+tags:
+- functionals-and-ridge
+```
+
+```cards
+- id: functionals-and-ridge-c1
+  kind: apply
+  q: مؤلفهٔ اول جواب ریج مثال چیست؟
+  a: $2$. از تقارن و جمع ضرایب در دستگاه ریج به دست می‌آید.
+- id: functionals-and-ridge-c2
+  kind: why
+  q: اگر ستون‌ها وابسته و لامبدا مثبت باشد، هسین چه وضعی دارد؟
+  a: مثبت‌معین. جملهٔ لامبدا ضرب در نرمِ مربع برای هر بردار ناصفر مثبت است.
+- id: functionals-and-ridge-c3
+  kind: apply
+  q: مقدار پیش‌بینی در مثال چند است؟
+  a: $4$. پیش‌بینی مجموع دو ضریب است.
+```
+@@@ en
+title: Objective minimization and ridge regression
+summary: Learn how to penalize coefficients and assign weights to residuals.
+objectives:
+- Differentiate a quadratic regression objective.
+- Explain why positive ridge regularization gives a unique minimizer.
+@@@
+## Objective and stationarity
+
+::::stage
+```diagram
+id: scene-functionals-and-ridge-start
+view:
+- -0.7
+- 6.9
+- -0.7
+- 6.9
+items:
+- grid: 1
+- axis: true
+- segment:
+  - - 0
+    - 6
+  - - 6
+    - 0
+  color: 1
+  label: ''
+  dashed: false
+- point:
+  - 3
+  - 3
+  label: (3, 3)
+  color: 3
+alt: Without ridge, every point on the line x₁+x₂=6 fits exactly.
+caption: Without ridge, every point on the line x₁+x₂=6 fits exactly.
+```
+
+:::hint[Apply the ridge penalty]
+```diagram
+id: scene-functionals-and-ridge-compare
+view:
+- -0.7
+- 6.9
+- -0.7
+- 6.9
+items:
+- grid: 1
+- axis: true
+- segment:
+  - - 0
+    - 6
+  - - 6
+    - 0
+  color: 1
+  label: ''
+  dashed: true
+- segment:
+  - - 0
+    - 4
+  - - 4
+    - 0
+  color: 2
+  label: ''
+  dashed: false
+- point:
+  - 2
+  - 2
+  label: (2, 2)
+  color: 3
+- vector:
+  - 2
+  - 2
+  color: 2
+  label: ''
+alt: At λ=1, the minimizer is (2,2). It is closer to the origin, with a larger fitting error.
+caption: At λ=1, the minimizer is (2,2). It is closer to the origin, with a larger fitting error.
+```
+:::
+::::
+
+:::definition
+
+A functional assigns a scalar to an input vector or function. The ridge objective is $J(x)=\tfrac12\lVert Ax-b\rVert_2^2+\tfrac{\lambda}{2}\lVert x\rVert_2^2$. Expansion gives $\nabla J=A^\mathsf{T}(Ax-b)+\lambda x$. A global minimizer satisfies $(A^\mathsf{T}A+\lambda I)x=A^\mathsf{T}b$.
+
+:::
+
+## Uniqueness and weights
+
+:::definition
+
+For $\lambda>0$ and $v\ne0$, the Hessian quadratic form is $\lVert Av\rVert^2+\lambda\lVert v\rVert^2>0$. The minimizer is unique even with dependent columns. In weighted least squares the residual cost is $r^\mathsf{T}Wr$. For $W=\operatorname{diag}(w_i)$, observation $i$ contributes $w_ir_i^2$.
+
+:::
+
+## Practical choices
+
+:::definition
+
+Feature units affect the meaning of an equal coefficient penalty. For prediction, tune $\lambda$ on validation data and fit feature transformations using training data. The intercept is commonly handled separately.
+
+:::
+
+## Worked example
+
+
+:::::example
+Solve ridge regression for $A=(1,1)$, $b=6$, and $\lambda=1$.
+
+::::predict[What is the first ridge coefficient in the example?]
+```quiz
+id: functionals-and-ridge-q1
+type: numeric
+answer: 2
+explain: Symmetry and either equation give its value.
+tags:
+- functionals-and-ridge
+```
+
+:::reveal
+$2$. Symmetry and either equation give its value.
+:::
+::::
+
+:::solution
+
+1. With no penalty, every pair with $x_1+x_2=6$ fits exactly.
+
+2. Ridge gives $2x_1+x_2=6$ and $x_1+2x_2=6$. Subtract to find $x_1=x_2$.
+
+3. Thus $x=(2,2)$ with fitted value 4. The coefficients shrink while the residual increases.
+
+:::
+:::::
+
+:::pitfall
+A zero gradient alone does not establish a minimum for an arbitrary objective. The positive-definite Hessian provides that guarantee here.
+:::
+
+:::summary
+Weights change the relative cost of residuals. A positive ridge penalty controls coefficient size and gives a unique minimizer.
+:::
+
+## Lesson check
+
+
+```quiz
+id: functionals-and-ridge-q2
+type: mcq
+prompt: With dependent columns and positive lambda, what is the Hessian?
+answer: 0
+choices:
+- Positive definite
+- Zero
+- Negative definite
+explain: Lambda times the squared norm is positive on every nonzero vector.
+tags:
+- functionals-and-ridge
+```
+
+```quiz
+id: functionals-and-ridge-q3
+type: numeric
+prompt: What value does the ridge model predict?
+answer: 4
+explain: The prediction is the sum of the two coefficients.
+tags:
+- functionals-and-ridge
+```
+
+```cards
+- id: functionals-and-ridge-c1
+  kind: apply
+  q: What is the first ridge coefficient in the example?
+  a: $2$. Symmetry and either equation give its value.
+- id: functionals-and-ridge-c2
+  kind: why
+  q: With dependent columns and positive lambda, what is the Hessian?
+  a: Positive definite. Lambda times the squared norm is positive on every nonzero vector.
+- id: functionals-and-ridge-c3
+  kind: apply
+  q: What value does the ridge model predict?
+  a: $4$. The prediction is the sum of the two coefficients.
+```
+@@@ lesson
+slug: singular-value-decomposition
+chapter: supp-fitting
+minutes: 43
+source_ref: MIT 18.06 lecture 29; M. M. Pedram, Mathematics of Learning
+concepts:
+- singular-values
+- thin-svd
+- rank-and-truncation
+requires:
+- four-fundamental-subspaces
+- hermitian-spectral-theorem
+@@@
+@@@ fa
+title: تجزیهٔ مقادیر منفرد
+summary: هر ماتریس مستطیلی را با پایه‌های عمود در ورودی و خروجی تحلیل می‌کنیم.
+objectives:
+- مقادیر منفرد را از طیف ماتریس گرام به دست آورید.
+- مؤلفه‌های رتبه‌یک و تقریب کم‌رتبه را بخوانید.
+@@@
+## تعریف و ساخت
+
+:::stage
+```widget matrix2d
+id: scene-singular-value-decomposition
+matrix:
+- - 0
+  - 3
+- - 2
+  - 0
+editable: false
+show:
+- grid
+- unit-square
+- basis
+- det
+presets:
+- label: تبدیل نمونه
+  matrix:
+  - - 0
+    - 3
+  - - 2
+    - 0
+- label: جابه‌جایی محورها
+  matrix:
+  - - 0
+    - 1
+  - - 1
+    - 0
+- label: کشش‌ها
+  matrix:
+  - - 3
+    - 0
+  - - 0
+    - 2
+alt: بعد خروجی سوم در مثال صفر است. برای دو بعد دیگر، ابتدا راستاهای ورودی را جابه‌جا کن، سپس کشیدگی ۳ و ۲ را ببین.
+caption: بعد خروجی سوم در مثال صفر است. برای دو بعد دیگر، ابتدا راستاهای ورودی را جابه‌جا کن، سپس کشیدگی ۳ و ۲ را ببین.
+```
+:::
+
+:::definition
+
+برای $A\in\mathbb R^{m\times n}$، تجزیهٔ $A=U\Sigma V^\mathsf{T}$ دو پایهٔ متعامد و مقادیر قطری نامنفی $\sigma_i$ دارد. از $A^\mathsf{T}A$ ویژه‌بردارهای واحد $v_i$ و ویژه‌مقدارهای $\sigma_i^2$ را می‌گیریم. برای $\sigma_i>0$، بردار $u_i=Av_i/\sigma_i$ واحد است و این بردارها دوبه‌دو عمودند.
+
+:::
+
+## رتبه و تقریب
+
+:::definition
+
+اگر $r$ مقدار منفرد مثبت باشد، نمایش فشرده $A=\sum_{i=1}^r\sigma_i u_i v_i^\mathsf{T}$ است. مرتب‌سازی نزولی نشان می‌دهد کدام راستا بیشترین کشیدگی را دارد. نگه‌داشتن $k$ جملهٔ اول یک تقریب بهینهٔ رتبهٔ حداکثر $k$ در نرم فروبنیوس است و مربع خطایش $\sum_{i>k}\sigma_i^2$ است.
+
+:::
+
+## هندسه و پایداری
+
+:::definition
+
+بردارهای راست در فضای ورودی و بردارهای چپ در فضای خروجی زندگی می‌کنند. نسبت بزرگ‌ترین به کوچک‌ترین مقدار منفرد مثبت برای دستگاه‌های تمام‌رتبه معیاری برای حساسیت است. در محاسبات واقعی از الگوریتم SVD پایدار استفاده می‌شود.
+
+:::
+
+## مثال حل‌شده
+
+
+:::::example
+ماتریس $A=\begin{bmatrix}0&3\\2&0\\0&0\end{bmatrix}$ را تجزیه کنید.
+
+::::predict[بزرگ‌ترین مقدار منفرد مثال چند است؟]
+```quiz
+id: singular-value-decomposition-q1
+type: numeric
+answer: 3
+explain: جذر بزرگ‌ترین مقدار ویژهٔ گرام است.
+tags:
+- singular-value-decomposition
+```
+
+:::reveal
+$3$. جذر بزرگ‌ترین مقدار ویژهٔ گرام است.
+:::
+::::
+
+:::solution
+
+1. $A^\mathsf{T}A=\operatorname{diag}(4,9)$، پس $\sigma_1=3$ با $v_1=e_2$ و $\sigma_2=2$ با $v_2=e_1$ است.
+
+2. از $Av_i/\sigma_i$ در فضای سه‌بعدی، $u_1=e_1$ و $u_2=e_2$ به دست می‌آید.
+
+3. تقریب رتبه‌یک $3u_1v_1^\mathsf{T}$ فقط درایهٔ ۳ را نگه می‌دارد. نرم فروبنیوس جملهٔ حذف‌شده ۲ است.
+
+:::
+:::::
+
+:::pitfall
+مقادیر منفرد از جذر طیف $A^\mathsf{T}A$ می‌آیند. ماتریس مستطیلی اساساً طیف ویژهٔ خود را ندارد.
+:::
+
+:::summary
+SVD راستاهای ورودی را به راستاهای خروجی وصل می‌کند. مقادیر منفرد مثبت رتبه و افت تقریب را مشخص می‌کنند.
+:::
+
+## آزمون پایان درس
+
+
+```quiz
+id: singular-value-decomposition-q2
+type: mcq
+prompt: بردار منفرد راست در مثال چند مؤلفه دارد؟
+answer: 1
+choices:
+- سه
+- دو
+- یک
+explain: ماتریس دو ستون دارد و ورودی دوبعدی است.
+tags:
+- singular-value-decomposition
+```
+
+```quiz
+id: singular-value-decomposition-q3
+type: numeric
+prompt: نرم خطای فروبنیوس تقریب رتبه‌یک مثال چیست؟
+answer: 2
+explain: فقط یک مقدار منفرد حذف می‌شود.
+tags:
+- singular-value-decomposition
+```
+
+```cards
+- id: singular-value-decomposition-c1
+  kind: apply
+  q: بزرگ‌ترین مقدار منفرد مثال چند است؟
+  a: $3$. جذر بزرگ‌ترین مقدار ویژهٔ گرام است.
+- id: singular-value-decomposition-c2
+  kind: why
+  q: بردار منفرد راست در مثال چند مؤلفه دارد؟
+  a: دو. ماتریس دو ستون دارد و ورودی دوبعدی است.
+- id: singular-value-decomposition-c3
+  kind: apply
+  q: نرم خطای فروبنیوس تقریب رتبه‌یک مثال چیست؟
+  a: $2$. فقط یک مقدار منفرد حذف می‌شود.
+```
+@@@ en
+title: Singular value decomposition
+summary: Analyze a rectangular matrix using orthonormal bases in its input and output spaces.
+objectives:
+- Recover singular values from the Gram spectrum.
+- Interpret rank-one components and low-rank truncation.
+@@@
+## Definition and construction
+
+:::stage
+```widget matrix2d
+id: scene-singular-value-decomposition
+matrix:
+- - 0
+  - 3
+- - 2
+  - 0
+editable: false
+show:
+- grid
+- unit-square
+- basis
+- det
+presets:
+- label: Example map
+  matrix:
+  - - 0
+    - 3
+  - - 2
+    - 0
+- label: Swap axes
+  matrix:
+  - - 0
+    - 1
+  - - 1
+    - 0
+- label: Stretches
+  matrix:
+  - - 3
+    - 0
+  - - 0
+    - 2
+alt: The third output coordinate is zero in the example. Compare the swap of the input directions, the stretches of 3 and
+  2, and the composed nonzero part.
+caption: The third output coordinate is zero in the example. Compare the swap of the input directions, the stretches of 3
+  and 2, and the composed nonzero part.
+```
+:::
+
+:::definition
+
+For $A\in\mathbb R^{m\times n}$, write $A=U\Sigma V^\mathsf{T}$ with orthonormal bases and nonnegative diagonal entries $\sigma_i$. Diagonalize $A^\mathsf{T}A$ to obtain unit eigenvectors $v_i$ and eigenvalues $\sigma_i^2$. When $\sigma_i>0$, set $u_i=Av_i/\sigma_i$. These vectors are orthonormal.
+
+:::
+
+## Rank and approximation
+
+:::definition
+
+With $r$ positive singular values, the compact form is $A=\sum_{i=1}^r\sigma_i u_i v_i^\mathsf{T}$. Sorting in decreasing order identifies the largest stretches. Keeping the first $k$ terms is a best approximation of rank at most $k$ in Frobenius norm, with squared error $\sum_{i>k}\sigma_i^2$.
+
+:::
+
+## Geometry and stability
+
+:::definition
+
+Right singular vectors live in input space and left singular vectors in output space. For full-rank problems, the ratio of the largest to smallest singular value measures sensitivity. Production numerical computations use a stable SVD routine.
+
+:::
+
+## Worked example
+
+
+:::::example
+Find the compact decomposition of $A=\begin{bmatrix}0&3\\2&0\\0&0\end{bmatrix}$.
+
+::::predict[What is the largest singular value?]
+```quiz
+id: singular-value-decomposition-q1
+type: numeric
+answer: 3
+explain: Take the square root of the largest Gram eigenvalue.
+tags:
+- singular-value-decomposition
+```
+
+:::reveal
+$3$. Take the square root of the largest Gram eigenvalue.
+:::
+::::
+
+:::solution
+
+1. $A^\mathsf{T}A=\operatorname{diag}(4,9)$, so $\sigma_1=3$ with $v_1=e_2$ and $\sigma_2=2$ with $v_2=e_1$.
+
+2. The formula $Av_i/\sigma_i$ gives $u_1=e_1$ and $u_2=e_2$ in three-dimensional output space.
+
+3. The rank-one approximation $3u_1v_1^\mathsf{T}$ keeps the entry 3. The discarded term has Frobenius norm 2.
+
+:::
+:::::
+
+:::pitfall
+Singular values come from the square roots of the Gram eigenvalues. A rectangular matrix itself has no ordinary eigenvalue problem.
+:::
+
+:::summary
+An SVD pairs input directions with output directions. Its positive singular values determine rank and truncation error.
+:::
+
+## Lesson check
+
+
+```quiz
+id: singular-value-decomposition-q2
+type: mcq
+prompt: How many components does a right singular vector have here?
+answer: 1
+choices:
+- Three
+- Two
+- One
+explain: There are two input coordinates, one per column.
+tags:
+- singular-value-decomposition
+```
+
+```quiz
+id: singular-value-decomposition-q3
+type: numeric
+prompt: What is the Frobenius error of the rank-one fit?
+answer: 2
+explain: Exactly one singular value is discarded.
+tags:
+- singular-value-decomposition
+```
+
+```cards
+- id: singular-value-decomposition-c1
+  kind: apply
+  q: What is the largest singular value?
+  a: $3$. Take the square root of the largest Gram eigenvalue.
+- id: singular-value-decomposition-c2
+  kind: why
+  q: How many components does a right singular vector have here?
+  a: Two. There are two input coordinates, one per column.
+- id: singular-value-decomposition-c3
+  kind: apply
+  q: What is the Frobenius error of the rank-one fit?
+  a: $2$. Exactly one singular value is discarded.
+```
+@@@ lesson
+slug: polynomial-approximation-by-projection
+chapter: supp-fitting
+minutes: 35
+source_ref: Larson 8e §5.5; MIT 18.06 lecture 16
+concepts:
+- polynomial-approximation
+- orthogonal-functions
+- best-approximation
+requires:
+- inner-product-on-functions
+- projection-onto-subspace
+@@@
+@@@ fa
+title: تقریب چندجمله‌ای با تصویر عمودی
+summary: یک تابع را در زیرفضای چندجمله‌ای‌های درجهٔ پایین تقریب می‌زنیم.
+objectives:
+- از انتگرال، ضریب تصویر را محاسبه کنید.
+- میان خطای یکپارچه و برابری در نقاط تفاوت بگذارید.
+@@@
+## معیار تقریب روی بازه
+
+::::stage
+```diagram
+id: scene-polynomial-approximation-by-projection-start
+view:
+- -2.5
+- 2.5
+- -2.6
+- 5.7
+items:
+- grid: 0.5
+- axis: true
+- segment:
+  - - -1.0
+    - 1.0
+  - - -0.9285714285714286
+    - 0.7295918367346936
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.9285714285714286
+    - 0.7295918367346936
+  - - -0.8571428571428572
+    - 0.48979591836734704
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.8571428571428572
+    - 0.48979591836734704
+  - - -0.7857142857142857
+    - 0.28061224489795933
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.7857142857142857
+    - 0.28061224489795933
+  - - -0.7142857142857143
+    - 0.1020408163265305
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.7142857142857143
+    - 0.1020408163265305
+  - - -0.6428571428571428
+    - -0.04591836734693899
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.6428571428571428
+    - -0.04591836734693899
+  - - -0.5714285714285714
+    - -0.16326530612244905
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.5714285714285714
+    - -0.16326530612244905
+  - - -0.5
+    - -0.25
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.5
+    - -0.25
+  - - -0.4285714285714286
+    - -0.30612244897959184
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.4285714285714286
+    - -0.30612244897959184
+  - - -0.3571428571428571
+    - -0.3316326530612245
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.3571428571428571
+    - -0.3316326530612245
+  - - -0.2857142857142857
+    - -0.326530612244898
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.2857142857142857
+    - -0.326530612244898
+  - - -0.2142857142857143
+    - -0.2908163265306123
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.2142857142857143
+    - -0.2908163265306123
+  - - -0.1428571428571429
+    - -0.2244897959183674
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.1428571428571429
+    - -0.2244897959183674
+  - - -0.0714285714285714
+    - -0.1275510204081632
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.0714285714285714
+    - -0.1275510204081632
+  - - 0.0
+    - 0.0
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.0
+    - 0.0
+  - - 0.0714285714285714
+    - 0.15816326530612237
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.0714285714285714
+    - 0.15816326530612237
+  - - 0.1428571428571428
+    - 0.3469387755102039
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.1428571428571428
+    - 0.3469387755102039
+  - - 0.2142857142857142
+    - 0.5663265306122446
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.2142857142857142
+    - 0.5663265306122446
+  - - 0.2857142857142858
+    - 0.8163265306122452
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.2857142857142858
+    - 0.8163265306122452
+  - - 0.3571428571428572
+    - 1.0969387755102042
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.3571428571428572
+    - 1.0969387755102042
+  - - 0.4285714285714286
+    - 1.4081632653061225
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.4285714285714286
+    - 1.4081632653061225
+  - - 0.5
+    - 1.75
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.5
+    - 1.75
+  - - 0.5714285714285714
+    - 2.1224489795918364
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.5714285714285714
+    - 2.1224489795918364
+  - - 0.6428571428571428
+    - 2.525510204081632
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.6428571428571428
+    - 2.525510204081632
+  - - 0.7142857142857142
+    - 2.9591836734693873
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.7142857142857142
+    - 2.9591836734693873
+  - - 0.7857142857142858
+    - 3.4234693877551026
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.7857142857142858
+    - 3.4234693877551026
+  - - 0.8571428571428572
+    - 3.918367346938776
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.8571428571428572
+    - 3.918367346938776
+  - - 0.9285714285714286
+    - 4.4438775510204085
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.9285714285714286
+    - 4.4438775510204085
+  - - 1.0
+    - 5.0
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -1
+    - -1
+  - - 1
+    - 3
+  color: 2
+  label: ''
+  dashed: false
+alt: منحنی نمونه و خط تصویر در بازهٔ منفی یک تا یک.
+caption: منحنی نمونه و خط تصویر در بازهٔ منفی یک تا یک.
+```
+
+:::hint[علامت باقیمانده را بررسی کن]
+```diagram
+id: scene-polynomial-approximation-by-projection-compare
+view:
+- -2.5
+- 2.5
+- -2.6
+- 5.7
+items:
+- grid: 0.5
+- axis: true
+- segment:
+  - - -1.0
+    - 2.0
+  - - -0.9285714285714286
+    - 1.5867346938775508
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.9285714285714286
+    - 1.5867346938775508
+  - - -0.8571428571428572
+    - 1.2040816326530615
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.8571428571428572
+    - 1.2040816326530615
+  - - -0.7857142857142857
+    - 0.8520408163265307
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.7857142857142857
+    - 0.8520408163265307
+  - - -0.7142857142857143
+    - 0.5306122448979591
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.7142857142857143
+    - 0.5306122448979591
+  - - -0.6428571428571428
+    - 0.2397959183673466
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.6428571428571428
+    - 0.2397959183673466
+  - - -0.5714285714285714
+    - -0.020408163265306256
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.5714285714285714
+    - -0.020408163265306256
+  - - -0.5
+    - -0.25
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.5
+    - -0.25
+  - - -0.4285714285714286
+    - -0.44897959183673464
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.4285714285714286
+    - -0.44897959183673464
+  - - -0.3571428571428571
+    - -0.6173469387755104
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.3571428571428571
+    - -0.6173469387755104
+  - - -0.2857142857142857
+    - -0.7551020408163266
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.2857142857142857
+    - -0.7551020408163266
+  - - -0.2142857142857143
+    - -0.8622448979591837
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.2142857142857143
+    - -0.8622448979591837
+  - - -0.1428571428571429
+    - -0.9387755102040816
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.1428571428571429
+    - -0.9387755102040816
+  - - -0.0714285714285714
+    - -0.9846938775510204
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.0714285714285714
+    - -0.9846938775510204
+  - - 0.0
+    - -1.0
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.0
+    - -1.0
+  - - 0.0714285714285714
+    - -0.9846938775510204
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.0714285714285714
+    - -0.9846938775510204
+  - - 0.1428571428571428
+    - -0.9387755102040817
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.1428571428571428
+    - -0.9387755102040817
+  - - 0.2142857142857142
+    - -0.8622448979591838
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.2142857142857142
+    - -0.8622448979591838
+  - - 0.2857142857142858
+    - -0.7551020408163264
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.2857142857142858
+    - -0.7551020408163264
+  - - 0.3571428571428572
+    - -0.6173469387755101
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.3571428571428572
+    - -0.6173469387755101
+  - - 0.4285714285714286
+    - -0.44897959183673464
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.4285714285714286
+    - -0.44897959183673464
+  - - 0.5
+    - -0.25
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.5
+    - -0.25
+  - - 0.5714285714285714
+    - -0.020408163265306256
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.5714285714285714
+    - -0.020408163265306256
+  - - 0.6428571428571428
+    - 0.2397959183673466
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.6428571428571428
+    - 0.2397959183673466
+  - - 0.7142857142857142
+    - 0.5306122448979587
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.7142857142857142
+    - 0.5306122448979587
+  - - 0.7857142857142858
+    - 0.8520408163265312
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.7857142857142858
+    - 0.8520408163265312
+  - - 0.8571428571428572
+    - 1.2040816326530615
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.8571428571428572
+    - 1.2040816326530615
+  - - 0.9285714285714286
+    - 1.5867346938775508
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.9285714285714286
+    - 1.5867346938775508
+  - - 1.0
+    - 2.0
+  color: 4
+  label: ''
+  dashed: false
+- point:
+  - 0
+  - -1
+  label: r(0)
+  color: 3
+alt: باقیمانده در مرکز منفی و در دو انتهای بازه مثبت است. مساحت علامت‌دار آن صفر است.
+caption: باقیمانده در مرکز منفی و در دو انتهای بازه مثبت است. مساحت علامت‌دار آن صفر است.
+```
+:::
+::::
+
+:::definition
+
+برای $f$ و چندجمله‌ای $p$ روی $[-1,1]$، خطای مربع‌انتگرال $\int_{-1}^1(f-p)^2$ را کمینه می‌کنیم. زیرفضای چندجمله‌ای‌های درجهٔ حداکثر $1$ پایهٔ $1,x$ دارد. چون انتگرال $x$ روی بازه صفر است، این دو تابع نسبت به ضرب داخلی انتگرالی عمودند.
+
+:::
+
+## ضریب تصویر و گواه بهینگی
+
+:::definition
+
+اگر $p=a+bx$، از عمود بودن $f-p$ بر پایه‌ها داریم $a=\tfrac12\int_{-1}^1 f$ و $b=\tfrac32\int_{-1}^1 xf$. برای هر انتخاب دیگر $q$، رابطهٔ $\lVert f-q\rVert^2=\lVert f-p\rVert^2+\lVert p-q\rVert^2$ برقرار است. دلیل آن عمود بودن $f-p$ بر $p-q$ است.
+
+:::
+
+## تغییر معیار
+
+:::definition
+
+تعویض بازه، وزن انتگرال یا زیرفضای مدل می‌تواند جواب را عوض کند. در درونیابی، برابری در چند نقطه تحمیل می‌شود. در معیار مربع‌انتگرال، مقدار خطا بر سراسر بازه جمع می‌شود.
+
+:::
+
+## مثال حل‌شده
+
+
+:::::example
+بهترین تقریب خطی $f(x)=3x^2+2x$ روی $[-1,1]$ را بیابید.
+
+::::predict[ضریب ثابت بهترین تقریب در مثال چند است؟]
+```quiz
+id: polynomial-approximation-by-projection-q1
+type: numeric
+answer: 1
+explain: میانگین انتگرالی تابع روی بازه را بگیرید.
+tags:
+- polynomial-approximation-by-projection
+```
+
+:::reveal
+$1$. میانگین انتگرالی تابع روی بازه را بگیرید.
+:::
+::::
+
+:::solution
+
+1. انتگرال $f$ برابر ۲ است، پس $a=1$. انتگرال $xf$ برابر $4/3$ است، پس $b=2$.
+
+2. بنابراین $p(x)=1+2x$ و باقیمانده $3x^2-1$ است. انتگرال آن و انتگرال حاصل‌ضربش در $x$ صفرند.
+
+3. مربع نرم باقیمانده $\int_{-1}^1(3x^2-1)^2=8/5$ است.
+
+:::
+:::::
+
+:::pitfall
+فرمول ضریب تصویر به مربع نرم بردار پایه تقسیم می‌کند. عمود بودن پایه به معنی یکه بودن آن نیست.
+:::
+
+:::summary
+بهترین تقریب از حذف مؤلفهٔ عمود به زیرفضای مدل حاصل می‌شود. انتخاب معیار و بازه بخشی از تعریف مسئله است.
+:::
+
+## آزمون پایان درس
+
+
+```quiz
+id: polynomial-approximation-by-projection-q2
+type: mcq
+prompt: کدام رابطه بهینگی را گواهی می‌کند؟
+answer: 1
+choices:
+- انطباق با هر نقطه
+- تعامد باقیمانده با فضای مدل
+- صفر بودن همهٔ ضرایب
+explain: قضیهٔ فیثاغورس خطای هر مدل دیگر را مقایسه می‌کند.
+tags:
+- polynomial-approximation-by-projection
+```
+
+```quiz
+id: polynomial-approximation-by-projection-q3
+type: numeric
+prompt: پنج برابر مربع نرم باقیماندهٔ مثال چند است؟
+answer: 8
+explain: از بسط مربع و انتگرال جمله‌های زوج استفاده کنید.
+tags:
+- polynomial-approximation-by-projection
+```
+
+```cards
+- id: polynomial-approximation-by-projection-c1
+  kind: apply
+  q: ضریب ثابت بهترین تقریب در مثال چند است؟
+  a: $1$. میانگین انتگرالی تابع روی بازه را بگیرید.
+- id: polynomial-approximation-by-projection-c2
+  kind: why
+  q: کدام رابطه بهینگی را گواهی می‌کند؟
+  a: تعامد باقیمانده با فضای مدل. قضیهٔ فیثاغورس خطای هر مدل دیگر را مقایسه می‌کند.
+- id: polynomial-approximation-by-projection-c3
+  kind: apply
+  q: پنج برابر مربع نرم باقیماندهٔ مثال چند است؟
+  a: $8$. از بسط مربع و انتگرال جمله‌های زوج استفاده کنید.
+```
+@@@ en
+title: Polynomial approximation by projection
+summary: Find the best low-degree polynomial for a function under integrated squared loss.
+objectives:
+- Compute projection coefficients using integrals.
+- Distinguish integrated approximation from pointwise interpolation.
+@@@
+## The approximation interval
+
+::::stage
+```diagram
+id: scene-polynomial-approximation-by-projection-start
+view:
+- -2.5
+- 2.5
+- -2.6
+- 5.7
+items:
+- grid: 0.5
+- axis: true
+- segment:
+  - - -1.0
+    - 1.0
+  - - -0.9285714285714286
+    - 0.7295918367346936
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.9285714285714286
+    - 0.7295918367346936
+  - - -0.8571428571428572
+    - 0.48979591836734704
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.8571428571428572
+    - 0.48979591836734704
+  - - -0.7857142857142857
+    - 0.28061224489795933
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.7857142857142857
+    - 0.28061224489795933
+  - - -0.7142857142857143
+    - 0.1020408163265305
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.7142857142857143
+    - 0.1020408163265305
+  - - -0.6428571428571428
+    - -0.04591836734693899
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.6428571428571428
+    - -0.04591836734693899
+  - - -0.5714285714285714
+    - -0.16326530612244905
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.5714285714285714
+    - -0.16326530612244905
+  - - -0.5
+    - -0.25
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.5
+    - -0.25
+  - - -0.4285714285714286
+    - -0.30612244897959184
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.4285714285714286
+    - -0.30612244897959184
+  - - -0.3571428571428571
+    - -0.3316326530612245
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.3571428571428571
+    - -0.3316326530612245
+  - - -0.2857142857142857
+    - -0.326530612244898
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.2857142857142857
+    - -0.326530612244898
+  - - -0.2142857142857143
+    - -0.2908163265306123
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.2142857142857143
+    - -0.2908163265306123
+  - - -0.1428571428571429
+    - -0.2244897959183674
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.1428571428571429
+    - -0.2244897959183674
+  - - -0.0714285714285714
+    - -0.1275510204081632
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -0.0714285714285714
+    - -0.1275510204081632
+  - - 0.0
+    - 0.0
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.0
+    - 0.0
+  - - 0.0714285714285714
+    - 0.15816326530612237
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.0714285714285714
+    - 0.15816326530612237
+  - - 0.1428571428571428
+    - 0.3469387755102039
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.1428571428571428
+    - 0.3469387755102039
+  - - 0.2142857142857142
+    - 0.5663265306122446
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.2142857142857142
+    - 0.5663265306122446
+  - - 0.2857142857142858
+    - 0.8163265306122452
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.2857142857142858
+    - 0.8163265306122452
+  - - 0.3571428571428572
+    - 1.0969387755102042
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.3571428571428572
+    - 1.0969387755102042
+  - - 0.4285714285714286
+    - 1.4081632653061225
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.4285714285714286
+    - 1.4081632653061225
+  - - 0.5
+    - 1.75
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.5
+    - 1.75
+  - - 0.5714285714285714
+    - 2.1224489795918364
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.5714285714285714
+    - 2.1224489795918364
+  - - 0.6428571428571428
+    - 2.525510204081632
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.6428571428571428
+    - 2.525510204081632
+  - - 0.7142857142857142
+    - 2.9591836734693873
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.7142857142857142
+    - 2.9591836734693873
+  - - 0.7857142857142858
+    - 3.4234693877551026
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.7857142857142858
+    - 3.4234693877551026
+  - - 0.8571428571428572
+    - 3.918367346938776
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.8571428571428572
+    - 3.918367346938776
+  - - 0.9285714285714286
+    - 4.4438775510204085
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - 0.9285714285714286
+    - 4.4438775510204085
+  - - 1.0
+    - 5.0
+  color: 1
+  label: ''
+  dashed: false
+- segment:
+  - - -1
+    - -1
+  - - 1
+    - 3
+  color: 2
+  label: ''
+  dashed: false
+alt: The sample curve and its best-fit line on the interval from −1 to 1.
+caption: The sample curve and its best-fit line on the interval from −1 to 1.
+```
+
+:::hint[Inspect the residual sign]
+```diagram
+id: scene-polynomial-approximation-by-projection-compare
+view:
+- -2.5
+- 2.5
+- -2.6
+- 5.7
+items:
+- grid: 0.5
+- axis: true
+- segment:
+  - - -1.0
+    - 2.0
+  - - -0.9285714285714286
+    - 1.5867346938775508
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.9285714285714286
+    - 1.5867346938775508
+  - - -0.8571428571428572
+    - 1.2040816326530615
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.8571428571428572
+    - 1.2040816326530615
+  - - -0.7857142857142857
+    - 0.8520408163265307
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.7857142857142857
+    - 0.8520408163265307
+  - - -0.7142857142857143
+    - 0.5306122448979591
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.7142857142857143
+    - 0.5306122448979591
+  - - -0.6428571428571428
+    - 0.2397959183673466
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.6428571428571428
+    - 0.2397959183673466
+  - - -0.5714285714285714
+    - -0.020408163265306256
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.5714285714285714
+    - -0.020408163265306256
+  - - -0.5
+    - -0.25
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.5
+    - -0.25
+  - - -0.4285714285714286
+    - -0.44897959183673464
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.4285714285714286
+    - -0.44897959183673464
+  - - -0.3571428571428571
+    - -0.6173469387755104
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.3571428571428571
+    - -0.6173469387755104
+  - - -0.2857142857142857
+    - -0.7551020408163266
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.2857142857142857
+    - -0.7551020408163266
+  - - -0.2142857142857143
+    - -0.8622448979591837
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.2142857142857143
+    - -0.8622448979591837
+  - - -0.1428571428571429
+    - -0.9387755102040816
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.1428571428571429
+    - -0.9387755102040816
+  - - -0.0714285714285714
+    - -0.9846938775510204
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - -0.0714285714285714
+    - -0.9846938775510204
+  - - 0.0
+    - -1.0
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.0
+    - -1.0
+  - - 0.0714285714285714
+    - -0.9846938775510204
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.0714285714285714
+    - -0.9846938775510204
+  - - 0.1428571428571428
+    - -0.9387755102040817
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.1428571428571428
+    - -0.9387755102040817
+  - - 0.2142857142857142
+    - -0.8622448979591838
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.2142857142857142
+    - -0.8622448979591838
+  - - 0.2857142857142858
+    - -0.7551020408163264
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.2857142857142858
+    - -0.7551020408163264
+  - - 0.3571428571428572
+    - -0.6173469387755101
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.3571428571428572
+    - -0.6173469387755101
+  - - 0.4285714285714286
+    - -0.44897959183673464
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.4285714285714286
+    - -0.44897959183673464
+  - - 0.5
+    - -0.25
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.5
+    - -0.25
+  - - 0.5714285714285714
+    - -0.020408163265306256
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.5714285714285714
+    - -0.020408163265306256
+  - - 0.6428571428571428
+    - 0.2397959183673466
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.6428571428571428
+    - 0.2397959183673466
+  - - 0.7142857142857142
+    - 0.5306122448979587
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.7142857142857142
+    - 0.5306122448979587
+  - - 0.7857142857142858
+    - 0.8520408163265312
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.7857142857142858
+    - 0.8520408163265312
+  - - 0.8571428571428572
+    - 1.2040816326530615
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.8571428571428572
+    - 1.2040816326530615
+  - - 0.9285714285714286
+    - 1.5867346938775508
+  color: 4
+  label: ''
+  dashed: false
+- segment:
+  - - 0.9285714285714286
+    - 1.5867346938775508
+  - - 1.0
+    - 2.0
+  color: 4
+  label: ''
+  dashed: false
+- point:
+  - 0
+  - -1
+  label: r(0)
+  color: 3
+alt: The residual is negative in the middle and positive at the ends. Its signed integral is zero.
+caption: The residual is negative in the middle and positive at the ends. Its signed integral is zero.
+```
+:::
+::::
+
+:::definition
+
+For a function $f$ and polynomial $p$ on $[-1,1]$, minimize $\int_{-1}^1(f-p)^2$. The degree-at-most-one subspace has basis $1,x$. Since the integral of $x$ vanishes over the interval, the two basis functions are orthogonal for the integral inner product.
+
+:::
+
+## Projection coefficients and optimality
+
+:::definition
+
+With $p=a+bx$, orthogonality of $f-p$ to the basis gives $a=\tfrac12\int_{-1}^1 f$ and $b=\tfrac32\int_{-1}^1 xf$. Any other candidate $q$ satisfies $\lVert f-q\rVert^2=\lVert f-p\rVert^2+\lVert p-q\rVert^2$, since $f-p$ is perpendicular to $p-q$.
+
+:::
+
+## Changing the criterion
+
+:::definition
+
+Changing the interval, the integration weight or the model subspace can change the answer. Interpolation imposes equality at specified points. The integrated squared criterion accumulates discrepancy across the interval.
+
+:::
+
+## Worked example
+
+
+:::::example
+Find the best linear approximation of $f(x)=3x^2+2x$ on $[-1,1]$.
+
+::::predict[What is the constant coefficient in the example?]
+```quiz
+id: polynomial-approximation-by-projection-q1
+type: numeric
+answer: 1
+explain: Use the integral mean of f on the interval.
+tags:
+- polynomial-approximation-by-projection
+```
+
+:::reveal
+$1$. Use the integral mean of f on the interval.
+:::
+::::
+
+:::solution
+
+1. The integral of $f$ is 2, so $a=1$. The integral of $xf$ is $4/3$, so $b=2$.
+
+2. Thus $p(x)=1+2x$ and the residual is $3x^2-1$. Its integral and its inner product with $x$ both vanish.
+
+3. The squared residual norm is $\int_{-1}^1(3x^2-1)^2=8/5$.
+
+:::
+:::::
+
+:::pitfall
+Divide by the squared norm of a basis function when taking its projection coefficient. Orthogonal basis vectors need not be unit vectors.
+:::
+
+:::summary
+Projecting onto the model subspace removes the orthogonal component. The interval and metric specify what it means to approximate well.
+:::
+
+## Lesson check
+
+
+```quiz
+id: polynomial-approximation-by-projection-q2
+type: mcq
+prompt: Which condition certifies optimality?
+answer: 1
+choices:
+- Agreement at every point
+- Orthogonality of the residual to the model space
+- Zero coefficients
+explain: Pythagoras compares the error of every competing model.
+tags:
+- polynomial-approximation-by-projection
+```
+
+```quiz
+id: polynomial-approximation-by-projection-q3
+type: numeric
+prompt: What is five times the squared residual norm?
+answer: 8
+explain: Expand the square and integrate its even terms.
+tags:
+- polynomial-approximation-by-projection
+```
+
+```cards
+- id: polynomial-approximation-by-projection-c1
+  kind: apply
+  q: What is the constant coefficient in the example?
+  a: $1$. Use the integral mean of f on the interval.
+- id: polynomial-approximation-by-projection-c2
+  kind: why
+  q: Which condition certifies optimality?
+  a: Orthogonality of the residual to the model space. Pythagoras compares the error of every competing model.
+- id: polynomial-approximation-by-projection-c3
+  kind: apply
+  q: What is five times the squared residual norm?
+  a: $8$. Expand the square and integrate its even terms.
+```
+@@@ lesson
+slug: moore-penrose-pseudoinverse
+chapter: supp-fitting
+minutes: 35
+source_ref: MIT 18.06 lecture 33; M. M. Pedram, Mathematics of Learning
+concepts:
+- pseudoinverse
+- minimum-norm
+- penrose-conditions
+requires:
+- least-squares-with-qr
+- singular-value-decomposition
+@@@
+@@@ fa
+title: شبه‌معکوس مور–پنروز
+summary: برای ماتریس مستطیلی یا کم‌رتبه، کمترین مربعات با کمترین نرم را می‌یابیم.
+objectives:
+- شبه‌معکوس را از تجزیهٔ مقادیر منفرد بسازید.
+- نقش دو تصویر متعامد در شبه‌معکوس را تفسیر کنید.
+@@@
+## ساخت و ابعاد
+
+::::stage
+```diagram
+id: scene-moore-penrose-pseudoinverse-start
+view:
+- -1
+- 7
+- -1
+- 7
+items:
+- grid: 1
+- axis: true
+- segment:
+  - - 0
+    - 6
+  - - 6
+    - 0
+  color: 1
+  label: ''
+  dashed: false
+- point:
+  - 6
+  - 0
+  label: (6, 0)
+  color: 3
+- point:
+  - 0
+  - 6
+  label: (0, 6)
+  color: 3
+alt: همهٔ نقاط خط داده را دقیق بازتولید می‌کنند.
+caption: همهٔ نقاط خط داده را دقیق بازتولید می‌کنند.
+```
+
+:::hint[کم‌نرم‌ترین جواب را پیدا کن]
+```diagram
+id: scene-moore-penrose-pseudoinverse-compare
+view:
+- -1
+- 7
+- -1
+- 7
+items:
+- grid: 1
+- axis: true
+- segment:
+  - - 0
+    - 6
+  - - 6
+    - 0
+  color: 1
+  label: ''
+  dashed: false
+- vector:
+  - 3
+  - 3
+  color: 3
+  label: (3, 3)
+- arc:
+  - 3
+  - 3
+  a:
+  - -1
+  - -1
+  b:
+  - 1
+  - -1
+  r: 0.55
+  color: 3
+alt: شبه‌معکوس به پای عمود (۳،۳) می‌رسد. هر حرکت در راستای (۱،−۱) نرم را زیاد می‌کند.
+caption: شبه‌معکوس به پای عمود (۳،۳) می‌رسد. هر حرکت در راستای (۱،−۱) نرم را زیاد می‌کند.
+```
+:::
+::::
+
+:::definition
+
+اگر $A=U\Sigma V^\mathsf{T}$، آنگاه $A^+=V\Sigma^+U^\mathsf{T}$ است. برای ساخت $\Sigma^+$، شکل قطری مستطیلی را ترانهاده می‌کنیم، مقادیر مثبت $\sigma_i$ را به $1/\sigma_i$ تبدیل می‌کنیم و صفرها را صفر می‌گذاریم. اگر $A$ ابعاد $m\times n$ دارد، $A^+$ ابعاد $n\times m$ دارد.
+
+:::
+
+## تصویرها و مشخصهٔ مور–پنروز
+
+:::definition
+
+$AA^+$ تصویر متعامد روی فضای ستونی $A$ و $A^+A$ تصویر روی فضای سطری است. چهار رابطهٔ مشخصه عبارت‌اند از $AA^+A=A$، $A^+AA^+=A^+$ و تقارن هر دو حاصل‌ضرب $AA^+$ و $A^+A$. در مختلط، ترانهاده با الحاقی جایگزین می‌شود.
+
+:::
+
+## چرا کمترین نرم
+
+:::definition
+
+$A^+b$ در فضای سطری زندگی می‌کند و $AA^+b$ نزدیک‌ترین بردار به $b$ در فضای ستونی است. همهٔ جواب‌های کمترین مربعات از افزودن یک بردار فضای پوچ به $A^+b$ ساخته می‌شوند. چون فضای سطری با فضای پوچ عمود است، این افزودن مربع نرم را افزایش می‌دهد مگر اینکه بردار افزوده صفر باشد.
+
+:::
+
+## مثال حل‌شده
+
+
+:::::example
+کم‌نرم‌ترین جواب معادلهٔ $x_1+x_2=6$ را پیدا کنید.
+
+::::predict[مؤلفهٔ اول جواب کم‌نرم مثال چیست؟]
+```quiz
+id: moore-penrose-pseudoinverse-q1
+type: numeric
+answer: 3
+explain: پاسخ در راستای سطر A قرار دارد و مجموع مؤلفه‌ها شش است.
+tags:
+- moore-penrose-pseudoinverse
+```
+
+:::reveal
+$3$. پاسخ در راستای سطر A قرار دارد و مجموع مؤلفه‌ها شش است.
+:::
+::::
+
+:::solution
+
+1. برای $A=(1,1)$، تنها مقدار منفرد $\sqrt2$ است. بردار منفرد راست $(1,1)^\mathsf{T}/\sqrt2$ و چپ $1$ است.
+
+2. پس $A^+=(1/2,1/2)^\mathsf{T}$ و $A^+6=(3,3)^\mathsf{T}$.
+
+3. هر جواب دیگر $(3+t,3-t)$ است و مربع نرم آن $18+2t^2$ می‌شود.
+
+:::
+:::::
+
+:::pitfall
+وارون‌کردن مقدارهای منفرد بسیار کوچک می‌تواند نویز را تقویت کند. آستانهٔ عددی با توجه به مقیاس ماتریس و دقت داده تعیین می‌شود.
+:::
+
+:::summary
+شبه‌معکوس ابتدا داده را روی فضای ستونی می‌اندازد و کم‌نرم‌ترین ورودی را از فضای سطری برمی‌گرداند.
+:::
+
+## آزمون پایان درس
+
+
+```quiz
+id: moore-penrose-pseudoinverse-q2
+type: mcq
+prompt: حاصل ضرب A در شبه‌معکوسش روی کدام فضا تصویر می‌کند؟
+answer: 0
+choices:
+- فضای ستونی
+- فضای سطری
+- فضای پوچ
+explain: حاصل‌ضرب در فضای خروجی A عمل می‌کند.
+tags:
+- moore-penrose-pseudoinverse
+```
+
+```quiz
+id: moore-penrose-pseudoinverse-q3
+type: numeric
+prompt: مربع نرم جواب مثال چند است؟
+answer: 18
+explain: جمع دو مربعِ سه برابر هجده است.
+tags:
+- moore-penrose-pseudoinverse
+```
+
+```cards
+- id: moore-penrose-pseudoinverse-c1
+  kind: apply
+  q: مؤلفهٔ اول جواب کم‌نرم مثال چیست؟
+  a: $3$. پاسخ در راستای سطر A قرار دارد و مجموع مؤلفه‌ها شش است.
+- id: moore-penrose-pseudoinverse-c2
+  kind: why
+  q: حاصل ضرب A در شبه‌معکوسش روی کدام فضا تصویر می‌کند؟
+  a: فضای ستونی. حاصل‌ضرب در فضای خروجی A عمل می‌کند.
+- id: moore-penrose-pseudoinverse-c3
+  kind: apply
+  q: مربع نرم جواب مثال چند است؟
+  a: $18$. جمع دو مربعِ سه برابر هجده است.
+```
+@@@ en
+title: Moore–Penrose pseudoinverse
+summary: Recover the minimum-norm least-squares solution for rectangular or rank-deficient matrices.
+objectives:
+- Construct a pseudoinverse from an SVD.
+- Explain the two associated orthogonal projections.
+@@@
+## Construction and shape
+
+::::stage
+```diagram
+id: scene-moore-penrose-pseudoinverse-start
+view:
+- -1
+- 7
+- -1
+- 7
+items:
+- grid: 1
+- axis: true
+- segment:
+  - - 0
+    - 6
+  - - 6
+    - 0
+  color: 1
+  label: ''
+  dashed: false
+- point:
+  - 6
+  - 0
+  label: (6, 0)
+  color: 3
+- point:
+  - 0
+  - 6
+  label: (0, 6)
+  color: 3
+alt: Every point on this line fits the data exactly.
+caption: Every point on this line fits the data exactly.
+```
+
+:::hint[Reveal the minimum-norm solution]
+```diagram
+id: scene-moore-penrose-pseudoinverse-compare
+view:
+- -1
+- 7
+- -1
+- 7
+items:
+- grid: 1
+- axis: true
+- segment:
+  - - 0
+    - 6
+  - - 6
+    - 0
+  color: 1
+  label: ''
+  dashed: false
+- vector:
+  - 3
+  - 3
+  color: 3
+  label: (3, 3)
+- arc:
+  - 3
+  - 3
+  a:
+  - -1
+  - -1
+  b:
+  - 1
+  - -1
+  r: 0.55
+  color: 3
+alt: The pseudoinverse gives the perpendicular foot (3,3). Moving along (1,−1) increases the norm.
+caption: The pseudoinverse gives the perpendicular foot (3,3). Moving along (1,−1) increases the norm.
+```
+:::
+::::
+
+:::definition
+
+For $A=U\Sigma V^\mathsf{T}$, define $A^+=V\Sigma^+U^\mathsf{T}$. Transpose the rectangular diagonal shape, replace each positive $\sigma_i$ with $1/\sigma_i$, and retain zeros. An $m\times n$ matrix has an $n\times m$ pseudoinverse.
+
+:::
+
+## Projections and characterization
+
+:::definition
+
+$AA^+$ projects orthogonally onto the column space and $A^+A$ onto the row space. The four defining conditions are $AA^+A=A$, $A^+AA^+=A^+$, and symmetry of both $AA^+$ and $A^+A$. Over the complex field use adjoints in place of transposes.
+
+:::
+
+## Why the solution has minimum norm
+
+:::definition
+
+The vector $A^+b$ lies in the row space and predicts $AA^+b$, the nearest point in the column space. All other least-squares solutions differ by a null-space vector. The row and null spaces are orthogonal, so adding a nonzero null-space vector increases the squared norm.
+
+:::
+
+## Worked example
+
+
+:::::example
+Find the minimum-norm solution of $x_1+x_2=6$.
+
+::::predict[What is the first component of the minimum-norm solution?]
+```quiz
+id: moore-penrose-pseudoinverse-q1
+type: numeric
+answer: 3
+explain: It lies along the row of A and its components add to six.
+tags:
+- moore-penrose-pseudoinverse
+```
+
+:::reveal
+$3$. It lies along the row of A and its components add to six.
+:::
+::::
+
+:::solution
+
+1. For $A=(1,1)$ the sole singular value is $\sqrt2$. The right and left singular vectors are $(1,1)^\mathsf{T}/\sqrt2$ and $1$.
+
+2. This gives $A^+=(1/2,1/2)^\mathsf{T}$ and $A^+6=(3,3)^\mathsf{T}$.
+
+3. Every other solution has form $(3+t,3-t)$, with squared norm $18+2t^2$.
+
+:::
+:::::
+
+:::pitfall
+Inverting very small singular values can amplify noise. Numerical cutoffs depend on matrix scale and data accuracy.
+:::
+
+:::summary
+The pseudoinverse fits the projection in the column space and returns its minimum-norm preimage in the row space.
+:::
+
+## Lesson check
+
+
+```quiz
+id: moore-penrose-pseudoinverse-q2
+type: mcq
+prompt: Which space does A times its pseudoinverse project onto?
+answer: 0
+choices:
+- Column space
+- Row space
+- Null space
+explain: This product acts in the output space.
+tags:
+- moore-penrose-pseudoinverse
+```
+
+```quiz
+id: moore-penrose-pseudoinverse-q3
+type: numeric
+prompt: What is the squared norm of the solution?
+answer: 18
+explain: It is twice the square of three.
+tags:
+- moore-penrose-pseudoinverse
+```
+
+```cards
+- id: moore-penrose-pseudoinverse-c1
+  kind: apply
+  q: What is the first component of the minimum-norm solution?
+  a: $3$. It lies along the row of A and its components add to six.
+- id: moore-penrose-pseudoinverse-c2
+  kind: why
+  q: Which space does A times its pseudoinverse project onto?
+  a: Column space. This product acts in the output space.
+- id: moore-penrose-pseudoinverse-c3
+  kind: apply
+  q: What is the squared norm of the solution?
+  a: $18$. It is twice the square of three.
+```
+@@@ lesson
+slug: principal-component-analysis
+chapter: supp-fitting
+minutes: 40
+source_ref: CMU 36-402 lecture 17; MIT 18.06 lecture 29; M. M. Pedram, Mathematics of Learning
+concepts:
+- principal-components
+- variance
+- score
+- reconstruction
+requires:
+- covariance-centering-whitening
+- singular-value-decomposition
+@@@
+@@@ fa
+title: تحلیل مؤلفه‌های اصلی
+summary: از کوواریانس و SVD برای کاهش بُعد دادهٔ مرکز‌شده استفاده می‌کنیم.
+objectives:
+- محور بیشترین واریانس را پیدا کنید.
+- امتیاز، واریانس توضیح‌داده‌شده و بازسازی را محاسبه کنید.
+@@@
+## هدف و پیوند با SVD
+
+::::stage
+```diagram
+id: scene-principal-component-analysis-start
+view:
+- -4
+- 4
+- -2
+- 2
+items:
+- grid: 1
+- axis: true
+- point:
+  - 3
+  - 0
+  label: ''
+  color: 3
+- point:
+  - -3
+  - 0
+  label: ''
+  color: 3
+- point:
+  - 0
+  - 1
+  label: ''
+  color: 3
+- point:
+  - 0
+  - -1
+  label: ''
+  color: 3
+- segment:
+  - - -3.7
+    - 0
+  - - 3.7
+    - 0
+  color: 1
+  label: ''
+  dashed: false
+alt: چهار دادهٔ مرکز‌شده و محور اول PCA روی راستای افقی.
+caption: چهار دادهٔ مرکز‌شده و محور اول PCA روی راستای افقی.
+```
+
+:::hint[بازسازی با یک مؤلفه را نمایش بده]
+```diagram
+id: scene-principal-component-analysis-compare
+view:
+- -4
+- 4
+- -2
+- 2
+items:
+- grid: 1
+- axis: true
+- point:
+  - 3
+  - 0
+  label: ''
+  color: 3
+- point:
+  - -3
+  - 0
+  label: ''
+  color: 3
+- point:
+  - 0
+  - 0
+  label: ×2
+  color: 3
+- segment:
+  - - 0
+    - 1
+  - - 0
+    - 0
+  color: 4
+  label: ''
+  dashed: true
+- segment:
+  - - 0
+    - -1
+  - - 0
+    - 0
+  color: 4
+  label: ''
+  dashed: true
+alt: دو نمونهٔ عمودی به مبدأ می‌روند. حفظ یک محور ۹۰٪ واریانس را نگه می‌دارد.
+caption: دو نمونهٔ عمودی به مبدأ می‌روند. حفظ یک محور ۹۰٪ واریانس را نگه می‌دارد.
+```
+:::
+::::
+
+:::definition
+
+اگر سطرهای $X_c$ نمونه‌های مرکز‌شده باشند، $S=X_c^\mathsf{T}X_c/(n-1)$. واریانس تصویر در جهت واحد $v$ برابر $v^\mathsf{T}Sv$ است. محور اول ویژه‌بردار بزرگ‌ترین مقدار ویژه است و محورهای بعدی به ترتیب طیف می‌آیند. راست‌بردارهای SVDِ $X_c$ همان محورهای PCA هستند و $\lambda_i=\sigma_i^2/(n-1)$.
+
+:::
+
+## امتیاز و بازسازی
+
+:::definition
+
+اگر $V_k$ ماتریس محورهای منتخب باشد، امتیازهای نمونه‌ها $Z=X_cV_k$ و بازسازی فضای ویژگی $ZV_k^\mathsf{T}+\mathbf1\mu^\mathsf{T}$ است. سهم واریانس نگه‌داشته‌شده $\sum_{i=1}^k\lambda_i/\sum_i\lambda_i$ است، به شرط غیرصفر بودن واریانس کل.
+
+:::
+
+## تصمیم دربارهٔ مقیاس
+
+:::definition
+
+در مقیاس اصلی، ویژگی پرنوسان ممکن است بر محور اول مسلط شود. استانداردسازی بر اساس واریانس ویژگی‌ها هدف را به PCA روی ماتریس همبستگی تغییر می‌دهد. برای ارزیابی، میانگین و محورهای PCA فقط از آموزش آموخته می‌شوند.
+
+:::
+
+## مثال حل‌شده
+
+
+:::::example
+برای دادهٔ مرکز‌شده با سطرهای $(3,0),(-3,0),(0,1),(0,-1)$ محور نخست را بیابید.
+
+::::predict[یک مؤلفه چند درصد واریانس این مثال را نگه می‌دارد؟]
+```quiz
+id: principal-component-analysis-q1
+type: numeric
+answer: 90
+explain: اندازهٔ محور نخست ۱۸ و کل ۲۰ در مقیاس گرام است.
+tags:
+- principal-component-analysis
+```
+
+:::reveal
+$90$. اندازهٔ محور نخست ۱۸ و کل ۲۰ در مقیاس گرام است.
+:::
+::::
+
+:::solution
+
+1. ضرب $X_c^\mathsf{T}X_c$ برابر $\operatorname{diag}(18,2)$ و کوواریانس برابر $\operatorname{diag}(6,2/3)$ است.
+
+2. انتخاب $v_1=(1,0)$ امتیازهای $(3,-3,0,0)$ می‌دهد.
+
+3. نسبت واریانس $18/(18+2)=90\%$ است. هر مشاهده در بازسازی یک‌مؤلفه‌ای روی محور اول می‌افتد.
+
+:::
+:::::
+
+:::pitfall
+جهت علامت هر محور دلخواه است. در طیف تکراری، جهت محورهای منفرد ممکن است یکتا نباشد و زیرفضا مهم است.
+:::
+
+:::summary
+مرکزسازی، طیف کوواریانس، امتیازها و خطای بازسازی چهار جزء محاسبهٔ PCA هستند.
+:::
+
+## آزمون پایان درس
+
+
+```quiz
+id: principal-component-analysis-q2
+type: mcq
+prompt: در یک مسئلهٔ پیش‌بینی، میانگین و محور را از کدام مجموعه یاد می‌گیریم؟
+answer: 2
+choices:
+- آزمون
+- آموزش و آزمون با هم
+- آموزش
+explain: آزمون باید برای سنجش مستقل باقی بماند.
+tags:
+- principal-component-analysis
+```
+
+```quiz
+id: principal-component-analysis-q3
+type: numeric
+prompt: با جهت مثبت محور اول، امتیاز سطر نخست چند است؟
+answer: 3
+explain: ضرب داخلی سطر نخست در بردار واحد محور افقی را بگیرید.
+tags:
+- principal-component-analysis
+```
+
+```cards
+- id: principal-component-analysis-c1
+  kind: apply
+  q: یک مؤلفه چند درصد واریانس این مثال را نگه می‌دارد؟
+  a: $90$. اندازهٔ محور نخست ۱۸ و کل ۲۰ در مقیاس گرام است.
+- id: principal-component-analysis-c2
+  kind: why
+  q: در یک مسئلهٔ پیش‌بینی، میانگین و محور را از کدام مجموعه یاد می‌گیریم؟
+  a: آموزش. آزمون باید برای سنجش مستقل باقی بماند.
+- id: principal-component-analysis-c3
+  kind: apply
+  q: با جهت مثبت محور اول، امتیاز سطر نخست چند است؟
+  a: $3$. ضرب داخلی سطر نخست در بردار واحد محور افقی را بگیرید.
+```
+@@@ en
+title: Principal component analysis
+summary: Apply covariance and SVD to reduce the dimension of centered data.
+objectives:
+- Identify the direction of greatest variance.
+- Compute scores, explained variance and reconstruction.
+@@@
+## Objective and SVD
+
+::::stage
+```diagram
+id: scene-principal-component-analysis-start
+view:
+- -4
+- 4
+- -2
+- 2
+items:
+- grid: 1
+- axis: true
+- point:
+  - 3
+  - 0
+  label: ''
+  color: 3
+- point:
+  - -3
+  - 0
+  label: ''
+  color: 3
+- point:
+  - 0
+  - 1
+  label: ''
+  color: 3
+- point:
+  - 0
+  - -1
+  label: ''
+  color: 3
+- segment:
+  - - -3.7
+    - 0
+  - - 3.7
+    - 0
+  color: 1
+  label: ''
+  dashed: false
+alt: Four centered samples and the first PCA axis along the horizontal direction.
+caption: Four centered samples and the first PCA axis along the horizontal direction.
+```
+
+:::hint[Show one-component reconstruction]
+```diagram
+id: scene-principal-component-analysis-compare
+view:
+- -4
+- 4
+- -2
+- 2
+items:
+- grid: 1
+- axis: true
+- point:
+  - 3
+  - 0
+  label: ''
+  color: 3
+- point:
+  - -3
+  - 0
+  label: ''
+  color: 3
+- point:
+  - 0
+  - 0
+  label: ×2
+  color: 3
+- segment:
+  - - 0
+    - 1
+  - - 0
+    - 0
+  color: 4
+  label: ''
+  dashed: true
+- segment:
+  - - 0
+    - -1
+  - - 0
+    - 0
+  color: 4
+  label: ''
+  dashed: true
+alt: The two vertical samples move to the origin. One axis retains 90% of the variance.
+caption: The two vertical samples move to the origin. One axis retains 90% of the variance.
+```
+:::
+::::
+
+:::definition
+
+If samples are centered rows of $X_c$, their covariance is $S=X_c^\mathsf{T}X_c/(n-1)$. The projected variance along a unit $v$ is $v^\mathsf{T}Sv$. Its maximum is attained at a top eigenvector. Further axes follow the spectrum. The right singular vectors of $X_c$ are PCA axes, with $\lambda_i=\sigma_i^2/(n-1)$.
+
+:::
+
+## Scores and reconstruction
+
+:::definition
+
+Put selected axes in $V_k$. Scores are $Z=X_cV_k$ and reconstructed data are $ZV_k^\mathsf{T}+\mathbf1\mu^\mathsf{T}$. When total variance is positive, the retained fraction is $\sum_{i=1}^k\lambda_i/\sum_i\lambda_i$.
+
+:::
+
+## Choosing a scale
+
+:::definition
+
+In original units, a high-variance feature can dominate the first axis. Feature standardization changes the objective to correlation-based PCA. Fit the mean and axes on training data for predictive evaluation.
+
+:::
+
+## Worked example
+
+
+:::::example
+Find the first axis for centered rows $(3,0),(-3,0),(0,1),(0,-1)$.
+
+::::predict[What percentage of variance is retained by the first axis?]
+```quiz
+id: principal-component-analysis-q1
+type: numeric
+answer: 90
+explain: The largest Gram eigenvalue is 18 out of a total of 20.
+tags:
+- principal-component-analysis
+```
+
+:::reveal
+$90$. The largest Gram eigenvalue is 18 out of a total of 20.
+:::
+::::
+
+:::solution
+
+1. $X_c^\mathsf{T}X_c=\operatorname{diag}(18,2)$, hence covariance is $\operatorname{diag}(6,2/3)$.
+
+2. Choosing $v_1=(1,0)$ gives scores $(3,-3,0,0)$.
+
+3. The explained fraction is $18/(18+2)=90\%$. Reconstruction with one component projects each sample onto the first axis.
+
+:::
+:::::
+
+:::pitfall
+Either sign gives the same axis. Repeated eigenvalues can leave individual axes undetermined while their shared subspace is fixed.
+:::
+
+:::summary
+PCA uses centering, the covariance spectrum, scores and reconstruction to evaluate a lower-dimensional description.
+:::
+
+## Lesson check
+
+
+```quiz
+id: principal-component-analysis-q2
+type: mcq
+prompt: Which data should determine the mean and axes in predictive evaluation?
+answer: 2
+choices:
+- Test data
+- Training and test jointly
+- Training data
+explain: The test set remains independent.
+tags:
+- principal-component-analysis
+```
+
+```quiz
+id: principal-component-analysis-q3
+type: numeric
+prompt: What is the first sample's score on the positively oriented first axis?
+answer: 3
+explain: Take its inner product with the horizontal unit axis.
+tags:
+- principal-component-analysis
+```
+
+```cards
+- id: principal-component-analysis-c1
+  kind: apply
+  q: What percentage of variance is retained by the first axis?
+  a: $90$. The largest Gram eigenvalue is 18 out of a total of 20.
+- id: principal-component-analysis-c2
+  kind: why
+  q: Which data should determine the mean and axes in predictive evaluation?
+  a: Training data. The test set remains independent.
+- id: principal-component-analysis-c3
+  kind: apply
+  q: What is the first sample's score on the positively oriented first axis?
+  a: $3$. Take its inner product with the horizontal unit axis.
+```
+@@@ lesson
+slug: nonnegative-matrix-factorization
+chapter: supp-fitting
+minutes: 37
+source_ref: Lee and Seung, Nature 401 (1999); M. M. Pedram, Mathematics of Learning
+concepts:
+- nonnegative-matrix-factorization
+- additive-representation
+- nonconvexity
+requires:
+- functionals-and-ridge
+- singular-value-decomposition
+@@@
+@@@ fa
+title: تجزیهٔ نامنفی ماتریس
+summary: نمایش افزایشی برای ماتریسی با ورودی‌های نامنفی می‌سازیم.
+objectives:
+- ابعاد و قیود دو عامل NMF را بنویسید.
+- تغییر مقیاس، مقدار تابع هدف و اثر مقداردهی اولیه را توضیح دهید.
+@@@
+## مسئله و معنا
+
+:::stage
+```widget vectors
+id: scene-nonnegative-matrix-factorization
+u:
+- 2
+- 1
+v:
+- 0
+- 0
+c:
+- 1
+- 0
+alt: وزن ضریب اول را از ۱ به ۲ ببر. بردار پایه (۲،۱) دو ستون نمونه را می‌سازد. وزن منفی نمایش افزایشی را نقض می‌کند.
+caption: وزن ضریب اول را از ۱ به ۲ ببر. بردار پایه (۲،۱) دو ستون نمونه را می‌سازد. وزن منفی نمایش افزایشی را نقض می‌کند.
+```
+:::
+
+:::definition
+
+برای $X\in\mathbb R_+^{m\times n}$ و رتبهٔ هدف $k$، $W\in\mathbb R_+^{m\times k}$ و $H\in\mathbb R_+^{k\times n}$ را طوری می‌یابیم که $\lVert X-WH\rVert_F^2$ کوچک باشد. ستون‌های $W$ الگوها و ستون‌های $H$ وزن هر الگو برای ستون متناظر $X$ هستند. به دلیل قید نامنفی، ترکیب افزایشی است.
+
+:::
+
+## حل و ابهام
+
+:::definition
+
+ثابت گرفتن یکی از عامل‌ها زیرمسئلهٔ کمترین مربعات نامنفی برای عامل دیگر می‌سازد. عوض کردن نوبتی عامل‌ها روشی معمول است. تابع نسبت به هر بلوک جداگانه محدب و در حالت کلی نسبت به دو عامل هم‌زمان نامحدب است. جایگشت مشترک مؤلفه‌ها و ضرب یک ستون $W$ در عدد مثبت همراه با تقسیم سطر متناظر $H$ بر همان عدد، حاصل‌ضرب را ثابت می‌گذارد.
+
+:::
+
+## ارتباط با داده
+
+:::definition
+
+برای دادهٔ شمارشی یا توان طیفی، مؤلفه‌ها ممکن است الگوهای افزایشی قابل تفسیر بسازند. معیار بازسازی و پایداری الگوها روی چند مقداردهی اولیه را بسنجید. برداشتن میانگین ممکن است درایهٔ منفی بسازد و فرض اولیهٔ NMF را تغییر دهد.
+
+:::
+
+## مثال حل‌شده
+
+
+:::::example
+برای $X=\begin{bmatrix}2&4\\1&2\end{bmatrix}$ یک تجزیهٔ رتبه‌یک دقیق بیابید.
+
+::::predict[مربع خطای تجزیهٔ مثال چیست؟]
+```quiz
+id: nonnegative-matrix-factorization-q1
+type: numeric
+answer: 0
+explain: حاصل‌ضرب دو عامل دقیقاً برابر X است.
+tags:
+- nonnegative-matrix-factorization
+```
+
+:::reveal
+$0$. حاصل‌ضرب دو عامل دقیقاً برابر X است.
+:::
+::::
+
+:::solution
+
+1. ستون دوم دو برابر ستون اول است، پس $W=(2,1)^\mathsf{T}$ انتخاب خوبی است.
+
+2. $H=(1,2)$ هر دو ستون را بازسازی می‌کند. خطای فروبنیوس صفر است.
+
+3. انتخاب $\widetilde W=(4,2)^\mathsf{T}$ و $\widetilde H=(1/2,1)$ همان بازسازی را می‌دهد.
+
+:::
+:::::
+
+:::pitfall
+ترتیب یا مقیاس اجزای NMF ممکن است بین اجراها عوض شود. خطای بازسازی کوچک به‌تنهایی معنی فیزیولوژیک یک الگو را تعیین نمی‌کند.
+:::
+
+:::summary
+NMF با قیود نامنفی نمایش افزایشی می‌سازد و با زیان و رتبهٔ انتخابی، مقداردهی اولیه و مقیاس عوامل تفسیر می‌شود.
+:::
+
+## آزمون پایان درس
+
+
+```quiz
+id: nonnegative-matrix-factorization-q2
+type: mcq
+prompt: اگر ستونی از W دوبرابر شود، برای ثابت ماندن بازسازی چه کنیم؟
+answer: 1
+choices:
+- سطر متناظر H دوبرابر شود
+- سطر متناظر H نصف شود
+- همهٔ سطرها پاک شوند
+explain: دو تغییر مقیاس همدیگر را خنثی می‌کنند.
+tags:
+- nonnegative-matrix-factorization
+```
+
+```quiz
+id: nonnegative-matrix-factorization-q3
+type: numeric
+prompt: برای ساخت X مثال، ضریب ستون دوم در H اولیه چند است؟
+answer: 2
+explain: ستون دوم X دو برابر ستون پایه است.
+tags:
+- nonnegative-matrix-factorization
+```
+
+```cards
+- id: nonnegative-matrix-factorization-c1
+  kind: apply
+  q: مربع خطای تجزیهٔ مثال چیست؟
+  a: $0$. حاصل‌ضرب دو عامل دقیقاً برابر X است.
+- id: nonnegative-matrix-factorization-c2
+  kind: why
+  q: اگر ستونی از W دوبرابر شود، برای ثابت ماندن بازسازی چه کنیم؟
+  a: سطر متناظر H نصف شود. دو تغییر مقیاس همدیگر را خنثی می‌کنند.
+- id: nonnegative-matrix-factorization-c3
+  kind: apply
+  q: برای ساخت X مثال، ضریب ستون دوم در H اولیه چند است؟
+  a: $2$. ستون دوم X دو برابر ستون پایه است.
+```
+@@@ en
+title: Nonnegative matrix factorization
+summary: Learn an additive low-rank representation for nonnegative data.
+objectives:
+- State the dimensions and constraints of NMF factors.
+- Explain scale ambiguity, objective values and initialization effects.
+@@@
+## Problem and meaning
+
+:::stage
+```widget vectors
+id: scene-nonnegative-matrix-factorization
+u:
+- 2
+- 1
+v:
+- 0
+- 0
+c:
+- 1
+- 0
+alt: Move the first coefficient from 1 to 2. The basis (2,1) generates both example columns. A negative weight violates the
+  additive model.
+caption: Move the first coefficient from 1 to 2. The basis (2,1) generates both example columns. A negative weight violates
+  the additive model.
+```
+:::
+
+:::definition
+
+For $X\in\mathbb R_+^{m\times n}$ and target rank $k$, choose $W\in\mathbb R_+^{m\times k}$ and $H\in\mathbb R_+^{k\times n}$ to make $\lVert X-WH\rVert_F^2$ small. The columns of $W$ are patterns and each column of $H$ weights those patterns for a sample. Nonnegativity makes the representation additive.
+
+:::
+
+## Solving and ambiguity
+
+:::definition
+
+Fixing one factor yields a nonnegative least-squares problem for the other. Alternating block updates are common. The squared loss is convex within either block and generally nonconvex jointly. A shared component permutation, or positive rescaling of one column of $W$ with compensating scaling of the corresponding row of $H$, preserves the product.
+
+:::
+
+## Data interpretation
+
+:::definition
+
+Counts and spectral power data can yield interpretable additive patterns. Check reconstruction and stability across multiple initializations. Mean subtraction can introduce negative entries and change the NMF problem.
+
+:::
+
+## Worked example
+
+
+:::::example
+Find an exact rank-one factorization of $X=\begin{bmatrix}2&4\\1&2\end{bmatrix}$.
+
+::::predict[What is the squared reconstruction error in the example?]
+```quiz
+id: nonnegative-matrix-factorization-q1
+type: numeric
+answer: 0
+explain: The product equals X exactly.
+tags:
+- nonnegative-matrix-factorization
+```
+
+:::reveal
+$0$. The product equals X exactly.
+:::
+::::
+
+:::solution
+
+1. The second column is twice the first, so choose $W=(2,1)^\mathsf{T}$.
+
+2. $H=(1,2)$ reconstructs both columns with zero Frobenius error.
+
+3. $\widetilde W=(4,2)^\mathsf{T}$ and $\widetilde H=(1/2,1)$ reconstruct the same matrix.
+
+:::
+:::::
+
+:::pitfall
+Component order and scale can change across runs. A small reconstruction error alone does not establish a physiological interpretation.
+:::
+
+:::summary
+NMF yields an additive representation. Rank, loss, initialization and factor scaling all shape its interpretation.
+:::
+
+## Lesson check
+
+
+```quiz
+id: nonnegative-matrix-factorization-q2
+type: mcq
+prompt: If a column of W is doubled, how do we preserve reconstruction?
+answer: 1
+choices:
+- Double the corresponding row of H
+- Halve the corresponding row of H
+- Delete all rows of H
+explain: Reciprocal rescaling preserves the product.
+tags:
+- nonnegative-matrix-factorization
+```
+
+```quiz
+id: nonnegative-matrix-factorization-q3
+type: numeric
+prompt: What is the second coefficient in the initial H?
+answer: 2
+explain: The second column is twice the chosen basis column.
+tags:
+- nonnegative-matrix-factorization
+```
+
+```cards
+- id: nonnegative-matrix-factorization-c1
+  kind: apply
+  q: What is the squared reconstruction error in the example?
+  a: $0$. The product equals X exactly.
+- id: nonnegative-matrix-factorization-c2
+  kind: why
+  q: If a column of W is doubled, how do we preserve reconstruction?
+  a: Halve the corresponding row of H. Reciprocal rescaling preserves the product.
+- id: nonnegative-matrix-factorization-c3
+  kind: apply
+  q: What is the second coefficient in the initial H?
+  a: $2$. The second column is twice the chosen basis column.
+```

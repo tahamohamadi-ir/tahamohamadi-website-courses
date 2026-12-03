@@ -1,0 +1,1438 @@
+@@@ bundle
+version: 2
+course: elementary-linear-algebra
+@@@
+@@@ chapter
+slug: supp-numerics
+position: 12
+source_ref: Larson 8e online Ch. 9–10; MIT 15.053; Netlib
+@@@
+@@@ fa
+title: بهینه‌سازی خطی و روش‌های عددی
+@@@
+@@@ en
+title: Linear Optimization and Numerical Methods
+@@@
+@@@ lesson
+slug: linear-programming-geometry
+chapter: supp-numerics
+minutes: 35
+source_ref: Larson 8e online Chapter 9; MIT 15.053 linear optimization
+concepts:
+- objective
+- feasible-region
+- vertex
+- boundedness
+requires:
+- gauss-jordan
+@@@
+@@@ fa
+title: هندسهٔ برنامه‌ریزی خطی
+summary: از قیدهای خطی، ناحیهٔ شدنی و حل بهینهٔ دوبعدی می‌سازیم.
+objectives:
+- نوع قید و جهت بیشینه‌سازی را به زبان ماتریسی بنویسید.
+- رأس‌های ناحیهٔ چندضلعی کراندار را برای حل بررسی کنید.
+@@@
+## مدل و قید
+
+::::stage
+```diagram
+id: scene-linear-programming-geometry-start
+view:
+- -0.7
+- 4.7
+- -0.7
+- 4.7
+items:
+- grid: 1
+- axis: true
+- polygon:
+  - - 0
+    - 0
+  - - 2
+    - 0
+  - - 2
+    - 2
+  - - 0
+    - 4
+  fill: 2
+  opacity: 0.18
+- line:
+  - 3
+  - 2
+  - 6
+  color: 1
+alt: ناحیهٔ شدنی و خط هدف با مقدار ۶. مقدار هدف در رأس‌ها قابل مقایسه است.
+caption: ناحیهٔ شدنی و خط هدف با مقدار ۶. مقدار هدف در رأس‌ها قابل مقایسه است.
+```
+
+:::hint[خط هدف را تا آخرین تماس ببر]
+```diagram
+id: scene-linear-programming-geometry-compare
+view:
+- -0.7
+- 4.7
+- -0.7
+- 4.7
+items:
+- grid: 1
+- axis: true
+- polygon:
+  - - 0
+    - 0
+  - - 2
+    - 0
+  - - 2
+    - 2
+  - - 0
+    - 4
+  fill: 2
+  opacity: 0.18
+- line:
+  - 3
+  - 2
+  - 10
+  color: 3
+- point:
+  - 2
+  - 2
+  label: (2, 2)
+  color: 3
+alt: خط با مقدار ۱۰ فقط رأس (۲،۲) را لمس می‌کند.
+caption: خط با مقدار ۱۰ فقط رأس (۲،۲) را لمس می‌کند.
+```
+:::
+::::
+
+:::definition
+
+صورت رایج $\max c^\mathsf{T}x$ با $Ax\le b$ و $x\ge0$ است. هر قید نیم‌فضا می‌سازد و تقاطع آن‌ها ناحیهٔ شدنی است. یک نقطه هنگام برابری دو طرف در قید فعال قرار می‌گیرد. خط‌های هم‌ارزشِ هدف در مدل دوبعدی بر بردار $c$ عمودند.
+
+:::
+
+## جست‌وجوی هندسی
+
+:::definition
+
+در یک چندضلعی شدنیِ ناتهی و کراندار، دست‌کم یک رأس مقدار بهینه را می‌دهد. رأس‌ها را از تقاطع مرز قیدها پیدا کنید، سپس شدنی بودن و مقدار هدف را جداگانه بسنجید. اگر خط هدف در بیشینه با یک ضلع هم‌راستا باشد، همهٔ نقاط آن ضلع بهینه‌اند.
+
+:::
+
+## حالت‌های مرزی
+
+:::definition
+
+ممکن است قیود هیچ نقطهٔ مشترکی نداشته باشند. شدنی بودن با وجود بهینه فرق دارد. در ناحیهٔ نامحدود ممکن است افزایش هدف نامحدود یا محدود باشد. برای تشخیص باید جهت‌های مجاز و اثر آن‌ها بر هدف را بررسی کرد.
+
+:::
+
+## مثال حل‌شده
+
+
+:::::example
+$3x+2y$ را با $x+y\le4$، $x\le2$ و $x,y\ge0$ بیشینه کنید.
+
+::::predict[مقدار بهینهٔ مثال چند است؟]
+```quiz
+id: linear-programming-geometry-q1
+type: numeric
+answer: 10
+explain: هر چهار رأس را در هدف جای‌گذاری کنید.
+tags:
+- linear-programming-geometry
+```
+
+:::reveal
+$10$. هر چهار رأس را در هدف جای‌گذاری کنید.
+:::
+::::
+
+:::solution
+
+1. رأس‌های شدنی $(0,0),(2,0),(2,2),(0,4)$ هستند.
+
+2. مقدارهای هدف به ترتیب ۰، ۶، ۱۰ و ۸ می‌شوند.
+
+3. بیشینه ۱۰ در $(2,2)$ حاصل می‌شود. قید مجموع و سقف $x$ فعال‌اند.
+
+:::
+:::::
+
+:::pitfall
+تقاطع هر دو خط مرزی الزاماً شدنی نیست. با همهٔ قیدها بررسی کنید.
+:::
+
+:::summary
+برنامه‌ریزی خطی یک هدف و یک مجموعهٔ قیود جدا دارد. در حالت دوبعدی کراندار، بررسی رأس‌های شدنی حل را می‌دهد.
+:::
+
+## آزمون پایان درس
+
+
+```quiz
+id: linear-programming-geometry-q2
+type: mcq
+prompt: نقطهٔ بهینهٔ مثال کدام است؟
+answer: 2
+choices:
+- مبدأ
+- صفر و چهار
+- دو و دو
+explain: نقطهٔ دو و دو هر دو قید بالایی را با برابری برآورده می‌کند.
+tags:
+- linear-programming-geometry
+```
+
+```quiz
+id: linear-programming-geometry-q3
+type: numeric
+prompt: در نقطهٔ بهینه از قید x+y<=4 چقدر ظرفیت می‌ماند؟
+answer: 0
+explain: مقدار جمع دقیقاً چهار است.
+tags:
+- linear-programming-geometry
+```
+
+```cards
+- id: linear-programming-geometry-c1
+  kind: apply
+  q: مقدار بهینهٔ مثال چند است؟
+  a: $10$. هر چهار رأس را در هدف جای‌گذاری کنید.
+- id: linear-programming-geometry-c2
+  kind: why
+  q: نقطهٔ بهینهٔ مثال کدام است؟
+  a: دو و دو. نقطهٔ دو و دو هر دو قید بالایی را با برابری برآورده می‌کند.
+- id: linear-programming-geometry-c3
+  kind: apply
+  q: در نقطهٔ بهینه از قید x+y<=4 چقدر ظرفیت می‌ماند؟
+  a: $0$. مقدار جمع دقیقاً چهار است.
+```
+@@@ en
+title: Geometry of linear programming
+summary: Build a feasible region from linear constraints and optimize a two-dimensional objective.
+objectives:
+- Write objectives and constraints in matrix form.
+- Find an optimum by testing vertices of a bounded polygon.
+@@@
+## Model and constraints
+
+::::stage
+```diagram
+id: scene-linear-programming-geometry-start
+view:
+- -0.7
+- 4.7
+- -0.7
+- 4.7
+items:
+- grid: 1
+- axis: true
+- polygon:
+  - - 0
+    - 0
+  - - 2
+    - 0
+  - - 2
+    - 2
+  - - 0
+    - 4
+  fill: 2
+  opacity: 0.18
+- line:
+  - 3
+  - 2
+  - 6
+  color: 1
+alt: The feasible region and objective line at level 6. Compare the objective at its vertices.
+caption: The feasible region and objective line at level 6. Compare the objective at its vertices.
+```
+
+:::hint[Move the objective line to its last contact]
+```diagram
+id: scene-linear-programming-geometry-compare
+view:
+- -0.7
+- 4.7
+- -0.7
+- 4.7
+items:
+- grid: 1
+- axis: true
+- polygon:
+  - - 0
+    - 0
+  - - 2
+    - 0
+  - - 2
+    - 2
+  - - 0
+    - 4
+  fill: 2
+  opacity: 0.18
+- line:
+  - 3
+  - 2
+  - 10
+  color: 3
+- point:
+  - 2
+  - 2
+  label: (2, 2)
+  color: 3
+alt: At objective value 10, the line touches only the vertex (2,2).
+caption: At objective value 10, the line touches only the vertex (2,2).
+```
+:::
+::::
+
+:::definition
+
+A common form is $\max c^\mathsf{T}x$ with $Ax\le b$ and $x\ge0$. Every inequality defines a half-space and their intersection is the feasible region. A constraint is active at equality. In two dimensions, level lines of the objective are perpendicular to $c$.
+
+:::
+
+## Geometric search
+
+:::definition
+
+For a nonempty bounded feasible polygon, at least one vertex is optimal. Intersect constraint boundaries, test feasibility, and evaluate the objective at feasible vertices. An optimal level line that coincides with an edge makes that entire edge optimal.
+
+:::
+
+## Edge cases
+
+:::definition
+
+Constraints can have no common point. A feasible region may be unbounded, with an objective that either has a finite optimum or grows without bound. Test the allowable directions and their effect on the objective.
+
+:::
+
+## Worked example
+
+
+:::::example
+Maximize $3x+2y$ subject to $x+y\le4$, $x\le2$, and $x,y\ge0$.
+
+::::predict[What is the optimal value?]
+```quiz
+id: linear-programming-geometry-q1
+type: numeric
+answer: 10
+explain: Evaluate the objective at all four feasible vertices.
+tags:
+- linear-programming-geometry
+```
+
+:::reveal
+$10$. Evaluate the objective at all four feasible vertices.
+:::
+::::
+
+:::solution
+
+1. The feasible vertices are $(0,0),(2,0),(2,2),(0,4)$.
+
+2. Their objective values are 0, 6, 10 and 8 respectively.
+
+3. The optimum is 10 at $(2,2)$. Both upper constraints are active.
+
+:::
+:::::
+
+:::pitfall
+An intersection of two constraint lines can violate others. Check every inequality.
+:::
+
+:::summary
+Linear programming models feasible choices and their objective values. Feasible vertices suffice in the bounded two-dimensional case.
+:::
+
+## Lesson check
+
+
+```quiz
+id: linear-programming-geometry-q2
+type: mcq
+prompt: Which point is optimal here?
+answer: 2
+choices:
+- The origin
+- Zero and four
+- Two and two
+explain: At two and two, both upper constraints bind.
+tags:
+- linear-programming-geometry
+```
+
+```quiz
+id: linear-programming-geometry-q3
+type: numeric
+prompt: How much slack remains in x+y<=4 at the optimum?
+answer: 0
+explain: The sum equals four.
+tags:
+- linear-programming-geometry
+```
+
+```cards
+- id: linear-programming-geometry-c1
+  kind: apply
+  q: What is the optimal value?
+  a: $10$. Evaluate the objective at all four feasible vertices.
+- id: linear-programming-geometry-c2
+  kind: why
+  q: Which point is optimal here?
+  a: Two and two. At two and two, both upper constraints bind.
+- id: linear-programming-geometry-c3
+  kind: apply
+  q: How much slack remains in x+y<=4 at the optimum?
+  a: $0$. The sum equals four.
+```
+@@@ lesson
+slug: simplex-slack-dual
+chapter: supp-numerics
+minutes: 39
+source_ref: Larson 8e online Chapter 9; MIT 15.053 simplex and duality
+concepts:
+- slack-variables
+- feasible-basis
+- simplex-pivot
+- dual-certificate
+requires:
+- linear-programming-geometry
+@@@
+@@@ fa
+title: سیمپلکس، متغیر کمکی و گواه دوگان
+summary: یک مسیر از جواب پایه‌ای آغازین تا رأس بهینه و گواه کران بالا طی می‌کنیم.
+objectives:
+- قید نامساوی را با متغیر کمکی برابری کنید.
+- یک محورگیری را تحلیل و با جواب دوگان کنترل کنید.
+@@@
+## فرم استاندارد و پایه
+
+::::stage
+```diagram
+id: scene-simplex-slack-dual-start
+view:
+- -0.6
+- 3.3
+- -0.65
+- 4.65
+items:
+- grid: 1
+- axis: true
+- polygon:
+  - - 0
+    - 0
+  - - 2
+    - 0
+  - - 2
+    - 2
+  - - 0
+    - 4
+  fill: 2
+  opacity: 0.18
+- vector:
+  - 2
+  - 0
+  color: 3
+  label: ''
+  from:
+  - 0
+  - 0
+- point:
+  - 2
+  - 0
+  label: (2, 0)
+  color: 3
+alt: پایهٔ متغیرهای کمکی در مبدأ است. محورگیری نخست روی یال پایین به (۲،۰) می‌رود.
+caption: پایهٔ متغیرهای کمکی در مبدأ است. محورگیری نخست روی یال پایین به (۲،۰) می‌رود.
+```
+
+:::hint[محورگیری دوم و گواه را ببین]
+```diagram
+id: scene-simplex-slack-dual-compare
+view:
+- -0.6
+- 3.3
+- -0.65
+- 4.65
+items:
+- grid: 1
+- axis: true
+- polygon:
+  - - 0
+    - 0
+  - - 2
+    - 0
+  - - 2
+    - 2
+  - - 0
+    - 4
+  fill: 2
+  opacity: 0.18
+- vector:
+  - 2
+  - 0
+  color: 3
+  label: ''
+  from:
+  - 0
+  - 0
+- vector:
+  - 0
+  - 2
+  color: 3
+  label: ''
+  from:
+  - 2
+  - 0
+- point:
+  - 2
+  - 2
+  label: (2, 2)
+  color: 3
+- line:
+  - 3
+  - 2
+  - 10
+  color: 4
+alt: محورگیری دوم به (۲،۲) می‌رسد. خط گواه دوگان 3x+2y=10 در این رأس فعال است.
+caption: محورگیری دوم به (۲،۲) می‌رسد. خط گواه دوگان 3x+2y=10 در این رأس فعال است.
+```
+:::
+::::
+
+:::definition
+
+قید $Ax\le b$ به $Ax+s=b$ با $s\ge0$ تبدیل می‌شود. اگر $b\ge0$ باشد، صفر گرفتن $x$ و پایه قرار دادن $s$ یک جواب پایه‌ای شدنی اولیه می‌دهد. ستون ورودی با توجه به بهبود هدف انتخاب می‌شود و کوچک‌ترین نسبت مجاز، متغیر خروجی را مشخص می‌کند.
+
+:::
+
+## محورگیری و گواه
+
+:::definition
+
+محورگیری متغیر ورودی را با سطر خروجی حل و در سطرهای دیگر جای‌گذاری می‌کند. برای مسئلهٔ بیشینه‌سازی، هر $u\ge0$ که $A^\mathsf{T}u\ge c$ باشد کران $c^\mathsf{T}x\le b^\mathsf{T}u$ را می‌دهد. اگر جواب شدنی اولیه و کران آن برابر باشند، هر دو بهینه‌اند.
+
+:::
+
+## فرض‌ها
+
+:::definition
+
+در مثالی که $b\ge0$ است، پایهٔ اولیه از متغیرهای کمکی می‌آید. اگر چنین جواب اولیه‌ای حاضر نباشد، فاز اول برای یافتن پایهٔ شدنی یا تشخیص نشدنی بودن است. نسبت صفر یا تساوی نسبت‌ها به انتخاب کنترل‌شدهٔ محور نیاز دارد.
+
+:::
+
+## مثال حل‌شده
+
+
+:::::example
+مسئلهٔ قبلی، $3x+2y$ با $x+y\le4$ و $x\le2$، را با متغیر کمکی حل کنید.
+
+::::predict[هنگام ورود x در گام اول، کمترین نسبت مجاز چند است؟]
+```quiz
+id: simplex-slack-dual-q1
+type: numeric
+answer: 2
+explain: نسبت‌ها چهار و دو هستند.
+tags:
+- simplex-slack-dual
+```
+
+:::reveal
+$2$. نسبت‌ها چهار و دو هستند.
+:::
+::::
+
+:::solution
+
+1. دو قید را $x+y+s_1=4$ و $x+s_2=2$ بنویسید. با ورود $x$، کمترین نسبت ۲ است و $s_2$ خارج می‌شود.
+
+2. $x=2-s_2$، سپس $y+s_1-s_2=2$ و هدف $6+2y-3s_2$ می‌شود. ورود $y$ و خروج $s_1$، هدف را به $10-2s_1-s_2$ می‌رساند.
+
+3. $s_1=s_2=0$ جواب $(2,2)$ می‌دهد. وزن قیود $u=(2,1)$ شدنیِ دوگان است و کران $4\cdot2+2\cdot1=10$ می‌دهد.
+
+:::
+:::::
+
+:::pitfall
+در آزمون نسبت فقط سطرهایی را در نظر بگیرید که افزایش متغیر ورودی در آن‌ها شدنی بودن را محدود می‌کند.
+:::
+
+:::summary
+سیمپلکس بین جواب‌های پایه‌ای حرکت می‌کند. جواب شدنی دوگان با ارزش برابر بهینگی را گواهی می‌کند.
+:::
+
+## آزمون پایان درس
+
+
+```quiz
+id: simplex-slack-dual-q2
+type: mcq
+prompt: برای تایید بهینگی کدام برابری کافی است؟
+answer: 0
+choices:
+- تساوی هدف دو جواب شدنی اولیه و دوگان
+- تساوی تعداد سطرها و ستون‌ها
+- تساوی همهٔ متغیرها
+explain: دوگان یک کران بالا برای همهٔ جواب‌های اولیه می‌دهد.
+tags:
+- simplex-slack-dual
+```
+
+```quiz
+id: simplex-slack-dual-q3
+type: numeric
+prompt: کران حاصل از وزن‌های دوگان مثال چند است؟
+answer: 10
+explain: چهار را در دو ضرب و دو را به آن اضافه کنید.
+tags:
+- simplex-slack-dual
+```
+
+```cards
+- id: simplex-slack-dual-c1
+  kind: apply
+  q: هنگام ورود x در گام اول، کمترین نسبت مجاز چند است؟
+  a: $2$. نسبت‌ها چهار و دو هستند.
+- id: simplex-slack-dual-c2
+  kind: why
+  q: برای تایید بهینگی کدام برابری کافی است؟
+  a: تساوی هدف دو جواب شدنی اولیه و دوگان. دوگان یک کران بالا برای همهٔ جواب‌های اولیه می‌دهد.
+- id: simplex-slack-dual-c3
+  kind: apply
+  q: کران حاصل از وزن‌های دوگان مثال چند است؟
+  a: $10$. چهار را در دو ضرب و دو را به آن اضافه کنید.
+```
+@@@ en
+title: Simplex pivots, slack variables and dual certificates
+summary: Move through basic feasible solutions and verify the optimum using an upper bound.
+objectives:
+- Convert inequalities to equalities with slack.
+- Analyze simplex pivots and certify the result with a dual solution.
+@@@
+## Standard form and a basis
+
+::::stage
+```diagram
+id: scene-simplex-slack-dual-start
+view:
+- -0.6
+- 3.3
+- -0.65
+- 4.65
+items:
+- grid: 1
+- axis: true
+- polygon:
+  - - 0
+    - 0
+  - - 2
+    - 0
+  - - 2
+    - 2
+  - - 0
+    - 4
+  fill: 2
+  opacity: 0.18
+- vector:
+  - 2
+  - 0
+  color: 3
+  label: ''
+  from:
+  - 0
+  - 0
+- point:
+  - 2
+  - 0
+  label: (2, 0)
+  color: 3
+alt: The slack basis starts at the origin. The first pivot moves along the bottom edge to (2,0).
+caption: The slack basis starts at the origin. The first pivot moves along the bottom edge to (2,0).
+```
+
+:::hint[Show the second pivot and certificate]
+```diagram
+id: scene-simplex-slack-dual-compare
+view:
+- -0.6
+- 3.3
+- -0.65
+- 4.65
+items:
+- grid: 1
+- axis: true
+- polygon:
+  - - 0
+    - 0
+  - - 2
+    - 0
+  - - 2
+    - 2
+  - - 0
+    - 4
+  fill: 2
+  opacity: 0.18
+- vector:
+  - 2
+  - 0
+  color: 3
+  label: ''
+  from:
+  - 0
+  - 0
+- vector:
+  - 0
+  - 2
+  color: 3
+  label: ''
+  from:
+  - 2
+  - 0
+- point:
+  - 2
+  - 2
+  label: (2, 2)
+  color: 3
+- line:
+  - 3
+  - 2
+  - 10
+  color: 4
+alt: The second pivot reaches (2,2), where the dual bound 3x+2y=10 is attained.
+caption: The second pivot reaches (2,2), where the dual bound 3x+2y=10 is attained.
+```
+:::
+::::
+
+:::definition
+
+Write $Ax+s=b$ with $s\ge0$ for $Ax\le b$. When $b\ge0$, setting $x=0$ and using $s$ as basic variables provides a feasible starting basis. Choose an improving entering variable. The smallest eligible ratio determines a leaving variable.
+
+:::
+
+## Pivot and certificate
+
+:::definition
+
+Solve the pivot equation for the entering variable and substitute into the other rows. In maximization, every $u\ge0$ with $A^\mathsf{T}u\ge c$ gives $c^\mathsf{T}x\le b^\mathsf{T}u$. Equal values at a feasible primal point and feasible dual point establish optimality.
+
+:::
+
+## Assumptions
+
+:::definition
+
+Here $b\ge0$ gives an initial slack basis. If one is unavailable, phase one searches for a feasible basis or establishes infeasibility. Zero ratios or ties need a consistent pivot rule.
+
+:::
+
+## Worked example
+
+
+:::::example
+Solve the previous problem, maximizing $3x+2y$ with $x+y\le4$ and $x\le2$, using slack variables.
+
+::::predict[What is the minimum eligible ratio when x enters first?]
+```quiz
+id: simplex-slack-dual-q1
+type: numeric
+answer: 2
+explain: The candidates are four and two.
+tags:
+- simplex-slack-dual
+```
+
+:::reveal
+$2$. The candidates are four and two.
+:::
+::::
+
+:::solution
+
+1. Write $x+y+s_1=4$ and $x+s_2=2$. Let $x$ enter. The minimum ratio is 2, so $s_2$ leaves.
+
+2. Substitute $x=2-s_2$ to obtain $y+s_1-s_2=2$ and objective $6+2y-3s_2$. Let $y$ enter and $s_1$ leave, giving $10-2s_1-s_2$.
+
+3. With $s_1=s_2=0$ the solution is $(2,2)$. Dual weights $u=(2,1)$ are feasible and give $4\cdot2+2\cdot1=10$.
+
+:::
+:::::
+
+:::pitfall
+In the ratio test, include only rows that restrict feasibility when the entering variable increases.
+:::
+
+:::summary
+Simplex moves through basic solutions. A matching feasible dual solution certifies optimality.
+:::
+
+## Lesson check
+
+
+```quiz
+id: simplex-slack-dual-q2
+type: mcq
+prompt: Which equality certifies optimality?
+answer: 0
+choices:
+- Matching feasible primal and dual objective values
+- Equal row and column counts
+- Equality of all variables
+explain: A feasible dual solution bounds every primal value.
+tags:
+- simplex-slack-dual
+```
+
+```quiz
+id: simplex-slack-dual-q3
+type: numeric
+prompt: What is the bound from the illustrated dual weights?
+answer: 10
+explain: Multiply four by two and add two.
+tags:
+- simplex-slack-dual
+```
+
+```cards
+- id: simplex-slack-dual-c1
+  kind: apply
+  q: What is the minimum eligible ratio when x enters first?
+  a: $2$. The candidates are four and two.
+- id: simplex-slack-dual-c2
+  kind: why
+  q: Which equality certifies optimality?
+  a: Matching feasible primal and dual objective values. A feasible dual solution bounds every primal value.
+- id: simplex-slack-dual-c3
+  kind: apply
+  q: What is the bound from the illustrated dual weights?
+  a: $10$. Multiply four by two and add two.
+```
+@@@ lesson
+slug: pivoting-and-iterative-solvers
+chapter: supp-numerics
+minutes: 40
+source_ref: Larson 8e online Chapter 10; Netlib Templates for the Solution of Linear Systems
+concepts:
+- partial-pivoting
+- residual
+- jacobi
+- gauss-seidel
+requires:
+- diagonalization-and-dynamics
+- gauss-jordan
+@@@
+@@@ fa
+title: محورگیری جزئی و روش‌های تکراری حل دستگاه
+summary: دقت حذف و شرط همگرایی حل تکراری را با مثال جداگانه بررسی می‌کنیم.
+objectives:
+- محورگیری جزئی را در حذف گوسی توضیح دهید.
+- یک دور ژاکوبی و گاوس–سایدل را حساب کنید.
+@@@
+## محورگیری در حذف
+
+:::stage
+```widget rowops
+id: scene-pivoting-and-iterative-solvers
+matrix:
+- - 4
+  - 1
+  - 6
+- - 1
+  - 3
+  - 8
+script:
+- add 2 1 -1/4
+- scale 2 4/11
+- add 1 2 -1
+- scale 1 1/4
+augment: true
+goal: rref
+alt: همان دستگاه را با حذف مستقیم حل کن. جواب دقیق را با گام اول ژاکوبی و گاوس–سایدل در متن مقایسه کن.
+caption: همان دستگاه را با حذف مستقیم حل کن. جواب دقیق را با گام اول ژاکوبی و گاوس–سایدل در متن مقایسه کن.
+```
+:::
+
+:::definition
+
+پیش از حذف در ستون جاری، سطر دارای بیشترین قدر مطلق محورِ موجود را بالا بیاورید. این کار ضریب حذف را در قدر مطلق حداکثر یک می‌کند و تقسیم بر محور کوچکِ اجتناب‌پذیر را کاهش می‌دهد. اگر همهٔ نامزدهای محور صفر باشند، دربارهٔ رتبه و سازگاری دستگاه بررسی جداگانه لازم است.
+
+:::
+
+## دو روش تکراری
+
+:::definition
+
+در ژاکوبی، هر معادله را برای متغیر قطری حل می‌کنیم و مؤلفه‌های دیگر را از بردار گام قبلی می‌خوانیم. گاوس–سایدل مؤلفه‌های تازهٔ همین دور را فوراً مصرف می‌کند. برای گام $x^{(k+1)}=Tx^{(k)}+d$، شرط $\rho(T)<1$ همگرایی از هر آغاز را تضمین می‌کند. غالبیت قطری سطریِ اکید برای هر دو روش کافی است.
+
+:::
+
+## سنجش جواب
+
+:::definition
+
+نرم باقیمانده $\lVert b-Ax^{(k)}\rVert$ را همراه تعداد گام، معیار توقف و مقیاس داده گزارش کنید. اگر جواب دقیق $x_*$ و $A$ وارون‌پذیر باشد، $x_*-x^{(k)}=A^{-1}(b-Ax^{(k)})$ است. در دستگاه بدوضع، باقیماندهٔ کوچک می‌تواند با خطای جواب بزرگ‌تر همراه باشد.
+
+:::
+
+## مثال حل‌شده
+
+
+:::::example
+برای $4x+y=6$ و $x+3y=8$ از $(0,0)$ یک دور از هر روش بزنید.
+
+::::predict[در مثال، شش برابر y بعد از نخستین دور گاوس–سایدل چند است؟]
+```quiz
+id: pivoting-and-iterative-solvers-q1
+type: numeric
+answer: 13
+explain: مقدار جدید x را در معادلهٔ دوم قرار دهید.
+tags:
+- pivoting-and-iterative-solvers
+```
+
+:::reveal
+$13$. مقدار جدید x را در معادلهٔ دوم قرار دهید.
+:::
+::::
+
+:::solution
+
+1. ژاکوبی هر دو بار صفر را به‌کار می‌برد و $(3/2,8/3)$ می‌دهد.
+
+2. گاوس–سایدل نخست $x=3/2$ و سپس $y=(8-3/2)/3=13/6$ می‌دهد.
+
+3. حل دقیق $(10/11,26/11)$ است. ماتریس اکیداً غالب قطری است و هر دو روش همگرا می‌شوند.
+
+:::
+:::::
+
+:::pitfall
+به‌روزرسانی مستقیم بردار در پیاده‌سازی ژاکوبی روش را به گاوس–سایدل تغییر می‌دهد. گام قدیم را جدا نگه دارید.
+:::
+
+:::summary
+محورگیری روش مستقیم را از محورهای کوچک دور می‌کند. روش تکراری تعادل میان همگرایی و هزینهٔ هر گام را می‌سنجد.
+:::
+
+## آزمون پایان درس
+
+
+```quiz
+id: pivoting-and-iterative-solvers-q2
+type: mcq
+prompt: کدام روش از مقدارهای تازهٔ همین دور استفاده می‌کند؟
+answer: 0
+choices:
+- گاوس–سایدل
+- ژاکوبی
+- هیچ‌کدام
+explain: همین تفاوت نتیجهٔ گام اول را در مثال عوض می‌کند.
+tags:
+- pivoting-and-iterative-solvers
+```
+
+```quiz
+id: pivoting-and-iterative-solvers-q3
+type: numeric
+prompt: سه برابر y بعد از نخستین دور ژاکوبی چند است؟
+answer: 8
+explain: متغیر x را از گام صفر بردارید.
+tags:
+- pivoting-and-iterative-solvers
+```
+
+```cards
+- id: pivoting-and-iterative-solvers-c1
+  kind: apply
+  q: در مثال، شش برابر y بعد از نخستین دور گاوس–سایدل چند است؟
+  a: $13$. مقدار جدید x را در معادلهٔ دوم قرار دهید.
+- id: pivoting-and-iterative-solvers-c2
+  kind: why
+  q: کدام روش از مقدارهای تازهٔ همین دور استفاده می‌کند؟
+  a: گاوس–سایدل. همین تفاوت نتیجهٔ گام اول را در مثال عوض می‌کند.
+- id: pivoting-and-iterative-solvers-c3
+  kind: apply
+  q: سه برابر y بعد از نخستین دور ژاکوبی چند است؟
+  a: $8$. متغیر x را از گام صفر بردارید.
+```
+@@@ en
+title: Partial pivoting and iterative linear solvers
+summary: Compare elimination safeguards with convergence of two stationary methods.
+objectives:
+- Explain partial pivoting in Gaussian elimination.
+- Perform one Jacobi and one Gauss–Seidel sweep.
+@@@
+## Pivoting in elimination
+
+:::stage
+```widget rowops
+id: scene-pivoting-and-iterative-solvers
+matrix:
+- - 4
+  - 1
+  - 6
+- - 1
+  - 3
+  - 8
+script:
+- add 2 1 -1/4
+- scale 2 4/11
+- add 1 2 -1
+- scale 1 1/4
+augment: true
+goal: rref
+alt: Solve the same system by direct elimination. Compare the exact result with the first Jacobi and Gauss–Seidel iterates
+  in the text.
+caption: Solve the same system by direct elimination. Compare the exact result with the first Jacobi and Gauss–Seidel iterates
+  in the text.
+```
+:::
+
+:::definition
+
+Before eliminating in a column, bring the largest available pivot magnitude upward. This keeps elimination multipliers at most one in magnitude and avoids unnecessarily dividing by a small pivot. A column with no nonzero pivot candidate requires checking rank and consistency.
+
+:::
+
+## Two stationary methods
+
+:::definition
+
+Jacobi solves each equation for the diagonal variable using the previous iterate for every other variable. Gauss–Seidel immediately uses updated entries from the current sweep. For $x^{(k+1)}=Tx^{(k)}+d$, $\rho(T)<1$ guarantees convergence from every start. Strict row diagonal dominance is sufficient for both methods.
+
+:::
+
+## Measuring the result
+
+:::definition
+
+Report $\lVert b-Ax^{(k)}\rVert$, iteration count, stopping criterion and data scale. For an invertible $A$ and exact $x_*$, $x_*-x^{(k)}=A^{-1}(b-Ax^{(k)})$. A small residual can coexist with a larger solution error in an ill-conditioned system.
+
+:::
+
+## Worked example
+
+
+:::::example
+Starting at $(0,0)$, perform one sweep of each method for $4x+y=6$ and $x+3y=8$.
+
+::::predict[What is six times y after the first Gauss–Seidel sweep?]
+```quiz
+id: pivoting-and-iterative-solvers-q1
+type: numeric
+answer: 13
+explain: Substitute the updated x in the second equation.
+tags:
+- pivoting-and-iterative-solvers
+```
+
+:::reveal
+$13$. Substitute the updated x in the second equation.
+:::
+::::
+
+:::solution
+
+1. Jacobi uses zeros for both other variables and obtains $(3/2,8/3)$.
+
+2. Gauss–Seidel uses $x=3/2$ immediately and computes $y=(8-3/2)/3=13/6$.
+
+3. The exact solution is $(10/11,26/11)$. Strict diagonal dominance guarantees convergence for both methods.
+
+:::
+:::::
+
+:::pitfall
+Updating the Jacobi vector in place during a sweep implements Gauss–Seidel instead. Preserve the previous iterate.
+:::
+
+:::summary
+Partial pivoting safeguards direct elimination. Iterative methods balance the cost of each sweep against the rate of convergence.
+:::
+
+## Lesson check
+
+
+```quiz
+id: pivoting-and-iterative-solvers-q2
+type: mcq
+prompt: Which method uses entries updated earlier in the same sweep?
+answer: 0
+choices:
+- Gauss–Seidel
+- Jacobi
+- Neither
+explain: This changes the first sweep in the example.
+tags:
+- pivoting-and-iterative-solvers
+```
+
+```quiz
+id: pivoting-and-iterative-solvers-q3
+type: numeric
+prompt: What is three times y after the first Jacobi sweep?
+answer: 8
+explain: Read x from the starting vector.
+tags:
+- pivoting-and-iterative-solvers
+```
+
+```cards
+- id: pivoting-and-iterative-solvers-c1
+  kind: apply
+  q: What is six times y after the first Gauss–Seidel sweep?
+  a: $13$. Substitute the updated x in the second equation.
+- id: pivoting-and-iterative-solvers-c2
+  kind: why
+  q: Which method uses entries updated earlier in the same sweep?
+  a: Gauss–Seidel. This changes the first sweep in the example.
+- id: pivoting-and-iterative-solvers-c3
+  kind: apply
+  q: What is three times y after the first Jacobi sweep?
+  a: $8$. Read x from the starting vector.
+```
+@@@ lesson
+slug: power-method
+chapter: supp-numerics
+minutes: 31
+source_ref: Larson 8e online Chapter 10; MIT 18.06 lectures 21–22
+concepts:
+- dominant-eigenvalue
+- power-iteration
+- rayleigh-quotient
+requires:
+- diagonalization-and-dynamics
+- hermitian-spectral-theorem
+@@@
+@@@ fa
+title: روش توانی برای ویژه‌مقدار غالب
+summary: اثر تکرار ماتریس و نرمال‌سازی را برای تخمین جهت ویژه بررسی می‌کنیم.
+objectives:
+- شرط شروع و جدایی قدر مطلق ویژه‌مقدارها را بیان کنید.
+- خارج‌قسمت ریلی و باقیماندهٔ یک تخمین را تفسیر کنید.
+@@@
+## تحلیل تکرار
+
+::::stage
+```diagram
+id: scene-power-method-start
+view:
+- -0.3
+- 3.4
+- -0.25
+- 2.8
+items:
+- grid: 1
+- axis: true
+- vector:
+  - 2
+  - 2
+  color: 1
+  label: k=0
+- vector:
+  - 2
+  - 0.8
+  color: 2
+  label: k=1
+alt: هر سه پیکان با مؤلفهٔ افقی ۲ رسم شده‌اند تا تغییر جهت دیده شود.
+caption: هر سه پیکان با مؤلفهٔ افقی ۲ رسم شده‌اند تا تغییر جهت دیده شود.
+```
+
+:::hint[تکرار دوم و شروع نامناسب را ببین]
+```diagram
+id: scene-power-method-compare
+view:
+- -0.3
+- 3.4
+- -0.25
+- 2.8
+items:
+- grid: 1
+- axis: true
+- vector:
+  - 2
+  - 0.32
+  color: 3
+  label: k=2
+- vector:
+  - 0
+  - 2
+  color: 4
+  label: (0, 1)
+alt: جهت تکرار دوم نزدیک‌تر به افق است. شروع از محور عمودی در همان جهت باقی می‌ماند.
+caption: جهت تکرار دوم نزدیک‌تر به افق است. شروع از محور عمودی در همان جهت باقی می‌ماند.
+```
+:::
+::::
+
+:::definition
+
+برای ماتریس حقیقی متقارن، بردار آغازین را بر پایهٔ ویژه‌بردارهای متعامد بنویسید. اعمال $A^k$ هر ضریب را در $\lambda_i^k$ ضرب می‌کند. اگر $\lvert\lambda_1\rvert>\lvert\lambda_2\rvert$ و مؤلفهٔ شروع در راستای اول ناصفر باشد، نسبت مؤلفه‌های دیگر به غالب به صفر میل می‌کند.
+
+:::
+
+## نرمال‌سازی و تخمین
+
+:::definition
+
+هر گام $w=Av$ و سپس $v=w/\lVert w\rVert$ است، در صورتی که $w\ne0$. تخمین ویژه‌مقدار از $\widehat\lambda=v^\mathsf{T}Av/(v^\mathsf{T}v)$ می‌آید. $\lVert Av-\widehat\lambda v\rVert$ انحراف رابطهٔ ویژه را می‌سنجد. برای مقدار غالب منفی، علامت بردار ممکن است جابه‌جا شود.
+
+:::
+
+## محدودیت و کاربرد
+
+:::definition
+
+نسبت $\lvert\lambda_2/\lambda_1\rvert$ نزدیک یک باعث کندی است. شروع عمود بر جهت غالب آن مؤلفه را در حساب دقیق بازیابی نمی‌کند. روی کوواریانس متقارن، این روش یک راه برای تخمین جهت اصلی است.
+
+:::
+
+## مثال حل‌شده
+
+
+:::::example
+برای $A=\operatorname{diag}(5,2)$ از $(1,1)$ دو گام بزنید.
+
+::::predict[ویژه‌مقدار غالب مثال چیست؟]
+```quiz
+id: power-method-q1
+type: numeric
+answer: 5
+explain: بزرگ‌ترین قدر مطلق میان درایه‌های قطری را پیدا کنید.
+tags:
+- power-method
+```
+
+:::reveal
+$5$. بزرگ‌ترین قدر مطلق میان درایه‌های قطری را پیدا کنید.
+:::
+::::
+
+:::solution
+
+1. پیش از نرمال‌سازی، جهت‌ها با $(5,2)$ و سپس $(25,4)$ متناسب‌اند.
+
+2. نسبت مؤلفهٔ دوم به اول از ۱ به $2/5$ و بعد $4/25$ می‌رسد.
+
+3. تخمین ریلی بعد از گام دوم $3157/641$ است و به ۵ نزدیک می‌شود.
+
+:::
+:::::
+
+:::pitfall
+شروع از $(0,1)$ جهت دوم را ثابت می‌گذارد و مقدار ۲ می‌دهد. بررسی چند شروع راهی برای سنجش حساسیت به حدس اولیه است.
+:::
+
+:::summary
+روش توانی جهت بیشترین قدرمطلق را برجسته می‌کند، مشروط به وجود آن جهت در بردار اولیه و جدایی طیف.
+:::
+
+## آزمون پایان درس
+
+
+```quiz
+id: power-method-q2
+type: mcq
+prompt: برای (0,1) تکرار به کدام جهت می‌ماند؟
+answer: 1
+choices:
+- محور اول
+- محور دوم
+- قطر اصلی
+explain: شروع روی ویژه‌بردار دوم است.
+tags:
+- power-method
+```
+
+```quiz
+id: power-method-q3
+type: numeric
+prompt: نمایش صحیح جهت گام دوم با مؤلفهٔ اول ۲۵، چه مؤلفهٔ دومی دارد؟
+answer: 4
+explain: در دو گام، مؤلفهٔ دوم دو بار در ۲ ضرب می‌شود.
+tags:
+- power-method
+```
+
+```cards
+- id: power-method-c1
+  kind: apply
+  q: ویژه‌مقدار غالب مثال چیست؟
+  a: $5$. بزرگ‌ترین قدر مطلق میان درایه‌های قطری را پیدا کنید.
+- id: power-method-c2
+  kind: why
+  q: برای (0,1) تکرار به کدام جهت می‌ماند؟
+  a: محور دوم. شروع روی ویژه‌بردار دوم است.
+- id: power-method-c3
+  kind: apply
+  q: نمایش صحیح جهت گام دوم با مؤلفهٔ اول ۲۵، چه مؤلفهٔ دومی دارد؟
+  a: $4$. در دو گام، مؤلفهٔ دوم دو بار در ۲ ضرب می‌شود.
+```
+@@@ en
+title: Power iteration for a dominant eigenvalue
+summary: Use repeated matrix multiplication and normalization to estimate an eigenpair.
+objectives:
+- State the starting-vector and magnitude-gap conditions.
+- Interpret a Rayleigh quotient and eigenpair residual.
+@@@
+## Iteration analysis
+
+::::stage
+```diagram
+id: scene-power-method-start
+view:
+- -0.3
+- 3.4
+- -0.25
+- 2.8
+items:
+- grid: 1
+- axis: true
+- vector:
+  - 2
+  - 2
+  color: 1
+  label: k=0
+- vector:
+  - 2
+  - 0.8
+  color: 2
+  label: k=1
+alt: All three rays are scaled to horizontal component 2 so the direction change is visible.
+caption: All three rays are scaled to horizontal component 2 so the direction change is visible.
+```
+
+:::hint[Show the second iterate and a failing start]
+```diagram
+id: scene-power-method-compare
+view:
+- -0.3
+- 3.4
+- -0.25
+- 2.8
+items:
+- grid: 1
+- axis: true
+- vector:
+  - 2
+  - 0.32
+  color: 3
+  label: k=2
+- vector:
+  - 0
+  - 2
+  color: 4
+  label: (0, 1)
+alt: The second iterate moves closer to horizontal. A start on the vertical axis stays vertical.
+caption: The second iterate moves closer to horizontal. A start on the vertical axis stays vertical.
+```
+:::
+::::
+
+:::definition
+
+For a real symmetric matrix, expand the start in orthonormal eigenvectors. Applying $A^k$ scales each coefficient by $\lambda_i^k$. If $\lvert\lambda_1\rvert>\lvert\lambda_2\rvert$ and the initial leading component is nonzero, the other components shrink relative to the leading one.
+
+:::
+
+## Normalization and estimation
+
+:::definition
+
+Set $w=Av$ and normalize $v=w/\lVert w\rVert$ when $w\ne0$. Estimate the value with $\widehat\lambda=v^\mathsf{T}Av/(v^\mathsf{T}v)$. Check the eigenpair residual $\lVert Av-\widehat\lambda v\rVert$. A negative dominant eigenvalue can make successive vector signs alternate.
+
+:::
+
+## Limitation and application
+
+:::definition
+
+When $\lvert\lambda_2/\lambda_1\rvert$ is near one, convergence can be slow. A start orthogonal to the leading direction cannot recover that component in exact arithmetic. On a covariance matrix this method can estimate its first principal axis.
+
+:::
+
+## Worked example
+
+
+:::::example
+Use two steps on $A=\operatorname{diag}(5,2)$ from $(1,1)$.
+
+::::predict[What is the dominant eigenvalue?]
+```quiz
+id: power-method-q1
+type: numeric
+answer: 5
+explain: Compare the magnitudes of the diagonal entries.
+tags:
+- power-method
+```
+
+:::reveal
+$5$. Compare the magnitudes of the diagonal entries.
+:::
+::::
+
+:::solution
+
+1. Before normalization the iterates point along $(5,2)$ and then $(25,4)$.
+
+2. The second-to-first coordinate ratio changes from 1 to $2/5$ and then to $4/25$.
+
+3. The second-step Rayleigh estimate is $3157/641$, approaching 5.
+
+:::
+:::::
+
+:::pitfall
+Starting with $(0,1)$ keeps the second direction and yields 2. Multiple restarts can reveal sensitivity to initialization.
+:::
+
+:::summary
+Power iteration emphasizes the largest-magnitude eigenvector when the start includes it and there is a magnitude gap.
+:::
+
+## Lesson check
+
+
+```quiz
+id: power-method-q2
+type: mcq
+prompt: Which direction remains fixed from the start (0,1)?
+answer: 1
+choices:
+- First axis
+- Second axis
+- Main diagonal
+explain: The starting vector is already the second eigenvector.
+tags:
+- power-method
+```
+
+```quiz
+id: power-method-q3
+type: numeric
+prompt: At step two, what is the second coordinate when the first is 25?
+answer: 4
+explain: The second coordinate is multiplied by two twice.
+tags:
+- power-method
+```
+
+```cards
+- id: power-method-c1
+  kind: apply
+  q: What is the dominant eigenvalue?
+  a: $5$. Compare the magnitudes of the diagonal entries.
+- id: power-method-c2
+  kind: why
+  q: Which direction remains fixed from the start (0,1)?
+  a: Second axis. The starting vector is already the second eigenvector.
+- id: power-method-c3
+  kind: apply
+  q: At step two, what is the second coordinate when the first is 25?
+  a: $4$. The second coordinate is multiplied by two twice.
+```

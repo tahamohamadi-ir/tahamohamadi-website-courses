@@ -1,0 +1,509 @@
+# Authoring guide: how to add a lesson or a course
+
+This file is for any writer, human or AI (ChatGPT, Claude, …), who adds teaching
+content to this repository. Read it fully before writing. Every rule here is
+checked by the website's importer, so a file that breaks a rule is rejected.
+
+The website is <https://tahamohammadi.ir/fa/education/>. Lessons are bilingual:
+Persian (`fa`) first, English (`en`) second.
+
+---
+
+## 0. The short version
+
+1. Find the course folder: `courses/<course-slug>/`.
+2. Open the chapter file the lesson belongs to in `courses/<course-slug>/chapters/`.
+3. Add the lesson at the right place in that file (lesson order in the file is the
+   order on the site). Use the template in section 6.
+4. If the lesson uses new terms, add them to `courses/<course-slug>/glossary.lmd`.
+5. Run `python scripts/lmdkit.py check`. Fix every `ERROR`.
+6. Commit on a new branch and open a pull request. Say which lessons you added.
+
+A new chapter is a new file in `chapters/` and a new line in `course.json` → `files`.
+A new course is a new folder with `course.json`, `chapters/` and `glossary.lmd`.
+
+---
+
+## 1. Repository layout
+
+```text
+courses/
+  <course-slug>/
+    course.json          course titles, description, source book, file order
+    chapters/
+      00-ch0.lmd         one chapter per file (a complete LMD bundle)
+      01-ch1.lmd
+      …
+    glossary.lmd         the course glossary (a bundle with one glossary block)
+scripts/lmdkit.py        check / build / outline
+dist/                    build output (not committed)
+```
+
+Each `.lmd` file is a **complete bundle** on its own: it starts with the
+`@@@ bundle` header, so any single file can be imported into the site by itself.
+`python scripts/lmdkit.py build <course-slug>` joins all files listed in
+`course.json` into `dist/<course-slug>.bundle.lmd`.
+
+`course.json`:
+
+```json
+{
+  "slug": "elementary-linear-algebra",
+  "locales": ["fa", "en"],
+  "title": { "fa": "…", "en": "…" },
+  "description": { "fa": "…", "en": "…" },
+  "level": "beginner",
+  "kind": "study",
+  "source": { "title": "…", "authors": "…", "edition": "…" },
+  "files": ["chapters/00-ch0.lmd", "…", "glossary.lmd"]
+}
+```
+
+`files` lists every content file, in order. A file not listed is not imported.
+
+---
+
+## 2. Bundle structure
+
+A bundle is plain UTF-8 text made of headers. A header opens with a line
+`@@@ <type>` and closes with a line that is exactly `@@@`. Between them is YAML.
+
+```text
+@@@ bundle
+version: 2
+course: elementary-linear-algebra
+@@@
+@@@ chapter
+slug: ch3
+position: 3
+source_ref: "Larson 8e, Ch. 3"
+@@@
+@@@ fa
+title: دترمینان‌ها
+summary: "یک جملهٔ کوتاه"
+@@@
+@@@ en
+title: Determinants
+summary: "One short sentence"
+@@@
+@@@ lesson
+slug: cofactor-expansion
+chapter: ch3
+minutes: 25
+source_ref: "§3.1"
+concepts: [determinant, cofactor]
+requires: [det-2x2]
+@@@
+@@@ fa
+title: بسط کوفاکتوری
+summary: "…"
+objectives:
+  - "…"
+@@@
+…Persian lesson body…
+@@@ en
+title: Cofactor expansion
+summary: "…"
+objectives:
+  - "…"
+@@@
+…English lesson body…
+```
+
+Rules:
+
+- `@@@ bundle` comes once, first. `version` is `2`; `course` is the course slug.
+- `@@@ chapter`: `slug`, `position` (integer, chapter order), optional `source_ref`.
+  Then `@@@ fa` and `@@@ en` with `title` and optional `summary`. Chapters have no body.
+- `@@@ lesson`: `slug`, `chapter`, optional `kind`, `minutes`, `source_ref`,
+  `concepts`, `requires`. Then `@@@ fa` and `@@@ en`, each followed by its body.
+  - `kind`: `lesson` (default, omit it), `review` (chapter review), `exam`
+    (chapter test: a run of quizzes the site turns into a scored exam), `lab`.
+  - `concepts`: 2–5 slugs of the main ideas. Reuse glossary slugs when they exist.
+  - `requires`: slugs of lessons in this course a reader should finish first.
+    They may be in another chapter file. Every slug must exist in the course.
+- Slugs: lowercase Latin letters, digits and single dashes (`row-echelon-form`).
+  A lesson slug is unique in the whole course. Never rename a published slug:
+  the URL and readers' saved progress hang on it.
+- A lesson appearing in a chapter file that already exists on the site is
+  **updated** when imported; a new slug is **created**.
+
+---
+
+## 3. Persian and English bodies must match
+
+The two bodies of a lesson are the same lesson in two languages. The importer
+compares them:
+
+- Same number of `##` steps, in the same order.
+- Same boxes (`:::name`), in the same order.
+- Same fences (`quiz`, `cards`, `widget`, `diagram`, `derive`, `chart`,
+  `conceptmap`) with the **same `id`**, in the same order.
+
+**Language-neutral data** (answers, numbers, matrices) is written once, in the
+Persian fence. In the English fence write `id` plus only the translatable fields;
+everything else is copied from Persian on import. If you repeat a neutral field in
+English it must be identical, or the import fails (`NEUTRAL_MISMATCH`).
+
+| fence | write in English (translatable) | taken from Persian (neutral) |
+|---|---|---|
+| `quiz` | `prompt`, `choices`, `explain`, `hint`, `feedback`, `model_answer`, `rubric`, `labels`, `items`, `left`, `right`, `bins`, `lines` | `type`, `answer`, `tol`, `points`, `tags`, `review`, `draw_on`, `tex`, … |
+| `cards` (each card, by `id`) | `q`, `a` | `kind` |
+| `widget <name>` | `caption`, `alt`, `labels`, `presets` | everything else |
+| `diagram` | `caption`, `alt`, and per item `label` / `text` (same item order) | geometry |
+| `chart` | `caption`, `alt`, `x`, series `name` | series `values` |
+| `derive` | write the full `steps` (`tex` + `note`) in both | — |
+| `conceptmap` | `nodes[].label` (same node order) | `nodes[].id`, `edges` |
+
+Fence ids are unique in the whole course, per language. Pattern:
+`ch<chapter>-l<lesson>-<kind><n>`, for example `ch3-l02-q1` (quiz),
+`ch3-l02-s1` (stage widget), `ch3-l02-d1` (derive), `ch3-l02-c1` (cards),
+`ch3-l02-p1` (predict quiz). Look at the ids already used in the chapter file and
+continue the numbering.
+
+---
+
+## 4. Lesson body syntax (LMD)
+
+LMD is Markdown with a few additions. **No raw HTML and no single `#` headings.**
+
+### 4.1 Steps
+
+Each `## Heading` starts a step. The site shows a lesson one step at a time.
+Text before the first `##` is the lesson intro.
+
+### 4.2 Math
+
+KaTeX LaTeX: inline `$…$`, display `$$…$$`. In YAML fences, inside double quotes,
+double every backslash (`"\\det A"`). In single quotes or in plain Markdown, write
+it once (`$\det A$`).
+
+- `\hl{…}` highlights part of a formula.
+- `\cl{name}{…}` colours a part. Names: `u i x a` → colour 1, `v j y b` → 2,
+  `w det p` → 3, `z r e` → 4; or a number `1`–`4`.
+
+### 4.3 Inline directives
+
+- `:en[Vector space]`: an English word inside Persian text (keeps direction right).
+- `:term[پایه]{id=basis}`: links a word to the glossary entry `basis`, with its
+  definition as a tooltip. Without `{id=…}` the id is the text, lower-cased with dashes.
+
+### 4.4 Boxes (container directives)
+
+```text
+:::definition[Title]
+Text…
+:::
+```
+
+Allowed boxes: `intuition`, `definition`, `theorem`, `proof`, `example`,
+`pitfall`, `note`, `summary`, `xray`, `feynman`, `stage`, `depth`, `level`,
+`exercise`, `hint`, `solution`, `predict`, `reveal`.
+
+A box inside a box: the **outer** one has one more colon.
+
+```text
+::::example[A 3×3 determinant]
+Compute …
+:::solution
+1. First step …
+2. Second step …
+:::
+::::
+```
+
+- `:::stage` holds a widget (or a diagram). The site pins it beside the text.
+- `::::depth` holds `:::level[Intuitive]`, `:::level[Rigorous]`, `:::level[Analogy]`:
+  the reader picks how deep to read.
+- `::::exercise[…]`: one quiz, then 2–3 `:::hint` boxes (each more direct), then
+  `:::solution`.
+- `:::solution` in an example: a numbered list of steps (the site reveals them one by one).
+- Predict box (the reader guesses before learning):
+
+  ```text
+  :::predict[If we swap two columns, what happens to the determinant?]
+  ```quiz
+  id: ch3-l01-p1
+  type: mcq
+  choices: ["It stays the same", "It changes sign", "It becomes zero"]
+  answer: 1
+  ```
+
+  :::reveal
+  The explanation shown after the guess.
+  :::
+  :::
+  ```
+
+  (In the English body the quiz has only `id` and `choices`.)
+
+Do not use `::figure`: images need an upload on the site first.
+
+### 4.5 Quizzes
+
+```quiz
+id: ch3-l02-q1
+type: mcq
+prompt: "Question text with $math$"
+choices: ["first", "second", "third"]
+answer: 1
+explain: "Shown after a correct answer"
+hint: "Shown after two wrong answers"
+tags: [cofactor]
+```
+
+`answer` indices start at 0. Types:
+
+| type | fields | `answer` |
+|---|---|---|
+| `mcq` | `choices` | index |
+| `multi` | `choices` | list of indices |
+| `tf` | — | `true` / `false` |
+| `numeric` | `tol` (optional) | number |
+| `vector` | `tol` (optional) | list of numbers |
+| `matrix` | `tol` (optional) | list of rows |
+| `order` | `items` | the item indices in the right order (each once) |
+| `match` | `left`, `right` | `[[leftIndex, rightIndex], …]`, one pair per left item |
+| `sort` | `bins`, `items` | a bin index for each item |
+| `spot` | `lines` (a worked solution, one step per line), `feedback: {"2": "why"}` | index of the wrong line |
+| `fill` | `tex` with one `\square` per blank | list of values, one per `\square` |
+| `text` | `model_answer`, `rubric` (optional) | — (self-checked) |
+
+Optional on any quiz: `points`, `tags`, `draw_on: <stage widget id>` (draws the
+answer on that stage), `feedback` (per choice), `review`.
+
+### 4.6 Review cards
+
+```cards
+- id: ch3-l02-c1
+  kind: why
+  q: "Why does a row of zeros give $\\det A=0$?"
+  a: "Expand along that row: every term has a zero factor."
+- id: ch3-l02-c2
+  kind: cloze
+  q: "The cofactor is $C_{ij}=(-1)^{i+j}{{M_{ij}}}$."
+- id: ch3-l02-c3
+  kind: apply
+  q: "…"
+  a: "…"
+```
+
+Each card needs `id` and `q`, plus `a` or a `{{cloze}}` in `q`. Kinds: `why`,
+`cloze`, `apply`. Cards feed the site's spaced-review page.
+
+### 4.7 Widgets (interactive scenes)
+
+Put each widget inside `:::stage … :::`. Every widget needs `id` and `caption` or `alt`.
+The site renders these four:
+
+```widget vectors
+id: ch4-l1-s1
+u: [2, 1]
+v: [-1, 2]
+c: [1, 1]
+caption: "Drag the sliders for c₁ and c₂"
+```
+
+```widget lines
+id: ch1-l1-s1
+eqs:
+  - [1, 1, 3]     # x + y = 3   (a, b, c) means ax + by = c
+  - [1, -1, 1]
+caption: "…"
+```
+
+```widget rowops
+id: ch1-l3-s1
+matrix: [[1, 2, 3], [2, 5, 8]]
+augment: true          # last column is the right-hand side
+goal: rref             # ref | rref | det | none
+script: ["add 2 1 -2", "add 1 2 -2"]   # optional guided moves, rows 1-based:
+                                         #   swap i j    Ri <-> Rj
+                                         #   scale i k   Ri <- k·Ri   (k may be 1/3)
+                                         #   add i j k   Ri <- Ri + k·Rj
+caption: "…"
+```
+
+```widget matrix2d
+id: ch3-l1-s1
+matrix: [[2, 1], [0, 1]]
+editable: true
+show: [grid, unit-square, basis, det]
+presets:
+  - { label: "Shear", matrix: [[1, 1], [0, 1]] }
+  - { label: "Reflect", matrix: [[0, 1], [1, 0]] }
+goal: { matrix: [[1, 0], [0, -1]], tol: 0.01 }   # optional challenge
+caption: "…"
+```
+
+Other widget names are accepted by the importer but **not drawn yet**
+(`plot`, `formula`, `hotspot`, …). Don't use them.
+
+### 4.8 Static figures: `diagram`
+
+```diagram
+id: ch4-l2-g1
+view: [-1, 5, -1, 4]          # xmin, xmax, ymin, ymax
+items:
+  - { grid: 1 }
+  - { axis: true }
+  - { vector: [3, 1], sym: u, label: "u" }
+  - { vector: [1, 2], from: [3, 1], sym: v, label: "v", dash: true }
+  - { point: [4, 3], label: "u+v", color: 3 }
+  - { segment: [[0, 0], [4, 3]] }
+  - { line: [1, -1, 0] }                     # ax + by = c
+  - { polygon: [[0,0],[3,1],[4,3],[1,2]], fill: 2, opacity: 0.15 }
+  - { circle: [0, 0], r: 1 }
+  - { arc: [0, 0], a: 0, b: 0.6, r: 0.6 }    # angle a→b in radians
+  - { text: "θ", at: [0.8, 0.3] }
+alt: "The parallelogram rule for u + v"
+caption: "…"
+```
+
+Colours come from `sym` (as in `\cl`) or `color: 1–4`.
+
+### 4.9 Step-by-step derivation: `derive`
+
+```derive
+id: ch3-l02-d1
+steps:
+  - tex: "\\det A = a_{11}C_{11}+a_{12}C_{12}+a_{13}C_{13}"
+    note: "Expand along row 1"
+  - tex: "= \\hl{-30}"
+    note: "Add the terms"
+```
+
+The reader steps through it line by line. Write full `steps` in both languages.
+
+### 4.10 Charts: `chart`
+
+```chart
+id: supp-fit-l1-ch1
+kind: line                 # bar | hbar | line | scatter | histogram
+x: ["1", "2", "3", "4"]
+series:
+  - { name: "data", values: [1.2, 1.9, 3.1, 3.9] }
+  - { name: "fit", values: [1.0, 2.0, 3.0, 4.0] }
+y: { min: 0, max: 5, unit: "" }
+alt: "Data points and the fitted line"
+caption: "…"
+```
+
+1–4 series. In English write `x`, series `name`, `alt`, `caption`.
+
+### 4.11 Concept map
+
+```conceptmap
+nodes:
+  - { id: minor, label: "Minor" }
+  - { id: cofactor, label: "Cofactor" }
+  - { id: det, label: "Determinant" }
+edges:
+  - [minor, cofactor]
+  - [cofactor, det]
+```
+
+---
+
+## 5. Glossary
+
+`courses/<course>/glossary.lmd` is a bundle with one glossary block:
+
+```text
+@@@ bundle
+version: 2
+course: elementary-linear-algebra
+@@@
+@@@ glossary
+terms:
+  - slug: basis
+    fa: پایه
+    en: Basis
+    def_fa: 'مجموعه‌ای مستقل خطی که فضا را پدید می‌آورد.'
+    def_en: 'A linearly independent set that spans the space.'
+@@@
+```
+
+- `slug` follows the slug rules and is unique; `fa` and `en` are the term names;
+  `def_fa` / `def_en` are one or two short sentences (inline math allowed).
+- Use single quotes around definitions so backslashes stay single
+  (`'$\det A$'`). Inside single quotes write an apostrophe as `''`.
+- Keep the list in alphabetical order of `slug`. Link to terms from lessons with
+  `:term[…]{id=slug}`.
+
+---
+
+## 6. Lesson template (pedagogy)
+
+Each `##` is one step and does one job. Persian headings shown; English uses the
+same structure.
+
+```text
+## (hook)              a short question or puzzle, best with a :::stage scene
+## شهود / Intuition     :::intuition — a mental picture or analogy, plus a :::stage
+## تعریف / Definition   :::definition[…] or :::theorem[…]; ::::depth for levels
+## مثال / Example       ::::example[…] with :::solution (numbered steps); a derive fence helps
+## دام / Pitfall        :::pitfall — one common mistake and why it is wrong
+## بررسی / Check        two short quizzes of two different types
+## تمرین / Practice     ::::exercise[…]: one quiz, 2–3 :::hint, :::solution
+## جمع‌بندی / Summary    :::summary with 3–5 points, and a cards fence (≥ 3 cards)
+```
+
+The importer warns (it does not fail) when a normal lesson lacks any of:
+a `:::stage` with a widget; ≥ 3 quizzes of ≥ 2 types; a `:::solution` with a
+numbered list in each example; a `:::hint` in each exercise; a `:::pitfall`;
+a `:::summary`; ≥ 3 cards; `alt` or `caption` on every widget; a `:::predict`.
+It also warns about more than 3 plain paragraphs in a row: break text up with a
+box, display math or a fence.
+
+Good examples to copy the style from:
+`courses/elementary-linear-algebra/chapters/03-ch3.lmd` (determinants) and
+`chapters/04-ch4.lmd` (vector spaces).
+
+---
+
+## 7. Content rules
+
+- **Write in your own words.** Never copy text, examples or exercises from a
+  textbook, lecture slides or another site. Use fresh numbers in examples and
+  exercises; cite the section in `source_ref` (e.g. `"§3.2"`).
+- **Check every number.** Recompute every answer, determinant, inverse and
+  eigenvalue. A wrong `answer` field marks correct readers wrong.
+- **Tone:** simple, short, active sentences. One idea per step. Natural English,
+  not a word-by-word translation of the Persian (or the reverse).
+- **Persian:** standard Persian with half-spaces (ZWNJ) where needed (`می‌شود`,
+  `ماتریس‌ها`). Math stays in `$…$`, left-to-right, as usual.
+- No HTML, no external images, no links to private material.
+
+---
+
+## 8. Checking your work
+
+```bash
+pip install pyyaml
+python scripts/lmdkit.py check                     # every course
+python scripts/lmdkit.py outline elementary-linear-algebra
+python scripts/lmdkit.py build elementary-linear-algebra
+```
+
+`check` finds structure errors, slug problems, unknown `requires`, duplicate ids
+and fa/en mismatches (step counts and fence sequences). The site's importer is
+stricter (it also validates every quiz, widget and box), so the site owner runs
+the full check during import. CI runs `check` on every pull request.
+
+---
+
+## 9. How content reaches the site (for the site owner)
+
+The site's database stays the live source; this repository is where content is
+written and reviewed. To publish a merged change:
+
+```bash
+# on the server, from the CMS container
+python manage.py lmd_bundle_check chapter.lmd --json        # full check
+python manage.py lmd_bundle_import --course <slug> - < chapter.lmd \
+    [--accept-warnings] [--update-published] [--publish]
+```
+
+or paste one chapter file into the admin panel → course editor → *Import chapter*
+→ *Check* → *Import*. Then rebuild the public site.
