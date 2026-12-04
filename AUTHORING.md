@@ -563,25 +563,40 @@ python scripts/lmdkit.py build elementary-linear-algebra
 
 `check` finds structure errors, slug problems, unknown `requires`, duplicate ids
 and fa/en mismatches (step counts and fence sequences). The site's importer is
-stricter (it also validates every quiz, widget and box), so the site owner runs
-the full check during import. CI runs `check` on every pull request.
+stricter (it also validates every quiz, widget and box); the `sync to site`
+workflow runs that full check as a dry run on pull requests (§9). CI runs
+`check` on every pull request.
 
 ---
 
 ## 9. How content reaches the site (for the site owner)
 
-The site's database stays the live source; this repository is where content is
-written and reviewed. To publish a merged change:
+This repository is the only place lesson text is written. The site's database
+holds what is published, and the admin panel stays the place to review and
+publish. The `sync to site` workflow connects the two:
+
+- **Pull request** (from a branch of this repository): a dry run. The site runs
+  its full check (every quiz, widget and box) and the job summary lists what
+  would change. Nothing is written.
+- **Merge to `main`**: each course bundle is sent to the site.
+  - A **new** lesson or chapter arrives as a **draft**. Review it and press
+    *Publish both languages* in the admin.
+  - A lesson that is **already live** takes the new text and is published again.
+  - A lesson removed from this repository is **not** deleted on the site; the
+    summary lists it so it can be unpublished in the admin.
+- **Run workflow** (Actions tab): a dry run by default; untick it to sync now.
+
+The site rebuilds when a sync republishes a lesson or changes a chapter (this
+needs the site's build token; without it, run *Deploy production* in the site
+repository). Don't edit lesson text in the admin: the next sync overwrites it.
+
+Setup (once): the repository secret `LEARNING_SYNC_TOKEN` must equal the site's
+`LEARNING_SYNC_TOKEN`. The optional variable `LEARNING_SYNC_URL` points at
+another site (default `https://tahamohamadi.ir/api/learning/bundle-sync`).
+
+By hand, on the server, the same import is still available:
 
 ```bash
-# on the server, from the CMS container
-python manage.py lmd_bundle_check chapter.lmd --json        # full check
 python manage.py lmd_bundle_import --course <slug> - < chapter.lmd \
     [--accept-warnings] [--update-published] [--publish]
 ```
-
-A published lesson keeps its public snapshot until it is published again, so an
-edit to live lessons needs both `--update-published` and `--publish`.
-
-Or paste one chapter file into the admin panel → course editor → *Import chapter*
-→ *Check* → *Import*. Then rebuild the public site.

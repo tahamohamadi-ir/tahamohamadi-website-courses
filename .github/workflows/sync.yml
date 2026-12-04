@@ -1,0 +1,70 @@
+name: sync to site
+
+# Sends every course bundle to the website after a merge to main. New lessons
+# arrive as drafts (published from the site's admin); lessons that are already
+# live take the new text and are published again. Pull requests from branches
+# of this repository get a dry run, so the site's full check runs before merge.
+# Pull requests from forks get no secrets and are skipped.
+
+on:
+  push:
+    branches: [main]
+    paths: ["courses/**"]
+  pull_request:
+    paths: ["courses/**"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Check only, write nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-to-site-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - run: python scripts/lmdkit.py check
+      - name: Send each course
+        env:
+          TOKEN: ${{ secrets.LEARNING_SYNC_TOKEN }}
+          URL: ${{ vars.LEARNING_SYNC_URL || 'https://tahamohamadi.ir/api/learning/bundle-sync' }}
+          DRY: ${{ (github.event_name == 'pull_request' || inputs.dry_run) && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TOKEN" ]; then
+            echo "::error::The LEARNING_SYNC_TOKEN secret is not set."
+            exit 1
+          fi
+          status=0
+          for dir in courses/*/; do
+            slug=$(basename "$dir")
+            python scripts/lmdkit.py build "$slug"
+            code=$(curl -sS -o out.json -w '%{http_code}' --max-time 300 \
+              -H "Authorization: Bearer $TOKEN" \
+              -H "Content-Type: text/plain; charset=utf-8" \
+              --data-binary "@dist/$slug.bundle.lmd" \
+              --url-query "course=$slug" \
+              --url-query "source=$GITHUB_REPOSITORY:courses/$slug" \
+              --url-query "dryRun=$DRY" \
+              "$URL") || code=000
+            python scripts/sync_report.py "$slug" "$code" out.json >> "$GITHUB_STEP_SUMMARY" || true
+            python scripts/sync_report.py "$slug" "$code" out.json || true
+            if [ "$code" != 200 ]; then
+              echo "::error::$slug: the site answered $code"
+              status=1
+            fi
+          done
+          exit $status
