@@ -1,8 +1,8 @@
 # Authoring guide: how to add a lesson or a course
 
 This file is for any writer, human or AI (ChatGPT, Claude, …), who adds teaching
-content to this repository. Read it fully before writing. Every rule here is
-checked by the website's importer, so a file that breaks a rule is rejected.
+content to this repository. Read it fully before writing. The importer validates bundle and lesson syntax. Teaching quality, factual
+accuracy and the use of sources require editorial review.
 
 The website is <https://tahamohamadi.ir/fa/education/>. Lessons are bilingual:
 Persian (`fa`) first, English (`en`) second.
@@ -607,6 +607,35 @@ Good examples to copy the style from:
 `chapters/04-ch4.lmd` (vector spaces).
 
 ---
+
+### Lessons for self-study, classes and mentoring
+
+A reader should be able to open the lesson directly, identify what they will
+learn and check their own work. Write a standalone title, a short summary,
+observable objectives and a source reference. Put existing prerequisite lesson
+slugs in `requires`. Describe any other required knowledge or tools in the body.
+
+- A conceptual lesson (`kind: lesson` or omitted) follows the template above.
+- A project tutorial (`kind: lab`) includes the task, a reproducible input and
+  procedure, expected output, an independent exercise and a worked solution or
+  grading criteria. When a tool or widget is involved, include exact expected
+  values or a static example that can be used without it.
+- A review or exam (`review` or `exam`) states the scope and shows how readers
+  can check their answers. Preserve the order and scoring between languages.
+
+Keep published slugs stable when you revise a lesson so a syllabus or mentoring
+assignment still points to the same page. Before distributing a link, open the
+published page in each available language and check the title, prerequisites,
+exercise and answer. Use the lesson page's citation when adding it to a syllabus.
+
+### برای تألیف و معرفی درس به دانشجو
+
+عنوان و خلاصه باید برای ورود مستقیم به درس قابل فهم باشند. هدفی بنویس که
+بتوان در تمرین سنجید. درس‌های پیش‌نیاز را در `requires` و دانش یا ابزار
+لازم را در متن بیاور. در آموزش عملی، ورودی، مراحل، خروجی مورد انتظار،
+تمرین مستقل و معیار بررسی پاسخ را مشخص کن. پس از انتشار، پیوند هر زبان
+را باز کن و متن، تمرین و پاسخ را بررسی کن. برای معرفی در سرفصل از بخش
+«ارجاع به این درس» استفاده کن.
 
 ## 7. Content rules
 
