@@ -5,7 +5,7 @@ Bilingual (Persian / English) interactive courses for
 
 | course | folder | chapters | lessons |
 |---|---|---|---|
-| Elementary Linear Algebra · جبر خطی مقدماتی | [`courses/elementary-linear-algebra`](courses/elementary-linear-algebra) | 13 | 67 |
+| Elementary Linear Algebra · جبر خطی مقدماتی | [`courses/elementary-linear-algebra`](courses/elementary-linear-algebra) | 13 | 68 |
 
 - **Writing or adding a lesson:** read [`AUTHORING.md`](AUTHORING.md) (full syntax, rules and template).
 - **Using ChatGPT or another AI:** give it [`PROMPT.md`](PROMPT.md) and this repository.
