@@ -1,0 +1,2252 @@
+@@@ bundle
+version: 2
+course: cognitive-neuroscience
+@@@
+@@@ chapter
+slug: ch4
+position: 4
+source_ref: GIM 5e, Ch. 3
+@@@
+@@@ fa
+title: الکتروفیزیولوژی؛ از امواج مغزی تا EEG کمّی
+summary: تاریخچهٔ ثبت الکتریکی مغز، سامانهٔ ۱۰-۲۰، باندهای EEG، پتانسیل‌های وابسته به رویداد، تحلیل فوریه، مونتاژ و مرجع، و آرتیفکت‌ها.
+@@@
+@@@ en
+title: Electrophysiology; From Brain Waves to Quantitative EEG
+summary: The history of recording the brain's electricity, the 10-20 system, EEG bands, event-related potentials, Fourier analysis, montages and references, and artifacts.
+@@@
+@@@ lesson
+slug: recording-history
+chapter: ch4
+minutes: 20
+source_ref: GIM 5e, Ch. 3
+concepts: [eeg, ecog, single-unit-recording, neural-synchrony]
+requires: [neuro-methods]
+@@@
+@@@ fa
+title: از تک‌نورون تا پوست سر؛ تاریخچهٔ ثبت مغز
+summary: ادریان، برگر و نخستین EEG، الکتروکورتیکوگرافی پنفیلد، ثبت تک‌نورون هیوبل و ویزل، و این‌که EEG دقیقاً چه چیزی را می‌بیند.
+objectives:
+- مرتب کردن نقطه‌عطف‌های تاریخ ثبت الکتریکی مغز
+- مقایسهٔ ثبت درون‌جمجمه‌ای و ثبت از پوست سر
+- توضیح این‌که چرا EEG فقط فعالیت هم‌زمان جمعیت‌های بزرگ نورونی را می‌بیند
+@@@
+## پسری با چشم‌های بسته
+
+در ۱۹۲۹ روان‌پزشکی آلمانی به نام هانس برگر الکترودهایی روی سر پسرش گذاشت. وقتی پسر چشم‌هایش را بست، موجی منظم با حدود ده نوسان در ثانیه پیدا شد. وقتی چشم‌ها را باز کرد، موج ناپدید شد و جایش فعالیتی سریع و نامنظم آمد. این نخستین EEG انسان بود.
+
+:::predict[ولتاژی که روی پوست سر اندازه می‌گیریم، در مقایسه با ولتاژ مستقیم روی سطح مغز چقدر است؟]
+```quiz
+id: ch4-l01-p1
+type: mcq
+choices: ["تقریباً همان", "حدود هزار برابر کوچک‌تر (میکروولت در برابر میلی‌ولت)", "بزرگ‌تر، چون پوست رساناست"]
+answer: 1
+```
+
+:::reveal
+ولتاژ روی قشر مغز در حد **میلی‌ولت** است و روی پوست سر در حد **میکروولت**. مایع مغزی، استخوان، پوست و ماهیچه سیگنال را تضعیف و پخش می‌کنند. برای همین برگر به تقویت‌کنندهٔ حساس نیاز داشت.
+:::
+:::
+
+## شهود: هم‌خوانی جمعیت
+
+:::intuition[شهود]
+در ورزشگاه، یک تماشاگر تنها از بیرون شنیده نمی‌شود. ولی وقتی ده هزار نفر **هم‌زمان** فریاد می‌زنند، صدا تا کیلومترها می‌رود. اگر همان ده هزار نفر هرکدام در لحظه‌ای جدا داد بزنند، فقط همهمه می‌شنوی. EEG هم فقط وقتی چیزی می‌بیند که میلیون‌ها نورون **هم‌گام** فعال شوند.
+:::
+
+:::stage
+```widget plot
+id: ch4-l01-s1
+fns:
+  - { f: "x", label: "هم‌فاز (هم‌زمان)" }
+  - { f: "sqrt(x)", label: "فاز تصادفی" }
+params: { n: [1, 100, 1, 25] }
+x: [1, 100]
+y: [0, 100]
+trace: { fn: 1, var: n }
+caption: "دامنهٔ مجموع $N$ منبع برابر (محور افقی $N$). منابع هم‌فاز $N$ برابر جمع می‌شوند و منابع با فاز تصادفی فقط حدود $\\sqrt N$ برابر. نقطه را روی منحنی پایینی بکش."
+alt: "مقایسهٔ رشد خطی و رشد جذری دامنهٔ مجموع منابع"
+```
+:::
+
+با :num[10000]{#nn min=100 max=1000000 step=100} نورون، جمع هم‌فاز :out{e="nn" digits=0} واحد می‌شود و جمع با فاز تصادفی حدود :out{e="sqrt(nn)" digits=0} واحد؛ یعنی :out{e="sqrt(nn)" digits=0} برابر فرق.
+
+## نقطه‌عطف‌ها
+
+1. **ادریان** (دههٔ ۱۹۲۰): از نخستین کسانی که پتانسیل یک تار عصبی تنها را ثبت کرد.
+2. **برگر** (۱۹۲۹): با روش ادریان و تقویت‌کنندهٔ قوی، نخستین EEG انسان و موج **آلفا** (۸ تا ۱۲ هرتز با چشم بسته) را ثبت کرد؛ او را پدر EEG می‌دانند. باز کردن چشم آلفا را قطع می‌کرد و فعالیت سریع‌ترِ بتا و گاما جایش می‌نشست.
+3. **پنفیلد** (دههٔ ۱۹۵۰): :term[الکتروکورتیکوگرافی]{id=ecog} (ECoG) را در جراحی صرع به کار برد: ثبت مستقیم از سطح قشر تا کانون صرعی پیدا شود و نواحی حیاتی زبان و ادراک آسیب نبینند. قشر مغز گیرندهٔ درد ندارد، پس این کاوش بی‌درد است.
+4. **هیوبل و ویزل** (۱۹۶۲): با :term[ثبت تک‌نورون]{id=single-unit-recording} در قشر بینایی گربه، آشکارسازهای ویژگی را یافتند.
+5. **امروز:** الکترودهای عمقی پیش از جراحی در بیماران صرعیِ درمان‌ناپذیر کاشته می‌شوند و گاهی ثبت تک‌نورون در انسان را ممکن می‌کنند؛ مثلاً دربارهٔ ادراک آگاهانه و ناآگاهانه. در میمون، ثبت تک‌نورون در قشر پیش‌پیشانی حافظهٔ کاری را نشان داده است.
+
+:::definition[EEG چه می‌سنجد؟]
+:term[EEG]{id=eeg} تفاوت ولتاژ میان دو نقطه روی سر را در طول زمان ثبت می‌کند. منبعش شلیک تک‌نورون‌ها نیست، بلکه میدان الکتریکیِ جریان‌های :term[هم‌زمان]{id=neural-synchrony} در جمعیت‌های بزرگ نورونی است. EEG پوست سر ابزار استاندارد پزشکی است: با فقط ۲۱ الکترود می‌توان آسیب مغزی، کما، خواب و بیداری و فعالیت صرعی را دید.
+:::
+
+:::note[بحثی باز]
+بعضی پژوهشگران می‌گویند واحد اصلی، اسپایک یک نورون است؛ بعضی جریان‌های تدریجی دندریت‌ها را هم پردازش اطلاعات می‌دانند؛ و بسیاری فکر می‌کنند فرایندهای واقعی مغز در سطح **جمعیت** نورون‌ها رخ می‌دهد. پریدن از یک نورون به ده‌ها میلیارد نورون کار پرخطری است.
+:::
+
+## مثال: چرا هم‌زمانی مهم است؟
+
+::::example[مثال حل‌شده]
+ده هزار نورون را در نظر بگیر که هر کدام سهم یک واحد در ولتاژ سطح دارند. اگر هم‌فاز باشند، مجموع چقدر است؟ اگر فازشان تصادفی باشد چه؟ نسبت این دو چقدر است؟
+
+:::solution
+1. هم‌فاز: سهم‌ها مستقیم جمع می‌شوند: $10000$ واحد.
+2. فاز تصادفی: سهم‌ها بیشتر هم را خنثی می‌کنند و مجموع حدود $\sqrt{10000}=100$ واحد است.
+3. نسبت: $10000/100=100$. هم‌زمانی سیگنال را صد برابر قوی‌تر می‌کند.
+:::
+::::
+
+## دام
+
+:::pitfall[دام رایج: EEG شلیک نورون‌ها یا فکرها را می‌خواند]
+EEG پوست سر نه اسپایک تک‌نورون‌ها را می‌بیند و نه «محتوای فکر» را. جمعِ جریان‌های هم‌زمانِ جمعیت‌های بزرگ را از پشت لایه‌های بافت می‌بیند. ثبت مستقیم (ECoG، الکترود عمقی) دقیق‌تر است ولی به جراحی نیاز دارد و فقط با ضرورت پزشکی در انسان انجام می‌شود.
+:::
+
+## بررسی
+
+```quiz
+id: ch4-l01-q1
+type: order
+prompt: "این رویدادها را به ترتیب زمان مرتب کن."
+items: ["ثبت تک‌نورون در قشر بینایی گربه", "نخستین EEG انسان", "ECoG در جراحی صرع", "ثبت پتانسیل یک تار عصبی تنها"]
+answer: [3, 1, 2, 0]
+explain: "ادریان (دههٔ ۱۹۲۰) ← برگر (۱۹۲۹) ← پنفیلد (دههٔ ۱۹۵۰) ← هیوبل و ویزل (۱۹۶۲)."
+tags: [eeg]
+```
+
+```quiz
+id: ch4-l01-q2
+type: mcq
+prompt: "چرا در ECoG بیمار هوشیار هنگام تحریک سطح قشر درد حس نمی‌کند؟"
+choices: ["چون بیهوشی کامل دارد", "چون خود قشر مغز گیرندهٔ درد ندارد", "چون جریان بسیار ضعیف است"]
+answer: 1
+explain: "بافت قشر گیرندهٔ درد ندارد؛ برای همین کاوش سطح قشر در بیمار هوشیار ممکن است."
+tags: [ecog]
+```
+
+## تمرین
+
+::::exercise[تمرین]
+```quiz
+id: ch4-l01-q3
+type: numeric
+prompt: "۴۰۰ منبع برابر داریم. مجموع هم‌فاز چند برابر مجموع با فاز تصادفی است؟"
+answer: 20
+explain: "هم‌فاز $400$ و فاز تصادفی $\\sqrt{400}=20$؛ نسبت $400/20=20$."
+tags: [neural-synchrony]
+```
+
+:::hint
+مجموع هم‌فاز $N$ است و مجموع تصادفی حدود $\sqrt N$.
+:::
+
+:::hint
+نسبت $N/\sqrt N=\sqrt N$ است.
+:::
+
+:::solution
+1. هم‌فاز: $400$.
+2. فاز تصادفی: $\sqrt{400}=20$.
+3. نسبت: $400/20=20$.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary[جمع‌بندی]
+- برگر در ۱۹۲۹ نخستین EEG انسان و موج آلفا را ثبت کرد.
+- ECoG و الکترودهای عمقی سیگنال را مستقیم و در حد میلی‌ولت می‌گیرند ولی جراحی لازم دارند.
+- ثبت تک‌نورون (هیوبل و ویزل) آشکارسازهای ویژگی را نشان داد.
+- EEG پوست سر میکروولتی است و فقط فعالیت هم‌زمان جمعیت‌های بزرگ را می‌بیند.
+:::
+
+```cards
+- id: ch4-l01-c1
+  kind: why
+  q: 'چرا EEG فقط فعالیت هم‌زمان را می‌بیند؟'
+  a: 'سهم منابع هم‌فاز $N$ برابر جمع می‌شود ولی منابع با فاز تصادفی همدیگر را خنثی می‌کنند و فقط حدود $\sqrt N$ می‌مانند.'
+- id: ch4-l01-c2
+  kind: cloze
+  q: '{{هانس برگر}} در ۱۹۲۹ نخستین EEG انسان را ثبت کرد.'
+- id: ch4-l01-c3
+  kind: apply
+  q: 'برای پیدا کردن دقیق کانون صرع پیش از جراحی، EEG پوست سر کافی است یا ECoG؟'
+  a: 'ECoG یا الکترود عمقی؛ دقت مکانی EEG پوست سر برای این کار کافی نیست.'
+```
+@@@ en
+title: From Single Neurons to the Scalp; A History of Brain Recording
+summary: Adrian, Berger and the first EEG, Penfield's electrocorticography, Hubel and Wiesel's single-unit recording, and what exactly EEG sees.
+objectives:
+- Put the milestones of electrical brain recording in order
+- Compare recording inside the skull with recording from the scalp
+- Explain why EEG sees only the synchronised activity of large neural populations
+@@@
+## A boy with closed eyes
+
+In 1929 a German psychiatrist, Hans Berger, put electrodes on his son's head. When the boy closed his eyes, a regular wave of about ten cycles per second appeared. When he opened them, the wave vanished and fast, irregular activity took its place. This was the first human EEG.
+
+:::predict[How does the voltage measured on the scalp compare with the voltage measured directly on the brain's surface?]
+```quiz
+id: ch4-l01-p1
+choices: ["About the same", "About a thousand times smaller (microvolts versus millivolts)", "Larger, because skin conducts"]
+```
+
+:::reveal
+The voltage on the cortex is in **millivolts**, and on the scalp in **microvolts**. Fluid, bone, skin and muscle weaken and spread the signal. That is why Berger needed a sensitive amplifier.
+:::
+:::
+
+## Intuition: a crowd in unison
+
+:::intuition[Intuition]
+In a stadium, one fan alone cannot be heard outside. But when ten thousand people shout **at the same moment**, the sound carries for kilometres. If the same ten thousand each shout at a different moment, you hear only a murmur. EEG sees something only when millions of neurons are active **in step**.
+:::
+
+:::stage
+```widget plot
+id: ch4-l01-s1
+fns:
+  - { label: "In phase (synchronised)" }
+  - { label: "Random phase" }
+caption: "The amplitude of the sum of $N$ equal sources (horizontal axis: $N$). In-phase sources add up to $N$ times; sources with random phases only to about $\\sqrt N$ times. Drag the point along the lower curve."
+alt: "Linear growth against square-root growth of the summed amplitude"
+```
+:::
+
+With :num[10000]{#nn min=100 max=1000000 step=100} neurons, the in-phase sum is :out{e="nn" digits=0} units and the random-phase sum about :out{e="sqrt(nn)" digits=0} units: a difference of :out{e="sqrt(nn)" digits=0} times.
+
+## Milestones
+
+1. **Adrian** (1920s): among the first to record the potential of a single nerve fibre.
+2. **Berger** (1929): using Adrian's methods and a strong amplifier, recorded the first human EEG and the **alpha** wave (8 to 12 hertz with eyes closed); he is known as the father of EEG. Opening the eyes interrupted alpha, and faster beta and gamma activity took its place.
+3. **Penfield** (1950s): used :term[electrocorticography]{id=ecog} (ECoG) in epilepsy surgery, recording directly from the cortical surface to find the seizure focus and avoid damaging vital language and perception areas. The cortex has no pain receptors, so this probing is painless.
+4. **Hubel and Wiesel** (1962): found feature detectors with :term[single-unit recording]{id=single-unit-recording} in the cat's visual cortex.
+5. **Today:** depth electrodes are implanted before surgery in patients with untreatable epilepsy, and they sometimes allow single-neuron recording in humans, for example on conscious and unconscious perception. In monkeys, single-neuron recording in prefrontal cortex has revealed working memory.
+
+:::definition[What does EEG measure?]
+:term[EEG]{id=eeg} records the voltage difference between two points on the head over time. Its source is not single neurons firing but the electric field of :term[synchronised]{id=neural-synchrony} currents in large neural populations. Scalp EEG is a standard medical tool: with only 21 electrodes it shows brain damage, coma, sleep and waking, and epileptic activity.
+:::
+
+:::note[An open debate]
+Some researchers say the basic unit is a neuron's spike; some count the graded currents in dendrites as information processing too; and many think the brain's real processes happen at the level of neural **populations**. Jumping from one neuron to tens of billions is risky.
+:::
+
+## Example: why synchrony matters
+
+::::example[Worked example]
+Take ten thousand neurons, each contributing one unit to the surface voltage. If they are in phase, what is the sum? If their phases are random? What is the ratio of the two?
+
+:::solution
+1. In phase: the contributions add directly: $10000$ units.
+2. Random phase: the contributions mostly cancel, and the sum is about $\sqrt{10000}=100$ units.
+3. Ratio: $10000/100=100$. Synchrony makes the signal a hundred times stronger.
+:::
+::::
+
+## Pitfall
+
+:::pitfall[Common pitfall: EEG reads neuron spikes or thoughts]
+Scalp EEG sees neither single-neuron spikes nor "the content of thought". It sees the summed synchronised currents of large populations through layers of tissue. Direct recording (ECoG, depth electrodes) is more precise but needs surgery, and in humans it is done only when medically necessary.
+:::
+
+## Check
+
+```quiz
+id: ch4-l01-q1
+prompt: "Put these events in time order."
+items: ["Single-unit recording in the cat's visual cortex", "The first human EEG", "ECoG in epilepsy surgery", "Recording the potential of a single nerve fibre"]
+explain: "Adrian (1920s) → Berger (1929) → Penfield (1950s) → Hubel and Wiesel (1962)."
+```
+
+```quiz
+id: ch4-l01-q2
+prompt: "In ECoG, why does an awake patient feel no pain when the cortical surface is stimulated?"
+choices: ["Because they are under full anaesthesia", "Because the cortex itself has no pain receptors", "Because the current is very weak"]
+explain: "Cortical tissue has no pain receptors, so probing its surface in an awake patient is possible."
+```
+
+## Practice
+
+::::exercise[Practice]
+```quiz
+id: ch4-l01-q3
+prompt: "You have 400 equal sources. How many times larger is the in-phase sum than the random-phase sum?"
+explain: "In phase $400$, random phase $\\sqrt{400}=20$; ratio $400/20=20$."
+```
+
+:::hint
+The in-phase sum is $N$ and the random sum about $\sqrt N$.
+:::
+
+:::hint
+The ratio $N/\sqrt N$ equals $\sqrt N$.
+:::
+
+:::solution
+1. In phase: $400$.
+2. Random phase: $\sqrt{400}=20$.
+3. Ratio: $400/20=20$.
+:::
+::::
+
+## Summary
+
+:::summary[Summary]
+- In 1929 Berger recorded the first human EEG and the alpha wave.
+- ECoG and depth electrodes record directly, in millivolts, but need surgery.
+- Single-unit recording (Hubel and Wiesel) revealed feature detectors.
+- Scalp EEG is in microvolts and sees only the synchronised activity of large populations.
+:::
+
+```cards
+- id: ch4-l01-c1
+  q: 'Why does EEG see only synchronised activity?'
+  a: 'In-phase sources add up to $N$ times, but sources with random phases cancel each other and leave only about $\sqrt N$.'
+- id: ch4-l01-c2
+  q: '{{Hans Berger}} recorded the first human EEG in 1929.'
+- id: ch4-l01-c3
+  q: 'To locate a seizure focus precisely before surgery, is scalp EEG enough, or ECoG?'
+  a: 'ECoG or depth electrodes; the spatial resolution of scalp EEG is not enough for this.'
+```
+@@@ lesson
+slug: ten-twenty-system
+chapter: ch4
+minutes: 20
+source_ref: GIM 5e, Ch. 3
+concepts: [ten-twenty-system]
+requires: [recording-history, cortex-map]
+@@@
+@@@ fa
+title: سامانهٔ ۱۰-۲۰؛ نشانی هر الکترود
+summary: نشانه‌های سر، فاصله‌های ۱۰ و ۲۰ درصدی، حرف‌ها و عددهای نام الکترودها، و کاربرد آن برای هدف‌گیری تحریک.
+objectives:
+- خواندن نام یک الکترود: لوب، نیمکره و فاصله از خط وسط
+- محاسبهٔ جای الکترودهای خط وسط از فاصلهٔ نازیون تا اینیون
+- یافتن الکترودهای بالای DLPFC، M1 و قشر آهیانهٔ خلفی
+@@@
+## نشانی‌ای که همه بفهمند
+
+اگر هر آزمایشگاه الکترودها را هر جا دلش خواست بگذارد، نمی‌شود ثبت امروز را با ثبت ماه بعد یا با ثبت فرد دیگری مقایسه کرد. یک نقشهٔ مشترک لازم است.
+
+:::predict[الکترود C4 کجای سر است؟]
+```quiz
+id: ch4-l02-p1
+type: mcq
+choices: ["مرکز سر، نیمکرهٔ چپ", "مرکز سر، نیمکرهٔ راست", "پشت سر، روی خط وسط"]
+answer: 1
+```
+
+:::reveal
+C یعنی ناحیهٔ مرکزی و عدد **زوج** یعنی نیمکرهٔ **راست**. عددهای فرد چپ‌اند و حرف z یعنی روی خط وسط.
+:::
+:::
+
+## صحنه: نقشهٔ سر
+
+:::intuition[شهود]
+سامانهٔ ۱۰-۲۰ مثل نشانی پستی است: حرف، محله (لوب) را می‌گوید و عدد، سمت خیابان (چپ یا راست) و فاصله از خیابان اصلی (خط وسط). نام ۱۰-۲۰ از این است که فاصلهٔ الکترودهای مجاور ۱۰ یا ۲۰ درصدِ کل فاصلهٔ جلو تا عقب یا چپ تا راستِ سر است.
+:::
+
+:::stage
+```widget hotspot
+id: ch4-l02-s1
+prompt: "الکترودی را بزن که بالای قشر پیش‌پیشانی پشتی‌جانبی (DLPFC) چپ است."
+diagram:
+  view: [0, 100, 0, 100]
+  items:
+    - { circle: [50, 50], r: 40 }
+    - { polygon: [[45, 89], [50, 96], [55, 89]] }
+    - { text: "A1", at: [1, 49] }
+    - { text: "A2", at: [91, 49] }
+    - { point: [40.1, 80.4], label: "Fp1" }
+    - { point: [59.9, 80.4], label: "Fp2" }
+    - { point: [24.1, 68.8], label: "F7" }
+    - { point: [37, 67], label: "F3", color: 1 }
+    - { point: [50, 66], label: "Fz" }
+    - { point: [63, 67], label: "F4", color: 1 }
+    - { point: [75.9, 68.8], label: "F8" }
+    - { point: [18, 50], label: "T3" }
+    - { point: [34, 50], label: "C3", color: 2 }
+    - { point: [50, 50], label: "Cz" }
+    - { point: [66, 50], label: "C4", color: 2 }
+    - { point: [82, 50], label: "T4" }
+    - { point: [24.1, 31.2], label: "T5" }
+    - { point: [37, 33], label: "P3", color: 3 }
+    - { point: [50, 34], label: "Pz" }
+    - { point: [63, 33], label: "P4", color: 3 }
+    - { point: [75.9, 31.2], label: "T6" }
+    - { point: [40.1, 19.6], label: "O1" }
+    - { point: [59.9, 19.6], label: "O2" }
+regions:
+  - { id: fp1, rect: [36.1, 15.6, 8, 8], label: "Fp1" }
+  - { id: fp2, rect: [55.9, 15.6, 8, 8], label: "Fp2" }
+  - { id: f7, rect: [20.1, 27.2, 8, 8], label: "F7" }
+  - { id: f3, rect: [33, 29, 8, 8], label: "F3" }
+  - { id: fz, rect: [46, 30, 8, 8], label: "Fz" }
+  - { id: f4, rect: [59, 29, 8, 8], label: "F4" }
+  - { id: f8, rect: [71.9, 27.2, 8, 8], label: "F8" }
+  - { id: t3, rect: [14, 46, 8, 8], label: "T3" }
+  - { id: c3, rect: [30, 46, 8, 8], label: "C3" }
+  - { id: cz, rect: [46, 46, 8, 8], label: "Cz" }
+  - { id: c4, rect: [62, 46, 8, 8], label: "C4" }
+  - { id: t4, rect: [78, 46, 8, 8], label: "T4" }
+  - { id: t5, rect: [20.1, 64.8, 8, 8], label: "T5" }
+  - { id: p3, rect: [33, 63, 8, 8], label: "P3" }
+  - { id: pz, rect: [46, 62, 8, 8], label: "Pz" }
+  - { id: p4, rect: [59, 63, 8, 8], label: "P4" }
+  - { id: t6, rect: [71.9, 64.8, 8, 8], label: "T6" }
+  - { id: o1, rect: [36.1, 76.4, 8, 8], label: "O1" }
+  - { id: o2, rect: [55.9, 76.4, 8, 8], label: "O2" }
+answer: f3
+caption: "سر از بالا، بینی رو به بالا؛ A1 و A2 لاله‌های گوش‌اند. F3/F4، C3/C4 و P3/P4 رنگی‌اند. در نام‌گذاری تازه‌تر T3، T4، T5 و T6 را T7، T8، P7 و P8 می‌نامند."
+alt: "نقشهٔ سامانهٔ ۱۰-۲۰ با ۱۹ الکترود از نمای بالا"
+```
+:::
+
+## قاعدهٔ نام‌گذاری
+
+:::definition[سامانهٔ بین‌المللی ۱۰-۲۰]
+:term[سامانهٔ ۱۰-۲۰]{id=ten-twenty-system} روشی استاندارد برای جای‌گذاری الکترودها روی سر است تا ثبت‌های یک فرد در زمان‌های مختلف، و ثبت افراد مختلف، مقایسه‌پذیر باشد. پایه‌اش رابطهٔ جای الکترود با قشر زیر آن است.
+
+- **نشانه‌ها:** نازیون (فرورفتگی بالای بینی)، اینیون (برجستگی پشت سر) و نقطه‌های جلوی دو گوش.
+- **فاصله‌ها:** ۱۰ یا ۲۰ درصدِ کل فاصلهٔ نازیون تا اینیون، یا گوش تا گوش.
+- **حرف‌ها:** Fp پیشانی‌قطبی، F پیشانی، C مرکزی، T گیجگاهی، P آهیانه، O پس‌سری، A لالهٔ گوش.
+- **عددها:** فرد = نیمکرهٔ چپ، زوج = نیمکرهٔ راست، z = خط وسط. عدد بزرگ‌تر یعنی دورتر از خط وسط.
+:::
+
+روی خط وسط از جلو به عقب: Fpz در ۱۰٪، Fz در ۳۰٪، Cz در ۵۰٪، Pz در ۷۰٪ و Oz در ۹۰٪ فاصلهٔ نازیون تا اینیون است.
+
+:::note[کاربرد برای تحریک]
+همین نقشه برای هدف‌گیری تحریک مغز (مثلاً tDCS) هم به کار می‌رود: DLPFC تقریباً زیر F3 یا F4، قشر حرکتی اولیه (M1) زیر C3 یا C4، و قشر آهیانهٔ خلفی زیر P3 یا P4 است. سامانهٔ ۱۰-۱۰ با بیش از ۷۰ جایگاه، نقشهٔ ریزتری برای دستگاه‌های پرکانال (تا ۲۵۶ کانال) می‌دهد.
+:::
+
+## مثال: اندازه‌گیری روی سر
+
+::::example[مثال حل‌شده]
+فاصلهٔ نازیون تا اینیونِ کسی ۳۶ سانتی‌متر است. Fz و Cz چند سانتی‌متر از نازیون فاصله دارند؟
+
+:::solution
+1. Fz در ۱۰٪ + ۲۰٪ = ۳۰٪ مسیر است: $0.3\times36=10.8$ سانتی‌متر.
+2. Cz در ۵۰٪ مسیر است: $0.5\times36=18$ سانتی‌متر.
+3. فاصلهٔ Fz تا Cz، ۲۰٪ یعنی $7.2$ سانتی‌متر است.
+:::
+::::
+
+## دام
+
+:::pitfall[دام رایج: الکترود F3 فقط DLPFC را ثبت می‌کند]
+هر الکترود پوست سر فعالیت ناحیهٔ وسیعی را می‌گیرد، چون جریان در بافت و استخوان پخش می‌شود. «زیر F3» یعنی نزدیک‌ترین الکترود، نه منبع تنها. دام دیگر: جای ناحیه‌ها از فردی به فرد دیگر کمی فرق می‌کند؛ ۱۰-۲۰ تقریبی است.
+:::
+
+## بررسی
+
+```quiz
+id: ch4-l02-q1
+type: sort
+prompt: "هر الکترود را در ستون درستش بگذار."
+bins: ["نیمکرهٔ چپ", "خط وسط", "نیمکرهٔ راست"]
+items: ["F4", "Cz", "O1", "T3", "Pz", "C4"]
+answer: [2, 1, 0, 0, 1, 2]
+explain: "عدد فرد چپ، زوج راست و z خط وسط."
+tags: [ten-twenty-system]
+```
+
+```quiz
+id: ch4-l02-q2
+type: numeric
+prompt: "فاصلهٔ نازیون تا اینیون ۳۴ سانتی‌متر است. Cz چند سانتی‌متر از نازیون فاصله دارد؟"
+answer: 17
+explain: "Cz در ۵۰٪ مسیر است: $0.5\\times34=17$."
+tags: [ten-twenty-system]
+```
+
+## تمرین
+
+::::exercise[تمرین]
+```quiz
+id: ch4-l02-q3
+type: numeric
+prompt: "با همان فاصلهٔ ۳۴ سانتی‌متر، Pz چند سانتی‌متر از نازیون فاصله دارد؟"
+answer: 23.8
+tol: 0.05
+explain: "Pz در ۷۰٪ مسیر است: $0.7\\times34=23.8$."
+tags: [ten-twenty-system]
+```
+
+:::hint
+روی خط وسط: Fpz ۱۰٪، Fz ۳۰٪، Cz ۵۰٪، Pz ...
+:::
+
+:::hint
+Pz بیست درصد پشت Cz است: ۷۰٪.
+:::
+
+:::solution
+1. Pz در ۷۰٪ فاصلهٔ نازیون تا اینیون است.
+2. $0.7\times34=23.8$ سانتی‌متر.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary[جمع‌بندی]
+- ۱۰-۲۰ نقشهٔ استاندارد الکترودهاست تا ثبت‌ها مقایسه‌پذیر باشند.
+- حرف = ناحیه (Fp، F، C، T، P، O، A)؛ فرد = چپ، زوج = راست، z = خط وسط.
+- خط وسط: Fpz ۱۰٪، Fz ۳۰٪، Cz ۵۰٪، Pz ۷۰٪، Oz ۹۰٪.
+- DLPFC زیر F3/F4، M1 زیر C3/C4، قشر آهیانهٔ خلفی زیر P3/P4.
+:::
+
+```cards
+- id: ch4-l02-c1
+  kind: why
+  q: 'چرا به سامانهٔ استانداردی مثل ۱۰-۲۰ نیاز داریم؟'
+  a: 'تا ثبت‌های یک فرد در زمان‌های مختلف و ثبت افراد مختلف با هم مقایسه‌پذیر باشند.'
+- id: ch4-l02-c2
+  kind: cloze
+  q: 'در ۱۰-۲۰، عدد {{فرد}} یعنی نیمکرهٔ چپ و عدد {{زوج}} یعنی نیمکرهٔ راست.'
+- id: ch4-l02-c3
+  kind: apply
+  q: 'برای تحریک قشر حرکتی دست راست، الکترود را کجا می‌گذاری؟'
+  a: 'روی C3 (قشر حرکتی چپ، که سمت راست بدن را کنترل می‌کند).'
+```
+@@@ en
+title: The 10-20 System; An Address for Every Electrode
+summary: Head landmarks, the 10 and 20 percent distances, the letters and numbers of electrode names, and using the system to aim stimulation.
+objectives:
+- Read an electrode name: lobe, hemisphere and distance from the midline
+- Compute the positions of the midline electrodes from the nasion-to-inion distance
+- Find the electrodes over the DLPFC, M1 and posterior parietal cortex
+@@@
+## An address everyone understands
+
+If every lab put electrodes wherever it liked, today's recording could not be compared with next month's, or with another person's. A shared map is needed.
+
+:::predict[Where on the head is electrode C4?]
+```quiz
+id: ch4-l02-p1
+choices: ["The centre of the head, left hemisphere", "The centre of the head, right hemisphere", "The back of the head, on the midline"]
+```
+
+:::reveal
+C means the central region, and an **even** number means the **right** hemisphere. Odd numbers are on the left, and the letter z means the midline.
+:::
+:::
+
+## Scene: a map of the head
+
+:::intuition[Intuition]
+The 10-20 system is like a postal address: the letter gives the district (the lobe), and the number gives the side of the street (left or right) and the distance from the main road (the midline). The name 10-20 comes from the gaps between neighbouring electrodes: 10 or 20 percent of the total front-to-back or left-to-right distance of the head.
+:::
+
+:::stage
+```widget hotspot
+id: ch4-l02-s1
+prompt: "Tap the electrode over the left dorsolateral prefrontal cortex (DLPFC)."
+regions:
+  - { id: fp1, label: "Fp1" }
+  - { id: fp2, label: "Fp2" }
+  - { id: f7, label: "F7" }
+  - { id: f3, label: "F3" }
+  - { id: fz, label: "Fz" }
+  - { id: f4, label: "F4" }
+  - { id: f8, label: "F8" }
+  - { id: t3, label: "T3" }
+  - { id: c3, label: "C3" }
+  - { id: cz, label: "Cz" }
+  - { id: c4, label: "C4" }
+  - { id: t4, label: "T4" }
+  - { id: t5, label: "T5" }
+  - { id: p3, label: "P3" }
+  - { id: pz, label: "Pz" }
+  - { id: p4, label: "P4" }
+  - { id: t6, label: "T6" }
+  - { id: o1, label: "O1" }
+  - { id: o2, label: "O2" }
+caption: "The head seen from above, nose at the top; A1 and A2 are the earlobes. F3/F4, C3/C4 and P3/P4 are coloured. Newer naming calls T3, T4, T5 and T6 T7, T8, P7 and P8."
+alt: "A top-view map of the 10-20 system with 19 electrodes"
+```
+:::
+
+## The naming rule
+
+:::definition[The international 10-20 system]
+The :term[10-20 system]{id=ten-twenty-system} is a standard way of placing electrodes on the head, so that one person's recordings at different times, and different people's recordings, can be compared. It is based on how each electrode position relates to the cortex beneath it.
+
+- **Landmarks:** the nasion (the dip above the nose), the inion (the bump at the back of the head) and the points in front of the two ears.
+- **Distances:** 10 or 20 percent of the total nasion-to-inion, or ear-to-ear, distance.
+- **Letters:** Fp frontopolar, F frontal, C central, T temporal, P parietal, O occipital, A earlobe.
+- **Numbers:** odd = left hemisphere, even = right hemisphere, z = midline. A larger number means farther from the midline.
+:::
+
+Along the midline from front to back: Fpz is at 10%, Fz at 30%, Cz at 50%, Pz at 70% and Oz at 90% of the nasion-to-inion distance.
+
+:::note[Using it for stimulation]
+The same map is used to aim brain stimulation (for example tDCS): the DLPFC lies roughly under F3 or F4, the primary motor cortex (M1) under C3 or C4, and the posterior parietal cortex under P3 or P4. The 10-10 system, with more than 70 positions, gives a finer map for high-density devices (up to 256 channels).
+:::
+
+## Example: measuring on the head
+
+::::example[Worked example]
+Someone's nasion-to-inion distance is 36 cm. How far from the nasion are Fz and Cz?
+
+:::solution
+1. Fz is at 10% + 20% = 30% of the way: $0.3\times36=10.8$ cm.
+2. Cz is at 50% of the way: $0.5\times36=18$ cm.
+3. The gap from Fz to Cz is 20%, that is $7.2$ cm.
+:::
+::::
+
+## Pitfall
+
+:::pitfall[Common pitfall: electrode F3 records only the DLPFC]
+Every scalp electrode picks up activity from a wide area, because current spreads through tissue and bone. "Under F3" means the nearest electrode, not the only source. Another trap: the position of areas varies a little from person to person; 10-20 is approximate.
+:::
+
+## Check
+
+```quiz
+id: ch4-l02-q1
+prompt: "Put each electrode in the right column."
+bins: ["Left hemisphere", "Midline", "Right hemisphere"]
+items: ["F4", "Cz", "O1", "T3", "Pz", "C4"]
+explain: "Odd numbers are left, even numbers right, and z the midline."
+```
+
+```quiz
+id: ch4-l02-q2
+prompt: "The nasion-to-inion distance is 34 cm. How far from the nasion is Cz, in centimetres?"
+explain: "Cz is at 50% of the way: $0.5\\times34=17$."
+```
+
+## Practice
+
+::::exercise[Practice]
+```quiz
+id: ch4-l02-q3
+prompt: "With the same 34 cm distance, how far from the nasion is Pz, in centimetres?"
+explain: "Pz is at 70% of the way: $0.7\\times34=23.8$."
+```
+
+:::hint
+On the midline: Fpz 10%, Fz 30%, Cz 50%, Pz ...
+:::
+
+:::hint
+Pz is twenty percent behind Cz: 70%.
+:::
+
+:::solution
+1. Pz is at 70% of the nasion-to-inion distance.
+2. $0.7\times34=23.8$ cm.
+:::
+::::
+
+## Summary
+
+:::summary[Summary]
+- 10-20 is the standard electrode map, so that recordings can be compared.
+- Letter = region (Fp, F, C, T, P, O, A); odd = left, even = right, z = midline.
+- Midline: Fpz 10%, Fz 30%, Cz 50%, Pz 70%, Oz 90%.
+- DLPFC under F3/F4, M1 under C3/C4, posterior parietal cortex under P3/P4.
+:::
+
+```cards
+- id: ch4-l02-c1
+  q: 'Why do we need a standard system such as 10-20?'
+  a: 'So that one person''s recordings at different times, and different people''s recordings, can be compared.'
+- id: ch4-l02-c2
+  q: 'In 10-20, an {{odd}} number means the left hemisphere and an {{even}} number the right hemisphere.'
+- id: ch4-l02-c3
+  q: 'To stimulate the motor cortex for the right hand, where do you place the electrode?'
+  a: 'Over C3 (the left motor cortex, which controls the right side of the body).'
+```
+@@@ lesson
+slug: eeg-bands
+chapter: ch4
+minutes: 25
+source_ref: GIM 5e, Ch. 3
+concepts: [frequency-band, alpha-rhythm, alpha-blocking]
+requires: [recording-history]
+@@@
+@@@ fa
+title: امواج مغزی؛ دلتا، تتا، آلفا، بتا و گاما
+summary: پنج باند اصلی EEG، حالت‌های ذهنی همراه هرکدام، زیرباندهای بتا، و این‌که مرز باندها قراردادی است.
+objectives:
+- نام بردن محدودهٔ بسامد پنج باند اصلی و حالت‌های همراهشان
+- پیدا کردن بسامد یک موج از شمردن نوسان‌ها
+- توضیح آلفا، قطع آلفا با باز کردن چشم، و احتیاط در تفسیر بالینی
+@@@
+## موجی که با باز شدن چشم می‌رود
+
+موج آلفای برگر با چشم بسته ظاهر می‌شد و با باز شدن چشم ناپدید. موج‌های دیگر هم حالت‌های دیگر را همراهی می‌کنند: خواب عمیق، خواب‌آلودگی، تمرکز و پردازش سریع.
+
+:::predict[در خواب عمیق، EEG چه شکلی دارد؟]
+```quiz
+id: ch4-l03-p1
+type: mcq
+choices: ["موج‌های کند با دامنهٔ بزرگ", "موج‌های سریع با دامنهٔ کوچک", "خط صاف"]
+answer: 0
+```
+
+:::reveal
+خواب عمیق با موج‌های **دلتا** همراه است: کندترین بسامد (زیر ۴ هرتز) و معمولاً بزرگ‌ترین دامنه. هرچه آگاهی از جهان بیرون کمتر، دلتا بیشتر.
+:::
+:::
+
+## شهود: بسامد را ببین
+
+:::intuition[شهود]
+باند یعنی یک **محدوده** از بسامدها، مثل محدودهٔ صدای بم تا زیر در یک ارکستر. هر باند با حالت‌هایی از مغز همراه است، ولی هیچ حالتی فقط یک باند ندارد؛ EEG واقعی آمیزه‌ای از همهٔ باندهاست.
+:::
+
+:::stage
+```widget plot
+id: ch4-l03-s1
+fns: [{ f: "sin(2*pi*f*x)", label: "موج با بسامد f" }]
+params: { f: [1, 40, 1, 10] }
+x: [0, 1]
+y: [-1.3, 1.3]
+caption: "یک ثانیه از یک موج سینوسی. اسلایدر $f$ بسامد را از ۱ تا ۴۰ هرتز عوض می‌کند؛ تعداد قله‌ها در این یک ثانیه همان بسامد است."
+alt: "یک ثانیه موج سینوسی با بسامد قابل تنظیم"
+```
+:::
+
+## پنج باند
+
+:::definition[باندهای بسامدی EEG]
+:term[باند بسامدی]{id=frequency-band} محدوده‌ای از بسامدهای EEG است که با هم دسته می‌شوند:
+
+| باند | بسامد (هرتز) | حالت‌های همراه |
+|---|---|---|
+| دلتا | کمتر از ۴ | خواب عمیق؛ در بیداری بزرگسال نشانهٔ ناهنجاری |
+| تتا | ۴ تا ۸ | خواب‌آلودگی و خواب سبک، تمرکز آرام و مراقبه، رمزگذاری و بازیابی حافظه |
+| آلفا | ۸ تا ۱۲ | بیداریِ آرام با چشم بسته، غالب در پشت سر |
+| بتا | ۱۲ تا ۳۰ | بیداری فعال، تفکر و تمرکز، اضطراب؛ دامنهٔ کم، بیشتر در جلو |
+| گاما | بالای ۳۰ (حدود ۴۰) | تبادل فعال اطلاعات میان نواحی، ادراک آگاهانه |
+:::
+
+:::definition[آلفا و قطع آلفا]
+:term[ریتم آلفا]{id=alpha-rhythm} (موج برگر) از فعالیت هم‌فاز گروه‌های بزرگ نورونی می‌آید و در بیداری آرام با چشم بسته، بیشتر روی لوب پس‌سری دیده می‌شود. باز کردن چشم یا خواب‌آلودگی آن را کم می‌کند: :term[قطع آلفا]{id=alpha-blocking}. دامنهٔ آلفا با چشم بسته معمولاً ۲۵ تا ۵۰ درصد بیشتر از چشم باز است.
+:::
+
+:::note[زیرباندهای بتا و یک یادداشت دربارهٔ مراقبه]
+بتا را اغلب سه بخش می‌کنند: **SMR** (۱۲ تا ۱۵ هرتز، آرام ولی متمرکز؛ دوک‌های خواب ۱۲ تا ۱۴ هرتز هم در همین محدوده‌اند)، **بتای میانی** (۱۵ تا ۲۲ هرتز، تفکر و حل مسئله) و **بتای بالا** (حدود ۲۳ تا ۳۵ هرتز، گوش‌به‌زنگی شدید و نشخوار فکری). پژوهش‌های مراقبه افزایش آلفا و تتا، به‌ویژه تتای خط وسط پیشانی، و کند شدن کلی EEG را در مراقبه‌کنندگان باتجربه گزارش کرده‌اند.
+:::
+
+## مثال: بسامد از روی نوار
+
+::::example[مثال حل‌شده]
+روی یک نوار EEG، در یک پنجرهٔ ۰٫۵ ثانیه‌ای ۵ نوسان کامل می‌شماری. بسامد چند هرتز است و در کدام باند؟
+
+:::solution
+1. بسامد = تعداد نوسان تقسیم بر زمان: $5/0.5=10$ هرتز.
+2. ۱۰ هرتز بین ۸ و ۱۲ است: باند **آلفا**.
+3. اگر این نوار از O1 با چشم بسته باشد، کاملاً عادی است.
+:::
+::::
+
+## دام
+
+:::pitfall[دام رایج: باندها مرز طبیعی دارند و هر باند یک تشخیص است]
+مرز باندها قراردادی است و منابع مختلف کمی متفاوت می‌گیرند (مثلاً بتا و گاما هم‌پوشانی دارند). یک بسامد در جاها و حالت‌های مختلف معنای متفاوت دارد. ادعاهای بالینی مثل «عدم تقارن آلفا یعنی افسردگی» در برخی کارهای QEEG گزارش شده‌اند، ولی شواهدشان یکدست نیست؛ از یک عدد تشخیص نمی‌گذاریم.
+:::
+
+## بررسی
+
+```quiz
+id: ch4-l03-q1
+type: match
+prompt: "هر باند را به حالت مشخصش وصل کن."
+left: ["دلتا", "تتا", "آلفا", "بتا"]
+right: ["بیداری آرام با چشم بسته", "خواب عمیق", "تمرکز فعال و تفکر", "خواب‌آلودگی و بازیابی حافظه"]
+answer: [[0, 1], [1, 3], [2, 0], [3, 2]]
+explain: "دلتا خواب عمیق، تتا خواب‌آلودگی و حافظه، آلفا آرامش با چشم بسته و بتا تمرکز فعال."
+tags: [frequency-band]
+```
+
+```quiz
+id: ch4-l03-q2
+type: tf
+prompt: "آلفای پس‌سری معمولاً با باز کردن چشم بیشتر می‌شود."
+answer: false
+explain: "باز کردن چشم آلفا را کم می‌کند: قطع آلفا."
+tags: [alpha-blocking]
+```
+
+## تمرین
+
+::::exercise[تمرین]
+```quiz
+id: ch4-l03-q3
+type: numeric
+prompt: "در ۰٫۷۵ ثانیه، ۹ نوسان کامل شمرده‌ای. بسامد چند هرتز است؟"
+answer: 12
+explain: "$9/0.75=12$ هرتز؛ مرز آلفا و بتا (SMR)."
+tags: [frequency-band]
+```
+
+:::hint
+بسامد = تعداد نوسان ÷ زمان.
+:::
+
+:::hint
+$9/0.75$ را حساب کن؛ ۰٫۷۵ یعنی سه‌چهارم.
+:::
+
+:::solution
+1. $f=9/0.75$.
+2. $f=12$ هرتز، درست روی مرز آلفا و بتا.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary[جمع‌بندی]
+- دلتا زیر ۴، تتا ۴ تا ۸، آلفا ۸ تا ۱۲، بتا ۱۲ تا ۳۰ و گاما بالای ۳۰ هرتز.
+- آلفا در بیداری آرام با چشم بسته در پشت سر غالب است و با باز کردن چشم کم می‌شود.
+- بسامد = تعداد نوسان ÷ زمان.
+- مرز باندها قراردادی است و تفسیر بالینی احتیاط می‌خواهد.
+:::
+
+```cards
+- id: ch4-l03-c1
+  kind: why
+  q: 'چرا به آلفا «موج برگر» می‌گویند؟'
+  a: 'چون نخستین موج منظمی بود که برگر در ۱۹۲۹ در EEG انسان دید و آن را آلفا نامید.'
+- id: ch4-l03-c2
+  kind: cloze
+  q: 'باند تتا تقریباً {{۴ تا ۸}} هرتز است.'
+- id: ch4-l03-c3
+  kind: apply
+  q: 'در ۲ ثانیه ۵ نوسان می‌شماری. کدام باند؟'
+  a: '$5/2=2.5$ هرتز: دلتا.'
+```
+@@@ en
+title: Brain Waves; Delta, Theta, Alpha, Beta and Gamma
+summary: The five main EEG bands, the mental states that go with each, the beta sub-bands, and why band boundaries are a convention.
+objectives:
+- Name the frequency ranges of the five main bands and their typical states
+- Find a wave's frequency by counting cycles
+- Explain alpha, its blocking when the eyes open, and caution in clinical interpretation
+@@@
+## A wave that leaves when the eyes open
+
+Berger's alpha wave appeared with the eyes closed and vanished when they opened. Other waves go with other states too: deep sleep, drowsiness, concentration and fast processing.
+
+:::predict[What does the EEG look like in deep sleep?]
+```quiz
+id: ch4-l03-p1
+choices: ["Slow waves with large amplitude", "Fast waves with small amplitude", "A flat line"]
+```
+
+:::reveal
+Deep sleep goes with **delta** waves: the slowest frequency (below 4 hertz) and usually the largest amplitude. The less awareness of the outside world, the more delta.
+:::
+:::
+
+## Intuition: see the frequency
+
+:::intuition[Intuition]
+A band is a **range** of frequencies, like the range from low to high instruments in an orchestra. Each band goes with certain brain states, but no state has only one band; real EEG is a mixture of all of them.
+:::
+
+:::stage
+```widget plot
+id: ch4-l03-s1
+fns: [{ label: "Wave with frequency f" }]
+caption: "One second of a sine wave. The $f$ slider changes the frequency from 1 to 40 hertz; the number of peaks in this one second is the frequency."
+alt: "One second of a sine wave with adjustable frequency"
+```
+:::
+
+## Five bands
+
+:::definition[EEG frequency bands]
+A :term[frequency band]{id=frequency-band} is a range of EEG frequencies grouped together:
+
+| band | frequency (Hz) | typical states |
+|---|---|---|
+| delta | below 4 | deep sleep; abnormal in an awake adult |
+| theta | 4 to 8 | drowsiness and light sleep, quiet focus and meditation, memory encoding and retrieval |
+| alpha | 8 to 12 | relaxed wakefulness with eyes closed, strongest at the back of the head |
+| beta | 12 to 30 | active waking, thinking and concentration, anxiety; low amplitude, mostly frontal |
+| gamma | above 30 (around 40) | active exchange of information between areas, conscious perception |
+:::
+
+:::definition[Alpha and alpha blocking]
+The :term[alpha rhythm]{id=alpha-rhythm} (Berger's wave) comes from in-phase activity of large groups of neurons and is seen in relaxed wakefulness with eyes closed, mostly over the occipital lobe. Opening the eyes or drowsiness reduces it: :term[alpha blocking]{id=alpha-blocking}. Eyes-closed alpha amplitude is usually 25 to 50 percent higher than eyes-open.
+:::
+
+:::note[Beta sub-bands, and a note on meditation]
+Beta is often split into three: **SMR** (12 to 15 hertz, calm but focused; sleep spindles at 12 to 14 hertz fall in this range too), **mid beta** (15 to 22 hertz, thinking and problem solving) and **high beta** (about 23 to 35 hertz, hypervigilance and rumination). Meditation studies report more alpha and theta, especially frontal midline theta, and an overall slowing of the EEG in experienced meditators.
+:::
+
+## Example: frequency from a trace
+
+::::example[Worked example]
+On an EEG trace you count 5 complete cycles in a 0.5-second window. What is the frequency, and which band is it?
+
+:::solution
+1. Frequency = cycles divided by time: $5/0.5=10$ hertz.
+2. 10 hertz lies between 8 and 12: the **alpha** band.
+3. If this trace is from O1 with the eyes closed, it is perfectly normal.
+:::
+::::
+
+## Pitfall
+
+:::pitfall[Common pitfall: bands have natural boundaries, and each band is a diagnosis]
+Band boundaries are a convention, and sources draw them slightly differently (beta and gamma, for example, overlap). The same frequency means different things in different places and states. Clinical claims such as "alpha asymmetry means depression" have been reported in some QEEG work, but the evidence is mixed; we do not diagnose from one number.
+:::
+
+## Check
+
+```quiz
+id: ch4-l03-q1
+prompt: "Match each band with its typical state."
+left: ["Delta", "Theta", "Alpha", "Beta"]
+right: ["Relaxed wakefulness with eyes closed", "Deep sleep", "Active concentration and thinking", "Drowsiness and memory retrieval"]
+explain: "Delta is deep sleep, theta drowsiness and memory, alpha eyes-closed relaxation and beta active concentration."
+```
+
+```quiz
+id: ch4-l03-q2
+prompt: "Occipital alpha usually increases when the eyes open."
+explain: "Opening the eyes reduces alpha: alpha blocking."
+```
+
+## Practice
+
+::::exercise[Practice]
+```quiz
+id: ch4-l03-q3
+prompt: "You count 9 complete cycles in 0.75 seconds. What is the frequency in hertz?"
+explain: "$9/0.75=12$ hertz; the boundary between alpha and beta (SMR)."
+```
+
+:::hint
+Frequency = cycles ÷ time.
+:::
+
+:::hint
+Compute $9/0.75$; 0.75 is three quarters.
+:::
+
+:::solution
+1. $f=9/0.75$.
+2. $f=12$ hertz, right on the boundary between alpha and beta.
+:::
+::::
+
+## Summary
+
+:::summary[Summary]
+- Delta below 4, theta 4 to 8, alpha 8 to 12, beta 12 to 30 and gamma above 30 hertz.
+- Alpha dominates at the back of the head in relaxed eyes-closed wakefulness and drops when the eyes open.
+- Frequency = cycles ÷ time.
+- Band boundaries are a convention, and clinical interpretation needs caution.
+:::
+
+```cards
+- id: ch4-l03-c1
+  q: 'Why is alpha called "Berger''s wave"?'
+  a: 'It was the first regular wave Berger saw in the human EEG, in 1929, and he named it alpha.'
+- id: ch4-l03-c2
+  q: 'The theta band is roughly {{4 to 8}} hertz.'
+- id: ch4-l03-c3
+  q: 'You count 5 cycles in 2 seconds. Which band?'
+  a: '$5/2=2.5$ hertz: delta.'
+```
+@@@ lesson
+slug: erp-averaging
+chapter: ch4
+minutes: 20
+source_ref: GIM 5e, Ch. 3
+concepts: [erp, signal-to-noise, time-locking]
+requires: [eeg-bands]
+@@@
+@@@ fa
+title: پتانسیل وابسته به رویداد؛ سیگنال در دل نویز
+summary: ERP و ERO، میانگین‌گیری هم‌زمان با رویداد، قاعدهٔ رادیکال N، و مؤلفه‌هایی مثل P300.
+objectives:
+- تعریف ERP و تفاوتش با ERO
+- محاسبهٔ کاهش نویز با میانگین‌گیری
+- نام بردن چند مؤلفهٔ ERP و معنای نامشان
+@@@
+## سوزنی در انبار کاه
+
+پاسخ مغز به یک فلاش نور شاید چند میکروولت باشد، در حالی که EEG پس‌زمینه ده‌ها میکروولت است. در یک کوشش تنها، پاسخ پیدا نیست. چطور آن را بیرون بکشیم؟
+
+:::predict[اگر یک محرک را ۱۰۰ بار تکرار کنیم و EEG را از لحظهٔ محرک هم‌تراز و میانگین بگیریم، نویز تصادفی چقدر کم می‌شود؟]
+```quiz
+id: ch4-l04-p1
+type: mcq
+choices: ["۱۰۰ برابر", "۱۰ برابر", "اصلاً کم نمی‌شود"]
+answer: 1
+```
+
+:::reveal
+پاسخ هم‌زمان با رویداد در هر کوشش یکسان است و در میانگین می‌ماند. نویز تصادفی همدیگر را خنثی می‌کند ولی فقط با نسبت $\sqrt N$: با ۱۰۰ کوشش، $\sqrt{100}=10$ برابر کمتر.
+:::
+:::
+
+## شهود: میانگین، نویز را می‌شوید
+
+:::intuition[شهود]
+صدای یک نفر را در سالنی شلوغ ضبط کن که هر بار همان جمله را می‌گوید. ضبط‌ها را روی هم بگذار و میانگین بگیر: جمله تقویت می‌شود، چون هر بار سر جایش است، و همهمه محو می‌شود، چون هر بار جای دیگری است.
+:::
+
+:::stage
+```widget plot
+id: ch4-l04-s1
+fns:
+  - { f: "5*exp(-((x-300)/60)^2)-3*exp(-((x-100)/25)^2)", label: "ERP واقعی" }
+  - { f: "5*exp(-((x-300)/60)^2)-3*exp(-((x-100)/25)^2)+20/sqrt(N)", label: "مرز بالای نویز" }
+  - { f: "5*exp(-((x-300)/60)^2)-3*exp(-((x-100)/25)^2)-20/sqrt(N)", label: "مرز پایین نویز" }
+params: { N: [1, 400, 1, 1] }
+x: [0, 600]
+y: [-25, 25]
+caption: "محور افقی زمان پس از محرک (میلی‌ثانیه) و محور عمودی ولتاژ (میکروولت) است. نوار میان دو مرز، دامنهٔ معمول نویز در میانگینِ $N$ کوشش است (انحراف معیار ۱۰ میکروولت در هر کوشش). $N$ را بالا ببر تا قلهٔ مثبت حدود ۳۰۰ میلی‌ثانیه از نویز بیرون بیاید."
+alt: "منحنی ERP با نوار نویزی که با افزایش تعداد کوشش‌ها باریک می‌شود"
+```
+:::
+
+با انحراف معیار :num[10]{#sg min=2 max=30 step=1} میکروولت در هر کوشش و :num[100]{#nt min=1 max=1000 step=1} کوشش، نویز میانگین حدود :out{e="sg/sqrt(nt)" digits=2} میکروولت است.
+
+## تعریف‌ها
+
+:::definition[ERP و ERO]
+تغییرات گذرای EEG که با یک رویداد بیرونی یا درونی **هم‌زمان‌اند** (:term[هم‌تراز با رویداد]{id=time-locking}): اگر در حوزهٔ زمان دیده شوند، :term[پتانسیل وابسته به رویداد]{id=erp} (ERP) و اگر در حوزهٔ بسامد دیده شوند، نوسان وابسته به رویداد (ERO) نام دارند. ERP به فعالیت جمعیت‌های بزرگ در پردازش دیداری، شنیداری و حتی معنایی حساس است.
+:::
+
+:::theorem[قاعدهٔ رادیکال N]
+اگر نویز هر کوشش تصادفی با انحراف معیار $\sigma$ باشد، نویز میانگین $N$ کوشش:
+
+$$\sigma_N=\frac{\sigma}{\sqrt N}$$
+
+پس :term[نسبت سیگنال به نویز]{id=signal-to-noise} با $\sqrt N$ رشد می‌کند. برای نصف کردن نویز، چهار برابر کوشش لازم است.
+:::
+
+:::note[مؤلفه‌ها]
+قله‌های ERP را با قطبیت (P مثبت، N منفی) و تأخیر تقریبی نام‌گذاری می‌کنند: P1 و N1 (حدود ۱۰۰ میلی‌ثانیه، پردازش حسی اولیه)، N170 (حساس به چهره)، P300 (محرک نادر یا غیرمنتظره در آزمون «نامتجانس») و N400 (کلمه‌ای که با معنای جمله جور نیست).
+:::
+
+## مثال: چند کوشش کافی است؟
+
+::::example[مثال حل‌شده]
+نویز هر کوشش $\sigma=10$ میکروولت و قلهٔ P300 حدود ۵ میکروولت است. با ۱۰۰ کوشش، نسبت سیگنال به نویز چقدر می‌شود؟
+
+:::solution
+1. نویز میانگین: $\sigma_{100}=10/\sqrt{100}=1$ میکروولت.
+2. نسبت سیگنال به نویز: $5/1=5$.
+3. در یک کوشش تنها این نسبت $5/10=0.5$ بود؛ میانگین‌گیری آن را ده برابر کرد.
+:::
+::::
+
+```derive
+id: ch4-l04-d1
+steps:
+  - tex: "\\bar x(t)=s(t)+\\frac{1}{N}\\sum_{k=1}^{N} n_k(t)"
+    note: "میانگین = سیگنال ثابت + میانگین نویزها"
+  - tex: "\\operatorname{Var}\\Big(\\frac{1}{N}\\sum n_k\\Big)=\\frac{N\\sigma^2}{N^2}=\\frac{\\sigma^2}{N}"
+    note: "نویزهای مستقل: واریانس‌ها جمع می‌شوند"
+  - tex: "\\sigma_N=\\hl{\\sigma/\\sqrt N}"
+    note: "ریشهٔ دوم واریانس"
+```
+
+## دام
+
+:::pitfall[دام رایج: میانگین‌گیری همه‌چیز را حفظ می‌کند]
+میانگین‌گیری فقط فعالیتی را نگه می‌دارد که در هر کوشش **با همان زمان‌بندی** تکرار شود. اگر تأخیر پاسخ از کوششی به کوشش دیگر جابه‌جا شود، قله پهن و کوتاه می‌شود. نوسان‌هایی که فازشان با رویداد قفل نیست، در میانگین محو می‌شوند؛ برای دیدنشان باید تحلیل زمان-بسامد (ERO) کرد.
+:::
+
+## بررسی
+
+```quiz
+id: ch4-l04-q1
+type: numeric
+prompt: "نویز هر کوشش ۱۲ میکروولت است. برای رساندن نویز میانگین به ۲ میکروولت، دست‌کم چند کوشش لازم است؟"
+answer: 36
+explain: "$12/\\sqrt N=2 \\Rightarrow \\sqrt N=6 \\Rightarrow N=36$."
+tags: [signal-to-noise]
+```
+
+```quiz
+id: ch4-l04-q2
+type: mcq
+prompt: "در آزمونی، بیشتر صداها بم‌اند و گاهی صدایی زیر و نادر پخش می‌شود. کدام مؤلفه برای صدای نادر بزرگ‌تر است؟"
+choices: ["N170", "P300", "N400"]
+answer: 1
+explain: "P300 به محرک نادر یا غیرمنتظره در آزمون نامتجانس حساس است."
+tags: [erp]
+```
+
+## تمرین
+
+::::exercise[تمرین]
+```quiz
+id: ch4-l04-q3
+type: numeric
+prompt: "با نویز ۱۵ میکروولت در هر کوشش و ۲۲۵ کوشش، نویز میانگین چند میکروولت است؟"
+answer: 1
+explain: "$15/\\sqrt{225}=15/15=1$ میکروولت."
+tags: [signal-to-noise]
+```
+
+:::hint
+از $\sigma_N=\sigma/\sqrt N$ استفاده کن.
+:::
+
+:::hint
+$\sqrt{225}=15$.
+:::
+
+:::solution
+1. $\sqrt{225}=15$.
+2. $\sigma_N=15/15=1$ میکروولت.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary[جمع‌بندی]
+- ERP تغییر EEG هم‌زمان با رویداد در حوزهٔ زمان است؛ ERO همان در حوزهٔ بسامد.
+- میانگین‌گیری نویز تصادفی را با نسبت $\sqrt N$ کم می‌کند.
+- برای نصف کردن نویز، چهار برابر کوشش لازم است.
+- نام مؤلفه‌ها قطبیت و تأخیر را می‌گوید: P300، N170، N400.
+:::
+
+```cards
+- id: ch4-l04-c1
+  kind: why
+  q: 'چرا ERP در یک کوشش تنها دیده نمی‌شود ولی در میانگین دیده می‌شود؟'
+  a: 'دامنهٔ ERP از نویز پس‌زمینه کمتر است؛ میانگین‌گیری سیگنال ثابت را نگه می‌دارد و نویز تصادفی را با $\sqrt N$ کم می‌کند.'
+- id: ch4-l04-c2
+  kind: cloze
+  q: 'نویز میانگین $N$ کوشش برابر $\sigma/${{$\sqrt N$}} است.'
+- id: ch4-l04-c3
+  kind: apply
+  q: 'با ۲۵ کوشش نویز ۴ میکروولت است. با ۱۰۰ کوشش چقدر می‌شود؟'
+  a: 'کوشش‌ها ۴ برابر شده، پس نویز نصف می‌شود: ۲ میکروولت.'
+```
+@@@ en
+title: Event-Related Potentials; Finding the Signal in the Noise
+summary: ERPs and EROs, averaging time-locked to an event, the square-root-of-N rule, and components such as the P300.
+objectives:
+- Define an ERP and how it differs from an ERO
+- Compute how much averaging reduces noise
+- Name a few ERP components and what their names mean
+@@@
+## A needle in a haystack
+
+The brain's response to a flash of light may be a few microvolts, while the background EEG is tens of microvolts. On a single trial the response is invisible. How do we pull it out?
+
+:::predict[If we repeat a stimulus 100 times, align the EEG to the moment of the stimulus and average, how much does random noise shrink?]
+```quiz
+id: ch4-l04-p1
+choices: ["100 times", "10 times", "Not at all"]
+```
+
+:::reveal
+The time-locked response is the same on every trial, so it survives the average. Random noise cancels, but only in proportion to $\sqrt N$: with 100 trials, $\sqrt{100}=10$ times less.
+:::
+:::
+
+## Intuition: averaging washes out noise
+
+:::intuition[Intuition]
+Record someone in a noisy hall saying the same sentence again and again. Stack the recordings and average them: the sentence grows stronger because it is in the same place every time, and the murmur fades because it is somewhere else every time.
+:::
+
+:::stage
+```widget plot
+id: ch4-l04-s1
+fns:
+  - { label: "True ERP" }
+  - { label: "Upper noise bound" }
+  - { label: "Lower noise bound" }
+caption: "The horizontal axis is time after the stimulus (milliseconds) and the vertical axis is voltage (microvolts). The band between the bounds is the typical noise size in the average of $N$ trials (standard deviation 10 microvolts per trial). Raise $N$ until the positive peak near 300 milliseconds rises out of the noise."
+alt: "An ERP curve with a noise band that narrows as the number of trials grows"
+```
+:::
+
+With a standard deviation of :num[10]{#sg min=2 max=30 step=1} microvolts per trial and :num[100]{#nt min=1 max=1000 step=1} trials, the noise in the average is about :out{e="sg/sqrt(nt)" digits=2} microvolts.
+
+## Definitions
+
+:::definition[ERP and ERO]
+Transient EEG changes that are :term[time-locked]{id=time-locking} to an external or internal event: seen in the time domain they are called :term[event-related potentials]{id=erp} (ERPs), and seen in the frequency domain event-related oscillations (EROs). ERPs are sensitive to the activity of large populations in visual, auditory and even semantic processing.
+:::
+
+:::theorem[The square-root-of-N rule]
+If each trial's noise is random with standard deviation $\sigma$, the noise in the average of $N$ trials is
+
+$$\sigma_N=\frac{\sigma}{\sqrt N}$$
+
+so the :term[signal-to-noise ratio]{id=signal-to-noise} grows with $\sqrt N$. Halving the noise takes four times as many trials.
+:::
+
+:::note[Components]
+ERP peaks are named by polarity (P positive, N negative) and approximate latency: P1 and N1 (about 100 milliseconds, early sensory processing), N170 (sensitive to faces), P300 (a rare or unexpected stimulus in an "oddball" task) and N400 (a word that does not fit the meaning of the sentence).
+:::
+
+## Example: how many trials are enough?
+
+::::example[Worked example]
+Each trial's noise is $\sigma=10$ microvolts and the P300 peak is about 5 microvolts. With 100 trials, what is the signal-to-noise ratio?
+
+:::solution
+1. Noise in the average: $\sigma_{100}=10/\sqrt{100}=1$ microvolt.
+2. Signal-to-noise ratio: $5/1=5$.
+3. On a single trial the ratio was $5/10=0.5$; averaging made it ten times larger.
+:::
+::::
+
+```derive
+id: ch4-l04-d1
+steps:
+  - tex: "\\bar x(t)=s(t)+\\frac{1}{N}\\sum_{k=1}^{N} n_k(t)"
+    note: "Average = fixed signal + average of the noise"
+  - tex: "\\operatorname{Var}\\Big(\\frac{1}{N}\\sum n_k\\Big)=\\frac{N\\sigma^2}{N^2}=\\frac{\\sigma^2}{N}"
+    note: "Independent noise: the variances add"
+  - tex: "\\sigma_N=\\hl{\\sigma/\\sqrt N}"
+    note: "Square root of the variance"
+```
+
+## Pitfall
+
+:::pitfall[Common pitfall: averaging keeps everything]
+Averaging keeps only activity that repeats on every trial **with the same timing**. If the response latency shifts from trial to trial, the peak gets wider and lower. Oscillations whose phase is not locked to the event vanish in the average; seeing them needs time-frequency (ERO) analysis.
+:::
+
+## Check
+
+```quiz
+id: ch4-l04-q1
+prompt: "Each trial's noise is 12 microvolts. How many trials at least are needed to bring the noise in the average down to 2 microvolts?"
+explain: "$12/\\sqrt N=2 \\Rightarrow \\sqrt N=6 \\Rightarrow N=36$."
+```
+
+```quiz
+id: ch4-l04-q2
+prompt: "In a task, most tones are low and now and then a rare high tone plays. Which component is larger for the rare tone?"
+choices: ["N170", "P300", "N400"]
+explain: "The P300 is sensitive to rare or unexpected stimuli in an oddball task."
+```
+
+## Practice
+
+::::exercise[Practice]
+```quiz
+id: ch4-l04-q3
+prompt: "With 15 microvolts of noise per trial and 225 trials, what is the noise in the average, in microvolts?"
+explain: "$15/\\sqrt{225}=15/15=1$ microvolt."
+```
+
+:::hint
+Use $\sigma_N=\sigma/\sqrt N$.
+:::
+
+:::hint
+$\sqrt{225}=15$.
+:::
+
+:::solution
+1. $\sqrt{225}=15$.
+2. $\sigma_N=15/15=1$ microvolt.
+:::
+::::
+
+## Summary
+
+:::summary[Summary]
+- An ERP is an EEG change time-locked to an event, in the time domain; an ERO is the same in the frequency domain.
+- Averaging reduces random noise in proportion to $\sqrt N$.
+- Halving the noise takes four times as many trials.
+- Component names give polarity and latency: P300, N170, N400.
+:::
+
+```cards
+- id: ch4-l04-c1
+  q: 'Why is an ERP invisible on a single trial but visible in the average?'
+  a: 'Its amplitude is smaller than the background noise; averaging keeps the fixed signal and reduces random noise by $\sqrt N$.'
+- id: ch4-l04-c2
+  q: 'The noise in the average of $N$ trials is $\sigma/${{$\sqrt N$}}.'
+- id: ch4-l04-c3
+  q: 'With 25 trials the noise is 4 microvolts. What is it with 100 trials?'
+  a: 'Four times as many trials, so the noise halves: 2 microvolts.'
+```
+@@@ lesson
+slug: fourier-qeeg
+chapter: ch4
+minutes: 30
+source_ref: GIM 5e, Ch. 3
+concepts: [fourier-transform, nyquist-rate, frequency-resolution, coherence]
+requires: [eeg-bands]
+@@@
+@@@ fa
+title: EEG کمّی؛ فوریه، دوره‌ها و قاعدهٔ نایکوئیست
+summary: QEEG و تحلیل طیفی، تجزیهٔ فوریه و FFT، طول دوره و دقت بسامدی، بسامد نمونه‌برداری و نایکوئیست، و همدوسی و فاز.
+objectives:
+- توضیح این‌که تبدیل فوریه یک موج پیچیده را به سینوسی‌ها تجزیه می‌کند
+- محاسبهٔ دقت بسامدی از طول دوره و کمینهٔ بسامد نمونه‌برداری از بالاترین بسامد
+- شناختن خطای هم‌نامی (aliasing)
+- توضیح همدوسی و فاز میان دو الکترود
+@@@
+## از موج درهم به طیف
+
+نوار خام EEG درهم است: آلفای منظم در اقیانوسی از موج‌های دیگر گم می‌شود. با رایانه‌های سریع می‌توان این موج درهم را به اجزای ساده‌اش شکست و گفت از هر بسامد چقدر در آن هست.
+
+:::predict[دو موج سینوسی ۵ و ۱۰ هرتزی با دامنهٔ برابر را جمع می‌کنیم. اگر قله‌هایشان هم‌زمان باشد (هم‌فاز)، دامنهٔ مجموع نسبت به حالت غیرهم‌فاز چطور است؟]
+```quiz
+id: ch4-l05-p1
+type: mcq
+choices: ["بزرگ‌تر", "کوچک‌تر", "یکسان"]
+answer: 0
+```
+
+:::reveal
+وقتی دو موج هم‌فازند، قله‌هایشان روی هم می‌افتند و اثرشان **جمع** می‌شود. وقتی ناهم‌فازند، بخشی از هم را خنثی می‌کنند. در صحنه اسلایدر فاز $\varphi$ را عوض کن.
+:::
+:::
+
+## شهود: یک آکورد، چند نت
+
+:::intuition[شهود]
+گوش تو در یک آکورد پیانو نت‌ها را جدا می‌شنود. تبدیل فوریه همین کار را با ریاضی انجام می‌دهد: هر موج پیچیده را به مجموعی از موج‌های سینوسی با بسامد، دامنه و فاز معین می‌شکند.
+:::
+
+:::stage
+```widget plot
+id: ch4-l05-s1
+fns:
+  - { f: "A*sin(2*pi*5*x)+B*sin(2*pi*10*x+ph)", label: "مجموع (آن‌چه الکترود می‌بیند)" }
+  - { f: "A*sin(2*pi*5*x)", label: "تتای ۵ هرتزی" }
+  - { f: "B*sin(2*pi*10*x+ph)", label: "آلفای ۱۰ هرتزی" }
+params: { A: [0, 1, 0.1, 1], B: [0, 1, 0.1, 1], ph: [0, 3.14, 0.785, 0] }
+x: [0, 1]
+y: [-2.2, 2.2]
+caption: "یک ثانیه EEG ساختگی از دو جزء. $A$ و $B$ دامنهٔ هر جزء و $\\varphi$ فاز جزء دوم است. تبدیل فوریه از روی منحنی مجموع، دو قله در ۵ و ۱۰ هرتز با همین دامنه‌ها پیدا می‌کند."
+alt: "یک موج مرکب و دو جزء سینوسی ۵ و ۱۰ هرتزی آن"
+```
+:::
+
+## تعریف‌ها
+
+:::definition[QEEG و تحلیل فوریه]
+**QEEG** پردازش سیگنال EEG برای اندازه‌گیری سهم هر بسامد است؛ خانواده‌ای از روش‌ها که پایهٔ مشترکشان تحلیل طیفی است. :term[تبدیل فوریه]{id=fourier-transform} موج پیچیده را به مجموعی از موج‌های سینوسی تجزیه می‌کند. **FFT** (تبدیل فوریهٔ سریع) الگوریتمی است که این کار را بسیار سریع و با حافظهٔ کم انجام می‌دهد. نمونه‌ها در بلوک‌هایی به نام **دوره** (epoch)، معمولاً ۱ تا ۳۰ ثانیه، به FFT داده می‌شوند.
+:::
+
+:::theorem[دو قاعدهٔ نمونه‌برداری]
+- **دقت بسامدی:** با دورهٔ $T$ ثانیه‌ای، :term[دقت بسامدی]{id=frequency-resolution} $\Delta f=1/T$ است. دورهٔ ۱ ثانیه‌ای بسامدها را ۱ هرتز به ۱ هرتز جدا می‌کند و دورهٔ ۲ ثانیه‌ای، ۰٫۵ هرتز به ۰٫۵ هرتز. طول دوره باید دست‌کم یک دورهٔ کامل کندترین بسامد را بپوشاند.
+- **نایکوئیست:** برای دیدن بسامد $f_{\max}$، باید در هر نوسان دست‌کم دو نمونه بگیریم: $f_s\ge 2f_{\max}$ (:term[قاعدهٔ نایکوئیست]{id=nyquist-rate}). مثلاً برای ۲۵ هرتز، دست‌کم ۵۰ نمونه در ثانیه. بسامد نمونه‌برداری معمول EEG از ۱۰۰ تا چند صد هرتز است.
+:::
+
+:::note[چرا دوره نه خیلی کوتاه، نه خیلی بلند؟]
+دورهٔ یک ثانیه‌ای برای دیدن بسامدهای کند کوتاه است. دورهٔ ۳۰ ثانیه‌ای بیشتر در خطر آلودگی به آرتیفکت است. بهترین انتخاب، بلندترین دوره‌ای است که آرتیفکت کمی دارد.
+:::
+
+:::definition[همدوسی و فاز]
+از FFT دو الکترود می‌توان معیارهای میان‌الکترودی ساخت. :term[همدوسی]{id=coherence} میزان هم‌گامی پایدار یک بسامد در دو جاست و به ارتباط رشته‌های کوتاه و بلند قشری ربط داده می‌شود. **فاز** اختلاف زمان رسیدن یک بسامد به دو الکترود است و به بسامد، فاصلهٔ الکترودها و سرعت هدایت بستگی دارد. همدوسی بالا گاهی (مثلاً پس از آسیب مغزی) به کاهش تمایز نواحی تعبیر می‌شود و همدوسی پایین می‌تواند هم قطع ارتباط باشد و هم تخصص‌یافتگی؛ تفسیرش احتیاط می‌خواهد.
+:::
+
+## مثال: طراحی یک ثبت
+
+::::example[مثال حل‌شده]
+EEG با بسامد نمونه‌برداری ۲۵۶ هرتز ثبت می‌شود و دوره‌ها ۲ ثانیه‌ای‌اند. (الف) هر دوره چند نمونه دارد؟ (ب) دقت بسامدی چقدر است؟ (ج) بالاترین بسامدی که درست دیده می‌شود چقدر است؟
+
+:::solution
+1. (الف) $256\times2=512$ نمونه.
+2. (ب) $\Delta f=1/T=1/2=0.5$ هرتز.
+3. (ج) نصف بسامد نمونه‌برداری: $256/2=128$ هرتز.
+:::
+::::
+
+```derive
+id: ch4-l05-d1
+steps:
+  - tex: "\\Delta f=\\frac{f_s}{N}"
+    note: "فاصلهٔ دو خانهٔ بسامدی در FFT"
+  - tex: "N=f_s\\,T"
+    note: "تعداد نمونه‌ها در دوره"
+  - tex: "\\Delta f=\\frac{f_s}{f_s T}=\\hl{\\frac{1}{T}}"
+    note: "دقت فقط به طول دوره بستگی دارد"
+```
+
+## دام
+
+:::pitfall[دام رایج: نمونه‌برداری سریع‌تر دقت بسامدی را بهتر می‌کند]
+دقت بسامدی فقط به **طول دوره** بستگی دارد ($1/T$)، نه به بسامد نمونه‌برداری. بسامد نمونه‌برداری فقط سقف بسامد را تعیین می‌کند. دام خطرناک‌تر، **هم‌نامی** است: اگر قاعدهٔ نایکوئیست رعایت نشود، بسامد بالا به‌شکل بسامدی کاذب و پایین دیده می‌شود. مثلاً موج ۴۰ هرتزی که با ۵۰ هرتز نمونه‌برداری شود، مثل یک موج ۱۰ هرتزی (آلفای جعلی) دیده می‌شود.
+:::
+
+## بررسی
+
+```quiz
+id: ch4-l05-q1
+type: numeric
+prompt: "برای دیدن درست گامای ۷۰ هرتزی، کمینهٔ بسامد نمونه‌برداری چند هرتز است؟"
+answer: 140
+explain: "$f_s\\ge2\\times70=140$ هرتز."
+tags: [nyquist-rate]
+```
+
+```quiz
+id: ch4-l05-q2
+type: numeric
+prompt: "با دوره‌های ۴ ثانیه‌ای، دقت بسامدی FFT چند هرتز است؟"
+answer: 0.25
+tol: 0.001
+explain: "$\\Delta f=1/4=0.25$ هرتز."
+tags: [frequency-resolution]
+```
+
+```quiz
+id: ch4-l05-q3
+type: mcq
+prompt: "پژوهشگری برای جدا کردن ۹٫۵ از ۱۰ هرتز، بسامد نمونه‌برداری را از ۲۵۰ به ۱۰۰۰ هرتز می‌برد ولی دوره را ۱ ثانیه نگه می‌دارد. موفق می‌شود؟"
+choices: ["بله، نمونهٔ بیشتر یعنی دقت بیشتر", "نه، دقت بسامدی با دورهٔ ۱ ثانیه همان ۱ هرتز می‌ماند", "فقط اگر FFT سریع‌تر باشد"]
+answer: 1
+explain: "$\\Delta f=1/T$؛ برای ۰٫۵ هرتز دقت، دورهٔ دست‌کم ۲ ثانیه لازم است."
+tags: [frequency-resolution]
+```
+
+## تمرین
+
+::::exercise[تمرین]
+```quiz
+id: ch4-l05-q4
+type: numeric
+prompt: "نویز برق ۶۰ هرتزی با بسامد نمونه‌برداری ۱۰۰ هرتز ثبت می‌شود (و فیلتر ضدهم‌نامی نداریم). این نویز در طیف در چند هرتز ظاهر می‌شود؟"
+answer: 40
+explain: "بالاترین بسامد قابل نمایش ۵۰ هرتز است؛ ۶۰ هرتز به $|60-100|=40$ هرتز تا می‌خورد."
+tags: [nyquist-rate]
+```
+
+:::hint
+سقف درست دیدن، نصف بسامد نمونه‌برداری است: ۵۰ هرتز. ۶۰ بالاتر از آن است.
+:::
+
+:::hint
+بسامد کاذب برابر فاصلهٔ $f$ تا نزدیک‌ترین مضرب $f_s$ است: $|60-100|$.
+:::
+
+:::solution
+1. سقف نایکوئیست: $100/2=50$ هرتز؛ ۶۰ هرتز از آن بالاتر است.
+2. هم‌نامی: $|60-100|=40$ هرتز.
+3. پس در طیف یک قلهٔ کاذب در ۴۰ هرتز (در باند گاما) می‌بینیم.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary[جمع‌بندی]
+- QEEG با تحلیل طیفی سهم هر بسامد را اندازه می‌گیرد؛ FFT ابزار سریع آن است.
+- دقت بسامدی $\Delta f=1/T$ است و فقط به طول دوره بستگی دارد.
+- نایکوئیست: $f_s\ge2f_{\max}$؛ وگرنه هم‌نامی بسامد کاذب می‌سازد.
+- همدوسی و فاز، هم‌گامی و تأخیر میان دو الکترود را می‌سنجند و تفسیرشان احتیاط می‌خواهد.
+:::
+
+```cards
+- id: ch4-l05-c1
+  kind: why
+  q: 'چرا افزایش بسامد نمونه‌برداری دقت بسامدی را بهتر نمی‌کند؟'
+  a: 'چون $\Delta f=f_s/N$ و $N=f_sT$، پس $\Delta f=1/T$ و فقط به طول دوره بستگی دارد.'
+- id: ch4-l05-c2
+  kind: cloze
+  q: 'طبق قاعدهٔ نایکوئیست، بسامد نمونه‌برداری باید دست‌کم {{دو برابر}} بالاترین بسامد باشد.'
+- id: ch4-l05-c3
+  kind: apply
+  q: 'با $f_s=500$ هرتز و دورهٔ ۲ ثانیه، هر دوره چند نمونه و چه دقت بسامدی دارد؟'
+  a: '$1000$ نمونه و دقت $0.5$ هرتز.'
+```
+@@@ en
+title: Quantitative EEG; Fourier, Epochs and the Nyquist Rule
+summary: QEEG and spectral analysis, Fourier decomposition and the FFT, epoch length and frequency resolution, sampling rate and Nyquist, and coherence and phase.
+objectives:
+- Explain how the Fourier transform breaks a complex wave into sine waves
+- Compute frequency resolution from epoch length, and the minimum sampling rate from the highest frequency
+- Recognise aliasing
+- Explain coherence and phase between two electrodes
+@@@
+## From a tangled wave to a spectrum
+
+A raw EEG trace is tangled: a regular alpha wave gets lost in an ocean of other waves. Fast computers can break this tangled wave into its simple parts and say how much of each frequency it contains.
+
+:::predict[We add two sine waves of 5 and 10 hertz with equal amplitude. If their peaks line up (in phase), how does the amplitude of the sum compare with the out-of-phase case?]
+```quiz
+id: ch4-l05-p1
+choices: ["Larger", "Smaller", "The same"]
+```
+
+:::reveal
+When two waves are in phase, their peaks land on top of each other and their effects **add**. When they are out of phase, they partly cancel. Change the phase slider $\varphi$ in the scene.
+:::
+:::
+
+## Intuition: one chord, several notes
+
+:::intuition[Intuition]
+In a piano chord your ear hears the separate notes. The Fourier transform does the same with mathematics: it breaks any complex wave into a sum of sine waves with a definite frequency, amplitude and phase.
+:::
+
+:::stage
+```widget plot
+id: ch4-l05-s1
+fns:
+  - { label: "Sum (what the electrode sees)" }
+  - { label: "5 Hz theta" }
+  - { label: "10 Hz alpha" }
+caption: "One second of synthetic EEG with two components. $A$ and $B$ are the amplitudes of the components and $\\varphi$ the phase of the second. From the sum curve, the Fourier transform finds two peaks at 5 and 10 hertz with these amplitudes."
+alt: "A complex wave and its two sine components at 5 and 10 hertz"
+```
+:::
+
+## Definitions
+
+:::definition[QEEG and Fourier analysis]
+**QEEG** is the processing of the EEG signal to measure how much each frequency contributes; it is a family of methods whose common foundation is spectral analysis. The :term[Fourier transform]{id=fourier-transform} breaks a complex wave into a sum of sine waves. The **FFT** (fast Fourier transform) is an algorithm that does this very quickly and with little memory. Samples are fed to the FFT in blocks called **epochs**, usually 1 to 30 seconds long.
+:::
+
+:::theorem[Two sampling rules]
+- **Frequency resolution:** with an epoch of $T$ seconds, the :term[frequency resolution]{id=frequency-resolution} is $\Delta f=1/T$. A 1-second epoch separates frequencies 1 hertz apart; a 2-second epoch, 0.5 hertz apart. An epoch should cover at least one full cycle of the slowest frequency.
+- **Nyquist:** to see a frequency $f_{\max}$, you need at least two samples per cycle: $f_s\ge 2f_{\max}$ (the :term[Nyquist rule]{id=nyquist-rate}). For 25 hertz, for example, at least 50 samples per second. Typical EEG sampling rates run from 100 to several hundred hertz.
+:::
+
+:::note[Why epochs should be neither too short nor too long]
+A one-second epoch is too short to see slow frequencies well. A 30-second epoch runs a higher risk of artifacts. The best choice is the longest epoch with few artifacts.
+:::
+
+:::definition[Coherence and phase]
+From the FFTs of two electrodes we can build inter-electrode measures. :term[Coherence]{id=coherence} is how steadily a frequency stays in step at two sites, and is linked to short and long cortical fibre connections. **Phase** is the difference in arrival time of a frequency at two electrodes, and depends on the frequency, the distance between electrodes and conduction speed. High coherence is sometimes read (for example after brain injury) as reduced differentiation between areas, and low coherence can mean either disconnection or specialisation; interpreting it needs caution.
+:::
+
+## Example: designing a recording
+
+::::example[Worked example]
+EEG is recorded at a sampling rate of 256 hertz with 2-second epochs. (a) How many samples does each epoch hold? (b) What is the frequency resolution? (c) What is the highest frequency seen correctly?
+
+:::solution
+1. (a) $256\times2=512$ samples.
+2. (b) $\Delta f=1/T=1/2=0.5$ hertz.
+3. (c) Half the sampling rate: $256/2=128$ hertz.
+:::
+::::
+
+```derive
+id: ch4-l05-d1
+steps:
+  - tex: "\\Delta f=\\frac{f_s}{N}"
+    note: "The spacing of two frequency bins in the FFT"
+  - tex: "N=f_s\\,T"
+    note: "The number of samples in an epoch"
+  - tex: "\\Delta f=\\frac{f_s}{f_s T}=\\hl{\\frac{1}{T}}"
+    note: "The resolution depends only on epoch length"
+```
+
+## Pitfall
+
+:::pitfall[Common pitfall: faster sampling improves frequency resolution]
+Frequency resolution depends only on **epoch length** ($1/T$), not on the sampling rate. The sampling rate only sets the ceiling on frequency. A more dangerous trap is **aliasing**: if the Nyquist rule is broken, a high frequency shows up as a false low one. For example, a 40-hertz wave sampled at 50 hertz looks like a 10-hertz wave (a fake alpha).
+:::
+
+## Check
+
+```quiz
+id: ch4-l05-q1
+prompt: "To see 70-hertz gamma correctly, what is the minimum sampling rate in hertz?"
+explain: "$f_s\\ge2\\times70=140$ hertz."
+```
+
+```quiz
+id: ch4-l05-q2
+prompt: "With 4-second epochs, what is the FFT's frequency resolution in hertz?"
+explain: "$\\Delta f=1/4=0.25$ hertz."
+```
+
+```quiz
+id: ch4-l05-q3
+prompt: "To separate 9.5 from 10 hertz, a researcher raises the sampling rate from 250 to 1000 hertz but keeps 1-second epochs. Will it work?"
+choices: ["Yes, more samples mean more resolution", "No, with 1-second epochs the resolution stays at 1 hertz", "Only if the FFT is faster"]
+explain: "$\\Delta f=1/T$; a 0.5-hertz resolution needs epochs of at least 2 seconds."
+```
+
+## Practice
+
+::::exercise[Practice]
+```quiz
+id: ch4-l05-q4
+prompt: "60-hertz mains noise is recorded at a sampling rate of 100 hertz (with no anti-aliasing filter). At what frequency, in hertz, does this noise appear in the spectrum?"
+explain: "The highest frequency that can be shown is 50 hertz; 60 hertz folds to $|60-100|=40$ hertz."
+```
+
+:::hint
+The ceiling for correct viewing is half the sampling rate: 50 hertz. 60 is above it.
+:::
+
+:::hint
+The false frequency is the distance from $f$ to the nearest multiple of $f_s$: $|60-100|$.
+:::
+
+:::solution
+1. Nyquist ceiling: $100/2=50$ hertz; 60 hertz is above it.
+2. Aliasing: $|60-100|=40$ hertz.
+3. So the spectrum shows a false peak at 40 hertz (in the gamma band).
+:::
+::::
+
+## Summary
+
+:::summary[Summary]
+- QEEG uses spectral analysis to measure each frequency's share; the FFT is its fast tool.
+- Frequency resolution is $\Delta f=1/T$ and depends only on epoch length.
+- Nyquist: $f_s\ge2f_{\max}$; otherwise aliasing creates false frequencies.
+- Coherence and phase measure synchrony and delay between two electrodes, and need careful interpretation.
+:::
+
+```cards
+- id: ch4-l05-c1
+  q: 'Why does raising the sampling rate not improve frequency resolution?'
+  a: 'Because $\Delta f=f_s/N$ and $N=f_sT$, so $\Delta f=1/T$ depends only on epoch length.'
+- id: ch4-l05-c2
+  q: 'By the Nyquist rule, the sampling rate must be at least {{twice}} the highest frequency.'
+- id: ch4-l05-c3
+  q: 'With $f_s=500$ hertz and 2-second epochs, how many samples does each epoch hold, and what is the frequency resolution?'
+  a: '$1000$ samples and a resolution of $0.5$ hertz.'
+```
+@@@ lesson
+slug: montage-reference
+chapter: ch4
+minutes: 25
+source_ref: GIM 5e, Ch. 3
+concepts: [differential-amplifier, reference-electrode, montage]
+requires: [ten-twenty-system]
+@@@
+@@@ fa
+title: مونتاژ و مرجع؛ یک کانال واقعاً چه نشان می‌دهد؟
+summary: تقویت‌کنندهٔ تفاضلی، انتخاب مرجع (گوش، Cz، میانگین، لاپلاسین)، خطر مرجع آلوده، و مونتاژهای دوقطبی و ارجاعی.
+objectives:
+- توضیح این‌که هر کانال EEG تفاضل دو الکترود است
+- مقایسهٔ مرجع‌های رایج و محاسبهٔ مرجع محلی (هیورث)
+- توضیح این‌که مرجع آلوده چطور فعالیت کاذب می‌سازد
+- نام بردن سه دستهٔ مونتاژ
+@@@
+## آلفایی که آن‌جا نبود
+
+ثبتی آلفای واضحی روی الکترودهای جلویی نشان می‌دهد، جایی که انتظارش را نداری. وقتی مرجع را عوض می‌کنی، آلفا ناپدید می‌شود. آلفا از کجا آمده بود؟
+
+:::predict[هر کانال EEG دقیقاً چه چیزی را نشان می‌دهد؟]
+```quiz
+id: ch4-l06-p1
+type: mcq
+choices: ["ولتاژ یک الکترود به‌تنهایی", "تفاضل ولتاژ دو الکترود", "میانگین همهٔ الکترودها"]
+answer: 1
+```
+
+:::reveal
+هر کانال از یک **تقویت‌کنندهٔ تفاضلی** می‌آید: ولتاژ ورودی اول منهای ورودی دوم. پس هر نوسانی در **هر کدام** از دو ورودی، در کانال دیده می‌شود. اگر مرجع آلفا داشته باشد، آلفا در کانال ظاهر می‌شود.
+:::
+:::
+
+## شهود: تفاضل، نه مقدار
+
+:::intuition[شهود]
+ارتفاع یک کوه را همیشه نسبت به چیزی می‌گوییم، معمولاً سطح دریا. ولتاژ هم همیشه نسبت به یک نقطهٔ دیگر است. اگر «سطح دریا» خودش موج داشته باشد، ارتفاع همهٔ کوه‌ها موج‌دار به نظر می‌رسد.
+:::
+
+:::stage
+```widget plot
+id: ch4-l06-s1
+fns:
+  - { f: "0.6*sin(2*pi*2*x)", label: "الکترود فعال (بدون آلفا)" }
+  - { f: "c*sin(2*pi*10*x)", label: "الکترود مرجع (آلودهٔ آلفا)" }
+  - { f: "0.6*sin(2*pi*2*x)-c*sin(2*pi*10*x)", label: "کانال = فعال − مرجع" }
+params: { c: [0, 1, 0.1, 0.5] }
+x: [0, 1]
+y: [-1.8, 1.8]
+caption: "الکترود فعال فقط موجی کند (۲ هرتز) دارد. اسلایدر $c$ مقدار آلفای ۱۰ هرتزی را تعیین می‌کند که از گیجگاه به مرجع گوش نشت کرده است. کانال حاصل، آلفایی نشان می‌دهد که زیر الکترود فعال وجود ندارد."
+alt: "موج الکترود فعال، موج مرجع آلوده و تفاضل آن‌ها"
+```
+:::
+
+## تقویت‌کننده، مرجع و مونتاژ
+
+:::definition[تقویت‌کنندهٔ تفاضلی]
+هر کانال یک :term[تقویت‌کنندهٔ تفاضلی]{id=differential-amplifier} دارد با سه اتصال: زمین (یک الکترود زمین روی فرد) و دو ورودی G1 و G2. خروجی، تفاضل ولتاژ آن‌هاست: $V_{\text{channel}}=V_{G1}-V_{G2}$. معمولاً G1 را الکترود **فعال** و G2 را الکترود **مرجع** می‌نامند. تقویت‌کننده کور است: نمی‌داند نوسان از G1 آمده یا از G2.
+:::
+
+:::definition[مرجع‌های رایج]
+:term[الکترود مرجع]{id=reference-electrode}:
+
+- **گوش:** گوش هم‌طرف، گوش مقابل، یا دو گوش به هم وصل (A1، A2؛ یا ماستوئیدها M1، M2).
+- **رأس سر (Cz).**
+- **مرجع میانگین:** میانگین همهٔ الکترودها؛ معمولاً Fp1، Fp2، F7 و F8 را کنار می‌گذارند تا آرتیفکت حرکت چشم کمتر وارد شود.
+- **لاپلاسین یا هیورث** (مرجع محلی): هر الکترود نسبت به میانگین وزنی همسایه‌هایش، با وزن متناسب با وارون فاصله که جمعشان ۱ است. از نظر ریاضی، مشتق دوم فضایی است و فعالیت محلی را برجسته می‌کند.
+- **دوقطبی پشت‌سرهم:** هر الکترود نسبت به الکترود کناری‌اش.
+:::
+
+:::definition[مونتاژ]
+:term[مونتاژ]{id=montage} چیدمان منظم کانال‌ها (جفت الکترودها) است که فعالیت را روی کل سر نشان می‌دهد، مقایسهٔ دو نیمکره را ممکن می‌کند و به جای‌یابی فعالیت کمک می‌کند. سه دسته: **دوقطبی طولی** (LB، جفت‌های جلو به عقب)، **دوقطبی عرضی** (TB، جفت‌های چپ به راست) و **ارجاعی** (R، همه نسبت به یک مرجع).
+:::
+
+:::note[چند رهنمود استاندارد]
+دست‌کم ۱۶ کانال هم‌زمان؛ هر ۲۱ جایگاه ۱۰-۲۰؛ هم مونتاژ دوقطبی و هم ارجاعی؛ نام هر کانال در ابتدای مونتاژ؛ جفت‌های دوقطبی در خط راست با فاصلهٔ برابر؛ کانال‌های جلویی بالای کانال‌های عقبی و چپ بالای راست؛ و یک کانال ECG برای جدا کردن ضربان قلب از فعالیت صرعی.
+:::
+
+## مثال: مرجع محلی
+
+::::example[مثال حل‌شده]
+ولتاژ لحظه‌ای Cz برابر ۱۲ میکروولت است و چهار همسایهٔ هم‌فاصله‌اش ۸، ۱۰، ۶ و ۸ میکروولت‌اند. کانال Cz با مرجع هیورث چه مقداری دارد؟
+
+:::solution
+1. فاصله‌ها برابرند، پس وزن هر همسایه $1/4$ است.
+2. میانگین همسایه‌ها: $(8+10+6+8)/4=8$ میکروولت.
+3. کانال: $12-8=4$ میکروولت. سهم مشترک با همسایه‌ها کم شده و فعالیت محلیِ زیر Cz مانده است.
+:::
+::::
+
+```derive
+id: ch4-l06-d1
+steps:
+  - tex: "V_{\\text{Hjorth}}=V_0-\\sum_i w_i V_i,\\quad w_i=\\frac{1/d_i}{\\sum_j 1/d_j}"
+    note: "وزن هر همسایه متناسب با وارون فاصله است و جمع وزن‌ها ۱ است"
+  - tex: "d_1=d_2=d_3=d_4 \\Rightarrow w_i=\\tfrac14"
+    note: "فاصله‌های برابر"
+  - tex: "V_{\\text{Hjorth}}=12-\\tfrac14(8+10+6+8)=\\hl{4}"
+    note: "مقدارها بر حسب میکروولت"
+```
+
+## دام
+
+:::pitfall[دام رایج: مرجع «صفر» است]
+هیچ نقطه‌ای روی سر از نظر الکتریکی کاملاً خنثی نیست. اگر آلفای قوی گیجگاهی از راه جمجمه به ماستوئید یا گوش نشت کند، مرجع گوش آلوده می‌شود و آلفای کاذب روی الکترودهایی می‌نشیند که آلفا ندارند. اگر در یک مرجع فعالیت ناخواسته دیدی، مرجع دیگری انتخاب کن و تغییر را در ثبت یادداشت کن.
+:::
+
+## بررسی
+
+```quiz
+id: ch4-l06-q1
+type: numeric
+prompt: "در لحظه‌ای، Fp1 برابر ۳۰ میکروولت (به‌خاطر پلک زدن) و F3 برابر ۵ میکروولت است. کانال دوقطبی Fp1−F3 چند میکروولت نشان می‌دهد؟"
+answer: 25
+explain: "$30-5=25$ میکروولت."
+tags: [differential-amplifier]
+```
+
+```quiz
+id: ch4-l06-q2
+type: sort
+prompt: "هر چیدمان را در دسته‌اش بگذار."
+bins: ["دوقطبی طولی (LB)", "دوقطبی عرضی (TB)", "ارجاعی (R)"]
+items: ["Fp1−F3، F3−C3، C3−P3", "F7−F3، F3−Fz، Fz−F4", "F3−A1، C3−A1، P3−A1"]
+answer: [0, 1, 2]
+explain: "جلو به عقب طولی است، چپ به راست عرضی، و همه نسبت به یک الکترود ارجاعی."
+tags: [montage]
+```
+
+## تمرین
+
+::::exercise[تمرین]
+```quiz
+id: ch4-l06-q3
+type: numeric
+prompt: "C3 برابر ۱۵ میکروولت است و چهار همسایهٔ هم‌فاصله‌اش ۹، ۱۱، ۷ و ۱۳ میکروولت. مقدار کانال C3 با مرجع هیورث چند میکروولت است؟"
+answer: 5
+explain: "میانگین همسایه‌ها $(9+11+7+13)/4=10$ و $15-10=5$."
+tags: [reference-electrode]
+```
+
+:::hint
+با فاصله‌های برابر، وزن هر همسایه یک‌چهارم است.
+:::
+
+:::hint
+میانگین چهار همسایه را از ۱۵ کم کن.
+:::
+
+:::solution
+1. میانگین همسایه‌ها: $(9+11+7+13)/4=40/4=10$.
+2. کانال: $15-10=5$ میکروولت.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary[جمع‌بندی]
+- هر کانال تفاضل دو ورودی است: $V_{G1}-V_{G2}$.
+- مرجع‌های رایج: گوش یا ماستوئید، Cz، میانگین، لاپلاسین (هیورث) و دوقطبی.
+- مرجع آلوده فعالیت کاذب می‌سازد؛ مرجع خنثیِ کامل وجود ندارد.
+- مونتاژها: دوقطبی طولی، دوقطبی عرضی و ارجاعی.
+:::
+
+```cards
+- id: ch4-l06-c1
+  kind: why
+  q: 'چرا آلفای گیجگاهی می‌تواند روی الکترودهای جلویی ظاهر شود؟'
+  a: 'اگر به مرجع گوش یا ماستوئید نشت کند، در تفاضل همهٔ کانال‌هایی که آن مرجع را دارند دیده می‌شود.'
+- id: ch4-l06-c2
+  kind: cloze
+  q: 'در مرجع میانگین معمولاً Fp1، Fp2، F7 و F8 را کنار می‌گذارند تا آرتیفکت {{حرکت چشم}} کمتر شود.'
+- id: ch4-l06-c3
+  kind: apply
+  q: 'P4 برابر ۲۰ و همسایه‌های هم‌فاصله‌اش ۱۲، ۱۴، ۱۶ و ۱۸ میکروولت‌اند. کانال هیورث؟'
+  a: 'میانگین ۱۵ است؛ $20-15=5$ میکروولت.'
+```
+@@@ en
+title: Montages and References; What a Channel Really Shows
+summary: The differential amplifier, choosing a reference (ears, Cz, average, Laplacian), the risk of a contaminated reference, and bipolar and referential montages.
+objectives:
+- Explain that each EEG channel is the difference between two electrodes
+- Compare common references and compute a local (Hjorth) reference
+- Explain how a contaminated reference creates false activity
+- Name the three classes of montage
+@@@
+## Alpha that was not there
+
+A recording shows clear alpha over the frontal electrodes, where you do not expect it. When you change the reference, the alpha disappears. Where did it come from?
+
+:::predict[What exactly does each EEG channel show?]
+```quiz
+id: ch4-l06-p1
+choices: ["The voltage of one electrode on its own", "The voltage difference between two electrodes", "The average of all electrodes"]
+```
+
+:::reveal
+Each channel comes from a **differential amplifier**: the voltage at the first input minus the second. So any oscillation at **either** input shows up in the channel. If the reference has alpha, alpha appears in the channel.
+:::
+:::
+
+## Intuition: a difference, not a value
+
+:::intuition[Intuition]
+We always give a mountain's height relative to something, usually sea level. Voltage is likewise always relative to another point. If "sea level" itself had waves, every mountain's height would seem to wave.
+:::
+
+:::stage
+```widget plot
+id: ch4-l06-s1
+fns:
+  - { label: "Active electrode (no alpha)" }
+  - { label: "Reference electrode (contaminated with alpha)" }
+  - { label: "Channel = active − reference" }
+caption: "The active electrode has only a slow wave (2 hertz). The $c$ slider sets how much 10-hertz alpha has leaked from the temporal region into the ear reference. The resulting channel shows alpha that does not exist under the active electrode."
+alt: "The active electrode's wave, the contaminated reference's wave and their difference"
+```
+:::
+
+## Amplifier, reference and montage
+
+:::definition[Differential amplifier]
+Each channel has a :term[differential amplifier]{id=differential-amplifier} with three contacts: ground (a ground electrode on the person) and two inputs, G1 and G2. The output is their voltage difference: $V_{\text{channel}}=V_{G1}-V_{G2}$. G1 is usually called the **active** electrode and G2 the **reference**. The amplifier is blind: it cannot tell whether an oscillation came from G1 or from G2.
+:::
+
+:::definition[Common references]
+:term[Reference electrode]{id=reference-electrode} choices:
+
+- **Ears:** the same-side ear, the opposite ear, or both ears linked (A1, A2; or the mastoids M1, M2).
+- **The vertex (Cz).**
+- **Average reference:** the average of all electrodes; Fp1, Fp2, F7 and F8 are usually left out to keep eye-movement artifacts out.
+- **Laplacian or Hjorth** (local reference): each electrode relative to a weighted average of its neighbours, with weights proportional to the inverse distance and summing to 1. Mathematically it is a second spatial derivative, and it brings out local activity.
+- **Sequential bipolar:** each electrode relative to the one next to it.
+:::
+
+:::definition[Montage]
+A :term[montage]{id=montage} is an orderly arrangement of channels (electrode pairs) that shows activity over the whole scalp, allows the two hemispheres to be compared and helps localise activity. Three classes: **longitudinal bipolar** (LB, front-to-back pairs), **transverse bipolar** (TB, left-to-right pairs) and **referential** (R, all against one reference).
+:::
+
+:::note[Some standard guidelines]
+At least 16 simultaneous channels; all 21 positions of 10-20; both bipolar and referential montages; each channel named at the start of the montage; bipolar pairs in straight lines with equal spacing; anterior channels above posterior ones and left above right; and one ECG channel to tell heartbeats from epileptic activity.
+:::
+
+## Example: a local reference
+
+::::example[Worked example]
+At one moment Cz reads 12 microvolts and its four equally spaced neighbours read 8, 10, 6 and 8 microvolts. What does the Cz channel show with a Hjorth reference?
+
+:::solution
+1. The distances are equal, so each neighbour's weight is $1/4$.
+2. Average of the neighbours: $(8+10+6+8)/4=8$ microvolts.
+3. Channel: $12-8=4$ microvolts. The part shared with the neighbours is removed and the local activity under Cz remains.
+:::
+::::
+
+```derive
+id: ch4-l06-d1
+steps:
+  - tex: "V_{\\text{Hjorth}}=V_0-\\sum_i w_i V_i,\\quad w_i=\\frac{1/d_i}{\\sum_j 1/d_j}"
+    note: "Each neighbour's weight is proportional to its inverse distance, and the weights sum to 1"
+  - tex: "d_1=d_2=d_3=d_4 \\Rightarrow w_i=\\tfrac14"
+    note: "Equal distances"
+  - tex: "V_{\\text{Hjorth}}=12-\\tfrac14(8+10+6+8)=\\hl{4}"
+    note: "Values in microvolts"
+```
+
+## Pitfall
+
+:::pitfall[Common pitfall: the reference is "zero"]
+No point on the head is electrically neutral. If strong temporal alpha leaks through the skull to the mastoid or ear, the ear reference is contaminated and false alpha lands on electrodes that have none. If you see unwanted activity in a reference, choose another one and note the change in the recording.
+:::
+
+## Check
+
+```quiz
+id: ch4-l06-q1
+prompt: "At one moment Fp1 reads 30 microvolts (from a blink) and F3 reads 5 microvolts. What does the bipolar channel Fp1−F3 show, in microvolts?"
+explain: "$30-5=25$ microvolts."
+```
+
+```quiz
+id: ch4-l06-q2
+prompt: "Put each arrangement in its class."
+bins: ["Longitudinal bipolar (LB)", "Transverse bipolar (TB)", "Referential (R)"]
+items: ["Fp1−F3, F3−C3, C3−P3", "F7−F3, F3−Fz, Fz−F4", "F3−A1, C3−A1, P3−A1"]
+explain: "Front-to-back is longitudinal, left-to-right is transverse, and all against one electrode is referential."
+```
+
+## Practice
+
+::::exercise[Practice]
+```quiz
+id: ch4-l06-q3
+prompt: "C3 reads 15 microvolts and its four equally spaced neighbours read 9, 11, 7 and 13 microvolts. What is the C3 channel with a Hjorth reference, in microvolts?"
+explain: "The neighbours' average is $(9+11+7+13)/4=10$, and $15-10=5$."
+```
+
+:::hint
+With equal distances, each neighbour's weight is one quarter.
+:::
+
+:::hint
+Subtract the average of the four neighbours from 15.
+:::
+
+:::solution
+1. Average of the neighbours: $(9+11+7+13)/4=40/4=10$.
+2. Channel: $15-10=5$ microvolts.
+:::
+::::
+
+## Summary
+
+:::summary[Summary]
+- Each channel is the difference of two inputs: $V_{G1}-V_{G2}$.
+- Common references: ear or mastoid, Cz, average, Laplacian (Hjorth) and bipolar.
+- A contaminated reference creates false activity; a perfectly neutral reference does not exist.
+- Montages: longitudinal bipolar, transverse bipolar and referential.
+:::
+
+```cards
+- id: ch4-l06-c1
+  q: 'Why can temporal alpha appear over frontal electrodes?'
+  a: 'If it leaks into the ear or mastoid reference, it shows up in the difference of every channel that uses that reference.'
+- id: ch4-l06-c2
+  q: 'In an average reference, Fp1, Fp2, F7 and F8 are usually left out to reduce {{eye-movement}} artifacts.'
+- id: ch4-l06-c3
+  q: 'P4 reads 20 and its equally spaced neighbours read 12, 14, 16 and 18 microvolts. The Hjorth channel?'
+  a: 'The average is 15; $20-15=5$ microvolts.'
+```
+@@@ lesson
+slug: eeg-artifacts
+chapter: ch4
+minutes: 25
+source_ref: GIM 5e, Ch. 3
+concepts: [eeg-artifact, artifact-rejection, ica]
+requires: [montage-reference, fourier-qeeg]
+@@@
+@@@ fa
+title: آرتیفکت‌ها؛ سیگنال‌هایی که از مغز نیستند
+summary: محدودیت‌های EEG پوست سر، انواع آرتیفکت (چشم، ماهیچه، حرکت، برق شهر، قلب)، و حذف یا اصلاح آرتیفکت با روش دستی، نیمه‌خودکار و خودکار.
+objectives:
+- شناختن امضای آرتیفکت‌های اصلی روی نوار EEG
+- مقایسهٔ حذف آرتیفکت و اصلاح آرتیفکت
+- توضیح جداسازی منابع (ICA) و محدودیت‌های پاک‌سازی دستی
+@@@
+## موجی که از پلک می‌آید
+
+در نواری که از الکترودهای جلویی ثبت شده، هر چند ثانیه یک موج کند و بزرگ می‌بینی. شبیه دلتاست، ولی فرد کاملاً بیدار است. این موج از مغز نیست؛ از پلک زدن است.
+
+:::predict[فیلتری که بسامدهای بالای ۴۵ هرتز را حذف می‌کند، آرتیفکت پلک را هم پاک می‌کند؟]
+```quiz
+id: ch4-l07-p1
+type: mcq
+choices: ["بله، همهٔ آرتیفکت‌ها را پاک می‌کند", "نه، پلک موجی کند است و در همان بسامدهای مغزی می‌افتد", "فقط اگر الکترود Fp1 نباشد"]
+answer: 1
+```
+
+:::reveal
+پلک زدن موجی **کند** و بزرگ است که با بسامدهای دلتا هم‌پوشانی دارد. فیلتر بسامدی نمی‌تواند آن را جدا کند، چون فعالیت واقعی مغز هم در همان بسامدهاست. روش‌های دیگری لازم است.
+:::
+:::
+
+## شهود: سر یک ظرف آب است
+
+:::intuition[شهود]
+EEG پوست سر از پشت یک لایهٔ «آبکی» از بافت مغز، مایع، استخوان، پوست و ماهیچه ثبت می‌شود. بخش بزرگی از قدرت سیگنال در راه از دست می‌رود و منبع‌های دیگر، مثل ماهیچهٔ پیشانی و حرکت چشم، با آن مخلوط می‌شوند. هر اخم کوچک یا حرکت چشم ردی بزرگ روی نوار می‌گذارد.
+:::
+
+:::stage
+```widget plot
+id: ch4-l07-s1
+fns: [{ f: "0.5*sin(2*pi*10*x)+b*6*exp(-((x-0.2)/0.04)^2)+n*0.6*sin(2*pi*50*x)", label: "نوار EEG ساختگی" }]
+params: { b: [0, 1, 1, 1], n: [0, 1, 1, 0] }
+x: [0, 0.4]
+y: [-2, 7]
+caption: "۴۰۰ میلی‌ثانیه EEG ساختگی با آلفای ۱۰ هرتزی. $b=1$ یک پلک زدن در ۲۰۰ میلی‌ثانیه اضافه می‌کند و $n=1$ نویز برق ۵۰ هرتزی. هر کدام را خاموش و روشن کن."
+alt: "نوار EEG ساختگی با آرتیفکت پلک و نویز برق قابل روشن و خاموش کردن"
+```
+:::
+
+## انواع آرتیفکت و راه‌های مقابله
+
+:::definition[آرتیفکت]
+:term[آرتیفکت]{id=eeg-artifact} هر بخشی از سیگنال EEG است که منشأ عصبی ندارد ولی می‌تواند نتیجهٔ تحلیل QEEG را عوض کند. مهم‌ترین‌ها:
+
+| آرتیفکت | امضا روی نوار |
+|---|---|
+| پلک زدن | موج کند و بزرگ، بیشتر در Fp1 و Fp2 |
+| حرکت افقی چشم | موج کند با قطبیت مخالف در F7 و F8 |
+| ماهیچه (اخم، جویدن) | فعالیت سریع و نامنظم، در محدودهٔ بتا و گاما، بیشتر گیجگاهی و پیشانی |
+| حرکت سر یا بدن | جابه‌جایی‌های بزرگ و نامنظم |
+| برق شهر | نوسان منظم ۵۰ هرتزی (در ایران و اروپا) یا ۶۰ هرتزی (در آمریکای شمالی) |
+| قلب (ECG و نبض) | موج‌های منظم هم‌زمان با ضربان؛ کانال ECG برای شناختنشان است |
+:::
+
+:::definition[حذف یا اصلاح]
+- :term[حذف آرتیفکت]{id=artifact-rejection}: بخش‌های آلوده کنار گذاشته می‌شوند و فقط بقیهٔ داده تحلیل می‌شود. ساده است، ولی داده از دست می‌رود.
+- **اصلاح آرتیفکت:** خود آرتیفکت برداشته می‌شود و EEG زیرین می‌ماند. نمونه: :term[جداسازی کور منابع]{id=ica} (BSS، مثل ICA) که سیگنال را به منابع مستقل می‌شکند؛ سپس منابع، دستی یا خودکار، آرتیفکت یا غیرآرتیفکت شناخته می‌شوند.
+:::
+
+:::note[دستی، نیمه‌خودکار، خودکار]
+پاک‌سازی دستی هنوز رایج‌ترین روش است، ولی توافق میان دو بررسی‌کننده (و حتی یک بررسی‌کننده در دو نوبت) کامل نیست. روش‌های نیمه‌خودکار هنوز به داوری انسان تکیه دارند. روش‌های تمام‌خودکار، مثل ADJUST برای اصلاح، با کار متخصصان مقایسه و نتایج نزدیکی داده‌اند؛ ولی هنوز معلوم نیست همهٔ روش‌های خودکار برای EEG حالت استراحت نتیجهٔ برابر بدهند، و باید مستقیم با هم مقایسه شوند.
+:::
+
+## مثال: چقدر داده می‌ماند؟
+
+::::example[مثال حل‌شده]
+ثبتی ۱۰ دقیقه‌ای به دوره‌های ۲ ثانیه‌ای تقسیم شده است. ۴۵ دوره پلک یا حرکت دارند و حذف می‌شوند. چند درصد داده می‌ماند؟
+
+:::solution
+1. تعداد دوره‌ها: $600/2=300$ دوره.
+2. دوره‌های سالم: $300-45=255$.
+3. درصد باقی‌مانده: $255/300=0.85$، یعنی ۸۵ درصد.
+:::
+::::
+
+## دام
+
+:::pitfall[دام رایج: آرتیفکت همیشه آشکار است]
+آرتیفکت‌ها خودشان را شبیه امواج مغزی جا می‌زنند: پلک مثل دلتای پیشانی و ماهیچه مثل بتای بالا یا گامای گیجگاهی. فیلتر بسامدی پلک و ماهیچه را پاک نمی‌کند، چون در همان بسامدهای مغزی‌اند. «افزایش گاما» در یک گزارش QEEG ممکن است فقط ماهیچهٔ فک باشد.
+:::
+
+## بررسی
+
+```quiz
+id: ch4-l07-q1
+type: match
+prompt: "هر آرتیفکت را به امضایش وصل کن."
+left: ["پلک زدن", "ماهیچه", "برق شهر", "قلب"]
+right: ["نوسان منظم ۵۰ یا ۶۰ هرتزی", "موج‌های منظم هم‌زمان با ضربان", "موج کند و بزرگ در Fp1 و Fp2", "فعالیت سریع و نامنظم در بتا و گاما"]
+answer: [[0, 2], [1, 3], [2, 0], [3, 1]]
+explain: "پلک کند و جلویی، ماهیچه سریع، برق شهر یک بسامد ثابت و قلب هم‌زمان با ضربان است."
+tags: [eeg-artifact]
+```
+
+```quiz
+id: ch4-l07-q2
+type: tf
+prompt: "در اصلاح آرتیفکت با ICA، بخش آلوده کامل حذف می‌شود و EEG زیرینش هم از دست می‌رود."
+answer: false
+explain: "اصلاح، مؤلفهٔ آرتیفکت را برمی‌دارد و EEG زیرین را نگه می‌دارد؛ این حذف آرتیفکت است که بخش‌ها را کامل کنار می‌گذارد."
+tags: [ica]
+```
+
+## تمرین
+
+::::exercise[تمرین]
+```quiz
+id: ch4-l07-q3
+type: numeric
+prompt: "ثبتی ۲۰ دقیقه‌ای به دوره‌های ۴ ثانیه‌ای تقسیم شده و ۶۰ دوره حذف می‌شوند. چند درصد داده می‌ماند؟"
+answer: 80
+explain: "$1200/4=300$ دوره؛ $300-60=240$؛ $240/300=80\\%$."
+tags: [artifact-rejection]
+```
+
+:::hint
+اول دقیقه‌ها را به ثانیه تبدیل کن و تعداد دوره‌ها را پیدا کن.
+:::
+
+:::hint
+۲۰ دقیقه = ۱۲۰۰ ثانیه، یعنی ۳۰۰ دورهٔ ۴ ثانیه‌ای.
+:::
+
+:::solution
+1. $20\times60=1200$ ثانیه؛ $1200/4=300$ دوره.
+2. دوره‌های سالم: $300-60=240$.
+3. $240/300=0.8$، یعنی ۸۰ درصد.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary[جمع‌بندی]
+- EEG پوست سر از پشت لایه‌های بافت ثبت می‌شود؛ دقت مکانی‌اش کم است و منابع عمقی را خوب نمی‌بیند.
+- آرتیفکت‌های اصلی: چشم، ماهیچه، حرکت، برق شهر و قلب.
+- حذف، بخش‌های آلوده را کنار می‌گذارد؛ اصلاح (مثل ICA) آرتیفکت را برمی‌دارد و EEG را نگه می‌دارد.
+- آرتیفکت‌ها می‌توانند شبیه امواج مغزی باشند و فیلتر بسامدی همیشه کمک نمی‌کند.
+:::
+
+```cards
+- id: ch4-l07-c1
+  kind: why
+  q: 'چرا در ثبت EEG یک کانال ECG هم می‌گذارند؟'
+  a: 'تا آرتیفکت‌های قلب و نبض را از تخلیه‌های صرعی یا فعالیت مغزی جدا کنند.'
+- id: ch4-l07-c2
+  kind: cloze
+  q: 'ICA سیگنال را به منابع {{مستقل}} می‌شکند تا آرتیفکت‌ها جدا شوند.'
+- id: ch4-l07-c3
+  kind: apply
+  q: 'در گزارشی، گامای گیجگاهی بالاست و فرد هنگام ثبت آدامس می‌جوید. اول به چه شک می‌کنی؟'
+  a: 'آرتیفکت ماهیچهٔ جویدن (گیجگاهی)، نه گامای مغزی.'
+```
+@@@ en
+title: Artifacts; Signals That Do Not Come From the Brain
+summary: The limits of scalp EEG, kinds of artifact (eyes, muscle, movement, mains, heart), and rejecting or correcting artifacts by manual, semi-automatic and automatic methods.
+objectives:
+- Recognise the signature of the main artifacts on an EEG trace
+- Compare artifact rejection with artifact correction
+- Explain source separation (ICA) and the limits of manual cleaning
+@@@
+## A wave that comes from the eyelid
+
+On a trace from the frontal electrodes you see a slow, large wave every few seconds. It looks like delta, but the person is wide awake. This wave is not from the brain; it is from blinking.
+
+:::predict[Does a filter that removes frequencies above 45 hertz also remove blink artifacts?]
+```quiz
+id: ch4-l07-p1
+choices: ["Yes, it removes all artifacts", "No, a blink is a slow wave that falls in the same frequencies as brain activity", "Only if there is no Fp1 electrode"]
+```
+
+:::reveal
+A blink is a **slow**, large wave that overlaps the delta frequencies. A frequency filter cannot separate it, because real brain activity sits at the same frequencies. Other methods are needed.
+:::
+:::
+
+## Intuition: the head is a bowl of water
+
+:::intuition[Intuition]
+Scalp EEG is recorded through a "watery" layer of brain tissue, fluid, bone, skin and muscle. Much of the signal's strength is lost on the way, and other sources, such as the forehead muscles and eye movements, mix in. Every small frown or eye movement leaves a large trace on the record.
+:::
+
+:::stage
+```widget plot
+id: ch4-l07-s1
+fns: [{ label: "Synthetic EEG trace" }]
+caption: "400 milliseconds of synthetic EEG with 10-hertz alpha. $b=1$ adds a blink at 200 milliseconds and $n=1$ adds 50-hertz mains noise. Switch each one on and off."
+alt: "A synthetic EEG trace with a blink artifact and mains noise that can be switched on and off"
+```
+:::
+
+## Kinds of artifact and how to deal with them
+
+:::definition[Artifact]
+An :term[artifact]{id=eeg-artifact} is any part of the EEG signal that is not of neural origin but can change the result of a QEEG analysis. The most important:
+
+| artifact | signature on the trace |
+|---|---|
+| blink | a slow, large wave, mostly at Fp1 and Fp2 |
+| horizontal eye movement | a slow wave of opposite polarity at F7 and F8 |
+| muscle (frowning, chewing) | fast, irregular activity in the beta and gamma range, mostly temporal and frontal |
+| head or body movement | large, irregular shifts |
+| mains | a regular 50-hertz (Iran and Europe) or 60-hertz (North America) oscillation |
+| heart (ECG and pulse) | regular waves in time with the heartbeat; the ECG channel is there to spot them |
+:::
+
+:::definition[Rejection or correction]
+- :term[Artifact rejection]{id=artifact-rejection}: contaminated segments are set aside and only the rest of the data is analysed. Simple, but data is lost.
+- **Artifact correction:** the artifact itself is removed and the underlying EEG is kept. Example: :term[blind source separation]{id=ica} (BSS, such as ICA), which splits the signal into independent sources; the sources are then classed, by hand or automatically, as artifact or not.
+:::
+
+:::note[Manual, semi-automatic, automatic]
+Manual cleaning is still the most common method, but agreement between two reviewers (and even one reviewer on two occasions) is not perfect. Semi-automatic methods still rely on human judgement. Fully automatic methods, such as ADJUST for correction, have been compared with experts' work and gave close results; but it is not yet clear that all automatic methods give the same results for resting-state EEG, and they need to be compared directly.
+:::
+
+## Example: how much data is left?
+
+::::example[Worked example]
+A 10-minute recording is split into 2-second epochs. 45 epochs contain blinks or movement and are rejected. What percentage of the data is left?
+
+:::solution
+1. Number of epochs: $600/2=300$.
+2. Clean epochs: $300-45=255$.
+3. Percentage left: $255/300=0.85$, that is 85 percent.
+:::
+::::
+
+## Pitfall
+
+:::pitfall[Common pitfall: artifacts are always obvious]
+Artifacts pass themselves off as brain waves: a blink looks like frontal delta and muscle like high beta or temporal gamma. A frequency filter does not remove blinks and muscle, because they sit at the same frequencies as the brain. "Increased gamma" in a QEEG report may be nothing but jaw muscle.
+:::
+
+## Check
+
+```quiz
+id: ch4-l07-q1
+prompt: "Match each artifact with its signature."
+left: ["Blink", "Muscle", "Mains", "Heart"]
+right: ["A regular 50- or 60-hertz oscillation", "Regular waves in time with the heartbeat", "A slow, large wave at Fp1 and Fp2", "Fast, irregular activity in beta and gamma"]
+explain: "A blink is slow and frontal, muscle is fast, mains is one fixed frequency and the heart keeps time with the pulse."
+```
+
+```quiz
+id: ch4-l07-q2
+prompt: "In artifact correction with ICA, the contaminated segment is removed entirely and its underlying EEG is lost too."
+explain: "Correction removes the artifact component and keeps the underlying EEG; it is rejection that sets whole segments aside."
+```
+
+## Practice
+
+::::exercise[Practice]
+```quiz
+id: ch4-l07-q3
+prompt: "A 20-minute recording is split into 4-second epochs, and 60 epochs are rejected. What percentage of the data is left?"
+explain: "$1200/4=300$ epochs; $300-60=240$; $240/300=80\\%$."
+```
+
+:::hint
+First turn minutes into seconds and find the number of epochs.
+:::
+
+:::hint
+20 minutes = 1200 seconds, that is 300 four-second epochs.
+:::
+
+:::solution
+1. $20\times60=1200$ seconds; $1200/4=300$ epochs.
+2. Clean epochs: $300-60=240$.
+3. $240/300=0.8$, that is 80 percent.
+:::
+::::
+
+## Summary
+
+:::summary[Summary]
+- Scalp EEG is recorded through layers of tissue; its spatial resolution is poor and it sees deep sources badly.
+- The main artifacts: eyes, muscle, movement, mains and heart.
+- Rejection sets contaminated segments aside; correction (such as ICA) removes the artifact and keeps the EEG.
+- Artifacts can look like brain waves, and frequency filters do not always help.
+:::
+
+```cards
+- id: ch4-l07-c1
+  q: 'Why does an EEG recording also include an ECG channel?'
+  a: 'To tell heart and pulse artifacts apart from epileptic discharges or brain activity.'
+- id: ch4-l07-c2
+  q: 'ICA splits the signal into {{independent}} sources so that artifacts can be separated.'
+- id: ch4-l07-c3
+  q: 'A report shows high temporal gamma, and the person was chewing gum during the recording. What do you suspect first?'
+  a: 'Chewing-muscle (temporal) artifact, not brain gamma.'
+```
