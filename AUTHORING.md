@@ -393,6 +393,75 @@ answer: tip            # one id, or a list
 
 A hotspot is graded like a quiz and counts toward the lesson's quizzes.
 
+For brains, EEG and neurons there are three more widgets. You name things; the
+site draws them.
+
+```widget brainmap
+id: ch3-l1-s1
+view: lateral          # lateral (left side, front on the left) | medial (midline cut) | eeg1020 (head from above)
+mode: explore          # explore: tap a region to read its note | quiz: find each region in turn
+regions:               # ids from the atlas below; label is required except in eeg1020
+  - { id: occipital, label: "Occipital lobe", note: "vision" }
+  - { id: v1, label: "V1" }
+  - { id: it, label: "IT" }   # in eeg1020 a bare id such as `- C3` is enough
+arrows:                # optional, between region ids
+  - { from: v1, to: it, label: "what" }
+questions:             # quiz mode: asked one at a time
+  - { prompt: "Where does vision start?", answer: v1 }   # answer: one id or a list
+caption: "…"
+```
+
+Atlas ids:
+
+- `lateral`: `frontal parietal temporal occipital cerebellum brainstem prefrontal motor somatosensory broca a1 wernicke ppc v1 it`
+  (`a1` primary auditory cortex, `ppc` posterior parietal cortex, `v1` primary visual cortex, `it` inferior temporal cortex).
+- `medial`: `frontal parietal temporal occipital cerebellum brainstem prefrontal cingulate corpus-callosum thalamus hypothalamus amygdala hippocampus v1 reticular`.
+- `eeg1020`: `Fp1 Fp2 F7 F3 Fz F4 F8 T7 C3 Cz C4 T8 P7 P3 Pz P4 P8 O1 O2 A1 A2`; the old names `T3 T4 T5 T6` mean `T7 T8 P7 P8`.
+  With no `regions`, every site except the ear references A1/A2 is shown.
+
+A brainmap in quiz mode is graded like a quiz. In quiz mode the region names stay
+hidden until each one is found.
+
+```widget signal
+id: ch4-l3-s1
+components:            # 1–6 sines: f in Hz (0–120), a amplitude, optional phase and label
+  - { f: 10, a: 2, label: "alpha" }
+  - { f: 20, a: 1 }
+noise: 0.3             # optional random noise (same every time)
+duration: 2            # seconds shown, 0.5–4 (default 2)
+view: both             # time | spectrum | both
+bands: true            # shade δ θ α β γ on the spectrum and name the strongest band
+filter: none           # none | delta | theta | alpha | beta | gamma | notch | lowpass | highpass
+cutoff: 30             # Hz, for lowpass and highpass
+line: 50               # mains frequency for the hum artifact and the notch, 50 or 60
+artifacts: [blink, line, muscle]   # optional; the reader can switch each off
+sampling: 12           # optional: sample at this rate and show the alias
+controls: [amps, filter, artifacts]  # amps freqs noise filter artifacts sampling
+caption: "…"
+```
+
+Frequencies must stay below half the trace's rate (128 Hz at 2 s, 64 Hz at 4 s).
+With `sampling`, the status line says what each component above half the
+sampling rate looks like (10 Hz sampled at 12 Hz looks like 2 Hz).
+
+```widget lif
+id: ch4-l5-s1
+current: 2             # input current in nA
+range: [0, 4]          # slider range for the current
+tau: 10                # membrane time constant, ms
+r: 10                  # resistance, MΩ (R·I is in mV)
+vrest: -70             # mV; also vth: -55, vreset: -75, refractory: 2 (ms)
+duration: 200          # ms shown
+input: constant        # constant | step (on for the middle half)
+noise: 0               # optional membrane noise, mV
+fi: true               # also draw the firing rate against the current
+controls: [current, tau]   # current tau threshold noise
+caption: "…"
+```
+
+The status line gives the spike count and rate, or, below threshold, the voltage
+the neuron settles at and the smallest current that makes it fire.
+
 #### Page variables
 
 Inside prose, `:num[3]{#k min=1 max=5 step=1}` is a number the reader can drag
@@ -405,8 +474,10 @@ functions `abs sqrt round floor ceil sin cos tan exp log min max` and the
 constants `pi`, `e`. Don't name a variable `x`, `pi` or `e`.
 
 In the English bundle half write only the text: `caption`, `alt`, `prompt`,
-`fns[].label`, `regions[].label`, `symbols[].text`. Numbers, expressions and
-ids come from the Persian half.
+`fns[].label`, `regions[].label`, `regions[].note`, `arrows[].label`,
+`questions[].prompt`, `components[].label`, `symbols[].text`. Numbers,
+expressions, ids and answers come from the Persian half; list items stay in
+the same order.
 
 Any other widget name is accepted by the importer but not drawn. Don't use it.
 
