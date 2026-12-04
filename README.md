@@ -6,6 +6,7 @@ Bilingual (Persian / English) interactive courses for
 | course | folder | chapters | lessons |
 |---|---|---|---|
 | Elementary Linear Algebra · جبر خطی مقدماتی | [`courses/elementary-linear-algebra`](courses/elementary-linear-algebra) | 13 | 68 |
+| Cognitive Neuroscience · علوم اعصاب شناختی | [`courses/cognitive-neuroscience`](courses/cognitive-neuroscience) | 4 | 20 |
 
 - **Writing or adding a lesson:** read [`AUTHORING.md`](AUTHORING.md) (full syntax, rules and template).
 - **Using ChatGPT or another AI:** give it [`PROMPT.md`](PROMPT.md) and this repository.
