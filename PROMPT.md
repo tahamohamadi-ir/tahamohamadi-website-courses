@@ -21,9 +21,15 @@ What to produce:
   then @@@ en + English body. A new chapter also needs @@@ chapter with fa/en titles.
 - Persian and English bodies with the same ## steps, boxes and fences (same ids,
   same order). English fences carry only the translatable fields.
-- Every lesson: a predict box, a stage widget, ≥ 3 quizzes of ≥ 2 types, a worked
-  example with numbered solution steps, a pitfall, an exercise with hints,
-  a summary and ≥ 3 review cards.
+- For a conceptual lesson: a predict box, a stage widget, ≥ 3 quizzes of ≥ 2
+  types, a worked example with numbered steps, a pitfall, an exercise with
+  hints, a summary and ≥ 3 review cards.
+- For a project tutorial (`kind: lab`): specify the task, input, procedure,
+  expected output, independent exercise and worked solution or grading criteria.
+  Make the essential exercise usable without the live widget or tool.
+- For a review or exam: state the scope and how answers are checked.
+- For every kind: include a usable title, summary, objectives, sources and
+  prerequisite lesson slugs where applicable. Keep existing published slugs.
 - Pick the stage widget that fits the idea (AUTHORING §4.7): vectors, lines, rowops,
   matrix2d, matmul, cofactor, planes3d, plot, formula, hotspot, brainmap (brain
   regions, pathways, EEG electrode sites), signal (EEG traces, bands, filters,
