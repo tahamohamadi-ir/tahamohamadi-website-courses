@@ -32,9 +32,11 @@ What to produce:
   prerequisite lesson slugs where applicable. Keep existing published slugs.
 - Pick the stage widget that fits the idea (AUTHORING §4.7): vectors, lines, rowops,
   matrix2d, matmul, cofactor, planes3d, plot, formula, hotspot, brainmap (brain
-  regions, pathways, EEG electrode sites), signal (EEG traces, bands, filters,
-  sampling) or lif (a spiking neuron). Use :num/:out page variables where a reader
-  should change a number and watch the result.
+  regions, eye and ear sections, the visual pathway, EEG electrode sites; with
+  explode, flow and measure animations), signal (EEG traces, bands, filters,
+  sampling; sweep and stack), lif (a spiking neuron) or erp (averaging trials).
+  Use :num/:out page variables where a reader should change a number and watch
+  the result.
 - New glossary terms (slug, fa, en, def_fa, def_en) for every concept slug the lesson uses that the glossary does not have yet.
 
 Rules:
