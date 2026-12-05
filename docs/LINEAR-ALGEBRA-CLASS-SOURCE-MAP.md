@@ -2,9 +2,9 @@
 
 ## Scope / دامنه
 
-This is a topic-level comparison of three accessible copies of M. M. Pedram's Mathematics of Learning handouts. Page numbers refer to the PDF pages, not slide numbers. The local Class source folder has not been inventoried from these copies. This map does not assert an exact slide-by-slide equivalent, an official ICSS syllabus, or instructor endorsement. The source PDFs and their illustrations are not redistributed here.
+This is a topic-level comparison of three accessible copies of M. M. Pedram's Mathematics of Learning handouts. Page numbers refer to the PDF pages, not slide numbers. The three handouts supplied with the class packet match the previously assessed PDFs byte for byte. The separately supplied 234-page copy of Larson was inspected as described below. This records the supplied packet, not an inventory of a local folder. This map does not assert an exact slide-by-slide equivalent, an official ICSS syllabus, or instructor endorsement. The source PDFs and their illustrations are not redistributed here.
 
-این نقشه بر اساس سه نسخهٔ در دسترس از جزوه‌های دکتر میرمحسن پدرام تنظیم شده است. شماره‌ها صفحهٔ PDF هستند، نه شمارهٔ چاپ‌شدهٔ اسلاید. فهرست کامل پوشهٔ محلی از این نسخه‌ها قابل تعیین نیست. این صفحه تطبیق موضوعی است، نه ادعای پوشش عین مثال‌ها یا تأیید رسمی درس‌ها. فایل و تصویر جزوه‌ها در مخزن قرار نمی‌گیرد.
+این نقشه بر اساس سه نسخهٔ در دسترس از جزوه‌های دکتر میرمحسن پدرام تنظیم شده است. شماره‌ها صفحهٔ PDF هستند، نه شمارهٔ چاپ‌شدهٔ اسلاید. سه جزوهٔ بستهٔ ارسالی از نظر محتوای فایل با نسخه‌های بررسی‌شدهٔ قبلی یکسان‌اند. نسخهٔ ۲۳۴ صفحه‌ای کتاب لارسن نیز جداگانه بررسی شده است. این نقشه مربوط به فایل‌های تحویل‌شده است و فهرست پوشهٔ محلی محسوب نمی‌شود. این صفحه تطبیق موضوعی است، نه ادعای پوشش عین مثال‌ها یا تأیید رسمی درس‌ها. فایل و تصویر جزوه‌ها در مخزن قرار نمی‌گیرد.
 
 | Source / منبع | PDF pages | Topics / موضوع | Existing lessons / درس‌های موجود |
 | --- | ---: | --- | --- |
@@ -27,10 +27,28 @@ This is a topic-level comparison of three accessible copies of M. M. Pedram's Ma
 | 03 | 37–42 | Direct sum and orthogonal complement / مجموع مستقیم و مکمل متعامد | Chapters 4 and 6, `subspace-sums-and-intersections`, `orthogonal-complements` |
 | 03 | 43–46 | Projection onto a subspace and nearest-point proof / تصویر روی زیرفضا و اثبات کمینه | Chapter 6, `projection-onto-subspace` |
 
+## Textbook reference / مرجع کتاب
+
+**Ron Larson, _Elementary Linear Algebra_, 8th edition (Cengage).** The supplied 234-page PDF is a two-up layout. Its main text runs through printed page 398 and the cumulative test for Chapters 6–7; the next PDF page starts the appendix. Use **edition + chapter/section** for citations so they survive different PDF layouts. Chapters 8–10 appear in the contents; the chapter bodies are not in this copy. The index and answer key are not evidence that the full chapter text is present.
+
+نسخهٔ ارسالی ۲۳۴ صفحهٔ PDF دارد و دو صفحهٔ چاپی را کنار هم نشان می‌دهد. متن اصلی تا پایان فصل ۷ در آن هست؛ فصل‌های ۸ تا ۱۰ در فهرست آمده‌اند، اما متنشان در این PDF نیست. برای ارجاع از شمارهٔ فصل و بخش کتاب استفاده کن، نه شمارهٔ صفحهٔ PDF.
+
+| Larson chapter / فصل کتاب | PDF pages in this copy | Course alignment / هم‌پوشانی در سایت |
+| --- | ---: | --- |
+| 1 · Linear systems | 10–28 | Site chapter 1; selected modelling applications in chapter 8. |
+| 2 · Matrices | 29–63 | Site chapter 2; Markov and input–output applications in chapter 8. |
+| 3 · Determinants | 64–84 | Site chapter 3; PDF page 84 contains the cumulative test. |
+| 4 · Vector spaces | 85–124 | Site chapter 4; coordinate transitions in chapter 8. |
+| 5 · Inner product spaces | 125–157 | Site chapters 5–6; least squares and approximation in chapter 10. |
+| 6 · Linear transformations | 158–182 | Linear maps and rank in chapter 4; change of basis and affine modelling in chapter 8. |
+| 7 · Eigenvalues and eigenvectors | 183–208 | Eigenvectors, diagonalization and spectral topics in site chapter 9. |
+
+
 ## Independent additions / مطالب تکمیلی مستقل
 
 - **Bridge prerequisites / پیش‌نیازهای رابط.** Linear systems, matrix operations and determinants (chapters 1–3) are supporting study material; cite Larson where used. A reference elsewhere in the handouts does not make these chapters slide-equivalent.
-- **Further study / ادامهٔ تألیفی.** Chapters 7–12 add probability and calculus prerequisites, modelling, spectral methods, numerical fitting, signal processing and optimization. Their sources, exercises and applications are recorded per lesson. The repeat-eigenvalue case in 9.1 is an original teaching addition, not a reconstruction of a class slide.
+- **Listed in the class outline, developed separately / در سرفصل کلاس آمده، تألیف جداگانه.** PDF 01 page 2 names linear maps, functionals, least squares, QR, Cholesky, SVD, pseudoinverse, PCA and NMF. A listing is not a worked treatment in these three handouts. The site develops these topics across chapters 4, 6, 8, 9 and 10; cite the worked source or label the independent derivation instead of treating the outline as a full source.
+- **Further study / ادامهٔ تألیفی.** Chapters 7–12 also add supporting probability and calculus, selected modelling, signal processing and optimization. Their sources, exercises and applications are recorded per lesson. The repeat-eigenvalue case in 9.1 is an original teaching addition, not a reconstruction of a class slide.
 - **Next original lab / آزمایشگاه تألیفی بعدی.** Compare unstable inversion and truncated SVD on a small synthetic system: state the perturbation, choose a singular-value threshold, report residual and reconstruction error, and explain the trade-off. Link to existing SVD and pseudoinverse lessons rather than repeating their definitions. Label the data synthetic and include both languages and a checkable answer. This is a proposed next addition, not a published lesson.
 
 ## Extending this map / افزودن منبع
