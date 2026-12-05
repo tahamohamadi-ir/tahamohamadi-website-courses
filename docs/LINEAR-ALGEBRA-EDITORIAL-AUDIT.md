@@ -24,3 +24,13 @@ All 14 chapters and 73 bilingual lessons were included in the editorial pass. Th
 Sources for the curriculum boundary and references: [class packet and Larson edition mapping](LINEAR-ALGEBRA-CLASS-SOURCE-MAP.md), [AI study route](LINEAR-ALGEBRA-FOR-AI.md), [MIT 18.06](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/), [Mathematics for Machine Learning](https://mml-book.github.io/), and [Introduction to Applied Linear Algebra](https://web.stanford.edu/~boyd/vmls/).
 
 **مرز پوشش / Not claimed:** متن فصل‌های ۸ تا ۱۰ لارسن در نسخهٔ ارسالی در دسترس نبود. احتمال پیوسته، استنباط و بهینه‌سازی غیرخطی مسیرهای مکمل‌اند، نه فصل‌های گم‌شده از این دوره. بررسی حاضر بازخورد استاد یا تأیید رسمی برنامهٔ ICSS نیست.
+
+## دور دوم / Second pass
+
+| Evidence / بررسی | Result / نتیجه |
+|---|---|
+| Full CMS parser, locale merge and teaching lint / اعتبارسنجی و ادغام واقعی نسخه‌های فارسی و انگلیسی | ۱۴ فصل، ۷۳ درس، بدون خطا یا هشدار |
+| Production frontend compiler on CMS-merged lesson bodies / کامپایل کل محتوای دوزبانه با موتور سایت | ۱۴۶ نسخهٔ درس؛ بدون خطای کامپایل یا نشانگر خرابی KaTeX؛ ۶۲۴ نوبت نمایش سؤال (۳۱۲ شناسه × دو زبان). |
+| Second-pass coverage repairs / تکمیل شکاف‌های پوشش | یک‌به‌یک و پوشا برای ابعاد متفاوت؛ نرم‌های برداری و تمایز نرم القایی از فروبنیوس؛ ارتباط نرم القایی با بزرگ‌ترین مقدار تکین؛ کران باقیماندهٔ نسبی در برابر خطای نسبی. / Injectivity versus surjectivity, vector and matrix norms, the SVD connection, and the relative residual–error bound. |
+
+The render check is a build-time test, not a usability review of every widget or evidence that updated pages have been deployed. / بررسی رندر در مرحلهٔ ساخت انجام شده؛ معادل بازبینی تجربهٔ تک‌تک ویجت‌ها یا تأیید انتشار عمومی نیست.
