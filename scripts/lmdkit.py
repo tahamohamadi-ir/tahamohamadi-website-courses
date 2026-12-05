@@ -14,6 +14,7 @@ Needs Python 3.10+ and PyYAML (`pip install pyyaml`).
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from dataclasses import dataclass, field
@@ -120,6 +121,111 @@ def body_shape(body: list[str]) -> tuple[int, list[tuple[str, str]], list[str]]:
     return steps, seq, [fid for _, fid in seq if fid]
 
 
+def quiz_answer_error(q: dict) -> str | None:
+    """Validate grading data in the canonical (Persian) fence, not its translation."""
+    kind = q.get("type")
+    a = q.get("answer")
+
+    def index(v: object, size: int) -> bool:
+        return type(v) is int and 0 <= v < size
+
+    def finite(v: object) -> bool:
+        return type(v) is int or (type(v) is float and math.isfinite(v))
+
+    def rows(name: str) -> list:
+        value = q.get(name)
+        return value if isinstance(value, list) else []
+
+    if kind == "text":
+        return None  # self-checked, intentionally has no answer key
+    if a is None:
+        return "missing answer key"
+    if kind == "numeric":
+        ok = finite(a)
+    elif kind == "tf":
+        ok = type(a) is bool
+    elif kind == "mcq":
+        ok = index(a, len(rows("choices")))
+    elif kind == "multi":
+        ok = (
+            isinstance(a, list)
+            and bool(a)
+            and all(index(v, len(rows("choices"))) for v in a)
+            and len(set(a)) == len(a)
+        )
+    elif kind in ("vector", "fill"):
+        ok = isinstance(a, list) and bool(a) and all(finite(v) for v in a)
+        if ok and kind == "fill":
+            ok = len(a) == str(q.get("tex", "")).count(r"\square")
+    elif kind == "matrix":
+        ok = (
+            isinstance(a, list)
+            and bool(a)
+            and all(isinstance(r, list) and r and all(finite(v) for v in r) for r in a)
+            and all(len(r) == len(a[0]) for r in a)
+        )
+    elif kind == "order":
+        n = len(rows("items"))
+        ok = (
+            isinstance(a, list)
+            and len(a) == n > 0
+            and all(index(v, n) for v in a)
+            and len(set(a)) == n
+        )
+    elif kind == "sort":
+        ok = (
+            isinstance(a, list)
+            and len(a) == len(rows("items")) > 0
+            and all(index(v, len(rows("bins"))) for v in a)
+        )
+    elif kind == "match":
+        left, right = len(rows("left")), len(rows("right"))
+        ok = (
+            isinstance(a, list)
+            and len(a) == left > 0
+            and all(
+                isinstance(pair, list)
+                and len(pair) == 2
+                and index(pair[0], left)
+                and index(pair[1], right)
+                for pair in a
+            )
+            and len({pair[0] for pair in a}) == left
+        )
+    elif kind == "spot":
+        ok = index(a, len(rows("lines")))
+    else:
+        return None  # other question types are validated by the website importer
+    return None if ok else f"invalid {kind} answer key: {a!r}"
+
+
+def check_quiz_answers(block: Block, filename: str, rep: Report) -> None:
+    fence = None
+    kind = None
+    lines = []
+    start = block.body_line
+    for line_no, line in enumerate(block.body, block.body_line):
+        if fence is None:
+            m = FENCE.match(line)
+            if m:
+                fence, kind, lines, start = m.group(1), m.group(2), [], line_no
+        elif re.fullmatch(re.escape(fence[0]) + "{" + str(len(fence)) + ",}", line.strip()):
+            if kind == "quiz":
+                where = f"{filename}:{start}"
+                try:
+                    q = yaml.safe_load("\n".join(lines))
+                except yaml.YAMLError:
+                    rep.err(where, "invalid quiz YAML")
+                else:
+                    if not isinstance(q, dict):
+                        rep.err(where, "quiz must be a YAML mapping")
+                    elif problem := quiz_answer_error(q):
+                        rep.err(where, f"{q.get('id', '<no id>')}: {problem}")
+            fence = None
+        else:
+            lines.append(line)
+
+
 def check_course(course_dir: Path) -> Report:
     rep = Report()
     meta_path = course_dir / "course.json"
@@ -160,6 +266,7 @@ def check_course(course_dir: Path) -> Report:
                 if loc not in seen_loc:
                     rep.err(f"{path.name}:{p.line}", f"{p.kind} '{p.data.get('slug')}' has no '{loc}'")
             if p.kind == "lesson" and all(l in seen_loc for l in ("fa", "en")):
+                check_quiz_answers(seen_loc["fa"], path.name, rep)
                 fa, en = (body_shape(seen_loc[l].body) for l in ("fa", "en"))
                 where = f"{path.name}:{p.line} ({p.data.get('slug')})"
                 if fa[0] != en[0]:
