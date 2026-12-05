@@ -805,33 +805,33 @@ alt: "در این مثال با اغتشاش ۰٫۰۲، بریدن مقدار ت
 
 ## آزمایش تعاملی
 
-با لغزندهٔ **noise**، اغتشاش $\eta$ را در $b_2=0.01+\eta$ عوض کن؛ با **tau**، آستانهٔ $\tau$ را تغییر بده. نقطهٔ روی منحنی رنگی را هم می‌توانی بکشانی تا مقدار اغتشاش عوض شود.
+با لغزندهٔ **noise_m**، اغتشاش $\eta$ را در $b_2=0.01+\eta$ عوض کن؛ با **cutoff_m**، آستانهٔ $\tau$ را تغییر بده. هر واحد روی لغزنده معادل ۰٫۰۰۱ است: مثلاً ۲۰ یعنی ۰٫۰۲. نقطهٔ روی منحنی رنگی را هم می‌توانی بکشانی تا مقدار اغتشاش عوض شود.
 
 ```widget plot
 id: "ai-la-4-interactive-svd"
 fns:
-  - {f: "abs(100*x)", label: "خطای بازسازیِ حل کامل"}
-  - {f: "sqrt((1-ceil(max(0,1-tau)))^2+((1+100*x)*ceil(max(0,0.01-tau))-1)^2)", label: "خطای بازسازی در آستانهٔ انتخابی"}
+  - {f: "abs(0.1*x)", label: "خطای بازسازیِ حل کامل"}
+  - {f: "sqrt((1-ceil(max(0,(1000-cutoff_m)/1000)))^2+((1+0.1*x)*ceil(max(0,(10-cutoff_m)/1000))-1)^2)", label: "خطای بازسازی در آستانهٔ انتخابی"}
 params:
-  noise: [-0.03, 0.03, 0.005, 0.02]
-  tau: [0, 1.05, 0.005, 0.05]
-x: [-0.03, 0.03]
+  noise_m: [-30, 30, 5, 20]
+  cutoff_m: [0, 1050, 5, 50]
+x: [-30, 30]
 y: [-0.12, 3.2]
 points:
-  - [noise, "abs(100*noise)", "●"]
-trace: {fn: 1, var: noise}
-caption: "محور افقی اغتشاش داده است. آستانه را تغییر بده تا منحنی‌ها و نقطهٔ آزمایش را مقایسه کنی."
-alt: "دو منحنی خطای بازسازی در برابر اغتشاش، برای حل کامل و آستانهٔ فعلی. نقطه‌ها آزمایش انتخابی را نشان می‌دهند."
+  - [noise_m, "abs(0.1*noise_m)", "●"]
+trace: {fn: 1, var: noise_m}
+caption: "محور افقی اغتشاش داده را بر حسب هزارم نشان می‌دهد. آستانه را تغییر بده تا منحنی‌ها و نقطهٔ آزمایش را مقایسه کنی."
+alt: "دو منحنی خطای بازسازی در برابر اغتشاش بر حسب هزارم، برای حل کامل و آستانهٔ فعلی. نقطه‌ها آزمایش انتخابی را نشان می‌دهند."
 ```
 
-- رتبهٔ نگه‌داشته: :out{e="ceil(max(0,1-tau))+ceil(max(0,0.01-tau))" digits=0}؛ مؤلفه‌های جواب: :out{e="ceil(max(0,1-tau))" digits=0} و :out{e="(1+100*noise)*ceil(max(0,0.01-tau))" digits=3}.
-- باقیمانده $\|Ax_\tau-b\|_2$: :out{e="sqrt((1-ceil(max(0,1-tau)))^2+((0.01+noise)*(1-ceil(max(0,0.01-tau))))^2)" digits=3}؛ خطای بازسازی $\|x_\tau-x_\star\|_2$: :out{e="sqrt((1-ceil(max(0,1-tau)))^2+((1+100*noise)*ceil(max(0,0.01-tau))-1)^2)" digits=3}.
-- خطای بازسازی حل کامل برای همین داده: :out{e="abs(100*noise)" digits=3}. باقیماندهٔ حل کامل صفر است.
+- رتبهٔ نگه‌داشته: :out{e="ceil(max(0,(1000-cutoff_m)/1000))+ceil(max(0,(10-cutoff_m)/1000))" digits=0}؛ مؤلفه‌های جواب: :out{e="ceil(max(0,(1000-cutoff_m)/1000))" digits=0} و :out{e="(1+0.1*noise_m)*ceil(max(0,(10-cutoff_m)/1000))" digits=3}.
+- باقیمانده $\|Ax_\tau-b\|_2$ بر حسب هزارم: :out{e="1000*sqrt((1-ceil(max(0,(1000-cutoff_m)/1000)))^2+((0.01+0.001*noise_m)*(1-ceil(max(0,(10-cutoff_m)/1000))))^2)" digits=3}؛ خطای بازسازی $\|x_\tau-x_\star\|_2$: :out{e="sqrt((1-ceil(max(0,(1000-cutoff_m)/1000)))^2+((1+0.1*noise_m)*ceil(max(0,(10-cutoff_m)/1000))-1)^2)" digits=3}.
+- خطای بازسازی حل کامل برای همین داده: :out{e="abs(0.1*noise_m)" digits=3}. باقیماندهٔ حل کامل صفر است.
 
 :::note[سه حالت را بازسازی کن]
-1. با $\eta=0.02$، آستانهٔ $0$ و $0.01$ را مقایسه کن. درست روی $0.01$، جهت دوم حذف می‌شود، چون قاعده نگه‌داشتن $\sigma_i>\tau$ است.
-2. با $\eta=-0.005$ همان دو آستانه را امتحان کن. این بار کدام جواب به $x_\star$ نزدیک‌تر است؟
-3. آستانه را به $1$ برسان. توضیح بده چرا هر دو جهت حذف می‌شوند. اگر لغزنده‌ها فعال نیستند، سه حالت را با فرمول و مثال همین درس حساب کن.
+1. با $\eta=0.02$ (لغزندهٔ ۲۰)، آستانهٔ $0$ و $0.01$ (لغزندهٔ ۰ و ۱۰) را مقایسه کن. درست روی $0.01$، جهت دوم حذف می‌شود، چون قاعده نگه‌داشتن $\sigma_i>\tau$ است.
+2. با $\eta=-0.005$ (لغزندهٔ منفی ۵) همان دو آستانه را امتحان کن. این بار کدام جواب به $x_\star$ نزدیک‌تر است؟
+3. آستانه را به $1$ (لغزندهٔ ۱۰۰۰) برسان. توضیح بده چرا هر دو جهت حذف می‌شوند. اگر لغزنده‌ها فعال نیستند، سه حالت را با فرمول و مثال همین درس حساب کن.
 :::
 
 ## دام رایج
@@ -954,25 +954,25 @@ Compare two cutoffs on the same measurement.
 
 ## Interactive experiment
 
-Use **noise** for the perturbation $\eta$ in $b_2=0.01+\eta$, and **tau** for the cutoff $\tau$. You can also drag the point on the colored curve to change the perturbation.
+Use **noise_m** for the perturbation $\eta$ in $b_2=0.01+\eta$, and **cutoff_m** for the cutoff $\tau$. One slider unit is 0.001, so 20 means 0.02. You can also drag the point on the colored curve to change the perturbation.
 
 ```widget plot
 id: "ai-la-4-interactive-svd"
 fns:
   - {label: "Full-solve reconstruction error"}
   - {label: "Reconstruction error at the chosen cutoff"}
-caption: "The horizontal axis is the data perturbation. Change the cutoff to compare the curves and the selected measurement."
-alt: "Two reconstruction-error curves against perturbation, for the full solve and current cutoff. The dots mark the chosen measurement."
+caption: "The horizontal axis is the data perturbation in thousandths. Change the cutoff to compare the curves and the selected measurement."
+alt: "Two reconstruction-error curves against perturbation in thousandths, for the full solve and current cutoff. The dots mark the chosen measurement."
 ```
 
-- Retained rank: :out{e="ceil(max(0,1-tau))+ceil(max(0,0.01-tau))" digits=0}; solution components: :out{e="ceil(max(0,1-tau))" digits=0} and :out{e="(1+100*noise)*ceil(max(0,0.01-tau))" digits=3}.
-- Residual $\|Ax_\tau-b\|_2$: :out{e="sqrt((1-ceil(max(0,1-tau)))^2+((0.01+noise)*(1-ceil(max(0,0.01-tau))))^2)" digits=3}; reconstruction error $\|x_\tau-x_\star\|_2$: :out{e="sqrt((1-ceil(max(0,1-tau)))^2+((1+100*noise)*ceil(max(0,0.01-tau))-1)^2)" digits=3}.
-- Full-solve reconstruction error on the same measurement: :out{e="abs(100*noise)" digits=3}. The full-solve residual is zero.
+- Retained rank: :out{e="ceil(max(0,(1000-cutoff_m)/1000))+ceil(max(0,(10-cutoff_m)/1000))" digits=0}; solution components: :out{e="ceil(max(0,(1000-cutoff_m)/1000))" digits=0} and :out{e="(1+0.1*noise_m)*ceil(max(0,(10-cutoff_m)/1000))" digits=3}.
+- Residual $\|Ax_\tau-b\|_2$ in thousandths: :out{e="1000*sqrt((1-ceil(max(0,(1000-cutoff_m)/1000)))^2+((0.01+0.001*noise_m)*(1-ceil(max(0,(10-cutoff_m)/1000))))^2)" digits=3}; reconstruction error $\|x_\tau-x_\star\|_2$: :out{e="sqrt((1-ceil(max(0,(1000-cutoff_m)/1000)))^2+((1+0.1*noise_m)*ceil(max(0,(10-cutoff_m)/1000))-1)^2)" digits=3}.
+- Full-solve reconstruction error on the same measurement: :out{e="abs(0.1*noise_m)" digits=3}. The full-solve residual is zero.
 
 :::note[Reproduce three regimes]
-1. With $\eta=0.02$, compare cutoffs $0$ and $0.01$. At exactly $0.01$, the second direction is dropped because the rule keeps only $\sigma_i>\tau$.
-2. Repeat those two cutoffs with $\eta=-0.005$. Which solution is closer to $x_\star$ now?
-3. Set the cutoff to $1$. Explain why both directions are dropped. If the sliders are unavailable, reproduce these cases from this lesson’s formula and example.
+1. With $\eta=0.02$ (slider 20), compare cutoffs $0$ and $0.01$ (sliders 0 and 10). At exactly $0.01$, the second direction is dropped because the rule keeps only $\sigma_i>\tau$.
+2. Repeat those two cutoffs with $\eta=-0.005$ (slider −5). Which solution is closer to $x_\star$ now?
+3. Set the cutoff to $1$ (slider 1000). Explain why both directions are dropped. If the sliders are unavailable, reproduce these cases from this lesson’s formula and example.
 :::
 
 ## Common pitfall
