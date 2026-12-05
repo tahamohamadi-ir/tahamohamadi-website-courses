@@ -47,3 +47,5 @@ Study the four Unit 1 lessons in order, then work through the next 24 topic less
 راهنمای منابع: [سرفصل ناشر کمبریج](https://assets.cambridge.org/97805217/09750/toc/9780521709750_toc.pdf)، [نگارش آکادمیک آیلتس](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing) و [نگارش General Training](https://ielts.org/take-a-test/test-types/ielts-general-training-test/ielts-general-training-format-writing). این فصل تمرین واژگان است؛ نمونه‌های کوتاه، پاسخ کامل آزمون یا پیش‌بینی نمره نیستند.
 
 Sources: the publisher’s unit map and official IELTS Writing formats linked above. Short models practise vocabulary; they are not full exam answers or band predictions.
+
+**مکمل / Supplement:** [واژه‌ها و عبارت‌ها از مثال‌های گرامر / Vocabulary from the grammar examples](chapters/02-vocabulary.lmd#L7814). بیست عبارت در چهار موقعیت، با مثال تازه و پیوند به درس اصلی. / Twenty expressions in four contexts, with fresh examples and links to the source lessons.
