@@ -1,8 +1,8 @@
 # English Language / زبان انگلیسی
 
-The course starts with Grammar and Vocabulary. Both chapters use IELTS contexts in examples and practice. Grammar starts with a foundation lesson, eight lessons covering GFI Units 1–3, and a mixed review. The study path maps the remaining units through Unit 25. Vocabulary is outlined for later authoring.
+The course starts with Grammar and Vocabulary. Both chapters use IELTS contexts in examples and practice. Grammar covers all 25 GFI units in 31 lessons and two reviews, with a topic index for targeted practice. Vocabulary is outlined for later authoring.
 
-دوره با گرامر و واژگان شروع می‌شود و تمرین‌ها در بافت آمادگی برای آیلتس طراحی خواهند شد. فصل گرامر با یک درس پیش‌نیاز، هشت درس از واحدهای ۱ تا ۳ و یک مرور ترکیبی شروع می‌شود. ساختار فصل واژگان برای نگارش درس‌ها آماده است.
+دوره با گرامر و واژگان شروع می‌شود و تمرین‌ها در بافت آمادگی برای آیلتس طراحی خواهند شد. فصل گرامر هر ۲۵ واحد را در ۳۱ درس و دو مرور پوشش می‌دهد و فهرست موضوعی برای مرور انتخابی دارد. ساختار فصل واژگان برای نگارش درس‌ها آماده است.
 
 [Grammar study path and unit map / مسیر مطالعه و نقشهٔ واحدهای گرامر](GRAMMAR.md)
 

@@ -1,33 +1,23 @@
 # مسیر یادگیری گرامر آیلتس / IELTS Grammar study path
 
-مرجع برنامهٔ درسی کتاب *Cambridge Grammar for IELTS*، نوشتهٔ Diana Hopkins با Pauline Cullen، چاپ نخست ۲۰۰۷ است. شماره‌ها به صفحات چاپی کتاب اشاره دارند. جزوه‌های GFI منبع تکمیلی‌اند و توضیح‌ها، مثال‌ها و تمرین‌های این دوره تألیفی‌اند.
+درس‌ها تمام ۲۵ واحد *Cambridge Grammar for IELTS* را بر اساس ترتیب آموزشی کتاب Diana Hopkins با Pauline Cullen (۲۰۰۷) پوشش می‌دهند. شماره‌های ارجاع در سرآیند درس‌ها به صفحات چاپی اشاره دارند. جزوه‌های GFI منبع تکمیلی‌اند و مثال‌ها، نمودارها و آزمون‌ها تألیفی‌اند.
 
-The curriculum follows *Cambridge Grammar for IELTS* by Diana Hopkins with Pauline Cullen, first published in 2007. References use the book's printed page numbers. The GFI handouts supplement the book. Explanations, examples and practice are independently written.
+The lessons cover all 25 units of *Cambridge Grammar for IELTS* by Diana Hopkins with Pauline Cullen (2007). Lesson references use printed page numbers. GFI handouts supplement the scope, and examples, diagrams and assessments are independently written.
 
-## درس‌های آماده / Authored lessons
+| گروه / Group | درس‌ها / Lessons |
+| --- | --- |
+| پیش‌نیاز / Foundation | [ساخت جمله و تطابق فاعل و فعل](chapters/01-grammar.lmd#L20) |
+| واحد ۱ · زمان‌های حال / Unit 1 · Present tenses | [حال ساده: عادت، واقعیت و برنامهٔ ثابت](chapters/01-grammar.lmd#L273) · [حال استمراری: فعالیت جاری، موقت و روند تغییر](chapters/01-grammar.lmd#L486) · [افعال حالتی: وقتی معنی فعل شکل آن را عوض می‌کند](chapters/01-grammar.lmd#L712) |
+| واحد ۲ · زمان‌های گذشته / Unit 2 · Past tenses | [گذشتهٔ ساده: رویداد و زمان پایان‌یافته](chapters/01-grammar.lmd#L934) · [گذشتهٔ استمراری: پس‌زمینه و رویداد در روایت](chapters/01-grammar.lmd#L1147) · [عادت‌های گذشته: used to و would](chapters/01-grammar.lmd#L1380) |
+| واحد ۳ · حال کامل / Unit 3 · Present perfect | [حال کامل ساده: نتیجه، تجربه و بازهٔ باز](chapters/01-grammar.lmd#L1594) · [حال کامل استمراری: مدت و فرایند تا اکنون](chapters/01-grammar.lmd#L1837) |
+| مرور واحدهای ۱ تا ۳ / Review of Units 1–3 | [مرور و خودآزمایی واحدهای ۱ تا ۳](chapters/01-grammar.lmd#L2070) |
+| واحدهای ۴ تا ۶ · زمان و آینده / Units 4–6 · Time frames and the future | [واحد 4 · گذشتهٔ کامل ساده و استمراری](chapters/01-grammar.lmd#L2235) · [واحد 5 · برنامه، قصد و پیش‌بینی آینده](chapters/01-grammar.lmd#L2440) · [واحد 6 · زمان‌بندی، آیندهٔ استمراری و آیندهٔ کامل](chapters/01-grammar.lmd#L2628) |
+| واحدهای ۷ تا ۱۲ · اسم، ارجاع و توصیف / Units 7–12 · Nouns, reference and description | [واحد 7 · اسم‌های شمارش‌پذیر و بیان مقدار](chapters/01-grammar.lmd#L2833) · [واحد 8 · حروف تعریف و تعیین‌کننده‌های اسم](chapters/01-grammar.lmd#L3029) · [واحد 9 · ضمیرها و ارجاع روشن](chapters/01-grammar.lmd#L3217) · [واحد 10 · صفت، قید و جایگاه آن‌ها](chapters/01-grammar.lmd#L3405) · [واحد 11 · مقایسه، برابری و برتری](chapters/01-grammar.lmd#L3593) · [واحد 12 · گسترش عبارت اسمی](chapters/01-grammar.lmd#L3781) |
+| واحدهای ۱۳ تا ۱۸ · وجه، گزارش و شرط / Units 13–18 · Modality, reporting and conditions | [واحد 13 · افعال وجهی برای توانایی و امکان](chapters/01-grammar.lmd#L3969) · [واحد 14 · الزام، ممنوعیت و توصیه](chapters/01-grammar.lmd#L4157) · [واحد 15 · گزارش گفته‌ها، پرسش‌ها و درخواست‌ها](chapters/01-grammar.lmd#L4353) · [واحد 16 · الگوهای فعل بعد از فعل](chapters/01-grammar.lmd#L4541) · [واحد 17 · شرط عمومی، محتمل و فرضی](chapters/01-grammar.lmd#L4729) · [واحد 18 · شرط خلاف واقع در گذشته، حسرت و شرط ترکیبی](chapters/01-grammar.lmd#L4925) |
+| واحدهای ۱۹ تا ۲۲ · بند و سازمان متن / Units 19–22 · Clauses and information structure | [واحد 19 · حروف اضافه و ترکیب‌های وابسته](chapters/01-grammar.lmd#L5130) · [واحد 20 · جمله‌های موصولی محدودکننده و توضیحی](chapters/01-grammar.lmd#L5318) · [واحد 21 · سازمان اطلاعات و تأکید در متن](chapters/01-grammar.lmd#L5514) · [واحد 22 · مجهول، گزارش بی‌فاعل و انجام کار به‌دست دیگری](chapters/01-grammar.lmd#L5702) |
+| واحدهای ۲۳ تا ۲۵ · پیوند و نگارش / Units 23–25 · Linking and writing | [واحد 23 · پیوند علت، تضاد، نتیجه و توالی](chapters/01-grammar.lmd#L5890) · [واحد 24 · موضع‌گیری، نسبت‌دادن نظر و بیان احتیاط](chapters/01-grammar.lmd#L6086) · [واحد 25 · اسم‌سازی و ایجاز در نوشتار](chapters/01-grammar.lmd#L6274) |
+| آزمون جامع / Final review | [آزمون جامع گرامر GFI](chapters/01-grammar.lmd#L6470) |
 
-برای نوبت اول، گروه‌ها را از بالا به پایین و درس‌های هر گروه را به ترتیب بخوان. برای رفع خطای خاص، مستقیم به موضوع مربوط برو. بعد از هر درس، تمرین تولید را بلند بگو یا بنویس و با پاسخ نمونه مقایسه کن.
+ابتدا درس‌ها را به‌ترتیب بخوان یا برای رفع خطای مشخص از پیوند همان موضوع وارد شو. قبل از دیدن راهنما پاسخ بده. تمرین تولید را با پاسخ نمونه مقایسه کن و پس از یک فاصلهٔ زمانی دوباره به کارت‌های مرور و آزمون‌ها برگرد.
 
-Study the groups from top to bottom on a first pass. Return directly to a topic when you want to address a specific error. After each lesson, say or write your own response and compare it with the model.
-
-| گروه / Group | صفحات کتاب / Book pages | درس‌ها / Lessons |
-| --- | --- | --- |
-| پیش‌نیاز / Foundation | GFI handouts / جزوه‌ها | [ساخت جمله و تطابق فاعل و فعل](chapters/01-grammar.lmd#L20) |
-| واحد ۱ · زمان‌های حال / Unit 1 · Present tenses | 1–7 | [حال ساده: عادت، واقعیت و برنامهٔ ثابت](chapters/01-grammar.lmd#L261) · [حال استمراری: فعالیت جاری، موقت و روند تغییر](chapters/01-grammar.lmd#L474) · [افعال حالتی: وقتی معنی فعل شکل آن را عوض می‌کند](chapters/01-grammar.lmd#L700) |
-| واحد ۲ · زمان‌های گذشته / Unit 2 · Past tenses | 8–17 | [گذشتهٔ ساده: رویداد و زمان پایان‌یافته](chapters/01-grammar.lmd#L922) · [گذشتهٔ استمراری: پس‌زمینه و رویداد در روایت](chapters/01-grammar.lmd#L1135) · [عادت‌های گذشته: used to و would](chapters/01-grammar.lmd#L1368) |
-| واحد ۳ · حال کامل / Unit 3 · Present perfect | 18–26 | [حال کامل ساده: نتیجه، تجربه و بازهٔ باز](chapters/01-grammar.lmd#L1582) · [حال کامل استمراری: مدت و فرایند تا اکنون](chapters/01-grammar.lmd#L1825) |
-| مرور ترکیبی / Mixed review | Units 1–3 / واحدهای ۱ تا ۳ | [مرور و خودآزمایی واحدهای ۱ تا ۳](chapters/01-grammar.lmd#L2058) |
-
-## ادامهٔ مسیر / Remaining units
-
-| گروه / Group | واحد / Unit | موضوع / Topic |
-| --- | --- | --- |
-| زمان و برنامه / Time and plans | 4–6 | گذشتهٔ کامل ساده و استمراری، شکل‌های آینده و زمان‌بندی / Past perfect simple and continuous, future forms and time references |
-| اسم، ارجاع و توصیف / Nouns, reference and description | 7–12 | شمارش‌پذیری، تعیین‌کننده‌ها، ضمایر، صفت و قید، مقایسه، گسترش عبارت اسمی / Countability, determiners, pronouns, adjectives and adverbs, comparisons, noun phrase expansion |
-| وجه، شرط و نقل‌قول / Modality, conditions and reporting | 13–18 | توانایی و احتمال، الزام و توصیه، نقل‌قول، الگوهای فعل، شرطی‌ها، آرزو و حسرت / Ability and possibility, obligation and advice, reporting, verb patterns, conditionals, wishes and regrets |
-| رابطهٔ جمله و خوانایی متن / Clauses and text | 19–22 | حروف اضافه، موصولی، سازمان اطلاعات، ساخت مجهول / Prepositions, relative clauses, information structure, the passive |
-| پیوند ایده و نگارش دانشگاهی / Linking and academic writing | 23–25 | ربط ایده‌ها، موضع‌گیری و اسم‌سازی / Linking ideas, stance and nominalisation |
-
-در آینده، درس‌ها و مرور هر گروه به ترتیب واحدهای کتاب اضافه می‌شوند. جزوه‌های محلیِ شماره‌گذاری‌شده برای واحدهای ۶، ۱۰، ۱۸، ۲۰، ۲۲ و ۲۵ در پوشهٔ اصلی دیده نشدند. برای این واحدها، کتاب مرجع اصلی است و جزوه‌های مرتبط در پوشهٔ مکمل پس از بررسی محتوایشان به کار می‌روند.
-
-The remaining lessons and reviews follow the book's unit order. The top-level handout folder has no numbered PDF for Units 6, 10, 18, 20, 22 or 25. The book is the primary reference for those units. The supplementary folder can support a unit after its contents have been checked.
+Study in order on a first pass or open a topic to address a specific error. Try each item before viewing a hint. Compare your own response with the model, then revisit the retrieval cards and reviews after a delay.
