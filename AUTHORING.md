@@ -431,6 +431,7 @@ plays by itself for readers who ask for reduced motion):
 
 - `explode: true` adds a button that pulls the parts apart (`lateral`, `medial`, `eye`, `ear`, `deep`; sub-areas move with their lobe).
 - `flow: true` sends signals along the arrows, stage by stage (an arrow that starts where another ends goes next); in `pathway` they run along each eye's fibres and cross at the chiasm.
+- `model3d: true` (`deep` only) adds a button that opens a 3D model of the lobes and brainstem: the reader turns it, pulls it apart with the explode button and taps a lobe (quiz and notes work as in the drawing). It loads only when asked; the credit line for the model shows under it.
 - `measure: true` (`eeg1020` only) draws the 10% / 20% measuring lines from nasion to inion and ear to ear, then brings in the sites.
 
 A brainmap in quiz mode is graded like a quiz. In quiz mode the region names stay
