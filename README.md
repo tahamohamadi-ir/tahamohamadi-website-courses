@@ -7,8 +7,10 @@ Bilingual (Persian / English) interactive courses for
 |---|---|---|---|
 | Elementary Linear Algebra · جبر خطی مقدماتی | [`courses/elementary-linear-algebra`](courses/elementary-linear-algebra) | 13 | 68 |
 | Cognitive Neuroscience · علوم اعصاب شناختی | [`courses/cognitive-neuroscience`](courses/cognitive-neuroscience) | 4 | 20 |
+| English Language · زبان انگلیسی | [`courses/english-language`](courses/english-language) | 2 | 0 |
 
 - **Linear algebra class sources and supplements:** see the [source coverage map](docs/LINEAR-ALGEBRA-CLASS-SOURCE-MAP.md).
+- **English Language:** see the [Grammar and Vocabulary source map](courses/english-language/README.md).
 - **Writing or adding a lesson:** read [`AUTHORING.md`](AUTHORING.md) (full syntax, rules and template).
 - **Using ChatGPT or another AI:** give it [`PROMPT.md`](PROMPT.md) and this repository.
 - **Checking:** `pip install pyyaml` then `python scripts/lmdkit.py check`.
@@ -25,6 +27,7 @@ written, reviewed and versioned; merged files are imported into the site.
 `courses/<دوره>/chapters/` است و واژه‌نامهٔ هر دوره در `glossary.lmd`.
 
 - برای منابع کلاس جبر خطی و مطالب تکمیلی، [نقشهٔ پوشش منابع](docs/LINEAR-ALGEBRA-CLASS-SOURCE-MAP.md) را ببین.
+- برای دورهٔ زبان انگلیسی، [نقشهٔ منابع گرامر و واژگان](courses/english-language/README.md) را ببین.
 - برای نوشتن یا افزودن درس، [`AUTHORING.md`](AUTHORING.md) را بخوان.
 - برای ساختن درس با ChatGPT، متن [`PROMPT.md`](PROMPT.md) را به آن بده.
 - قبل از هر ادغام: `python scripts/lmdkit.py check`.
