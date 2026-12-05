@@ -33,7 +33,7 @@ What to produce:
 - Pick the stage widget that fits the idea (AUTHORING §4.7): vectors, lines, rowops,
   matrix2d, matmul, cofactor, planes3d, plot, formula, hotspot, brainmap (brain
   regions, an exploded brain, eye and ear sections, the visual pathway, EEG electrode sites; with
-  explode, flow and measure animations), signal (EEG traces, bands, filters,
+  explode, flow and measure animations, and a 3D model in deep), signal (EEG traces, bands, filters,
   sampling; sweep and stack), lif (a spiking neuron) or erp (averaging trials).
   Use :num/:out page variables where a reader should change a number and watch
   the result.
