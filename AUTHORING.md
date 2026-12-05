@@ -422,12 +422,14 @@ Atlas ids:
 - `eye` (horizontal section, light from the left): `cornea aqueous iris pupil lens ciliary vitreous retina fovea choroid sclera optic-nerve`.
 - `ear` (section, outer ear on the left): `pinna canal eardrum malleus incus stapes middle-ear vestibule canals cochlea nerve eustachian`.
 - `pathway` (visual pathway seen from below, eyes at the top): `retina optic-nerve chiasm optic-tract lgn colliculus radiation v1`.
-  In `eye`, `ear` and `pathway` every part is drawn; parts you don't list stay faint and can't be tapped.
+- `deep` (an exploded side view: the lobes lifted off the structures inside): `frontal parietal occipital temporal corpus-callosum thalamus hypothalamus pituitary amygdala hippocampus midbrain pons medulla cerebellum`.
+  It is drawn pulled apart; with `explode: true` it starts whole, comes apart as it scrolls into view, and its button puts it back together.
+  In `eye`, `ear`, `pathway` and `deep` every part is drawn; parts you don't list stay faint and can't be tapped.
 
 Motion options (all optional; the figure is complete without them, and nothing
 plays by itself for readers who ask for reduced motion):
 
-- `explode: true` adds a button that pulls the parts apart (`lateral`, `medial`, `eye`, `ear`; sub-areas move with their lobe).
+- `explode: true` adds a button that pulls the parts apart (`lateral`, `medial`, `eye`, `ear`, `deep`; sub-areas move with their lobe).
 - `flow: true` sends signals along the arrows, stage by stage (an arrow that starts where another ends goes next); in `pathway` they run along each eye's fibres and cross at the chiasm.
 - `measure: true` (`eeg1020` only) draws the 10% / 20% measuring lines from nasion to inion and ear to ear, then brings in the sites.
 
