@@ -7,7 +7,7 @@ Bilingual (Persian / English) interactive courses for
 |---|---|---|---|
 | Elementary Linear Algebra · جبر خطی مقدماتی | [`courses/elementary-linear-algebra`](courses/elementary-linear-algebra) | 14 | 73 |
 | Cognitive Neuroscience · علوم اعصاب شناختی | [`courses/cognitive-neuroscience`](courses/cognitive-neuroscience) | 4 | 20 |
-| English Language · زبان انگلیسی | [`courses/english-language`](courses/english-language) | 2 | 33 |
+| English Language · زبان انگلیسی | [`courses/english-language`](courses/english-language) | 2 | 37 |
 
 - **Linear algebra class sources and supplements:** see the [source coverage map](docs/LINEAR-ALGEBRA-CLASS-SOURCE-MAP.md).
 - **English Language:** see the [Grammar and Vocabulary source map](courses/english-language/README.md).
