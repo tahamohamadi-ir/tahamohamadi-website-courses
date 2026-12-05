@@ -1,8 +1,8 @@
 # English Language / زبان انگلیسی
 
-The course starts with Grammar and Vocabulary. The grammar lessons use IELTS contexts in examples and practice. Grammar covers all 25 GFI units in 31 lessons and two reviews, with a topic index for targeted practice. Vocabulary covers all 25 VFI units in 28 lessons and five checkpoints.
+The course starts with Grammar and Vocabulary. The grammar lessons use IELTS contexts in examples and practice. Grammar covers all 25 GFI units in 31 lessons and two reviews, with a topic index for targeted practice. Vocabulary covers all 25 VFI units in 28 lessons and five checkpoints, plus one supplementary lesson drawing on grammar examples.
 
-دوره با گرامر و واژگان شروع می‌شود و تمرین‌های گرامر در بافت آمادگی برای آیلتس طراحی شده‌اند. فصل گرامر هر ۲۵ واحد را در ۳۱ درس و دو مرور پوشش می‌دهد و فهرست موضوعی برای مرور انتخابی دارد. فصل واژگان هر ۲۵ واحد VFI را در ۲۸ درس و پنج مرور پوشش می‌دهد.
+دوره با گرامر و واژگان شروع می‌شود و تمرین‌های گرامر در بافت آمادگی برای آیلتس طراحی شده‌اند. فصل گرامر هر ۲۵ واحد را در ۳۱ درس و دو مرور پوشش می‌دهد و فهرست موضوعی برای مرور انتخابی دارد. فصل واژگان هر ۲۵ واحد VFI را در ۲۸ درس و پنج مرور پوشش می‌دهد و یک درس مکمل از مثال‌های گرامر دارد.
 
 [Grammar study path and unit map / مسیر مطالعه و نقشهٔ واحدهای گرامر](GRAMMAR.md) · [Editorial audit / گزارش بازبینی](EDITORIAL-AUDIT.md)
 

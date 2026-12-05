@@ -16,6 +16,8 @@ Before writing, read these files from the repository:
    its existing lessons, slugs and fence ids, so yours fit in and do not repeat.
 4. courses/<course>/glossary.lmd — existing term slugs to link with :term[…]{id=…}.
 
+For new courses also read curriculum/MASTER_CURRICULUM.md, the course catalog and standards/QUALITY-GATES.md. Keep planning-only files outside courses/. Verify sources and report limitations; do not claim independent review or publication from a local check.
+
 What to produce:
 - Lessons as LMD Bundle v2 text: @@@ lesson, then @@@ fa + Persian body,
   then @@@ en + English body. A new chapter also needs @@@ chapter with fa/en titles.

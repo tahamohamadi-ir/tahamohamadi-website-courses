@@ -7,7 +7,7 @@ Bilingual (Persian / English) interactive courses for
 |---|---|---|---|
 | Elementary Linear Algebra · جبر خطی مقدماتی | [`courses/elementary-linear-algebra`](courses/elementary-linear-algebra) | 14 | 73 |
 | Cognitive Neuroscience · علوم اعصاب شناختی | [`courses/cognitive-neuroscience`](courses/cognitive-neuroscience) | 4 | 20 |
-| English Language · زبان انگلیسی | [`courses/english-language`](courses/english-language) | 2 | 66 |
+| English Language · زبان انگلیسی | [`courses/english-language`](courses/english-language) | 2 | 67 |
 
 - **Linear algebra class sources and supplements:** see the [source coverage map](docs/LINEAR-ALGEBRA-CLASS-SOURCE-MAP.md).
 - **English Language:** see the [Grammar and Vocabulary source map](courses/english-language/README.md).
@@ -16,6 +16,12 @@ Bilingual (Persian / English) interactive courses for
 - **Using ChatGPT or another AI:** give it [`PROMPT.md`](PROMPT.md) and this repository.
 - **Checking:** `pip install pyyaml` then `python scripts/lmdkit.py check`.
 - **Building one file per course:** `python scripts/lmdkit.py build <course-slug>` → `dist/`.
+
+## Curriculum and educational standards
+
+- [Master Curriculum](curriculum/MASTER_CURRICULUM.md) · [course catalog](curriculum/course-catalog.json) · [learning paths](curriculum/learning-paths/) · [baseline audit](docs/CURRICULUM-BASELINE-AUDIT.md).
+- [Scientific and editorial quality gates](standards/QUALITY-GATES.md) · [citation and rights](standards/CITATION-AND-RIGHTS.md) · [accessibility](standards/ACCESSIBILITY.md) · [teaching and mentoring](standards/TEACHING-AND-MENTORING.md) · [release and errata](standards/RELEASE-AND-ERRATA.md).
+- Planned course folders live under `curriculum/planned-courses/`, outside the synchronization boundary. Run `python scripts/check_curriculum.py` and `python -m unittest discover -s scripts -p 'test_*.py'` before merging.
 
 The website's database stays the live source. This repository is where content is
 written, reviewed and versioned; merged files are imported into the site.

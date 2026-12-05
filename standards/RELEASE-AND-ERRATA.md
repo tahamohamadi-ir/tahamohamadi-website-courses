@@ -1,0 +1,3 @@
+# Release and errata / انتشار و اصلاح
+    
+Keep stable slugs, commit-linked versions and a dated changelog. Author in Git; review PR dry-run output; merge content only when the full site check passes. New lessons arrive as drafts, existing live lessons may be republished by sync. Verify actual URLs and both locale snapshots after publication. For a wrong answer or safety-critical error, record a GitHub issue with lesson slug, locale, version, reproduction and proposed correction; prioritize repair and note corrected version. Never add personal information to an issue. Report removed lessons for manual unpublishing per the existing sync contract. Keep previous versions accessible via commit links.
