@@ -1,0 +1,1219 @@
+@@@ bundle
+version: 2
+course: elementary-linear-algebra
+@@@
+@@@ chapter
+slug: ai-linear-algebra
+position: 13
+source_ref: "Original applications; Mathematics for Machine Learning; Vaswani et al."
+@@@
+@@@ fa
+title: جبر خطی در عمل برای هوش مصنوعی
+summary: از شکل داده و حسابان چندمتغیره تا پایداری حل و توجه.
+@@@
+@@@ en
+title: Linear Algebra in Practice for AI
+summary: From data shapes and multivariate calculus to stable solves and attention.
+@@@
+
+@@@ lesson
+slug: ai-array-shapes
+chapter: ai-linear-algebra
+minutes: 25
+source_ref: "Deisenroth, Faisal, Ong, Mathematics for Machine Learning, §2.2; original examples"
+concepts: ["affine-transformations","array-shape"]
+requires: ["matrix-operations","transition-and-affine-transformations"]
+@@@
+@@@ fa
+title: "شکل آرایه‌ها و لایهٔ آفین"
+summary: "پیش از محاسبه بگو آیا ضربی تعریف شده و خروجی چگونه خوانده می‌شود."
+objectives: ["پیش از محاسبه بگو آیا ضربی تعریف شده و خروجی چگونه خوانده می‌شود."]
+@@@
+## پیش‌بینی
+
+یک ورودی یا یک دسته؟
+
+::::predict
+```quiz
+id: "ai-la-1-p1"
+type: "mcq"
+answer: 0
+prompt: "اگر $X$ سه سطر نمونه داشته باشد، $XW$ چند سطر دارد؟"
+choices: ["۳","تعداد ویژگی‌ها","تعداد خروجی‌ها"]
+explain: "ضرب راست تعداد سطرهای نمونه را عوض نمی‌کند."
+```
+
+:::reveal
+ضرب راست تعداد سطرهای نمونه را عوض نمی‌کند.
+:::
+::::
+
+## شهود
+
+:::intuition
+یک بردار ویژگی برای یک نمونه داریم؛ یک دسته از $B$ نمونه را با $X\in\mathbb R^{B\times d}$ می‌نویسیم. سطر $i$ نمونهٔ $i$ و ستون $j$ ویژگی $j$ است. برای مثال، در EEG محور زمان، کانال و نمونه را صریح نام‌گذاری کن؛ جابه‌جایی محور نمونه و کانال می‌تواند بدون خطای اجرایی معنا را عوض کند.
+:::
+
+:::stage
+```widget matmul
+id: "ai-la-1-s1"
+a: [[1, 2], [3, 4]]
+b: [[2], [-1]]
+fill: true
+caption: "سهم هر سطر در خروجی را پیش از افزودن بایاس حساب کن."
+alt: "سهم هر سطر در خروجی را پیش از افزودن بایاس حساب کن."
+```
+:::
+
+## تعریف و رابطه
+
+:::definition
+اگر وزن‌ها را به‌شکل $W\in\mathbb R^{d\times h}$ تعریف کنیم، پیش‌فعال‌سازی $Z=XW+\mathbf1_B b^T$ با $b\in\mathbb R^h$ شکل $B\times h$ دارد. برای یک نمونهٔ ستونی همان تبدیل $z=W^Tx+b$ است. آرایهٔ تانسوری فقط شکل بیشتری دارد: اگر $X$ شکل $(B,T,d)$ داشته باشد، عمل روی آخرین محور $Z$ را به شکل $(B,T,h)$ می‌برد. اینجا تانسور به معنای آرایهٔ چندمحوری در کدنویسی است.
+:::
+
+## مثال حل‌شده
+
+::::example
+برای $X=\begin{bmatrix}1&2\\3&4\end{bmatrix}$، $W=\begin{bmatrix}2\\-1\end{bmatrix}$ و $b=(1)$، خروجی را حساب کن.
+
+:::solution
+1. سطر اول: $1(2)+2(-1)=0$.
+2. سطر دوم: $3(2)+4(-1)=2$.
+3. بایاس به **هر سطر** اضافه می‌شود: خروجی ستونی $(1,3)^T$ است.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+برازش ابعاد شرط لازم است، نه کافی. مثلاً برای دو نمونه و دو ویژگی، شکل $X$ با $X^T$ یکی است ولی محور نمونه عوض می‌شود. در NumPy عملگر @ ضرب ماتریسی و * ضرب درایه‌به‌درایه است.
+:::
+
+## بررسی
+
+```quiz
+id: "ai-la-1-q1"
+type: "numeric"
+answer: 2
+prompt: "وزن با شکل (۴، ۲) چند ویژگی خروجی می‌دهد؟"
+```
+
+## تمرین مستقل
+
+::::exercise
+اگر ورودی شکل (۳، ۵، ۴) و وزن شکل (۴، ۲) داشته باشد، شکل خروجی چیست؟
+
+```quiz
+id: "ai-la-1-q2"
+type: "mcq"
+answer: undefined
+prompt: "اگر ورودی شکل (۳، ۵، ۴) و وزن شکل (۴، ۲) داشته باشد، شکل خروجی چیست؟"
+choices: ["(۳، ۵، ۴)","(۳، ۵، ۲)","(۵، ۳، ۲)"]
+```
+
+:::hint
+شکل بایاس را (۲) بگیر و محور ویژگی را بررسی کن.
+:::
+
+:::hint
+محورهای ۳ و ۵ حفظ می‌شوند؛ فقط ۴ به ۲ تبدیل می‌شود.
+:::
+
+:::solution
+(۳، ۵، ۲)؛ در هر جفت نمونه و زمان، همان بردار بایاس اضافه می‌شود.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- در قرارداد ماتریس داده، سطر.
+- روی محور نمونه و زمان، نه بین ویژگی‌های خروجی.
+- دو محور با اندازهٔ برابر می‌توانند معنای متفاوتی داشته باشند.
+:::
+
+```cards
+- id: "ai-la-1-c1"
+  kind: why
+  q: "محور نمونه کدام است؟"
+  a: "در قرارداد ماتریس داده، سطر."
+- id: "ai-la-1-c2"
+  kind: why
+  q: "بایاس کجا تکرار می‌شود؟"
+  a: "روی محور نمونه و زمان، نه بین ویژگی‌های خروجی."
+- id: "ai-la-1-c3"
+  kind: why
+  q: "چرا بررسی ابعاد کافی نیست؟"
+  a: "دو محور با اندازهٔ برابر می‌توانند معنای متفاوتی داشته باشند."
+```
+@@@ en
+title: "Array shapes and affine layers"
+summary: "Check whether a product is defined and interpret every output axis."
+objectives: ["Check whether a product is defined and interpret every output axis."]
+@@@
+## Prediction
+
+One input or a batch?
+
+::::predict
+```quiz
+id: "ai-la-1-p1"
+prompt: "If X contains three example rows, how many rows does XW have?"
+choices: ["3","The feature count","The output width"]
+explain: "Multiplication on the right preserves the row count."
+```
+
+:::reveal
+Multiplication on the right preserves the row count.
+:::
+::::
+
+## Intuition
+
+:::intuition
+A batch of $B$ examples is $X\in\mathbb R^{B\times d}$: row $i$ is example $i$ and column $j$ is feature $j$. For EEG, name the time, channel, and example axes explicitly. Swapping channel and example can change the meaning without raising a runtime error.
+:::
+
+:::stage
+```widget matmul
+id: "ai-la-1-s1"
+caption: "Compute each row contribution before adding bias."
+alt: "Compute each row contribution before adding bias."
+```
+:::
+
+## Definition and relationship
+
+:::definition
+With $W\in\mathbb R^{d\times h}$ and $b\in\mathbb R^h$, $Z=XW+\mathbf1_Bb^T$ is $B\times h$. For one column input the same map is $z=W^Tx+b$. An array of shape $(B,T,d)$ can be mapped along its last axis to shape $(B,T,h)$. Here tensor means a multi-axis array in code.
+:::
+
+## Worked example
+
+::::example
+Compute the output for $X=\begin{bmatrix}1&2\\3&4\end{bmatrix}$, $W=\begin{bmatrix}2\\-1\end{bmatrix}$ and $b=(1)$.
+
+:::solution
+1. First row: $1(2)+2(-1)=0$.
+2. Second row: $3(2)+4(-1)=2$.
+3. Add the bias to **every row** to get $(1,3)^T$.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Compatible dimensions are necessary, not sufficient. With two examples and two features, X and its transpose have the same shape but different axis meanings. NumPy uses @ for matrix multiplication and * for elementwise multiplication.
+:::
+
+## Check
+
+```quiz
+id: "ai-la-1-q1"
+prompt: "How many output features does W of shape (4, 2) produce?"
+```
+
+## Independent exercise
+
+::::exercise
+The input has shape (3, 5, 4) and the weights (4, 2). What is the output shape?
+
+```quiz
+id: "ai-la-1-q2"
+prompt: "The input has shape (3, 5, 4) and the weights (4, 2). What is the output shape?"
+choices: ["(3, 5, 4)","(3, 5, 2)","(5, 3, 2)"]
+```
+
+:::hint
+Take a bias of shape (2) and inspect the feature axis.
+:::
+
+:::hint
+The 3 and 5 axes stay in place; only 4 changes to 2.
+:::
+
+:::solution
+(3, 5, 2); the same bias is added at each example and time pair.
+:::
+::::
+
+## Summary
+
+:::summary
+- Rows in the data-matrix convention.
+- Across example and time axes, not across output features.
+- Equal-sized axes can mean different things.
+:::
+
+```cards
+- id: "ai-la-1-c1"
+  q: "Which is the example axis?"
+  a: "Rows in the data-matrix convention."
+- id: "ai-la-1-c2"
+  q: "Where is the bias repeated?"
+  a: "Across example and time axes, not across output features."
+- id: "ai-la-1-c3"
+  q: "Why are shape checks insufficient?"
+  a: "Equal-sized axes can mean different things."
+```
+
+@@@ lesson
+slug: ai-jacobians-backprop
+chapter: ai-linear-algebra
+minutes: 25
+source_ref: "Deisenroth, Faisal, Ong, Mathematics for Machine Learning, ch. 5; original examples"
+concepts: ["gradients","jacobian-matrix"]
+requires: ["ai-array-shapes","calculus-quadratic-prerequisites"]
+@@@
+@@@ fa
+title: "ژاکوبین، قاعدهٔ زنجیره‌ای و پس‌انتشار"
+summary: "از خطی‌سازی محلی به گرادیان یک لایه برس."
+objectives: ["از خطی‌سازی محلی به گرادیان یک لایه برس."]
+@@@
+## پیش‌بینی
+
+یک اغتشاش، چند خروجی
+
+::::predict
+```quiz
+id: "ai-la-2-p1"
+type: "mcq"
+answer: 1
+prompt: "اگر تابع دو ورودی و سه خروجی داشته باشد، ژاکوبین چند سطر دارد؟"
+choices: ["۲","۳","۶"]
+explain: "هر سطر متعلق به یک تابع خروجی است."
+```
+
+:::reveal
+هر سطر متعلق به یک تابع خروجی است.
+:::
+::::
+
+## شهود
+
+:::intuition
+اگر $F:\mathbb R^d\to\mathbb R^m$ مشتق‌پذیر باشد، $J_F(x)\,\Delta x$ تقریب تغییر خروجی برای اغتشاش کوچک است. سطر $i$ تغییرات خروجی $F_i$ را ثبت می‌کند. گرادیان یک هزینهٔ اسکالر را ستونی می‌گیریم.
+:::
+
+:::stage
+```widget matmul
+id: "ai-la-2-s1"
+a: [[2, 0], [1, 1]]
+b: [[8], [4]]
+fill: true
+caption: "ژاکوبینِ ترانهاده گرادیان را به ورودی برمی‌گرداند."
+alt: "ژاکوبینِ ترانهاده گرادیان را به ورودی برمی‌گرداند."
+```
+:::
+
+## تعریف و رابطه
+
+:::definition
+$J_{ij}=\partial F_i/\partial x_j$، پس شکل $J$ برابر $m\times d$ است. برای $y=F(x)$ و هزینهٔ $L(y)$، قاعدهٔ زنجیره‌ای $\nabla_x L=J_F(x)^T\nabla_y L$ می‌دهد: چون $dL=(\nabla_yL)^T\,dy$ و $dy=J\,dx$. پس‌انتشار همین ضرب‌ها را از خروجی به ورودی اعمال می‌کند و لازم نیست ماتریس کامل ژاکوبین ساخته شود. هسین یک تابع اسکالر ژاکوبین گرادیان آن است؛ در مسائل دوبار مشتق‌پذیر با مشتقات مرتبهٔ دوم پیوسته، هسین متقارن است.
+:::
+
+## مثال حل‌شده
+
+::::example
+بگیر $x=(1,2)^T$، $M=\begin{bmatrix}2&1\\0&1\end{bmatrix}$، $z=Mx$، $a=z\odot z$ و $L=a_1+a_2$.
+
+:::solution
+1. $z=(4,2)^T$ و $a=(16,4)^T$، پس $L=20$.
+2. $\nabla_aL=(1,1)^T$ و $\nabla_zL=(8,4)^T$.
+3. $\nabla_xL=M^T(8,4)^T=(16,12)^T$. برای یک نمونه، گرادیان وزن $\nabla_ML=(\nabla_zL)x^T=\begin{bmatrix}8&16\\4&8\end{bmatrix}$ است.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+در این مثال $M$ شکل «خروجی × ورودی» دارد و همان $W^T$ در قرارداد درس دسته‌هاست. ابتدا قرارداد را روشن کن و در یک محاسبه تغییرش نده. اگر $L$ میانگین هزینهٔ دسته است، میانگین گرادیان نمونه‌ها را بگیر، نه جمع.
+:::
+
+## بررسی
+
+```quiz
+id: "ai-la-2-q1"
+type: "numeric"
+answer: 2
+prompt: "برای دو ورودی و سه خروجی، ژاکوبین چند ستون دارد؟"
+```
+
+## تمرین مستقل
+
+::::exercise
+حالا همان مدل را در $x=(0,1)^T$ بگیرید. گرادیان ورودی چیست؟
+
+```quiz
+id: "ai-la-2-q2"
+type: "vector"
+answer: undefined
+prompt: "حالا همان مدل را در $x=(0,1)^T$ بگیرید. گرادیان ورودی چیست؟"
+```
+
+:::hint
+اول z و سپس دو مشتق ۲z را پیدا کن.
+:::
+
+:::hint
+در ضرب آخر، از ترانهادهٔ وزن استفاده کن.
+:::
+
+:::solution
+$z=(1,1)^T$ و $\nabla_zL=(2,2)^T$، پس $\nabla_xL=(4,4)^T$.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- تعداد خروجی × تعداد ورودی.
+- گرادیان خروجی را به فضای ورودی برمی‌گرداند.
+- ژاکوبین گرادیان یک تابع اسکالر.
+:::
+
+```cards
+- id: "ai-la-2-c1"
+  kind: why
+  q: "شکل ژاکوبین چیست؟"
+  a: "تعداد خروجی × تعداد ورودی."
+- id: "ai-la-2-c2"
+  kind: why
+  q: "ترانهاده چه می‌کند؟"
+  a: "گرادیان خروجی را به فضای ورودی برمی‌گرداند."
+- id: "ai-la-2-c3"
+  kind: why
+  q: "هسین چیست؟"
+  a: "ژاکوبین گرادیان یک تابع اسکالر."
+```
+@@@ en
+title: "Jacobians, the chain rule, and backpropagation"
+summary: "Derive the gradient of one layer from its local linear approximation."
+objectives: ["Derive the gradient of one layer from its local linear approximation."]
+@@@
+## Prediction
+
+One perturbation, several outputs
+
+::::predict
+```quiz
+id: "ai-la-2-p1"
+prompt: "For two inputs and three outputs, how many rows does the Jacobian have?"
+choices: ["2","3","6"]
+explain: "Each row belongs to one output function."
+```
+
+:::reveal
+Each row belongs to one output function.
+:::
+::::
+
+## Intuition
+
+:::intuition
+If $F:\mathbb R^d\to\mathbb R^m$ is differentiable, $J_F(x)\,\Delta x$ approximates the output change for a small input perturbation. Row $i$ tracks changes in $F_i$. We write gradients of scalar losses as columns.
+:::
+
+:::stage
+```widget matmul
+id: "ai-la-2-s1"
+caption: "The transposed Jacobian carries the gradient back to the input."
+alt: "The transposed Jacobian carries the gradient back to the input."
+```
+:::
+
+## Definition and relationship
+
+:::definition
+$J_{ij}=\partial F_i/\partial x_j$, so $J$ is $m\times d$. For $y=F(x)$ and loss $L(y)$, $dL=(\nabla_yL)^Tdy$ and $dy=J\,dx$, hence $\nabla_xL=J_F(x)^T\nabla_yL$. Backpropagation applies these products from output to input without having to assemble the full Jacobian. The Hessian of a scalar function is the Jacobian of its gradient; continuous second partial derivatives make it symmetric.
+:::
+
+## Worked example
+
+::::example
+Take $x=(1,2)^T$, $M=\begin{bmatrix}2&1\\0&1\end{bmatrix}$, $z=Mx$, $a=z\odot z$, and $L=a_1+a_2$.
+
+:::solution
+1. $z=(4,2)^T$ and $a=(16,4)^T$, so $L=20$.
+2. $\nabla_aL=(1,1)^T$ and $\nabla_zL=(8,4)^T$.
+3. $\nabla_xL=M^T(8,4)^T=(16,12)^T$. For one example, $\nabla_ML=(\nabla_zL)x^T=\begin{bmatrix}8&16\\4&8\end{bmatrix}$.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Here M is output by input: it is the transpose of the batch lesson’s W. State the convention first and keep it throughout a calculation. Average the individual gradients when the batch loss is an average.
+:::
+
+## Check
+
+```quiz
+id: "ai-la-2-q1"
+prompt: "How many columns does the Jacobian for two inputs and three outputs have?"
+```
+
+## Independent exercise
+
+::::exercise
+Use the same model at $x=(0,1)^T$. What is the input gradient?
+
+```quiz
+id: "ai-la-2-q2"
+prompt: "Use the same model at $x=(0,1)^T$. What is the input gradient?"
+```
+
+:::hint
+Find z, then the two derivatives 2z.
+:::
+
+:::hint
+Use the transposed weights in the last multiplication.
+:::
+
+:::solution
+$z=(1,1)^T$ and $\nabla_zL=(2,2)^T$, so $\nabla_xL=(4,4)^T$.
+:::
+::::
+
+## Summary
+
+:::summary
+- Outputs by inputs.
+- It takes the output gradient back into input space.
+- The Jacobian of a scalar function's gradient.
+:::
+
+```cards
+- id: "ai-la-2-c1"
+  q: "What is the Jacobian shape?"
+  a: "Outputs by inputs."
+- id: "ai-la-2-c2"
+  q: "What does the transpose do?"
+  a: "It takes the output gradient back into input space."
+- id: "ai-la-2-c3"
+  q: "What is the Hessian?"
+  a: "The Jacobian of a scalar function's gradient."
+```
+
+@@@ lesson
+slug: ai-random-vectors
+chapter: ai-linear-algebra
+minutes: 25
+source_ref: "Deisenroth, Faisal, Ong, Mathematics for Machine Learning, ch. 6; original examples"
+concepts: ["conditional-probability","random-vector"]
+requires: ["matrix-operations","positive-definite-inner-products"]
+@@@
+@@@ fa
+title: "بردار تصادفی، امید و کوواریانس"
+summary: "میانگین و کوواریانس یک بردار تصادفی را از خود توزیع به‌دست بیاور."
+objectives: ["میانگین و کوواریانس یک بردار تصادفی را از خود توزیع به‌دست بیاور."]
+@@@
+## پیش‌بینی
+
+کوواریانس نمونه و جامعه یکی نیستند
+
+::::predict
+```quiz
+id: "ai-la-3-p1"
+type: "mcq"
+answer: 1
+prompt: "آیا افزودن یک بردار ثابت کوواریانس را تغییر می‌دهد؟"
+choices: ["بله","نه"]
+explain: "بردار ثابت با کم کردن میانگین حذف می‌شود."
+```
+
+:::reveal
+بردار ثابت با کم کردن میانگین حذف می‌شود.
+:::
+::::
+
+## شهود
+
+:::intuition
+داده‌های مشاهده‌شده یک جدول هستند؛ بردار تصادفی $X$ پیش از مشاهده چند نتیجهٔ ممکن دارد. برای نتیجه‌های $x_i$ با احتمال $p_i$، جمع احتمال‌ها ۱ است و امید از وزن‌های احتمال استفاده می‌کند. احتمال شرطی $P(A\mid B)=P(A\cap B)/P(B)$ فقط وقتی $P(B)>0$ تعریف می‌شود.
+:::
+
+:::stage
+```diagram
+id: "ai-la-3-s1"
+view: [-2, 5, -2, 3]
+items: [{grid: 1}, {axis: true}, {point: [0, 0], label: 'x₁'}, {point: [4, 2], label: 'x₂'}, {point: [2, 1], label: 'μ', color: 3}]
+caption: "دو نتیجه نسبت به نقطهٔ میانگین قرینه‌اند."
+alt: "دو نتیجه نسبت به نقطهٔ میانگین قرینه‌اند."
+```
+:::
+
+## تعریف و رابطه
+
+:::definition
+اگر گشتاور مرتبهٔ دوم متناهی باشد، $\mu=\mathbb E[X]$ و $\Sigma=\mathbb E[(X-\mu)(X-\mu)^T]$. برای $Y=AX+b$ داریم $\mathbb E[Y]=A\mu+b$ و $\operatorname{Cov}(Y)=A\Sigma A^T$، چون $Y-\mathbb E[Y]=A(X-\mu)$. در هر جهت $v$، عبارت $v^T\Sigma v=\operatorname{Var}(v^TX)$ است؛ پس کوواریانس مثبت نیمه‌معین است.
+:::
+
+## مثال حل‌شده
+
+::::example
+با احتمال‌های برابر، $X=(0,0)^T$ یا $X=(4,2)^T$ است.
+
+:::solution
+1. $\mu=(2,1)^T$.
+2. دو بردار مرکز‌شده قرینه‌اند. هر دو ضرب خارجی برابر $\begin{bmatrix}4&2\\2&1\end{bmatrix}$ دارند؛ میانگینشان همان ماتریس است.
+3. واریانس جهت $v=(1,-2)^T$ صفر است، چون $X_1-2X_2$ در هر دو حالت صفر است. تکین بودن کوواریانس در این مثال یک وابستگی دقیق را نشان می‌دهد.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+در اینجا احتمال‌های جامعه را می‌دانیم. اگر همین دو نقطه دو مشاهده از جامعه‌ای ناشناخته باشند، برآوردگر نمونه‌ای معمول با فرض نمونه‌گیری مستقل و هم‌توزیع بر $n-1$ تقسیم می‌کند. همچنین کوواریانس صفر به‌تنهایی استقلال را ثابت نمی‌کند: برای $S$ یکنواخت روی $\{-1,0,1\}$، $S$ و $S^2$ وابسته‌اند ولی کوواریانسشان صفر است.
+:::
+
+## بررسی
+
+```quiz
+id: "ai-la-3-q1"
+type: "numeric"
+answer: 2
+prompt: "مؤلفهٔ اول بردار میانگین در مثال حل‌شده چیست؟"
+```
+
+## تمرین مستقل
+
+::::exercise
+دو نتیجهٔ هم‌احتمال $X=(-1,0)^T$ و $X=(1,2)^T$ داریم. واریانس $X_1+X_2$ چیست؟
+
+```quiz
+id: "ai-la-3-q2"
+type: "numeric"
+answer: undefined
+prompt: "دو نتیجهٔ هم‌احتمال $X=(-1,0)^T$ و $X=(1,2)^T$ داریم. واریانس $X_1+X_2$ چیست؟"
+```
+
+:::hint
+می‌توانی مستقیماً دو مقدار جمع را پیدا کنی.
+:::
+
+:::hint
+مقادیر −۱ و ۳ حول میانگین ۱ قرار دارند.
+:::
+
+:::solution
+هر انحراف مربعی ۴ است؛ پس واریانس ۴ است.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- از امید یا وزن‌های احتمال، نه از ضریب n−1.
+- نه؛ هنگام مرکز کردن حذف می‌شود.
+- فرم درجه‌دوی آن واریانس یک تصویر اسکالر است.
+:::
+
+```cards
+- id: "ai-la-3-c1"
+  kind: why
+  q: "کوواریانس جامعه از چه استفاده می‌کند؟"
+  a: "از امید یا وزن‌های احتمال، نه از ضریب n−1."
+- id: "ai-la-3-c2"
+  kind: why
+  q: "انتقال ثابت کوواریانس را عوض می‌کند؟"
+  a: "نه؛ هنگام مرکز کردن حذف می‌شود."
+- id: "ai-la-3-c3"
+  kind: why
+  q: "چرا کوواریانس PSD است؟"
+  a: "فرم درجه‌دوی آن واریانس یک تصویر اسکالر است."
+```
+@@@ en
+title: "Random vectors, expectation, and covariance"
+summary: "Compute the mean and covariance of a random vector from its distribution."
+objectives: ["Compute the mean and covariance of a random vector from its distribution."]
+@@@
+## Prediction
+
+Sample and population covariance differ
+
+::::predict
+```quiz
+id: "ai-la-3-p1"
+prompt: "Does adding a fixed vector change covariance?"
+choices: ["Yes","No"]
+explain: "Subtracting the mean cancels the shift."
+```
+
+:::reveal
+Subtracting the mean cancels the shift.
+:::
+::::
+
+## Intuition
+
+:::intuition
+Observed data form a table; a random vector $X$ can have several possible outcomes before observation. For outcomes $x_i$ with probabilities $p_i$, the probabilities sum to one and expectation uses them as weights. Conditional probability $P(A\mid B)=P(A\cap B)/P(B)$ is defined only for $P(B)>0$.
+:::
+
+:::stage
+```diagram
+id: "ai-la-3-s1"
+items: [{}, {}, {label: 'x₁'}, {label: 'x₂'}, {label: 'μ'}]
+caption: "The two outcomes are symmetric about the mean."
+alt: "The two outcomes are symmetric about the mean."
+```
+:::
+
+## Definition and relationship
+
+:::definition
+With finite second moments, $\mu=\mathbb E[X]$ and $\Sigma=\mathbb E[(X-\mu)(X-\mu)^T]$. For $Y=AX+b$, $\mathbb E[Y]=A\mu+b$ and $\operatorname{Cov}(Y)=A\Sigma A^T$ because $Y-\mathbb E[Y]=A(X-\mu)$. In any direction $v$, $v^T\Sigma v=\operatorname{Var}(v^TX)$, so covariance is positive semidefinite.
+:::
+
+## Worked example
+
+::::example
+With equal probabilities, $X=(0,0)^T$ or $X=(4,2)^T$.
+
+:::solution
+1. $\mu=(2,1)^T$.
+2. The centered vectors are opposites with the same outer product $\begin{bmatrix}4&2\\2&1\end{bmatrix}$. Their average is that matrix.
+3. Variance along $v=(1,-2)^T$ is zero because $X_1-2X_2$ is always zero. Singularity here reflects an exact dependency.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+We know the population probabilities here. If these were two observations from an unknown population, the usual sample covariance estimator uses $n-1$ under independent and identically distributed sampling. Zero covariance is not enough for independence: if $S$ is uniform on $\{-1,0,1\}$, then $S$ and $S^2$ are dependent but uncorrelated.
+:::
+
+## Check
+
+```quiz
+id: "ai-la-3-q1"
+prompt: "What is the first component of the mean in the worked example?"
+```
+
+## Independent exercise
+
+::::exercise
+Take equally likely outcomes $X=(-1,0)^T$ and $X=(1,2)^T$. What is the variance of $X_1+X_2$?
+
+```quiz
+id: "ai-la-3-q2"
+prompt: "Take equally likely outcomes $X=(-1,0)^T$ and $X=(1,2)^T$. What is the variance of $X_1+X_2$?"
+```
+
+:::hint
+You can find the two sums directly.
+:::
+
+:::hint
+The values −1 and 3 lie on either side of mean 1.
+:::
+
+:::solution
+Both squared deviations are 4, so the variance is 4.
+:::
+::::
+
+## Summary
+
+:::summary
+- Expectation or probability weights, not the n−1 correction.
+- No; centering removes it.
+- Its quadratic form is the variance of a scalar projection.
+:::
+
+```cards
+- id: "ai-la-3-c1"
+  q: "What does population covariance use?"
+  a: "Expectation or probability weights, not the n−1 correction."
+- id: "ai-la-3-c2"
+  q: "Does a constant shift change covariance?"
+  a: "No; centering removes it."
+- id: "ai-la-3-c3"
+  q: "Why is covariance PSD?"
+  a: "Its quadratic form is the variance of a scalar projection."
+```
+
+@@@ lesson
+slug: svd-stability-lab
+chapter: ai-linear-algebra
+kind: lab
+minutes: 30
+source_ref: "Original synthetic experiment; Deisenroth, Faisal, Ong, Mathematics for Machine Learning, §4.5"
+concepts: ["singular-values","spectral-condition-number"]
+requires: ["singular-value-decomposition","moore-penrose-pseudoinverse"]
+@@@
+@@@ fa
+title: "آزمایشگاه حل ناپایدار با SVD بریده"
+summary: "خطای بازسازی را کنار باقیمانده گزارش کن، نه به‌جای آن."
+objectives: ["خطای بازسازی را کنار باقیمانده گزارش کن، نه به‌جای آن."]
+@@@
+## پیش‌بینی
+
+باقیماندهٔ صفر، جواب اشتباه
+
+::::predict
+```quiz
+id: "ai-la-4-p1"
+type: "mcq"
+answer: 1
+prompt: "آیا باقیماندهٔ صفر دقت جواب را تضمین می‌کند؟"
+choices: ["بله","نه"]
+explain: "حل دقیق می‌تواند دادهٔ نویزی را هم دقیق برازش کند."
+```
+
+:::reveal
+حل دقیق می‌تواند دادهٔ نویزی را هم دقیق برازش کند.
+:::
+::::
+
+## شهود
+
+:::intuition
+در یک مثال مصنوعی، $A=\operatorname{diag}(1,0.01)$ و $x_\star=(1,1)^T$ است. دادهٔ بدون خطا $(1,0.01)^T$ است؛ فقط مؤلفهٔ دوم را با نویز $0.02$ به $b=(1,0.03)^T$ تغییر بده. پیش‌بینی کن حل دقیق کدام مؤلفه را بزرگ می‌کند.
+:::
+
+:::stage
+```chart
+id: "ai-la-4-s1"
+kind: bar
+x: ['τ = 0', 'τ = 0.05']
+series: [{name: باقی‌مانده, values: [0, 0.03]}, {name: خطای بازسازی, values: [2, 1]}]
+caption: "با بریدن مقدار تکین، خطای بازسازی کم و باقیمانده زیاد می‌شود."
+alt: "با بریدن مقدار تکین، خطای بازسازی کم و باقیمانده زیاد می‌شود."
+```
+:::
+
+## تعریف و رابطه
+
+:::definition
+برای $A=U\Sigma V^T$، حل بریده با آستانهٔ مطلق $\tau$ برابر $x_\tau=\sum_{\sigma_i>\tau}(u_i^Tb/\sigma_i)v_i$ است. تقسیم بر عدد کوچک می‌تواند نویز را تقویت کند. نسبت بزرگ‌ترین به کوچک‌ترین مقدار تکین این ماتریس برابر ۱۰۰ است. برای گزارش آزمایش، $\|Ax-b\|_2$ و $\|x-x_\star\|_2$ را جدا اندازه بگیر.
+:::
+
+## مثال حل‌شده
+
+::::example
+همان داده را با دو آستانه مقایسه کن.
+
+:::solution
+1. $\tau=0$: حل $(1,3)^T$، باقیماندهٔ صفر و خطای بازسازی ۲.
+2. $\tau=0.05$: جهت دوم حذف می‌شود. حل $(1,0)^T$، باقیماندهٔ $0.03$ و خطای بازسازی ۱.
+3. اگر $\tau\ge1$ باشد هیچ مؤلفه‌ای نمی‌ماند و $x_\tau=0$؛ در این مثال خطای بازسازی $\sqrt2$ است. کوچک‌تر شدن رتبه همیشه بهتر نیست.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+در دادهٔ واقعی $x_\star$ معمولاً معلوم نیست. آستانه را با سطح نویز، مدل اندازه‌گیری یا دادهٔ اعتبارسنجی انتخاب کن؛ ۰٫۰۵ قانون عمومی نیست. اگر نویز صفر بود، حل کامل همین مثال دقیق و حل بریده سوگیرانه بود. برای حل عددی معمولاً وارون را صریح تشکیل نده.
+:::
+
+## بررسی
+
+```quiz
+id: "ai-la-4-q1"
+type: "numeric"
+answer: 1
+prompt: "در مثال حل‌شده، با آستانهٔ ۰٫۰۵ چند جهت تکین نگه می‌ماند؟"
+```
+
+## تمرین مستقل
+
+::::exercise
+اغتشاش مؤلفهٔ دوم را به $-0.005$ تغییر بده، پس $b_2=0.005$. خطای بازسازی حل کامل چقدر است و کدام روش بهتر است؟
+
+```quiz
+id: "ai-la-4-q2"
+type: "numeric"
+answer: undefined
+prompt: "فقط خطای بازسازی حل کامل را وارد کن؛ مقایسهٔ روش‌ها را در یادداشتت بنویس."
+```
+
+:::hint
+مؤلفهٔ دوم حل کامل را با تقسیم بر ۰٫۰۱ پیدا کن.
+:::
+
+:::hint
+مؤلفهٔ دوم حل بریده همچنان صفر است.
+:::
+
+:::solution
+خطای حل کامل ۰٫۵ و خطای حل بریده ۱ است؛ این بار حل کامل بهتر است. باقیمانده‌ها به‌ترتیب ۰ و ۰٫۰۰۵ هستند.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- مدل می‌تواند نویز داده را هم کاملاً برازش کند.
+- جهت راستِ متناظر با مقدار تکین کمتر از یا مساوی آستانه.
+- داده و اغتشاش، آستانه، رتبهٔ نگه‌داشته و دو خطای جداگانه.
+:::
+
+```cards
+- id: "ai-la-4-c1"
+  kind: why
+  q: "چرا باقیماندهٔ صفر کافی نیست؟"
+  a: "مدل می‌تواند نویز داده را هم کاملاً برازش کند."
+- id: "ai-la-4-c2"
+  kind: why
+  q: "کدام جهت حذف می‌شود؟"
+  a: "جهت راستِ متناظر با مقدار تکین کمتر از یا مساوی آستانه."
+- id: "ai-la-4-c3"
+  kind: why
+  q: "برای تحویل آزمایش چه ثبت کنیم؟"
+  a: "داده و اغتشاش، آستانه، رتبهٔ نگه‌داشته و دو خطای جداگانه."
+```
+@@@ en
+title: "Lab: Stabilizing a solve with truncated SVD"
+summary: "Report reconstruction error alongside residual, not instead of it."
+objectives: ["Report reconstruction error alongside residual, not instead of it."]
+@@@
+## Prediction
+
+Zero residual, wrong solution
+
+::::predict
+```quiz
+id: "ai-la-4-p1"
+prompt: "Does zero residual guarantee an accurate solution?"
+choices: ["Yes","No"]
+explain: "An exact solve can also fit noisy data exactly."
+```
+
+:::reveal
+An exact solve can also fit noisy data exactly.
+:::
+::::
+
+## Intuition
+
+:::intuition
+In a synthetic example let $A=\operatorname{diag}(1,0.01)$ and $x_\star=(1,1)^T$. The clean data are $(1,0.01)^T$; add noise $0.02$ only to the second coordinate to get $b=(1,0.03)^T$. Predict which component the exact solve amplifies.
+:::
+
+:::stage
+```chart
+id: "ai-la-4-s1"
+x: ['τ = 0', 'τ = 0.05']
+series: [{name: Residual}, {name: Reconstruction error}]
+caption: "Truncation lowers reconstruction error and increases residual."
+alt: "Truncation lowers reconstruction error and increases residual."
+```
+:::
+
+## Definition and relationship
+
+:::definition
+For $A=U\Sigma V^T$, the truncated solution at absolute cutoff $\tau$ is $x_\tau=\sum_{\sigma_i>\tau}(u_i^Tb/\sigma_i)v_i$. Division by a small number can amplify noise. The ratio of largest to smallest singular value here is 100. Measure $\|Ax-b\|_2$ and $\|x-x_\star\|_2$ separately.
+:::
+
+## Worked example
+
+::::example
+Compare two cutoffs on the same measurement.
+
+:::solution
+1. $\tau=0$: solution $(1,3)^T$, zero residual, reconstruction error 2.
+2. $\tau=0.05$: drop the second direction. Solution $(1,0)^T$, residual $0.03$, reconstruction error 1.
+3. If $\tau\ge 1$, no components survive, so $x_\tau=0$ and reconstruction error is $\sqrt2$. Lower rank is not always better.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+In real data $x_\star$ is usually unknown. Choose the cutoff using a noise estimate, a measurement model, or validation data, not a universal 0.05. With no noise the full solve is exact here and truncation is biased. For a numerical solve, generally avoid forming the inverse explicitly.
+:::
+
+## Check
+
+```quiz
+id: "ai-la-4-q1"
+prompt: "How many singular directions survive at a cutoff of 0.05 in the worked example?"
+```
+
+## Independent exercise
+
+::::exercise
+Change the second-coordinate perturbation to $-0.005$, so $b_2=0.005$. What is the full solve's reconstruction error, and which method is better?
+
+```quiz
+id: "ai-la-4-q2"
+prompt: "Enter only the reconstruction error of the full solve. Answer the method comparison in your notes."
+```
+
+:::hint
+Divide by 0.01 for the second coordinate of the full solve.
+:::
+
+:::hint
+The second coordinate of the truncated solution is still zero.
+:::
+
+:::solution
+The full solve has error 0.5 versus 1 for the truncated solve. The residuals are 0 and 0.005, respectively.
+:::
+::::
+
+## Summary
+
+:::summary
+- The model may fit measurement noise exactly.
+- The right singular direction whose singular value is at most the cutoff.
+- Data and perturbation, cutoff, retained rank, and the two separate errors.
+:::
+
+```cards
+- id: "ai-la-4-c1"
+  q: "Why is zero residual insufficient?"
+  a: "The model may fit measurement noise exactly."
+- id: "ai-la-4-c2"
+  q: "What direction is removed?"
+  a: "The right singular direction whose singular value is at most the cutoff."
+- id: "ai-la-4-c3"
+  q: "What goes in the lab report?"
+  a: "Data and perturbation, cutoff, retained rank, and the two separate errors."
+```
+
+@@@ lesson
+slug: ai-scaled-dot-product-attention
+chapter: ai-linear-algebra
+minutes: 25
+source_ref: "Vaswani et al., Attention Is All You Need, §3.2.1; original examples"
+concepts: ["array-shape","row-softmax"]
+requires: ["ai-array-shapes","norm-cauchy-angle","ai-random-vectors"]
+@@@
+@@@ fa
+title: "ضرب داخلی در توجه مقیاس‌دار"
+summary: "از ضرب داخلی به یک میانگین وزن‌دار برای هر پرس‌وجو برس."
+objectives: ["از ضرب داخلی به یک میانگین وزن‌دار برای هر پرس‌وجو برس."]
+@@@
+## پیش‌بینی
+
+شباهت‌ها وزن می‌سازند
+
+::::predict
+```quiz
+id: "ai-la-5-p1"
+type: "mcq"
+answer: 1
+prompt: "برای ۲ پرس‌وجو و ۳ کلید، هر سطر چند وزن دارد؟"
+choices: ["۲","۳","۶"]
+explain: "هر پرس‌وجو برای هر کلید یک وزن دارد."
+```
+
+:::reveal
+هر پرس‌وجو برای هر کلید یک وزن دارد.
+:::
+::::
+
+## شهود
+
+:::intuition
+هر سطر از $Q$ یک پرس‌وجو و هر سطر از $K$ یک کلید است. ضرب داخلیِ پرس‌وجو و کلید امتیاز می‌دهد. مقادیر در $V$ لزوماً همان کلیدها نیستند؛ آن‌ها چیزی هستند که با این وزن‌ها ترکیب می‌شوند.
+:::
+
+:::stage
+```chart
+id: "ai-la-5-s1"
+kind: bar
+x: ['k₁', 'k₂']
+series: [{name: وزن, values: [0.75, 0.25]}]
+caption: "وزن‌های مثال برای یک پرس‌وجو جمعشان ۱ است."
+alt: "وزن‌های مثال برای یک پرس‌وجو جمعشان ۱ است."
+```
+:::
+
+## تعریف و رابطه
+
+:::definition
+بگذار $Q\in\mathbb R^{m\times d_k}$، $K\in\mathbb R^{n\times d_k}$ و $V\in\mathbb R^{n\times d_v}$. ماتریس $S=QK^T/\sqrt{d_k}$ شکل $m\times n$ دارد. برای هر سطر $i$ بگیر $P_{ij}=e^{S_{ij}-c_i}/\sum_\ell e^{S_{i\ell}-c_i}$ که $c_i=\max_j S_{ij}$. کم کردن بیشینه وزن ریاضی را تغییر نمی‌دهد و از سرریز نمایی برای امتیازهای متناهی جلوگیری می‌کند. سپس $O=PV$ شکل $m\times d_v$ دارد. اگر مؤلفه‌های پرس‌وجو و کلید مستقل، با میانگین صفر و واریانس واحد باشند، واریانس ضرب داخلی $d_k$ است؛ این مدل ساده علت مقیاس‌بندی را توضیح می‌دهد، نه یک فرض تضمین‌شده دربارهٔ مدل آموزش‌دیده.
+:::
+
+## مثال حل‌شده
+
+::::example
+با $d_k=d_v=1$، بگیر $Q=[\log 3]$، $K=(1,0)^T$ و $V=(4,0)^T$.
+
+:::solution
+1. امتیازها $(\log 3,0)$ هستند.
+2. وزن‌های نرمال‌شده $(3/4,1/4)$ هستند.
+3. خروجی $3/4(4)+1/4(0)=3$ است.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+سافت‌مکس را برای هر پرس‌وجو روی محور کلیدها بگیر. اگر کل ماتریس یا محور پرس‌وجو را نرمال کنی، خروجی از نظر شکل درست به‌نظر می‌رسد اما میانگین وزن‌دار هر پرس‌وجو نیست. شباهت ضرب‌داخلی بدون نرمال کردن طول بردارها برابر شباهت کسینوسی نیست.
+:::
+
+## بررسی
+
+```quiz
+id: "ai-la-5-q1"
+type: "numeric"
+answer: 6
+prompt: "با شش پرس‌وجو و چهار مقدار (یک مقدار به‌ازای هر کلید)، خروجی چند سطر دارد؟"
+```
+
+## تمرین مستقل
+
+::::exercise
+با همان کلیدها و مقادیر، $Q=[0]$ باشد. خروجی چند است؟
+
+```quiz
+id: "ai-la-5-q2"
+type: "numeric"
+answer: undefined
+prompt: "با همان کلیدها و مقادیر، $Q=[0]$ باشد. خروجی چند است؟"
+```
+
+:::hint
+هر دو امتیاز صفر می‌شوند.
+:::
+
+:::hint
+دو وزن برابرند و جمعشان ۱ است.
+:::
+
+:::solution
+خروجی ۲ است: میانگین ۴ و صفر.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- برای ضرب هر پرس‌وجو در تک‌تک کلیدها.
+- روی محور کلیدها برای هر پرس‌وجو.
+- وزن‌ها ثابت‌اند اما ترکیب خروجی ممکن است عوض شود.
+:::
+
+```cards
+- id: "ai-la-5-c1"
+  kind: why
+  q: "چرا K ترانهاده می‌شود؟"
+  a: "برای ضرب هر پرس‌وجو در تک‌تک کلیدها."
+- id: "ai-la-5-c2"
+  kind: why
+  q: "وزن‌ها روی کدام محور جمعشان ۱ است؟"
+  a: "روی محور کلیدها برای هر پرس‌وجو."
+- id: "ai-la-5-c3"
+  kind: why
+  q: "اگر فقط V عوض شود؟"
+  a: "وزن‌ها ثابت‌اند اما ترکیب خروجی ممکن است عوض شود."
+```
+@@@ en
+title: "Scaled dot-product attention"
+summary: "Turn dot products into one weighted average per query."
+objectives: ["Turn dot products into one weighted average per query."]
+@@@
+## Prediction
+
+Similarities become weights
+
+::::predict
+```quiz
+id: "ai-la-5-p1"
+prompt: "With 2 queries and 3 keys, how many weights does each row have?"
+choices: ["2","3","6"]
+explain: "Each query assigns one weight to each key."
+```
+
+:::reveal
+Each query assigns one weight to each key.
+:::
+::::
+
+## Intuition
+
+:::intuition
+Each row of $Q$ is a query and each row of $K$ a key. Query–key dot products yield scores. The values in $V$ need not be the same as the keys; they are what the weights combine.
+:::
+
+:::stage
+```chart
+id: "ai-la-5-s1"
+x: ['k₁', 'k₂']
+series: [{name: Weight}]
+caption: "The example weights for one query sum to one."
+alt: "The example weights for one query sum to one."
+```
+:::
+
+## Definition and relationship
+
+:::definition
+Let $Q\in\mathbb R^{m\times d_k}$, $K\in\mathbb R^{n\times d_k}$ and $V\in\mathbb R^{n\times d_v}$. $S=QK^T/\sqrt{d_k}$ is $m\times n$. Set $P_{ij}=e^{S_{ij}-c_i}/\sum_\ell e^{S_{i\ell}-c_i}$, where $c_i=\max_j S_{ij}$. Subtraction of the maximum leaves the mathematical weights unchanged and prevents exponential overflow for finite scores. Then $O=PV$ is $m\times d_v$. For independent zero-mean, unit-variance query and key components, the dot product has variance $d_k$. This simple model motivates scaling but is not a guaranteed property of trained features.
+:::
+
+## Worked example
+
+::::example
+With $d_k=d_v=1$, take $Q=[\log 3]$, $K=(1,0)^T$, and $V=(4,0)^T$.
+
+:::solution
+1. The scores are $(\log 3,0)$.
+2. The normalized weights are $(3/4,1/4)$.
+3. The output is $3/4(4)+1/4(0)=3$.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Apply softmax across keys for each query. Normalizing the whole matrix or across queries can yield the same shape but does not produce a weighted average for each query. An unnormalized dot product is not cosine similarity.
+:::
+
+## Check
+
+```quiz
+id: "ai-la-5-q1"
+prompt: "For six queries and four values, with one value per key, how many rows does the output have?"
+```
+
+## Independent exercise
+
+::::exercise
+Keep the keys and values but set $Q=[0]$. What is the output?
+
+```quiz
+id: "ai-la-5-q2"
+prompt: "Keep the keys and values but set $Q=[0]$. What is the output?"
+```
+
+:::hint
+Both scores are zero.
+:::
+
+:::hint
+The two equal weights sum to one.
+:::
+
+:::solution
+The output is 2, the average of 4 and 0.
+:::
+::::
+
+## Summary
+
+:::summary
+- To take a dot product between every query and every key.
+- The key axis, separately for each query.
+- The weights do not change, but the output can.
+:::
+
+```cards
+- id: "ai-la-5-c1"
+  q: "Why transpose K?"
+  a: "To take a dot product between every query and every key."
+- id: "ai-la-5-c2"
+  q: "Along which axis do weights sum to one?"
+  a: "The key axis, separately for each query."
+- id: "ai-la-5-c3"
+  q: "What if only V changes?"
+  a: "The weights do not change, but the output can."
+```
