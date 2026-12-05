@@ -419,6 +419,18 @@ Atlas ids:
 - `eeg1020`: `Fp1 Fp2 F7 F3 Fz F4 F8 T7 C3 Cz C4 T8 P7 P3 Pz P4 P8 O1 O2 A1 A2`; the old names `T3 T4 T5 T6` mean `T7 T8 P7 P8`.
   With no `regions`, every site except the ear references A1/A2 is shown.
 
+- `eye` (horizontal section, light from the left): `cornea aqueous iris pupil lens ciliary vitreous retina fovea choroid sclera optic-nerve`.
+- `ear` (section, outer ear on the left): `pinna canal eardrum malleus incus stapes middle-ear vestibule canals cochlea nerve eustachian`.
+- `pathway` (visual pathway seen from below, eyes at the top): `retina optic-nerve chiasm optic-tract lgn colliculus radiation v1`.
+  In `eye`, `ear` and `pathway` every part is drawn; parts you don't list stay faint and can't be tapped.
+
+Motion options (all optional; the figure is complete without them, and nothing
+plays by itself for readers who ask for reduced motion):
+
+- `explode: true` adds a button that pulls the parts apart (`lateral`, `medial`, `eye`, `ear`; sub-areas move with their lobe).
+- `flow: true` sends signals along the arrows, stage by stage (an arrow that starts where another ends goes next); in `pathway` they run along each eye's fibres and cross at the chiasm.
+- `measure: true` (`eeg1020` only) draws the 10% / 20% measuring lines from nasion to inion and ear to ear, then brings in the sites.
+
 A brainmap in quiz mode is graded like a quiz. In quiz mode the region names stay
 hidden until each one is found.
 
@@ -443,6 +455,9 @@ caption: "…"
 Frequencies must stay below half the trace's rate (128 Hz at 2 s, 64 Hz at 4 s).
 With `sampling`, the status line says what each component above half the
 sampling rate looks like (10 Hz sampled at 12 Hz looks like 2 Hz).
+`sweep: true` plays the trace like an EEG monitor, with a moving cursor.
+`stack: true` draws each sine on its own row above their sum; playing it adds
+them one at a time.
 
 ```widget lif
 id: ch4-l5-s1
@@ -460,7 +475,24 @@ caption: "…"
 ```
 
 The status line gives the spike count and rate, or, below threshold, the voltage
-the neuron settles at and the smallest current that makes it fire.
+the neuron settles at and the smallest current that makes it fire. A play
+button replays the run slowly; a small neuron drawing fires on each spike.
+
+```widget erp
+id: ch4-l4-s2
+trials: 200            # 2–400 trials, each the response plus ongoing EEG
+noise: 10              # size of the ongoing EEG, µV
+peaks:                 # optional; default P1, N1, P3
+  - { t: 100, a: -3, w: 18, label: N1 }   # t ms after the stimulus, a µV, w width in ms
+  - { t: 300, a: 5, w: 42, label: P3 }
+start: 200             # trials averaged in the figure before playing (default all)
+caption: "…"
+```
+
+The plot shows a few single trials faintly, the true response dashed and the
+average bold. Playing it averages 1, 2, 4 … trials; a slider sets the number,
+and the status line gives the remaining noise (about 1/√n of one trial's).
+Peak labels are drawn as written (keep them language-neutral, such as P3).
 
 #### Page variables
 
