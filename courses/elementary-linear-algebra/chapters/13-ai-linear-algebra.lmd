@@ -106,7 +106,7 @@ prompt: "وزن با شکل (۴، ۲) چند ویژگی خروجی می‌دهد
 ```quiz
 id: "ai-la-1-q2"
 type: "mcq"
-answer: undefined
+answer: 1
 prompt: "اگر ورودی شکل (۳، ۵، ۴) و وزن شکل (۴، ۲) داشته باشد، شکل خروجی چیست؟"
 choices: ["(۳، ۵، ۴)","(۳، ۵، ۲)","(۵، ۳، ۲)"]
 ```
@@ -347,7 +347,7 @@ prompt: "برای دو ورودی و سه خروجی، ژاکوبین چند س�
 ```quiz
 id: "ai-la-2-q2"
 type: "vector"
-answer: undefined
+answer: [4, 4]
 prompt: "حالا همان مدل را در $x=(0,1)^T$ بگیرید. گرادیان ورودی چیست؟"
 ```
 
@@ -585,7 +585,7 @@ prompt: "مؤلفهٔ اول بردار میانگین در مثال حل‌شد
 ```quiz
 id: "ai-la-3-q2"
 type: "numeric"
-answer: undefined
+answer: 4
 prompt: "دو نتیجهٔ هم‌احتمال $X=(-1,0)^T$ و $X=(1,2)^T$ داریم. واریانس $X_1+X_2$ چیست؟"
 ```
 
@@ -780,8 +780,8 @@ id: "ai-la-4-s1"
 kind: bar
 x: ['τ = 0', 'τ = 0.05']
 series: [{name: باقی‌مانده, values: [0, 0.03]}, {name: خطای بازسازی, values: [2, 1]}]
-caption: "با بریدن مقدار تکین، خطای بازسازی کم و باقیمانده زیاد می‌شود."
-alt: "با بریدن مقدار تکین، خطای بازسازی کم و باقیمانده زیاد می‌شود."
+caption: "در این مثال با اغتشاش ۰٫۰۲، بریدن مقدار تکین خطای بازسازی را کم و باقیمانده را زیاد می‌کند."
+alt: "در این مثال با اغتشاش ۰٫۰۲، بریدن مقدار تکین خطای بازسازی را کم و باقیمانده را زیاد می‌کند."
 ```
 :::
 
@@ -802,6 +802,37 @@ alt: "با بریدن مقدار تکین، خطای بازسازی کم و با
 3. اگر $\tau\ge1$ باشد هیچ مؤلفه‌ای نمی‌ماند و $x_\tau=0$؛ در این مثال خطای بازسازی $\sqrt2$ است. کوچک‌تر شدن رتبه همیشه بهتر نیست.
 :::
 ::::
+
+## آزمایش تعاملی
+
+با لغزندهٔ **noise**، اغتشاش $\eta$ را در $b_2=0.01+\eta$ عوض کن؛ با **tau**، آستانهٔ $\tau$ را تغییر بده. نقطهٔ روی منحنی رنگی را هم می‌توانی بکشانی تا مقدار اغتشاش عوض شود.
+
+```widget plot
+id: "ai-la-4-interactive-svd"
+fns:
+  - {f: "abs(100*x)", label: "خطای بازسازیِ حل کامل"}
+  - {f: "sqrt((1-ceil(max(0,1-tau)))^2+((1+100*x)*ceil(max(0,0.01-tau))-1)^2)", label: "خطای بازسازی در آستانهٔ انتخابی"}
+params:
+  noise: [-0.03, 0.03, 0.005, 0.02]
+  tau: [0, 1.05, 0.005, 0.05]
+x: [-0.03, 0.03]
+y: [-0.12, 3.2]
+points:
+  - [noise, "abs(100*noise)", "●"]
+trace: {fn: 1, var: noise}
+caption: "محور افقی اغتشاش داده است. آستانه را تغییر بده تا منحنی‌ها و نقطهٔ آزمایش را مقایسه کنی."
+alt: "دو منحنی خطای بازسازی در برابر اغتشاش، برای حل کامل و آستانهٔ فعلی. نقطه‌ها آزمایش انتخابی را نشان می‌دهند."
+```
+
+- رتبهٔ نگه‌داشته: :out{e="ceil(max(0,1-tau))+ceil(max(0,0.01-tau))" digits=0}؛ مؤلفه‌های جواب: :out{e="ceil(max(0,1-tau))" digits=0} و :out{e="(1+100*noise)*ceil(max(0,0.01-tau))" digits=3}.
+- باقیمانده $\|Ax_\tau-b\|_2$: :out{e="sqrt((1-ceil(max(0,1-tau)))^2+((0.01+noise)*(1-ceil(max(0,0.01-tau))))^2)" digits=3}؛ خطای بازسازی $\|x_\tau-x_\star\|_2$: :out{e="sqrt((1-ceil(max(0,1-tau)))^2+((1+100*noise)*ceil(max(0,0.01-tau))-1)^2)" digits=3}.
+- خطای بازسازی حل کامل برای همین داده: :out{e="abs(100*noise)" digits=3}. باقیماندهٔ حل کامل صفر است.
+
+:::note[سه حالت را بازسازی کن]
+1. با $\eta=0.02$، آستانهٔ $0$ و $0.01$ را مقایسه کن. درست روی $0.01$، جهت دوم حذف می‌شود، چون قاعده نگه‌داشتن $\sigma_i>\tau$ است.
+2. با $\eta=-0.005$ همان دو آستانه را امتحان کن. این بار کدام جواب به $x_\star$ نزدیک‌تر است؟
+3. آستانه را به $1$ برسان. توضیح بده چرا هر دو جهت حذف می‌شوند. اگر لغزنده‌ها فعال نیستند، سه حالت را با فرمول و مثال همین درس حساب کن.
+:::
 
 ## دام رایج
 
@@ -826,7 +857,7 @@ prompt: "در مثال حل‌شده، با آستانهٔ ۰٫۰۵ چند جه�
 ```quiz
 id: "ai-la-4-q2"
 type: "numeric"
-answer: undefined
+answer: 0.5
 prompt: "فقط خطای بازسازی حل کامل را وارد کن؛ مقایسهٔ روش‌ها را در یادداشتت بنویس."
 ```
 
@@ -898,8 +929,8 @@ In a synthetic example let $A=\operatorname{diag}(1,0.01)$ and $x_\star=(1,1)^T$
 id: "ai-la-4-s1"
 x: ['τ = 0', 'τ = 0.05']
 series: [{name: Residual}, {name: Reconstruction error}]
-caption: "Truncation lowers reconstruction error and increases residual."
-alt: "Truncation lowers reconstruction error and increases residual."
+caption: "For this perturbation of 0.02, truncation lowers reconstruction error and increases residual."
+alt: "For this perturbation of 0.02, truncation lowers reconstruction error and increases residual."
 ```
 :::
 
@@ -920,6 +951,29 @@ Compare two cutoffs on the same measurement.
 3. If $\tau\ge 1$, no components survive, so $x_\tau=0$ and reconstruction error is $\sqrt2$. Lower rank is not always better.
 :::
 ::::
+
+## Interactive experiment
+
+Use **noise** for the perturbation $\eta$ in $b_2=0.01+\eta$, and **tau** for the cutoff $\tau$. You can also drag the point on the colored curve to change the perturbation.
+
+```widget plot
+id: "ai-la-4-interactive-svd"
+fns:
+  - {label: "Full-solve reconstruction error"}
+  - {label: "Reconstruction error at the chosen cutoff"}
+caption: "The horizontal axis is the data perturbation. Change the cutoff to compare the curves and the selected measurement."
+alt: "Two reconstruction-error curves against perturbation, for the full solve and current cutoff. The dots mark the chosen measurement."
+```
+
+- Retained rank: :out{e="ceil(max(0,1-tau))+ceil(max(0,0.01-tau))" digits=0}; solution components: :out{e="ceil(max(0,1-tau))" digits=0} and :out{e="(1+100*noise)*ceil(max(0,0.01-tau))" digits=3}.
+- Residual $\|Ax_\tau-b\|_2$: :out{e="sqrt((1-ceil(max(0,1-tau)))^2+((0.01+noise)*(1-ceil(max(0,0.01-tau))))^2)" digits=3}; reconstruction error $\|x_\tau-x_\star\|_2$: :out{e="sqrt((1-ceil(max(0,1-tau)))^2+((1+100*noise)*ceil(max(0,0.01-tau))-1)^2)" digits=3}.
+- Full-solve reconstruction error on the same measurement: :out{e="abs(100*noise)" digits=3}. The full-solve residual is zero.
+
+:::note[Reproduce three regimes]
+1. With $\eta=0.02$, compare cutoffs $0$ and $0.01$. At exactly $0.01$, the second direction is dropped because the rule keeps only $\sigma_i>\tau$.
+2. Repeat those two cutoffs with $\eta=-0.005$. Which solution is closer to $x_\star$ now?
+3. Set the cutoff to $1$. Explain why both directions are dropped. If the sliders are unavailable, reproduce these cases from this lesson’s formula and example.
+:::
 
 ## Common pitfall
 
@@ -1067,7 +1121,7 @@ prompt: "با شش پرس‌وجو و چهار مقدار (یک مقدار به�
 ```quiz
 id: "ai-la-5-q2"
 type: "numeric"
-answer: undefined
+answer: 2
 prompt: "با همان کلیدها و مقادیر، $Q=[0]$ باشد. خروجی چند است؟"
 ```
 
