@@ -17,3 +17,7 @@ Run `python labs/series_lab.py`. Compare harmonic and alternating partial sums; 
 ## Chapter 5 / فصل پنجم
 
 Run `python labs/multivariable_lab.py`. Compare centered partial differences with exact (2,12), triangle integral with 1/3 and polar disk integral with π/2 (Jacobian r included). Compare straight and curved path work for F=(2x,2y) with exact 5, circle circulation for (-y,x) with 2π. Compare path counterexample on y=x and y=x²; equal values on sampled paths do not prove a limit. Refine grids and report errors; numerical integration and differences do not prove theorems. Standard library only.
+
+## Chapter 6 / فصل ششم
+
+Run `python labs/optimization_lab.py`. Compare manual and numerical backprop gradients (1,.5,.5), simultaneous update (-.1,-.05,1.95), robot Jacobian at straight pose, calibration gradient (-4/3,-1), and 60-step fit versus analytical (2,1). See [capstone](CAPSTONE.md) for reporting and rubric. No external dependencies. Numerical checks do not prove general convergence or real sensor performance.

@@ -1,9 +1,7 @@
 # Calculus release gate
 
-Chapters 1–5 authored (37/44). LMD structure and numerical tests added; confirm CI. Independent scientific review, full bilingual proofread, CMS import and actual widget/browser acceptance pending. Chapter 6 planned. Chapters 3–5 have independent self-checks; Chapters 1–2 cumulative checks still pending. Source roles: OpenStax and MIT for mathematical references; Stewart publisher TOC and Stanford topics for coverage. No full textbook access or institutional endorsement claimed. Consider supplementary geometry/physical applications, ODEs, and parametric/polar topics before claiming comprehensive calculus coverage.
+All 44 core lessons authored, six standalone bilingual chapter checks, six Python labs and capstone. Structural and numerical CI pending for latest commit. Prior chapters retained. Independent scientific review, full bilingual proofread, CMS import, actual widget/browser acceptance and comprehensive cumulative assessment pending. Core authoring complete is not a publication claim. No course registered under courses/.
 
-Chapter 4: source coverage confirmed at section/topic level; numerical truncation checks do not prove general convergence. Actual renderer and CMS acceptance pending.
+Source roles: OpenStax and MIT mathematical references; Stewart publisher TOC and Stanford topics as coverage benchmarks; CS229 handouts further reading. Full Stewart text not inspected. No institutional endorsement.
 
-Chapter 5: contour/slice plots are 2D representations; true 3D curved-surface and interactive vector-field scenes, comprehensive proofs and actual CMS/browser acceptance remain open. No publication promotion.
-
-Additional visual assets: rotatable tangent/reference planes, Jacobian area diagram, sampled rotation field diagram; actual browser acceptance pending.
+Supplementary coverage recommended: applications of integration (volumes, work, arc length, surface area), ordinary differential equations, parametric/polar curves, additional vector calculus theorem proofs, fuller 3D surfaces and field visualization. These remain outside the 44-lesson core. Synthetic capstone does not validate real sensors.

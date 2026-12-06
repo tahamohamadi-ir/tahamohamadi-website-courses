@@ -11,13 +11,13 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(check_course(DRAFT).errors,[])
         content=build(DRAFT)
         slugs=re.findall(r'^@@@ lesson\nslug: "([^"]+)"',content,re.M)
-        self.assertEqual(len(slugs),37)
+        self.assertEqual(len(slugs),44)
         outline=json.loads((PLAN/"lesson-outline.json").read_text(encoding="utf-8"))
         self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),44)
-        self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"][:5] for item in c["lessons"]]])
-        self.assertEqual(content.count("```quiz\n"),296)
-        self.assertEqual(content.count("```widget plot\n"),74)
-        self.assertEqual(content.count("```cards\n"),74)
+        self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"] for item in c["lessons"]]])
+        self.assertEqual(content.count("```quiz\n"),352)
+        self.assertEqual(content.count("```widget plot\n"),88)
+        self.assertEqual(content.count("```cards\n"),88)
         self.assertFalse((ROOT/"courses/calculus").exists())
     def test_examples(self):
         self.assertEqual(sqrt(9),3)
@@ -143,3 +143,43 @@ class CalculusDraftTests(unittest.TestCase):
         with self.assertRaises(ValueError): lab["partials"](f,1,2,0)
         with self.assertRaises(ValueError): lab["path_counterexample"](0,0)
         with self.assertRaises(ValueError): integ(f,0,1,lambda x:1,lambda x:0)
+
+    def test_optimization(self):
+        lab=runpy.run_path(str(DRAFT/"labs/optimization_lab.py"))
+        loss_grad=lab["network_loss_grad"]
+        p=(0.,0.,2.)
+        loss,g=loss_grad(p,2,0)
+        self.assertEqual(loss,.5)
+        self.assertEqual(g,(1,.5,.5))
+        for params in (p,(.3,-.2,1.1),(-1,.7,-.5)):
+            g=loss_grad(params,2,0)[1]
+            numerical=lab["central_gradient"](lambda z:loss_grad(z,2,0)[0],params)
+            for x,y in zip(g,numerical): self.assertAlmostEqual(x,y,places=7)
+        net=lab["gradient_descent"](lambda z:loss_grad(z,2,0),p,.1,1)
+        self.assertEqual(net[-1]["params"],(-.1,-.05,1.95))
+        self.assertLess(net[-1]["loss"],net[0]["loss"])
+        cal=lab["calibration_loss_grad"]
+        self.assertEqual(cal((0,0))[1],(-4/3,-1))
+        self.assertAlmostEqual(cal((0,0))[0],11/6)
+        fit=lab["gradient_descent"](cal,(0.,0.),.5,60)
+        self.assertAlmostEqual(fit[1]["loss"],155/216)
+        for x,y in zip(fit[-1]["params"],(2,1)): self.assertAlmostEqual(x,y,places=9)
+        self.assertTrue(all(b["loss"]<=a["loss"]+1e-14 for a,b in zip(fit,fit[1:])))
+        for v in lab["heldout_metrics"](fit[-1]["params"]).values(): self.assertLess(v,1e-8)
+        bad=lab["gradient_descent"](cal,(0.,0.),2.2,12)
+        self.assertGreater(bad[-1]["loss"],bad[0]["loss"])
+        self.assertEqual(lab["robot_jacobian"]((0,0)),((0.,0.),(2.,1.)))
+        q=(.4,.7)
+        for i,row in enumerate(lab["robot_jacobian"](q)):
+            numerical=lab["central_gradient"](lambda z:lab["robot_tip"](z)[i],q)
+            for a,b in zip(row,numerical): self.assertAlmostEqual(a,b,places=7)
+        self.assertAlmostEqual(2*3/5+4*4/5,22/5)
+        self.assertEqual(4*6-2**2,20)
+        self.assertEqual(2*3**2,18)
+        with self.assertRaises(ValueError): lab["gradient_descent"](cal,(0,0),0,1)
+    def test_chapter_assessments(self):
+        for ch,n in enumerate((7,8,8,6,8,7),1):
+            for lang in ("fa","en"):
+                for typ in ("QUESTIONS","ANSWERS"):
+                    path=DRAFT/"assessments"/f"CH{ch:02d}-{typ}.{lang}.md"
+                    self.assertEqual(len(re.findall(r"^\d+\. ",path.read_text(encoding="utf-8"),re.M)),n)

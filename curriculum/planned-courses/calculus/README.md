@@ -11,3 +11,5 @@ Chapter 3 authored: eight lessons; total 23/44. Chapter references and numerical
 Chapter 4 authored: six lessons; total 29/44. Series and Taylor lab, source map and self-check added.
 
 Chapter 5 authored: eight lessons; total 37/44. Multivariable and vector calculus introductory source map, lab and self-check. True 3D visualization and comprehensive theorem proofs remain extensions.
+
+Chapter 6 authored: seven lessons; all 44 core lessons now authored as draft. Publication and supplementary coverage remain separate decisions.

@@ -1,3 +1,3 @@
 # Gradient and directional derivatives / گرادیان و مشتق جهتی
 
-Status: planned, no authored content. Chapter 6. Define source sections, prerequisites, learning objectives, original examples, interactive scene, exercises and tests before writing LMD. Actual lesson belongs in curriculum/drafts/calculus/chapters/.
+Status: authored draft, not published. Source: OpenStax Calculus 3 §4.6; MIT 18.02SC Unit 2B; Stewart ET 9e Ch. 14 (TOC); Stanford Math 51. [Chapter bundle](../../../../../drafts/calculus/chapters/06-gradients-and-jacobians.lmd).
