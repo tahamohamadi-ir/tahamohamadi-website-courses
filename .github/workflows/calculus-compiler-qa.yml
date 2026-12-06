@@ -1,0 +1,42 @@
+name: calculus production compiler acceptance
+on:
+  push:
+    branches: ['qa/calculus-release-20261206']
+    paths: ['.github/workflows/calculus-compiler-qa.yml', 'scripts/qa_calculus_compiler.py', 'scripts/qa_calculus_compiler.test.ts']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch exact compiler and backend parser
+        run: |
+          git clone --quiet --no-checkout https://github.com/tahamohamadi-ir/TahaMohammadi-platform-backEnd.git "$RUNNER_TEMP/backend"
+          git -C "$RUNNER_TEMP/backend" checkout --quiet f19959b49244c4e314e9531e73797980bfafa963
+          git clone --quiet --no-checkout https://github.com/tahamohamadi-ir/TahaMohammadi-platform-FrontEnd-publicSite.git "$RUNNER_TEMP/frontend"
+          git -C "$RUNNER_TEMP/frontend" checkout --quiet 2c6df4b74a2484cca5fa3e23cf73ef411f3d16db
+      - name: Merge and validate exactly as backend does
+        run: |
+          python -m pip install PyYAML==6.0.3
+          python scripts/qa_calculus_compiler.py "$RUNNER_TEMP/backend" "$RUNNER_TEMP/calculus-merged.json"
+      - name: Compile all 142 localized lessons
+        run: |
+          cp scripts/qa_calculus_compiler.test.ts "$RUNNER_TEMP/frontend/src/lib/learning/calculus-acceptance.test.ts"
+          cd "$RUNNER_TEMP/frontend"
+          npm ci --no-audit --no-fund
+          LX_COMPILE_INPUT="$RUNNER_TEMP/calculus-merged.json" LX_COMPILE_REPORT="$GITHUB_WORKSPACE/calculus-compiler-report.json" npx vitest run src/lib/learning/calculus-acceptance.test.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calculus-compiler-report
+          path: calculus-compiler-report.json
+          if-no-files-found: warn
