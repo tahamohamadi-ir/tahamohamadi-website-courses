@@ -9,8 +9,8 @@ def main():
         xor=p != q
         print(*(int(v) for v in (p,q,p and q,p or q,imp,xor)))
         assert (not (p and q)) == ((not p) or (not q))
-        assert imp == (q or not p)
-        assert imp == (q or not p)
+        assert imp == ((not p) or q)
+        assert imp == (q or not p)  # contrapositive: not q implies not p
         assert xor == ((p and not q) or (not p and q))
     assert sum(p != q for p,q in rows)==2
     assert len(list(product((False,True),repeat=4)))==16
