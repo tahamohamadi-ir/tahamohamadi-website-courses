@@ -15,3 +15,5 @@ Chapter 5 authored: eight lessons; total 37/44. Multivariable and vector calculu
 Chapter 6 authored: seven lessons; all 44 core lessons now authored as draft. Publication and supplementary coverage remain separate decisions.
 
 Chapter 7 authored: seven supplemental lessons, total 51/71. Chapter folders and individual lesson planning folders created for chapters 8–11 (20 remaining lessons; no publication).
+
+Chapter 8 authored: five supplemental lessons, total 56/71; remaining 15 lessons have planning folders.

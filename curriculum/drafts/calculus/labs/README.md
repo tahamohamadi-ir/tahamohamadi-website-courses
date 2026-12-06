@@ -25,3 +25,7 @@ Run `python labs/optimization_lab.py`. Compare manual and numerical backprop gra
 ## Chapter 7 / فصل هفتم
 
 Run `python labs/applications_lab.py`. Compare washer and shell volumes with 16π/3, arc length with 14/3, cone lateral area with 4π√2, hydrostatic force with 78400 N, and rod mass/center with (4,7/6). For general absolute-difference integrals split at crossings and refine the quadrature. Numerical checks do not certify geometry or physical design; input density and axis coverage are modeling assumptions. Standard library only.
+
+## Chapter 8 / فصل هشتم
+
+Run `python labs/curves_lab.py`. Compare a circle traced once with twice (area integral counts multiplicity), one rose petal, graph arc length, signed-radius conversion and helix curvature/torsion. `sample_path` can export ordered coordinate samples; no actual robot execution. For optional visualization use a plotting library externally, plot coordinates with equal spatial scale, show arrows/order and distinguish time from a geometric parameter. Standard-library numerical checks do not prove general theorems or establish trajectory safety.

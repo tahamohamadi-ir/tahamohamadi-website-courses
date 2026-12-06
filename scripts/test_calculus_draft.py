@@ -11,13 +11,13 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(check_course(DRAFT).errors,[])
         content=build(DRAFT)
         slugs=re.findall(r'^@@@ lesson\nslug: "([^"]+)"',content,re.M)
-        self.assertEqual(len(slugs),51)
+        self.assertEqual(len(slugs),56)
         outline=json.loads((PLAN/"lesson-outline.json").read_text(encoding="utf-8"))
         self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),71)
         self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"] for item in c["lessons"] if item["status"]=="authored-draft"]])
-        self.assertEqual(content.count("```quiz\n"),408)
-        self.assertEqual(content.count("```widget plot\n"),102)
-        self.assertEqual(content.count("```cards\n"),102)
+        self.assertEqual(content.count("```quiz\n"),448)
+        self.assertEqual(content.count("```widget plot\n"),112)
+        self.assertEqual(content.count("```cards\n"),112)
         self.assertFalse((ROOT/"courses/calculus").exists())
     def test_examples(self):
         self.assertEqual(sqrt(9),3)
@@ -178,7 +178,7 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(2*3**2,18)
         with self.assertRaises(ValueError): lab["gradient_descent"](cal,(0,0),0,1)
     def test_chapter_assessments(self):
-        for ch,n in enumerate((7,8,8,6,8,7,7),1):
+        for ch,n in enumerate((7,8,8,6,8,7,7,5),1):
             for lang in ("fa","en"):
                 for typ in ("QUESTIONS","ANSWERS"):
                     path=DRAFT/"assessments"/f"CH{ch:02d}-{typ}.{lang}.md"
@@ -211,3 +211,35 @@ class CalculusDraftTests(unittest.TestCase):
             self.assertEqual([x["slug"] for x in cp["lessons"]],[x["slug"] for x in c["lessons"]])
             for l in c["lessons"]:
                 self.assertTrue((directory/"lessons"/l["slug"]/"README.md").is_file())
+
+    def test_curves(self):
+        from math import cos,sin,atan2,log,hypot
+        lab=runpy.run_path(str(DRAFT/"labs/curves_lab.py"))
+        for r,t in ((2,0),(-2,pi/3),(3,-2)):
+            x,y=lab["polar_to_cartesian"](r,t)
+            R,T=lab["cartesian_to_polar"](x,y)
+            self.assertAlmostEqual(R,abs(r))
+            X,Y=lab["polar_to_cartesian"](R,T)
+            self.assertAlmostEqual(x,X); self.assertAlmostEqual(y,Y)
+        r=lambda t:2*cos(t); dr=lambda t:-2*sin(t)
+        self.assertAlmostEqual(lab["polar_area"](r,-pi/2,pi/2),pi)
+        self.assertAlmostEqual(lab["polar_area"](r,0,2*pi),2*pi)
+        self.assertAlmostEqual(lab["polar_length"](r,dr,-pi/2,pi/2),2*pi)
+        self.assertAlmostEqual(lab["polar_area"](lambda t:2*cos(2*t),-pi/4,pi/4),pi/2)
+        self.assertAlmostEqual(lab["polar_area"](lambda t:1+cos(t),0,2*pi),3*pi/2)
+        self.assertAlmostEqual(lab["parametric_length"](lambda t:(1,2*t),0,1),sqrt(5)/2+log(2+sqrt(5))/4,places=8)
+        self.assertAlmostEqual(lab["parametric_length"](lambda t:(3,4),1,3),10)
+        for t in (0,.4,1.7):
+            v,a,j=lab["helix_derivatives"](t)
+            self.assertAlmostEqual(hypot(*v),5)
+            self.assertAlmostEqual(lab["curvature"](v,a),3/25)
+            self.assertAlmostEqual(lab["torsion"](v,a,j),4/25)
+            v,a,j=lab["helix_derivatives"](t,2,-1)
+            self.assertAlmostEqual(lab["curvature"](v,a),2/5)
+            self.assertAlmostEqual(lab["torsion"](v,a,j),-1/5)
+        self.assertAlmostEqual(lab["parametric_length"](lambda t:lab["helix_derivatives"](t)[0],0,2*pi),10*pi)
+        self.assertEqual(lab["curvature"]((1,0,0),(0,0,0)),0)
+        self.assertEqual(len(lab["sample_path"](lambda t:(t,t*t),0,1,10)),11)
+        with self.assertRaises(ValueError): lab["cartesian_to_polar"](0,0)
+        with self.assertRaises(ValueError): lab["curvature"]((0,0,0),(1,0,0))
+        with self.assertRaises(ValueError): lab["torsion"]((1,0,0),(0,0,0),(0,0,0))

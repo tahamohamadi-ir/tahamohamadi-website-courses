@@ -1,6 +1,6 @@
 # Calculus assessments / آزمون‌های حسابان
 
-All six core chapters and Chapter 7 have standalone bilingual self-checks with separate worked answers, 51 questions per locale total (7+8+8+6+8+7+7). These are Markdown assessments, not CMS-imported exams. In-lesson quizzes: 204 per locale. Capstone has a separate 20-point rubric.
+All six core chapters and Chapters 7–8 have standalone bilingual self-checks with separate worked answers, 56 questions per locale total (7+8+8+6+8+7+7+5). These are Markdown assessments, not CMS-imported exams. In-lesson quizzes: 224 per locale. Capstone has a separate 20-point rubric.
 
 | Chapter | Persian | English |
 |---|---|---|
@@ -14,3 +14,5 @@ All six core chapters and Chapter 7 have standalone bilingual self-checks with s
 [Capstone](../labs/CAPSTONE.md). A separate comprehensive cumulative exam and independent review remain release tasks.
 
 Chapter 7: [FA questions](CH07-QUESTIONS.fa.md), [FA answers](CH07-ANSWERS.fa.md), [EN questions](CH07-QUESTIONS.en.md), [EN answers](CH07-ANSWERS.en.md).
+
+Chapter 8: [FA questions](CH08-QUESTIONS.fa.md), [FA answers](CH08-ANSWERS.fa.md), [EN questions](CH08-QUESTIONS.en.md), [EN answers](CH08-ANSWERS.en.md).
