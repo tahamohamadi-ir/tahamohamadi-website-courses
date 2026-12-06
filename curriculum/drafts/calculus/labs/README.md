@@ -21,3 +21,7 @@ Run `python labs/multivariable_lab.py`. Compare centered partial differences wit
 ## Chapter 6 / فصل ششم
 
 Run `python labs/optimization_lab.py`. Compare manual and numerical backprop gradients (1,.5,.5), simultaneous update (-.1,-.05,1.95), robot Jacobian at straight pose, calibration gradient (-4/3,-1), and 60-step fit versus analytical (2,1). See [capstone](CAPSTONE.md) for reporting and rubric. No external dependencies. Numerical checks do not prove general convergence or real sensor performance.
+
+## Chapter 7 / فصل هفتم
+
+Run `python labs/applications_lab.py`. Compare washer and shell volumes with 16π/3, arc length with 14/3, cone lateral area with 4π√2, hydrostatic force with 78400 N, and rod mass/center with (4,7/6). For general absolute-difference integrals split at crossings and refine the quadrature. Numerical checks do not certify geometry or physical design; input density and axis coverage are modeling assumptions. Standard library only.

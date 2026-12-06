@@ -1,0 +1,3 @@
+# Surface area of revolution / مساحت سطح دوران
+
+Status: authored draft, not published. [Chapter bundle](../../../../../drafts/calculus/chapters/07-applications-of-integration.lmd).

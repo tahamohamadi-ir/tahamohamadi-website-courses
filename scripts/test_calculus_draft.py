@@ -11,13 +11,13 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(check_course(DRAFT).errors,[])
         content=build(DRAFT)
         slugs=re.findall(r'^@@@ lesson\nslug: "([^"]+)"',content,re.M)
-        self.assertEqual(len(slugs),44)
+        self.assertEqual(len(slugs),51)
         outline=json.loads((PLAN/"lesson-outline.json").read_text(encoding="utf-8"))
-        self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),44)
-        self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"] for item in c["lessons"]]])
-        self.assertEqual(content.count("```quiz\n"),352)
-        self.assertEqual(content.count("```widget plot\n"),88)
-        self.assertEqual(content.count("```cards\n"),88)
+        self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),71)
+        self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"] for item in c["lessons"] if item["status"]=="authored-draft"]])
+        self.assertEqual(content.count("```quiz\n"),408)
+        self.assertEqual(content.count("```widget plot\n"),102)
+        self.assertEqual(content.count("```cards\n"),102)
         self.assertFalse((ROOT/"courses/calculus").exists())
     def test_examples(self):
         self.assertEqual(sqrt(9),3)
@@ -178,8 +178,36 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(2*3**2,18)
         with self.assertRaises(ValueError): lab["gradient_descent"](cal,(0,0),0,1)
     def test_chapter_assessments(self):
-        for ch,n in enumerate((7,8,8,6,8,7),1):
+        for ch,n in enumerate((7,8,8,6,8,7,7),1):
             for lang in ("fa","en"):
                 for typ in ("QUESTIONS","ANSWERS"):
                     path=DRAFT/"assessments"/f"CH{ch:02d}-{typ}.{lang}.md"
                     self.assertEqual(len(re.findall(r"^\d+\. ",path.read_text(encoding="utf-8"),re.M)),n)
+
+    def test_integration_applications(self):
+        lab=runpy.run_path(str(DRAFT/"labs/applications_lab.py"))
+        self.assertAlmostEqual(lab["area_between"](lambda x:x,lambda x:x*x,-1,1),1)
+        self.assertAlmostEqual(lab["washer_volume"](lambda x:2,lambda x:x,0,2),16*pi/3)
+        self.assertAlmostEqual(lab["shell_volume"](lambda x:x,lambda x:x,0,2),16*pi/3)
+        self.assertAlmostEqual(lab["arc_length"](sqrt,0,3),14/3,places=7)
+        self.assertAlmostEqual(lab["surface_revolution"](lambda x:x,lambda x:1,0,2),4*pi*sqrt(2))
+        self.assertAlmostEqual(lab["hydro_force"](lambda d:2,1,3),78400)
+        m,c=lab["rod_center"](lambda x:1+x,0,2)
+        self.assertAlmostEqual(m,4)
+        self.assertAlmostEqual(c,7/6)
+        self.assertAlmostEqual(lab["shell_volume"](lambda x:x,lambda x:1,2,4),12*pi)
+        self.assertAlmostEqual(80*.5**2/2,10)
+        self.assertAlmostEqual(10000*lab["q"](lambda y:2-y,0,2,200,"simpson"),20000)
+        with self.assertRaises(ValueError): lab["washer_volume"](lambda x:1,lambda x:2,0,1)
+        with self.assertRaises(ValueError): lab["rod_center"](lambda x:0,0,1)
+        with self.assertRaises(ValueError): lab["hydro_force"](lambda d:2,-1,1)
+
+    def test_expanded_plan_folders(self):
+        outline=json.loads((PLAN/"lesson-outline.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(outline["chapters"]),11)
+        for c in outline["chapters"]:
+            directory=PLAN/"chapters"/f'{c["position"]:02d}'
+            cp=json.loads((directory/"chapter-plan.json").read_text(encoding="utf-8"))
+            self.assertEqual([x["slug"] for x in cp["lessons"]],[x["slug"] for x in c["lessons"]])
+            for l in c["lessons"]:
+                self.assertTrue((directory/"lessons"/l["slug"]/"README.md").is_file())
