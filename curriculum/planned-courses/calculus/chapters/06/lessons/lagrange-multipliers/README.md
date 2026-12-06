@@ -1,3 +1,3 @@
 # Lagrange multipliers / ضرایب لاگرانژ
 
-Status: planned, no authored content. Chapter 6. Define source sections, prerequisites, learning objectives, original examples, interactive scene, exercises and tests before writing LMD. Actual lesson belongs in curriculum/drafts/calculus/chapters/.
+Status: authored draft, not published. [Chapter bundle](../../../../../../drafts/calculus/chapters/06-gradients-and-jacobians.lmd). See chapter bundle for exact lesson source references and prerequisites.

@@ -1,3 +1,3 @@
 # Improper integrals / انتگرال ناسره
 
-Status: authored draft, not published. Source: OpenStax Calculus 2 §3.7; Stewart ET 9e Ch. 7 (TOC). [Chapter bundle](../../../../../drafts/calculus/chapters/03-integration.lmd).
+Status: authored draft, not published. [Chapter bundle](../../../../../../drafts/calculus/chapters/03-integration.lmd). See chapter bundle for exact lesson source references and prerequisites.

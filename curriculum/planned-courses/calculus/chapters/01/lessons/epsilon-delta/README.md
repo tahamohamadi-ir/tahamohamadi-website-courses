@@ -1,3 +1,3 @@
 # Epsilon-delta definition / تعریف اپسیلون–دلتا
 
-Status: authored draft, not published. Source: OpenStax Calculus 1 §2.5. [Chapter bundle](../../../../../../drafts/calculus/chapters/01-functions-and-limits.lmd).
+Status: authored draft, not published. [Chapter bundle](../../../../../../drafts/calculus/chapters/01-functions-and-limits.lmd). See chapter bundle for exact lesson source references and prerequisites.

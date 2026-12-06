@@ -43,3 +43,59 @@ Public HTML pages verified for OpenStax Calculus Volume 1 §1.1, 1.2, 1.3, 1.5 a
 | numerical-integration | OpenStax Calculus 2 §3.6; Stewart ET 9e Ch. 7 (TOC); MIT 18.01SC Session 63 |
 
 [OpenStax Vol. 1 Ch. 5](https://openstax.org/books/calculus-volume-1/pages/5-introduction), [FTC](https://openstax.org/books/calculus-volume-1/pages/5-3-the-fundamental-theorem-of-calculus), [substitution](https://openstax.org/books/calculus-volume-1/pages/5-5-substitution), [Vol. 2 Ch. 3](https://openstax.org/books/calculus-volume-2/pages/3-introduction), [numerical integration](https://openstax.org/books/calculus-volume-2/pages/3-6-numerical-integration), [improper integrals](https://openstax.org/books/calculus-volume-2/pages/3-7-improper-integrals), [MIT Unit 4](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-4-techniques-of-integration/), [MIT Session 63](https://ocw-preview.odl.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-3-the-definite-integral-and-its-applications/part-c-average-value-probability-and-numerical-integration/session-63-numerical-integration/), [Stewart publisher](https://faculty.cengage.com/works/9781337613927), [Stanford topics](https://mathematics.stanford.edu/node/58146/introductory-course-topic-lists). Public HTML search results checked for scope; no full Stewart text consulted. All worked problems independently authored. Full claim-level audit and browser rendering pending. Further applications (volume, work, arc length, surface area) are not comprehensively covered and should be considered as supplemental lessons.
+
+## Chapter 4 — Sequences and series
+
+| Lesson | Reading |
+|---|---|
+| sequences-and-convergence | OpenStax Calculus 2 §5.1; Stewart ET 9e Ch. 11 (TOC) |
+| series-and-geometric | OpenStax Calculus 2 §5.2; MIT 18.01SC Session 94; Stewart ET 9e Ch. 11 (TOC) |
+| convergence-tests | OpenStax Calculus 2 §§5.3–5.6; Stewart ET 9e Ch. 11 (TOC); Stanford Math 21 |
+| power-series | OpenStax Calculus 2 §§6.1–6.2; Stewart ET 9e Ch. 11 (TOC); MIT Unit 5B |
+| taylor-and-maclaurin | OpenStax Calculus 2 §6.3; MIT 18.01SC Unit 5B; Stewart ET 9e Ch. 11 (TOC) |
+| taylor-error | OpenStax Calculus 2 §§6.3–6.4; MIT 18.01SC Unit 5B; Stewart ET 9e Ch. 11 (TOC) |
+
+Verified public source pages / indexed descriptions: [Stewart publisher Ch. 11](https://faculty.cengage.com/titles/9781337613927), [OpenStax Ch. 5 concepts](https://openstax.org/books/calculus-volume-2/pages/5-key-concepts), [Ch. 6 concepts](https://openstax.org/books/calculus-volume-2/pages/6-key-concepts), [Taylor theorem](https://openstax.org/books/calculus-volume-2/pages/6-3-taylor-and-maclaurin-series), [MIT Unit 5B](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-5-exploring-the-infinite/part-b-taylor-series/), [Stanford Math 21 scope](https://mathematics.stanford.edu/academics/introductory-math-courses). Publisher TOC and Stanford course scope are benchmarks, not full textbook or lecture inspection. Original examples. Independent review and browser validation pending.
+
+## Chapter 5 — Multivariable calculus
+
+| Lesson | Reading |
+|---|---|
+| multivariable-functions | OpenStax Calculus 3 §4.1; Stewart ET 9e Ch. 14 (TOC); MIT 18.02SC Units 1–2; Stanford Math 51 |
+| multivariable-limits | OpenStax Calculus 3 §4.2; Stewart ET 9e Ch. 14 (TOC) |
+| partial-derivatives | OpenStax Calculus 3 §4.3; Stewart ET 9e Ch. 14 (TOC); MIT 18.02SC Unit 2 |
+| total-differential | OpenStax Calculus 3 §4.4; MIT 18.02SC Unit 2; Stewart ET 9e Ch. 14 (TOC); Stanford Math 51 |
+| multiple-integrals | OpenStax Calculus 3 §§5.1–5.4; Stewart ET 9e Ch. 15 (TOC); MIT 18.02SC Units 3–4; Stanford Math 52 |
+| coordinate-change | OpenStax Calculus 3 §§5.3,5.5,5.7; Stewart ET 9e Ch. 15 (TOC); MIT 18.02SC Units 3–4; Stanford Math 52 |
+| vector-fields-and-line-integrals | OpenStax Calculus 3 §§6.1–6.3; MIT 18.02SC Unit 3; Stewart ET 9e Ch. 13,16 (TOC); Stanford Math 52 |
+| vector-calculus-theorems | OpenStax Calculus 3 §§6.4–6.8; Stewart ET 9e Ch. 16 (TOC); MIT 18.02SC Units 3–4; Stanford Math 52 |
+
+Source verification: official [Stewart publisher](https://www.cengage.com/c/calculus-early-transcendentals-9e-stewart-clegg-watson/9781337613927) topic map (not full book), [MIT 18.02SC syllabus](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/syllabus/) and [Unit 2](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/2.-partial-derivatives/), [Stanford Math 51/52 topics](https://mathematics.stanford.edu/node/58146/introductory-course-topic-lists) and [introductory courses](https://mathematics.stanford.edu/academics/introductory-math-courses), [OpenStax Vol. 3 Ch. 4 concepts](https://openstax.org/books/calculus-volume-3/pages/4-key-concepts), [partial derivatives](https://openstax.org/books/calculus-volume-3/pages/4-3-partial-derivatives), [divergence theorem](https://openstax.org/books/calculus-volume-3/pages/6-8-the-divergence-theorem). Other section pointers are for further reading; not every section independently inspected. Original examples and mathematical derivations. Chapter 5 introduces gradient and derivative matrix before formal directional derivatives and general Jacobian in Chapter 6. True 3D vector-field/surface visualization and full theorem proofs remain extensions. Independent review and browser validation pending.
+
+## Chapter 6 — Gradients and Jacobians
+
+| Lesson | Reading |
+|---|---|
+| gradient-directional-derivative | OpenStax Calculus 3 §4.6; MIT 18.02SC Unit 2B; Stewart ET 9e Ch. 14 (TOC); Stanford Math 51 |
+| multivariate-chain-rule | OpenStax Calculus 3 §4.5; MIT 18.02SC Unit 2B; Stewart ET 9e Ch. 14 (TOC) |
+| jacobian-and-linearization | MIT 18.02SC Unit 2; OpenStax Calculus 3 §§4.5,5.7; Stanford Math 51 (scope) |
+| hessian-and-second-order | OpenStax Calculus 3 §4.7; Stanford Math 51 higher-order partials/Hessian; Stewart ET 9e Ch. 14 (TOC) |
+| lagrange-multipliers | OpenStax Calculus 3 §4.8; MIT 18.02SC; Stewart ET 9e Ch. 14 (TOC); Stanford Math 51 |
+| gradient-descent-and-backprop | Stanford Math 51 (gradient descent scope); Stanford CS229 course handouts (further reading); original scalar-network derivation |
+| calculus-capstone | Original synthetic sensor-calibration project; Stanford CS229 least-squares course handouts (further reading) |
+
+Checked official HTML topic/section results: [OpenStax 4.5 chain rule](https://openstax.org/books/calculus-volume-3/pages/4-5-the-chain-rule), [4.6 gradient](https://openstax.org/books/calculus-volume-3/pages/4-6-directional-derivatives-and-the-gradient), [4.7 extrema](https://openstax.org/books/calculus-volume-3/pages/4-7-maxima-minima-problems), [4.8 Lagrange](https://openstax.org/books/calculus-volume-3/pages/4-8-lagrange-multipliers), [MIT Unit 2B](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/2.-partial-derivatives/part-b-chain-rule-gradient-and-directional-derivatives/), [MIT Lagrange](https://ocw.mit.edu/ans7870/18/18.02/f07/tools/LagrangeMultipliersTwoVariables.html), [Stanford Math 51 topics](https://mathematics.stanford.edu/node/58146/introductory-course-topic-lists), [Stanford CS229 handouts](https://cs229.stanford.edu/materials.html-full), [Stewart publisher](https://faculty.cengage.com/works/9781337613927). CS229 handouts are further reading, not a full-text verification of their PDFs. Stewart publisher TOC only. All examples, network derivation and calibration project original. No institutional endorsement; independent scientific and browser review pending.
+
+## Chapter 7 — Applications of integration
+
+| Lesson | Reading |
+|---|---|
+| area-between-curves | OpenStax Calculus 1 §6.1; Stewart ET 9e Ch. 6 (TOC); MIT 18.01SC Unit 3B; Stanford Math 20 scope |
+| volumes-slices-washers | OpenStax Calculus 1 §6.2; Stewart ET 9e Ch. 6 (TOC); MIT 18.01SC Session 57 |
+| cylindrical-shells | OpenStax Calculus 1 §6.3; Stewart ET 9e Ch. 6 (TOC); MIT 18.01SC Unit 3B |
+| arc-length | OpenStax Calculus 1 §6.4; Stewart ET 9e Ch. 8 (TOC); MIT 18.01SC Session 78 |
+| surface-area-revolution | OpenStax Calculus 1 §6.4; Stewart ET 9e Ch. 8 (TOC); MIT 18.01SC Unit 4B |
+| work-and-hydrostatic-force | OpenStax Calculus 1 §6.5; Calculus 2 §2.5; Stewart ET 9e Ch. 6,8 (TOC) |
+| moments-and-centroids | OpenStax Calculus 1 §6.6; Calculus 2 §2.6; Stewart ET 9e Ch. 8 (TOC) |
+
+Official HTML source scope checked: [OpenStax Vol. 1 Ch. 6 concepts](https://openstax.org/books/calculus-volume-1/pages/6-key-concepts), [equations](https://openstax.org/books/calculus-volume-1/pages/6-key-equations), [arc length and surface area](https://openstax.org/books/calculus-volume-1/pages/6-4-arc-length-of-a-curve-and-surface-area), [moments](https://openstax.org/books/calculus-volume-1/pages/6-6-moments-and-centers-of-mass), [Vol. 2 physical applications](https://openstax.org/books/calculus-volume-2/pages/2-5-physical-applications), [MIT Session 57](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-3-the-definite-integral-and-its-applications/part-b-second-fundamental-theorem-areas-volumes/session-57-how-to-calculate-volumes/), [MIT Unit 4](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-4-techniques-of-integration/), [Stanford topics](https://mathematics.stanford.edu/node/58146/introductory-course-topic-lists), [Stewart publisher TOC](https://faculty.cengage.com/titles/9781337613927). Full Stewart text not inspected. Original derivations and problems; exact subsection links not all independently opened. Physical examples assume idealized models, not deployment or safety certification. General surface integral proof deferred to chapter 10.

@@ -9,3 +9,19 @@ Run `python labs/derivatives_lab.py`. Compare Newton iterates 2, 1.5, 17/12 for 
 ## Chapter 3 / فصل سوم
 
 Run `python labs/integration_lab.py`. Compare midpoint, trapezoid and Simpson with exact integral 1/3 of x² on [0,1]. Double n and compare errors; do not infer general convergence rates from this one polynomial. Gaussian example uses math.erf as a reference, not an elementary antiderivative. Irregular sample times [0,.5,2], values [0,1,4] yield 4 by trapezoids, exact only for the corresponding piecewise-linear interpolant. No missing-value extrapolation. Standard library only. Explain units and smoothness conditions before using error bounds.
+
+## Chapter 4 / فصل چهارم
+
+Run `python labs/series_lab.py`. Compare harmonic and alternating partial sums; the finite plots do not prove convergence. Geometric a=3,r=1/4,n=3 gives 63/16 and exact infinite sum 4. Taylor exp uses recurrence for terms, not repeated factorial powers. Compute minimum degree satisfying the conservative Lagrange bound for exp(.5), tolerance 1e-6, then compare actual error. Bound is analytic in exact arithmetic; floating-point roundoff is separate. Try x=−.5 and 1. Standard library only.
+
+## Chapter 5 / فصل پنجم
+
+Run `python labs/multivariable_lab.py`. Compare centered partial differences with exact (2,12), triangle integral with 1/3 and polar disk integral with π/2 (Jacobian r included). Compare straight and curved path work for F=(2x,2y) with exact 5, circle circulation for (-y,x) with 2π. Compare path counterexample on y=x and y=x²; equal values on sampled paths do not prove a limit. Refine grids and report errors; numerical integration and differences do not prove theorems. Standard library only.
+
+## Chapter 6 / فصل ششم
+
+Run `python labs/optimization_lab.py`. Compare manual and numerical backprop gradients (1,.5,.5), simultaneous update (-.1,-.05,1.95), robot Jacobian at straight pose, calibration gradient (-4/3,-1), and 60-step fit versus analytical (2,1). See [capstone](CAPSTONE.md) for reporting and rubric. No external dependencies. Numerical checks do not prove general convergence or real sensor performance.
+
+## Chapter 7 / فصل هفتم
+
+Run `python labs/applications_lab.py`. Compare washer and shell volumes with 16π/3, arc length with 14/3, cone lateral area with 4π√2, hydrostatic force with 78400 N, and rod mass/center with (4,7/6). For general absolute-difference integrals split at crossings and refine the quadrature. Numerical checks do not certify geometry or physical design; input density and axis coverage are modeling assumptions. Standard library only.

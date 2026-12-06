@@ -11,13 +11,13 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(check_course(DRAFT).errors,[])
         content=build(DRAFT)
         slugs=re.findall(r'^@@@ lesson\nslug: "([^"]+)"',content,re.M)
-        self.assertEqual(len(slugs),23)
+        self.assertEqual(len(slugs),51)
         outline=json.loads((PLAN/"lesson-outline.json").read_text(encoding="utf-8"))
-        self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),44)
-        self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"][:3] for item in c["lessons"]]])
-        self.assertEqual(content.count("```quiz\n"),184)
-        self.assertEqual(content.count("```widget plot\n"),46)
-        self.assertEqual(content.count("```cards\n"),46)
+        self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),71)
+        self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"] for item in c["lessons"] if item["status"]=="authored-draft"]])
+        self.assertEqual(content.count("```quiz\n"),408)
+        self.assertEqual(content.count("```widget plot\n"),102)
+        self.assertEqual(content.count("```cards\n"),102)
         self.assertFalse((ROOT/"courses/calculus").exists())
     def test_examples(self):
         self.assertEqual(sqrt(9),3)
@@ -94,3 +94,120 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertAlmostEqual(bound(0,2,4,"trapezoid",2),1/12)
         with self.assertRaises(ValueError): q(f,0,1,3,"simpson")
         with self.assertRaises(ValueError): lab["trapezoid_samples"]([0,0],[1,2])
+
+    def test_series(self):
+        from fractions import Fraction as F
+        from math import exp, sin, factorial
+        lab=runpy.run_path(str(DRAFT/"labs/series_lab.py"))
+        self.assertAlmostEqual(lab["geometric"](3,.25,3),63/16)
+        self.assertAlmostEqual(4-lab["geometric"](3,.25,3),1/16)
+        self.assertEqual(sum(F(1,k*(k+1)) for k in range(1,100)),F(99,100))
+        self.assertAlmostEqual(lab["exp_taylor"](.2,2),1.22)
+        self.assertAlmostEqual(.5-.5**3/6,23/48)
+        self.assertLessEqual(abs(sin(.5)-23/48),1/3840)
+        self.assertAlmostEqual(lab["lagrange_bound"](.3,2,1),.0045)
+        for x in (-1,-.5,.1,.5,1):
+            for n in range(9):
+                self.assertLessEqual(abs(exp(x)-lab["exp_taylor"](x,n)),lab["lagrange_bound"](x,n,exp(max(0,x)))+1e-14)
+        n=lab["required_exp_degree"](.5,1e-6)
+        self.assertLessEqual(lab["lagrange_bound"](.5,n,exp(.5)),1e-6)
+        self.assertGreater(lab["lagrange_bound"](.5,n-1,exp(.5)),1e-6)
+        with self.assertRaises(ValueError): lab["exp_taylor"](.5,-1)
+        with self.assertRaises(ValueError): lab["required_exp_degree"](.5,0)
+
+    def test_multivariable(self):
+        from math import pi,cos,sin
+        lab=runpy.run_path(str(DRAFT/"labs/multivariable_lab.py"))
+        f=lambda x,y:x*x+3*y*y
+        dx,dy=lab["partials"](f,1,2)
+        self.assertAlmostEqual(dx,2,places=7)
+        self.assertAlmostEqual(dy,12,places=7)
+        self.assertAlmostEqual(f(1.1,1.9),12.04)
+        self.assertAlmostEqual(13+2*.1+12*(-.1),12)
+        self.assertAlmostEqual(lab["path_counterexample"](.01,.01**2),.5)
+        self.assertLess(lab["path_counterexample"](.01,.01),.01)
+        self.assertEqual(lab["det2"](2,0,0,3),6)
+        for t in (0,.4,1.5):
+            r=2
+            self.assertAlmostEqual(lab["det2"](cos(t),-r*sin(t),sin(t),r*cos(t)),r)
+        integ=lab["midpoint2"]
+        self.assertAlmostEqual(integ(lambda x,y:x+y,0,1,lambda x:0,lambda x:1-x,200),1/3,places=5)
+        self.assertAlmostEqual(integ(lambda r,t:r**3,0,1,lambda r:0,lambda r:2*pi,200),pi/2,places=4)
+        work=lab["line_work"]
+        F=lambda x,y:(2*x,2*y)
+        self.assertAlmostEqual(work(F,lambda t:(t,2*t),lambda t:(1,2),0,1),5)
+        self.assertAlmostEqual(work(F,lambda t:(t,2*t*t),lambda t:(1,4*t),0,1),5,places=5)
+        self.assertAlmostEqual(work(lambda x,y:(-y,x),lambda t:(cos(t),sin(t)),lambda t:(-sin(t),cos(t)),0,2*pi),2*pi)
+        self.assertAlmostEqual(work(lambda x,y:(-y,x),lambda t:(cos(t),-sin(t)),lambda t:(-sin(t),-cos(t)),0,2*pi),-2*pi)
+        self.assertEqual((2+1+3)*2**3,48)
+        with self.assertRaises(ValueError): lab["partials"](f,1,2,0)
+        with self.assertRaises(ValueError): lab["path_counterexample"](0,0)
+        with self.assertRaises(ValueError): integ(f,0,1,lambda x:1,lambda x:0)
+
+    def test_optimization(self):
+        lab=runpy.run_path(str(DRAFT/"labs/optimization_lab.py"))
+        loss_grad=lab["network_loss_grad"]
+        p=(0.,0.,2.)
+        loss,g=loss_grad(p,2,0)
+        self.assertEqual(loss,.5)
+        self.assertEqual(g,(1,.5,.5))
+        for params in (p,(.3,-.2,1.1),(-1,.7,-.5)):
+            g=loss_grad(params,2,0)[1]
+            numerical=lab["central_gradient"](lambda z:loss_grad(z,2,0)[0],params)
+            for x,y in zip(g,numerical): self.assertAlmostEqual(x,y,places=7)
+        net=lab["gradient_descent"](lambda z:loss_grad(z,2,0),p,.1,1)
+        self.assertEqual(net[-1]["params"],(-.1,-.05,1.95))
+        self.assertLess(net[-1]["loss"],net[0]["loss"])
+        cal=lab["calibration_loss_grad"]
+        self.assertEqual(cal((0,0))[1],(-4/3,-1))
+        self.assertAlmostEqual(cal((0,0))[0],11/6)
+        fit=lab["gradient_descent"](cal,(0.,0.),.5,60)
+        self.assertAlmostEqual(fit[1]["loss"],155/216)
+        for x,y in zip(fit[-1]["params"],(2,1)): self.assertAlmostEqual(x,y,places=9)
+        self.assertTrue(all(b["loss"]<=a["loss"]+1e-14 for a,b in zip(fit,fit[1:])))
+        for v in lab["heldout_metrics"](fit[-1]["params"]).values(): self.assertLess(v,1e-8)
+        bad=lab["gradient_descent"](cal,(0.,0.),2.2,12)
+        self.assertGreater(bad[-1]["loss"],bad[0]["loss"])
+        self.assertEqual(lab["robot_jacobian"]((0,0)),((0.,0.),(2.,1.)))
+        q=(.4,.7)
+        for i,row in enumerate(lab["robot_jacobian"](q)):
+            numerical=lab["central_gradient"](lambda z:lab["robot_tip"](z)[i],q)
+            for a,b in zip(row,numerical): self.assertAlmostEqual(a,b,places=7)
+        self.assertAlmostEqual(2*3/5+4*4/5,22/5)
+        self.assertEqual(4*6-2**2,20)
+        self.assertEqual(2*3**2,18)
+        with self.assertRaises(ValueError): lab["gradient_descent"](cal,(0,0),0,1)
+    def test_chapter_assessments(self):
+        for ch,n in enumerate((7,8,8,6,8,7,7),1):
+            for lang in ("fa","en"):
+                for typ in ("QUESTIONS","ANSWERS"):
+                    path=DRAFT/"assessments"/f"CH{ch:02d}-{typ}.{lang}.md"
+                    self.assertEqual(len(re.findall(r"^\d+\. ",path.read_text(encoding="utf-8"),re.M)),n)
+
+    def test_integration_applications(self):
+        lab=runpy.run_path(str(DRAFT/"labs/applications_lab.py"))
+        self.assertAlmostEqual(lab["area_between"](lambda x:x,lambda x:x*x,-1,1),1)
+        self.assertAlmostEqual(lab["washer_volume"](lambda x:2,lambda x:x,0,2),16*pi/3)
+        self.assertAlmostEqual(lab["shell_volume"](lambda x:x,lambda x:x,0,2),16*pi/3)
+        self.assertAlmostEqual(lab["arc_length"](sqrt,0,3),14/3,places=7)
+        self.assertAlmostEqual(lab["surface_revolution"](lambda x:x,lambda x:1,0,2),4*pi*sqrt(2))
+        self.assertAlmostEqual(lab["hydro_force"](lambda d:2,1,3),78400)
+        m,c=lab["rod_center"](lambda x:1+x,0,2)
+        self.assertAlmostEqual(m,4)
+        self.assertAlmostEqual(c,7/6)
+        self.assertAlmostEqual(lab["shell_volume"](lambda x:x,lambda x:1,2,4),12*pi)
+        self.assertAlmostEqual(80*.5**2/2,10)
+        self.assertAlmostEqual(10000*lab["q"](lambda y:2-y,0,2,200,"simpson"),20000)
+        with self.assertRaises(ValueError): lab["washer_volume"](lambda x:1,lambda x:2,0,1)
+        with self.assertRaises(ValueError): lab["rod_center"](lambda x:0,0,1)
+        with self.assertRaises(ValueError): lab["hydro_force"](lambda d:2,-1,1)
+
+    def test_expanded_plan_folders(self):
+        outline=json.loads((PLAN/"lesson-outline.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(outline["chapters"]),11)
+        for c in outline["chapters"]:
+            directory=PLAN/"chapters"/f'{c["position"]:02d}'
+            cp=json.loads((directory/"chapter-plan.json").read_text(encoding="utf-8"))
+            self.assertEqual([x["slug"] for x in cp["lessons"]],[x["slug"] for x in c["lessons"]])
+            for l in c["lessons"]:
+                self.assertTrue((directory/"lessons"/l["slug"]/"README.md").is_file())

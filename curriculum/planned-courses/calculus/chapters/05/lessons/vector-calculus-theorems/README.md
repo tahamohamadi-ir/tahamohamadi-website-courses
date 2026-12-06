@@ -1,3 +1,3 @@
 # Introduction to Green, divergence and Stokes theorems / مقدمه قضایای گرین، گاوس و استوکس
 
-Status: planned, no authored content. Chapter 5. Define source sections, prerequisites, learning objectives, original examples, interactive scene, exercises and tests before writing LMD. Actual lesson belongs in curriculum/drafts/calculus/chapters/.
+Status: authored draft, not published. [Chapter bundle](../../../../../../drafts/calculus/chapters/05-multivariable-calculus.lmd). See chapter bundle for exact lesson source references and prerequisites.
