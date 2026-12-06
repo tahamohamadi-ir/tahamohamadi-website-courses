@@ -1,8 +1,8 @@
 # IELTS Grammar editorial audit / بازبینی گرامر آیلتس
 
-Scope: the 33 English–Persian grammar lessons; vocabulary is intentionally an outline. The [Cambridge publisher’s contents and introduction](https://assets.cambridge.org/97805216/04628/frontmatter/9780521604628_frontmatter.pdf) anchor the unit and printed-page map. This independent grammar course is not a republication of the listening materials, entry test or exam tasks, and is not an IELTS band predictor.
+Scope: the 33 English–Persian grammar lessons; at the time of this grammar review, vocabulary was intentionally an outline. Vocabulary has since been authored (34 lesson blocks); this historical grammar audit does not certify those lessons. The [Cambridge publisher’s contents and introduction](https://assets.cambridge.org/97805216/04628/frontmatter/9780521604628_frontmatter.pdf) anchor the unit and printed-page map. This independent grammar course is not a republication of the listening materials, entry test or exam tasks, and is not an IELTS band predictor.
 
-دامنهٔ بازبینی: ۳۳ درس دوزبانهٔ گرامر. بخش واژگان فعلاً سرفصل است. نقشهٔ واحدها و شمارهٔ چاپی صفحه‌ها بر اساس فهرست ناشر کمبریج است. دوره مطالب شنیداری، آزمون ورودی و تمرین‌های آزمون کتاب را بازنشر نمی‌کند و نمرهٔ آیلتس را پیش‌بینی نمی‌کند.
+دامنهٔ بازبینی: ۳۳ درس دوزبانهٔ گرامر. در زمان این بازبینی گرامر، بخش واژگان فقط سرفصل بود؛ اکنون ۳۴ بلوک درس واژگان تألیف شده که این گزارش تاریخی آن‌ها را تأیید نمی‌کند. نقشهٔ واحدها و شمارهٔ چاپی صفحه‌ها بر اساس فهرست ناشر کمبریج است. دوره مطالب شنیداری، آزمون ورودی و تمرین‌های آزمون کتاب را بازنشر نمی‌کند و نمرهٔ آیلتس را پیش‌بینی نمی‌کند.
 
 | Review area / محور | Result / نتیجه |
 | --- | --- |

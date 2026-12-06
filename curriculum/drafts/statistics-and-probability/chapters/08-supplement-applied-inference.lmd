@@ -1,0 +1,1552 @@
+@@@ bundle
+version: 2
+course: "statistics-and-probability"
+@@@
+@@@ chapter
+slug: "ch8"
+position: 8
+source_ref: "NIST Engineering Statistics Handbook; Penn State STAT 500/501; SciPy statistical documentation"
+@@@
+@@@ fa
+title: "تکمیلی: آزمون‌ها، مدل‌های چندمتغیره و طراحی آزمایش"
+summary: "مسیر تکمیلی پس از هفت فصل پایه؛ فرض‌ها و انتخاب روش."
+@@@
+@@@ en
+title: "Supplement: tests, multivariable models and experimental design"
+summary: "Supplement following the seven core chapters; assumptions and method selection."
+@@@
+@@@ lesson
+slug: "chi-square-goodness-of-fit"
+chapter: "ch8"
+minutes: 40
+source_ref: "SciPy chisquare documentation; NIST EDA §1.3.5.15"
+concepts: ["chi-square-statistic","goodness-of-fit","expected-frequency"]
+requires: ["distribution-selection","p-value-and-alpha"]
+@@@
+@@@ fa
+title: "آزمون کای‌دو برازش"
+summary: "فراوانی مورد انتظار و آماره پیرسون را محاسبه کن. فرض‌های تقریب کای‌دو را بیان کن."
+objectives: ["فراوانی مورد انتظار و آماره پیرسون را محاسبه کن.","فرض‌های تقریب کای‌دو را بیان کن."]
+@@@
+## پیش‌بینی
+
+یک دستگاه سه نوع خروجی با احتمال یکسان وعده می‌دهد. آیا شمارش‌های ۱۸،۲۲،۲۰ با مدل سازگارند؟
+
+:::predict
+```quiz
+id: "st8-l01-p1"
+type: "tf"
+answer: false
+tags: ["chi-square-statistic"]
+prompt: "اختلاف صفر بین مشاهده و انتظار تنها حالت ممکن برای عدم رد مدل است."
+explain: "نوسان نمونه‌گیری طبیعی است."
+```
+
+:::reveal
+نوسان نمونه‌گیری طبیعی است.
+:::
+:::
+
+## شهود و بررسی بصری
+
+:::intuition
+شمارش‌های سه دسته مصنوعی و انتظار ۲۰ در هر دسته تحت مدل برابر.
+:::
+
+```chart
+id: "st8-l01-s1"
+kind: "bar"
+x: ["A","B","C"]
+series: [{"name":"مشاهده","values":[18,22,20]},{"name":"انتظار","values":[20,20,20]}]
+caption: "شمارش‌های سه دسته مصنوعی و انتظار ۲۰ در هر دسته تحت مدل برابر."
+alt: "شمارش‌های سه دسته مصنوعی و انتظار ۲۰ در هر دسته تحت مدل برابر."
+```
+
+## تعریف و روش
+
+:::definition
+برای n مشاهده مستقل با k دسته مانعةالجمع و جامع و احتمال‌های مثبت و از پیش مشخص $p_i$، تحت صفر شمارش‌ها توزیع چندجمله‌ای دارند. $E_i=np_i$ و
+
+$$X^2=\sum_{i=1}^{k}\frac{(O_i-E_i)^2}{E_i}.$$
+
+برای احتمال‌های مشخص و شمارش‌های مورد انتظار کافی، توزیع مرجع تقریبی $\chi^2_{k-1}$ است. آماره نامنفی است و مقادیر بزرگ‌تر علیه مدل شواهد بیشتری می‌دهند. مجموع مشاهده و انتظار باید برابر n باشد. اگر پارامترها از همان داده برآورد شده باشند، df=k−1−q فقط تحت شرایط مناسب برآورد و آزمون معتبر است؛ کورکورانه کم نکن. دسته‌های کوچک، احتمال صفر ساختاری و وابستگی نیازمند روش مناسب دیگری‌اند. قاعده ۵ برای شمارش مورد انتظار راهنمای تجربی است، نه ضمانت؛ آزمون چندجمله‌ای دقیق یا شبیه‌سازی تحت مدل مشخص را بررسی کن. برای df=2، احتمال دم راست $\exp(-X^2/2)$ است.
+:::
+
+## مثال حل‌شده
+
+::::example
+n=60 و سه دسته هم‌احتمال؛ مشاهده [18,22,20].
+
+:::solution
+1. انتظار [20,20,20].
+2. $X^2=4/20+4/20+0=0.4$؛ df=2.
+3. $p=e^{-0.2}\approx0.81873$؛ در سطح ۵٪ عدم رد. مدل اثبات نشده است.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+فراوانی مورد انتظار از مدل صفر می‌آید، نه از تبدیل هر مشاهده به خودش. عدم رد برازش به معنای صحت قطعی مدل نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "st8-l01-q1"
+type: "numeric"
+answer: 30
+tol: 0.000001
+tags: ["chi-square-statistic"]
+prompt: "اگر n=100 و p_i=0.3، شمارش مورد انتظار؟"
+explain: "۱۰۰×۰٫۳."
+```
+
+```quiz
+id: "st8-l01-q2"
+type: "mcq"
+answer: 1
+tags: ["chi-square-statistic"]
+prompt: "چهار دسته با احتمال‌های کاملاً مشخص؛ df؟"
+choices: ["۲","۳","۴"]
+explain: "k−1=3."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "st8-l01-q3"
+type: "numeric"
+answer: 1.666667
+tol: 0.000001
+tags: ["chi-square-statistic"]
+prompt: "مشاهده [25,35] و انتظار [30,30]؛ X² تا ۶ رقم اعشار؟"
+explain: "۲۵/۳۰+۲۵/۳۰=۵/۳."
+```
+
+:::hint
+اختلاف هر دسته را مربع کن.
+:::
+:::hint
+بر انتظار همان دسته تقسیم کن.
+:::
+:::solution
+1. اختلاف‌ها −۵ و ۵.
+2. هر سهم ۲۵/۳۰.
+3. مجموع ۵/۳.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **انتظار؟** np_i تحت صفر.
+- **آماره؟** مجموع مربع اختلاف تقسیم بر انتظار.
+- **df برای احتمال‌های مشخص؟** k−1.
+:::
+
+```cards
+- {"id":"st8-l01-c1","kind":"why","q":"انتظار؟","a":"np_i تحت صفر."}
+- {"id":"st8-l01-c2","kind":"apply","q":"آماره؟","a":"مجموع مربع اختلاف تقسیم بر انتظار."}
+- {"id":"st8-l01-c3","kind":"apply","q":"df برای احتمال‌های مشخص؟","a":"k−1."}
+```
+
+@@@ en
+title: "Chi-square goodness of fit"
+summary: "Compute expected frequencies and Pearson statistic. State assumptions of the chi-square approximation."
+objectives: ["Compute expected frequencies and Pearson statistic.","State assumptions of the chi-square approximation."]
+@@@
+## Predict
+
+A device promises three equally likely outputs. Are counts 18,22,20 compatible with that model?
+
+:::predict
+```quiz
+id: "st8-l01-p1"
+prompt: "Only zero differences between observations and expectations permit nonrejection."
+explain: "Sampling variability is natural."
+```
+
+:::reveal
+Sampling variability is natural.
+:::
+:::
+
+## Intuition and visual exploration
+
+:::intuition
+Synthetic counts and expectation 20 per category under the equal-probability model.
+:::
+
+```chart
+id: "st8-l01-s1"
+x: ["A","B","C"]
+series: [{"name":"Observed"},{"name":"Expected"}]
+caption: "Synthetic counts and expectation 20 per category under the equal-probability model."
+alt: "Synthetic counts and expectation 20 per category under the equal-probability model."
+```
+
+## Definition and method
+
+:::definition
+For n independent observations in k mutually exclusive exhaustive categories with prespecified positive probabilities $p_i$, the null counts are multinomial. $E_i=np_i$ and
+
+$$X^2=\sum_{i=1}^{k}\frac{(O_i-E_i)^2}{E_i}.$$
+
+For fixed probabilities and adequate expected counts, the approximate reference is $\chi^2_{k-1}$. The nonnegative statistic increases with evidence against the model. Observed and expected totals must both equal n. If parameters are estimated from the same data, df=k−1−q holds only under appropriate estimation and testing conditions; do not subtract mechanically. Sparse categories, structural zeros and dependence require alternative treatment. Five expected counts is a heuristic, not a guarantee; consider an exact multinomial or null simulation method. For df=2, the right-tail probability is $\exp(-X^2/2)$.
+:::
+
+## Worked example
+
+::::example
+n=60, three equiprobable categories; observed [18,22,20].
+
+:::solution
+1. Expected [20,20,20].
+2. $X^2=4/20+4/20+0=0.4$; df=2.
+3. $p=e^{-0.2}\approx0.81873$; fail to reject at 5%. The model is not proved.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+Expected counts follow the null model, not the observed counts themselves. Failure to reject does not prove the model true.
+:::
+
+## Check
+
+```quiz
+id: "st8-l01-q1"
+prompt: "n=100 and p_i=0.3; expected count?"
+explain: "100×0.3."
+```
+
+```quiz
+id: "st8-l01-q2"
+prompt: "Four categories with fully specified probabilities; df?"
+choices: ["2","3","4"]
+explain: "k−1=3."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "st8-l01-q3"
+prompt: "Observed [25,35], expected [30,30]; X² to six decimals?"
+explain: "25/30+25/30=5/3."
+```
+
+:::hint
+Square each category deviation.
+:::
+:::hint
+Divide by that category's expectation.
+:::
+:::solution
+1. Deviations −5 and 5.
+2. Each contribution 25/30.
+3. Sum 5/3.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Expectation?** np_i under null.
+- **Statistic?** Sum of squared deviations over expected counts.
+- **df for fixed probabilities?** k−1.
+:::
+
+```cards
+- {"id":"st8-l01-c1","q":"Expectation?","a":"np_i under null."}
+- {"id":"st8-l01-c2","q":"Statistic?","a":"Sum of squared deviations over expected counts."}
+- {"id":"st8-l01-c3","q":"df for fixed probabilities?","a":"k−1."}
+```
+
+@@@ lesson
+slug: "chi-square-independence"
+chapter: "ch8"
+minutes: 40
+source_ref: "Penn State STAT 500 Lesson 8; NIST PPC §3.2.4; SciPy chi2_contingency"
+concepts: ["contingency-table","chi-square-statistic","cramers-v"]
+requires: ["chi-square-goodness-of-fit","joint-and-marginal"]
+@@@
+@@@ fa
+title: "کای‌دو استقلال و اندازه ارتباط"
+summary: "از جمع سطر و ستون انتظار استقلال را به دست آور. آماره، df و V کرامر را تفسیر کن."
+objectives: ["از جمع سطر و ستون انتظار استقلال را به دست آور.","آماره، df و V کرامر را تفسیر کن."]
+@@@
+## پیش‌بینی
+
+دو مدل حسگر نرخ خطای متفاوت دارند. آیا نوع حسگر و وضعیت خطا در جدول ثبت‌ها مستقل‌اند؟
+
+:::predict
+```quiz
+id: "st8-l02-p1"
+type: "tf"
+answer: false
+tags: ["contingency-table"]
+prompt: "رد استقلال به تنهایی رابطه علّی را ثابت می‌کند."
+explain: "طرح مشاهده‌ای می‌تواند مخدوش‌کننده داشته باشد."
+```
+
+:::reveal
+طرح مشاهده‌ای می‌تواند مخدوش‌کننده داشته باشد.
+:::
+:::
+
+## شهود و بررسی بصری
+
+:::intuition
+دو ردیف جدول فرضی؛ مقایسه نرخ‌ها باید مخرج متفاوت ۴۰ و ۶۰ را لحاظ کند.
+:::
+
+```chart
+id: "st8-l02-s1"
+kind: "bar"
+x: ["A","B"]
+series: [{"name":"خطا","values":[30,20]},{"name":"بدون خطا","values":[10,40]}]
+caption: "دو ردیف جدول فرضی؛ مقایسه نرخ‌ها باید مخرج متفاوت ۴۰ و ۶۰ را لحاظ کند."
+alt: "دو ردیف جدول فرضی؛ مقایسه نرخ‌ها باید مخرج متفاوت ۴۰ و ۶۰ را لحاظ کند."
+```
+
+## تعریف و روش
+
+:::definition
+در جدول r×c با N مشاهده مستقل و حاشیه‌های مثبت، تحت فرض استقلال $E_{ij}=R_iC_j/N$. آماره پیرسون $X^2=\sum_{ij}(O_{ij}-E_{ij})^2/E_{ij}$ و df=(r−1)(c−1) است. توزیع کای‌دو تقریبی است. در نمونه کوچک جدول ۲×۲، Fisher exact با حاشیه‌های شرطی و تعریف آزمون مشخص گزینه‌ای است؛ اصلاح Yates آماره متفاوتی تولید می‌کند. اندازه ارتباط بدون جهت:
+
+$$V=\sqrt{\frac{X^2}{N\min(r-1,c-1)}}.$$
+
+V از صفر تا یک است؛ مقدار بزرگ‌تر نشان‌دهنده ارتباط قوی‌تر در جدول است، نه علت یا اهمیت عملی قطعی. نسبت‌ها و جدول اصلی را نیز گزارش کن. داده زوجی دودویی برای تغییر حاشیه‌ای به McNemar نیاز دارد، نه آزمون استقلال ساده روی مشاهدات وابسته.
+:::
+
+## مثال حل‌شده
+
+::::example
+| حسگر | خطا | سالم | مجموع |
+|---|---:|---:|---:|
+| A | 30 | 10 | 40 |
+| B | 20 | 40 | 60 |
+| مجموع | 50 | 50 | 100 |
+
+:::solution
+1. انتظار سطر A برابر [20,20] و B برابر [30,30].
+2. $X^2=5+5+100/30+100/30=50/3$؛ df=1، p≈0.0000446 (بدون اصلاح Yates).
+3. $V=\sqrt{1/6}\approx0.408248$؛ نرخ خطا A برابر ۰٫۷۵ و B برابر ۱/۳. ارتباط با فرض استقلال واحدها، نه علیت.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+اگر هزار ثبت از ده حسگر گرفته شده، مستقل شمردن همه ثبت‌ها ممکن است p را مخدوش کند. واحد مستقل را از طرح تعیین کن.
+:::
+
+## سنجش
+
+```quiz
+id: "st8-l02-q1"
+type: "numeric"
+answer: 6
+tol: 0.000001
+tags: ["contingency-table"]
+prompt: "جمع سطر ۳۰، جمع ستون ۲۰ و N=100؛ انتظار خانه؟"
+explain: "۳۰×۲۰/۱۰۰."
+```
+
+```quiz
+id: "st8-l02-q2"
+type: "numeric"
+answer: 6
+tol: 0.000001
+tags: ["contingency-table"]
+prompt: "جدول ۳×۴؛ df استقلال؟"
+explain: "۲×۳."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "st8-l02-q3"
+type: "numeric"
+answer: 0.3
+tol: 0.000001
+tags: ["contingency-table"]
+prompt: "جدول ۲×۲ با N=100 و X²=9؛ V؟"
+explain: "ریشه ۹/۱۰۰."
+```
+
+:::hint
+min(r−1,c−1)=1.
+:::
+:::hint
+ریشه نسبت آماره به N را بگیر.
+:::
+:::solution
+1. مخرج ۱۰۰.
+2. نسبت ۰٫۰۹.
+3. ریشه ۰٫۳.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **انتظار استقلال؟** جمع سطر × جمع ستون / N.
+- **df؟** (r−1)(c−1).
+- **V؟** اندازه ارتباط بدون جهت.
+:::
+
+```cards
+- {"id":"st8-l02-c1","kind":"why","q":"انتظار استقلال؟","a":"جمع سطر × جمع ستون / N."}
+- {"id":"st8-l02-c2","kind":"apply","q":"df؟","a":"(r−1)(c−1)."}
+- {"id":"st8-l02-c3","kind":"apply","q":"V؟","a":"اندازه ارتباط بدون جهت."}
+```
+
+@@@ en
+title: "Chi-square independence and association"
+summary: "Obtain expected counts from row and column margins. Interpret statistic, df and Cramér's V."
+objectives: ["Obtain expected counts from row and column margins.","Interpret statistic, df and Cramér's V."]
+@@@
+## Predict
+
+Two sensor models show different error rates. Are sensor type and fault status independent in the table?
+
+:::predict
+```quiz
+id: "st8-l02-p1"
+prompt: "Rejecting independence alone establishes causality."
+explain: "Observational designs can contain confounding."
+```
+
+:::reveal
+Observational designs can contain confounding.
+:::
+:::
+
+## Intuition and visual exploration
+
+:::intuition
+Two rows of a synthetic table; comparing rates must account for different denominators 40 and 60.
+:::
+
+```chart
+id: "st8-l02-s1"
+x: ["A","B"]
+series: [{"name":"Fault"},{"name":"No fault"}]
+caption: "Two rows of a synthetic table; comparing rates must account for different denominators 40 and 60."
+alt: "Two rows of a synthetic table; comparing rates must account for different denominators 40 and 60."
+```
+
+## Definition and method
+
+:::definition
+For an r×c table of N independent observations with positive margins, independence implies $E_{ij}=R_iC_j/N$. Pearson statistic $X^2=\sum_{ij}(O_{ij}-E_{ij})^2/E_{ij}$ and df=(r−1)(c−1). The chi-square reference is approximate. For sparse 2×2 tables, Fisher's exact test with conditioned margins and a stated test definition is an option; Yates correction yields a different statistic. A directionless association measure:
+
+$$V=\sqrt{\frac{X^2}{N\min(r-1,c-1)}}.$$
+
+V ranges from zero to one; larger values indicate stronger association in the table, not causality or assured practical importance. Report proportions and the table too. Paired binary marginal change calls for McNemar rather than treating dependent observations as independent.
+:::
+
+## Worked example
+
+::::example
+| Sensor | Fault | Healthy | Total |
+|---|---:|---:|---:|
+| A | 30 | 10 | 40 |
+| B | 20 | 40 | 60 |
+| Total | 50 | 50 | 100 |
+
+:::solution
+1. Expected A [20,20], B [30,30].
+2. $X^2=5+5+100/30+100/30=50/3$; df=1, p≈0.0000446 (without Yates correction).
+3. $V=\sqrt{1/6}\approx0.408248$; fault rates A 0.75 and B 1/3. Association conditional on independent units, not causation.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+If 1,000 records came from ten sensors, treating every record as independent may invalidate p. Identify independent units from design.
+:::
+
+## Check
+
+```quiz
+id: "st8-l02-q1"
+prompt: "Row total 30, column total 20, N=100; expected cell?"
+explain: "30×20/100."
+```
+
+```quiz
+id: "st8-l02-q2"
+prompt: "3×4 table; independence df?"
+explain: "2×3."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "st8-l02-q3"
+prompt: "2×2 table with N=100 and X²=9; V?"
+explain: "Square root of 9/100."
+```
+
+:::hint
+min(r−1,c−1)=1.
+:::
+:::hint
+Take square root of statistic/N.
+:::
+:::solution
+1. Denominator 100.
+2. Ratio 0.09.
+3. Square root 0.3.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Expected under independence?** Row total × column total / N.
+- **df?** (r−1)(c−1).
+- **V?** Directionless association measure.
+:::
+
+```cards
+- {"id":"st8-l02-c1","q":"Expected under independence?","a":"Row total × column total / N."}
+- {"id":"st8-l02-c2","q":"df?","a":"(r−1)(c−1)."}
+- {"id":"st8-l02-c3","q":"V?","a":"Directionless association measure."}
+```
+
+@@@ lesson
+slug: "one-way-anova"
+chapter: "ch8"
+minutes: 40
+source_ref: "NIST PPC §3.2.3.1; NIST PRC §7.4.3.2; SciPy f_oneway"
+concepts: ["anova","f-statistic","eta-squared"]
+requires: ["paired-independent-tests","effect-size-and-multiplicity"]
+@@@
+@@@ fa
+title: "تحلیل واریانس یک‌طرفه"
+summary: "مجموع مربعات بین و درون گروه‌ها و F را محاسبه کن. آزمون کلی، مقایسه پسین و اندازه اثر را تفکیک کن."
+objectives: ["مجموع مربعات بین و درون گروه‌ها و F را محاسبه کن.","آزمون کلی، مقایسه پسین و اندازه اثر را تفکیک کن."]
+@@@
+## پیش‌بینی
+
+سه روش پردازش سیگنال داریم. به جای سه آزمون جداگانه، چگونه برابری میانگین‌ها را یک‌جا بررسی کنیم؟
+
+:::predict
+```quiz
+id: "st8-l03-p1"
+type: "tf"
+answer: false
+tags: ["anova"]
+prompt: "رد ANOVA ثابت می‌کند تمام زوج‌های گروهی متفاوت‌اند."
+explain: "فقط شواهدی علیه برابری همه میانگین‌هاست."
+```
+
+:::reveal
+فقط شواهدی علیه برابری همه میانگین‌هاست.
+:::
+:::
+
+## شهود و بررسی بصری
+
+:::intuition
+میانگین سه گروه مصنوعی؛ هر گروه سه مشاهده و پراکندگی درون‌گروهی یکسان دارد. ارتفاع میله‌ها عدم‌قطعیت را نمایش نمی‌دهد.
+:::
+
+```chart
+id: "st8-l03-s1"
+kind: "bar"
+x: ["A","B","C"]
+series: [{"name":"میانگین","values":[3,5,7]}]
+caption: "میانگین سه گروه مصنوعی؛ هر گروه سه مشاهده و پراکندگی درون‌گروهی یکسان دارد. ارتفاع میله‌ها عدم‌قطعیت را نمایش نمی‌دهد."
+alt: "میانگین سه گروه مصنوعی؛ هر گروه سه مشاهده و پراکندگی درون‌گروهی یکسان دارد. ارتفاع میله‌ها عدم‌قطعیت را نمایش نمی‌دهد."
+```
+
+## تعریف و روش
+
+:::definition
+مدل یک‌طرفه کلاسیک: $Y_{ij}=\mu_i+\epsilon_{ij}$، خطاهای مستقل نرمال با میانگین صفر و واریانس مشترک. فرض صفر $\mu_1=\cdots=\mu_k$. با N مشاهده و k گروه:
+
+$$SS_B=\sum_i n_i(\bar y_i-\bar y)^2,\quad SS_W=\sum_{ij}(y_{ij}-\bar y_i)^2.$$
+
+با باز کردن مربع و صفر بودن مجموع انحراف در هر گروه، $SS_T=SS_B+SS_W$. برای $k>1,N>k,SS_W>0$:
+
+$$F=\frac{SS_B/(k-1)}{SS_W/(N-k)}.$$
+
+توزیع مرجع تحت صفر و فرض‌های کلاسیک $F_{k-1,N-k}$ است. اندازه اثر توصیفی $\eta^2=SS_B/SS_T$ برای SST مثبت. برای مشخص کردن زوج‌ها، مقایسه‌های از پیش تعیین‌شده یا روش Tukey تحت شرایط آن و اصلاح تعدد لازم است؛ اثر و CI را گزارش کن. با ناهمسانی واریانس، Welch ANOVA را بررسی کن. برای طرح درون‌فردی، مدل مستقل یک‌طرفه مناسب نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+A=[2,3,4]، B=[4,5,6]، C=[6,7,8]؛ سه گروه مستقل فرضی.
+
+:::solution
+1. میانگین‌ها ۳،۵،۷ و میانگین کل ۵؛ SSB=3(4+0+4)=24.
+2. SSW=2+2+2=6؛ df بین ۲ و درون ۶؛ MSB=12 و MSW=1.
+3. F=12 و p=0.008 تحت مدل کلاسیک؛ η²=24/30=0.8. داده ساختگی فقط تمرین است.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+ANOVA مقایسه میانگین است؛ اسم تحلیل واریانس از تجزیه پراکندگی می‌آید. p کوچک درباره همه زوج‌ها حکم نمی‌دهد.
+:::
+
+## سنجش
+
+```quiz
+id: "st8-l03-q1"
+type: "numeric"
+answer: 16
+tol: 0.000001
+tags: ["anova"]
+prompt: "k=4 و N=20؛ df درون؟"
+explain: "۲۰−۴."
+```
+
+```quiz
+id: "st8-l03-q2"
+type: "tf"
+answer: false
+tags: ["anova"]
+prompt: "در ANOVA مستقل کلاسیک، تکرارهای یک فرد را می‌توان بدون اصلاح مستقل شمرد."
+explain: "وابستگی باید در طرح یا مدل لحاظ شود."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "st8-l03-q3"
+type: "numeric"
+answer: 7.5
+tol: 0.000001
+tags: ["anova"]
+prompt: "SSB=30، SSW=20، k=3، N=13؛ F؟"
+explain: "(۳۰/۲)/(۲۰/۱۰)=۷٫۵."
+```
+
+:::hint
+هر SS را بر df مناسب تقسیم کن.
+:::
+:::hint
+نسبت میانگین مربعات بین به درون.
+:::
+:::solution
+1. MSB=15.
+2. MSW=2.
+3. F=7.5.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **فرض صفر؟** همه میانگین‌ها برابر.
+- **F؟** MS بین تقسیم بر MS درون.
+- **رد کلی؟** حداقل یک تفاوت؛ نه همه زوج‌ها.
+:::
+
+```cards
+- {"id":"st8-l03-c1","kind":"why","q":"فرض صفر؟","a":"همه میانگین‌ها برابر."}
+- {"id":"st8-l03-c2","kind":"apply","q":"F؟","a":"MS بین تقسیم بر MS درون."}
+- {"id":"st8-l03-c3","kind":"apply","q":"رد کلی؟","a":"حداقل یک تفاوت؛ نه همه زوج‌ها."}
+```
+
+@@@ en
+title: "One-way ANOVA"
+summary: "Compute between/within sums of squares and F. Distinguish omnibus testing, post-hoc comparisons and effect size."
+objectives: ["Compute between/within sums of squares and F.","Distinguish omnibus testing, post-hoc comparisons and effect size."]
+@@@
+## Predict
+
+Three signal-processing methods: how can we test equality of means jointly rather than using three separate tests?
+
+:::predict
+```quiz
+id: "st8-l03-p1"
+prompt: "Rejecting ANOVA proves every pair of groups differs."
+explain: "It provides evidence against equality of all means."
+```
+
+:::reveal
+It provides evidence against equality of all means.
+:::
+:::
+
+## Intuition and visual exploration
+
+:::intuition
+Means of three synthetic groups, each with three observations and equal within-group spread. Bar heights do not display uncertainty.
+:::
+
+```chart
+id: "st8-l03-s1"
+x: ["A","B","C"]
+series: [{"name":"Mean"}]
+caption: "Means of three synthetic groups, each with three observations and equal within-group spread. Bar heights do not display uncertainty."
+alt: "Means of three synthetic groups, each with three observations and equal within-group spread. Bar heights do not display uncertainty."
+```
+
+## Definition and method
+
+:::definition
+Classical one-way model: $Y_{ij}=\mu_i+\epsilon_{ij}$, independent normal zero-mean errors with common variance. Null $\mu_1=\cdots=\mu_k$. For N observations in k groups:
+
+$$SS_B=\sum_i n_i(\bar y_i-\bar y)^2,\quad SS_W=\sum_{ij}(y_{ij}-\bar y_i)^2.$$
+
+Expanding squares and using within-group deviations summing to zero gives $SS_T=SS_B+SS_W$. For $k>1,N>k,SS_W>0$:
+
+$$F=\frac{SS_B/(k-1)}{SS_W/(N-k)}.$$
+
+Under the null and classical assumptions the reference is $F_{k-1,N-k}$. Descriptive effect size $\eta^2=SS_B/SS_T$ for positive SST. To identify pairs, use prespecified contrasts or Tukey under its assumptions and account for multiplicity; report effects and intervals. Consider Welch ANOVA under unequal variances. Independent one-way ANOVA is unsuitable for within-person designs.
+:::
+
+## Worked example
+
+::::example
+A=[2,3,4], B=[4,5,6], C=[6,7,8]; hypothetical independent groups.
+
+:::solution
+1. Means 3,5,7 and grand mean 5; SSB=3(4+0+4)=24.
+2. SSW=2+2+2=6; between df 2, within df 6; MSB=12, MSW=1.
+3. F=12 and p=0.008 under the classical model; η²=24/30=0.8. Synthetic data only illustrate computation.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+ANOVA compares means; its name comes from partitioning variation. A small p does not decide every pair.
+:::
+
+## Check
+
+```quiz
+id: "st8-l03-q1"
+prompt: "k=4, N=20; within df?"
+explain: "20−4."
+```
+
+```quiz
+id: "st8-l03-q2"
+prompt: "In classical independent ANOVA, repeated records from one person may be treated as independent without adjustment."
+explain: "Dependence must be accounted for."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "st8-l03-q3"
+prompt: "SSB=30, SSW=20, k=3, N=13; F?"
+explain: "(30/2)/(20/10)=7.5."
+```
+
+:::hint
+Divide each SS by appropriate df.
+:::
+:::hint
+Ratio of between to within mean squares.
+:::
+:::solution
+1. MSB=15.
+2. MSW=2.
+3. F=7.5.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Null?** All means equal.
+- **F?** Between MS divided by within MS.
+- **Omnibus rejection?** At least one difference, not every pair.
+:::
+
+```cards
+- {"id":"st8-l03-c1","q":"Null?","a":"All means equal."}
+- {"id":"st8-l03-c2","q":"F?","a":"Between MS divided by within MS."}
+- {"id":"st8-l03-c3","q":"Omnibus rejection?","a":"At least one difference, not every pair."}
+```
+
+@@@ lesson
+slug: "rank-based-tests"
+chapter: "ch8"
+minutes: 40
+source_ref: "SciPy mannwhitneyu, kruskal and wilcoxon documentation"
+concepts: ["mann-whitney-u","kruskal-wallis","wilcoxon-signed-rank"]
+requires: ["assumptions-and-reporting","one-way-anova"]
+@@@
+@@@ fa
+title: "آزمون‌های ناپارامتری مبتنی بر رتبه"
+summary: "آماره U را با رتبه‌ها محاسبه کن. مناسب بودن آزمون رتبه‌ای را به طرح و فرض صفر مرتبط کن."
+objectives: ["آماره U را با رتبه‌ها محاسبه کن.","مناسب بودن آزمون رتبه‌ای را به طرح و فرض صفر مرتبط کن."]
+@@@
+## پیش‌بینی
+
+اگر داده دو گروه چوله باشد، آیا آزمون رتبه‌ای بدون هیچ فرضی اختلاف میانه‌ها را می‌سنجد؟
+
+:::predict
+```quiz
+id: "st8-l04-p1"
+type: "tf"
+answer: false
+tags: ["mann-whitney-u"]
+prompt: "Mann–Whitney همیشه آزمون برابری میانه‌هاست."
+explain: "فرض صفر عمومی درباره توزیع است؛ تفسیر مکان شرایط اضافی دارد."
+```
+
+:::reveal
+فرض صفر عمومی درباره توزیع است؛ تفسیر مکان شرایط اضافی دارد.
+:::
+:::
+
+## شهود و بررسی بصری
+
+:::intuition
+جمع رتبه‌های گروه A=[1,2,3] و B=[4,5,6] در نمونه مصنوعی بدون گره.
+:::
+
+```chart
+id: "st8-l04-s1"
+kind: "bar"
+x: ["A","B"]
+series: [{"name":"جمع رتبه","values":[6,15]}]
+caption: "جمع رتبه‌های گروه A=[1,2,3] و B=[4,5,6] در نمونه مصنوعی بدون گره."
+alt: "جمع رتبه‌های گروه A=[1,2,3] و B=[4,5,6] در نمونه مصنوعی بدون گره."
+```
+
+## تعریف و روش
+
+:::definition
+در دو گروه مستقل با n1,n2، داده‌ها را مشترک رتبه‌بندی کن؛ به گره‌ها میانگین رتبه بده. اگر R1 جمع رتبه گروه اول باشد:
+
+$$U_1=R_1-n_1(n_1+1)/2,\quad U_2=n_1n_2-U_1.$$
+
+$U_1/(n_1n_2)$ نسبت تجربی زوج‌هایی است که گروه اول بزرگ‌تر است، با نیم‌وزن برای تساوی. تحت صفر توزیع یکسان و استقلال، تخصیص برچسب‌ها قابل جابه‌جایی است. در حالت بدون گره و نمونه کوچک از توزیع دقیق استفاده کن؛ گره‌ها نیازمند روش مناسب‌اند. برای k گروه مستقل، Kruskal–Wallis با مجموع رتبه R_i:
+
+$$H=\frac{12}{N(N+1)}\sum_i\frac{R_i^2}{n_i}-3(N+1).$$
+
+در حضور گره، H بر $1-\sum_j(t_j^3-t_j)/(N^3-N)$ تقسیم می‌شود؛ اگر همه مقادیر یکسان باشند آزمون تعریف عملی ندارد. تقریب کای‌دو با df=k−1 به اندازه گروه‌ها وابسته است. رد کلی زوج متفاوت را تعیین نمی‌کند. برای داده زوجی، Wilcoxon signed-rank روی رتبه قدرمطلق اختلاف‌ها و علامت کار می‌کند؛ تفسیر مکان معمول به تقارن اختلاف‌ها نیاز دارد و نحوه برخورد با صفر و گره مهم است. آزمون علامت فصل ۶ جایگزین با کمیت هدف متفاوت است.
+:::
+
+## مثال حل‌شده
+
+::::example
+A=[1,2,3] و B=[4,5,6]. n1=n2=3؛ صفر توزیع‌های یکسان.
+
+:::solution
+1. رتبه‌های A برابر ۱،۲،۳؛ R1=6.
+2. U1=6−6=0 و U2=9؛ هیچ عضو A از B بزرگ‌تر نیست.
+3. از C(6,3)=20 تخصیص هم‌احتمال، دو تخصیص در دو انتهای افراطی‌اند؛ p دوطرفه دقیق ۲/۲۰=۰٫۱. نمونه کوچک است.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+ناپارامتری یعنی بدون فرض توزیع پارامتری مشخص، نه بدون فرض استقلال یا قابلیت جابه‌جایی. آزمون را فقط به دلیل p کوچک‌تر انتخاب نکن.
+:::
+
+## سنجش
+
+```quiz
+id: "st8-l04-q1"
+type: "numeric"
+answer: 4
+tol: 0.000001
+tags: ["mann-whitney-u"]
+prompt: "n1=4 و R1=14؛ U1؟"
+explain: "۱۴−۱۰."
+```
+
+```quiz
+id: "st8-l04-q2"
+type: "mcq"
+answer: 1
+tags: ["mann-whitney-u"]
+prompt: "سه گروه مستقل، مقایسه توزیع رتبه‌ای کلی؟"
+choices: ["Wilcoxon زوجی","Kruskal–Wallis","t زوجی"]
+explain: "طرح مستقل چندگروهی."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "st8-l04-q3"
+type: "numeric"
+answer: 2
+tol: 0.000001
+tags: ["mann-whitney-u"]
+prompt: "A=[1,4] و B=[2,3]؛ U1؟"
+explain: "R1=5، ۵−۳=۲."
+```
+
+:::hint
+چهار مشاهده را مشترک رتبه بده.
+:::
+:::hint
+جمع رتبه A را به U تبدیل کن.
+:::
+:::solution
+1. رتبه A: ۱ و ۴.
+2. R1=5.
+3. U1=5−3=2.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **U؟** مقایسه رتبه‌های دو گروه مستقل.
+- **Kruskal–Wallis؟** آزمون رتبه‌ای چند گروه مستقل.
+- **Wilcoxon signed-rank؟** زوج‌ها و علامت رتبه اختلاف‌ها.
+:::
+
+```cards
+- {"id":"st8-l04-c1","kind":"why","q":"U؟","a":"مقایسه رتبه‌های دو گروه مستقل."}
+- {"id":"st8-l04-c2","kind":"apply","q":"Kruskal–Wallis؟","a":"آزمون رتبه‌ای چند گروه مستقل."}
+- {"id":"st8-l04-c3","kind":"apply","q":"Wilcoxon signed-rank؟","a":"زوج‌ها و علامت رتبه اختلاف‌ها."}
+```
+
+@@@ en
+title: "Rank-based nonparametric tests"
+summary: "Compute U using ranks. Relate rank-test choice to design and null hypothesis."
+objectives: ["Compute U using ranks.","Relate rank-test choice to design and null hypothesis."]
+@@@
+## Predict
+
+For skewed data in two groups, does a rank test measure median differences without assumptions?
+
+:::predict
+```quiz
+id: "st8-l04-p1"
+prompt: "Mann–Whitney is always a test of equal medians."
+explain: "The general null concerns distributions; location interpretation needs extra conditions."
+```
+
+:::reveal
+The general null concerns distributions; location interpretation needs extra conditions.
+:::
+:::
+
+## Intuition and visual exploration
+
+:::intuition
+Rank sums for synthetic tie-free groups A=[1,2,3], B=[4,5,6].
+:::
+
+```chart
+id: "st8-l04-s1"
+x: ["A","B"]
+series: [{"name":"Rank sum"}]
+caption: "Rank sums for synthetic tie-free groups A=[1,2,3], B=[4,5,6]."
+alt: "Rank sums for synthetic tie-free groups A=[1,2,3], B=[4,5,6]."
+```
+
+## Definition and method
+
+:::definition
+For independent groups of sizes n1,n2, rank pooled observations, assigning average ranks to ties. If R1 is the first group's rank sum:
+
+$$U_1=R_1-n_1(n_1+1)/2,\quad U_2=n_1n_2-U_1.$$
+
+$U_1/(n_1n_2)$ is the empirical fraction of pairs where the first group is larger, with half credit for ties. Under identical distributions and independence, labels are exchangeable. Use the exact reference for small samples without ties; ties require appropriate methods. For k independent groups, Kruskal–Wallis uses rank sums R_i:
+
+$$H=\frac{12}{N(N+1)}\sum_i\frac{R_i^2}{n_i}-3(N+1).$$
+
+For ties, divide H by $1-\sum_j(t_j^3-t_j)/(N^3-N)$; the all-identical case is not a meaningful test. The chi-square approximation with df=k−1 depends on group sizes. Omnibus rejection does not identify pairs. For paired data, Wilcoxon signed-rank uses signed ranks of absolute differences; its usual location interpretation needs symmetry, and handling zeros and ties matters. Chapter 6's sign test targets a different quantity.
+:::
+
+## Worked example
+
+::::example
+A=[1,2,3], B=[4,5,6]. n1=n2=3; identical-distribution null.
+
+:::solution
+1. A ranks 1,2,3; R1=6.
+2. U1=6−6=0 and U2=9; no A observation exceeds B.
+3. Of C(6,3)=20 equiprobable allocations, two occupy the extremes; exact two-sided p=2/20=0.1. The sample is small.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+Nonparametric means no specified parametric family, not freedom from independence or exchangeability. Do not select by smallest p.
+:::
+
+## Check
+
+```quiz
+id: "st8-l04-q1"
+prompt: "n1=4, R1=14; U1?"
+explain: "14−10."
+```
+
+```quiz
+id: "st8-l04-q2"
+prompt: "Three independent groups, omnibus rank comparison?"
+choices: ["Paired Wilcoxon","Kruskal–Wallis","Paired t"]
+explain: "Independent multi-group design."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "st8-l04-q3"
+prompt: "A=[1,4], B=[2,3]; U1?"
+explain: "R1=5, 5−3=2."
+```
+
+:::hint
+Pool and rank all four.
+:::
+:::hint
+Convert A rank sum to U.
+:::
+:::solution
+1. A ranks 1 and 4.
+2. R1=5.
+3. U1=5−3=2.
+:::
+::::
+
+## Summary
+
+:::summary
+- **U?** Rank comparison for independent groups.
+- **Kruskal–Wallis?** Independent multi-group rank test.
+- **Wilcoxon signed-rank?** Paired signed ranks of differences.
+:::
+
+```cards
+- {"id":"st8-l04-c1","q":"U?","a":"Rank comparison for independent groups."}
+- {"id":"st8-l04-c2","q":"Kruskal–Wallis?","a":"Independent multi-group rank test."}
+- {"id":"st8-l04-c3","q":"Wilcoxon signed-rank?","a":"Paired signed ranks of differences."}
+```
+
+@@@ lesson
+slug: "multiple-linear-regression"
+chapter: "ch8"
+minutes: 40
+source_ref: "Penn State STAT 501 Lessons 5, 12"
+concepts: ["multiple-linear-regression","design-matrix","multicollinearity","variance-inflation-factor"]
+requires: ["least-squares-and-residuals","regression-diagnostics"]
+@@@
+@@@ fa
+title: "رگرسیون خطی چندمتغیره"
+summary: "مدل چند پیش‌بین را با ماتریس طراحی بنویس. ضرایب شرطی و هم‌خطی چندگانه را تفسیر کن."
+objectives: ["مدل چند پیش‌بین را با ماتریس طراحی بنویس.","ضرایب شرطی و هم‌خطی چندگانه را تفسیر کن."]
+@@@
+## پیش‌بینی
+
+تأخیر هم به بار پردازشی و هم دما وابسته است. آیا شیب رگرسیون ساده بار، رابطه مستقل از دما را نشان می‌دهد؟
+
+:::predict
+```quiz
+id: "st8-l05-p1"
+type: "tf"
+answer: false
+tags: ["multiple-linear-regression"]
+prompt: "افزودن هر پیش‌بین به مدل OLS با عرض از مبدأ، R² آموزش را کاهش می‌دهد."
+explain: "فضای مدل بزرگ‌تر است و SSE کمینه افزایش نمی‌یابد."
+```
+
+:::reveal
+فضای مدل بزرگ‌تر است و SSE کمینه افزایش نمی‌یابد.
+:::
+:::
+
+## شهود و بررسی بصری
+
+:::intuition
+چهار اجرای مصنوعی طرح متعامد؛ برازش ۱۰+۲x+۳z و باقی‌مانده‌های ±۱. شماره اجرا محور افقی است.
+:::
+
+```chart
+id: "st8-l05-s1"
+kind: "bar"
+x: ["1","2","3","4"]
+series: [{"name":"مشاهده","values":[6,10,8,16]},{"name":"برازش","values":[5,11,9,15]}]
+caption: "چهار اجرای مصنوعی طرح متعامد؛ برازش ۱۰+۲x+۳z و باقی‌مانده‌های ±۱. شماره اجرا محور افقی است."
+alt: "چهار اجرای مصنوعی طرح متعامد؛ برازش ۱۰+۲x+۳z و باقی‌مانده‌های ±۱. شماره اجرا محور افقی است."
+```
+
+## تعریف و روش
+
+:::definition
+در مدل $y= X\beta+\epsilon$، ماتریس X شامل ستون ثابت و p پیش‌بین است. اگر n>p+1 و ستون‌ها مستقل خطی باشند، معادلات نرمال $X^TX\hat\beta=X^Ty$ جواب یکتا دارند:
+
+$$\hat\beta=(X^TX)^{-1}X^Ty.$$
+
+این رابطه برای تحلیل است؛ در پیاده‌سازی از QR یا SVD پایدارتر استفاده کن، نه محاسبه مستقیم معکوس. ضریب هر پیش‌بین تغییر میانگین شرطی برازش‌شده با ثابت نگه داشتن دیگر پیش‌بین‌هاست، نه الزاماً اثر علّی. با خطای میانگین شرطی صفر و واریانس ثابت و مستقل، برآورد واریانس خطا $SSE/(n-p-1)$ است. با نرمال بودن، استنباط دقیق کلاسیک ممکن است. $R^2_{adj}=1-(1-R^2)(n-1)/(n-p-1)$ برای مدل دارای عرض از مبدأ و SST مثبت؛ برخلاف R² آموزش ممکن است با افزودن متغیر کاهش یابد. هم‌خطی کامل یکتایی را از بین می‌برد؛ هم‌خطی شدید عدم‌قطعیت ضریب را بالا می‌برد. $VIF_j=1/(1-R_j^2)$، R_j² از رگرسیون پیش‌بین j روی بقیه است؛ آستانه تجربی حکم حذف خودکار نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+| x | z | y |
+|---:|---:|---:|
+| −1 | −1 | 6 |
+| −1 | 1 | 10 |
+| 1 | −1 | 8 |
+| 1 | 1 | 16 |
+
+:::solution
+1. ستون‌های ثابت، x و z متعامد و مربع نرم هرکدام ۴؛ XᵀX=4I.
+2. Xᵀy=[40,8,12]؛ ضرایب [10,2,3].
+3. برازش [5,11,9,15]، باقیمانده [1,−1,−1,1]، SSE=4 و df=1. نمونه کوچک برای نتیجه‌گیری علمی کافی نیست.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+مدل با پیش‌بین‌های بیشتر ممکن است روی داده آزمون بدتر شود. هم‌خطی و مخدوش‌سازی را یکی ندان؛ ضریب شرطی لزوماً علّی نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "st8-l05-q1"
+type: "numeric"
+answer: 16
+tol: 0.000001
+tags: ["multiple-linear-regression"]
+prompt: "مدل با ۳ پیش‌بین، عرض از مبدأ و n=20؛ df باقیمانده؟"
+explain: "۲۰−۳−۱."
+```
+
+```quiz
+id: "st8-l05-q2"
+type: "tf"
+answer: false
+tags: ["multiple-linear-regression"]
+prompt: "اگر ستون‌های X وابسته خطی باشند، معکوس XᵀX همیشه وجود دارد."
+explain: "ماتریس تکین است."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "st8-l05-q3"
+type: "numeric"
+answer: 5
+tol: 0.000001
+tags: ["multiple-linear-regression"]
+prompt: "اگر R_j²=0.8، VIF؟"
+explain: "۱/(۱−۰٫۸)."
+```
+
+:::hint
+از رابطه VIF استفاده کن.
+:::
+:::hint
+مخرج ۰٫۲ است.
+:::
+:::solution
+1. ۱−۰٫۸=۰٫۲.
+2. ۱/۰٫۲.
+3. VIF=5.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **ضریب چندمتغیره؟** تغییر برازش با ثابت نگه داشتن دیگر پیش‌بین‌ها.
+- **df؟** n−p−1.
+- **هم‌خطی کامل؟** ضرایب OLS یکتا نیستند.
+:::
+
+```cards
+- {"id":"st8-l05-c1","kind":"why","q":"ضریب چندمتغیره؟","a":"تغییر برازش با ثابت نگه داشتن دیگر پیش‌بین‌ها."}
+- {"id":"st8-l05-c2","kind":"apply","q":"df؟","a":"n−p−1."}
+- {"id":"st8-l05-c3","kind":"apply","q":"هم‌خطی کامل؟","a":"ضرایب OLS یکتا نیستند."}
+```
+
+@@@ en
+title: "Multiple linear regression"
+summary: "Express a multiple-predictor model with a design matrix. Interpret conditional coefficients and multicollinearity."
+objectives: ["Express a multiple-predictor model with a design matrix.","Interpret conditional coefficients and multicollinearity."]
+@@@
+## Predict
+
+Latency depends on both load and temperature. Does the simple load slope describe the association holding temperature fixed?
+
+:::predict
+```quiz
+id: "st8-l05-p1"
+prompt: "Adding a predictor to OLS with an intercept reduces training R²."
+explain: "The model space expands and minimized SSE cannot increase."
+```
+
+:::reveal
+The model space expands and minimized SSE cannot increase.
+:::
+:::
+
+## Intuition and visual exploration
+
+:::intuition
+Four synthetic orthogonal-design runs; fitted 10+2x+3z and residuals ±1. Horizontal axis is run number.
+:::
+
+```chart
+id: "st8-l05-s1"
+x: ["1","2","3","4"]
+series: [{"name":"Observed"},{"name":"Fitted"}]
+caption: "Four synthetic orthogonal-design runs; fitted 10+2x+3z and residuals ±1. Horizontal axis is run number."
+alt: "Four synthetic orthogonal-design runs; fitted 10+2x+3z and residuals ±1. Horizontal axis is run number."
+```
+
+## Definition and method
+
+:::definition
+In $y=X\beta+\epsilon$, X contains an intercept column and p predictors. If n>p+1 and columns are linearly independent, normal equations $X^TX\hat\beta=X^Ty$ have a unique solution:
+
+$$\hat\beta=(X^TX)^{-1}X^Ty.$$
+
+This is analytical; implement with more stable QR or SVD rather than explicitly inverting. Each coefficient is fitted conditional mean change holding other predictors fixed, not necessarily causal. Under zero conditional mean, independent constant-variance errors, estimated error variance is $SSE/(n-p-1)$. Normal errors permit exact classical inference. $R^2_{adj}=1-(1-R^2)(n-1)/(n-p-1)$ for an intercept model and positive SST; unlike training R² it can decrease upon adding a variable. Exact collinearity removes uniqueness; severe collinearity raises coefficient uncertainty. $VIF_j=1/(1-R_j^2)$ uses R² from regressing predictor j on the others; heuristics are not automatic deletion rules.
+:::
+
+## Worked example
+
+::::example
+| x | z | y |
+|---:|---:|---:|
+| −1 | −1 | 6 |
+| −1 | 1 | 10 |
+| 1 | −1 | 8 |
+| 1 | 1 | 16 |
+
+:::solution
+1. Intercept, x and z columns orthogonal with squared norms 4; XᵀX=4I.
+2. Xᵀy=[40,8,12]; coefficients [10,2,3].
+3. Fits [5,11,9,15], residuals [1,−1,−1,1], SSE=4 and df=1. Tiny sample cannot establish scientific conclusions.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+More predictors can worsen test performance. Do not equate collinearity with confounding; conditional coefficients need not be causal.
+:::
+
+## Check
+
+```quiz
+id: "st8-l05-q1"
+prompt: "Model with 3 predictors, intercept, n=20; residual df?"
+explain: "20−3−1."
+```
+
+```quiz
+id: "st8-l05-q2"
+prompt: "If X columns are linearly dependent, inverse XᵀX always exists."
+explain: "It is singular."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "st8-l05-q3"
+prompt: "If R_j²=0.8, VIF?"
+explain: "1/(1−0.8)."
+```
+
+:::hint
+Use the VIF formula.
+:::
+:::hint
+Denominator is 0.2.
+:::
+:::solution
+1. 1−0.8=0.2.
+2. 1/0.2.
+3. VIF=5.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Multiple regression coefficient?** Fitted change holding other predictors fixed.
+- **df?** n−p−1.
+- **Exact collinearity?** OLS coefficients not unique.
+:::
+
+```cards
+- {"id":"st8-l05-c1","q":"Multiple regression coefficient?","a":"Fitted change holding other predictors fixed."}
+- {"id":"st8-l05-c2","q":"df?","a":"n−p−1."}
+- {"id":"st8-l05-c3","q":"Exact collinearity?","a":"OLS coefficients not unique."}
+```
+
+@@@ lesson
+slug: "experimental-design-and-planning"
+chapter: "ch8"
+minutes: 40
+source_ref: "NIST DOE §§5.1.1, 5.3.3.1–2, 5.7; chapter 6 power model"
+concepts: ["experimental-unit","random-assignment","blocking","replication"]
+requires: ["type-errors-and-power","assumptions-and-reporting","multiple-linear-regression"]
+@@@
+@@@ fa
+title: "طراحی آزمایش و برنامه‌ریزی حجم نمونه"
+summary: "واحد آزمایش و تصادفی‌سازی، تکرار و بلوک‌بندی را مشخص کن. برآورد اولیه حجم نمونه را با فرض‌های صریح انجام بده."
+objectives: ["واحد آزمایش و تصادفی‌سازی، تکرار و بلوک‌بندی را مشخص کن.","برآورد اولیه حجم نمونه را با فرض‌های صریح انجام بده."]
+@@@
+## پیش‌بینی
+
+برای مقایسه دو الگوریتم، ۱۰۰ ثبت از هرکدام داریم اما هر الگوریتم تنها روی یک دستگاه اجرا شده است. آیا اثر الگوریتم از دستگاه جداشدنی است؟
+
+:::predict
+```quiz
+id: "st8-l06-p1"
+type: "tf"
+answer: false
+tags: ["experimental-unit"]
+prompt: "صد تکرار ثبت روی یک واحد، صد واحد آزمایشی مستقل می‌سازد."
+explain: "تکرار ثبت با تکرار مستقل فرق دارد."
+```
+
+:::reveal
+تکرار ثبت با تکرار مستقل فرق دارد.
+:::
+:::
+
+## شهود و بررسی بصری
+
+:::intuition
+طرح عاملی متوازن فرضی ۲×۲ با دو واحد مستقل در هر سلول؛ این فقط نمایش تخصیص است و کفایت توان را نشان نمی‌دهد.
+:::
+
+```chart
+id: "st8-l06-s1"
+kind: "bar"
+x: ["A/Low","A/High","B/Low","B/High"]
+series: [{"name":"واحد مستقل فرضی","values":[2,2,2,2]}]
+caption: "طرح عاملی متوازن فرضی ۲×۲ با دو واحد مستقل در هر سلول؛ این فقط نمایش تخصیص است و کفایت توان را نشان نمی‌دهد."
+alt: "طرح عاملی متوازن فرضی ۲×۲ با دو واحد مستقل در هر سلول؛ این فقط نمایش تخصیص است و کفایت توان را نشان نمی‌دهد."
+```
+
+## تعریف و روش
+
+:::definition
+واحد آزمایش کوچک‌ترین واحدی است که مداخله به طور مستقل به آن تخصیص می‌یابد. تصادفی‌سازی تخصیص برای کاهش مخدوش‌سازی نظام‌مند و استنباط مبتنی بر طرح است؛ نمونه‌گیری تصادفی هدف متفاوت تعمیم دارد. تکرار مستقل تغییرپذیری را برآورد می‌کند؛ ثبت تکراری وابستگی دارد. بلوک‌بندی واحدهای مشابه و تصادفی‌سازی درون بلوک می‌تواند تغییرپذیری مزاحم را کاهش دهد. عامل متغیر دستکاری‌شده و سطح مقدار آن است. طرح عاملی ۲×۲ چهار ترکیب دارد؛ اثر متقابل یعنی اثر یک عامل به سطح عامل دیگر بستگی دارد. پیشاپیش کمیت هدف، پیامد اصلی، حداقل اثر مهم، α، توان، داده مفقود و روش تحلیل را تعیین کن. برای مقایسه دو میانگین مستقل نرمال با σ مشترک معلوم، گروه‌های هم‌اندازه، تقریب برنامه‌ریزی آزمون z دوطرفه:
+
+$$n_{\rm each}\approx\left\lceil2\left(\frac{(z_{1-\alpha/2}+z_{1-\beta})\sigma}{\delta}\right)^2\right\rceil.$$
+
+این تقریب بر اساس دم غالب تحت اثر هدف مثبت است؛ برای n نهایی از محاسبه توان دقیق دوطرفه یا روش متناسب با طرح استفاده کن. داده زوجی، خوشه‌ای، چند پیامد، افت نمونه و σ مجهول نیازمند محاسبه مناسب‌اند. طرح خوب جایگزین مجوز اخلاق، ایمنی یا رضایت آگاهانه در پژوهش انسانی نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+دو الگوریتم روی دستگاه‌های مستقل؛ هدف تفاوت ۲ ms، σ=4 ms، α=0.05 دوطرفه و توان ۰٫۸. zهای داده‌شده ۱٫۹۶ و ۰٫۸۴۲.
+
+:::solution
+1. تخصیص تصادفی دستگاه‌ها به دو گروه و ثبت پیامد اصلی؛ واحد دستگاه است.
+2. $2(2.802\times4/2)^2=62.809632$؛ برنامه اولیه ۶۳ دستگاه در هر گروه.
+3. در مجموع ۱۲۶ دستگاه قبل از افت؛ طراحی نهایی با توان دقیق، امکان‌پذیری و ساختار وابستگی بررسی می‌شود.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+اندازه اثر همان مطالعه کوچک را به عنوان اثر قطعی برای مطالعه آینده استفاده نکن. کمیت علمی مهم را مستقل از مطلوب بودن p تعریف کن.
+:::
+
+## سنجش
+
+```quiz
+id: "st8-l06-q1"
+type: "mcq"
+answer: 0
+tags: ["experimental-unit"]
+prompt: "دو الگوریتم روی همان افراد با ترتیب تصادفی و کنترل اثر دوره؛ طرح پایه؟"
+choices: ["زوجی","مستقل","بدون تکرار"]
+explain: "هر فرد دو وضعیت دارد."
+```
+
+```quiz
+id: "st8-l06-q2"
+type: "numeric"
+answer: 24
+tol: 0.000001
+tags: ["experimental-unit"]
+prompt: "طرح ۲×۳ با ۴ واحد مستقل در هر ترکیب؛ تعداد کل؟"
+explain: "۲×۳×۴."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "st8-l06-q3"
+type: "numeric"
+answer: 70
+tol: 0.000001
+tags: ["experimental-unit"]
+prompt: "برای ۶۳ واحد قابل تحلیل در هر گروه و افت مورد انتظار ۱۰٪، تعداد جذب هر گروه با گرد به بالا؟"
+explain: "ceil(63/0.9)=70؛ تضمین نیست."
+```
+
+:::hint
+نسبت ماندگاری ۰٫۹ است.
+:::
+:::hint
+حجم قابل تحلیل را بر آن تقسیم کن.
+:::
+:::solution
+1. ماندگاری ۹۰٪.
+2. ۶۳/۰٫۹=۷۰.
+3. ۷۰ در هر گروه به عنوان برنامه اولیه.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **واحد آزمایش؟** واحد تخصیص مستقل مداخله.
+- **بلوک‌بندی؟** کنترل تغییرپذیری مزاحم با گروه‌های مشابه.
+- **تکرار مستقل؟** واحد تازه، نه ثبت دوباره همان واحد.
+:::
+
+```cards
+- {"id":"st8-l06-c1","kind":"why","q":"واحد آزمایش؟","a":"واحد تخصیص مستقل مداخله."}
+- {"id":"st8-l06-c2","kind":"apply","q":"بلوک‌بندی؟","a":"کنترل تغییرپذیری مزاحم با گروه‌های مشابه."}
+- {"id":"st8-l06-c3","kind":"apply","q":"تکرار مستقل؟","a":"واحد تازه، نه ثبت دوباره همان واحد."}
+```
+
+@@@ en
+title: "Experimental design and sample-size planning"
+summary: "Identify experimental unit, randomization, replication and blocking. Plan preliminary sample size with explicit assumptions."
+objectives: ["Identify experimental unit, randomization, replication and blocking.","Plan preliminary sample size with explicit assumptions."]
+@@@
+## Predict
+
+To compare two algorithms, we have 100 records each, but each algorithm ran on only one device. Can algorithm effects be separated from device effects?
+
+:::predict
+```quiz
+id: "st8-l06-p1"
+prompt: "One hundred repeated records on one unit create one hundred independent experimental units."
+explain: "Repeated measurement differs from independent replication."
+```
+
+:::reveal
+Repeated measurement differs from independent replication.
+:::
+:::
+
+## Intuition and visual exploration
+
+:::intuition
+Hypothetical balanced 2×2 design with two independent units per cell; allocation illustration only, not adequate-power evidence.
+:::
+
+```chart
+id: "st8-l06-s1"
+x: ["A/Low","A/High","B/Low","B/High"]
+series: [{"name":"Hypothetical independent units"}]
+caption: "Hypothetical balanced 2×2 design with two independent units per cell; allocation illustration only, not adequate-power evidence."
+alt: "Hypothetical balanced 2×2 design with two independent units per cell; allocation illustration only, not adequate-power evidence."
+```
+
+## Definition and method
+
+:::definition
+The experimental unit is the smallest independently assigned intervention unit. Random assignment reduces systematic confounding and supports design-based inference; random sampling instead targets generalization. Independent replication estimates variation; repeated records are dependent. Blocking similar units and randomizing within blocks can reduce nuisance variation. A factor is manipulated and its level is a value. A 2×2 factorial has four combinations; interaction means one factor's effect depends on the other's level. Prespecify estimand, primary endpoint, meaningful effect, α, power, missingness and analysis. For two independent normal means with common known σ, equal group sizes, approximate two-sided z-test planning:
+
+$$n_{\rm each}\approx\left\lceil2\left(\frac{(z_{1-\alpha/2}+z_{1-\beta})\sigma}{\delta}\right)^2\right\rceil.$$
+
+This approximation uses the dominant tail under a positive target effect; use exact two-sided power or design-appropriate calculation for final n. Pairing, clusters, multiple outcomes, attrition and unknown σ require appropriate calculations. Good design does not replace ethical approval, safety or informed consent in human research.
+:::
+
+## Worked example
+
+::::example
+Two algorithms on independent devices; target difference 2 ms, σ=4 ms, two-sided α=0.05 and power 0.8. Supplied z values 1.96 and 0.842.
+
+:::solution
+1. Randomly assign devices to two groups and measure primary endpoint; device is the unit.
+2. $2(2.802\times4/2)^2=62.809632$; preliminary 63 devices per group.
+3. 126 total before attrition; finalize using exact power, feasibility and dependence structure.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+Do not treat a small pilot's observed effect as the certain future effect. Define a scientifically meaningful quantity independently of desired p.
+:::
+
+## Check
+
+```quiz
+id: "st8-l06-q1"
+prompt: "Two algorithms on the same people with randomized order and period control; basic design?"
+choices: ["Paired","Independent","No replication"]
+explain: "Each participant has both conditions."
+```
+
+```quiz
+id: "st8-l06-q2"
+prompt: "2×3 factorial with 4 independent units per combination; total?"
+explain: "2×3×4."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "st8-l06-q3"
+prompt: "For 63 analyzable units per group and expected 10% attrition, recruitment per group rounded up?"
+explain: "ceil(63/0.9)=70; not a guarantee."
+```
+
+:::hint
+Retention fraction is 0.9.
+:::
+:::hint
+Divide analyzable target by retention.
+:::
+:::solution
+1. 90% retention.
+2. 63/0.9=70.
+3. 70 per group for preliminary planning.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Experimental unit?** Independently assigned intervention unit.
+- **Blocking?** Control nuisance variation with similar groups.
+- **Independent replication?** New unit, not another record from same unit.
+:::
+
+```cards
+- {"id":"st8-l06-c1","q":"Experimental unit?","a":"Independently assigned intervention unit."}
+- {"id":"st8-l06-c2","q":"Blocking?","a":"Control nuisance variation with similar groups."}
+- {"id":"st8-l06-c3","q":"Independent replication?","a":"New unit, not another record from same unit."}
+```
+

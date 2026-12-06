@@ -735,3 +735,9 @@ By hand, on the server, the same import is still available:
 python manage.py lmd_bundle_import --course <slug> - < chapter.lmd \
     [--accept-warnings] [--update-published] [--publish]
 ```
+
+## 10. Curriculum, planning and quality evidence
+
+Before a new course, consult [Master Curriculum](curriculum/MASTER_CURRICULUM.md), the [catalog](curriculum/course-catalog.json), and [quality gates](standards/QUALITY-GATES.md). Draft chapter plans under `curriculum/planned-courses/`; only create a directory under `courses/` with substantive LMD content and update the registry in the same PR. Never put empty bundles in the sync path. Preserve existing slugs and course-local `requires`; cross-course prerequisites are catalog metadata until the CMS explicitly supports them. Run `python scripts/check_curriculum.py` and `python -m unittest discover -s scripts -p 'test_*.py'` in addition to the existing checker. Record source checks, numerical verification, limitations, and accessibility review; CI is not scientific peer review.
+
+Draft LMD may be checked outside courses/ using an explicit path, e.g. `python scripts/lmdkit.py check curriculum/drafts/statistics-and-probability`. It must not be synced before course registration and full CMS review.

@@ -1,0 +1,3 @@
+# Accessibility and bilingual presentation / دسترس‌پذیری
+    
+Target WCAG 2.2 AA as a design goal, not a certification. Provide text equivalents for figures, keyboard access and visible focus, meaningful labels, no color-only encoding, adequate contrast, reduced-motion alternative, captions/transcripts where relevant, and static equivalents for essential widget tasks. Preserve readable RTL Persian and LTR math/code/English. Check narrow screens and zoom; avoid unnecessary animation and horizontal overflow. Test keyboard navigation and a screen reader on representative public pages and record defects. Do not claim conformance from CI alone.
