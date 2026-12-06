@@ -11,7 +11,7 @@ class StatisticsDraftTests(unittest.TestCase):
     def test_draft_structure(self):
         report = check_course(DRAFT)
         self.assertEqual(report.errors, [])
-        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 14)
+        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 21)
 
     def test_twenty_observations(self):
         x = [8,9,10,10,11,11,12,12,12,13,13,14,14,15,15,16,16,17,18,24]
@@ -58,3 +58,28 @@ class StatisticsDraftTests(unittest.TestCase):
         self.assertEqual(F(1,10)*F(8,10)+F(9,10)*F(2,10), F(26,100))
         a,b = F(2,10)*F(8,10), F(8,10)*F(2,10)
         self.assertEqual(a/(a+b), F(1,2))
+
+    def test_distribution_examples(self):
+        from fractions import Fraction as F
+        from itertools import product
+        from math import comb, exp, factorial
+        from statistics import NormalDist
+        outcomes = list(product((0,1), repeat=2))
+        self.assertEqual(F(sum(sum(x)<=1 for x in outcomes), len(outcomes)), F(3,4))
+        self.assertEqual(F(8,10)-F(3,10), F(1,2))
+        self.assertEqual(sum(map(F, ("0.2","0.3","0.4","0.1"))), 1)
+        self.assertEqual(1-F(15,100)-F(35,100), F(1,2))
+        def binomial(n,k,p):
+            return comb(n,k)*p**k*(1-p)**(n-k)
+        self.assertEqual(binomial(5,2,F(1,5)), F("0.2048"))
+        self.assertEqual(1-F(4,5)**5, F("0.67232"))
+        self.assertEqual(binomial(4,1,F(1,4)), F("0.421875"))
+        self.assertEqual([binomial(4,k,F(1,5)) for k in range(5)],
+                         list(map(F, ("0.4096","0.4096","0.1536","0.0256","0.0016"))))
+        self.assertAlmostEqual(exp(-1)/factorial(2), 0.183940, places=6)
+        self.assertAlmostEqual(exp(-2), 0.135335, places=6)
+        self.assertEqual(F(3,6), F(1,2))
+        normal = NormalDist(10,2)
+        self.assertAlmostEqual(normal.cdf(12)-normal.cdf(8), 0.6826894921370859)
+        self.assertEqual(F(comb(16,3),comb(20,3)), F(28,57))
+        self.assertEqual(F(comb(4,2),comb(6,2)), F(2,5))
