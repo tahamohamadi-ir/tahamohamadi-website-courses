@@ -8,4 +8,4 @@ Chapter 3 includes a reproducible quadrature lab and an independent 8-item bilin
 
 Chapter 4 adds a series/Taylor laboratory and independent six-item bilingual chapter check.
 
-Chapter 5 adds multivariable calculus, a numerical verification lab and independent eight-item bilingual self-check. Plot scenes show contours, slices and boundaries, not true 3D surfaces. Vector calculus is introductory; full proof-based coverage is not claimed.
+Chapter 5 adds multivariable calculus, a numerical verification lab and independent eight-item bilingual self-check. Plot scenes show contours, slices and boundaries. Added a rotatable 3D tangent-plane scene and two static diagrams for Jacobian and vector-field geometry; curved 3D surfaces are not yet rendered. Vector calculus is introductory; full proof-based coverage is not claimed.

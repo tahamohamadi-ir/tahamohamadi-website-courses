@@ -4,4 +4,6 @@ Chapters 1–5 authored (37/44). LMD structure and numerical tests added; confir
 
 Chapter 4: source coverage confirmed at section/topic level; numerical truncation checks do not prove general convergence. Actual renderer and CMS acceptance pending.
 
-Chapter 5: contour/slice plots are 2D representations; true 3D surface and vector-field scenes, comprehensive proofs and actual CMS/browser acceptance remain open. No publication promotion.
+Chapter 5: contour/slice plots are 2D representations; true 3D curved-surface and interactive vector-field scenes, comprehensive proofs and actual CMS/browser acceptance remain open. No publication promotion.
+
+Additional visual assets: rotatable tangent/reference planes, Jacobian area diagram, sampled rotation field diagram; actual browser acceptance pending.
