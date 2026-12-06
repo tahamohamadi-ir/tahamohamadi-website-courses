@@ -1,6 +1,6 @@
 # Calculus assessments / آزمون‌های حسابان
 
-Eleven authored chapters have standalone bilingual checks, 87 questions per locale total (7+8+8+6+8+7+7+5+6+5+20). Markdown assessments, not CMS-imported exams. In-lesson quizzes: 284 per locale. Capstone has a separate 20-point rubric.
+Eleven authored chapters have standalone bilingual checks, 87 questions per locale total (7+8+8+6+8+7+7+5+6+5+20). Markdown assessments, not CMS-imported exams. In-lesson quizzes: 300 per locale. Capstone has a separate 20-point rubric.
 
 | Chapter | Persian | English |
 |---|---|---|
@@ -17,3 +17,5 @@ Eleven authored chapters have standalone bilingual checks, 87 questions per loca
 | 11 | [Questions](CH11-QUESTIONS.fa.md) · [Answers](CH11-ANSWERS.fa.md) | [Questions](CH11-QUESTIONS.en.md) · [Answers](CH11-ANSWERS.en.md) |
 
 [Capstone](../labs/CAPSTONE.md). Cumulative exam authored; independent review pending.
+
+Chapter 11: two scored questions per chapter (10 points each chapter). Four [optional extension problems](CH11-EXTENSION.md) are not part of scored counts. Diagnostic lesson has 20 in-lesson items.

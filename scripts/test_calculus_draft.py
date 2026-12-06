@@ -15,7 +15,7 @@ class CalculusDraftTests(unittest.TestCase):
         outline=json.loads((PLAN/"lesson-outline.json").read_text(encoding="utf-8"))
         self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),71)
         self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"] for item in c["lessons"] if item["status"]=="authored-draft"]])
-        self.assertEqual(content.count("```quiz\n"),568)
+        self.assertEqual(content.count("```quiz\n"),600)
         self.assertEqual(content.count("```widget plot\n"),142)
         self.assertEqual(content.count("```cards\n"),142)
         self.assertFalse((ROOT/"curriculum/drafts/calculus").exists())
@@ -313,3 +313,18 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertAlmostEqual(lab["mse"]((.8,1.),lab["VALID"]),5.76)
         self.assertAlmostEqual(lab["mse"](lab["optimum"](0.),lab["TEST"]),0.)
         self.assertAlmostEqual(lab["objective"]((2/3,1/2),1.),203/216)
+
+    def test_scientific_audit_01(self):
+        from math import exp,cos,pi
+        chapter=(DRAFT/"chapters/11-cumulative-review.lmd").read_text(encoding="utf-8").split("@@@ lesson\n")[1]
+        self.assertEqual(chapter.count("```quiz\n"),40)
+        self.assertEqual(len(set(re.findall(r'id: "ch11-l01-(?:p|q)\d+"',chapter))),20)
+        self.assertAlmostEqual(-(3/4)*.2,-.15)
+        self.assertAlmostEqual(-(4/3)*.2,-4/15)
+        for t in (0.,.5,1.2,pi):
+            r=3/(1+.5*cos(t))
+            x,y=r*cos(t),r*sin(t)
+            self.assertAlmostEqual((x+2)**2/16+y*y/12,1.)
+        self.assertAlmostEqual(30*(.3**2-.1**2),2.4)
+        self.assertAlmostEqual(2*pi*9,18*pi)
+        self.assertLessEqual(abs(exp(.2)-1.22),exp(.2)*.2**3/6)

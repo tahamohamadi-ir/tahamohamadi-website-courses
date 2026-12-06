@@ -27,3 +27,7 @@ Five supplemental lessons bring proposed source to 67 of 71 lessons in ten chapt
 ## Proposed Chapter 11 update
 
 71/71 source lessons; 284 in-lesson quiz items and 87 standalone exam items per locale, 213 review cards, 71 plot scenes plus existing diagrams. New lab and rubrics; independent review, CI, CMS dry run, browser rendering and publication remain required.
+
+## Editorial pass 1
+
+Read main definition/method sections of all 71 lessons in English (69 definitions, two vector-calculus proofs); focused bilingual edits in Chapters 2, 8, 11. Added 16 diagnostic items to reach 20 (two per chapter), balanced cumulative exam (two per chapter), detailed solutions and separate optional practice. All 71 lesson slugs retained. Full quiz-by-quiz, Persian prose and rendering audits still pending; this is not independent peer review. New source counts: 300 in-lesson quiz items per locale, 87 scored standalone questions, plus four optional extension problems. Prior Chapter 11 CI and CMS dry run passed before these changes; rerun required.

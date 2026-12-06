@@ -21,11 +21,11 @@ Public HTML pages verified for OpenStax Calculus Volume 1 §1.1, 1.2, 1.3, 1.5 a
 | derivative-definition | OpenStax Calculus 1 §§3.1–3.2; Stewart ET 9e Ch. 2 (topic map); MIT 18.01SC Unit 1A |
 | differentiation-rules | OpenStax Calculus 1 §§3.3, 3.5, 3.9; Stewart ET 9e Ch. 3 (topic map); MIT 18.01SC Unit 1A |
 | chain-rule | OpenStax Calculus 1 §3.6; Stewart ET 9e Ch. 3 (topic map); MIT 18.01SC Session 11 |
-| implicit-and-inverse | OpenStax Calculus 1 §§3.7–3.8; Stewart ET 9e Ch. 3 (topic map); MIT 18.01SC Unit 1B |
+| implicit-and-inverse | OpenStax Calculus 1 §§3.7–3.8,4.1; Stewart ET 9e Ch. 3 (topic map); MIT 18.01SC Unit 1B |
 | mean-value-theorem | OpenStax Calculus 1 §4.4; Stewart ET 9e Ch. 4 (topic map); MIT 18.01SC Sessions 34–35 |
 | monotonicity-and-extrema | OpenStax Calculus 1 §§4.3,4.5; Stewart ET 9e Ch. 4 (topic map); MIT 18.01SC Sessions 27–28 |
 | convexity-and-approximation | OpenStax Calculus 1 §§4.2,4.5; Stewart ET 9e Ch. 3–4 (topic map); MIT 18.01SC Sessions 23–26 |
-| optimization-and-newton | OpenStax Calculus 1 §§4.7,4.9; Stewart ET 9e Ch. 4 (topic map); MIT 18.01SC Sessions 29–33 |
+| optimization-and-newton | OpenStax Calculus 1 §§4.7–4.9; Stewart ET 9e Ch. 4 (topic map); MIT 18.01SC Sessions 29–33 |
 
 [OpenStax derivatives](https://openstax.org/books/calculus-volume-1/pages/3-introduction), [applications](https://openstax.org/books/calculus-volume-1/pages/4-introduction); [MIT Unit 1](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/1.-differentiation/), [Unit 2](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-2-applications-of-differentiation/); [Stewart 9e publisher](https://faculty.cengage.com/works/9781337613927), [Stanford topics](https://mathematics.stanford.edu/node/58146/introductory-course-topic-lists). Publisher and Stanford indexed results support broad coverage only; direct retrieval failed for some pages. No full Stewart text consulted. Original worked examples and proofs. Full claim-level source audit and independent review remain pending.
 
@@ -106,7 +106,7 @@ Official HTML source scope checked: [OpenStax Vol. 1 Ch. 6 concepts](https://ope
 |---|---|
 | parametric-curves | OpenStax Calculus 2 §7.1; Stewart ET 9e Ch. 10 (TOC); MIT 18.01SC Session 80; MIT 18.02SC Session 17 |
 | parametric-derivatives-length | OpenStax Calculus 2 §7.2; MIT 18.02SC Sessions 19–20; Stewart ET 9e Ch. 10 (TOC) |
-| polar-graphs | OpenStax Calculus 2 §7.3; MIT 18.01SC Unit 4C Sessions 82,84; Stewart ET 9e Ch. 10 (TOC) |
+| polar-graphs | OpenStax Calculus 2 §§7.3,7.5; MIT 18.01SC Unit 4C Sessions 82,84; Stewart ET 9e Ch. 10 (TOC) |
 | polar-area-and-length | OpenStax Calculus 2 §7.4; MIT 18.01SC Unit 4C; Stewart ET 9e Ch. 10 (TOC) |
 | space-curves | OpenStax Calculus 3 §§3.1–3.4; MIT 18.02SC Sessions 19–20; Stewart ET 9e Ch. 13 (TOC) |
 
@@ -140,3 +140,7 @@ Public HTML source topics checked: [OpenStax Green](https://openstax.org/books/c
 ## Chapter 11 — Cumulative review and assessment
 
 Original synthesis of Chapters 1–10, not institutional exam reproduction. Thermal project draws on Chapters 3, 7 and 9; ML project on Chapters 5–6. Synthetic data and analytic references; no empirical or institutional equivalence claim.
+
+## Scientific review pass 1 — 2026-12-06
+
+Verified public topic pages: [OpenStax 1 §4.1 related rates](https://openstax.org/books/calculus-volume-1/pages/4-1-related-rates), [§4.8 L’Hôpital](https://openstax.org/books/calculus-volume-1/pages/4-8-lhopitals-rule), [OpenStax 2 §7.5 conics](https://openstax.org/books/calculus-volume-2/pages/7-5-conic-sections), [MIT 18.01SC syllabus](https://www.ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/syllabus/). Added original examples and restricted proof; axis-aligned conic classification now covered, rotated/degenerate conics remain outside scope. Full equivalence to any institutional course is not claimed.
