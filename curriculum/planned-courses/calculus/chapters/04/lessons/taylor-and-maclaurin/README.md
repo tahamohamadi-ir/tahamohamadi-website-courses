@@ -1,3 +1,3 @@
 # Taylor and Maclaurin series / سری تیلور و مک‌لورین
 
-Status: authored draft, not published. Source: OpenStax Calculus 2 §6.3; MIT 18.01SC Unit 5B; Stewart ET 9e Ch. 11 (TOC). [Chapter bundle](../../../../../drafts/calculus/chapters/04-sequences-and-series.lmd).
+Status: authored draft, not published. [Chapter bundle](../../../../../../drafts/calculus/chapters/04-sequences-and-series.lmd). See chapter bundle for exact lesson source references and prerequisites.

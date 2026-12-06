@@ -5,3 +5,5 @@ All 44 core lessons and seven supplemental lessons authored (51 of 71 expanded r
 Source roles: OpenStax and MIT mathematical references; Stewart publisher TOC and Stanford topics as coverage benchmarks; CS229 handouts further reading. Full Stewart text not inspected. No institutional endorsement.
 
 Supplementary coverage recommended: ordinary differential equations, parametric/polar curves, additional vector calculus theorem proofs, fuller 3D surfaces and field visualization. These are planned in Chapters 8–11; Chapter 7 covers area, volume, arc length, revolution surface, work/hydrostatics and centroid. True 3D curved-surface rendering and CMS acceptance remain open. Synthetic capstone does not validate real sensors.
+
+Chapter 7 first CI: draft validation and curriculum validation passed with zero errors; workspace test detected missing per-chapter lessons indexes. Added indexes to all eleven chapters and corrected relative bundle links in authored lesson folders; rerun required.

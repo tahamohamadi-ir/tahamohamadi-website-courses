@@ -1,3 +1,3 @@
 # Arc length / طول کمان
 
-Status: authored draft, not published. [Chapter bundle](../../../../../drafts/calculus/chapters/07-applications-of-integration.lmd).
+Status: authored draft, not published. [Chapter bundle](../../../../../../drafts/calculus/chapters/07-applications-of-integration.lmd). See chapter bundle for exact lesson source references and prerequisites.
