@@ -1,3 +1,3 @@
 # Convergence tests / آزمون‌های همگرایی
 
-Status: planned, no authored content. Chapter 4. Define source sections, prerequisites, learning objectives, original examples, interactive scene, exercises and tests before writing LMD. Actual lesson belongs in curriculum/drafts/calculus/chapters/.
+Status: authored draft, not published. Source: OpenStax Calculus 2 §§5.3–5.6; Stewart ET 9e Ch. 11 (TOC); Stanford Math 21. [Chapter bundle](../../../../../drafts/calculus/chapters/04-sequences-and-series.lmd).

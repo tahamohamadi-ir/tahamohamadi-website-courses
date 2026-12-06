@@ -7,3 +7,5 @@ Chapter 1: seven authored bilingual lessons in [draft](../../drafts/calculus/cha
 Chapter 2 authored: eight lessons; total 15/44. Added Stewart/Clegg/Watson 9e TOC and Stanford topics as coverage benchmarks, with access limitations recorded in source map.
 
 Chapter 3 authored: eight lessons; total 23/44. Chapter references and numerical quadrature laboratory added.
+
+Chapter 4 authored: six lessons; total 29/44. Series and Taylor lab, source map and self-check added.

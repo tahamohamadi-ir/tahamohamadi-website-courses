@@ -9,3 +9,7 @@ Run `python labs/derivatives_lab.py`. Compare Newton iterates 2, 1.5, 17/12 for 
 ## Chapter 3 / فصل سوم
 
 Run `python labs/integration_lab.py`. Compare midpoint, trapezoid and Simpson with exact integral 1/3 of x² on [0,1]. Double n and compare errors; do not infer general convergence rates from this one polynomial. Gaussian example uses math.erf as a reference, not an elementary antiderivative. Irregular sample times [0,.5,2], values [0,1,4] yield 4 by trapezoids, exact only for the corresponding piecewise-linear interpolant. No missing-value extrapolation. Standard library only. Explain units and smoothness conditions before using error bounds.
+
+## Chapter 4 / فصل چهارم
+
+Run `python labs/series_lab.py`. Compare harmonic and alternating partial sums; the finite plots do not prove convergence. Geometric a=3,r=1/4,n=3 gives 63/16 and exact infinite sum 4. Taylor exp uses recurrence for terms, not repeated factorial powers. Compute minimum degree satisfying the conservative Lagrange bound for exp(.5), tolerance 1e-6, then compare actual error. Bound is analytic in exact arithmetic; floating-point roundoff is separate. Try x=−.5 and 1. Standard library only.

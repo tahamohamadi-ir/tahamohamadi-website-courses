@@ -11,13 +11,13 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(check_course(DRAFT).errors,[])
         content=build(DRAFT)
         slugs=re.findall(r'^@@@ lesson\nslug: "([^"]+)"',content,re.M)
-        self.assertEqual(len(slugs),23)
+        self.assertEqual(len(slugs),29)
         outline=json.loads((PLAN/"lesson-outline.json").read_text(encoding="utf-8"))
         self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),44)
-        self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"][:3] for item in c["lessons"]]])
-        self.assertEqual(content.count("```quiz\n"),184)
-        self.assertEqual(content.count("```widget plot\n"),46)
-        self.assertEqual(content.count("```cards\n"),46)
+        self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"][:4] for item in c["lessons"]]])
+        self.assertEqual(content.count("```quiz\n"),232)
+        self.assertEqual(content.count("```widget plot\n"),58)
+        self.assertEqual(content.count("```cards\n"),58)
         self.assertFalse((ROOT/"courses/calculus").exists())
     def test_examples(self):
         self.assertEqual(sqrt(9),3)
@@ -94,3 +94,23 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertAlmostEqual(bound(0,2,4,"trapezoid",2),1/12)
         with self.assertRaises(ValueError): q(f,0,1,3,"simpson")
         with self.assertRaises(ValueError): lab["trapezoid_samples"]([0,0],[1,2])
+
+    def test_series(self):
+        from fractions import Fraction as F
+        from math import exp, sin, factorial
+        lab=runpy.run_path(str(DRAFT/"labs/series_lab.py"))
+        self.assertAlmostEqual(lab["geometric"](3,.25,3),63/16)
+        self.assertAlmostEqual(4-lab["geometric"](3,.25,3),1/16)
+        self.assertEqual(sum(F(1,k*(k+1)) for k in range(1,100)),F(99,100))
+        self.assertAlmostEqual(lab["exp_taylor"](.2,2),1.22)
+        self.assertAlmostEqual(.5-.5**3/6,23/48)
+        self.assertLessEqual(abs(sin(.5)-23/48),1/3840)
+        self.assertAlmostEqual(lab["lagrange_bound"](.3,2,1),.0045)
+        for x in (-1,-.5,.1,.5,1):
+            for n in range(9):
+                self.assertLessEqual(abs(exp(x)-lab["exp_taylor"](x,n)),lab["lagrange_bound"](x,n,exp(max(0,x)))+1e-14)
+        n=lab["required_exp_degree"](.5,1e-6)
+        self.assertLessEqual(lab["lagrange_bound"](.5,n,exp(.5)),1e-6)
+        self.assertGreater(lab["lagrange_bound"](.5,n-1,exp(.5)),1e-6)
+        with self.assertRaises(ValueError): lab["exp_taylor"](.5,-1)
+        with self.assertRaises(ValueError): lab["required_exp_degree"](.5,0)
