@@ -4,7 +4,7 @@ from math import sqrt,sin,pi,log
 from pathlib import Path
 from lmdkit import check_course,build
 ROOT=Path(__file__).resolve().parents[1]
-DRAFT=ROOT/"curriculum/drafts/calculus"
+DRAFT=ROOT/"courses/calculus"
 PLAN=ROOT/"curriculum/planned-courses/calculus"
 class CalculusDraftTests(unittest.TestCase):
     def test_structure(self):
