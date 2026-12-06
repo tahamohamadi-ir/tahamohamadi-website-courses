@@ -1,6 +1,6 @@
 # Statistics and probability — authoring draft / پیش‌نویس تألیف
 
-Eight bilingual LMD lessons for the first of seven planned chapters, 32 quiz blocks per locale, 24 review cards per locale, eight interactive plots, and 23 glossary terms. Each example and exercise is original. The 20-value lab is explicitly synthetic. This folder is outside courses/ and is NOT synced to the website. Run `python scripts/lmdkit.py check curriculum/drafts/statistics-and-probability`. Full CMS validation, visual widget review, independent scientific review and course registration are required before promotion. The remaining 38 planned lessons are not authored.
+Fourteen bilingual LMD lessons for the first two of seven planned chapters, 56 quiz blocks per locale, 42 review cards per locale, fourteen interactive plots, and 39 glossary terms. Each example and exercise is original. The 20-value lab is explicitly synthetic. This folder is outside courses/ and is NOT synced to the website. Run `python scripts/lmdkit.py check curriculum/drafts/statistics-and-probability`. Full CMS validation, visual widget review, independent scientific review and course registration are required before promotion. The remaining 32 planned lessons are not authored.
 
 ## Section-level source map
 
@@ -20,3 +20,7 @@ Quartiles explicitly use the median-of-halves convention; do not assume all soft
 ## Lab acceptance
 
 Report data provenance and units; counts [2,11,6,1]; mean 13.5; median 13; mode 12; Q1=11, Q3=15.5, IQR=4.5; sample variance 255/19; SD about 3.6635. No population inference from the synthetic records. Use a standard-library verification, and explain an independent exercise without relying on the plot. A live-site check has not yet been performed.
+
+## Chapter 2 — Probability and Bayes
+
+Six original lessons: [LMD chapter](chapters/02-probability-and-bayes.lmd). References: [OpenStax Chapter 3](https://openstax.org/books/introductory-statistics-2e/pages/3-introduction) and [MIT 18.05 Spring 2022 readings 1b, 2 and 3](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/readings/). Map: sample space → OpenStax §§3.1, 3.3 / MIT readings 1b–2; counting → MIT reading 1b; conditional probability → OpenStax §§3.1, 3.3–3.4 / MIT reading 3; independence → OpenStax §3.2 / MIT reading 3; total probability and Bayes → MIT reading 3. References verified at course reading index / section heading level; examples independently authored. No calculus is needed in this finite-event chapter. Numeric answer keys checked independently with exact rational arithmetic and combinatorics. In the Bayes example, expected counts are model expectations, not real measurements. Full CMS and widget render checks are pending because the course is not registered or synced.

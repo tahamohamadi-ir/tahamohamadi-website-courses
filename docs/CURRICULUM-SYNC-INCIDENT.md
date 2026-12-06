@@ -1,0 +1,3 @@
+# Sync dry-run incident — 2026-12-06
+
+Run [47635740253](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/actions/runs/47635740253), commit e6a9a1a618dae49c78016235bad52a846bb89229: local LMD validation succeeded for all three registered courses; cognitive-neuroscience and elementary-linear-algebra received HTTP 200; english-language received HTTP 502 with no readable response. This identifies the failing endpoint request but not its server-side root cause. Statistics draft was outside courses/ and was not sent. Do not mark the failed dry run as successful. No retry behavior, secret, or CMS setting was changed. A subsequent dry-run result should be checked before merging or publishing.
