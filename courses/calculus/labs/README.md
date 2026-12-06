@@ -25,3 +25,15 @@ Run `python labs/optimization_lab.py`. Compare manual and numerical backprop gra
 ## Chapter 7 / فصل هفتم
 
 Run `python labs/applications_lab.py`. Compare washer and shell volumes with 16π/3, arc length with 14/3, cone lateral area with 4π√2, hydrostatic force with 78400 N, and rod mass/center with (4,7/6). For general absolute-difference integrals split at crossings and refine the quadrature. Numerical checks do not certify geometry or physical design; input density and axis coverage are modeling assumptions. Standard library only.
+
+## Chapter 8 / فصل هشتم
+
+Run `python labs/curves_lab.py`. Compare a circle traced once with twice (area integral counts multiplicity), one rose petal, graph arc length, signed-radius conversion and helix curvature/torsion. `sample_path` can export ordered coordinate samples; no actual robot execution. For optional visualization use a plotting library externally, plot coordinates with equal spatial scale, show arrows/order and distinguish time from a geometric parameter. Standard-library numerical checks do not prove general theorems or establish trajectory safety.
+
+## Chapter 9 / فصل نهم
+
+Run `python labs/ode_lab.py`. Compare Euler and RK4 for n=10,20,40,80 on y'=-y, [0,1]. Estimate observed order log₂(E_h/E_{h/2}); ratios approach 2 and 16, not exactly equal at finite h. For y'=-10y compare h=.1,.2,.3: decaying, neutral oscillation, unstable Euler modes. Compare logistic analytic reference and damped oscillator. Synthetic examples, not real-time control or neural simulation solver. Fixed steps only; no adaptive error guarantee, stiffness detection or event handling. Standard library only.
+
+## Chapter 10 / فصل دهم
+
+Run `python labs/vector_calculus_lab.py`. Compare scalar shell mass 3√5/2, upward/downward flux ±2, Green circle circulation 8π, Stokes disk-boundary circulation π, and direct six-face cube flux 24 with volume divergence 3×8. For sphere and cylinder tests use regular parameter interiors, with seam/pole boundary exceptions of measure zero. Caller must verify regularity, single coverage, orientation and field smoothness; integrators do not detect singularities or overlaps. All examples idealized; no physical sensor or flow validation. Standard library only.

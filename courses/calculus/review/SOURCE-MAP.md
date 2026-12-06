@@ -99,3 +99,40 @@ Checked official HTML topic/section results: [OpenStax 4.5 chain rule](https://o
 | moments-and-centroids | OpenStax Calculus 1 §6.6; Calculus 2 §2.6; Stewart ET 9e Ch. 8 (TOC) |
 
 Official HTML source scope checked: [OpenStax Vol. 1 Ch. 6 concepts](https://openstax.org/books/calculus-volume-1/pages/6-key-concepts), [equations](https://openstax.org/books/calculus-volume-1/pages/6-key-equations), [arc length and surface area](https://openstax.org/books/calculus-volume-1/pages/6-4-arc-length-of-a-curve-and-surface-area), [moments](https://openstax.org/books/calculus-volume-1/pages/6-6-moments-and-centers-of-mass), [Vol. 2 physical applications](https://openstax.org/books/calculus-volume-2/pages/2-5-physical-applications), [MIT Session 57](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-3-the-definite-integral-and-its-applications/part-b-second-fundamental-theorem-areas-volumes/session-57-how-to-calculate-volumes/), [MIT Unit 4](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-4-techniques-of-integration/), [Stanford topics](https://mathematics.stanford.edu/node/58146/introductory-course-topic-lists), [Stewart publisher TOC](https://faculty.cengage.com/titles/9781337613927). Full Stewart text not inspected. Original derivations and problems; exact subsection links not all independently opened. Physical examples assume idealized models, not deployment or safety certification. General surface integral proof deferred to chapter 10.
+
+## Chapter 8 — Curves and coordinates
+
+| Lesson | Reading |
+|---|---|
+| parametric-curves | OpenStax Calculus 2 §7.1; Stewart ET 9e Ch. 10 (TOC); MIT 18.01SC Session 80; MIT 18.02SC Session 17 |
+| parametric-derivatives-length | OpenStax Calculus 2 §7.2; MIT 18.02SC Sessions 19–20; Stewart ET 9e Ch. 10 (TOC) |
+| polar-graphs | OpenStax Calculus 2 §7.3; MIT 18.01SC Unit 4C Sessions 82,84; Stewart ET 9e Ch. 10 (TOC) |
+| polar-area-and-length | OpenStax Calculus 2 §7.4; MIT 18.01SC Unit 4C; Stewart ET 9e Ch. 10 (TOC) |
+| space-curves | OpenStax Calculus 3 §§3.1–3.4; MIT 18.02SC Sessions 19–20; Stewart ET 9e Ch. 13 (TOC) |
+
+Official public HTML topic/section results: [OpenStax 7.1 parametric equations](https://openstax.org/books/calculus-volume-2/pages/7-1-parametric-equations), [7.2 calculus](https://openstax.org/books/calculus-volume-2/pages/7-2-calculus-of-parametric-curves), [7.3 polar coordinates](https://openstax.org/books/calculus-volume-2/pages/7-3-polar-coordinates), [7.4 polar area/length](https://openstax.org/books/calculus-volume-2/pages/7-4-area-and-arc-length-in-polar-coordinates), [Vol. 3 curvature](https://openstax.org/books/calculus-volume-3/pages/3-3-arc-length-and-curvature), [motion](https://openstax.org/books/calculus-volume-3/pages/3-4-motion-in-space), [MIT single-variable Unit 4C](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-4-techniques-of-integration/part-c-parametric-equations-and-polar-coordinates/), [MIT multivariable Unit 1](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/1.-vectors-and-matrices/), [Stanford introductory courses](https://mathematics.stanford.edu/academics/introductory-math-courses), [Stewart publisher](https://faculty.cengage.com/titles/9781337613927). Stewart full text not inspected. Original examples and derivations; Frenet torsion formula stated with assumptions and verified on helix, general proof beyond scope. Planar conic classification and eccentricity not comprehensively covered. Numerical verification does not prove general curve theorems; browser acceptance pending.
+
+## Chapter 9 — Differential equations
+
+| Lesson | Reading |
+|---|---|
+| ode-modeling | OpenStax Calculus 2 §§4.1–4.2; MIT 18.03SC Unit 1 |
+| separable-odes | OpenStax Calculus 2 §§4.3–4.4; MIT 18.03SC phase lines; Stewart ET 9e Ch. 9 (TOC) |
+| first-order-linear-odes | OpenStax Calculus 2 §4.5; MIT 18.03SC linear ODEs; Stewart ET 9e Ch. 9 (TOC) |
+| second-order-linear-odes | OpenStax Calculus 3 §§7.1–7.3; MIT 18.03SC Unit 2; Stewart ET 9e supplemental Ch. 17 (TOC) |
+| ode-systems-intro | MIT 18.03SC linear systems and phase portraits; Stanford Math 53 (scope) |
+| euler-and-runge-kutta | OpenStax Calculus 2 §4.2 (Euler); MIT 18.03 readings L2; original RK4 stability-polynomial derivation |
+
+Public HTML topic/section references: [OpenStax Ch. 4 equations](https://openstax.org/books/calculus-volume-2/pages/4-key-equations), [4.1](https://openstax.org/books/calculus-volume-2/pages/4-1-basics-of-differential-equations), [4.2](https://openstax.org/books/calculus-volume-2/pages/4-2-direction-fields-and-numerical-methods), [4.3](https://openstax.org/books/calculus-volume-2/pages/4-3-separable-equations), [4.5](https://openstax.org/books/calculus-volume-2/pages/4-5-first-order-linear-equations), [Vol. 3 §7.1](https://openstax.org/books/calculus-volume-3/pages/7-1-second-order-linear-equations), [§7.3](https://openstax.org/books/calculus-volume-3/pages/7-3-applications), [MIT 18.03SC syllabus](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/pages/syllabus/syllabus/), [MIT readings](https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/pages/readings/), [Stanford topics](https://mathematics.stanford.edu/node/58146/introductory-course-topic-lists), [Stewart publisher](https://faculty.cengage.com/works/9781337613927). Stewart TOC and Stanford curriculum scope only; full textbook/handouts not inspected. RK4 scheme and stability polynomial are standard mathematical content, independently worked examples; general order-condition and nonlinear stability proofs, stiffness and implicit methods beyond scope. Passive membrane analogy is not physiological validation. No PDE/Fourier/Laplace coverage or institutional equivalence claimed.
+
+## Chapter 10 — Advanced vector calculus
+
+| Lesson | Reading |
+|---|---|
+| surface-parametrization | OpenStax Calculus 3 §6.6; MIT 18.02SC Unit 4; Stewart ET 9e Ch. 16 (TOC) |
+| scalar-surface-integral | OpenStax Calculus 3 §6.6; MIT 18.02SC Unit 4; Stanford Math 52 scope |
+| oriented-surface-flux | OpenStax Calculus 3 §6.6; MIT 18.02SC Unit 4 |
+| green-theorem-proof | OpenStax Calculus 3 §§6.4–6.5; MIT 18.02SC Unit 3; Stanford Math 52 scope |
+| stokes-divergence-proofs | OpenStax Calculus 3 §§6.7–6.8; MIT 18.02SC Unit 4; Stanford Math 52 scope; Stewart ET 9e Ch. 16 (TOC) |
+
+Public HTML source topics checked: [OpenStax Green](https://openstax.org/books/calculus-volume-3/pages/6-4-greens-theorem), [curl and divergence](https://openstax.org/books/calculus-volume-3/pages/6-5-divergence-and-curl), [surface integrals](https://openstax.org/books/calculus-volume-3/pages/6-6-surface-integrals), [Stokes](https://openstax.org/books/calculus-volume-3/pages/6-7-stokes-theorem), [divergence theorem](https://openstax.org/books/calculus-volume-3/pages/6-8-the-divergence-theorem), [MIT 18.02SC Unit 4](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/4.-triple-integrals-and-surface-integrals-in-3-space/), [Stanford Math 52](https://bulletin-new.stanford.edu/courses/math-52), [Stewart publisher](https://faculty.cengage.com/works/9781337613927). Stewart full text not inspected; Stanford scope only. Original worked examples and classical FTC/Green pullback proofs. General manifold Stokes and complete measure-theoretic area theorem are beyond this course. Orientation, regularity, coverage and singularities explicitly checked. Numerical agreement does not prove a theorem.
