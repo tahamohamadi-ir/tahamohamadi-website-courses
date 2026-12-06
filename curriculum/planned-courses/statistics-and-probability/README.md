@@ -1,0 +1,14 @@
+# Statistics and probability / آمار و احتمال
+
+Planning only: [course specification](course-plan.json) and [lesson outline](lesson-outline.json). Seven chapters, 46 proposed lessons. Not yet LMD content or an official university syllabus.
+
+Start with descriptive analysis, measurement and sampling before probability and inference. Distinguish hand computation from software verification. The 20-observation exercise is a descriptive teaching lab, not a basis for population inference or clinical claims. Use original examples; cite verified sections before writing. MIT 18.05 includes multivariable calculus as a prerequisite, so do not import its mathematical depth uncritically into the beginner route. Provide discrete/intuitive treatment and flag calculus-dependent extensions.
+
+## Readiness criteria
+- Choose summaries and graphs appropriate to measurement scales; explain missingness and sampling bias.
+- Compute conditional probabilities, common distribution probabilities, expectation and variance under stated assumptions.
+- Explain the sampling distribution, interval coverage, p-values, effect sizes and test assumptions without reversing conditional probabilities.
+- Interpret a regression fit, residuals and prediction limits; distinguish association from causation.
+- Submit a reproducible analysis with dataset provenance, uncertainty, limitations and independent numerical checks.
+
+Before authoring, map each lesson to the exact section of OpenStax or MIT 18.05 and add verified sources for gaps such as effect sizes, multiple testing and bootstrap. Keep the original questions and examples independent of source exercises.
