@@ -13,7 +13,7 @@ Independent bilingual learning resources for students, instructors, mentees, eng
 - Existing published slugs and FA/EN URLs are immutable unless a tested migration and redirects are approved. Keep published content separate from authored, reviewed and planned states.
     
 ## Scope / دامنه
-Existing courses are retained under their real slugs. Statistics has 61 authored lessons and calculus has 71. Discrete Mathematics has 14 authored lessons in its first two chapters, with subsequent chapters planned; CMS registration is pending. The 36 future courses have planning workspaces. References and precise section numbers must be verified before authoring; empty sources are intentional. Course-wide prerequisites may be relaxed for a learner who passes a diagnostic or follows a documented lesson-level route.
+Existing courses are retained under their real slugs. Statistics has 61 authored lessons and calculus has 71. Discrete Mathematics has 20 authored lessons in its first three chapters, with subsequent chapters planned; CMS registration is pending. The 36 future courses have planning workspaces. References and precise section numbers must be verified before authoring; empty sources are intentional. Course-wide prerequisites may be relaxed for a learner who passes a diagnostic or follows a documented lesson-level route.
     
 ## Lifecycle / چرخه
 1. Define audience, observable outcomes, boundaries and prerequisites.
