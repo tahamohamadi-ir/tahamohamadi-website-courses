@@ -11,7 +11,7 @@ class StatisticsDraftTests(unittest.TestCase):
     def test_draft_structure(self):
         report = check_course(DRAFT)
         self.assertEqual(report.errors, [])
-        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 21)
+        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 27)
 
     def test_twenty_observations(self):
         x = [8,9,10,10,11,11,12,12,12,13,13,14,14,15,15,16,16,17,18,24]
@@ -83,3 +83,39 @@ class StatisticsDraftTests(unittest.TestCase):
         self.assertAlmostEqual(normal.cdf(12)-normal.cdf(8), 0.6826894921370859)
         self.assertEqual(F(comb(16,3),comb(20,3)), F(28,57))
         self.assertEqual(F(comb(4,2),comb(6,2)), F(2,5))
+
+    def test_expectation_covariance_examples(self):
+        from fractions import Fraction as F
+        from itertools import combinations
+        from math import sqrt
+        xs = [0,1,2]
+        ps = [F(1,2),F(3,10),F(1,5)]
+        mu = sum(x*p for x,p in zip(xs,ps))
+        self.assertEqual(mu,F(7,10))
+        self.assertEqual(10+4*mu,F(64,5))
+        self.assertEqual(sum(p*(x-mu)**2 for x,p in zip(xs,ps)),F(61,100))
+        self.assertEqual(F(1,5)*F(4,5),F(4,25))
+        joint = {(0,0):F(4,10),(0,1):F(2,10),(1,0):F(1,10),(1,1):F(3,10)}
+        ex = sum(x*p for (x,y),p in joint.items())
+        ey = sum(y*p for (x,y),p in joint.items())
+        exy = sum(x*y*p for (x,y),p in joint.items())
+        self.assertEqual(ex,F(2,5))
+        self.assertEqual(ey,F(1,2))
+        self.assertEqual(joint[(1,1)]/ey,F(3,5))
+        self.assertEqual(joint[(0,1)]/(1-ex),F(1,3))
+        cov = exy-ex*ey
+        self.assertEqual(cov,F(1,10))
+        self.assertAlmostEqual(float(cov)/sqrt(float(ex*(1-ex)*ey*(1-ey))),0.408248290463863)
+        self.assertEqual(F(4+4+2*2,4),3)
+        self.assertEqual(F(24,100)/100,F(24,10000))
+        self.assertEqual(F(24,10000)/F(1,100),F(24,100))
+        self.assertEqual(F(9,100),F("0.09"))
+        self.assertEqual(8/sqrt(16),2)
+        self.assertEqual(8/sqrt(64),1)
+        self.assertEqual(12/sqrt(36),2)
+        population = [-4,-2,0,2,4]
+        averages = [F(a+b,2) for a,b in combinations(population,2)]
+        self.assertEqual(sum(x*x for x in population)/5,8)
+        self.assertEqual(sum(averages)/len(averages),0)
+        self.assertEqual(sum(x*x for x in averages)/len(averages),3)
+        self.assertEqual(F(8,2)*F(5-2,5-1),3)
