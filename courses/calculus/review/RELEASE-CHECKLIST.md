@@ -39,3 +39,7 @@ Reviewed 71 principal English worked examples, all 300 bilingual quiz prompts an
 ## Editorial pass 3
 
 Source inventory corrected: before pass 3, 71 plot scenes plus 1 planes3d scene = 72, not 74. After pass 3: 73 plots, 3 planes3d and 2 matrix2d scenes = 78 per locale. Reviewed 71 Persian main worked examples, all Persian practice hints/solutions and visual configurations; focused wording, precision and visualization edits. Native browser rendering, full narrative copyedit and independent review remain pending. See [audit](SCIENTIFIC-AUDIT-03.md).
+
+## Editorial pass 4
+
+Pass 3 CI and CMS dry run passed (47679242819, 47679242821). Added seven expression-driven native scenes, bringing source inventory to 85 per locale (73 plots, 3 planes3d, 2 matrix2d, 7 scene). No new frontend/API widget type required. Browser/staging acceptance remains mandatory; see [visual audit](SCIENTIFIC-AUDIT-04.md).

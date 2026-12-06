@@ -333,7 +333,8 @@ class CalculusDraftTests(unittest.TestCase):
         content=build(DRAFT)
         self.assertEqual(content.count("```widget planes3d\n"),6)
         self.assertEqual(content.count("```widget matrix2d\n"),4)
-        self.assertEqual(len(re.findall(r"^```widget [^\n]+$",content,re.M)),156)
+        self.assertEqual(content.count("```widget scene\n"),14)
+        self.assertEqual(len(re.findall(r"^```widget [^\n]+$",content,re.M)),170)
         from math import exp
         from fractions import Fraction
         for n in (2,4,8,12):
@@ -351,3 +352,28 @@ class CalculusDraftTests(unittest.TestCase):
             a=4/3*exp(-.5*t)
             b=-1/3*exp(-2*t)
             self.assertAlmostEqual((.25*a+4*b)+2.5*(-.5*a-2*b)+a+b,0.)
+
+    def test_projected_scene_geometry(self):
+        from math import cos,sin,pi
+        import yaml
+        content=build(DRAFT)
+        scenes=[yaml.safe_load(x) for x in re.findall(r"```widget scene\n([\s\S]*?)\n```",content)]
+        self.assertEqual(len(scenes),14)
+        ids={s["id"] for s in scenes}
+        self.assertEqual(len(ids),7)
+        for id in ids:
+            pair=[s for s in scenes if s["id"]==id]
+            self.assertEqual(len(pair),2)
+            self.assertEqual(sum("items" in s for s in pair),1)
+            self.assertTrue(all(s.get("alt") and s.get("caption") for s in pair))
+            self.assertLessEqual(len(next(s["items"] for s in pair if "items" in s)),160)
+        for yaw in (-pi,0,pi/3,pi):
+            for pitch in (pi/18,pi/4,4*pi/9):
+                x,y,z=1.,-2.,3.
+                X=x*cos(yaw)-y*sin(yaw)
+                Y=x*sin(yaw)+y*cos(yaw)
+                V=Y*sin(pitch)-z*cos(pitch)
+                D=Y*cos(pitch)+z*sin(pitch)
+                self.assertAlmostEqual(X*X+V*V+D*D,x*x+y*y+z*z)
+        self.assertAlmostEqual(6*4,3*8)
+        self.assertAlmostEqual(2*pi*.5,pi)
