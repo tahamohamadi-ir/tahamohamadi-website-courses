@@ -31,8 +31,8 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install pyyaml
@@ -52,14 +52,28 @@ jobs:
           for dir in courses/*/; do
             slug=$(basename "$dir")
             python scripts/lmdkit.py build "$slug"
-            code=$(curl -sS -o out.json -w '%{http_code}' --max-time 300 \
-              -H "Authorization: Bearer $TOKEN" \
-              -H "Content-Type: text/plain; charset=utf-8" \
-              --data-binary "@dist/$slug.bundle.lmd" \
-              --url-query "course=$slug" \
-              --url-query "source=$GITHUB_REPOSITORY:courses/$slug" \
-              --url-query "dryRun=$DRY" \
-              "$URL") || code=000
+            # A sync is safe to repeat (the same bundle is planned again), so a
+            # gateway error or a dropped connection is retried twice.
+            for attempt in 1 2 3; do
+              code=$(curl -sS -o out.json -w '%{http_code}' --max-time 300 \
+                -H "Authorization: Bearer $TOKEN" \
+                -H "Content-Type: text/plain; charset=utf-8" \
+                --data-binary "@dist/$slug.bundle.lmd" \
+                --url-query "course=$slug" \
+                --url-query "source=$GITHUB_REPOSITORY:courses/$slug" \
+                --url-query "dryRun=$DRY" \
+                "$URL") || code=000
+              case "$code" in
+                000|502|503|504)
+                  if [ "$attempt" -lt 3 ]; then
+                    echo "::warning::$slug: the site answered $code, retrying (attempt $attempt of 3)"
+                    sleep $((attempt * 30))
+                    continue
+                  fi
+                  ;;
+              esac
+              break
+            done
             python scripts/sync_report.py "$slug" "$code" out.json >> "$GITHUB_STEP_SUMMARY" || true
             python scripts/sync_report.py "$slug" "$code" out.json || true
             if [ "$code" != 200 ]; then
