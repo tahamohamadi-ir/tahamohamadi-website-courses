@@ -11,13 +11,13 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(check_course(DRAFT).errors,[])
         content=build(DRAFT)
         slugs=re.findall(r'^@@@ lesson\nslug: "([^"]+)"',content,re.M)
-        self.assertEqual(len(slugs),56)
+        self.assertEqual(len(slugs),62)
         outline=json.loads((PLAN/"lesson-outline.json").read_text(encoding="utf-8"))
         self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),71)
         self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"] for item in c["lessons"] if item["status"]=="authored-draft"]])
-        self.assertEqual(content.count("```quiz\n"),448)
-        self.assertEqual(content.count("```widget plot\n"),112)
-        self.assertEqual(content.count("```cards\n"),112)
+        self.assertEqual(content.count("```quiz\n"),496)
+        self.assertEqual(content.count("```widget plot\n"),124)
+        self.assertEqual(content.count("```cards\n"),124)
         self.assertFalse((ROOT/"curriculum/drafts/calculus").exists())
     def test_examples(self):
         self.assertEqual(sqrt(9),3)
@@ -178,7 +178,7 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(2*3**2,18)
         with self.assertRaises(ValueError): lab["gradient_descent"](cal,(0,0),0,1)
     def test_chapter_assessments(self):
-        for ch,n in enumerate((7,8,8,6,8,7,7,5),1):
+        for ch,n in enumerate((7,8,8,6,8,7,7,5,6),1):
             for lang in ("fa","en"):
                 for typ in ("QUESTIONS","ANSWERS"):
                     path=DRAFT/"assessments"/f"CH{ch:02d}-{typ}.{lang}.md"
@@ -243,3 +243,30 @@ class CalculusDraftTests(unittest.TestCase):
         with self.assertRaises(ValueError): lab["cartesian_to_polar"](0,0)
         with self.assertRaises(ValueError): lab["curvature"]((0,0,0),(1,0,0))
         with self.assertRaises(ValueError): lab["torsion"]((1,0,0),(0,0,0),(0,0,0))
+
+    def test_odes(self):
+        from math import exp, log2
+        lab=runpy.run_path(str(DRAFT/"labs/ode_lab.py"))
+        integrate=lab["integrate"]
+        f=lambda t,y:(-y[0],)
+        self.assertAlmostEqual(integrate(f,0,.5,(1,),1,"euler")[-1][1][0],.5)
+        self.assertAlmostEqual(integrate(f,0,.5,(1,),1,"rk4")[-1][1][0],233/384)
+        self.assertAlmostEqual(integrate(lambda t,y:(-4*y[0],),0,.25,(1,),1)[-1][1][0],3/8)
+        self.assertAlmostEqual(integrate(lambda t,y:(2*y[0],),0,.2,(1,),2,"euler")[-1][1][0],1.44)
+        for method,target in (("euler",1),("rk4",4)):
+            e1,e2=lab["decay_errors"](20,method),lab["decay_errors"](40,method)
+            self.assertLess(abs(log2(e1/e2)-target),.12)
+        for h,R in ((.1,0),(.2,-1),(.3,-2)):
+            self.assertAlmostEqual(lab["stability_factor"](-10*h,"euler"),R)
+            y=integrate(lambda t,y:(-10*y[0],),0,10*h,(1,),10,"euler")[-1][1][0]
+            self.assertAlmostEqual(y,R**10,places=7)
+        self.assertGreater(abs(lab["stability_factor"](-4,"rk4")),1)
+        self.assertAlmostEqual(lab["logistic"](0,1,10,1),1)
+        self.assertEqual(lab["logistic"](3,0,10,1),0)
+        self.assertAlmostEqual(integrate(lambda t,y:(y[0]*(1-y[0]/10),),0,3,(1,),300)[-1][1][0],lab["logistic"](3,1,10,1),places=7)
+        state=integrate(lambda t,z:(z[1],-3*z[1]-2*z[0]),0,2,(1,0),200)[-1][1]
+        self.assertAlmostEqual(state[0],2*exp(-2)-exp(-4),places=7)
+        self.assertAlmostEqual(state[1],-2*exp(-2)+2*exp(-4),places=7)
+        with self.assertRaises(ValueError): integrate(f,0,1,(1,),0)
+        with self.assertRaises(ValueError): integrate(lambda t,y:(1,2),0,1,(1,),10)
+        with self.assertRaises(ValueError): integrate(f,0,1,(1,),10,"invalid")

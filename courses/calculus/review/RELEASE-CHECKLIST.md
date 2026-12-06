@@ -15,3 +15,7 @@ OpenStax and MIT OCW are the mathematical references. Stewart and Stanford infor
 ## Proposed Chapter 8 update
 
 Five supplemental lessons bring the proposed source bundle to 56 of 71 lessons in eight chapters, with 224 in-lesson quiz items per locale, 56 separate assessment questions per locale and 197 glossary terms. Prior rehearsal above covered 51 lessons only; do not treat it as acceptance of Chapter 8. This update requires repository CI, CMS dry run, actual visual/mobile checks and controlled publication. Component plots are not 3D views. Independent scientific review remains pending; conic sections and full derivation of torsion remain additional scope.
+
+## Proposed Chapter 9 update
+
+Six supplemental ODE lessons bring proposed source to 62 of 71 lessons in nine chapters; 248 quiz items and 62 standalone chapter assessment questions per locale; 225 glossary entries. Numerical tests check analytic references, observed convergence and stability counterexamples. Introductory ODE coverage, not comprehensive differential equations/control theory. Prior CMS rehearsal covered earlier snapshots only. New CI, CMS dry run, browser rendering and controlled publication remain required.

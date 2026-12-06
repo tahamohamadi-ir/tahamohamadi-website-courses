@@ -29,3 +29,7 @@ Run `python labs/applications_lab.py`. Compare washer and shell volumes with 16�
 ## Chapter 8 / فصل هشتم
 
 Run `python labs/curves_lab.py`. Compare a circle traced once with twice (area integral counts multiplicity), one rose petal, graph arc length, signed-radius conversion and helix curvature/torsion. `sample_path` can export ordered coordinate samples; no actual robot execution. For optional visualization use a plotting library externally, plot coordinates with equal spatial scale, show arrows/order and distinguish time from a geometric parameter. Standard-library numerical checks do not prove general theorems or establish trajectory safety.
+
+## Chapter 9 / فصل نهم
+
+Run `python labs/ode_lab.py`. Compare Euler and RK4 for n=10,20,40,80 on y'=-y, [0,1]. Estimate observed order log₂(E_h/E_{h/2}); ratios approach 2 and 16, not exactly equal at finite h. For y'=-10y compare h=.1,.2,.3: decaying, neutral oscillation, unstable Euler modes. Compare logistic analytic reference and damped oscillator. Synthetic examples, not real-time control or neural simulation solver. Fixed steps only; no adaptive error guarantee, stiffness detection or event handling. Standard library only.
