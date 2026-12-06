@@ -1,4 +1,4 @@
-"""Numerical and structure checks for the calculus draft."""
+"""Numerical and structure checks for the released calculus source."""
 import json,re,runpy,unittest
 from math import sqrt,sin,pi,log
 from pathlib import Path
@@ -18,7 +18,7 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(content.count("```quiz\n"),408)
         self.assertEqual(content.count("```widget plot\n"),102)
         self.assertEqual(content.count("```cards\n"),102)
-        self.assertFalse((ROOT/"courses/calculus").exists())
+        self.assertFalse((ROOT/"curriculum/drafts/calculus").exists())
     def test_examples(self):
         self.assertEqual(sqrt(9),3)
         self.assertEqual(2*3**2+1,19)
