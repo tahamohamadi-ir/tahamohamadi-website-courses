@@ -11,7 +11,7 @@ class StatisticsDraftTests(unittest.TestCase):
     def test_draft_structure(self):
         report = check_course(DRAFT)
         self.assertEqual(report.errors, [])
-        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 40)
+        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 46)
 
     def test_twenty_observations(self):
         x = [8,9,10,10,11,11,12,12,12,13,13,14,14,15,15,16,16,17,18,24]
@@ -192,3 +192,46 @@ class StatisticsDraftTests(unittest.TestCase):
         self.assertEqual(holm([F(5,1000),F(2,100),F(4,100)]),3)
         self.assertEqual(2*tail(5,4),F(3,8))
         self.assertEqual(2*tail(6,6),F(1,32))
+
+    def test_regression_capstone(self):
+        import csv
+        import runpy
+        import io
+        from contextlib import redirect_stdout
+        from math import sqrt
+        from statistics import mean, correlation, linear_regression
+        with (DRAFT/"labs"/"regression-synthetic.csv").open(newline="",encoding="utf-8") as f:
+            rows=list(csv.DictReader(f))
+        train=[(int(r["load"]),int(r["latency_ms"])) for r in rows if r["split"]=="train"]
+        test=[(int(r["load"]),int(r["latency_ms"])) for r in rows if r["split"]=="test"]
+        self.assertEqual(len({r["id"] for r in rows}),8)
+        x,y=zip(*train)
+        fit=linear_regression(x,y)
+        self.assertAlmostEqual(fit.slope,2)
+        self.assertAlmostEqual(fit.intercept,1)
+        self.assertAlmostEqual(correlation(x,y),20/sqrt(440))
+        residuals=[b-fit.intercept-fit.slope*a for a,b in train]
+        self.assertEqual(residuals,[1,-1,0,-1,1])
+        self.assertEqual(sum(a*e for a,e in zip(x,residuals)),0)
+        sse=sum(e*e for e in residuals)
+        self.assertEqual(sse,4)
+        self.assertAlmostEqual(1-sse/sum((v-mean(y))**2 for v in y),10/11)
+        h=1/5+(1-mean(x))**2/10
+        self.assertAlmostEqual(h,.6)
+        self.assertAlmostEqual(1/(2*(4/3))*h/(1-h)**2,1.40625)
+        self.assertAlmostEqual(linear_regression(x[1:],y[1:]).slope,2.5)
+        self.assertAlmostEqual(3.182*sqrt(4/3*.2),1.643,places=3)
+        self.assertAlmostEqual(3.182*sqrt(4/3*1.2),4.025,places=3)
+        self.assertAlmostEqual(2/sqrt(4/30),sqrt(30))
+        self.assertAlmostEqual(2-3.182*sqrt(4/30),.838,places=3)
+        self.assertAlmostEqual(2+3.182*sqrt(4/30),3.162,places=3)
+        errors=[b-fit.intercept-fit.slope*a for a,b in test]
+        base=[b-mean(y) for a,b in test]
+        self.assertEqual(mean(abs(e) for e in errors),1)
+        self.assertEqual(sqrt(mean(e*e for e in errors)),1)
+        self.assertAlmostEqual(mean(abs(e) for e in base),5/3)
+        self.assertAlmostEqual(sqrt(mean(e*e for e in base)),sqrt(11/3))
+        with redirect_stdout(io.StringIO()):
+            result=runpy.run_path(str(DRAFT/"labs"/"regression_capstone.py"))
+        self.assertEqual(result["train"],train)
+        self.assertEqual(result["test"],test)
