@@ -1,6 +1,6 @@
 # Chapter 10 self-check — 35 minutes, 15 points
 
-1. For r=(u,v,3u+4v), upward normal and area factor? (3 points)
+1. For r=(u,v,3u+4v), upward cross-product normal N, upward unit normal n and area factor? (3 points)
 
 2. Mass of flat shell z=0 over unit square with ρ=2+x+y? (3 points)
 
