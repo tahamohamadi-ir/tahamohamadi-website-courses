@@ -1,0 +1,3 @@
+# Assessment pack (draft)
+
+Seven chapter checks (4 items each), one midterm (8 items covering chapters 1–4), one final (14 items covering all seven chapters): 50 new bilingual items. Separate student and instructor versions, suggested timing and scoring. Questions are original; each links to an existing lesson slug. JSON is editorial data, not a CMS import format. The 46-lesson LMD baseline and publication registry are unchanged. This is a compact first assessment pass, not an exhaustive item bank or independently validated exam. For self-study, review referenced lessons after errors; a suggested readiness threshold is 80%, not an official grade or psychometric cut score.

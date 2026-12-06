@@ -235,3 +235,40 @@ class StatisticsDraftTests(unittest.TestCase):
             result=runpy.run_path(str(DRAFT/"labs"/"regression_capstone.py"))
         self.assertEqual(result["train"],train)
         self.assertEqual(result["test"],test)
+
+    def test_review_pack(self):
+        import json
+        from statistics import NormalDist
+        data=json.loads((DRAFT/"assessments/question-bank.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(data["exams"]),9)
+        questions=[q for e in data["exams"] for q in e["questions"]]
+        self.assertEqual(len(questions),50)
+        self.assertEqual(len({q["id"] for q in questions}),50)
+        manifest=json.loads((DRAFT/"course.json").read_text(encoding="utf-8"))
+        import re
+        slugs=set()
+        quiz_ids=set()
+        for name in manifest["files"]:
+            if not name.startswith("chapters/"): continue
+            content=(DRAFT/name).read_text(encoding="utf-8")
+            slugs.update(re.findall(r'^@@@ lesson\nslug: "([^"]+)"',content,re.M))
+            for lesson in content.split("@@@ lesson\n")[1:]:
+                fa,en=lesson.split("@@@ en\n",1)
+                ids=lambda s:re.findall(r'(?m)^```quiz\nid: "([^"]+)"',s)
+                self.assertEqual(ids(fa),ids(en))
+                for qid in ids(fa):
+                    self.assertNotIn(qid,quiz_ids)
+                    quiz_ids.add(qid)
+        self.assertEqual(len(slugs),46)
+        self.assertEqual(len(quiz_ids),184)
+        for q in questions:
+            self.assertIn(q["lesson"],slugs)
+            self.assertTrue(q["prompt"]["fa"] and q["prompt"]["en"])
+            self.assertTrue(q["solution"]["fa"] and q["solution"]["en"])
+            self.assertEqual(q["points"],4 if q["answer"] is None else 2)
+        for lang in ("fa","en"):
+            for name in ("QUESTIONS","ANSWERS"):
+                self.assertTrue((DRAFT/f"assessments/{name}.{lang}.md").is_file())
+            self.assertTrue((DRAFT/f"review/FORMULAS.{lang}.md").is_file())
+        z=NormalDist().inv_cdf(.95)
+        self.assertAlmostEqual(1-NormalDist().cdf(z-3),.912315,places=6)

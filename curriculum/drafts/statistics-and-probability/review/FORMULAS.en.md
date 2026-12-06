@@ -1,0 +1,161 @@
+# Formula reference
+
+This sheet does not replace assumptions and derivations in the lessons. Notation follows the course.
+
+## 1. Description and measurement
+
+$$\bar x=\frac1n\sum_i x_i$$
+
+Numerical mean; n>0.
+
+$$s^2=\frac{\sum_i(x_i-\bar x)^2}{n-1},\quad s=\sqrt{s^2}$$
+
+Sample n>1; variance unbiased under iid finite variance.
+
+$$IQR=Q_3-Q_1$$
+
+Median-of-halves convention; report software convention.
+
+$$d_i=f_i/(nw_i)$$
+
+Relative-frequency histogram height for positive width.
+
+## 2. Probability
+
+$$P(A^c)=1-P(A),\quad P(A\cup B)=P(A)+P(B)-P(A\cap B)$$
+
+Inclusive union.
+
+$$P(A\mid B)=P(A\cap B)/P(B)$$
+
+Requires P(B)>0.
+
+$$P(A\cap B)=P(A)P(B)$$
+
+Independence criterion.
+
+$$\binom nr=\frac{n!}{r!(n-r)!}$$
+
+Unordered, without repetition.
+
+$$P(H\mid E)=\frac{P(E\mid H)P(H)}{\sum_i P(E\mid H_i)P(H_i)}$$
+
+Positive-probability partition containing H; positive denominator.
+
+## 3. Distributions
+
+$$F(x)=P(X\le x),\quad P(a<X\le b)=F(b)-F(a)$$
+
+CDF for any law.
+
+$$p_X(k)=P(X=k),\quad\sum_k p_X(k)=1$$
+
+Discrete PMF.
+
+$$P(a<X<b)=\int_a^b f(x)\,dx$$
+
+Density model.
+
+$$P(X=k)=\binom nk p^k(1-p)^{n-k}$$
+
+Binomial: n independent common-p trials.
+
+$$P(X=k)=e^{-\lambda}\lambda^k/k!$$
+
+Poisson λ>0; nonnegative integer k.
+
+$$z=(x-\mu)/\sigma$$
+
+σ>0; standardizing does not imply normality.
+
+## 4. Moments and sampling
+
+$$E[X]=\sum_x xp(x),\quad Var(X)=E[X^2]-E[X]^2$$
+
+Absolute integrability; finite second moment for variance.
+
+$$Cov(X,Y)=E[XY]-E[X]E[Y]$$
+
+Finite second moments.
+
+$$Var(aX+bY)=a^2Var(X)+b^2Var(Y)+2abCov(X,Y)$$
+
+Include covariance.
+
+$$SE(\bar X)=\sigma/\sqrt n$$
+
+iid; not generally valid for dependent data.
+
+$$P(|\bar X-\mu|\ge\epsilon)\le\sigma^2/(n\epsilon^2)$$
+
+iid finite variance, ε>0.
+
+$$\sqrt n(\bar X-\mu)/\sigma\xrightarrow{d}N(0,1)$$
+
+Classical iid CLT with positive finite variance.
+
+## 5. Estimation
+
+$$Bias(T)=E[T]-\theta,\quad MSE=Var(T)+Bias(T)^2$$
+
+Finite second moment.
+
+$$\hat p_{MLE}=k/n$$
+
+iid Bernoulli n>0.
+
+$$\bar X\pm z_{1-\alpha/2}\sigma/\sqrt n$$
+
+iid normal known σ; or justified approximation.
+
+$$\bar X\pm t_{n-1,1-\alpha/2}s/\sqrt n$$
+
+iid normal unknown σ, s>0.
+
+$$\frac{\hat p+z^2/(2n)\pm z\sqrt{\hat p(1-\hat p)/n+z^2/(4n^2)}}{1+z^2/n}$$
+
+Approximate Wilson binomial interval; critical z.
+
+## 6. Hypothesis tests
+
+$$t=(\bar X-\mu_0)/(s/\sqrt n)$$
+
+One-sample, df=n−1 under iid normal model.
+
+$$t=\frac{\bar X_1-\bar X_2-\Delta_0}{\sqrt{v_1+v_2}},\quad v_i=s_i^2/n_i$$
+
+Welch independent groups; approximate df in lesson 6.5.
+
+$$Power(\delta)=1-\Phi(z_{1-\alpha}-\delta\sqrt n/\sigma)$$
+
+Right-sided known-σ iid normal z test only.
+
+$$\alpha/m$$
+
+Bonferroni with valid p-values; Holm uses sequential thresholds.
+
+$$d=(\bar X_1-\bar X_2)/s_p,\quad d_z=\bar D/s_D$$
+
+Independent pooled SD and paired design respectively; scales differ.
+
+## 7. Regression
+
+$$b_1=S_{xy}/S_{xx},\quad b_0=\bar y-b_1\bar x$$
+
+Simple OLS with intercept and Sxx>0.
+
+$$e_i=y_i-\hat y_i,\quad SSE=\sum e_i^2,\quad R^2=1-SSE/SST$$
+
+SST>0; test R² can be negative.
+
+$$s_e=\sqrt{SSE/(n-2)},\quad h_0=1/n+(x_0-\bar x)^2/S_{xx}$$
+
+Simple model n>2; predictor leverage factor.
+
+$$\hat y_0\pm t_*s_e\sqrt{h_0},\quad \hat y_0\pm t_*s_e\sqrt{1+h_0}$$
+
+Mean CI and individual PI; classical normal model, t* df=n−2.
+
+$$MAE=\frac{\sum|e_i|}{n},\quad RMSE=\sqrt{\frac{\sum e_i^2}{n}}$$
+
+Held-out errors from frozen model.
