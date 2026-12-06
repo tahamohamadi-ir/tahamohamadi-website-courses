@@ -1,3 +1,3 @@
 # Continuity and intermediate value theorem / پیوستگی و قضیه مقدار میانی
 
-Status: planned, no authored content. Chapter 1. Define source sections, prerequisites, learning objectives, original examples, interactive scene, exercises and tests before writing LMD. Actual lesson belongs in curriculum/drafts/calculus/chapters/.
+Status: authored draft, not published. Source: OpenStax Calculus 1 §2.4; MIT 18.01SC Session 4. [Chapter bundle](../../../../../../drafts/calculus/chapters/01-functions-and-limits.lmd).

@@ -1,3 +1,3 @@
 # Functions, domains and ranges / تابع، دامنه و برد
 
-Status: planned, no authored content. Chapter 1. Define source sections, prerequisites, learning objectives, original examples, interactive scene, exercises and tests before writing LMD. Actual lesson belongs in curriculum/drafts/calculus/chapters/.
+Status: authored draft, not published. Source: OpenStax Calculus 1 §§1.1–1.2, 1.4. [Chapter bundle](../../../../../../drafts/calculus/chapters/01-functions-and-limits.lmd).
