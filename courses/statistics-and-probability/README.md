@@ -2,7 +2,7 @@
 
 Sixty-one bilingual LMD lessons cover seven core chapters and three optional supplements, with 244 quiz blocks and 183 review cards per locale, thirty-seven interactive plots, twenty-four educational charts, and 187 glossary terms. The descriptive lab pairs a synthetic worked example with a field exercise using 20 observations collected by the reader.
 
-The course remains an authoring draft. See the [editorial review record](review/AUDIT-02.md) and [release checklist](RELEASE-CHECKLIST.md). Run `python scripts/lmdkit.py check curriculum/drafts/statistics-and-probability` to validate the source.
+See the [editorial review record](review/AUDIT-02.md) and [release checklist](RELEASE-CHECKLIST.md). Run `python scripts/lmdkit.py check courses/statistics-and-probability` to validate the source.
 
 ## Section-level source map
 
@@ -65,4 +65,4 @@ Four bilingual [lessons](chapters/10-supplement-longitudinal-and-missing.lmd), 1
 
 ## Cross-software laboratory
 
-[Software lab guide](labs/software/README.md): common numerical examples for Python, base R and SPSS, fixed reference answers, actual MixedLM fitting and Bayesian normal-regression outcome imputation in Python. Dedicated CI verifies Python and R execution. SPSS syntax is not executed by CI. No publication change.
+The [software lab guide](labs/software/README.md) provides shared Python, R and SPSS examples with reference answers, plus synthetic mixed-model and outcome-imputation labs in Python. Dedicated CI verifies Python and R execution. Licensed SPSS execution remains pending.

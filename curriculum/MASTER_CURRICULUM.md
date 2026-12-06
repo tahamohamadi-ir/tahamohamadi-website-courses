@@ -13,7 +13,7 @@ Independent bilingual learning resources for students, instructors, mentees, eng
 - Existing published slugs and FA/EN URLs are immutable unless a tested migration and redirects are approved. Keep published content separate from authored, reviewed and planned states.
     
 ## Scope / دامنه
-Existing courses are retained under their real slugs. Of 37 planned courses, statistics has a nonpublished authoring draft; the other 36 have planning and authoring scaffolds, not authored lessons. References and precise section numbers must be verified before authoring; empty sources are intentional. Course-wide prerequisites may be relaxed for a learner who passes a diagnostic or follows a documented lesson-level route.
+Existing courses are retained under their real slugs. Statistics has 61 authored lessons. The 36 future courses have planning workspaces. References and precise section numbers must be verified before authoring; empty sources are intentional. Course-wide prerequisites may be relaxed for a learner who passes a diagnostic or follows a documented lesson-level route.
     
 ## Lifecycle / چرخه
 1. Define audience, observable outcomes, boundaries and prerequisites.
@@ -26,8 +26,8 @@ Existing courses are retained under their real slugs. Of 37 planned courses, sta
 Follow [AUTHORING](../AUTHORING.md), [quality gates](../standards/QUALITY-GATES.md), [citation and rights](../standards/CITATION-AND-RIGHTS.md), [accessibility](../standards/ACCESSIBILITY.md) and [teacher and mentoring guide](../standards/TEACHING-AND-MENTORING.md). A green check is not independent scientific peer review or verification of live deployment. Do not label a planned course as available.
     
 ## Priorities / اولویت
-Maintain the three authored courses first. Next: probability/statistics, calculus, Python where needed, signal processing, sensing, robotics and control, then ML/robot learning in dependency order. Other tracks remain available independently. Project priorities reflect technical learning goals, not a confirmed industrial research assignment.
+Maintain the authored courses first. Next: calculus, Python where needed, signal processing, sensing, robotics and control, then ML/robot learning in dependency order. Other tracks remain available independently. Project priorities reflect technical learning goals, not a confirmed industrial research assignment.
 
 ## Authoring workspaces
 
-See [WORKSPACES.md](WORKSPACES.md) for course and chapter directories, editorial lesson planning, and publication boundaries. Initial scaffolds cover 36 future courses and 215 chapters. Existing statistics draft remains separate.
+See [WORKSPACES.md](WORKSPACES.md) for course and chapter directories, editorial lesson planning, and publication boundaries. Initial scaffolds cover 36 future courses and 215 chapters. The Statistics and Probability course has its own authored course folder.

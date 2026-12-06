@@ -5,7 +5,7 @@ from statistics import mean, median, multimode, variance, stdev
 from lmdkit import check_course, build
 
 ROOT = Path(__file__).resolve().parents[1]
-DRAFT = ROOT / "curriculum" / "drafts" / "statistics-and-probability"
+DRAFT = ROOT / "courses" / "statistics-and-probability"
 
 class StatisticsDraftTests(unittest.TestCase):
     def test_draft_structure(self):

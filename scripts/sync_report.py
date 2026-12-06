@@ -16,7 +16,10 @@ def main(slug: str, code: str, path: str) -> int:
     except (OSError, ValueError):
         print(f"### {slug}: HTTP {code}, no readable answer\n")
         return 1
-    mode = "dry run" if data.get("dryRun") else "synced"
+    if code != "200" or data.get("ok") is False:
+        mode = "failed"
+    else:
+        mode = "dry run" if data.get("dryRun") else "synced"
     print(f"### {slug}: HTTP {code} ({mode})\n")
     if data.get("message"):
         print(f"- {data['message']}")
@@ -39,7 +42,7 @@ def main(slug: str, code: str, path: str) -> int:
     for title, items in rows:
         if items:
             print(f"- {title} ({len(items)}): {', '.join(items)}")
-    if not data.get("dryRun") and data.get("ok"):
+    if mode == "synced" and data.get("ok"):
         built = "requested" if data.get("rebuildRequested") else "not needed"
         print(f"- Site rebuild: {built}")
     print()
