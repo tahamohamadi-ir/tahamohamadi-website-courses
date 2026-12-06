@@ -1,0 +1,1993 @@
+@@@ bundle
+version: 2
+course: "calculus"
+@@@
+@@@ chapter
+slug: "ch3"
+position: 3
+source_ref: "OpenStax Calculus 1 Ch. 5–6; Calculus 2 Ch. 3; MIT 18.01SC Units 3–4; Stewart ET 9e Ch. 5–7 (TOC); Stanford introductory topic lists"
+@@@
+@@@ fa
+title: "انتگرال"
+summary: "انباشت، قضیه اساسی، روش‌های تحلیلی و تقریب عددی."
+@@@
+@@@ en
+title: "Integration"
+summary: "Accumulation, fundamental theorem, analytic methods and numerical approximation."
+@@@
+@@@ lesson
+slug: "riemann-sums"
+chapter: "ch3"
+minutes: 45
+source_ref: "OpenStax Calculus 1 §5.1; Stewart ET 9e Ch. 5 (TOC); MIT 18.01SC Unit 3"
+concepts: ["partition","riemann-sum","mesh","definite-integral"]
+requires: ["continuity-and-ivt"]
+@@@
+@@@ fa
+title: "مجموع ریمان"
+summary: "مجموع چپ، راست و میانی را محاسبه کن. حد مجموع ریمان و نقش ریز شدن افراز را توضیح بده."
+objectives: ["مجموع چپ، راست و میانی را محاسبه کن.","حد مجموع ریمان و نقش ریز شدن افراز را توضیح بده."]
+@@@
+## پیش‌بینی
+
+یک حسگر در بازه‌های زمانی مساوی سرعت را اندازه می‌گیرد. چگونه مسافت علامت‌دار را از ثبت‌های گسسته تقریب می‌زنیم؟
+
+::::predict
+```quiz
+id: "ch3-l01-p1"
+type: "tf"
+answer: false
+tags: ["partition"]
+prompt: "برای تابع صعودی روی بازه، مجموع راست با افراز یکنواخت از مجموع چپ کمتر است."
+explain: "ارتفاع راست هر قطعه بیشتر یا برابر است."
+```
+
+:::reveal
+ارتفاع راست هر قطعه بیشتر یا برابر است.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+مساحت هدف زیر x² روی [0,1] و نقاط افراز چهارقسمتی؛ نقاط، نمونه‌های مستطیل‌ها هستند نه رسم مستطیل.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l01-s1"
+fns: ["x^2"]
+x: [0,1.2]
+y: [0,1.5]
+shade: {"fn":0,"from":0,"to":1}
+points: [[0,0,"0"],[0.25,0.0625,"1"],[0.5,0.25,"2"],[0.75,0.5625,"3"],[1,1,"4"]]
+caption: "مساحت هدف زیر x² روی [0,1] و نقاط افراز چهارقسمتی؛ نقاط، نمونه‌های مستطیل‌ها هستند نه رسم مستطیل."
+alt: "مساحت هدف زیر x² روی [0,1] و نقاط افراز چهارقسمتی؛ نقاط، نمونه‌های مستطیل‌ها هستند نه رسم مستطیل."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+افراز $a=x_0<x_1<\cdots<x_n=b$ با عرض $\Delta x_i=x_i-x_{i-1}$ و نقاط نمونه $\xi_i\in[x_{i-1},x_i]$، مجموع $S=\sum_{i=1}^n f(\xi_i)\Delta x_i$ می‌دهد. مش افراز $\max_i\Delta x_i$ است. برای تابع پیوسته روی بازه بسته، وقتی مش به صفر رود، همه انتخاب‌های نقاط نمونه به یک حد می‌رسند؛ این انتگرال ریمان است. دلیل وجود برای تابع پیوسته: پیوستگی یکنواخت باعث می‌شود نوسان f روی هر قطعه به طور یکنواخت کوچک باشد، پس تفاوت مجموع‌های بالا و پایین حداکثر (b−a) ضربدر بیشترین نوسان است و به صفر می‌رود. برای افراز یکنواخت $h=(b-a)/n$، انتخاب چپ $a+(i-1)h$، راست $a+ih$ و میانی $a+(i-1/2)h$ است. اگر f≥0، حاصل مساحت زیر نمودار است؛ در حالت عمومی علامت دارد. تعداد نقاط زیاد به تنهایی کافی نیست اگر مش کوچک نشود. واحد حاصل، واحد f ضربدر واحد x است.
+:::
+
+## مثال حل‌شده
+
+::::example
+برای x² روی [0,1]، مجموع چپ و راست با n=4 و حد مجموع راست را پیدا کن.
+
+:::solution
+1. h=1/4؛ چپ: (0²+1²+2²+3²)/64=14/64=7/32.
+2. راست: (1²+2²+3²+4²)/64=30/64=15/32.
+3. برای n عمومی $R_n=\sum_{i=1}^n i^2/n^3=(n+1)(2n+1)/(6n^2)\to1/3$.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+برای تابع منفی، مجموع منفی است؛ مساحت هندسی با قدرمطلق فرق دارد. نتیجه یک n متناهی لزوماً مقدار دقیق نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l01-q1"
+type: "numeric"
+answer: 3
+tol: 0.000001
+tags: ["partition"]
+prompt: "مجموع راست x روی [0,2] با n=2؟"
+explain: "h=1، ارتفاع‌ها ۱ و ۲."
+```
+
+```quiz
+id: "ch3-l01-q2"
+type: "tf"
+answer: true
+tags: ["partition"]
+prompt: "در تعریف حد ریمان، بزرگ‌ترین عرض قطعه باید به صفر برود."
+explain: "مش افراز معیار است."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch3-l01-q3"
+type: "numeric"
+answer: 2.5
+tol: 0.000001
+tags: ["partition"]
+prompt: "مجموع میانی x² روی [0,2] با n=2؟"
+explain: "0.5²+1.5²=2.5."
+```
+
+:::hint
+عرض هر قطعه ۱ است.
+:::
+:::hint
+نقاط میانی ۰٫۵ و ۱٫۵.
+:::
+:::solution
+1. f(.5)=.25.
+2. f(1.5)=2.25.
+3. مجموع ۲٫۵.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **مش؟** بزرگ‌ترین عرض قطعه.
+- **مجموع ریمان؟** جمع مقدار نمونه ضربدر عرض.
+- **حد برای تابع پیوسته؟** مستقل از انتخاب نقاط نمونه با مش رو به صفر.
+:::
+
+```cards
+- {"id":"ch3-l01-c1","kind":"why","q":"مش؟","a":"بزرگ‌ترین عرض قطعه."}
+- {"id":"ch3-l01-c2","kind":"apply","q":"مجموع ریمان؟","a":"جمع مقدار نمونه ضربدر عرض."}
+- {"id":"ch3-l01-c3","kind":"apply","q":"حد برای تابع پیوسته؟","a":"مستقل از انتخاب نقاط نمونه با مش رو به صفر."}
+```
+
+@@@ en
+title: "Riemann sums"
+summary: "Compute left, right and midpoint sums. Explain the Riemann-sum limit and mesh refinement."
+objectives: ["Compute left, right and midpoint sums.","Explain the Riemann-sum limit and mesh refinement."]
+@@@
+## Predict
+
+A sensor records velocity at equal time intervals. How can discrete readings approximate signed displacement?
+
+::::predict
+```quiz
+id: "ch3-l01-p1"
+prompt: "For an increasing function on an interval, the uniform right sum is smaller than the left sum."
+explain: "Each right endpoint is at least as high."
+```
+
+:::reveal
+Each right endpoint is at least as high.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Target area under x² on [0,1] with four-part partition tags; dots mark sample positions, not drawn rectangles.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l01-s1"
+caption: "Target area under x² on [0,1] with four-part partition tags; dots mark sample positions, not drawn rectangles."
+alt: "Target area under x² on [0,1] with four-part partition tags; dots mark sample positions, not drawn rectangles."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+Partition $a=x_0<x_1<\cdots<x_n=b$, widths $\Delta x_i=x_i-x_{i-1}$ and tags $\xi_i\in[x_{i-1},x_i]$ yield $S=\sum_{i=1}^n f(\xi_i)\Delta x_i$. Mesh is $\max_i\Delta x_i$. For continuous f on a closed interval, as mesh tends to zero, all tag choices approach one limit: the Riemann integral. Existence argument: uniform continuity makes oscillation on each subinterval uniformly small, so upper-minus-lower sums are at most (b−a) times the largest oscillation and tend to zero. For uniform width $h=(b-a)/n$, left tags $a+(i-1)h$, right tags $a+ih$, midpoints $a+(i-1/2)h$. For f≥0 this gives area; otherwise signed accumulation. More points alone do not suffice unless mesh shrinks. Units multiply output and input units.
+:::
+
+## Worked example
+
+::::example
+For x² on [0,1], compute left and right sums for n=4 and limit of right sums.
+
+:::solution
+1. h=1/4; left (0²+1²+2²+3²)/64=14/64=7/32.
+2. Right (1²+2²+3²+4²)/64=30/64=15/32.
+3. For general n, $R_n=\sum_{i=1}^n i^2/n^3=(n+1)(2n+1)/(6n^2)\to1/3$.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+For negative f, sum is negative; geometric area uses absolute value. A finite-n result need not be exact.
+:::
+
+## Check
+
+```quiz
+id: "ch3-l01-q1"
+prompt: "Right sum of x on [0,2] with n=2?"
+explain: "h=1, heights 1 and 2."
+```
+
+```quiz
+id: "ch3-l01-q2"
+prompt: "In the Riemann definition the maximum subinterval width must tend to zero."
+explain: "Mesh is the criterion."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch3-l01-q3"
+prompt: "Midpoint sum of x² on [0,2], n=2?"
+explain: "0.5²+1.5²=2.5."
+```
+
+:::hint
+Each width is 1.
+:::
+:::hint
+Midpoints .5 and 1.5.
+:::
+:::solution
+1. f(.5)=.25.
+2. f(1.5)=2.25.
+3. Sum 2.5.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Mesh?** Largest subinterval width.
+- **Riemann sum?** Sum of sample value times width.
+- **Limit for continuous f?** Independent of tags as mesh vanishes.
+:::
+
+```cards
+- {"id":"ch3-l01-c1","q":"Mesh?","a":"Largest subinterval width."}
+- {"id":"ch3-l01-c2","q":"Riemann sum?","a":"Sum of sample value times width."}
+- {"id":"ch3-l01-c3","q":"Limit for continuous f?","a":"Independent of tags as mesh vanishes."}
+```
+
+@@@ lesson
+slug: "definite-integral"
+chapter: "ch3"
+minutes: 45
+source_ref: "OpenStax Calculus 1 §§5.2, 6.1; Stewart ET 9e Ch. 5–6 (TOC)"
+concepts: ["definite-integral","signed-area","average-value","integral-linearity"]
+requires: ["riemann-sums"]
+@@@
+@@@ fa
+title: "انتگرال معین"
+summary: "انتگرال علامت‌دار و مساحت هندسی را جدا کن. خواص خطی، جمع بازه و مقدار متوسط را به کار ببر."
+objectives: ["انتگرال علامت‌دار و مساحت هندسی را جدا کن.","خواص خطی، جمع بازه و مقدار متوسط را به کار ببر."]
+@@@
+## پیش‌بینی
+
+سیگنال سینوسی می‌تواند میانگین صفر داشته باشد اما انرژی آن صفر نیست؛ دلیل چیست؟
+
+::::predict
+```quiz
+id: "ch3-l02-p1"
+type: "tf"
+answer: false
+tags: ["definite-integral"]
+prompt: "انتگرال تابع منفی روی بازه با جهت معمول همیشه مثبت است."
+explain: "انتگرال علامت‌دار است."
+```
+
+:::reveal
+انتگرال علامت‌دار است.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+تابع فرد x روی [−1,1] انتگرال صفر دارد؛ دو مثلث علامت مخالف یکدیگر را خنثی می‌کنند.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l02-s1"
+fns: ["x","abs(x)"]
+x: [-2,2]
+y: [-2,2.5]
+shade: {"fn":0,"from":-1,"to":1}
+caption: "تابع فرد x روی [−1,1] انتگرال صفر دارد؛ دو مثلث علامت مخالف یکدیگر را خنثی می‌کنند."
+alt: "تابع فرد x روی [−1,1] انتگرال صفر دارد؛ دو مثلث علامت مخالف یکدیگر را خنثی می‌کنند."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+انتگرال معین $\int_a^b f(x)\,dx$ حد مجموع ریمان است، نه خانواده توابع. برای توابع انتگرال‌پذیر و a≤c≤b، خطی بودن و جمع بازه از خواص مجموع‌ها به ارث می‌رسد: $\int(\alpha f+\beta g)=\alpha\int f+\beta\int g$ با حدود مشترک، و $\int_a^b f=\int_a^c f+\int_c^b f$. تعریف جهت: $\int_b^a f=-\int_a^b f$ و انتگرال روی بازه طول صفر برابر صفر. اگر m≤f≤M روی [a,b]، آنگاه $m(b-a)\le\int_a^b f\le M(b-a)$. مساحت هندسی برابر $\int_a^b|f|$ است؛ مساحت میان دو منحنی برابر $\int_a^b|f-g|$، با شکستن بازه در تقاطع‌ها. مقدار متوسط $\bar f=\frac1{b-a}\int_a^b f$ برای a<b؛ برای f پیوسته طبق قضیه مقدار میانی نقطه‌ای با f(c)=میانگین وجود دارد. انرژی سیگنال پیوسته روی بازه $\int |s(t)|^2dt$ است، نه انتگرال علامت‌دار؛ انرژی فیزیکی فقط با مدل و واحد مناسب تفسیر می‌شود.
+:::
+
+## مثال حل‌شده
+
+::::example
+برای f(x)=x روی [−1,2]، انتگرال و مساحت و میانگین؟
+
+:::solution
+1. مثلث منفی: −1/2؛ مثبت: 2.
+2. انتگرال 3/2؛ مساحت 5/2.
+3. طول ۳؛ میانگین (3/2)/3=1/2.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+قدر مطلق انتگرال با انتگرال قدرمطلق یکسان نیست. در انرژی سیگنال، واحدها را بررسی کن.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l02-q1"
+type: "numeric"
+answer: -7
+tol: 0.000001
+tags: ["definite-integral"]
+prompt: "اگر انتگرال f از ۱ تا ۴ برابر ۷ باشد، از ۴ تا ۱؟"
+explain: "جهت معکوس."
+```
+
+```quiz
+id: "ch3-l02-q2"
+type: "tf"
+answer: true
+tags: ["definite-integral"]
+prompt: "اگر f≥0 و پیوسته باشد، انتگرال روی بازه با a<b نامنفی است."
+explain: "مجموع‌ها نامنفی‌اند."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch3-l02-q3"
+type: "numeric"
+answer: 4
+tol: 0.000001
+tags: ["definite-integral"]
+prompt: "مساحت زیر |x| روی [−2,2]؟"
+explain: "دو مثلث هرکدام مساحت ۲."
+```
+
+:::hint
+در صفر بازه را جدا کن.
+:::
+:::hint
+مساحت هر مثلث را حساب کن.
+:::
+:::solution
+1. چپ 2×2/2=2.
+2. راست 2.
+3. مجموع 4.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **انتگرال معین؟** عدد علامت‌دار.
+- **میانگین؟** انتگرال تقسیم بر طول بازه.
+- **مساحت هندسی؟** انتگرال قدرمطلق.
+:::
+
+```cards
+- {"id":"ch3-l02-c1","kind":"why","q":"انتگرال معین؟","a":"عدد علامت‌دار."}
+- {"id":"ch3-l02-c2","kind":"apply","q":"میانگین؟","a":"انتگرال تقسیم بر طول بازه."}
+- {"id":"ch3-l02-c3","kind":"apply","q":"مساحت هندسی؟","a":"انتگرال قدرمطلق."}
+```
+
+@@@ en
+title: "Definite integral"
+summary: "Separate signed integral from geometric area. Apply linearity, interval additivity and average value."
+objectives: ["Separate signed integral from geometric area.","Apply linearity, interval additivity and average value."]
+@@@
+## Predict
+
+A sinusoid can have zero mean but nonzero energy; why?
+
+::::predict
+```quiz
+id: "ch3-l02-p1"
+prompt: "The integral of a negative function over a normally oriented interval is always positive."
+explain: "The integral is signed."
+```
+
+:::reveal
+The integral is signed.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Odd function x on [−1,1] integrates to zero; two oppositely signed triangles cancel.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l02-s1"
+caption: "Odd function x on [−1,1] integrates to zero; two oppositely signed triangles cancel."
+alt: "Odd function x on [−1,1] integrates to zero; two oppositely signed triangles cancel."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+Definite integral $\int_a^b f(x)\,dx$ is a Riemann-sum limit, not a family of functions. For integrable functions and a≤c≤b, linearity and interval additivity follow from sums: $\int(\alpha f+\beta g)=\alpha\int f+\beta\int g$ with common bounds, and $\int_a^b f=\int_a^c f+\int_c^b f$. Orientation: $\int_b^a f=-\int_a^b f$, zero-length integral is zero. If m≤f≤M on [a,b], then $m(b-a)\le\int_a^b f\le M(b-a)$. Geometric area is $\int_a^b|f|$; area between curves $\int_a^b|f-g|$, splitting at crossings. Average $\bar f=\frac1{b-a}\int_a^b f$ for a<b; continuity and IVT imply some f(c)=average. Continuous-signal energy on a window is $\int |s(t)|^2dt$, not signed integral; physical energy interpretation requires appropriate model and units.
+:::
+
+## Worked example
+
+::::example
+For f(x)=x on [−1,2], find integral, area and mean.
+
+:::solution
+1. Negative triangle −1/2; positive 2.
+2. Integral 3/2; area 5/2.
+3. Length 3; mean (3/2)/3=1/2.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+Absolute integral is not the integral of the absolute value. Check signal energy units.
+:::
+
+## Check
+
+```quiz
+id: "ch3-l02-q1"
+prompt: "If integral of f from 1 to 4 is 7, from 4 to 1?"
+explain: "Reverse orientation."
+```
+
+```quiz
+id: "ch3-l02-q2"
+prompt: "If f≥0 and continuous, integral on a<b is nonnegative."
+explain: "Sums are nonnegative."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch3-l02-q3"
+prompt: "Area under |x| on [−2,2]?"
+explain: "Two triangles of area 2 each."
+```
+
+:::hint
+Split at zero.
+:::
+:::hint
+Compute each triangle area.
+:::
+:::solution
+1. Left 2×2/2=2.
+2. Right 2.
+3. Total 4.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Definite integral?** Signed number.
+- **Average?** Integral divided by interval length.
+- **Geometric area?** Integral of absolute value.
+:::
+
+```cards
+- {"id":"ch3-l02-c1","q":"Definite integral?","a":"Signed number."}
+- {"id":"ch3-l02-c2","q":"Average?","a":"Integral divided by interval length."}
+- {"id":"ch3-l02-c3","q":"Geometric area?","a":"Integral of absolute value."}
+```
+
+@@@ lesson
+slug: "fundamental-theorem"
+chapter: "ch3"
+minutes: 45
+source_ref: "OpenStax Calculus 1 §§4.10,5.3–5.4; Stewart ET 9e Ch. 5 (TOC); MIT 18.01SC Unit 3"
+concepts: ["fundamental-theorem","antiderivative","indefinite-integral","accumulation-function"]
+requires: ["definite-integral","mean-value-theorem"]
+@@@
+@@@ fa
+title: "قضیه اساسی حسابان"
+summary: "هر دو بخش قضیه اساسی را بیان و استدلال کن. انتگرال معین و مشتق تابع انباشت را محاسبه کن."
+objectives: ["هر دو بخش قضیه اساسی را بیان و استدلال کن.","انتگرال معین و مشتق تابع انباشت را محاسبه کن."]
+@@@
+## پیش‌بینی
+
+چگونه می‌توان مجموع بی‌نهایت قطعه را تنها با مقدار یک پادمشتق در دو سر بازه محاسبه کرد؟
+
+::::predict
+```quiz
+id: "ch3-l03-p1"
+type: "tf"
+answer: true
+tags: ["fundamental-theorem"]
+prompt: "اگر G'(x)=f(x)، انتگرال معین f از a تا b برابر G(b)−G(a) است، برای f پیوسته."
+explain: "بخش ارزیابی قضیه اساسی."
+```
+
+:::reveal
+بخش ارزیابی قضیه اساسی.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+f=x² و A=x³/3؛ شیب A در a برابر f(a) است. اسلایدر نقطه ارزیابی را تغییر می‌دهد.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l03-s1"
+fns: ["x^2","x^3/3"]
+params: {"a":[0,2,0.1,1]}
+points: [["a","a^2","f(a)"],["a","a^3/3","A(a)"]]
+x: [0,2.2]
+y: [0,5]
+caption: "f=x² و A=x³/3؛ شیب A در a برابر f(a) است. اسلایدر نقطه ارزیابی را تغییر می‌دهد."
+alt: "f=x² و A=x³/3؛ شیب A در a برابر f(a) است. اسلایدر نقطه ارزیابی را تغییر می‌دهد."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای f پیوسته روی [a,b]، $A(x)=\int_a^x f(t)dt$ پیوسته و در داخل مشتق‌پذیر است. اثبات: خارج‌قسمت $[A(x+h)-A(x)]/h=\frac1h\int_x^{x+h}f(t)dt$ میان کمینه و بیشینه f روی بازه کوچک قرار دارد (برای h منفی نیز با جهت درست). پیوستگی هر دو کران را به f(x) می‌رساند؛ پس A'=f. اگر F'=f روی بازه، مشتق F−A صفر است؛ با قضیه مقدار میانگین اختلاف ثابت است و $\int_a^b f=F(b)-F(a)$. پادمشتق F خانواده $F+C$ روی هر بازه متصل می‌سازد. قواعد: $\int x^r dx=x^{r+1}/(r+1)+C$ برای r≠−1 روی دامنه معتبر؛ $\int dx/x=\ln|x|+C$ روی هر بازه بدون صفر؛ $\int e^x dx=e^x+C$، $\int\cos x\,dx=\sin x+C$. برای حد متغیر و f پیوسته و u مشتق‌پذیر، $\frac{d}{dx}\int_a^{u(x)}f(t)dt=f(u(x))u'(x)$؛ اگر کران پایین هم متغیر باشد جمله متناظر کم می‌شود.
+:::
+
+## مثال حل‌شده
+
+::::example
+انتگرال $\int_1^3(2x+1)dx$ و مشتق $G(x)=\int_0^{x^2}(1+t^2)dt$؟
+
+:::solution
+1. پادمشتق x²+x؛ مقدار ۱۲−۲=۱۰.
+2. در G، تابع انباشت مشتق 1+t² دارد.
+3. زنجیره‌ای: G'(x)=2x(1+x⁴).
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+در انتگرال نامعین +C لازم است؛ در اختلاف دو سر حذف می‌شود. مشتق حد بالای متغیر بدون عامل زنجیره‌ای ناقص است.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l03-q1"
+type: "numeric"
+answer: 8
+tol: 0.000001
+tags: ["fundamental-theorem"]
+prompt: "انتگرال 3x² از ۰ تا ۲؟"
+explain: "x³ در دو سر."
+```
+
+```quiz
+id: "ch3-l03-q2"
+type: "tf"
+answer: true
+tags: ["fundamental-theorem"]
+prompt: "پادمشتق‌های یک تابع روی یک بازه متصل فقط به اندازه ثابت تفاوت دارند."
+explain: "مشتق اختلاف صفر است."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch3-l03-q3"
+type: "numeric"
+answer: 256
+tol: 0.000001
+tags: ["fundamental-theorem"]
+prompt: "مشتق انتگرال t³ از ۰ تا x²، در x=2؟"
+explain: "2x×(x²)³=2x⁷."
+```
+
+:::hint
+f را در x² ارزیابی کن.
+:::
+:::hint
+در 2x ضرب کن.
+:::
+:::solution
+1. f(x²)=x⁶.
+2. G'=2x⁷.
+3. در ۲: ۲۵۶.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **تابع انباشت؟** مشتق آن f است اگر f پیوسته باشد.
+- **ارزیابی؟** F(b)−F(a).
+- **کران متغیر؟** f(u)u'.
+:::
+
+```cards
+- {"id":"ch3-l03-c1","kind":"why","q":"تابع انباشت؟","a":"مشتق آن f است اگر f پیوسته باشد."}
+- {"id":"ch3-l03-c2","kind":"apply","q":"ارزیابی؟","a":"F(b)−F(a)."}
+- {"id":"ch3-l03-c3","kind":"apply","q":"کران متغیر؟","a":"f(u)u'."}
+```
+
+@@@ en
+title: "Fundamental theorem of calculus"
+summary: "State and justify both parts of FTC. Compute definite integrals and accumulation derivatives."
+objectives: ["State and justify both parts of FTC.","Compute definite integrals and accumulation derivatives."]
+@@@
+## Predict
+
+How can infinitely many pieces be evaluated using just endpoint values of an antiderivative?
+
+::::predict
+```quiz
+id: "ch3-l03-p1"
+prompt: "If G'=f, the definite integral of continuous f from a to b equals G(b)−G(a)."
+explain: "Evaluation part of FTC."
+```
+
+:::reveal
+Evaluation part of FTC.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+f=x² and A=x³/3; slope of A at a is f(a). Slider changes evaluation point.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l03-s1"
+caption: "f=x² and A=x³/3; slope of A at a is f(a). Slider changes evaluation point."
+alt: "f=x² and A=x³/3; slope of A at a is f(a). Slider changes evaluation point."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For continuous f on [a,b], $A(x)=\int_a^x f(t)dt$ is continuous and differentiable inside. Proof: quotient $[A(x+h)-A(x)]/h=\frac1h\int_x^{x+h}f(t)dt$ lies between min and max on the small interval (also for negative h with correct orientation). Continuity sends both bounds to f(x), so A'=f. If F'=f, derivative of F−A is zero; MVT makes difference constant and $\int_a^b f=F(b)-F(a)$. Antiderivatives form family $F+C$ on each connected interval. Rules: $\int x^r dx=x^{r+1}/(r+1)+C$ for r≠−1 on valid domain; $\int dx/x=\ln|x|+C$ on intervals excluding zero; $\int e^x dx=e^x+C$, $\int\cos x\,dx=\sin x+C$. For variable upper bound and continuous f, differentiable u, $\frac{d}{dx}\int_a^{u(x)}f(t)dt=f(u(x))u'(x)$; subtract corresponding term for a variable lower bound.
+:::
+
+## Worked example
+
+::::example
+Evaluate $\int_1^3(2x+1)dx$ and differentiate $G(x)=\int_0^{x^2}(1+t^2)dt$.
+
+:::solution
+1. Antiderivative x²+x; value 12−2=10.
+2. In G accumulation derivative is 1+t².
+3. Chain rule: G'(x)=2x(1+x⁴).
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+Indefinite integrals need +C; it cancels in endpoint subtraction. Variable upper bound needs chain factor.
+:::
+
+## Check
+
+```quiz
+id: "ch3-l03-q1"
+prompt: "Integral of 3x² from 0 to 2?"
+explain: "x³ at endpoints."
+```
+
+```quiz
+id: "ch3-l03-q2"
+prompt: "Antiderivatives on a connected interval differ only by a constant."
+explain: "Difference has zero derivative."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch3-l03-q3"
+prompt: "Derivative of integral of t³ from 0 to x² at x=2?"
+explain: "2x×(x²)³=2x⁷."
+```
+
+:::hint
+Evaluate f at x².
+:::
+:::hint
+Multiply by 2x.
+:::
+:::solution
+1. f(x²)=x⁶.
+2. G'=2x⁷.
+3. At 2: 256.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Accumulation?** Derivative equals f if f continuous.
+- **Evaluation?** F(b)−F(a).
+- **Variable bound?** f(u)u'.
+:::
+
+```cards
+- {"id":"ch3-l03-c1","q":"Accumulation?","a":"Derivative equals f if f continuous."}
+- {"id":"ch3-l03-c2","q":"Evaluation?","a":"F(b)−F(a)."}
+- {"id":"ch3-l03-c3","q":"Variable bound?","a":"f(u)u'."}
+```
+
+@@@ lesson
+slug: "substitution"
+chapter: "ch3"
+minutes: 45
+source_ref: "OpenStax Calculus 1 §5.5; Stewart ET 9e Ch. 5 (TOC); MIT 18.01SC Unit 3"
+concepts: ["substitution-rule","chain-rule","antiderivative"]
+requires: ["fundamental-theorem","chain-rule"]
+@@@
+@@@ fa
+title: "تغییر متغیر"
+summary: "تغییر متغیر را به قاعده زنجیره‌ای معکوس مرتبط کن. در انتگرال معین کران‌ها را درست تبدیل کن."
+objectives: ["تغییر متغیر را به قاعده زنجیره‌ای معکوس مرتبط کن.","در انتگرال معین کران‌ها را درست تبدیل کن."]
+@@@
+## پیش‌بینی
+
+چرا وجود عامل 2x در انتگرال تابعی از x² محاسبه را ساده می‌کند؟
+
+::::predict
+```quiz
+id: "ch3-l04-p1"
+type: "tf"
+answer: false
+tags: ["substitution-rule"]
+prompt: "در انتگرال معین بعد از تبدیل به u می‌توان بدون بازگشت به x، کران‌های x را حفظ کرد."
+explain: "کران‌ها باید به u تبدیل شوند."
+```
+
+:::reveal
+کران‌ها باید به u تبدیل شوند.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+تابع 2x(1+x²) و یک پادمشتق آن؛ مساحت علامت‌دار روی [0,1] برابر اختلاف پادمشتق است.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l04-s1"
+fns: ["2*x*(1+x^2)","(1+x^2)^2/2"]
+x: [0,2]
+y: [0,15]
+shade: {"fn":0,"from":0,"to":1}
+caption: "تابع 2x(1+x²) و یک پادمشتق آن؛ مساحت علامت‌دار روی [0,1] برابر اختلاف پادمشتق است."
+alt: "تابع 2x(1+x²) و یک پادمشتق آن؛ مساحت علامت‌دار روی [0,1] برابر اختلاف پادمشتق است."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+اگر f پیوسته و g پیوسته مشتق‌پذیر باشد، از $(F\circ g)'=f(g(x))g'(x)$ نتیجه $\int f(g(x))g'(x)dx=F(g(x))+C$. با ارزیابی دو سر، $\int_a^b f(g(x))g'(x)dx=\int_{g(a)}^{g(b)}f(u)du$؛ حتی اگر g یکنوا نباشد، این فرمول تحت شروط گفته‌شده از پادمشتق می‌آید. برای تغییر متغیرهای عمومی هندسی، شرایط یک‌به‌یک و ژاکوبین جدا بررسی می‌شوند. مراحل: عبارت درونی u=g(x)، مشتق du=g'(x)dx، همه عوامل به u، سپس در نامعین بازگرداندن x یا در معین تبدیل کران. مثال $\int \frac{g'}{g}dx=\ln|g|+C$ روی بازه g≠0. تغییر متغیر در تبدیل چگالی احتمال نیز اهمیت دارد؛ برای نگاشت یکنوا باید قدرمطلق ژاکوبین معکوس و پشتیبانی چگالی لحاظ شود، نه فقط جایگزینی نام متغیر.
+:::
+
+## مثال حل‌شده
+
+::::example
+انتگرال $\int_0^1 2x(1+x^2)^3dx$؟
+
+:::solution
+1. u=1+x² و du=2x dx.
+2. کران‌ها ۱ و ۲؛ انتگرال u³.
+3. [u⁴/4] از ۱ تا ۲ =15/4.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+عامل مشتق درونی را فراموش نکن. اگر همه عبارت به u تبدیل نمی‌شود، انتخاب u ممکن است مناسب نباشد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l04-q1"
+type: "numeric"
+answer: 3
+tol: 0.000001
+tags: ["substitution-rule"]
+prompt: "برای u=3x+2، du/dx؟"
+explain: "مشتق خطی."
+```
+
+```quiz
+id: "ch3-l04-q2"
+type: "mcq"
+answer: 1
+tags: ["substitution-rule"]
+prompt: "انتگرال cos(2x)dx؟"
+choices: ["sin(2x)+C","sin(2x)/2+C","2sin(2x)+C"]
+explain: "مشتق داخلی ۲."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch3-l04-q3"
+type: "numeric"
+answer: 19
+tol: 0.000001
+tags: ["substitution-rule"]
+prompt: "انتگرال 6x(2+x²)² از ۰ تا ۱؟"
+explain: "3∫₂³u²du=27−8."
+```
+
+:::hint
+u=2+x².
+:::
+:::hint
+6x dx=3du.
+:::
+:::solution
+1. کران u: ۲ تا ۳.
+2. پادمشتق 3u² برابر u³.
+3. 27−8=19.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **تغییر متغیر؟** قاعده زنجیره‌ای معکوس.
+- **معین؟** کران‌ها را تبدیل کن.
+- **g'/g؟** ln|g|+C روی بازه مجاز.
+:::
+
+```cards
+- {"id":"ch3-l04-c1","kind":"why","q":"تغییر متغیر؟","a":"قاعده زنجیره‌ای معکوس."}
+- {"id":"ch3-l04-c2","kind":"apply","q":"معین؟","a":"کران‌ها را تبدیل کن."}
+- {"id":"ch3-l04-c3","kind":"apply","q":"g'/g؟","a":"ln|g|+C روی بازه مجاز."}
+```
+
+@@@ en
+title: "Substitution"
+summary: "Relate substitution to reverse chain rule. Transform bounds correctly in definite integrals."
+objectives: ["Relate substitution to reverse chain rule.","Transform bounds correctly in definite integrals."]
+@@@
+## Predict
+
+Why does factor 2x simplify integrating a function of x²?
+
+::::predict
+```quiz
+id: "ch3-l04-p1"
+prompt: "After substitution to u in a definite integral, original x bounds may be kept without returning to x."
+explain: "Bounds must be transformed to u."
+```
+
+:::reveal
+Bounds must be transformed to u.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Function 2x(1+x²) and one antiderivative; signed area on [0,1] is antiderivative difference.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l04-s1"
+caption: "Function 2x(1+x²) and one antiderivative; signed area on [0,1] is antiderivative difference."
+alt: "Function 2x(1+x²) and one antiderivative; signed area on [0,1] is antiderivative difference."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+If f continuous and g continuously differentiable, $(F\circ g)'=f(g(x))g'(x)$ implies $\int f(g(x))g'(x)dx=F(g(x))+C$. Endpoint evaluation gives $\int_a^b f(g(x))g'(x)dx=\int_{g(a)}^{g(b)}f(u)du$; even if g is nonmonotone this formula follows from antiderivatives under stated conditions. General geometric coordinate changes require separate injectivity and Jacobian checks. Steps: choose inner u=g(x), du=g'(x)dx, express all factors in u, then return to x for indefinite or transform bounds for definite. Example $\int \frac{g'}{g}dx=\ln|g|+C$ on intervals g≠0. Substitution also matters for probability density transforms: a monotone mapping requires absolute inverse Jacobian and support, not merely renaming a variable.
+:::
+
+## Worked example
+
+::::example
+Evaluate $\int_0^1 2x(1+x^2)^3dx$.
+
+:::solution
+1. u=1+x², du=2x dx.
+2. Bounds 1 and 2; integral of u³.
+3. [u⁴/4] from 1 to 2 =15/4.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+Do not omit inner derivative factor. If not all terms transform to u, choice may be unsuitable.
+:::
+
+## Check
+
+```quiz
+id: "ch3-l04-q1"
+prompt: "For u=3x+2, du/dx?"
+explain: "Linear derivative."
+```
+
+```quiz
+id: "ch3-l04-q2"
+prompt: "Integral of cos(2x)dx?"
+choices: ["sin(2x)+C","sin(2x)/2+C","2sin(2x)+C"]
+explain: "Inner derivative 2."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch3-l04-q3"
+prompt: "Integral of 6x(2+x²)² from 0 to 1?"
+explain: "3∫₂³u²du=27−8."
+```
+
+:::hint
+u=2+x².
+:::
+:::hint
+6x dx=3du.
+:::
+:::solution
+1. u bounds 2 to 3.
+2. Antiderivative of 3u² is u³.
+3. 27−8=19.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Substitution?** Reverse chain rule.
+- **Definite?** Transform bounds.
+- **g'/g?** ln|g|+C on valid interval.
+:::
+
+```cards
+- {"id":"ch3-l04-c1","q":"Substitution?","a":"Reverse chain rule."}
+- {"id":"ch3-l04-c2","q":"Definite?","a":"Transform bounds."}
+- {"id":"ch3-l04-c3","q":"g'/g?","a":"ln|g|+C on valid interval."}
+```
+
+@@@ lesson
+slug: "integration-by-parts"
+chapter: "ch3"
+minutes: 45
+source_ref: "OpenStax Calculus 2 §3.1; Stewart ET 9e Ch. 7 (TOC); MIT 18.01SC Unit 4B"
+concepts: ["integration-by-parts","product-rule","antiderivative"]
+requires: ["substitution"]
+@@@
+@@@ fa
+title: "انتگرال‌گیری جزءبه‌جزء"
+summary: "فرمول جزءبه‌جزء را از قاعده ضرب استخراج کن. انتخاب u و dv را با ساده شدن انتگرال باقی‌مانده توجیه کن."
+objectives: ["فرمول جزءبه‌جزء را از قاعده ضرب استخراج کن.","انتخاب u و dv را با ساده شدن انتگرال باقی‌مانده توجیه کن."]
+@@@
+## پیش‌بینی
+
+اگر ضرب x و exp(x) را انتگرال بگیریم، چرا مشتق‌گیری از یکی و انتگرال‌گیری از دیگری سودمند است؟
+
+::::predict
+```quiz
+id: "ch3-l05-p1"
+type: "tf"
+answer: false
+tags: ["integration-by-parts"]
+prompt: "در جزءبه‌جزء جمله انتگرال باقی‌مانده با علامت مثبت اضافه می‌شود."
+explain: "از قاعده ضرب، جمله باقی‌مانده کم می‌شود."
+```
+
+:::reveal
+از قاعده ضرب، جمله باقی‌مانده کم می‌شود.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+تابع x exp(x) و پادمشتق (x−1)exp(x)؛ مشتق منحنی دوم را برای کنترل حساب کن.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l05-s1"
+fns: ["x*exp(x)","(x-1)*exp(x)"]
+x: [-2,2]
+y: [-3,15]
+caption: "تابع x exp(x) و پادمشتق (x−1)exp(x)؛ مشتق منحنی دوم را برای کنترل حساب کن."
+alt: "تابع x exp(x) و پادمشتق (x−1)exp(x)؛ مشتق منحنی دوم را برای کنترل حساب کن."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+اگر u,v پیوسته مشتق‌پذیر باشند، $(uv)'=u'v+uv'$؛ با انتگرال و بازآرایی، $\int u\,dv=uv-\int v\,du$. نسخه معین $\int_a^b uv'dx=[uv]_a^b-\int_a^b vu'dx$. انتخاب u اغلب عامل ساده‌شونده با مشتق است (مانند چندجمله‌ای یا لگاریتم)، و dv باید پادمشتق قابل دسترس داشته باشد. قواعد سرانگشتی انتخاب u تضمین موفقیت نیستند. اگر باقی‌مانده دوباره شامل حاصل اولیه شد، ممکن است بتوان معادله را جبری حل کرد. مثال با دو بار جزءبه‌جزء برای $I=\int e^x\cos x dx$، به طور سازگار $2I=e^x(\cos x+\sin x)+C$ می‌رسیم؛ پس I نصف عبارت به اضافه ثابت است. در انتگرال معین حدود را در حاصل‌ضرب و انتگرال باقی‌مانده اعمال کن. در تحلیل سیگنال، این قاعده در تبدیل مشتق و شرط‌های مرزی نقش دارد.
+:::
+
+## مثال حل‌شده
+
+::::example
+انتگرال $\int_0^1 xe^x dx$؟
+
+:::solution
+1. u=x، dv=eˣ dx؛ du=dx، v=eˣ.
+2. [xeˣ]₀¹−∫₀¹ eˣdx=e−(e−1).
+3. نتیجه ۱؛ پادمشتق (x−1)eˣ+C.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+هم u و هم dv را از یک عامل نساز؛ محصول باید کل انتگراند باشد. علامت منفی و عبارت مرزی را کنترل کن.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l05-q1"
+type: "tf"
+answer: true
+tags: ["integration-by-parts"]
+prompt: "جزءبه‌جزء از قاعده ضرب مشتق حاصل می‌شود."
+explain: "با انتگرال‌گیری و جابه‌جایی جمله‌ها."
+```
+
+```quiz
+id: "ch3-l05-q2"
+type: "mcq"
+answer: 0
+tags: ["integration-by-parts"]
+prompt: "برای ∫ln(x)dx، انتخاب مفید؟"
+choices: ["u=ln x, dv=dx","u=1/x, dv=dx","u=x, dv=x dx"]
+explain: "ضرب ln x در ۱ و مشتق ساده‌تر."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch3-l05-q3"
+type: "numeric"
+answer: 2.097264024732662
+tol: 0.000001
+tags: ["integration-by-parts"]
+prompt: "انتگرال x ln x از ۱ تا e؟"
+explain: "[x²ln x/2−x²/4]₁ᵉ=(e²+1)/4."
+```
+
+:::hint
+u=ln x و dv=x dx.
+:::
+:::hint
+v=x²/2.
+:::
+:::solution
+1. du=dx/x.
+2. پادمشتق x²ln x/2−x²/4.
+3. در e مقدار e²/4، در ۱ مقدار −1/4؛ اختلاف (e²+1)/4.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **فرمول؟** uv−∫v du.
+- **انتخاب u؟** مشتق آن ساده‌تر شود.
+- **کنترل جواب؟** پادمشتق را مشتق بگیر.
+:::
+
+```cards
+- {"id":"ch3-l05-c1","kind":"why","q":"فرمول؟","a":"uv−∫v du."}
+- {"id":"ch3-l05-c2","kind":"apply","q":"انتخاب u؟","a":"مشتق آن ساده‌تر شود."}
+- {"id":"ch3-l05-c3","kind":"apply","q":"کنترل جواب؟","a":"پادمشتق را مشتق بگیر."}
+```
+
+@@@ en
+title: "Integration by parts"
+summary: "Derive integration by parts from product rule. Justify u and dv by simplifying the remaining integral."
+objectives: ["Derive integration by parts from product rule.","Justify u and dv by simplifying the remaining integral."]
+@@@
+## Predict
+
+Why does differentiating one factor and integrating the other help integrate x exp(x)?
+
+::::predict
+```quiz
+id: "ch3-l05-p1"
+prompt: "In integration by parts the remaining integral is added with a plus sign."
+explain: "Product rule gives subtraction."
+```
+
+:::reveal
+Product rule gives subtraction.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+x exp(x) and antiderivative (x−1)exp(x); differentiate the second to check.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l05-s1"
+caption: "x exp(x) and antiderivative (x−1)exp(x); differentiate the second to check."
+alt: "x exp(x) and antiderivative (x−1)exp(x); differentiate the second to check."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For continuously differentiable u,v, $(uv)'=u'v+uv'$; integrate and rearrange to obtain $\int u\,dv=uv-\int v\,du$. Definite version $\int_a^b uv'dx=[uv]_a^b-\int_a^b vu'dx$. Choose u often to simplify under differentiation (polynomial or logarithm) and dv with an accessible antiderivative. Heuristics are not guarantees. If the remaining integral reproduces the original, solve the resulting algebraic equation when valid. Example applying parts twice to $I=\int e^x\cos x dx$ consistently gives $2I=e^x(\cos x+\sin x)+C$, hence half the expression plus a constant. For definite integration apply bounds to both product and remainder. In signal analysis parts relates transformed derivatives to boundary terms.
+:::
+
+## Worked example
+
+::::example
+Evaluate $\int_0^1 xe^x dx$.
+
+:::solution
+1. u=x, dv=eˣ dx; du=dx, v=eˣ.
+2. [xeˣ]₀¹−∫₀¹ eˣdx=e−(e−1).
+3. Result 1; antiderivative (x−1)eˣ+C.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+Do not choose both u and dv from the same factor; their product must match integrand. Check minus sign and boundary term.
+:::
+
+## Check
+
+```quiz
+id: "ch3-l05-q1"
+prompt: "Integration by parts follows from product rule."
+explain: "Integrate and rearrange."
+```
+
+```quiz
+id: "ch3-l05-q2"
+prompt: "For ∫ln(x)dx, a useful choice?"
+choices: ["u=ln x, dv=dx","u=1/x, dv=dx","u=x, dv=x dx"]
+explain: "Product ln x times 1 and simpler derivative."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch3-l05-q3"
+prompt: "Integral of x ln x from 1 to e?"
+explain: "[x²ln x/2−x²/4]₁ᵉ=(e²+1)/4."
+```
+
+:::hint
+u=ln x and dv=x dx.
+:::
+:::hint
+v=x²/2.
+:::
+:::solution
+1. du=dx/x.
+2. Antiderivative x²ln x/2−x²/4.
+3. At e value e²/4, at 1 −1/4; difference (e²+1)/4.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Formula?** uv−∫v du.
+- **Choose u?** Simpler when differentiated.
+- **Check?** Differentiate antiderivative.
+:::
+
+```cards
+- {"id":"ch3-l05-c1","q":"Formula?","a":"uv−∫v du."}
+- {"id":"ch3-l05-c2","q":"Choose u?","a":"Simpler when differentiated."}
+- {"id":"ch3-l05-c3","q":"Check?","a":"Differentiate antiderivative."}
+```
+
+@@@ lesson
+slug: "integration-techniques"
+chapter: "ch3"
+minutes: 45
+source_ref: "OpenStax Calculus 2 §§3.2–3.5; Stewart ET 9e Ch. 7 (TOC); MIT 18.01SC Unit 4"
+concepts: ["partial-fractions","rational-function","trigonometric-substitution","integration-strategy"]
+requires: ["integration-by-parts"]
+@@@
+@@@ fa
+title: "کسر جزئی و تکنیک‌ها"
+summary: "کسر گویا را پس از تقسیم و تجزیه مخرج به کسرهای جزئی تبدیل کن. روش مثلثاتی یا تغییر متغیر مناسب را تشخیص بده."
+objectives: ["کسر گویا را پس از تقسیم و تجزیه مخرج به کسرهای جزئی تبدیل کن.","روش مثلثاتی یا تغییر متغیر مناسب را تشخیص بده."]
+@@@
+## پیش‌بینی
+
+وقتی مخرج حاصل‌ضرب عوامل خطی است، چگونه یک انتگرال دشوار را به چند لگاریتم تبدیل کنیم؟
+
+::::predict
+```quiz
+id: "ch3-l06-p1"
+type: "tf"
+answer: true
+tags: ["partial-fractions"]
+prompt: "برای کسر گویا با درجه صورت ≥ درجه مخرج، ابتدا تقسیم چندجمله‌ای مفید است."
+explain: "باقیمانده کسر سره خواهد بود."
+```
+
+:::reveal
+باقیمانده کسر سره خواهد بود.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+کسر اصلی و تجزیه کسر جزئی روی x≥0 هم‌پوشانی دارند؛ دامنه اصلی در −۱ و −۲ حذف شده است.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l06-s1"
+fns: ["1/((x+1)*(x+2))","1/(x+1)-1/(x+2)"]
+x: [0,4]
+y: [0,0.6]
+shade: {"fn":0,"from":0,"to":1}
+caption: "کسر اصلی و تجزیه کسر جزئی روی x≥0 هم‌پوشانی دارند؛ دامنه اصلی در −۱ و −۲ حذف شده است."
+alt: "کسر اصلی و تجزیه کسر جزئی روی x≥0 هم‌پوشانی دارند؛ دامنه اصلی در −۱ و −۲ حذف شده است."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای P/Q با درجه P≥Q ابتدا تقسیم چندجمله‌ای انجام بده. سپس Q را روی حقیقی‌ها به عوامل خطی و درجه‌دو تجزیه‌ناپذیر تجزیه کن. برای عامل $(x-a)^m$، جمله‌های $A_j/(x-a)^j$ برای j=1,…,m؛ برای عامل درجه‌دو تجزیه‌ناپذیر q با توان m، $(B_jx+C_j)/q(x)^j$. با مخرج مشترک و مقایسه ضرایب مجهول‌ها را بیاب. انتگرال عامل خطی ساده لگاریتم |x−a| و توان‌های بالاتر قاعده توان می‌دهد؛ درجه‌دو با کامل کردن مربع و جداسازی مشتق مخرج، لگاریتم یا arctan و در توان‌های بالاتر روش‌های بازگشتی می‌دهد. برای رادیکال √(a²−x²) با a>0، x=a sinθ روی θ∈[−π/2,π/2]؛ برای √(a²+x²)، x=a tanθ روی (−π/2,π/2)؛ برای √(x²−a²) شاخه مثبت x=a secθ با 0≤θ<π/2 و شاخه منفی جدا. علامت √(u²)=|u| را حفظ کن. برای sin² و cos² اتحاد نیم‌زاویه و برای توان‌های فرد جداسازی یک عامل می‌تواند مفید باشد. هیچ روش عمومی ابتدایی برای همه توابع وجود ندارد: exp(−x²) پادمشتق ابتدایی ندارد، ولی انتگرال معین آن عددی قابل تقریب است.
+:::
+
+## مثال حل‌شده
+
+::::example
+انتگرال $\int\frac{1}{(x+1)(x+2)}dx$؟
+
+:::solution
+1. 1=A(x+2)+B(x+1)؛ در x=−1، A=1؛ در x=−2، B=−1.
+2. انتگرال 1/(x+1)−1/(x+2).
+3. ln|x+1|−ln|x+2|+C روی هر بازه بدون قطب.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+در عامل تکراری، همه توان‌ها لازم‌اند. انتگرال معین عبوری از قطب را با ارزیابی پادمشتق در دو سر محاسبه نکن.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l06-q1"
+type: "numeric"
+answer: 0.3333333333333333
+tol: 0.000001
+tags: ["partial-fractions"]
+prompt: "در تجزیه 1/[x(x+3)]=A/x+B/(x+3)، A؟"
+explain: "در x=0، 1=3A."
+```
+
+```quiz
+id: "ch3-l06-q2"
+type: "mcq"
+answer: 0
+tags: ["partial-fractions"]
+prompt: "برای √(9−x²) روی [−3,3] کدام جایگذاری؟"
+choices: ["x=3sin θ","x=3tan θ","x=θ²"]
+explain: "رادیکال به 3cos θ روی شاخه مناسب تبدیل می‌شود."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch3-l06-q3"
+type: "numeric"
+answer: 0.287682
+tol: 0.000001
+tags: ["partial-fractions"]
+prompt: "انتگرال 1/[(x+1)(x+2)] از ۰ تا ۱ تا ۶ رقم اعشار؟"
+explain: "ln(4/3)."
+```
+
+:::hint
+از تجزیه مثال استفاده کن.
+:::
+:::hint
+پادمشتق را در ۱ و ۰ کم کن.
+:::
+:::solution
+1. F(1)=ln(2/3).
+2. F(0)=ln(1/2).
+3. اختلاف ln(4/3)≈0.287682.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **کسر ناسره؟** ابتدا تقسیم چندجمله‌ای.
+- **عامل تکراری؟** همه توان‌های ۱ تا m.
+- **√(a²−x²)؟** x=a sinθ با شاخه معتبر.
+:::
+
+```cards
+- {"id":"ch3-l06-c1","kind":"why","q":"کسر ناسره؟","a":"ابتدا تقسیم چندجمله‌ای."}
+- {"id":"ch3-l06-c2","kind":"apply","q":"عامل تکراری؟","a":"همه توان‌های ۱ تا m."}
+- {"id":"ch3-l06-c3","kind":"apply","q":"√(a²−x²)؟","a":"x=a sinθ با شاخه معتبر."}
+```
+
+@@@ en
+title: "Partial fractions and integration techniques"
+summary: "Decompose rational functions after division and factoring. Recognize appropriate trig or substitution methods."
+objectives: ["Decompose rational functions after division and factoring.","Recognize appropriate trig or substitution methods."]
+@@@
+## Predict
+
+When a denominator factors into linear terms, how can a difficult integral become several logarithms?
+
+::::predict
+```quiz
+id: "ch3-l06-p1"
+prompt: "For a rational function with numerator degree ≥ denominator degree, polynomial division first is useful."
+explain: "The remainder becomes a proper fraction."
+```
+
+:::reveal
+The remainder becomes a proper fraction.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Original fraction and partial fraction decomposition overlap on x≥0; original domain excludes −1 and −2.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l06-s1"
+caption: "Original fraction and partial fraction decomposition overlap on x≥0; original domain excludes −1 and −2."
+alt: "Original fraction and partial fraction decomposition overlap on x≥0; original domain excludes −1 and −2."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For P/Q with deg P≥deg Q first perform polynomial division. Factor Q over reals into linear and irreducible quadratic factors. For $(x-a)^m$, terms $A_j/(x-a)^j$ for j=1,…,m; for irreducible quadratic q to power m, $(B_jx+C_j)/q(x)^j$. Multiply by common denominator and match coefficients. Simple linear term integrates to log |x−a|; higher powers use power rule. Quadratics use completing the square and splitting numerator into denominator derivative plus remainder, leading to logs or arctan and recurrence for higher powers. For √(a²−x²), a>0, use x=a sinθ on [−π/2,π/2]; for √(a²+x²), x=a tanθ on (−π/2,π/2); for √(x²−a²), positive branch x=a secθ with 0≤θ<π/2, handle negative branch separately. Preserve √(u²)=|u|. For sin² and cos², half-angle identities help; odd powers may allow peeling one factor. No elementary technique works for every function: exp(−x²) has no elementary antiderivative but definite integrals are numerically approximable.
+:::
+
+## Worked example
+
+::::example
+Evaluate $\int\frac{1}{(x+1)(x+2)}dx$.
+
+:::solution
+1. 1=A(x+2)+B(x+1); at x=−1, A=1; at x=−2, B=−1.
+2. Integrate 1/(x+1)−1/(x+2).
+3. ln|x+1|−ln|x+2|+C on each pole-free interval.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+Repeated factors need all powers. Do not evaluate a definite integral crossing a pole by endpoint subtraction.
+:::
+
+## Check
+
+```quiz
+id: "ch3-l06-q1"
+prompt: "In 1/[x(x+3)]=A/x+B/(x+3), A?"
+explain: "At x=0, 1=3A."
+```
+
+```quiz
+id: "ch3-l06-q2"
+prompt: "For √(9−x²) on [−3,3], which substitution?"
+choices: ["x=3sin θ","x=3tan θ","x=θ²"]
+explain: "Radical becomes 3cos θ on suitable branch."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch3-l06-q3"
+prompt: "Integral of 1/[(x+1)(x+2)] from 0 to 1 to six decimals?"
+explain: "ln(4/3)."
+```
+
+:::hint
+Use example decomposition.
+:::
+:::hint
+Subtract antiderivative at 1 and 0.
+:::
+:::solution
+1. F(1)=ln(2/3).
+2. F(0)=ln(1/2).
+3. Difference ln(4/3)≈0.287682.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Improper rational fraction?** Polynomial division first.
+- **Repeated factor?** All powers 1 through m.
+- **√(a²−x²)?** x=a sinθ on valid branch.
+:::
+
+```cards
+- {"id":"ch3-l06-c1","q":"Improper rational fraction?","a":"Polynomial division first."}
+- {"id":"ch3-l06-c2","q":"Repeated factor?","a":"All powers 1 through m."}
+- {"id":"ch3-l06-c3","q":"√(a²−x²)?","a":"x=a sinθ on valid branch."}
+```
+
+@@@ lesson
+slug: "improper-integrals"
+chapter: "ch3"
+minutes: 45
+source_ref: "OpenStax Calculus 2 §3.7; Stewart ET 9e Ch. 7 (TOC)"
+concepts: ["improper-integral","p-integral","absolute-convergence","comparison-test"]
+requires: ["integration-techniques","limit-laws"]
+@@@
+@@@ fa
+title: "انتگرال ناسره"
+summary: "انتگرال ناسره را با حدهای مستقل تعریف کن. آزمون p و مقایسه را برای همگرایی به کار ببر."
+objectives: ["انتگرال ناسره را با حدهای مستقل تعریف کن.","آزمون p و مقایسه را برای همگرایی به کار ببر."]
+@@@
+## پیش‌بینی
+
+آیا مساحت روی یک بازه بی‌نهایت الزاماً بی‌نهایت است؟
+
+::::predict
+```quiz
+id: "ch3-l07-p1"
+type: "tf"
+answer: false
+tags: ["improper-integral"]
+prompt: "اگر f(x)→0 در بی‌نهایت، انتگرال از ۱ تا بی‌نهایت حتماً همگراست."
+explain: "1/x به صفر می‌رود ولی انتگرالش واگراست."
+```
+
+:::reveal
+1/x به صفر می‌رود ولی انتگرالش واگراست.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+هر دو تابع به صفر میل می‌کنند، ولی 1/x واگرا و 1/x² همگراست؛ ناحیه سایه فقط برش متناهی است.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l07-s1"
+fns: ["1/x","1/x^2"]
+x: [1,8]
+y: [0,1.1]
+shade: {"fn":1,"from":1,"to":8}
+caption: "هر دو تابع به صفر میل می‌کنند، ولی 1/x واگرا و 1/x² همگراست؛ ناحیه سایه فقط برش متناهی است."
+alt: "هر دو تابع به صفر میل می‌کنند، ولی 1/x واگرا و 1/x² همگراست؛ ناحیه سایه فقط برش متناهی است."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای f پیوسته روی [a,∞)، $\int_a^\infty f=\lim_{R\to\infty}\int_a^R f$ اگر حد متناهی باشد. در قطب مرزی، مثلاً صفر، $\int_0^b f=\lim_{\epsilon\to0^+}\int_\epsilon^b f$. در قطب داخلی یا دو سر نامتناهی، انتگرال را بشکن و هر حد مستقل را بررسی کن؛ همگرایی هر قطعه لازم است. مقدار اصلی کوشی با حد متقارن ممکن است موجود باشد ولی انتگرال ناسره معمول واگرا باشد؛ مثال 1/x روی [−1,1]. برای p حقیقی، $\int_1^\infty x^{-p}dx$ دقیقاً وقتی p>1 همگرا و برابر 1/(p−1) است. $\int_0^1 x^{-p}dx$ دقیقاً وقتی p<1 همگرا و برابر 1/(1−p) است. اثبات با پادمشتق توان و برای p=1 لگاریتم. برای 0≤f≤g در دنباله یا نزدیکی تکینگی، همگرایی g همگرایی f، واگرایی f واگرایی g را نتیجه می‌دهد. همگرایی انتگرال |f| همگرایی مطلق و در نتیجه همگرایی f را می‌دهد. برای PDF نمایی λe^(−λx)، x≥0، λ>0، انتگرال کل ۱ است؛ تعریف چگالی به نرمال‌سازی نیاز دارد.
+:::
+
+## مثال حل‌شده
+
+::::example
+انتگرال $\int_1^\infty 3/x^2 dx$ و $\int_0^1 x^{-1/2}dx$؟
+
+:::solution
+1. اول: [−3/x]₁ᴿ=3−3/R، حد ۳.
+2. دوم: [2√x]ε¹=2−2√ε، حد ۲.
+3. هر دو همگرا، اما یکی روی بی‌نهایت و دیگری با تکینگی مرزی است.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+صفر شدن تابع در بی‌نهایت کافی نیست. حذف متقارن دو بی‌نهایت مخالف تعریف انتگرال ناسره نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l07-q1"
+type: "mcq"
+answer: 1
+tags: ["improper-integral"]
+prompt: "انتگرال 1/x³ از ۱ تا ∞؟"
+choices: ["واگرا","همگرا با مقدار 1/2","همگرا با مقدار 3"]
+explain: "p=3>1."
+```
+
+```quiz
+id: "ch3-l07-q2"
+type: "tf"
+answer: false
+tags: ["improper-integral"]
+prompt: "انتگرال 1/x روی [−1,1] در معنای ناسره معمول همگراست."
+explain: "هر قطعه به طور مستقل واگراست."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch3-l07-q3"
+type: "numeric"
+answer: 0.5
+tol: 0.000001
+tags: ["improper-integral"]
+prompt: "انتگرال e^(−2x) از ۰ تا ∞؟"
+explain: "[−e^(−2x)/2]₀ᴿ→1/2."
+```
+
+:::hint
+کران بالا R متناهی.
+:::
+:::hint
+سپس R را به بی‌نهایت ببر.
+:::
+:::solution
+1. پادمشتق −e^(−2x)/2.
+2. اختلاف (1−e^(−2R))/2.
+3. حد ۱/۲.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **ناسره؟** حد انتگرال‌های معین.
+- **p در بی‌نهایت؟** همگرایی p>1.
+- **قطب داخلی؟** شکستن و حدهای مستقل.
+:::
+
+```cards
+- {"id":"ch3-l07-c1","kind":"why","q":"ناسره؟","a":"حد انتگرال‌های معین."}
+- {"id":"ch3-l07-c2","kind":"apply","q":"p در بی‌نهایت؟","a":"همگرایی p>1."}
+- {"id":"ch3-l07-c3","kind":"apply","q":"قطب داخلی؟","a":"شکستن و حدهای مستقل."}
+```
+
+@@@ en
+title: "Improper integrals"
+summary: "Define improper integrals by separate limits. Apply p and comparison tests to convergence."
+objectives: ["Define improper integrals by separate limits.","Apply p and comparison tests to convergence."]
+@@@
+## Predict
+
+Must area on an infinite interval be infinite?
+
+::::predict
+```quiz
+id: "ch3-l07-p1"
+prompt: "If f(x)→0 at infinity, its integral from 1 to infinity must converge."
+explain: "1/x tends to zero but its integral diverges."
+```
+
+:::reveal
+1/x tends to zero but its integral diverges.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Both approach zero, but 1/x diverges and 1/x² converges; shading shows only a finite truncation.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l07-s1"
+caption: "Both approach zero, but 1/x diverges and 1/x² converges; shading shows only a finite truncation."
+alt: "Both approach zero, but 1/x diverges and 1/x² converges; shading shows only a finite truncation."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For continuous f on [a,∞), $\int_a^\infty f=\lim_{R\to\infty}\int_a^R f$ if finite. At endpoint singularity, e.g. zero, $\int_0^b f=\lim_{\epsilon\to0^+}\int_\epsilon^b f$. Split at interior singularities or two infinite endpoints and check independent limits; all pieces must converge. A symmetric Cauchy principal value may exist while ordinary improper integral diverges, e.g. 1/x on [−1,1]. For real p, $\int_1^\infty x^{-p}dx$ converges iff p>1, value 1/(p−1). $\int_0^1 x^{-p}dx$ converges iff p<1, value 1/(1−p). Proof by power antiderivative and logarithm for p=1. For 0≤f≤g on a tail or near a singularity, convergence of g implies convergence of f; divergence of f implies divergence of g. Convergence of |f| integral gives absolute convergence, hence convergence of f. Exponential PDF λe^(−λx), x≥0, λ>0, integrates to 1; densities require normalization.
+:::
+
+## Worked example
+
+::::example
+Evaluate $\int_1^\infty 3/x^2 dx$ and $\int_0^1 x^{-1/2}dx$.
+
+:::solution
+1. First [−3/x]₁ᴿ=3−3/R, limit 3.
+2. Second [2√x]ε¹=2−2√ε, limit 2.
+3. Both converge; one infinite interval, the other endpoint singularity.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+Decay to zero is insufficient. Symmetric cancellation of opposite infinities is not ordinary improper integration.
+:::
+
+## Check
+
+```quiz
+id: "ch3-l07-q1"
+prompt: "Integral of 1/x³ from 1 to ∞?"
+choices: ["Diverges","Converges to 1/2","Converges to 3"]
+explain: "p=3>1."
+```
+
+```quiz
+id: "ch3-l07-q2"
+prompt: "Integral of 1/x on [−1,1] converges as an ordinary improper integral."
+explain: "Each piece diverges independently."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch3-l07-q3"
+prompt: "Integral of e^(−2x) from 0 to ∞?"
+explain: "[−e^(−2x)/2]₀ᴿ→1/2."
+```
+
+:::hint
+Use finite upper R.
+:::
+:::hint
+Then send R to infinity.
+:::
+:::solution
+1. Antiderivative −e^(−2x)/2.
+2. Difference (1−e^(−2R))/2.
+3. Limit 1/2.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Improper?** Limit of proper integrals.
+- **p at infinity?** Converges for p>1.
+- **Interior pole?** Split and check independent limits.
+:::
+
+```cards
+- {"id":"ch3-l07-c1","q":"Improper?","a":"Limit of proper integrals."}
+- {"id":"ch3-l07-c2","q":"p at infinity?","a":"Converges for p>1."}
+- {"id":"ch3-l07-c3","q":"Interior pole?","a":"Split and check independent limits."}
+```
+
+@@@ lesson
+slug: "numerical-integration"
+chapter: "ch3"
+minutes: 45
+source_ref: "OpenStax Calculus 2 §3.6; Stewart ET 9e Ch. 7 (TOC); MIT 18.01SC Session 63"
+concepts: ["midpoint-rule","trapezoidal-rule","simpsons-rule","quadrature-error"]
+requires: ["riemann-sums","fundamental-theorem","improper-integrals"]
+@@@
+@@@ fa
+title: "انتگرال عددی و خطا"
+summary: "روش میانی، ذوزنقه‌ای و سیمپسون را محاسبه کن. کران خطا را با شروط همواری و تعداد قطعات تفسیر کن."
+objectives: ["روش میانی، ذوزنقه‌ای و سیمپسون را محاسبه کن.","کران خطا را با شروط همواری و تعداد قطعات تفسیر کن."]
+@@@
+## پیش‌بینی
+
+برای تابع exp(−x²) پادمشتق ابتدایی نداریم. چگونه با تعداد ارزیابی محدود انتگرال را تخمین بزنیم؟
+
+::::predict
+```quiz
+id: "ch3-l08-p1"
+type: "tf"
+answer: false
+tags: ["midpoint-rule"]
+prompt: "قاعده سیمپسون مرکب با قطعات مساوی برای هر n فرد قابل اعمال است."
+explain: "n باید مثبت و زوج باشد."
+```
+
+:::reveal
+n باید مثبت و زوج باشد.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+تابع x² و امتداد دو خط قاطع برای n=2؛ فقط بخش هر خط بین گره‌های مربوط ذوزنقه را می‌سازد. سایه مساحت واقعی است.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l08-s1"
+fns: ["x^2","0.5*x","1.5*x-0.5"]
+x: [0,1.05]
+y: [0,1.1]
+points: [[0,0,"0"],[0.5,0.25,"1"],[1,1,"2"]]
+shade: {"fn":0,"from":0,"to":1}
+caption: "تابع x² و امتداد دو خط قاطع برای n=2؛ فقط بخش هر خط بین گره‌های مربوط ذوزنقه را می‌سازد. سایه مساحت واقعی است."
+alt: "تابع x² و امتداد دو خط قاطع برای n=2؛ فقط بخش هر خط بین گره‌های مربوط ذوزنقه را می‌سازد. سایه مساحت واقعی است."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای h=(b−a)/n و x_i=a+ih: میانی $M_n=h\sum_{i=0}^{n-1}f(a+(i+1/2)h)$، ذوزنقه‌ای $T_n=h[f(x_0)/2+\sum_{i=1}^{n-1}f(x_i)+f(x_n)/2]$، سیمپسون مرکب برای n زوج، $S_n=\frac h3[f(x_0)+4\sum_{i\,odd}f(x_i)+2\sum_{i\,even,\,0<i<n}f(x_i)+f(x_n)]$. سیمپسون از درون‌یابی درجه‌دو در هر جفت قطعه حاصل می‌شود و برای چندجمله‌ای درجه ≤3 دقیق است. اگر f در [a,b] دوبار پیوسته مشتق‌پذیر و |f''|≤K₂، کران‌های $|I-M_n|\le K_2(b-a)^3/(24n^2)$ و $|I-T_n|\le K_2(b-a)^3/(12n^2)$. اگر f چهار بار پیوسته مشتق‌پذیر و |f⁽⁴⁾|≤K₄، $|I-S_n|\le K_4(b-a)^5/(180n^4)$. بدون شروط همواری این کران‌ها را به کار نبر؛ اختلاف دو تقریب لزوماً کران تضمینی نیست. خطای گردکردن و نویز داده جدا از خطای گسسته‌سازی است. برای ثبت نامنظم حسگر، ذوزنقه‌ای با عرض واقعی هر قطعه مناسب‌تر از فرض گام یکنواخت است؛ انتگرال‌گیری داده‌های مفقود بدون مدل موجه نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+برای x² روی [0,1] و n=2، سه تقریب و خطا؟
+
+:::solution
+1. h=.5، M=.5(.25²+.75²)=5/16؛ T=.5(0/2+.25+1/2)=3/8.
+2. S=(.5/3)(0+4×.25+1)=1/3؛ مقدار دقیق 1/3.
+3. خطاهای قدرمطلق M=1/48، T=1/24 و S=0؛ K₂=2، K₄=0، کران‌ها همین مقادیرند.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+سیمپسون همیشه از ذوزنقه دقیق‌تر نیست؛ فرض‌های همواری و رفتار داده مهم است. n تعداد قطعه است، نه تعداد گره.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l08-q1"
+type: "numeric"
+answer: 5
+tol: 0.000001
+tags: ["midpoint-rule"]
+prompt: "برای n=4 قطعه، تعداد گره‌ها؟"
+explain: "هر دو سر لحاظ می‌شوند."
+```
+
+```quiz
+id: "ch3-l08-q2"
+type: "tf"
+answer: true
+tags: ["midpoint-rule"]
+prompt: "برای کران خطای سیمپسون به کران مشتق چهارم نیاز داریم."
+explain: "تحت همواری مناسب."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch3-l08-q3"
+type: "numeric"
+answer: 0.083333
+tol: 0.000001
+tags: ["midpoint-rule"]
+prompt: "برای x² روی [0,2] با n=4، کران خطای ذوزنقه‌ای تا ۶ رقم؟"
+explain: "2×8/(12×16)=1/12."
+```
+
+:::hint
+K₂=2 و طول=2.
+:::
+:::hint
+در فرمول K₂L³/(12n²) جایگذاری کن.
+:::
+:::solution
+1. صورت ۲×۸=۱۶.
+2. مخرج ۱۲×۱۶=۱۹۲.
+3. کران 1/12≈.083333.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **میانی؟** ارتفاع مرکز هر قطعه.
+- **ذوزنقه‌ای؟** میانگین دو ارتفاع انتهایی ضربدر عرض.
+- **سیمپسون؟** n زوج؛ ضرایب 1,4,2,…,4,1.
+:::
+
+```cards
+- {"id":"ch3-l08-c1","kind":"why","q":"میانی؟","a":"ارتفاع مرکز هر قطعه."}
+- {"id":"ch3-l08-c2","kind":"apply","q":"ذوزنقه‌ای؟","a":"میانگین دو ارتفاع انتهایی ضربدر عرض."}
+- {"id":"ch3-l08-c3","kind":"apply","q":"سیمپسون؟","a":"n زوج؛ ضرایب 1,4,2,…,4,1."}
+```
+
+@@@ en
+title: "Numerical integration and error"
+summary: "Compute midpoint, trapezoid and Simpson rules. Interpret error bounds with smoothness and interval-count conditions."
+objectives: ["Compute midpoint, trapezoid and Simpson rules.","Interpret error bounds with smoothness and interval-count conditions."]
+@@@
+## Predict
+
+For exp(−x²) we lack an elementary antiderivative. How can finite function evaluations estimate its integral?
+
+::::predict
+```quiz
+id: "ch3-l08-p1"
+prompt: "Composite Simpson on equal subintervals applies for every odd n."
+explain: "n must be positive and even."
+```
+
+:::reveal
+n must be positive and even.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+x² and extended secant lines for n=2; only each segment between its respective nodes forms the trapezoid. Shading is the true area.
+:::
+
+:::stage
+```widget plot
+id: "ch3-l08-s1"
+caption: "x² and extended secant lines for n=2; only each segment between its respective nodes forms the trapezoid. Shading is the true area."
+alt: "x² and extended secant lines for n=2; only each segment between its respective nodes forms the trapezoid. Shading is the true area."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For h=(b−a)/n, x_i=a+ih: midpoint $M_n=h\sum_{i=0}^{n-1}f(a+(i+1/2)h)$, trapezoid $T_n=h[f(x_0)/2+\sum_{i=1}^{n-1}f(x_i)+f(x_n)/2]$, composite Simpson for even n, $S_n=\frac h3[f(x_0)+4\sum_{i\,odd}f(x_i)+2\sum_{i\,even,\,0<i<n}f(x_i)+f(x_n)]$. Simpson uses quadratic interpolation over pairs and is exact for polynomials of degree ≤3. If f twice continuously differentiable on [a,b] and |f''|≤K₂, bounds $|I-M_n|\le K_2(b-a)^3/(24n^2)$ and $|I-T_n|\le K_2(b-a)^3/(12n^2)$. If f four times continuously differentiable and |f⁽⁴⁾|≤K₄, $|I-S_n|\le K_4(b-a)^5/(180n^4)$. Do not use these bounds without smoothness; difference between two approximations is not necessarily a guaranteed bound. Roundoff and data noise differ from discretization error. For irregular sensor readings trapezoids with actual widths are preferable to assuming uniform steps; missing segments need a justified model.
+:::
+
+## Worked example
+
+::::example
+For x² on [0,1] with n=2, compute three approximations and errors.
+
+:::solution
+1. h=.5, M=.5(.25²+.75²)=5/16; T=.5(0/2+.25+1/2)=3/8.
+2. S=(.5/3)(0+4×.25+1)=1/3; exact 1/3.
+3. Absolute errors M=1/48, T=1/24, S=0; K₂=2, K₄=0, bounds equal these values.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+Simpson is not invariably more accurate than trapezoid; smoothness and data behavior matter. n counts subintervals, not nodes.
+:::
+
+## Check
+
+```quiz
+id: "ch3-l08-q1"
+prompt: "For n=4 subintervals, number of nodes?"
+explain: "Both endpoints included."
+```
+
+```quiz
+id: "ch3-l08-q2"
+prompt: "Simpson error bound requires a bound on fourth derivative."
+explain: "Under suitable smoothness."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch3-l08-q3"
+prompt: "For x² on [0,2], n=4, trapezoid error bound to six decimals?"
+explain: "2×8/(12×16)=1/12."
+```
+
+:::hint
+K₂=2, length=2.
+:::
+:::hint
+Substitute in K₂L³/(12n²).
+:::
+:::solution
+1. Numerator 2×8=16.
+2. Denominator 12×16=192.
+3. Bound 1/12≈.083333.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Midpoint?** Height at center of each subinterval.
+- **Trapezoid?** Average endpoint heights times width.
+- **Simpson?** Even n; weights 1,4,2,…,4,1.
+:::
+
+```cards
+- {"id":"ch3-l08-c1","q":"Midpoint?","a":"Height at center of each subinterval."}
+- {"id":"ch3-l08-c2","q":"Trapezoid?","a":"Average endpoint heights times width."}
+- {"id":"ch3-l08-c3","q":"Simpson?","a":"Even n; weights 1,4,2,…,4,1."}
+```
+

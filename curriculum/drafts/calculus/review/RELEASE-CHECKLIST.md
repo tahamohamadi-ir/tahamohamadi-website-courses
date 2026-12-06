@@ -1,3 +1,3 @@
 # Calculus release gate
 
-Chapter 1 authored (7/44). LMD structure and numerical tests added; confirm CI. Independent scientific review, full bilingual proofread, CMS import and actual widget/browser acceptance pending. Do not register or publish incomplete course without an explicit release decision. Chapters 2–6 planned.
+Chapters 1–3 authored (23/44). LMD structure and numerical tests added; confirm CI. Independent scientific review, full bilingual proofread, CMS import and actual widget/browser acceptance pending. Chapters 4–6 planned. Chapter 3 has an independent self-check; Chapters 1–2 cumulative checks still pending. Source roles: OpenStax and MIT for mathematical references; Stewart publisher TOC and Stanford topics for coverage. No full textbook access or institutional endorsement claimed. Consider supplementary geometry/physical applications, ODEs, and parametric/polar topics before claiming comprehensive calculus coverage.
