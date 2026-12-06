@@ -37,3 +37,7 @@ Run `python labs/ode_lab.py`. Compare Euler and RK4 for n=10,20,40,80 on y'=-y, 
 ## Chapter 10 / فصل دهم
 
 Run `python labs/vector_calculus_lab.py`. Compare scalar shell mass 3√5/2, upward/downward flux ±2, Green circle circulation 8π, Stokes disk-boundary circulation π, and direct six-face cube flux 24 with volume divergence 3×8. For sphere and cylinder tests use regular parameter interiors, with seam/pole boundary exceptions of measure zero. Caller must verify regularity, single coverage, orientation and field smoothness; integrators do not detect singularities or overlaps. All examples idealized; no physical sensor or flow validation. Standard library only.
+
+## Chapter 11 / فصل یازدهم
+
+Run `python labs/cumulative_lab.py`. Compare exact cooling, Euler and RK4, trapezoidal heat and independent balance; check ridge gradients, optimum, stability and validation/test separation. Synthetic examples only; standard library. See [final project rubrics](CUMULATIVE-PROJECTS.md).

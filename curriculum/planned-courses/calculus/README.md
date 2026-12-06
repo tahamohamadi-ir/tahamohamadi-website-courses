@@ -21,3 +21,5 @@ Chapter 8 authored: five supplemental lessons, total 56/71; remaining 15 lessons
 Chapter 9 authored: six supplemental lessons, total 62/71; remaining nine lessons have planning folders. Content proposed in registered bundle; publication pending.
 
 Chapter 10 authored: five supplemental lessons, total 67/71; remaining four lessons have planning folders. Content proposed in registered bundle; publication pending.
+
+Chapter 11 authored: four final lessons, total 71/71 planned. Standalone cumulative exam and two project rubrics. Source authoring only; integration, CMS preview, review and publication pending.

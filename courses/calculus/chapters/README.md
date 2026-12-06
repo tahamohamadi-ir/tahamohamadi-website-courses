@@ -1,5 +1,3 @@
 # chapters
 
-Actual bilingual LMD chapter bundles; do not author placeholder lessons.
-
-Status: empty planning scaffold. See ../README.md.
+Actual bilingual LMD chapter bundles, Chapters 1–11. All 71 planned lessons authored as drafts. See ../README.md for validation status.

@@ -23,3 +23,7 @@ Six supplemental ODE lessons bring proposed source to 62 of 71 lessons in nine c
 ## Proposed Chapter 10 update
 
 Five supplemental lessons bring proposed source to 67 of 71 lessons in ten chapters; 268 quiz items and 67 standalone chapter assessment questions per locale; 240 glossary entries. Chapter 9 CI and CMS dry run passed (47673827817, 47673827937). Chapter 10 lab compares direct integrals against analytic references, including orientation reversal. Classical proofs cover regular patches/simple solids and finite partitions only. New CI, CMS dry run, browser rendering and controlled publication remain required. Independent scientific review pending.
+
+## Proposed Chapter 11 update
+
+71/71 source lessons; 284 in-lesson quiz items and 87 standalone exam items per locale, 213 review cards, 71 plot scenes plus existing diagrams. New lab and rubrics; independent review, CI, CMS dry run, browser rendering and publication remain required.

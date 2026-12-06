@@ -1,6 +1,6 @@
 # Calculus assessments / آزمون‌های حسابان
 
-Ten authored chapters have standalone bilingual checks, 67 questions per locale total (7+8+8+6+8+7+7+5+6+5). Markdown assessments, not CMS-imported exams. In-lesson quizzes: 268 per locale. Capstone has a separate 20-point rubric.
+Eleven authored chapters have standalone bilingual checks, 87 questions per locale total (7+8+8+6+8+7+7+5+6+5+20). Markdown assessments, not CMS-imported exams. In-lesson quizzes: 284 per locale. Capstone has a separate 20-point rubric.
 
 | Chapter | Persian | English |
 |---|---|---|
@@ -14,5 +14,6 @@ Ten authored chapters have standalone bilingual checks, 67 questions per locale 
 | 08 | [Questions](CH08-QUESTIONS.fa.md) · [Answers](CH08-ANSWERS.fa.md) | [Questions](CH08-QUESTIONS.en.md) · [Answers](CH08-ANSWERS.en.md) |
 | 09 | [Questions](CH09-QUESTIONS.fa.md) · [Answers](CH09-ANSWERS.fa.md) | [Questions](CH09-QUESTIONS.en.md) · [Answers](CH09-ANSWERS.en.md) |
 | 10 | [Questions](CH10-QUESTIONS.fa.md) · [Answers](CH10-ANSWERS.fa.md) | [Questions](CH10-QUESTIONS.en.md) · [Answers](CH10-ANSWERS.en.md) |
+| 11 | [Questions](CH11-QUESTIONS.fa.md) · [Answers](CH11-ANSWERS.fa.md) | [Questions](CH11-QUESTIONS.en.md) · [Answers](CH11-ANSWERS.en.md) |
 
-[Capstone](../labs/CAPSTONE.md). Comprehensive cumulative assessment and independent review remain pending.
+[Capstone](../labs/CAPSTONE.md). Cumulative exam authored; independent review pending.

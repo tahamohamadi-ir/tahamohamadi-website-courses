@@ -11,13 +11,13 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(check_course(DRAFT).errors,[])
         content=build(DRAFT)
         slugs=re.findall(r'^@@@ lesson\nslug: "([^"]+)"',content,re.M)
-        self.assertEqual(len(slugs),67)
+        self.assertEqual(len(slugs),71)
         outline=json.loads((PLAN/"lesson-outline.json").read_text(encoding="utf-8"))
         self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),71)
         self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"] for item in c["lessons"] if item["status"]=="authored-draft"]])
-        self.assertEqual(content.count("```quiz\n"),536)
-        self.assertEqual(content.count("```widget plot\n"),134)
-        self.assertEqual(content.count("```cards\n"),134)
+        self.assertEqual(content.count("```quiz\n"),568)
+        self.assertEqual(content.count("```widget plot\n"),142)
+        self.assertEqual(content.count("```cards\n"),142)
         self.assertFalse((ROOT/"curriculum/drafts/calculus").exists())
     def test_examples(self):
         self.assertEqual(sqrt(9),3)
@@ -178,7 +178,7 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(2*3**2,18)
         with self.assertRaises(ValueError): lab["gradient_descent"](cal,(0,0),0,1)
     def test_chapter_assessments(self):
-        for ch,n in enumerate((7,8,8,6,8,7,7,5,6,5),1):
+        for ch,n in enumerate((7,8,8,6,8,7,7,5,6,5,20),1):
             for lang in ("fa","en"):
                 for typ in ("QUESTIONS","ANSWERS"):
                     path=DRAFT/"assessments"/f"CH{ch:02d}-{typ}.{lang}.md"
@@ -294,3 +294,22 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertAlmostEqual(lab["flux"](lambda x,y,z:(x,y,z),sphere,su,sv,0,2*pi,0,pi,n=80,orientation=-1),32*pi,places=5)
         with self.assertRaises(ValueError): lab["flux"](F,r,ru,rv,0,1,0,1,orientation=0)
         with self.assertRaises(ValueError): lab["cube_flux"](F,0)
+
+    def test_cumulative_projects(self):
+        lab=runpy.run_path(str(DRAFT/"labs/cumulative_lab.py"))
+        self.assertAlmostEqual(lab["cooling_time"](30),log(6)/.2)
+        self.assertAlmostEqual(lab["heat"](10),500*(80-lab["temperature"](10)))
+        for method in ("euler","rk4"):
+            reports=[lab["report"](n,method) for n in (10,20,40)]
+            self.assertGreater(reports[0]["terminal_error"],reports[1]["terminal_error"])
+            self.assertGreater(reports[1]["terminal_error"],reports[2]["terminal_error"])
+        for theta in ((0.,0.),(.8,1.),(-2.,3.)):
+            for a,b in zip(lab["gradient"](theta,1.),lab["central_gradient"](theta,1.)):
+                self.assertAlmostEqual(a,b,places=7)
+        self.assertEqual(lab["optimum"](1.),(.8,1.))
+        for a,b in zip(lab["fit"](1.,.5,60)[-1][0],(.8,1.)):
+            self.assertAlmostEqual(a,b,places=9)
+        self.assertGreater(lab["fit"](1.,1.5,20)[-1][1],lab["objective"]((0.,0.),1.))
+        self.assertAlmostEqual(lab["mse"]((.8,1.),lab["VALID"]),5.76)
+        self.assertAlmostEqual(lab["mse"](lab["optimum"](0.),lab["TEST"]),0.)
+        self.assertAlmostEqual(lab["objective"]((2/3,1/2),1.),203/216)
