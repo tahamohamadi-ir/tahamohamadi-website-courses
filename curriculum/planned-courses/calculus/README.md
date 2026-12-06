@@ -1,0 +1,3 @@
+# Calculus / حسابان
+
+[44 planned lessons](lesson-outline.json) across six canonical chapters; individual lesson planning folders created. [MIT 18.01SC syllabus](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/syllabus/) and [MIT 18.02SC syllabus](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/syllabus/) scope checked; exact section-level references still required. Original academy sequence, not MIT syllabus or authored course. Chapter 5 coordinate changes introduce Jacobian determinants as needed; chapter 6 formalizes general Jacobian and chain rule. Add explicit prerequisites in LMD. No public release.

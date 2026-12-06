@@ -267,8 +267,17 @@ class StatisticsDraftTests(unittest.TestCase):
             self.assertTrue(q["solution"]["fa"] and q["solution"]["en"])
             self.assertEqual(q["points"],4 if q["answer"] is None else 2)
         for lang in ("fa","en"):
-            for name in ("QUESTIONS","ANSWERS"):
-                self.assertTrue((DRAFT/f"assessments/{name}.{lang}.md").is_file())
+            prompts = (DRAFT / f"assessments/QUESTIONS.{lang}.md").read_text(encoding="utf-8")
+            answers = (DRAFT / f"assessments/ANSWERS.{lang}.md").read_text(encoding="utf-8")
+            for exam in data["exams"]:
+                for index, question in enumerate(exam["questions"], 1):
+                    with self.subTest(locale=lang, question=question["id"]):
+                        self.assertIn(f"{index}. {question['prompt'][lang]} ({question['points']})\n", prompts)
+                        key = f"{index}. **{question['solution'][lang]}** · `{question['lesson']}`"
+                        if question["answer"] is not None:
+                            label = {"en": "Result", "fa": "نتیجه"}[lang]
+                            key += f" · {label} `{question['answer']:.8g}`"
+                        self.assertIn(key, answers.splitlines())
             self.assertTrue((DRAFT/f"review/FORMULAS.{lang}.md").is_file())
         z=NormalDist().inv_cdf(.95)
         self.assertAlmostEqual(1-NormalDist().cdf(z-3),.912315,places=6)
