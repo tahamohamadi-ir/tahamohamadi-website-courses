@@ -27,3 +27,5 @@ Editorial pass 1: related rates, L’Hôpital and conics expanded; Chapter 11 no
 Editorial pass 3: 73 plot scenes, 3 rotatable plane scenes and 2 matrix-transform scenes (78 total per locale), with six additional native scenes. Mathematical configurations reviewed in source; actual browser rendering remains unverified.
 
 Editorial pass 4: seven native scene configurations add projected wireframes, vector arrows, animated positive boundary traversal and outward normals. See [visual audit](review/SCIENTIFIC-AUDIT-04.md). These are expression-driven SVG scenes, not WebGL. Source total 85 per locale. New preview and actual rendering pending.
+
+Editorial pass 6: Cauchy's mean value theorem is proved from Rolle before L’Hôpital; selected terminology and arc-length proof notation clarified. See [final QA](review/RELEASE-QA.md) and [audit](review/SCIENTIFIC-AUDIT-06.md). Source formula checks are lexical checks, not a KaTeX compilation or independent review.

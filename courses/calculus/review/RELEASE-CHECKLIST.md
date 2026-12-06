@@ -43,3 +43,7 @@ Source inventory corrected: before pass 3, 71 plot scenes plus 1 planes3d scene 
 ## Editorial pass 4
 
 Pass 3 CI and CMS dry run passed (47679242819, 47679242821). Added seven expression-driven native scenes, bringing source inventory to 85 per locale (73 plots, 3 planes3d, 2 matrix2d, 7 scene). No new frontend/API widget type required. Browser/staging acceptance remains mandatory; see [visual audit](SCIENTIFIC-AUDIT-04.md).
+
+## Editorial pass 6
+
+Prior pass CI and CMS dry run both passed (47681385939, 47681385931). Added Cauchy mean value theorem derivation as explicit prerequisite for L’Hôpital, clarified select mathematical terminology, added source-math delimiter/brace checks, and strengthened release acceptance harness. Latest source requires fresh CI and CMS preview. Browser execution, independent review, approval/merge and publication remain pending.

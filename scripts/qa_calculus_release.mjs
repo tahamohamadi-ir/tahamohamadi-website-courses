@@ -47,6 +47,8 @@ const browser=await chromium.launch()
 try{
   for(const locale of locales)for(const mode of [
     {name:'desktop-light',viewport:{width:1440,height:900},colorScheme:'light'},
+    {name:'desktop-dark',viewport:{width:1440,height:900},colorScheme:'dark'},
+    {name:'mobile-light',viewport:{width:390,height:844},colorScheme:'light'},
     {name:'mobile-dark',viewport:{width:390,height:844},colorScheme:'dark'}
   ]){
     const context=await browser.newContext({viewport:mode.viewport,colorScheme:mode.colorScheme,reducedMotion:'reduce',locale:locale==='fa'?'fa-IR':'en-US'})
@@ -62,6 +64,8 @@ try{
           await page.locator('[data-lx-lesson][data-lesson="'+slug+'"]').waitFor({timeout:15000})
           check('html lang',await page.locator('html').getAttribute('lang').then(x=>x?.startsWith(locale)))
           check('direction',await page.locator('html').getAttribute('dir').then(x=>x===(locale==='fa'?'rtl':'ltr')))
+          await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,mode.colorScheme,{timeout:10000})
+          check('actual resolved theme',(await page.locator('html').getAttribute('data-theme'))===mode.colorScheme)
           const full=page.locator('[data-mode="full"]').first()
           if(await full.isVisible())await full.click()
           if(id){
@@ -70,13 +74,22 @@ try{
             await widget.locator('svg').first().waitFor({state:'visible',timeout:15000})
             check('SVG accessible description',await widget.locator('svg').first().getAttribute('aria-label').then(Boolean))
             const slider=widget.locator('input[type="range"]').first()
+            const expectsSlider=['limit-intuition','riemann-sums','multivariable-functions','space-curves','surface-parametrization','stokes-divergence-proofs'].includes(slug)
+            if(expectsSlider) check('required slider exists',await slider.count()>0)
             if(await slider.count()){
               await slider.waitFor({state:'visible',timeout:15000})
               const old=await slider.inputValue()
+              const svg=widget.locator('svg').first()
+              const before=await svg.innerHTML()
               await slider.focus()
               await slider.press('ArrowRight')
               if(await slider.inputValue()===old)await slider.press('ArrowLeft')
               check('keyboard range changes',await slider.inputValue()!==old)
+              // A new slider value without new geometry is not a working interactive.
+              if(expectsSlider){
+                await page.waitForFunction(({id,before})=>document.querySelector('#lx-'+id+' svg')?.innerHTML!==before,{id,before},{timeout:10000})
+                check('SVG redraw after keyboard input',(await svg.innerHTML())!==before)
+              }
             }
             if(tag==='lx-scene' && (slug==='green-theorem-proof'||slug==='stokes-divergence-proofs')){
               const play=widget.locator('button.lx-play')
@@ -92,6 +105,11 @@ try{
             check('written question paper',await page.locator('a[href*="CH11-QUESTIONS.'+locale+'.md"]').count()>0)
             check('separate answer key',await page.locator('a[href*="CH11-ANSWERS.'+locale+'.md"]').count()>0)
             check('mini-check only',await page.locator('lx-quiz').count()===4)
+            const exam=page.locator('lx-exam script[type="application/json"]').first()
+            if(await exam.count()){
+              const data=JSON.parse(await exam.textContent()||'{}')
+              check('native exam has four items',data.quizzes?.length===4)
+            }else check('native exam summary exists',false)
             await page.screenshot({path:resolve(out,locale+'-'+mode.name+'-'+slug+'.png')})
           }
           check('no KaTeX errors',await page.locator('.katex-error').count()===0)
@@ -102,17 +120,18 @@ try{
     }finally{await context.close()}
   }
   for(const locale of locales){
-    const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}})
+    const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844},reducedMotion:'reduce'})
     const page=await context.newPage()
     const result={locale,mode:'no-js',slug:'multivariable-functions',checks:[],errors:[]}
     try{
       const res=await page.goto(url(locale,result.slug))
       const svg=page.locator('lx-scene#lx-ch5-l01-s2 svg').first()
-      result.checks.push({name:'static SVG fallback',ok:!!res?.ok()&&await svg.count()>0&&!!await svg.getAttribute('aria-label')})
+      result.checks.push({name:'static SVG fallback',ok:!!res?.ok()&&await svg.count()>0&&!!await svg.getAttribute('aria-label')&&await svg.isVisible()})
     }catch(e){result.errors.push(String(e))}
     finally{result.ok=result.errors.length===0&&result.checks.every(c=>c.ok);report.browser.push(result);await context.close()}
   }
 }finally{await browser.close();writeFileSync(resolve(out,'report.json'),JSON.stringify(report,null,2))}
 const failures=[...report.http,...report.browser].filter(x=>!x.ok)
+if(report.http.length!==142||report.browser.length!==74)throw Error('Incomplete QA run: '+JSON.stringify({http:report.http.length,browser:report.browser.length,out}))
 console.log(JSON.stringify({out,http:report.http.length,browser:report.browser.length,failures:failures.length},null,2))
 if(failures.length)process.exitCode=1
