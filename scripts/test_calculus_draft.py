@@ -1,10 +1,10 @@
-"""Numerical and structure checks for the calculus draft."""
+"""Numerical and structure checks for the released calculus source."""
 import json,re,runpy,unittest
 from math import sqrt,sin,pi,log
 from pathlib import Path
 from lmdkit import check_course,build
 ROOT=Path(__file__).resolve().parents[1]
-DRAFT=ROOT/"curriculum/drafts/calculus"
+DRAFT=ROOT/"courses/calculus"
 PLAN=ROOT/"curriculum/planned-courses/calculus"
 class CalculusDraftTests(unittest.TestCase):
     def test_structure(self):
@@ -18,7 +18,7 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(content.count("```quiz\n"),448)
         self.assertEqual(content.count("```widget plot\n"),112)
         self.assertEqual(content.count("```cards\n"),112)
-        self.assertFalse((ROOT/"courses/calculus").exists())
+        self.assertFalse((ROOT/"curriculum/drafts/calculus").exists())
     def test_examples(self):
         self.assertEqual(sqrt(9),3)
         self.assertEqual(2*3**2+1,19)
