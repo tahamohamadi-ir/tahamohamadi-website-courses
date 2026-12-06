@@ -6,7 +6,7 @@ The authoring draft contains 46 core lessons and 15 supplemental lessons in Pers
 |---|---|
 | Editorial review | Targeted corrections recorded in [Audit 02](review/AUDIT-02.md). [Source inventory](review/SOURCE-MAP.md) covers every lesson. |
 | Structure and bilingual parity | Local course and curriculum checks pass. Django accepts the 10-chapter bundle with zero errors and warnings. |
-| Examples and assessments | Numerical checks and 18 repository tests pass. Both worked-key sheets agree with the 77-item canonical bank. |
+| Examples and assessments | Numerical checks and 18 repository tests pass. Both worked-key sheets agree with the 77-item canonical bank. Python and R software labs have a dedicated CI workflow. Licensed SPSS execution remains pending. |
 | Local CMS rehearsal | No-write preview and actual draft import pass against an isolated in-memory database. 61 lessons and 10 chapters per locale. Repeat preview reports no changes. |
 | Independent subject review | Pending. The completed review was editorial. |
 | Course registration and production preview | Pending. Register the course record in the CMS before merging the promotion branch. The pull request sync workflow needs the registered record to preview the bundle. |

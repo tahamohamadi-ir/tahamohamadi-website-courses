@@ -1,5 +1,3 @@
-# assessments
+# Chapter 1 self-check / مرور فصل اول
 
-Original questions, answer keys, rubrics and coverage maps.
-
-Status: empty planning scaffold. See ../README.md.
+28 in-lesson quiz items per locale are authored. Independent chapter exam remains planned. Before moving to derivatives, demonstrate: (1) domain and composition, (2) graph transformations, (3) radians and periodicity, (4) two-sided limits, (5) factoring/rationalization, (6) an epsilon-delta proof, (7) continuity and bisection. Work independently then compare in-lesson solutions.

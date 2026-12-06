@@ -1,0 +1,49 @@
+"""Numerical and structure checks for the calculus draft."""
+import json,re,runpy,unittest
+from math import sqrt,sin,pi,log
+from pathlib import Path
+from lmdkit import check_course,build
+ROOT=Path(__file__).resolve().parents[1]
+DRAFT=ROOT/"curriculum/drafts/calculus"
+PLAN=ROOT/"curriculum/planned-courses/calculus"
+class CalculusDraftTests(unittest.TestCase):
+    def test_structure(self):
+        self.assertEqual(check_course(DRAFT).errors,[])
+        content=build(DRAFT)
+        slugs=re.findall(r'^@@@ lesson\nslug: "([^"]+)"',content,re.M)
+        self.assertEqual(len(slugs),7)
+        outline=json.loads((PLAN/"lesson-outline.json").read_text(encoding="utf-8"))
+        self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),44)
+        self.assertEqual(slugs,[x["slug"] for x in outline["chapters"][0]["lessons"]])
+        self.assertEqual(content.count("```quiz\n"),56)
+        self.assertEqual(content.count("```widget plot\n"),14)
+        self.assertEqual(content.count("```cards\n"),14)
+        self.assertFalse((ROOT/"courses/calculus").exists())
+    def test_examples(self):
+        self.assertEqual(sqrt(9),3)
+        self.assertEqual(2*3**2+1,19)
+        self.assertEqual((9+6)/3,5)
+        self.assertEqual(-2*(2-3)**2+4,2)
+        self.assertEqual(3*5-1,14)
+        self.assertAlmostEqual(3*sin(8*pi/16),3)
+        self.assertAlmostEqual(12*pi/(2*pi),6)
+        self.assertAlmostEqual(log(1),0)
+        self.assertEqual((3**2-4)/(3-2),5)
+        self.assertAlmostEqual(1/(sqrt(16)+4),.125)
+        self.assertAlmostEqual(1/(sqrt(9)+3),1/6)
+        self.assertEqual(8/2**3,1)
+    def test_limit_lab(self):
+        lab=runpy.run_path(str(DRAFT/"labs/limits_lab.py"))
+        self.assertEqual(lab["bisect"](lambda x:x*x-3,1,2,2),(1.5,1.75))
+        a,b=lab["bisect"](lambda x:x*x-5,2,3,8)
+        self.assertLessEqual(a,sqrt(5)); self.assertLessEqual(sqrt(5),b)
+        self.assertEqual((b-a)/2,1/512)
+        self.assertAlmostEqual(lab["quadratic_delta"](3,.14),.02)
+        for a in (-3,0,2,5):
+            for eps in (.1,.001,5):
+                delta=lab["quadratic_delta"](a,eps)
+                for f in (-.99,-.5,.5,.99):
+                    x=a+f*delta
+                    self.assertLess(abs(x*x-a*a),eps)
+        with self.assertRaises(ValueError): lab["bisect"](lambda x:x*x+1,-1,1,5)
+        with self.assertRaises(ValueError): lab["quadratic_delta"](2,0)

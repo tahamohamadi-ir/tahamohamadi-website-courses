@@ -1,7 +1,5 @@
-# Calculus / حساب دیفرانسیل و انتگرال
+# Calculus / حسابان
 
-**Planning scaffold — no lessons authored or published.**
+Seven of 44 planned bilingual lessons authored in Chapter 1; 28 quiz items per locale, 21 review cards, seven plot scenes (four with sliders), 28 glossary entries. All examples original. Chapter 1 is outside courses/ pending independent editorial and CMS review. [Course plan](../../planned-courses/calculus/course-plan.json), [outline](../../planned-courses/calculus/lesson-outline.json), [source map](review/SOURCE-MAP.md), [numerical lab](labs/limits_lab.py). Existing 61 statistics lessons and other course bundles unchanged. No MIT endorsement or equivalence.
 
-Canonical course specification: [course plan](../../planned-courses/calculus/course-plan.json). Chapter workspaces: [planned chapters](../../planned-courses/calculus/chapters/).
-
-Use [AUTHORING](../../../AUTHORING.md) and [quality gates](../../../standards/QUALITY-GATES.md). Draft actual bilingual LMD in chapters/ only after verifying sources and defining lesson outlines. Do not add a course.json until there is actual content. Do not promote to courses/ until release gates pass. No university endorsement is implied.
+Check with `python scripts/lmdkit.py check curriculum/drafts/calculus`. Plot widgets use the documented renderer syntax; browser verification pending. The 44-lesson sequence may be refined as exact prerequisites are reviewed.
