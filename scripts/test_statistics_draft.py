@@ -11,7 +11,29 @@ class StatisticsDraftTests(unittest.TestCase):
     def test_draft_structure(self):
         report = check_course(DRAFT)
         self.assertEqual(report.errors, [])
-        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 61)
+        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 75)
+
+    def test_engineering_and_inference_examples(self):
+        from math import ceil, comb, exp, log, sqrt
+
+        self.assertAlmostEqual(7 / 20, 0.35)
+        self.assertAlmostEqual(4 / 100, 0.04)
+        self.assertAlmostEqual(sum(comb(3, k) * .2**k * .8**(3-k) for k in (2, 3)), .104)
+        self.assertAlmostEqual(4 / 50, .08)
+        self.assertEqual(100 * 2 / (2 + 8), 20)
+        self.assertEqual(10 + 3 * 1.128 / 1.128, 13)
+        self.assertAlmostEqual(.10 + 3 * sqrt(.10 * .90 / 400), .145)
+        self.assertAlmostEqual(min(10.6 - 10, 10 - 9.4) / (3 * .10), 2)
+        self.assertEqual(mean([14, 24]) - mean([10, 12]), 8)
+        self.assertAlmostEqual(2 / 500, .004)
+        self.assertEqual((11 - 1) * 4 / 5, 8)
+        self.assertAlmostEqual(100 * (1 - 2 * .025), 95)
+        self.assertEqual(ceil(log(.05) / log(.90)), 29)
+        self.assertTrue(1 - .95**58 < .95 <= 1 - .95**59)
+        self.assertAlmostEqual(40 * exp(-1.96 * 2 / 40), 36.27, places=2)
+        self.assertAlmostEqual(40 * exp(1.96 * 2 / 40), 44.12, places=2)
+        self.assertLess(-3, 1 - 1.645 * .7)
+        self.assertLess(1 + 1.645 * .7, 3)
 
     def test_twenty_observations(self):
         x = [8,9,10,10,11,11,12,12,12,13,13,14,14,15,15,16,16,17,18,24]
@@ -259,8 +281,8 @@ class StatisticsDraftTests(unittest.TestCase):
                 for qid in ids(fa):
                     self.assertNotIn(qid,quiz_ids)
                     quiz_ids.add(qid)
-        self.assertEqual(len(slugs),61)
-        self.assertEqual(len(quiz_ids),244)
+        self.assertEqual(len(slugs),75)
+        self.assertEqual(len(quiz_ids),286)
         for q in questions:
             self.assertIn(q["lesson"],slugs)
             self.assertTrue(q["prompt"]["fa"] and q["prompt"]["en"])
