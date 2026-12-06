@@ -16,7 +16,7 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),71)
         self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"] for item in c["lessons"] if item["status"]=="authored-draft"]])
         self.assertEqual(content.count("```quiz\n"),600)
-        self.assertEqual(content.count("```widget plot\n"),142)
+        self.assertEqual(content.count("```widget plot\n"),146)
         self.assertEqual(content.count("```cards\n"),142)
         self.assertFalse((ROOT/"curriculum/drafts/calculus").exists())
     def test_examples(self):
@@ -328,3 +328,26 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertAlmostEqual(30*(.3**2-.1**2),2.4)
         self.assertAlmostEqual(2*pi*9,18*pi)
         self.assertLessEqual(abs(exp(.2)-1.22),exp(.2)*.2**3/6)
+
+    def test_native_scene_inventory(self):
+        content=build(DRAFT)
+        self.assertEqual(content.count("```widget planes3d\n"),6)
+        self.assertEqual(content.count("```widget matrix2d\n"),4)
+        self.assertEqual(len(re.findall(r"^```widget [^\n]+$",content,re.M)),156)
+        from math import exp
+        from fractions import Fraction
+        for n in (2,4,8,12):
+            left=sum(Fraction(i*i,n**3) for i in range(n))
+            right=sum(Fraction(i*i,n**3) for i in range(1,n+1))
+            self.assertLess(left,Fraction(1,3))
+            self.assertGreater(right,Fraction(1,3))
+        self.assertEqual(sum(Fraction(i*i,64) for i in range(4)),Fraction(7,32))
+        self.assertEqual(sum(Fraction(i*i,64) for i in range(1,5)),Fraction(15,32))
+        self.assertEqual(4*2-3*1,5)
+        # Overdamped solution: roots -1/2 and -2, same mass and stiffness.
+        self.assertAlmostEqual(4/3-1/3,1)
+        self.assertAlmostEqual(-.5*4/3+2/3,0)
+        for t in (0.,.5,2.):
+            a=4/3*exp(-.5*t)
+            b=-1/3*exp(-2*t)
+            self.assertAlmostEqual((.25*a+4*b)+2.5*(-.5*a-2*b)+a+b,0.)

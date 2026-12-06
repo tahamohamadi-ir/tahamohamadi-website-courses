@@ -35,3 +35,7 @@ Read main definition/method sections of all 71 lessons in English (69 definition
 ## Editorial pass 2
 
 Reviewed 71 principal English worked examples, all 300 bilingual quiz prompts and expected answers, and 87 English standalone assessment pairs; Persian Chapters 1–10 assessment pairs also reviewed. Added answer-key regression test and targeted precision edits. See [audit](SCIENTIFIC-AUDIT-02.md). Independent expert review, complete Persian worked-example copyedit, rendering and public release remain pending.
+
+## Editorial pass 3
+
+Source inventory corrected: before pass 3, 71 plot scenes plus 1 planes3d scene = 72, not 74. After pass 3: 73 plots, 3 planes3d and 2 matrix2d scenes = 78 per locale. Reviewed 71 Persian main worked examples, all Persian practice hints/solutions and visual configurations; focused wording, precision and visualization edits. Native browser rendering, full narrative copyedit and independent review remain pending. See [audit](SCIENTIFIC-AUDIT-03.md).
