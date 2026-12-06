@@ -11,7 +11,7 @@ class StatisticsDraftTests(unittest.TestCase):
     def test_draft_structure(self):
         report = check_course(DRAFT)
         self.assertEqual(report.errors, [])
-        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 27)
+        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 33)
 
     def test_twenty_observations(self):
         x = [8,9,10,10,11,11,12,12,12,13,13,14,14,15,15,16,16,17,18,24]
@@ -119,3 +119,39 @@ class StatisticsDraftTests(unittest.TestCase):
         self.assertEqual(sum(averages)/len(averages),0)
         self.assertEqual(sum(x*x for x in averages)/len(averages),3)
         self.assertEqual(F(8,2)*F(5-2,5-1),3)
+
+    def test_estimation_examples(self):
+        from fractions import Fraction as F
+        from itertools import product
+        from math import sqrt
+        from random import Random
+        from statistics import mean, pstdev, stdev, quantiles
+        self.assertEqual(F(6,40),F(3,20))
+        self.assertEqual(mean([0,2,1,3,4]),2)
+        self.assertEqual(3+(-2)**2,7)
+        self.assertEqual(F(19,2)-10,F(-1,2))
+        def likelihood(p):
+            return p**3*(1-p)
+        self.assertEqual(likelihood(F(1,2)),F(1,16))
+        self.assertEqual(likelihood(F(3,4)),F(27,256))
+        self.assertEqual(max(range(101),key=lambda k:likelihood(F(k,100))),75)
+        self.assertEqual(F(1,2)**4,F(1,16))
+        self.assertAlmostEqual(1.96*4/sqrt(64),0.98)
+        self.assertAlmostEqual(20-2.306*6/sqrt(9),15.388)
+        self.assertAlmostEqual(20+2.306*6/sqrt(9),24.612)
+        z=1.96
+        upper=z*z/(10+z*z)
+        self.assertAlmostEqual(upper,0.27754,places=5)
+        self.assertAlmostEqual(2.064*10/sqrt(25),4.128)
+        for sample in ([2,4],[0,2]):
+            means=[mean(v) for v in product(sample,repeat=2)]
+            self.assertAlmostEqual(pstdev(means)**2,0.5)
+            self.assertEqual(means.count(mean(sample)),2)
+        x=[8,9,10,10,11,11,12,12,12,13,13,14,14,15,15,16,16,17,18,24]
+        rng=Random(42)
+        means=[mean(rng.choices(x,k=len(x))) for _ in range(10000)]
+        q=quantiles(means,n=40,method="inclusive")
+        self.assertLess(abs(mean(means)-mean(x)),0.05)
+        self.assertLess(abs(stdev(means)-pstdev(x)/sqrt(len(x))),0.05)
+        self.assertLess(q[0],mean(x))
+        self.assertGreater(q[-1],mean(x))

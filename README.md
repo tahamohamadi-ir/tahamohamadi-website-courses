@@ -23,7 +23,7 @@ Bilingual (Persian / English) interactive courses for
 - [Scientific and editorial quality gates](standards/QUALITY-GATES.md) · [citation and rights](standards/CITATION-AND-RIGHTS.md) · [accessibility](standards/ACCESSIBILITY.md) · [teaching and mentoring](standards/TEACHING-AND-MENTORING.md) · [release and errata](standards/RELEASE-AND-ERRATA.md).
 - Planned course folders live under `curriculum/planned-courses/`, outside the synchronization boundary. Run `python scripts/check_curriculum.py` and `python -m unittest discover -s scripts -p 'test_*.py'` before merging.
 
-Statistics chapters 1–4 are an [authoring draft](curriculum/drafts/statistics-and-probability/README.md) outside the publication boundary.
+Statistics chapters 1–5 are an [authoring draft](curriculum/drafts/statistics-and-probability/README.md) outside the publication boundary.
 
 The website's database stays the live source. This repository is where content is
 written, reviewed and versioned; merged files are imported into the site.
