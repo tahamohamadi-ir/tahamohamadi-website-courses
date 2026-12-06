@@ -9,7 +9,7 @@ The authoring draft contains 46 core lessons and 15 supplemental lessons in Pers
 | Examples and assessments | Numerical checks and 18 repository tests pass. Both worked-key sheets agree with the 77-item canonical bank. |
 | Local CMS rehearsal | No-write preview and actual draft import pass against an isolated in-memory database. 61 lessons and 10 chapters per locale. Repeat preview reports no changes. |
 | Independent subject review | Pending. The completed review was editorial. |
-| Course registration and production preview | Pending. The course is outside `courses/`. The sync endpoint requires a course record before it can preview an import. |
+| Course registration and production preview | Pending. Register the course record in the CMS before merging the promotion branch. The pull request sync workflow needs the registered record to preview the bundle. |
 | Browser acceptance and release | Pending. Check formulas, charts, quizzes, keyboard access and mobile/desktop layouts in both locales. The owner publishes the reviewed drafts. |
 
 [Standalone assessments](assessments/README.md) include seven core chapter checks, the core midterm and final, and four supplemental assessments. The formula sheets are available in [Persian](review/FORMULAS.fa.md) and [English](review/FORMULAS.en.md).

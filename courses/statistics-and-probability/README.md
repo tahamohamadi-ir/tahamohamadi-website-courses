@@ -2,7 +2,7 @@
 
 Sixty-one bilingual LMD lessons cover seven core chapters and three optional supplements, with 244 quiz blocks and 183 review cards per locale, thirty-seven interactive plots, twenty-four educational charts, and 187 glossary terms. The descriptive lab pairs a synthetic worked example with a field exercise using 20 observations collected by the reader.
 
-The course remains an authoring draft. See the [editorial review record](review/AUDIT-02.md) and [release checklist](RELEASE-CHECKLIST.md). Run `python scripts/lmdkit.py check curriculum/drafts/statistics-and-probability` to validate the source.
+See the [editorial review record](review/AUDIT-02.md) and [release checklist](RELEASE-CHECKLIST.md). Run `python scripts/lmdkit.py check courses/statistics-and-probability` to validate the source.
 
 ## Section-level source map
 
