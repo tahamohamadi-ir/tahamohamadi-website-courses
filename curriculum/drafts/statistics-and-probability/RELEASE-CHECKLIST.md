@@ -13,3 +13,5 @@ The authoring draft contains 46 core lessons and 15 supplemental lessons in Pers
 | Browser acceptance and release | Pending. Check formulas, charts, quizzes, keyboard access and mobile/desktop layouts in both locales. The owner publishes the reviewed drafts. |
 
 [Standalone assessments](assessments/README.md) include seven core chapter checks, the core midterm and final, and four supplemental assessments. The formula sheets are available in [Persian](review/FORMULAS.fa.md) and [English](review/FORMULAS.en.md).
+
+Software lab extension: common Python/R/SPSS scripts and advanced Python mixed-model/MI lab added. Verify Python/R CI and separately execute SPSS in a licensed installation. Full scientific review and visual CMS audit remain pending.
