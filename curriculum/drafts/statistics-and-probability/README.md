@@ -1,6 +1,8 @@
 # Statistics and probability — authoring draft / پیش‌نویس تألیف
 
-Sixty-one bilingual LMD lessons across seven core chapters and three optional supplements, 244 quiz blocks per locale, 183 review cards per locale, thirty-seven interactive plots, twenty-four educational charts, and 187 glossary terms. Each example and exercise is original. The 20-value lab is explicitly synthetic. This folder is outside courses/ and is NOT synced to the website. Run `python scripts/lmdkit.py check curriculum/drafts/statistics-and-probability`. Full CMS validation, visual widget review, independent scientific review and course registration are required before promotion. All 46 original core lessons and fifteen supplemental lessons have been drafted; this is authoring completion, not scientific approval.
+Sixty-one bilingual LMD lessons cover seven core chapters and three optional supplements, with 244 quiz blocks and 183 review cards per locale, thirty-seven interactive plots, twenty-four educational charts, and 187 glossary terms. The descriptive lab pairs a synthetic worked example with a field exercise using 20 observations collected by the reader.
+
+The course remains an authoring draft. See the [editorial review record](review/AUDIT-02.md) and [release checklist](RELEASE-CHECKLIST.md). Run `python scripts/lmdkit.py check curriculum/drafts/statistics-and-probability` to validate the source.
 
 ## Section-level source map
 
@@ -47,7 +49,7 @@ Six original [LMD lessons](chapters/07-regression-and-modeling.lmd). References:
 
 ## Internal editorial review and assessment supplements
 
-[Audit 01](review/AUDIT-01.md), [lesson-level source inventory](review/SOURCE-MAP.md), [assessment pack](assessments/README.md), [formula sheet FA](review/FORMULAS.fa.md) / [EN](review/FORMULAS.en.md). The 50 supplemental bilingual items are separate from the 184 in-lesson quizzes and are not yet imported into the CMS.
+[Audit 01](review/AUDIT-01.md), [Audit 02](review/AUDIT-02.md), [lesson-level source inventory](review/SOURCE-MAP.md), [assessment pack](assessments/README.md), [formula sheet FA](review/FORMULAS.fa.md) / [EN](review/FORMULAS.en.md). The 77 assessment items are standalone practice alongside the 244 in-lesson quizzes. Both language versions provide separate questions and worked keys.
 
 ## Chapter 8 — Applied inference supplement
 
@@ -55,7 +57,7 @@ Six bilingual [LMD lessons](chapters/08-supplement-applied-inference.lmd), origi
 
 ## Chapter 9 — Distributions and extended models
 
-Five original bilingual [lessons](chapters/09-supplement-probability-models.lmd) with 20 quiz blocks, 15 review cards per locale, three plots and two charts. References: [STAT 414 discrete](https://online.stat.psu.edu/stat414/Lesson07), [geometric](https://online.stat.psu.edu/stat414/Lesson11), [NIST exponential](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3667.htm), [gamma](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366b.htm), [chi-square](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3666.htm), [beta](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366h.htm), [STAT 415 Bayesian methods](https://online.stat.psu.edu/stat415/), [STAT 504 binary logistic](https://online.stat.psu.edu/stat504/Lesson06), [STAT 502 factorial ANOVA](https://online.stat.psu.edu/stat502/Lesson05). HTML sections and indexed descriptions checked; independent review and full claim audit pending. Examples are synthetic. [Software lab](labs/probability_models.py). Next: repeated measures, mixed effects, missing data and supplemental assessment integration; no publication claim.
+Five original bilingual [lessons](chapters/09-supplement-probability-models.lmd) with 20 quiz blocks, 15 review cards per locale, three plots and two charts. References: [STAT 414 discrete](https://online.stat.psu.edu/stat414/Lesson07), [geometric](https://online.stat.psu.edu/stat414/Lesson11), [NIST exponential](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3667.htm), [gamma](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366b.htm), [chi-square](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3666.htm), [beta](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366h.htm), [STAT 415 Bayesian methods](https://online.stat.psu.edu/stat415/), [STAT 504 binary logistic](https://online.stat.psu.edu/stat504/Lesson06), [STAT 502 factorial ANOVA](https://online.stat.psu.edu/stat502/Lesson05). HTML sections and indexed descriptions checked; independent review and full claim audit pending. Examples are synthetic. [Software lab](labs/probability_models.py) and [supplemental assessments](assessments/README.md) are available.
 
 ## Chapter 10 — Longitudinal data and missingness
 
