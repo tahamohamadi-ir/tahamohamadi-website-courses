@@ -19,3 +19,5 @@ Chapter 7 authored: seven supplemental lessons, total 51/71. Chapter folders and
 Chapter 8 authored: five supplemental lessons, total 56/71; remaining 15 lessons have planning folders. Content is proposed in the registered course bundle, not yet published.
 
 Chapter 9 authored: six supplemental lessons, total 62/71; remaining nine lessons have planning folders. Content proposed in registered bundle; publication pending.
+
+Chapter 10 authored: five supplemental lessons, total 67/71; remaining four lessons have planning folders. Content proposed in registered bundle; publication pending.

@@ -11,13 +11,13 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(check_course(DRAFT).errors,[])
         content=build(DRAFT)
         slugs=re.findall(r'^@@@ lesson\nslug: "([^"]+)"',content,re.M)
-        self.assertEqual(len(slugs),62)
+        self.assertEqual(len(slugs),67)
         outline=json.loads((PLAN/"lesson-outline.json").read_text(encoding="utf-8"))
         self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),71)
         self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"] for item in c["lessons"] if item["status"]=="authored-draft"]])
-        self.assertEqual(content.count("```quiz\n"),496)
-        self.assertEqual(content.count("```widget plot\n"),124)
-        self.assertEqual(content.count("```cards\n"),124)
+        self.assertEqual(content.count("```quiz\n"),536)
+        self.assertEqual(content.count("```widget plot\n"),134)
+        self.assertEqual(content.count("```cards\n"),134)
         self.assertFalse((ROOT/"curriculum/drafts/calculus").exists())
     def test_examples(self):
         self.assertEqual(sqrt(9),3)
@@ -178,7 +178,7 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(2*3**2,18)
         with self.assertRaises(ValueError): lab["gradient_descent"](cal,(0,0),0,1)
     def test_chapter_assessments(self):
-        for ch,n in enumerate((7,8,8,6,8,7,7,5,6),1):
+        for ch,n in enumerate((7,8,8,6,8,7,7,5,6,5),1):
             for lang in ("fa","en"):
                 for typ in ("QUESTIONS","ANSWERS"):
                     path=DRAFT/"assessments"/f"CH{ch:02d}-{typ}.{lang}.md"
@@ -270,3 +270,27 @@ class CalculusDraftTests(unittest.TestCase):
         with self.assertRaises(ValueError): integrate(f,0,1,(1,),0)
         with self.assertRaises(ValueError): integrate(lambda t,y:(1,2),0,1,(1,),10)
         with self.assertRaises(ValueError): integrate(f,0,1,(1,),10,"invalid")
+
+    def test_surface_integrals(self):
+        from math import cos,sin,pi,sqrt
+        lab=runpy.run_path(str(DRAFT/"labs/vector_calculus_lab.py"))
+        r=lambda u,v:(u,v,2*u)
+        ru=lambda u,v:(1,0,2); rv=lambda u,v:(0,1,0)
+        self.assertEqual(lab["cross"](ru(0,0),rv(0,0)),(-2,0,1))
+        self.assertAlmostEqual(lab["scalar_surface"](lambda x,y,z:1+x,r,ru,rv,0,1,0,1),3*sqrt(5)/2)
+        F=lambda x,y,z:(0,0,2)
+        self.assertAlmostEqual(lab["flux"](F,r,ru,rv,0,1,0,1),2)
+        self.assertAlmostEqual(lab["flux"](F,r,ru,rv,0,1,0,1,orientation=-1),-2)
+        self.assertAlmostEqual(lab["circle_circulation"](lambda x,y,z:(-y,x,0),2),8*pi)
+        self.assertAlmostEqual(lab["circle_circulation"](lambda x,y,z:(-y/2,x/2,0)),pi)
+        self.assertAlmostEqual(lab["cube_flux"](lambda x,y,z:(x,y,z),2),24)
+        self.assertAlmostEqual(lab["cube_flux"](lambda x,y,z:(2*x,3*y,4*z)),9)
+        self.assertAlmostEqual(lab["cube_flux"](lambda x,y,z:(1,2,3)),0)
+        R=2
+        sphere=lambda u,v:(R*sin(v)*cos(u),R*sin(v)*sin(u),R*cos(v))
+        su=lambda u,v:(-R*sin(v)*sin(u),R*sin(v)*cos(u),0)
+        sv=lambda u,v:(R*cos(v)*cos(u),R*cos(v)*sin(u),-R*sin(v))
+        self.assertAlmostEqual(lab["scalar_surface"](lambda x,y,z:1,sphere,su,sv,0,2*pi,0,pi,n=80),16*pi,places=5)
+        self.assertAlmostEqual(lab["flux"](lambda x,y,z:(x,y,z),sphere,su,sv,0,2*pi,0,pi,n=80,orientation=-1),32*pi,places=5)
+        with self.assertRaises(ValueError): lab["flux"](F,r,ru,rv,0,1,0,1,orientation=0)
+        with self.assertRaises(ValueError): lab["cube_flux"](F,0)

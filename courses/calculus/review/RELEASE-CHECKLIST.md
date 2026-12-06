@@ -19,3 +19,7 @@ Five supplemental lessons bring the proposed source bundle to 56 of 71 lessons i
 ## Proposed Chapter 9 update
 
 Six supplemental ODE lessons bring proposed source to 62 of 71 lessons in nine chapters; 248 quiz items and 62 standalone chapter assessment questions per locale; 225 glossary entries. Numerical tests check analytic references, observed convergence and stability counterexamples. Introductory ODE coverage, not comprehensive differential equations/control theory. Prior CMS rehearsal covered earlier snapshots only. New CI, CMS dry run, browser rendering and controlled publication remain required.
+
+## Proposed Chapter 10 update
+
+Five supplemental lessons bring proposed source to 67 of 71 lessons in ten chapters; 268 quiz items and 67 standalone chapter assessment questions per locale; 240 glossary entries. Chapter 9 CI and CMS dry run passed (47673827817, 47673827937). Chapter 10 lab compares direct integrals against analytic references, including orientation reversal. Classical proofs cover regular patches/simple solids and finite partitions only. New CI, CMS dry run, browser rendering and controlled publication remain required. Independent scientific review pending.

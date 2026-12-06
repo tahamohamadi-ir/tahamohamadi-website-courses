@@ -1,6 +1,6 @@
 # Calculus / حسابان
 
-62 of 71 expanded planned bilingual lessons authored in Chapters 1–9 (all 44 original core lessons retained); 248 quiz items per locale, 186 review cards, 62 plot scenes, one rotatable plane scene, two diagrams, 225 glossary entries. All examples original. This proposed update covers Chapters 1–9. [Course plan](../../curriculum/planned-courses/calculus/course-plan.json), [outline](../../curriculum/planned-courses/calculus/lesson-outline.json), [source map](review/SOURCE-MAP.md), [numerical labs](labs/README.md).
+67 of 71 expanded planned bilingual lessons authored in Chapters 1–10 (all 44 original core lessons retained); 268 quiz items per locale, 201 review cards, 67 plot scenes, one rotatable plane scene, two diagrams, 240 glossary entries. All examples original. This proposed update covers Chapters 1–10. [Course plan](../../curriculum/planned-courses/calculus/course-plan.json), [outline](../../curriculum/planned-courses/calculus/lesson-outline.json), [source map](review/SOURCE-MAP.md), [numerical labs](labs/README.md).
 
 Check with `python scripts/lmdkit.py check courses/calculus`. Plot widgets use documented renderer syntax; browser verification pending. Stewart 9e coverage is a topic-map reference only; full text not inspected. MIT OpenCourseWare and OpenStax anchor the mathematical content; Stanford topic list is a curriculum benchmark. No institutional endorsement or equivalence.
 
@@ -12,8 +12,10 @@ Chapter 5 adds multivariable calculus, a numerical verification lab and independ
 
 Chapter 6 adds multivariable differentiation, constrained optimization, backpropagation and an original synthetic calibration project. All 44 core lessons are included. Additional topics are planned.
 
-Chapter 7 adds integration applications, an independent seven-question self-check and engineering geometry/physical applications lab. Chapters 10–11 are planned only; see the expanded outline.
+Chapter 7 adds integration applications, an independent seven-question self-check and engineering geometry/physical applications lab. Chapter 11 is planned only; see the expanded outline.
 
 Chapter 8 adds five supplemental curve lessons, a separate self-check and numerical curve geometry lab. Curves shown through planar traces or parameter-component plots; true 3D rendering remains open. Chapter 8 requires CMS preview and publication approval.
 
 Chapter 9 adds six introductory ODE lessons, numerical dynamics laboratory and separate six-item bilingual self-check. Not a replacement for full MIT 18.03 or Stanford Math 53. Browser and publication checks pending.
+
+Chapter 10 adds five advanced vector calculus lessons, patch proofs of Green/Stokes/Gauss, surface/flux numerical laboratory and separate bilingual five-item chapter check. Proofs cover regular patches and simple finite decompositions, not every general manifold case. Actual 3D curved-surface rendering and independent review remain pending.
