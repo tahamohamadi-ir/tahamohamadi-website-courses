@@ -1,6 +1,6 @@
 # Statistics and probability / آمار و احتمال
 
-Planning and completed authoring draft: [course specification](course-plan.json) and [lesson outline](lesson-outline.json). Seven chapters, 46 proposed lessons. Chapters 1–7 have forty-six authored, nonpublished [LMD draft lessons](../../drafts/statistics-and-probability/README.md); all planned lessons are drafted, not yet publication-ready. Not an official university syllabus.
+Planning and completed authoring draft: [course specification](course-plan.json) and [lesson outline](lesson-outline.json). Seven core chapters (46 lessons) and one optional six-lesson applied supplement (52 total). Chapters 1–7 have forty-six authored, nonpublished [LMD draft lessons](../../drafts/statistics-and-probability/README.md); all core lessons are drafted, and chapter 8 is also authored as a draft; none is publication-ready. Not an official university syllabus.
 
 Start with descriptive analysis, measurement and sampling before probability and inference. Distinguish hand computation from software verification. The 20-observation exercise is a descriptive teaching lab, not a basis for population inference or clinical claims. Use original examples; cite verified sections before writing. MIT 18.05 includes multivariable calculus as a prerequisite, so do not import its mathematical depth uncritically into the beginner route. Provide discrete/intuitive treatment and flag calculus-dependent extensions.
 

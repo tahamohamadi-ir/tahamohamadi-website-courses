@@ -1,6 +1,6 @@
 # Statistics and probability — authoring draft / پیش‌نویس تألیف
 
-Forty-six bilingual LMD lessons across all seven planned chapters, 184 quiz blocks per locale, 138 review cards per locale, thirty-three interactive plots, thirteen educational charts, and 137 glossary terms. Each example and exercise is original. The 20-value lab is explicitly synthetic. This folder is outside courses/ and is NOT synced to the website. Run `python scripts/lmdkit.py check curriculum/drafts/statistics-and-probability`. Full CMS validation, visual widget review, independent scientific review and course registration are required before promotion. All 46 planned lessons have been drafted; this is authoring completion, not scientific approval.
+Fifty-two bilingual LMD lessons across seven core chapters and one optional applied supplement, 208 quiz blocks per locale, 156 review cards per locale, thirty-three interactive plots, nineteen educational charts, and 154 glossary terms. Each example and exercise is original. The 20-value lab is explicitly synthetic. This folder is outside courses/ and is NOT synced to the website. Run `python scripts/lmdkit.py check curriculum/drafts/statistics-and-probability`. Full CMS validation, visual widget review, independent scientific review and course registration are required before promotion. All 46 original core lessons and six supplemental lessons have been drafted; this is authoring completion, not scientific approval.
 
 ## Section-level source map
 
@@ -48,3 +48,7 @@ Six original [LMD lessons](chapters/07-regression-and-modeling.lmd). References:
 ## Internal editorial review and assessment supplements
 
 [Audit 01](review/AUDIT-01.md), [lesson-level source inventory](review/SOURCE-MAP.md), [assessment pack](assessments/README.md), [formula sheet FA](review/FORMULAS.fa.md) / [EN](review/FORMULAS.en.md). The 50 supplemental bilingual items are separate from the 184 in-lesson quizzes and are not yet imported into the CMS.
+
+## Chapter 8 — Applied inference supplement
+
+Six bilingual [LMD lessons](chapters/08-supplement-applied-inference.lmd), original synthetic examples, 24 quiz blocks and 18 review cards per locale, six charts, 17 new glossary terms. Explicit prerequisites link to unchanged core lessons. The core capstone and original 50-item assessment pack retain their scope; the supplement has a separate computational lab and self-check. Sources: [SciPy goodness of fit](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chisquare.html), [Penn State categorical tests](https://online.stat.psu.edu/stat500/Lesson08), [NIST ANOVA](https://www.itl.nist.gov/div898/handbook/ppc/section2/ppc231.htm), [SciPy rank tests](https://docs.scipy.org/doc/scipy/reference/stats.html), [Penn State multiple regression](https://online.stat.psu.edu/stat501/Lesson05), [multicollinearity](https://online.stat.psu.edu/stat501/Lesson12), [NIST experimental design](https://itl.nist.gov/div898/handbook/pri/section3/pri3.htm). Public reference pages and indexed descriptions checked; not exhaustive external peer review. [Lab](labs/applied-inference.md). No promotion to courses/ or CMS publication.

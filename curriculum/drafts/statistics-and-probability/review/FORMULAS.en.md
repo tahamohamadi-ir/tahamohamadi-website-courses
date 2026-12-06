@@ -159,3 +159,33 @@ Mean CI and individual PI; classical normal model, t* df=n−2.
 $$MAE=\frac{\sum|e_i|}{n},\quad RMSE=\sqrt{\frac{\sum e_i^2}{n}}$$
 
 Held-out errors from frozen model.
+
+## 8. Applied inference supplement
+
+$$X^2=\sum (O-E)^2/E$$
+
+Positive expected counts; valid null model and approximation.
+
+$$E_{ij}=R_iC_j/N,\quad df=(r-1)(c-1)$$
+
+Contingency independence; positive margins and independent units.
+
+$$V=\sqrt{X^2/[N\min(r-1,c-1)]}$$
+
+Cramér's V based on Pearson statistic.
+
+$$F=\frac{SS_B/(k-1)}{SS_W/(N-k)},\quad\eta^2=SS_B/SS_T$$
+
+Classical ANOVA; independent normal common-variance model for exact inference.
+
+$$U_1=R_1-n_1(n_1+1)/2$$
+
+Pooled ranks; reference method appropriate to ties.
+
+$$X^TX\hat\beta=X^Ty$$
+
+OLS; full rank for unique solution. QR or SVD for computation.
+
+$$n_{\rm each}\approx\left\lceil2\left[(z_{1-\alpha/2}+z_{1-\beta})\sigma/\delta\right]^2\right\rceil$$
+
+Approximate independent two-sided z planning with equal groups and known common σ; verify exact power.

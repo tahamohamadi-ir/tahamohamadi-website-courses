@@ -1,6 +1,6 @@
 # Lesson-level reference inventory
 
-46 lesson-level reference pointers, extracted from the current LMD source. The MIT reading index and Penn State STAT 501/415 lesson pages were checked in this pass; prior OpenStax pointers are retained. This is a navigational map, not proof of full text-to-claim verification or independent review.
+46 core lesson-level reference pointers, extracted from the current LMD source. The MIT reading index and Penn State STAT 501/415 lesson pages were checked in this pass; prior OpenStax pointers are retained. This is a navigational map, not proof of full text-to-claim verification or independent review.
 
 | Chapter | Lesson slug | Reference |
 |---|---|---|
@@ -55,3 +55,14 @@
 - [OpenStax Introductory Statistics 2e](https://openstax.org/books/introductory-statistics-2e/pages/1-introduction)
 - [STAT 501](https://online.stat.psu.edu/stat501/)
 - [STAT 415](https://online.stat.psu.edu/stat415/)
+
+## Optional supplement (six additional lessons)
+
+| Chapter | Lesson slug | Reference |
+|---|---|---|
+| 8 | chi-square-goodness-of-fit | SciPy chisquare documentation; NIST EDA §1.3.5.15 |
+| 8 | chi-square-independence | Penn State STAT 500 Lesson 8; NIST PPC §3.2.4; SciPy chi2_contingency |
+| 8 | one-way-anova | NIST PPC §3.2.3.1; NIST PRC §7.4.3.2; SciPy f_oneway |
+| 8 | rank-based-tests | SciPy mannwhitneyu, kruskal and wilcoxon documentation |
+| 8 | multiple-linear-regression | Penn State STAT 501 Lessons 5, 12 |
+| 8 | experimental-design-and-planning | NIST DOE §§5.1.1, 5.3.3.1–2, 5.7; chapter 6 power model |

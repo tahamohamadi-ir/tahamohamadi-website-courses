@@ -11,7 +11,7 @@ class StatisticsDraftTests(unittest.TestCase):
     def test_draft_structure(self):
         report = check_course(DRAFT)
         self.assertEqual(report.errors, [])
-        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 46)
+        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 52)
 
     def test_twenty_observations(self):
         x = [8,9,10,10,11,11,12,12,12,13,13,14,14,15,15,16,16,17,18,24]
@@ -259,8 +259,8 @@ class StatisticsDraftTests(unittest.TestCase):
                 for qid in ids(fa):
                     self.assertNotIn(qid,quiz_ids)
                     quiz_ids.add(qid)
-        self.assertEqual(len(slugs),46)
-        self.assertEqual(len(quiz_ids),184)
+        self.assertEqual(len(slugs),52)
+        self.assertEqual(len(quiz_ids),208)
         for q in questions:
             self.assertIn(q["lesson"],slugs)
             self.assertTrue(q["prompt"]["fa"] and q["prompt"]["en"])
@@ -272,3 +272,32 @@ class StatisticsDraftTests(unittest.TestCase):
             self.assertTrue((DRAFT/f"review/FORMULAS.{lang}.md").is_file())
         z=NormalDist().inv_cdf(.95)
         self.assertAlmostEqual(1-NormalDist().cdf(z-3),.912315,places=6)
+
+    def test_applied_inference_supplement(self):
+        import runpy
+        from fractions import Fraction as F
+        from math import exp, erfc, sqrt
+        lab=runpy.run_path(str(DRAFT/"labs"/"applied_inference.py"))
+        g=lab["chi_square"]([18,22,20],[20,20,20])
+        self.assertEqual(g,F(2,5))
+        self.assertAlmostEqual(exp(-float(g)/2),.818730753)
+        self.assertEqual(lab["chi_square"]([25,35],[30,30]),F(5,3))
+        x,e=lab["independence"]([[30,10],[20,40]])
+        self.assertEqual(e,[20,20,30,30])
+        self.assertEqual(x,F(50,3))
+        self.assertAlmostEqual(sqrt(float(x)/100),.40824829046)
+        self.assertAlmostEqual(erfc(sqrt(float(x)/2)),.0000446,places=7)
+        b,w,f=lab["anova"]([[2,3,4],[4,5,6],[6,7,8]])
+        self.assertEqual((b,w,f),(24,6,12))
+        self.assertAlmostEqual((1+float(f)/3)**-3,.008)
+        self.assertEqual(b/(b+w),F(4,5))
+        self.assertEqual(lab["rank_exact_no_ties"](3,3,0),F(1,10))
+        beta,resid,sse=lab["orthogonal_regression"]()
+        self.assertEqual(beta,[10,2,3])
+        self.assertEqual(resid,[1,-1,-1,1])
+        self.assertEqual(sse,4)
+        n,power=lab["planning"]()
+        self.assertEqual(n,63)
+        self.assertGreaterEqual(power,.8)
+        self.assertEqual(lab["chi_square"]([15,25,20],[20,20,20]),F(5,2))
+        self.assertEqual(lab["anova"]([[4,6,8],[8,10,12],[12,14,16]])[2],12)
