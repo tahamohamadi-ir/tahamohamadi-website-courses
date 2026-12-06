@@ -11,13 +11,13 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(check_course(DRAFT).errors,[])
         content=build(DRAFT)
         slugs=re.findall(r'^@@@ lesson\nslug: "([^"]+)"',content,re.M)
-        self.assertEqual(len(slugs),51)
+        self.assertEqual(len(slugs),71)
         outline=json.loads((PLAN/"lesson-outline.json").read_text(encoding="utf-8"))
         self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),71)
         self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"] for item in c["lessons"] if item["status"]=="authored-draft"]])
-        self.assertEqual(content.count("```quiz\n"),408)
-        self.assertEqual(content.count("```widget plot\n"),102)
-        self.assertEqual(content.count("```cards\n"),102)
+        self.assertEqual(content.count("```quiz\n"),600)
+        self.assertEqual(content.count("```widget plot\n"),146)
+        self.assertEqual(content.count("```cards\n"),142)
         self.assertFalse((ROOT/"curriculum/drafts/calculus").exists())
     def test_examples(self):
         self.assertEqual(sqrt(9),3)
@@ -178,7 +178,7 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(2*3**2,18)
         with self.assertRaises(ValueError): lab["gradient_descent"](cal,(0,0),0,1)
     def test_chapter_assessments(self):
-        for ch,n in enumerate((7,8,8,6,8,7,7),1):
+        for ch,n in enumerate((7,8,8,6,8,7,7,5,6,5,20),1):
             for lang in ("fa","en"):
                 for typ in ("QUESTIONS","ANSWERS"):
                     path=DRAFT/"assessments"/f"CH{ch:02d}-{typ}.{lang}.md"
@@ -211,3 +211,169 @@ class CalculusDraftTests(unittest.TestCase):
             self.assertEqual([x["slug"] for x in cp["lessons"]],[x["slug"] for x in c["lessons"]])
             for l in c["lessons"]:
                 self.assertTrue((directory/"lessons"/l["slug"]/"README.md").is_file())
+
+    def test_curves(self):
+        from math import cos,sin,atan2,log,hypot
+        lab=runpy.run_path(str(DRAFT/"labs/curves_lab.py"))
+        for r,t in ((2,0),(-2,pi/3),(3,-2)):
+            x,y=lab["polar_to_cartesian"](r,t)
+            R,T=lab["cartesian_to_polar"](x,y)
+            self.assertAlmostEqual(R,abs(r))
+            X,Y=lab["polar_to_cartesian"](R,T)
+            self.assertAlmostEqual(x,X); self.assertAlmostEqual(y,Y)
+        r=lambda t:2*cos(t); dr=lambda t:-2*sin(t)
+        self.assertAlmostEqual(lab["polar_area"](r,-pi/2,pi/2),pi)
+        self.assertAlmostEqual(lab["polar_area"](r,0,2*pi),2*pi)
+        self.assertAlmostEqual(lab["polar_length"](r,dr,-pi/2,pi/2),2*pi)
+        self.assertAlmostEqual(lab["polar_area"](lambda t:2*cos(2*t),-pi/4,pi/4),pi/2)
+        self.assertAlmostEqual(lab["polar_area"](lambda t:1+cos(t),0,2*pi),3*pi/2)
+        self.assertAlmostEqual(lab["parametric_length"](lambda t:(1,2*t),0,1),sqrt(5)/2+log(2+sqrt(5))/4,places=8)
+        self.assertAlmostEqual(lab["parametric_length"](lambda t:(3,4),1,3),10)
+        for t in (0,.4,1.7):
+            v,a,j=lab["helix_derivatives"](t)
+            self.assertAlmostEqual(hypot(*v),5)
+            self.assertAlmostEqual(lab["curvature"](v,a),3/25)
+            self.assertAlmostEqual(lab["torsion"](v,a,j),4/25)
+            v,a,j=lab["helix_derivatives"](t,2,-1)
+            self.assertAlmostEqual(lab["curvature"](v,a),2/5)
+            self.assertAlmostEqual(lab["torsion"](v,a,j),-1/5)
+        self.assertAlmostEqual(lab["parametric_length"](lambda t:lab["helix_derivatives"](t)[0],0,2*pi),10*pi)
+        self.assertEqual(lab["curvature"]((1,0,0),(0,0,0)),0)
+        self.assertEqual(len(lab["sample_path"](lambda t:(t,t*t),0,1,10)),11)
+        with self.assertRaises(ValueError): lab["cartesian_to_polar"](0,0)
+        with self.assertRaises(ValueError): lab["curvature"]((0,0,0),(1,0,0))
+        with self.assertRaises(ValueError): lab["torsion"]((1,0,0),(0,0,0),(0,0,0))
+
+    def test_odes(self):
+        from math import exp, log2
+        lab=runpy.run_path(str(DRAFT/"labs/ode_lab.py"))
+        integrate=lab["integrate"]
+        f=lambda t,y:(-y[0],)
+        self.assertAlmostEqual(integrate(f,0,.5,(1,),1,"euler")[-1][1][0],.5)
+        self.assertAlmostEqual(integrate(f,0,.5,(1,),1,"rk4")[-1][1][0],233/384)
+        self.assertAlmostEqual(integrate(lambda t,y:(-4*y[0],),0,.25,(1,),1)[-1][1][0],3/8)
+        self.assertAlmostEqual(integrate(lambda t,y:(2*y[0],),0,.2,(1,),2,"euler")[-1][1][0],1.44)
+        for method,target in (("euler",1),("rk4",4)):
+            e1,e2=lab["decay_errors"](20,method),lab["decay_errors"](40,method)
+            self.assertLess(abs(log2(e1/e2)-target),.12)
+        for h,R in ((.1,0),(.2,-1),(.3,-2)):
+            self.assertAlmostEqual(lab["stability_factor"](-10*h,"euler"),R)
+            y=integrate(lambda t,y:(-10*y[0],),0,10*h,(1,),10,"euler")[-1][1][0]
+            self.assertAlmostEqual(y,R**10,places=7)
+        self.assertGreater(abs(lab["stability_factor"](-4,"rk4")),1)
+        self.assertAlmostEqual(lab["logistic"](0,1,10,1),1)
+        self.assertEqual(lab["logistic"](3,0,10,1),0)
+        self.assertAlmostEqual(integrate(lambda t,y:(y[0]*(1-y[0]/10),),0,3,(1,),300)[-1][1][0],lab["logistic"](3,1,10,1),places=7)
+        state=integrate(lambda t,z:(z[1],-3*z[1]-2*z[0]),0,2,(1,0),200)[-1][1]
+        self.assertAlmostEqual(state[0],2*exp(-2)-exp(-4),places=7)
+        self.assertAlmostEqual(state[1],-2*exp(-2)+2*exp(-4),places=7)
+        with self.assertRaises(ValueError): integrate(f,0,1,(1,),0)
+        with self.assertRaises(ValueError): integrate(lambda t,y:(1,2),0,1,(1,),10)
+        with self.assertRaises(ValueError): integrate(f,0,1,(1,),10,"invalid")
+
+    def test_surface_integrals(self):
+        from math import cos,sin,pi,sqrt
+        lab=runpy.run_path(str(DRAFT/"labs/vector_calculus_lab.py"))
+        r=lambda u,v:(u,v,2*u)
+        ru=lambda u,v:(1,0,2); rv=lambda u,v:(0,1,0)
+        self.assertEqual(lab["cross"](ru(0,0),rv(0,0)),(-2,0,1))
+        self.assertAlmostEqual(lab["scalar_surface"](lambda x,y,z:1+x,r,ru,rv,0,1,0,1),3*sqrt(5)/2)
+        F=lambda x,y,z:(0,0,2)
+        self.assertAlmostEqual(lab["flux"](F,r,ru,rv,0,1,0,1),2)
+        self.assertAlmostEqual(lab["flux"](F,r,ru,rv,0,1,0,1,orientation=-1),-2)
+        self.assertAlmostEqual(lab["circle_circulation"](lambda x,y,z:(-y,x,0),2),8*pi)
+        self.assertAlmostEqual(lab["circle_circulation"](lambda x,y,z:(-y/2,x/2,0)),pi)
+        self.assertAlmostEqual(lab["cube_flux"](lambda x,y,z:(x,y,z),2),24)
+        self.assertAlmostEqual(lab["cube_flux"](lambda x,y,z:(2*x,3*y,4*z)),9)
+        self.assertAlmostEqual(lab["cube_flux"](lambda x,y,z:(1,2,3)),0)
+        R=2
+        sphere=lambda u,v:(R*sin(v)*cos(u),R*sin(v)*sin(u),R*cos(v))
+        su=lambda u,v:(-R*sin(v)*sin(u),R*sin(v)*cos(u),0)
+        sv=lambda u,v:(R*cos(v)*cos(u),R*cos(v)*sin(u),-R*sin(v))
+        self.assertAlmostEqual(lab["scalar_surface"](lambda x,y,z:1,sphere,su,sv,0,2*pi,0,pi,n=80),16*pi,places=5)
+        self.assertAlmostEqual(lab["flux"](lambda x,y,z:(x,y,z),sphere,su,sv,0,2*pi,0,pi,n=80,orientation=-1),32*pi,places=5)
+        with self.assertRaises(ValueError): lab["flux"](F,r,ru,rv,0,1,0,1,orientation=0)
+        with self.assertRaises(ValueError): lab["cube_flux"](F,0)
+
+    def test_cumulative_projects(self):
+        lab=runpy.run_path(str(DRAFT/"labs/cumulative_lab.py"))
+        self.assertAlmostEqual(lab["cooling_time"](30),log(6)/.2)
+        self.assertAlmostEqual(lab["heat"](10),500*(80-lab["temperature"](10)))
+        for method in ("euler","rk4"):
+            reports=[lab["report"](n,method) for n in (10,20,40)]
+            self.assertGreater(reports[0]["terminal_error"],reports[1]["terminal_error"])
+            self.assertGreater(reports[1]["terminal_error"],reports[2]["terminal_error"])
+        for theta in ((0.,0.),(.8,1.),(-2.,3.)):
+            for a,b in zip(lab["gradient"](theta,1.),lab["central_gradient"](theta,1.)):
+                self.assertAlmostEqual(a,b,places=7)
+        self.assertEqual(lab["optimum"](1.),(.8,1.))
+        for a,b in zip(lab["fit"](1.,.5,60)[-1][0],(.8,1.)):
+            self.assertAlmostEqual(a,b,places=9)
+        self.assertGreater(lab["fit"](1.,1.5,20)[-1][1],lab["objective"]((0.,0.),1.))
+        self.assertAlmostEqual(lab["mse"]((.8,1.),lab["VALID"]),5.76)
+        self.assertAlmostEqual(lab["mse"](lab["optimum"](0.),lab["TEST"]),0.)
+        self.assertAlmostEqual(lab["objective"]((2/3,1/2),1.),203/216)
+
+    def test_scientific_audit_01(self):
+        from math import exp,cos,pi
+        chapter=(DRAFT/"chapters/11-cumulative-review.lmd").read_text(encoding="utf-8").split("@@@ lesson\n")[1]
+        self.assertEqual(chapter.count("```quiz\n"),40)
+        self.assertEqual(len(set(re.findall(r'id: "ch11-l01-(?:p|q)\d+"',chapter))),20)
+        self.assertAlmostEqual(-(3/4)*.2,-.15)
+        self.assertAlmostEqual(-(4/3)*.2,-4/15)
+        for t in (0.,.5,1.2,pi):
+            r=3/(1+.5*cos(t))
+            x,y=r*cos(t),r*sin(t)
+            self.assertAlmostEqual((x+2)**2/16+y*y/12,1.)
+        self.assertAlmostEqual(30*(.3**2-.1**2),2.4)
+        self.assertAlmostEqual(2*pi*9,18*pi)
+        self.assertLessEqual(abs(exp(.2)-1.22),exp(.2)*.2**3/6)
+
+    def test_native_scene_inventory(self):
+        content=build(DRAFT)
+        self.assertEqual(content.count("```widget planes3d\n"),6)
+        self.assertEqual(content.count("```widget matrix2d\n"),4)
+        self.assertEqual(content.count("```widget scene\n"),14)
+        self.assertEqual(len(re.findall(r"^```widget [^\n]+$",content,re.M)),170)
+        from math import exp
+        from fractions import Fraction
+        for n in (2,4,8,12):
+            left=sum(Fraction(i*i,n**3) for i in range(n))
+            right=sum(Fraction(i*i,n**3) for i in range(1,n+1))
+            self.assertLess(left,Fraction(1,3))
+            self.assertGreater(right,Fraction(1,3))
+        self.assertEqual(sum(Fraction(i*i,64) for i in range(4)),Fraction(7,32))
+        self.assertEqual(sum(Fraction(i*i,64) for i in range(1,5)),Fraction(15,32))
+        self.assertEqual(4*2-3*1,5)
+        # Overdamped solution: roots -1/2 and -2, same mass and stiffness.
+        self.assertAlmostEqual(4/3-1/3,1)
+        self.assertAlmostEqual(-.5*4/3+2/3,0)
+        for t in (0.,.5,2.):
+            a=4/3*exp(-.5*t)
+            b=-1/3*exp(-2*t)
+            self.assertAlmostEqual((.25*a+4*b)+2.5*(-.5*a-2*b)+a+b,0.)
+
+    def test_projected_scene_geometry(self):
+        from math import cos,sin,pi
+        import yaml
+        content=build(DRAFT)
+        scenes=[yaml.safe_load(x) for x in re.findall(r"```widget scene\n([\s\S]*?)\n```",content)]
+        self.assertEqual(len(scenes),14)
+        ids={s["id"] for s in scenes}
+        self.assertEqual(len(ids),7)
+        for id in ids:
+            pair=[s for s in scenes if s["id"]==id]
+            self.assertEqual(len(pair),2)
+            self.assertEqual(sum("items" in s for s in pair),1)
+            self.assertTrue(all(s.get("alt") and s.get("caption") for s in pair))
+            self.assertLessEqual(len(next(s["items"] for s in pair if "items" in s)),160)
+        for yaw in (-pi,0,pi/3,pi):
+            for pitch in (pi/18,pi/4,4*pi/9):
+                x,y,z=1.,-2.,3.
+                X=x*cos(yaw)-y*sin(yaw)
+                Y=x*sin(yaw)+y*cos(yaw)
+                V=Y*sin(pitch)-z*cos(pitch)
+                D=Y*cos(pitch)+z*sin(pitch)
+                self.assertAlmostEqual(X*X+V*V+D*D,x*x+y*y+z*z)
+        self.assertAlmostEqual(6*4,3*8)
+        self.assertAlmostEqual(2*pi*.5,pi)

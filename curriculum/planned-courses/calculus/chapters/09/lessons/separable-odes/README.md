@@ -1,3 +1,3 @@
 # Separable equations / معادلات جدایی‌پذیر
 
-Status: planned, not authored. Verify references and prerequisites before authoring.
+Status: authored draft; publication pending. [Chapter bundle](../../../../../../../courses/calculus/chapters/09-differential-equations.lmd). See chapter bundle for exact prerequisites and references.

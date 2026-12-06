@@ -1,0 +1,1402 @@
+@@@ bundle
+version: 2
+course: "calculus"
+@@@
+@@@ chapter
+slug: "ch10"
+position: 10
+source_ref: "OpenStax Calculus 3 §§6.4–6.8; MIT 18.02SC Units 3–4; Stewart ET 9e Ch. 16 (TOC); Stanford Math 52 scope"
+@@@
+@@@ fa
+title: "حساب برداری تکمیلی"
+summary: "سطح پارامتری، انتگرال اسکالر و شار، اثبات‌های کلاسیک گرین، گاوس و استوکس."
+@@@
+@@@ en
+title: "Advanced vector calculus"
+summary: "Parametric surfaces, scalar integral and flux, classical patch proofs of Green, Gauss and Stokes."
+@@@
+@@@ lesson
+slug: "surface-parametrization"
+chapter: "ch10"
+minutes: 55
+source_ref: "OpenStax Calculus 3 §6.6; MIT 18.02SC Unit 4; Stewart ET 9e Ch. 16 (TOC)"
+concepts: ["parametric-surface","surface-regularity","surface-normal","tangent-plane","surface-area-element"]
+requires: ["space-curves","jacobian-and-linearization","multiple-integrals"]
+@@@
+@@@ fa
+title: "پارامترسازی سطوح"
+summary: "پارامترسازی صفحه، استوانه و کره را بساز. بردارهای مماس، نرمال و عامل مساحت را محاسبه کن."
+objectives: ["پارامترسازی صفحه، استوانه و کره را بساز.","بردارهای مماس، نرمال و عامل مساحت را محاسبه کن."]
+@@@
+## پیش‌بینی
+
+چگونه می‌توان نقاط یک سطح خمیده را با دو پارامتر نمایش داد، بدون اینکه سطح الزاماً نمودار یک تابع z=f(x,y) باشد؟
+
+::::predict
+```quiz
+id: "ch10-l01-p1"
+type: "tf"
+answer: true
+tags: ["parametric-surface"]
+prompt: "برای پارامترسازی منظم سطح، دو بردار مماس مشتق جزئی باید مستقل خطی باشند."
+explain: "ضرب برداری ناصفر معادل رتبه دو است."
+```
+
+:::reveal
+ضرب برداری ناصفر معادل رتبه دو است.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+برش‌های سطح z=ax+y در y=0 و y=1؛ شیب a در هر دو دیده می‌شود. این‌ها برش‌اند، نه سطح سه‌بعدی.
+:::
+
+:::stage
+```widget plot
+id: "ch10-l01-s1"
+fns: ["a*x","a*x+1"]
+params: {"a":[-2,2,0.25,1]}
+x: [-2,2]
+y: [-5,5]
+caption: "برش‌های سطح z=ax+y در y=0 و y=1؛ شیب a در هر دو دیده می‌شود. این‌ها برش‌اند، نه سطح سه‌بعدی."
+alt: "برش‌های سطح z=ax+y در y=0 و y=1؛ شیب a در هر دو دیده می‌شود. این‌ها برش‌اند، نه سطح سه‌بعدی."
+```
+
+:::
+
+:::stage
+```widget planes3d
+id: "ch10-l01-s2"
+planes: [[-1,-2,1,0],[0,1,0,1]]
+box: 4
+caption: "صفحه z=x+2y و صفحه برش y=1 را بچرخان. خط تقاطع z=x+2 در y=1 است؛ در (1,1,3) بردار نرمال رو به بالا (−1,−2,1) است. ابزار صفحات را رسم می‌کند، نه بردار نرمال یا سطح خمیده."
+alt: "صفحه z=x+2y و صفحه برش y=1 را بچرخان. خط تقاطع z=x+2 در y=1 است؛ در (1,1,3) بردار نرمال رو به بالا (−1,−2,1) است. ابزار صفحات را رسم می‌کند، نه بردار نرمال یا سطح خمیده."
+```
+
+:::
+
+:::stage
+```widget scene
+id: "ch10-l01-s3"
+w: 400
+h: 280
+params: {"yaw3":[-180,180,5,35],"pitch3":[10,80,5,25]}
+items: [{"line":["200+50*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","140+50*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","200+50*((2)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","140+50*(sin(pitch3*pi/180)*((2)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))"],"c":"muted","w":1},{"text":["200+50*((2)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","140+50*(sin(pitch3*pi/180)*((2)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","x"],"c":"ink","size":12},{"line":["200+50*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","140+50*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","200+50*((0)*cos(yaw3*pi/180)-(2)*sin(yaw3*pi/180))","140+50*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(2)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))"],"c":"muted","w":1},{"text":["200+50*((0)*cos(yaw3*pi/180)-(2)*sin(yaw3*pi/180))","140+50*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(2)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","y"],"c":"ink","size":12},{"line":["200+50*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","140+50*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","200+50*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","140+50*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(2))"],"c":"muted","w":1},{"text":["200+50*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","140+50*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(2))","z"],"c":"ink","size":12},{"curve":{"x":"200+50*((sin(1*pi/6)*cos(u))*cos(yaw3*pi/180)-(sin(1*pi/6)*sin(u))*sin(yaw3*pi/180))","y":"140+50*(sin(pitch3*pi/180)*((sin(1*pi/6)*cos(u))*sin(yaw3*pi/180)+(sin(1*pi/6)*sin(u))*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(cos(1*pi/6)))","u":[0,6.283185307179586],"n":72},"c":1,"w":1.2},{"curve":{"x":"200+50*((sin(2*pi/6)*cos(u))*cos(yaw3*pi/180)-(sin(2*pi/6)*sin(u))*sin(yaw3*pi/180))","y":"140+50*(sin(pitch3*pi/180)*((sin(2*pi/6)*cos(u))*sin(yaw3*pi/180)+(sin(2*pi/6)*sin(u))*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(cos(2*pi/6)))","u":[0,6.283185307179586],"n":72},"c":1,"w":1.2},{"curve":{"x":"200+50*((sin(3*pi/6)*cos(u))*cos(yaw3*pi/180)-(sin(3*pi/6)*sin(u))*sin(yaw3*pi/180))","y":"140+50*(sin(pitch3*pi/180)*((sin(3*pi/6)*cos(u))*sin(yaw3*pi/180)+(sin(3*pi/6)*sin(u))*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(cos(3*pi/6)))","u":[0,6.283185307179586],"n":72},"c":1,"w":1.2},{"curve":{"x":"200+50*((sin(4*pi/6)*cos(u))*cos(yaw3*pi/180)-(sin(4*pi/6)*sin(u))*sin(yaw3*pi/180))","y":"140+50*(sin(pitch3*pi/180)*((sin(4*pi/6)*cos(u))*sin(yaw3*pi/180)+(sin(4*pi/6)*sin(u))*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(cos(4*pi/6)))","u":[0,6.283185307179586],"n":72},"c":1,"w":1.2},{"curve":{"x":"200+50*((sin(5*pi/6)*cos(u))*cos(yaw3*pi/180)-(sin(5*pi/6)*sin(u))*sin(yaw3*pi/180))","y":"140+50*(sin(pitch3*pi/180)*((sin(5*pi/6)*cos(u))*sin(yaw3*pi/180)+(sin(5*pi/6)*sin(u))*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(cos(5*pi/6)))","u":[0,6.283185307179586],"n":72},"c":1,"w":1.2},{"curve":{"x":"200+50*((sin(u)*cos(0*pi/4))*cos(yaw3*pi/180)-(sin(u)*sin(0*pi/4))*sin(yaw3*pi/180))","y":"140+50*(sin(pitch3*pi/180)*((sin(u)*cos(0*pi/4))*sin(yaw3*pi/180)+(sin(u)*sin(0*pi/4))*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(cos(u)))","u":[0,3.141592653589793],"n":50},"c":2,"w":1.2},{"curve":{"x":"200+50*((sin(u)*cos(1*pi/4))*cos(yaw3*pi/180)-(sin(u)*sin(1*pi/4))*sin(yaw3*pi/180))","y":"140+50*(sin(pitch3*pi/180)*((sin(u)*cos(1*pi/4))*sin(yaw3*pi/180)+(sin(u)*sin(1*pi/4))*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(cos(u)))","u":[0,3.141592653589793],"n":50},"c":2,"w":1.2},{"curve":{"x":"200+50*((sin(u)*cos(2*pi/4))*cos(yaw3*pi/180)-(sin(u)*sin(2*pi/4))*sin(yaw3*pi/180))","y":"140+50*(sin(pitch3*pi/180)*((sin(u)*cos(2*pi/4))*sin(yaw3*pi/180)+(sin(u)*sin(2*pi/4))*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(cos(u)))","u":[0,3.141592653589793],"n":50},"c":2,"w":1.2},{"curve":{"x":"200+50*((sin(u)*cos(3*pi/4))*cos(yaw3*pi/180)-(sin(u)*sin(3*pi/4))*sin(yaw3*pi/180))","y":"140+50*(sin(pitch3*pi/180)*((sin(u)*cos(3*pi/4))*sin(yaw3*pi/180)+(sin(u)*sin(3*pi/4))*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(cos(u)))","u":[0,3.141592653589793],"n":50},"c":2,"w":1.2},{"curve":{"x":"200+50*((sin(u)*cos(4*pi/4))*cos(yaw3*pi/180)-(sin(u)*sin(4*pi/4))*sin(yaw3*pi/180))","y":"140+50*(sin(pitch3*pi/180)*((sin(u)*cos(4*pi/4))*sin(yaw3*pi/180)+(sin(u)*sin(4*pi/4))*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(cos(u)))","u":[0,3.141592653589793],"n":50},"c":2,"w":1.2},{"curve":{"x":"200+50*((sin(u)*cos(5*pi/4))*cos(yaw3*pi/180)-(sin(u)*sin(5*pi/4))*sin(yaw3*pi/180))","y":"140+50*(sin(pitch3*pi/180)*((sin(u)*cos(5*pi/4))*sin(yaw3*pi/180)+(sin(u)*sin(5*pi/4))*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(cos(u)))","u":[0,3.141592653589793],"n":50},"c":2,"w":1.2},{"curve":{"x":"200+50*((sin(u)*cos(6*pi/4))*cos(yaw3*pi/180)-(sin(u)*sin(6*pi/4))*sin(yaw3*pi/180))","y":"140+50*(sin(pitch3*pi/180)*((sin(u)*cos(6*pi/4))*sin(yaw3*pi/180)+(sin(u)*sin(6*pi/4))*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(cos(u)))","u":[0,3.141592653589793],"n":50},"c":2,"w":1.2},{"curve":{"x":"200+50*((sin(u)*cos(7*pi/4))*cos(yaw3*pi/180)-(sin(u)*sin(7*pi/4))*sin(yaw3*pi/180))","y":"140+50*(sin(pitch3*pi/180)*((sin(u)*cos(7*pi/4))*sin(yaw3*pi/180)+(sin(u)*sin(7*pi/4))*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(cos(u)))","u":[0,3.141592653589793],"n":50},"c":2,"w":1.2}]
+labels: {"yaw3":"چرخش افقی (درجه)","pitch3":"زاویه ارتفاع (درجه)"}
+caption: "کره واحد با r(u,v)=(sin v cos u,sin v sin u,cos v). شبکه نصف‌النهارها و مدارهای عرضی است. در قطب‌ها u یکتا نیست؛ تکینگی پارامترسازی است، نه تکینگی سطح کره."
+alt: "کره واحد با r(u,v)=(sin v cos u,sin v sin u,cos v). شبکه نصف‌النهارها و مدارهای عرضی است. در قطب‌ها u یکتا نیست؛ تکینگی پارامترسازی است، نه تکینگی سطح کره."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+یک قطعه سطح با نگاشت $\mathbf r(u,v)$ از ناحیه پارامتری D در صفحه به فضای سه‌بعدی تعریف می‌شود. در نقاط داخلی منظم، r از کلاس C¹ و $\mathbf r_u\times\mathbf r_v\ne0$ است. این شرط رتبه ۲، وجود دو جهت مستقل مماس و صفحه مماس را تضمین می‌کند؛ یکتایی پوشش کل سطح شرط جداگانه است. بردار نرمال جهت‌دار $\mathbf N=\mathbf r_u\times\mathbf r_v$ و نرمال واحد n=N/||N||. صفحه مماس در r₀ معادله N·(X−r₀)=0 دارد. خطی‌سازی r روی مستطیل کوچک Δu,Δv، متوازی‌الاضلاع با ضلع‌های r_uΔu,r_vΔv می‌دهد؛ مساحت مرتبه اول ||N||ΔuΔv است. از این رو $dS=\|\mathbf r_u\times\mathbf r_v\|du\,dv$. برای نمودار z=f(x,y)، r=(u,v,f(u,v)) و N=(-f_u,-f_v,1)؛ جهت رو به بالا. برای استوانه شعاع R، r=(Rcos u,Rsin u,v)، 0≤u≤2π، a≤v≤b، N=(Rcos u,Rsin u,0) بیرونی و ||N||=R. برای کره شعاع R، r=(Rsin v cos u,Rsin v sin u,Rcos v)، 0≤u≤2π، 0≤v≤π؛ ||N||=R²sin v و r_u×r_v رو به داخل است؛ با جابه‌جایی ترتیب جهت عوض می‌شود. قطب‌ها تکینگی مختصاتی و درز دوره‌ای پوشش تکراری مرزی دارند؛ می‌توان از قطعات منظم دیگر استفاده کرد. انتگرال مساحت با پوشش یک‌به‌یک تقریباً همه‌جا معتبر است؛ شرط رتبه دو مانع همه هم‌پوشانی‌های سراسری نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+r(u,v)=(u,v,u+2v)؛ نرمال، عامل مساحت و صفحه مماس در (1,1,3)؟
+
+:::solution
+1. r_u=(1,0,1)، r_v=(0,1,2).
+2. N=(-1,-2,1) و ||N||=√6.
+3. −(x−1)−2(y−1)+(z−3)=0؛ یعنی z=x+2y.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+ضرب داخلی جای ضرب برداری نیست. بردار N لزوماً واحد نیست و با تعویض u,v علامتش عوض می‌شود.
+:::
+
+## سنجش
+
+```quiz
+id: "ch10-l01-q1"
+type: "numeric"
+answer: 1
+tol: 0.000001
+tags: ["parametric-surface"]
+prompt: "برای r=(u,v,0)، ||r_u×r_v||؟"
+explain: "نرمال (0,0,1)."
+```
+
+```quiz
+id: "ch10-l01-q2"
+type: "tf"
+answer: false
+tags: ["parametric-surface"]
+prompt: "منظم بودن موضعی پارامترسازی به‌تنهایی پوشش یکتای کل سطح را تضمین می‌کند."
+explain: "مثال پوشش دو دور استوانه."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch10-l01-q3"
+type: "numeric"
+answer: 3
+tol: 0.000001
+tags: ["parametric-surface"]
+prompt: "برای استوانه شعاع ۳ با پارامتر زاویه و ارتفاع، عامل dS؟"
+explain: "||N||=R."
+```
+
+:::hint
+بردارهای مشتق زاویه و ارتفاع.
+:::
+:::hint
+نرم ضرب برداری.
+:::
+:::solution
+1. r_u=(−3sin u,3cos u,0).
+2. r_v=(0,0,1).
+3. N=(3cos u,3sin u,0)، نرم ۳.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **شرط منظم؟** r_u×r_v≠0.
+- **نرمال واحد؟** N/||N||.
+- **عنصر سطح؟** ||N||du dv.
+:::
+
+```cards
+- {"id":"ch10-l01-c1","kind":"why","q":"شرط منظم؟","a":"r_u×r_v≠0."}
+- {"id":"ch10-l01-c2","kind":"apply","q":"نرمال واحد؟","a":"N/||N||."}
+- {"id":"ch10-l01-c3","kind":"apply","q":"عنصر سطح؟","a":"||N||du dv."}
+```
+
+@@@ en
+title: "Surface parametrization"
+summary: "Parametrize planes, cylinders and spheres. Compute tangent vectors, normal and area factor."
+objectives: ["Parametrize planes, cylinders and spheres.","Compute tangent vectors, normal and area factor."]
+@@@
+## Predict
+
+How can two parameters describe a curved surface that need not be a graph z=f(x,y)?
+
+::::predict
+```quiz
+id: "ch10-l01-p1"
+prompt: "A regular surface parametrization requires linearly independent partial tangent vectors."
+explain: "Nonzero cross product is equivalent to rank two."
+```
+
+:::reveal
+Nonzero cross product is equivalent to rank two.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Slices of z=ax+y at y=0 and y=1; slope a appears in both. These are slices, not a 3D surface.
+:::
+
+:::stage
+```widget plot
+id: "ch10-l01-s1"
+caption: "Slices of z=ax+y at y=0 and y=1; slope a appears in both. These are slices, not a 3D surface."
+alt: "Slices of z=ax+y at y=0 and y=1; slope a appears in both. These are slices, not a 3D surface."
+```
+
+:::
+
+:::stage
+```widget planes3d
+id: "ch10-l01-s2"
+caption: "Rotate the plane z=x+2y and slice plane y=1. Their intersection is z=x+2 at y=1; the upward normal at (1,1,3) is (−1,−2,1). The scene draws planes, not the normal vector or a curved surface."
+alt: "Rotate the plane z=x+2y and slice plane y=1. Their intersection is z=x+2 at y=1; the upward normal at (1,1,3) is (−1,−2,1). The scene draws planes, not the normal vector or a curved surface."
+```
+
+:::
+
+:::stage
+```widget scene
+id: "ch10-l01-s3"
+labels: {"yaw3":"Yaw (degrees)","pitch3":"Elevation (degrees)"}
+caption: "Unit sphere r(u,v)=(sin v cos u,sin v sin u,cos v). Mesh curves are meridians and parallels. At poles u is not unique: a parametrization singularity, not a singularity of the sphere."
+alt: "Unit sphere r(u,v)=(sin v cos u,sin v sin u,cos v). Mesh curves are meridians and parallels. At poles u is not unique: a parametrization singularity, not a singularity of the sphere."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+A surface patch is given by $\mathbf r(u,v)$ from planar parameter domain D to three-space. At regular interior points r is C¹ and $\mathbf r_u\times\mathbf r_v\ne0$. Rank two gives two independent tangent directions and tangent plane; global single coverage is a separate condition. Oriented normal $\mathbf N=\mathbf r_u\times\mathbf r_v$, unit normal n=N/||N||. Tangent plane at r₀ is N·(X−r₀)=0. Linearization on small rectangle Δu,Δv yields parallelogram sides r_uΔu,r_vΔv, with first-order area ||N||ΔuΔv. Thus $dS=\|\mathbf r_u\times\mathbf r_v\|du\,dv$. For graph z=f(x,y), r=(u,v,f(u,v)) and N=(-f_u,-f_v,1), upward. For cylinder radius R, r=(Rcos u,Rsin u,v), 0≤u≤2π, a≤v≤b, N=(Rcos u,Rsin u,0) outward and ||N||=R. For sphere r=(Rsin v cos u,Rsin v sin u,Rcos v), 0≤u≤2π, 0≤v≤π; ||N||=R²sin v and r_u×r_v points inward; swapping parameter order reverses orientation. Poles are coordinate singularities and periodic seam repeats boundary; other regular patches can be used. Surface area formula assumes single coverage almost everywhere; rank two does not prevent all global overlaps.
+:::
+
+## Worked example
+
+::::example
+For r(u,v)=(u,v,u+2v), find normal, area factor and tangent plane at (1,1,3).
+
+:::solution
+1. r_u=(1,0,1), r_v=(0,1,2).
+2. N=(-1,-2,1), ||N||=√6.
+3. −(x−1)−2(y−1)+(z−3)=0, or z=x+2y.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+Dot product cannot replace cross product. N need not be unit and swaps sign when u,v are exchanged.
+:::
+
+## Check
+
+```quiz
+id: "ch10-l01-q1"
+prompt: "For r=(u,v,0), ||r_u×r_v||?"
+explain: "Normal (0,0,1)."
+```
+
+```quiz
+id: "ch10-l01-q2"
+prompt: "Local regularity alone guarantees unique global surface coverage."
+explain: "Example: cylinder traced twice."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch10-l01-q3"
+prompt: "For cylinder radius 3 with angle and height parameters, area factor?"
+explain: "||N||=R."
+```
+
+:::hint
+Angle and height derivatives.
+:::
+:::hint
+Norm of cross product.
+:::
+:::solution
+1. r_u=(−3sin u,3cos u,0).
+2. r_v=(0,0,1).
+3. N=(3cos u,3sin u,0), norm 3.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Regularity?** r_u×r_v≠0.
+- **Unit normal?** N/||N||.
+- **Area element?** ||N||du dv.
+:::
+
+```cards
+- {"id":"ch10-l01-c1","q":"Regularity?","a":"r_u×r_v≠0."}
+- {"id":"ch10-l01-c2","q":"Unit normal?","a":"N/||N||."}
+- {"id":"ch10-l01-c3","q":"Area element?","a":"||N||du dv."}
+```
+
+@@@ lesson
+slug: "scalar-surface-integral"
+chapter: "ch10"
+minutes: 55
+source_ref: "OpenStax Calculus 3 §6.6; MIT 18.02SC Unit 4; Stanford Math 52 scope"
+concepts: ["scalar-surface-integral","surface-area-element","surface-density","surface-area"]
+requires: ["surface-parametrization","moments-and-centroids"]
+@@@
+@@@ fa
+title: "انتگرال سطحی اسکالر"
+summary: "انتگرال اسکالر سطح را با عامل مساحت محاسبه کن. جرم پوسته و میانگین سطحی را از مساحت تفکیک کن."
+objectives: ["انتگرال اسکالر سطح را با عامل مساحت محاسبه کن.","جرم پوسته و میانگین سطحی را از مساحت تفکیک کن."]
+@@@
+## پیش‌بینی
+
+اگر چگالی پوشش روی یک سطح خمیده متغیر باشد، چرا انتگرال روی تصویر تخت سطح کافی نیست؟
+
+::::predict
+```quiz
+id: "ch10-l02-p1"
+type: "tf"
+answer: false
+tags: ["scalar-surface-integral"]
+prompt: "انتگرال سطحی اسکالر با معکوس کردن جهت نرمال تغییر علامت می‌دهد."
+explain: "عامل مساحت نرم نامنفی است."
+```
+
+:::reveal
+عامل مساحت نرم نامنفی است.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+برای z=ax، عامل سطح √(1+a²) در مقایسه با عامل تصویر تخت ۱؛ افزایش شیب مساحت واقعی را افزایش می‌دهد.
+:::
+
+:::stage
+```widget plot
+id: "ch10-l02-s1"
+fns: ["sqrt(1+x^2)","1"]
+points: [["a","sqrt(1+a^2)","dS/dA"]]
+params: {"a":[0,3,0.25,1]}
+x: [0,3.2]
+y: [0,3.5]
+caption: "محور افقی شیب a و محور عمودی نسبت مساحت واقعی به تصویر تخت √(1+a²) است؛ نشانگر مقدار انتخاب‌شده را نشان می‌دهد."
+alt: "نمودار عامل مساحت سطح به عنوان تابعی از شیب."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای سطح قطعه‌ای هموار با پارامترسازی دارای پوشش یکتا تقریباً همه‌جا و f پیوسته، $\iint_S f\,dS=\iint_D f(\mathbf r(u,v))\|\mathbf r_u\times\mathbf r_v\|du\,dv$. این فرمول از مجموع وزن f ضربدر مساحت قطعات می‌آید؛ اگر f=1، مساحت و اگر f=ρ≥0 چگالی جرمی سطحی، جرم پوسته است. برای مساحت مثبت، میانگین سطحی ∫∫f dS / area(S). در نمودار z=g(x,y)، $dS=\sqrt{1+g_x^2+g_y^2}\,dxdy$. برای بازپارامترسازی منظم یک‌به‌یک ψ، از زنجیره‌ای و دوخطی بودن ضرب برداری، N جدید = N قدیم در ψ ضربدر det Dψ؛ پس نرم عامل |det Dψ| می‌گیرد و قضیه تغییر متغیر، استقلال انتگرال اسکالر از انتخاب پارامتر را می‌دهد. با تغییر صرف جهت نرمال، نرم بردار نرمال و انتگرال اسکالر تغییر نمی‌کنند. برای کره شعاع R، ∫∫1 dS = ∫₀²π∫₀^π R²sin v dv du=4πR². برای استوانه باز، سطح جانبی 2πR(b−a) است؛ درپوش‌ها جدا هستند. اگر f چگالی بر واحد سطح واقعی باشد، از dS استفاده کن، نه dA تصویر. در اندازه‌گیری حسگر، میانگین سطحی با میانگین نمونه‌ای بدون وزن مساحت ممکن است متفاوت باشد؛ مدل نمونه‌برداری لازم است.
+:::
+
+## مثال حل‌شده
+
+::::example
+پوسته z=2x روی مربع واحد و چگالی ρ(x,y,z)=1+x؛ جرم؟
+
+:::solution
+1. N=(-2,0,1)، ||N||=√5.
+2. m=√5∫₀¹∫₀¹(1+x)dy dx.
+3. m=3√5/2؛ میانگین چگالی ۳/۲.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+عامل dS را جا نینداز؛ اگر چگالی بر حسب kg/m² است، جرم به kg می‌رسد، نه چگالی یا حجم.
+:::
+
+## سنجش
+
+```quiz
+id: "ch10-l02-q1"
+type: "numeric"
+answer: 16
+tol: 0.000001
+tags: ["scalar-surface-integral"]
+prompt: "مساحت کره شعاع ۲ تقسیم بر π؟"
+explain: "4R²=16."
+```
+
+```quiz
+id: "ch10-l02-q2"
+type: "tf"
+answer: true
+tags: ["scalar-surface-integral"]
+prompt: "برای پوسته با چگالی ثابت ρ، جرم ρ ضربدر مساحت است."
+explain: "ثابت از انتگرال خارج می‌شود."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch10-l02-q3"
+type: "numeric"
+answer: 12
+tol: 0.000001
+tags: ["scalar-surface-integral"]
+prompt: "مساحت جانبی استوانه شعاع ۲ و ارتفاع ۳ تقسیم بر π؟"
+explain: "2×2×3."
+```
+
+:::hint
+پارامتر u زاویه و v ارتفاع.
+:::
+:::hint
+عامل مساحت R=2.
+:::
+:::solution
+1. ∫₀²π∫₀³2 dv du.
+2. 6×2π.
+3. S/π=12.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **انتگرال اسکالر؟** ∫∫f(r)||N||du dv.
+- **مساحت؟** f=1.
+- **جرم پوسته؟** f=چگالی سطحی.
+:::
+
+```cards
+- {"id":"ch10-l02-c1","kind":"why","q":"انتگرال اسکالر؟","a":"∫∫f(r)||N||du dv."}
+- {"id":"ch10-l02-c2","kind":"apply","q":"مساحت؟","a":"f=1."}
+- {"id":"ch10-l02-c3","kind":"apply","q":"جرم پوسته؟","a":"f=چگالی سطحی."}
+```
+
+@@@ en
+title: "Scalar surface integral"
+summary: "Compute scalar surface integrals with area factor. Distinguish shell mass and surface averages from area."
+objectives: ["Compute scalar surface integrals with area factor.","Distinguish shell mass and surface averages from area."]
+@@@
+## Predict
+
+If coating density varies on a curved surface, why is integrating over its flat projection insufficient?
+
+::::predict
+```quiz
+id: "ch10-l02-p1"
+prompt: "Scalar surface integral changes sign when normal orientation reverses."
+explain: "Area factor is a nonnegative norm."
+```
+
+:::reveal
+Area factor is a nonnegative norm.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+For z=ax, area factor √(1+a²) compared with projected factor 1; increasing slope increases actual area.
+:::
+
+:::stage
+```widget plot
+id: "ch10-l02-s1"
+caption: "Horizontal axis: slope a. Vertical axis: actual-to-projected area ratio √(1+a²); the point marks the selected slope."
+alt: "Surface area factor as a function of slope."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For piecewise smooth S with single coverage almost everywhere and continuous f, $\iint_S f\,dS=\iint_D f(\mathbf r(u,v))\|\mathbf r_u\times\mathbf r_v\|du\,dv$. It arises by summing f times patch areas. f=1 gives area; f=ρ≥0, surface mass density, gives shell mass. For positive area, surface average is ∫∫f dS / area(S). Graph z=g(x,y) has $dS=\sqrt{1+g_x^2+g_y^2}\,dxdy$. For regular bijective reparameterization ψ, chain rule and cross-product bilinearity give new N = old N evaluated at ψ times det Dψ; norm gains |det Dψ|, and change of variables proves scalar integral invariance. Reversing orientation leaves norm unchanged. Sphere radius R has ∫∫1 dS = ∫₀²π∫₀^π R²sin v dv du=4πR². Open cylinder lateral area 2πR(b−a); caps separate. Use actual dS, not projected dA, for density per surface area. In sensor measurements, area-weighted average may differ from unweighted sample mean; sampling model matters.
+:::
+
+## Worked example
+
+::::example
+Shell z=2x over unit square, density ρ(x,y,z)=1+x; mass?
+
+:::solution
+1. N=(-2,0,1), ||N||=√5.
+2. m=√5∫₀¹∫₀¹(1+x)dy dx.
+3. m=3√5/2; mean density 3/2.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+Do not omit dS factor; density in kg/m² integrates to kg, not density or volume.
+:::
+
+## Check
+
+```quiz
+id: "ch10-l02-q1"
+prompt: "Area of sphere radius 2 divided by π?"
+explain: "4R²=16."
+```
+
+```quiz
+id: "ch10-l02-q2"
+prompt: "For constant density ρ, shell mass equals ρ times area."
+explain: "Constant factors out."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch10-l02-q3"
+prompt: "Lateral area of cylinder radius 2 and height 3, divided by π?"
+explain: "2×2×3."
+```
+
+:::hint
+u angle and v height.
+:::
+:::hint
+Area factor R=2.
+:::
+:::solution
+1. ∫₀²π∫₀³2 dv du.
+2. 6×2π.
+3. S/π=12.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Scalar integral?** ∫∫f(r)||N||du dv.
+- **Area?** f=1.
+- **Shell mass?** f=surface density.
+:::
+
+```cards
+- {"id":"ch10-l02-c1","q":"Scalar integral?","a":"∫∫f(r)||N||du dv."}
+- {"id":"ch10-l02-c2","q":"Area?","a":"f=1."}
+- {"id":"ch10-l02-c3","q":"Shell mass?","a":"f=surface density."}
+```
+
+@@@ lesson
+slug: "oriented-surface-flux"
+chapter: "ch10"
+minutes: 55
+source_ref: "OpenStax Calculus 3 §6.6; MIT 18.02SC Unit 4"
+concepts: ["oriented-surface","surface-flux","surface-normal","boundary-orientation","flux-density"]
+requires: ["scalar-surface-integral","vector-fields-and-line-integrals"]
+@@@
+@@@ fa
+title: "شار سطح جهت‌دار"
+summary: "شار را با جهت‌گیری درست محاسبه کن. تفاوت شار علامت‌دار و انتگرال سطحی اسکالر را توضیح بده."
+objectives: ["شار را با جهت‌گیری درست محاسبه کن.","تفاوت شار علامت‌دار و انتگرال سطحی اسکالر را توضیح بده."]
+@@@
+## پیش‌بینی
+
+در یک سطح عبور سیال، چرا سرعت بزرگ موازی سطح می‌تواند شار صفر داشته باشد؟
+
+::::predict
+```quiz
+id: "ch10-l03-p1"
+type: "tf"
+answer: true
+tags: ["oriented-surface"]
+prompt: "اگر F در همه نقاط سطح مماس باشد، شار آن از سطح صفر است."
+explain: "F·n=0."
+```
+
+:::reveal
+F·n=0.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+مؤلفه نرمال F·n=||F||cosθ بر حسب زاویه θ؛ در π/۲ صفر، و در زاویه منفرجه منفی است.
+:::
+
+:::stage
+```widget plot
+id: "ch10-l03-s1"
+fns: ["a*cos(x)","0"]
+params: {"a":[0,4,0.25,2]}
+x: [0,3.14]
+y: [-4.2,4.2]
+caption: "مؤلفه نرمال F·n=||F||cosθ بر حسب زاویه θ؛ در π/۲ صفر، و در زاویه منفرجه منفی است."
+alt: "مؤلفه نرمال F·n=||F||cosθ بر حسب زاویه θ؛ در π/۲ صفر، و در زاویه منفرجه منفی است."
+```
+
+:::
+
+:::stage
+```widget planes3d
+id: "ch10-l03-s2"
+planes: [[-1,-1,1,0],[1,-1,0,0]]
+box: 4
+caption: "صفحه z=x+y و صفحه قائم x=y را بچرخان. خط تقاطع جهت (1,1,2) دارد؛ نرمال رو به بالا (−1,−1,1) بر آن عمود است. جهت و اندازه شار از ضرب داخلی به دست می‌آید، نه از شکل سه‌بعدی به‌تنهایی."
+alt: "صفحه z=x+y و صفحه قائم x=y را بچرخان. خط تقاطع جهت (1,1,2) دارد؛ نرمال رو به بالا (−1,−1,1) بر آن عمود است. جهت و اندازه شار از ضرب داخلی به دست می‌آید، نه از شکل سه‌بعدی به‌تنهایی."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+سطح جهت‌پذیر را می‌توان با انتخاب پیوسته نرمال واحد n جهت داد؛ جهت معکوس −n است. برای میدان پیوسته F، شار $\iint_S \mathbf F\cdot\mathbf n\,dS$ است. در پارامترسازی سازگار با جهت، $\iint_D \mathbf F(\mathbf r(u,v))\cdot(\mathbf r_u\times\mathbf r_v)du\,dv$؛ اگر N مخالف جهت خواسته‌شده است علامت منفی بگذار. چون n=N/||N||، عامل ||N|| حذف می‌شود، اما فقط یک بار. برای نمودار z=g(x,y) رو به بالا، N=(-g_x,-g_y,1). برای سطح بسته مرز حجم، نرمال بیرونی قرارداد استاندارد گاوس است. برای سطح باز، جهت باید تعیین شود؛ مرز با قاعده دست راست از جهت سطح پیروی می‌کند. اگر F سرعت سیال با واحد m/s باشد، شار حجمی m³/s در مدل پیوسته است؛ برای شار جرم از ρF استفاده کن. شار خالص علامت‌دار، ورود و خروج را خنثی می‌کند؛ قدرمطلق شار خالص با مجموع عبور مطلق برابر نیست. نوار موبیوس مثال سطح غیرجهت‌پذیر است؛ نمی‌توان نرمال سراسری پیوسته انتخاب کرد. محاسبه روی قطعه محلی ممکن است ولی تعریف سراسری شار جهت‌دار به جهت‌پذیری نیاز دارد.
+:::
+
+## مثال حل‌شده
+
+::::example
+F=(1,2,3) و سطح z=x+y روی مربع واحد، جهت رو به بالا؛ شار؟
+
+:::solution
+1. N=(-1,-1,1).
+2. F·N=−1−2+3=0.
+3. انتگرال صفر؛ با وجود F ناصفر میدان مماس سطح است.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+اگر از N غیرواحد استفاده می‌کنی، دوباره ||N|| را ضرب نکن. جهت را پیش از انتگرال تعیین کن.
+:::
+
+## سنجش
+
+```quiz
+id: "ch10-l03-q1"
+type: "numeric"
+answer: 8
+tol: 0.000001
+tags: ["oriented-surface"]
+prompt: "F=(0,0,4) و دیسک در صفحه z=0 با مساحت ۲ و نرمال رو به بالا؛ شار؟"
+explain: "4×2."
+```
+
+```quiz
+id: "ch10-l03-q2"
+type: "tf"
+answer: true
+tags: ["oriented-surface"]
+prompt: "با معکوس کردن نرمال، شار علامت عوض می‌کند."
+explain: "خطی بودن ضرب داخلی."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch10-l03-q3"
+type: "numeric"
+answer: -2
+tol: 0.000001
+tags: ["oriented-surface"]
+prompt: "F=(0,0,2) روی مربع واحد z=3x، رو به پایین؛ شار؟"
+explain: "نرمال غیرواحد پایین (3,0,−1)."
+```
+
+:::hint
+ابتدا N رو به بالا.
+:::
+:::hint
+علامت را معکوس کن.
+:::
+:::solution
+1. N بالا=(-3,0,1).
+2. N پایین=(3,0,−1)، F·N=−2.
+3. مساحت پارامتری ۱؛ شار −۲.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **شار؟** ∫∫F·n dS.
+- **جهت معکوس؟** علامت معکوس.
+- **نرمال غیرواحد؟** ∫∫F·N du dv.
+:::
+
+```cards
+- {"id":"ch10-l03-c1","kind":"why","q":"شار؟","a":"∫∫F·n dS."}
+- {"id":"ch10-l03-c2","kind":"apply","q":"جهت معکوس؟","a":"علامت معکوس."}
+- {"id":"ch10-l03-c3","kind":"apply","q":"نرمال غیرواحد؟","a":"∫∫F·N du dv."}
+```
+
+@@@ en
+title: "Oriented surface flux"
+summary: "Compute flux with correct orientation. Distinguish signed flux from scalar surface integral."
+objectives: ["Compute flux with correct orientation.","Distinguish signed flux from scalar surface integral."]
+@@@
+## Predict
+
+Why can high fluid velocity tangent to a surface produce zero flux?
+
+::::predict
+```quiz
+id: "ch10-l03-p1"
+prompt: "If F is tangent everywhere on surface, its flux through surface is zero."
+explain: "F·n=0."
+```
+
+:::reveal
+F·n=0.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Normal component F·n=||F||cosθ versus angle θ; zero at π/2 and negative for obtuse angles.
+:::
+
+:::stage
+```widget plot
+id: "ch10-l03-s1"
+caption: "Normal component F·n=||F||cosθ versus angle θ; zero at π/2 and negative for obtuse angles."
+alt: "Normal component F·n=||F||cosθ versus angle θ; zero at π/2 and negative for obtuse angles."
+```
+
+:::
+
+:::stage
+```widget planes3d
+id: "ch10-l03-s2"
+caption: "Rotate z=x+y and vertical slice x=y. Their intersection has direction (1,1,2); upward normal (−1,−1,1) is orthogonal to it. Flux direction and magnitude come from the dot product, not the 3D view alone."
+alt: "Rotate z=x+y and vertical slice x=y. Their intersection has direction (1,1,2); upward normal (−1,−1,1) is orthogonal to it. Flux direction and magnitude come from the dot product, not the 3D view alone."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+An orientable surface admits a continuous unit normal n; reverse orientation is −n. For continuous F, flux is $\iint_S \mathbf F\cdot\mathbf n\,dS$. In compatible parametrization, $\iint_D \mathbf F(\mathbf r(u,v))\cdot(\mathbf r_u\times\mathbf r_v)du\,dv$; negate if N opposes requested orientation. Because n=N/||N|| the area factor cancels once only. Upward graph z=g(x,y) has N=(-g_x,-g_y,1). For a closed boundary of a solid, outward is standard for Gauss. For open surfaces specify orientation; induced boundary follows right-hand rule. For fluid velocity F in m/s, volume flux has m³/s in continuum model; mass flux uses ρF. Signed net flux cancels inflow and outflow; absolute net flux differs from total absolute crossing. Möbius strip is nonorientable: no global continuous normal. Local patch flux may be defined but global oriented flux requires orientability.
+:::
+
+## Worked example
+
+::::example
+F=(1,2,3) and graph z=x+y over unit square, upward; flux?
+
+:::solution
+1. N=(-1,-1,1).
+2. F·N=−1−2+3=0.
+3. Integral zero; nonzero field is tangent to surface.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+If using nonunit N, do not multiply ||N|| again. Specify orientation before integrating.
+:::
+
+## Check
+
+```quiz
+id: "ch10-l03-q1"
+prompt: "F=(0,0,4) and disk in plane z=0 with area 2 and upward normal; flux?"
+explain: "4×2."
+```
+
+```quiz
+id: "ch10-l03-q2"
+prompt: "Reversing normal reverses flux sign."
+explain: "Dot product linearity."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch10-l03-q3"
+prompt: "F=(0,0,2) on unit-square graph z=3x, downward; flux?"
+explain: "Downward nonunit normal (3,0,−1)."
+```
+
+:::hint
+First upward N.
+:::
+:::hint
+Reverse sign.
+:::
+:::solution
+1. Upward N=(-3,0,1).
+2. Downward N=(3,0,−1), F·N=−2.
+3. Parameter area 1; flux −2.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Flux?** ∫∫F·n dS.
+- **Reverse orientation?** Reverse sign.
+- **Nonunit normal?** ∫∫F·N du dv.
+:::
+
+```cards
+- {"id":"ch10-l03-c1","q":"Flux?","a":"∫∫F·n dS."}
+- {"id":"ch10-l03-c2","q":"Reverse orientation?","a":"Reverse sign."}
+- {"id":"ch10-l03-c3","q":"Nonunit normal?","a":"∫∫F·N du dv."}
+```
+
+@@@ lesson
+slug: "green-theorem-proof"
+chapter: "ch10"
+minutes: 70
+source_ref: "OpenStax Calculus 3 §§6.4–6.5; MIT 18.02SC Unit 3; Stanford Math 52 scope"
+concepts: ["greens-theorem","circulation","planar-flux","positively-oriented-boundary","simply-connected-region"]
+requires: ["oriented-surface-flux","vector-calculus-theorems"]
+@@@
+@@@ fa
+title: "اثبات و کاربرد گرین"
+summary: "گرین را برای نواحی ساده با قضیه بنیادی اثبات کن. گردش، شار، مساحت و نقش سوراخ‌ها را تحلیل کن."
+objectives: ["گرین را برای نواحی ساده با قضیه بنیادی اثبات کن.","گردش، شار، مساحت و نقش سوراخ‌ها را تحلیل کن."]
+@@@
+## پیش‌بینی
+
+چگونه اطلاعات مشتق محلی یک میدان درون ناحیه، انتگرال دور مرز را تعیین می‌کند؟
+
+::::predict
+```quiz
+id: "ch10-l04-p1"
+type: "tf"
+answer: true
+tags: ["greens-theorem"]
+prompt: "در مرز مثبت ناحیه حلقوی، مرز بیرونی پادساعتگرد و مرز سوراخ ساعتگرد است."
+explain: "ناحیه در سمت چپ پیمایش می‌ماند."
+```
+
+:::reveal
+ناحیه در سمت چپ پیمایش می‌ماند.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+دیسک واحد، مرز پایین به راست و بالا به چپ در جهت مثبت. a محل برش عمودی برای اثبات FTC است.
+:::
+
+:::stage
+```widget plot
+id: "ch10-l04-s1"
+fns: ["sqrt(1-x^2)","-sqrt(1-x^2)"]
+params: {"a":[-0.9,0.9,0.1,0]}
+points: [["a","sqrt(1-a^2)","upper"],["a","-sqrt(1-a^2)","lower"]]
+x: [-1.2,1.2]
+y: [-1.2,1.2]
+caption: "دیسک واحد، مرز پایین به راست و بالا به چپ در جهت مثبت. a محل برش عمودی برای اثبات FTC است."
+alt: "دیسک واحد، مرز پایین به راست و بالا به چپ در جهت مثبت. a محل برش عمودی برای اثبات FTC است."
+```
+
+:::
+
+:::stage
+```widget scene
+id: "ch10-l04-s2"
+w: 400
+h: 280
+time: {"period":8,"still":0.125}
+items: [{"line":[60,140,340,140],"c":"muted","w":1},{"line":[200,20,200,260],"c":"muted","w":1},{"circle":[200,140,90],"fill":2,"o":0.09},{"circle":[200,140,90],"stroke":2,"w":2},{"text":[350,140,"x"],"c":"ink","size":12},{"text":[200,17,"y"],"c":"ink","size":12},{"circle":["200+90*cos(2*pi*t)","140-90*sin(2*pi*t)",4],"fill":1},{"line":["200+90*cos(2*pi*t)","140-90*sin(2*pi*t)","200+90*cos(2*pi*t)+(-35*sin(2*pi*t))","140-90*sin(2*pi*t)+(-35*cos(2*pi*t))"],"c":1,"w":2.5},{"poly":[["200+90*cos(2*pi*t)+(-35*sin(2*pi*t))","140-90*sin(2*pi*t)+(-35*cos(2*pi*t))"],["200+90*cos(2*pi*t)+.72*(-35*sin(2*pi*t))+.13*(-35*cos(2*pi*t))","140-90*sin(2*pi*t)+.72*(-35*cos(2*pi*t))-.13*(-35*sin(2*pi*t))"],["200+90*cos(2*pi*t)+.72*(-35*sin(2*pi*t))-.13*(-35*cos(2*pi*t))","140-90*sin(2*pi*t)+.72*(-35*cos(2*pi*t))+.13*(-35*sin(2*pi*t))"]],"fill":1}]
+caption: "جهت مثبت مرز دیسک: نقطه با زاویه 2πt پادساعتگرد حرکت می‌کند و پیکان مماس جهت پیمایش را نشان می‌دهد. برای F=(−y,x) روی دایره واحد گردش 2π است."
+alt: "جهت مثبت مرز دیسک: نقطه با زاویه 2πt پادساعتگرد حرکت می‌کند و پیکان مماس جهت پیمایش را نشان می‌دهد. برای F=(−y,x) روی دایره واحد گردش 2π است."
+```
+
+:::
+
+## تعریف و روش
+
+:::proof
+برای ناحیه مسطح D محدود با مرز قطعه‌ای هموار مثبت (ناحیه سمت چپ مسیر)، و P,Q از کلاس C¹ روی باز شامل D و مرز، گرین می‌گوید $\oint_{\partial D}(Pdx+Qdy)=\iint_D(Q_x-P_y)dA$. اثبات برای ناحیه نوع I: a≤x≤b، g₁(x)≤y≤g₂(x). از جهت مثبت، مرز پایین از a به b و بالا از b به a است؛ اضلاع عمودی dx=0. پس ∮P dx=∫ₐᵇ[P(x,g₁)−P(x,g₂)]dx=−∫∫P_y dA با FTC. برای ناحیه نوع II: c≤y≤d، h₁(y)≤x≤h₂(y)، مرز راست رو به بالا و چپ رو به پایین، پس ∮Q dy=∫꜀ᵈ[Q(h₂,y)−Q(h₁,y)]dy=∫∫Q_x dA. جمع دو هویت برای ناحیه هر دو نوع نتیجه را می‌دهد. برای ناحیه‌ای که به تعداد متناهی قطعه از این نوع افراز می‌شود، مرزهای داخلی با جهت مخالف خنثی می‌شوند؛ سوراخ‌ها مرز ساعتگرد دارند. این استدلال افراز متناهی، نه اثبات کامل تمام مرزهای مجاز عمومی، است. فرم شار دوبعدی: n ds=(dy,−dx) روی مرز مثبت، پس ∮(Pdy−Qdx)=∫∫(P_x+Q_y)dA. انتخاب P=−y/2,Q=x/2 مساحت را می‌دهد. اگر کرل دوبعدی صفر و ناحیه باز همبند ساده باشد، تحت همواری مناسب میدان محافظه‌کار است؛ روی ناحیه سوراخ‌دار این شرط کافی نیست. میدان F=(-y/(x²+y²),x/(x²+y²)) کرل صفر خارج مبدأ ولی گردش 2π روی دایره واحد دارد؛ گرین روی دیسک حاوی مبدأ به دلیل تکینگی قابل اعمال نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+F=(-y,x) روی مرز مثبت دیسک شعاع ۲؛ گردش و شار خالص؟
+
+:::solution
+1. Q_x−P_y=1−(−1)=2.
+2. گردش=2×4π=8π.
+3. P_x+Q_y=0؛ شار خالص صفر.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+شرط C¹ باید داخل ناحیه نیز برقرار باشد. دور زدن یک تکینگی بدون توجه به سوراخ یا مرز داخلی اشتباه است.
+:::
+
+## سنجش
+
+```quiz
+id: "ch10-l04-q1"
+type: "numeric"
+answer: 5
+tol: 0.000001
+tags: ["greens-theorem"]
+prompt: "برای P=−2y,Q=3x، کرل دوبعدی؟"
+explain: "3−(−2)."
+```
+
+```quiz
+id: "ch10-l04-q2"
+type: "tf"
+answer: true
+tags: ["greens-theorem"]
+prompt: "برای مرز مثبت، n ds=(dy,−dx)."
+explain: "چرخش مماس به سمت راست، بیرون است."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch10-l04-q3"
+type: "numeric"
+answer: 2
+tol: 0.000001
+tags: ["greens-theorem"]
+prompt: "گردش F=(-y,x) حول مربع واحد با جهت پادساعتگرد؟"
+explain: "کرل ۲ و مساحت ۱."
+```
+
+:::hint
+Q_x−P_y را حساب کن.
+:::
+:::hint
+گرین را اعمال کن.
+:::
+:::solution
+1. Q_x=1، P_y=−1.
+2. ∫∫2 dA روی مربع واحد.
+3. گردش ۲.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **گرین گردش؟** ∮Pdx+Qdy=∫∫(Q_x−P_y)dA.
+- **گرین شار؟** ∮Pdy−Qdx=∫∫div F dA.
+- **سوراخ؟** مرز داخلی ساعتگرد.
+:::
+
+```cards
+- {"id":"ch10-l04-c1","kind":"why","q":"گرین گردش؟","a":"∮Pdx+Qdy=∫∫(Q_x−P_y)dA."}
+- {"id":"ch10-l04-c2","kind":"apply","q":"گرین شار؟","a":"∮Pdy−Qdx=∫∫div F dA."}
+- {"id":"ch10-l04-c3","kind":"apply","q":"سوراخ؟","a":"مرز داخلی ساعتگرد."}
+```
+
+@@@ en
+title: "Green theorem proof and applications"
+summary: "Prove Green's theorem on simple regions using FTC. Analyze circulation, flux, area and holes."
+objectives: ["Prove Green's theorem on simple regions using FTC.","Analyze circulation, flux, area and holes."]
+@@@
+## Predict
+
+How can local derivatives inside a region determine a boundary integral?
+
+::::predict
+```quiz
+id: "ch10-l04-p1"
+prompt: "For positively oriented annulus boundary, outer boundary is counterclockwise and hole boundary clockwise."
+explain: "Region stays on left of traversal."
+```
+
+:::reveal
+Region stays on left of traversal.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Unit disk, lower boundary rightward and upper leftward for positive orientation. a selects vertical slice for FTC proof.
+:::
+
+:::stage
+```widget plot
+id: "ch10-l04-s1"
+caption: "Unit disk, lower boundary rightward and upper leftward for positive orientation. a selects vertical slice for FTC proof."
+alt: "Unit disk, lower boundary rightward and upper leftward for positive orientation. a selects vertical slice for FTC proof."
+```
+
+:::
+
+:::stage
+```widget scene
+id: "ch10-l04-s2"
+caption: "Positive disk boundary: the point travels counterclockwise at angle 2πt; tangent arrow shows direction. For F=(−y,x) on the unit circle, circulation is 2π."
+alt: "Positive disk boundary: the point travels counterclockwise at angle 2πt; tangent arrow shows direction. For F=(−y,x) on the unit circle, circulation is 2π."
+```
+
+:::
+
+## Definition and method
+
+:::proof
+For bounded planar region D with piecewise smooth positive boundary (region on left), and C¹ P,Q on open neighborhood of region and boundary, Green gives $\oint_{\partial D}(Pdx+Qdy)=\iint_D(Q_x-P_y)dA$. Proof on type I region a≤x≤b, g₁(x)≤y≤g₂(x): lower boundary runs a to b, upper b to a, vertical sides have dx=0. Thus ∮P dx=∫ₐᵇ[P(x,g₁)−P(x,g₂)]dx=−∫∫P_y dA by FTC. For type II region c≤y≤d, h₁(y)≤x≤h₂(y), right boundary upward and left downward, so ∮Q dy=∫꜀ᵈ[Q(h₂,y)−Q(h₁,y)]dy=∫∫Q_x dA. Adding proves result for region of both types. For a finite partition into such pieces, internal boundaries cancel with opposite orientations; hole boundaries run clockwise. This proves finite-decomposition case, not every admissible general boundary. Planar flux form: n ds=(dy,−dx) on positive boundary, hence ∮(Pdy−Qdx)=∫∫(P_x+Q_y)dA. Choosing P=−y/2,Q=x/2 yields area. Zero planar curl on simply connected open region with appropriate smoothness implies conservative field; holes can invalidate sufficiency. Field F=(-y/(x²+y²),x/(x²+y²)) has zero curl off origin but circulation 2π on unit circle. Green cannot be applied across singular origin.
+:::
+
+## Worked example
+
+::::example
+F=(-y,x) on positively oriented disk radius 2 boundary; circulation and net flux?
+
+:::solution
+1. Q_x−P_y=1−(−1)=2.
+2. Circulation=2×4π=8π.
+3. P_x+Q_y=0; net flux zero.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+C¹ condition must hold inside region too. Do not ignore a singularity or inner boundary.
+:::
+
+## Check
+
+```quiz
+id: "ch10-l04-q1"
+prompt: "For P=−2y,Q=3x, planar curl?"
+explain: "3−(−2)."
+```
+
+```quiz
+id: "ch10-l04-q2"
+prompt: "For positive boundary, n ds=(dy,−dx)."
+explain: "Rightward rotation of tangent points outward."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch10-l04-q3"
+prompt: "Circulation of F=(-y,x) around unit square counterclockwise?"
+explain: "Curl 2 and area 1."
+```
+
+:::hint
+Compute Q_x−P_y.
+:::
+:::hint
+Apply Green.
+:::
+:::solution
+1. Q_x=1, P_y=−1.
+2. ∫∫2 dA on unit square.
+3. Circulation 2.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Green circulation?** ∮Pdx+Qdy=∫∫(Q_x−P_y)dA.
+- **Green flux?** ∮Pdy−Qdx=∫∫div F dA.
+- **Hole?** Inner boundary clockwise.
+:::
+
+```cards
+- {"id":"ch10-l04-c1","q":"Green circulation?","a":"∮Pdx+Qdy=∫∫(Q_x−P_y)dA."}
+- {"id":"ch10-l04-c2","q":"Green flux?","a":"∮Pdy−Qdx=∫∫div F dA."}
+- {"id":"ch10-l04-c3","q":"Hole?","a":"Inner boundary clockwise."}
+```
+
+@@@ lesson
+slug: "stokes-divergence-proofs"
+chapter: "ch10"
+minutes: 70
+source_ref: "OpenStax Calculus 3 §§6.7–6.8; MIT 18.02SC Unit 4; Stanford Math 52 scope; Stewart ET 9e Ch. 16 (TOC)"
+concepts: ["stokes-theorem","divergence-theorem","boundary-orientation","curl","divergence"]
+requires: ["green-theorem-proof","oriented-surface-flux","coordinate-change"]
+@@@
+@@@ fa
+title: "اثبات و کاربرد استوکس و گاوس"
+summary: "اثبات استوکس روی قطعه منظم را از گرین استخراج کن. قضیه گاوس را برای حجم ساده اثبات و روش مناسب را انتخاب کن."
+objectives: ["اثبات استوکس روی قطعه منظم را از گرین استخراج کن.","قضیه گاوس را برای حجم ساده اثبات و روش مناسب را انتخاب کن."]
+@@@
+## پیش‌بینی
+
+آیا می‌توان به جای انتگرال شار روی شش وجه یک مکعب، یک انتگرال حجمی ساده محاسبه کرد؟
+
+::::predict
+```quiz
+id: "ch10-l05-p1"
+type: "tf"
+answer: true
+tags: ["stokes-theorem"]
+prompt: "قضیه گاوس برای شار کل مرز بسته حجم است، نه هر سطح باز بدون تکمیل مرز."
+explain: "وجه‌های حذف‌شده باید جداگانه لحاظ شوند."
+```
+
+:::reveal
+وجه‌های حذف‌شده باید جداگانه لحاظ شوند.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+برای مکعب [0,a]³ و F=(x,y,z)، منحنی شار بیرونی 3a³ و حجم a³ بر حسب طول ضلع است؛ اعداد در واحدهای قراردادی مقایسه می‌شوند. a طول ضلع نمونه.
+:::
+
+:::stage
+```widget plot
+id: "ch10-l05-s1"
+fns: ["3*x^3","x^3"]
+params: {"a":[0.5,2,0.25,1]}
+points: [["a","3*a^3","flux"],["a","a^3","volume"]]
+x: [0,2.1]
+y: [0,28]
+caption: "برای مکعب [0,a]³ و F=(x,y,z)، منحنی شار بیرونی 3a³ و حجم a³ بر حسب طول ضلع است؛ اعداد در واحدهای قراردادی مقایسه می‌شوند. a طول ضلع نمونه."
+alt: "برای مکعب [0,a]³ و F=(x,y,z)، منحنی شار بیرونی 3a³ و حجم a³ بر حسب طول ضلع است؛ اعداد در واحدهای قراردادی مقایسه می‌شوند. a طول ضلع نمونه."
+```
+
+:::
+
+:::stage
+```widget scene
+id: "ch10-l05-s2"
+w: 400
+h: 280
+params: {"yaw3":[-180,180,5,35],"pitch3":[10,80,5,25]}
+time: {"period":8,"still":0.125}
+items: [{"line":["200+55*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","155+55*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","200+55*((1.6)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","155+55*(sin(pitch3*pi/180)*((1.6)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))"],"c":"muted","w":1},{"text":["200+55*((1.6)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","155+55*(sin(pitch3*pi/180)*((1.6)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","x"],"c":"ink","size":12},{"line":["200+55*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","155+55*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","200+55*((0)*cos(yaw3*pi/180)-(1.6)*sin(yaw3*pi/180))","155+55*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(1.6)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))"],"c":"muted","w":1},{"text":["200+55*((0)*cos(yaw3*pi/180)-(1.6)*sin(yaw3*pi/180))","155+55*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(1.6)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","y"],"c":"ink","size":12},{"line":["200+55*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","155+55*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","200+55*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","155+55*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1.6))"],"c":"muted","w":1},{"text":["200+55*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","155+55*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1.6))","z"],"c":"ink","size":12},{"curve":{"x":"200+55*((cos(u))*cos(yaw3*pi/180)-(sin(u))*sin(yaw3*pi/180))","y":"155+55*(sin(pitch3*pi/180)*((cos(u))*sin(yaw3*pi/180)+(sin(u))*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","u":[0,6.283185307179586],"n":90},"c":2,"w":2},{"curve":{"x":"200+55*((u)*cos(yaw3*pi/180)-(-0.75)*sin(yaw3*pi/180))","y":"155+55*(sin(pitch3*pi/180)*((u)*sin(yaw3*pi/180)+(-0.75)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","u":[-0.6614378277661477,0.6614378277661477],"n":12},"c":2,"w":0.7},{"curve":{"x":"200+55*((u)*cos(yaw3*pi/180)-(-0.5)*sin(yaw3*pi/180))","y":"155+55*(sin(pitch3*pi/180)*((u)*sin(yaw3*pi/180)+(-0.5)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","u":[-0.8660254037844386,0.8660254037844386],"n":12},"c":2,"w":0.7},{"curve":{"x":"200+55*((u)*cos(yaw3*pi/180)-(-0.25)*sin(yaw3*pi/180))","y":"155+55*(sin(pitch3*pi/180)*((u)*sin(yaw3*pi/180)+(-0.25)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","u":[-0.9682458365518543,0.9682458365518543],"n":12},"c":2,"w":0.7},{"curve":{"x":"200+55*((u)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","y":"155+55*(sin(pitch3*pi/180)*((u)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","u":[-1,1],"n":12},"c":2,"w":0.7},{"curve":{"x":"200+55*((u)*cos(yaw3*pi/180)-(0.25)*sin(yaw3*pi/180))","y":"155+55*(sin(pitch3*pi/180)*((u)*sin(yaw3*pi/180)+(0.25)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","u":[-0.9682458365518543,0.9682458365518543],"n":12},"c":2,"w":0.7},{"curve":{"x":"200+55*((u)*cos(yaw3*pi/180)-(0.5)*sin(yaw3*pi/180))","y":"155+55*(sin(pitch3*pi/180)*((u)*sin(yaw3*pi/180)+(0.5)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","u":[-0.8660254037844386,0.8660254037844386],"n":12},"c":2,"w":0.7},{"curve":{"x":"200+55*((u)*cos(yaw3*pi/180)-(0.75)*sin(yaw3*pi/180))","y":"155+55*(sin(pitch3*pi/180)*((u)*sin(yaw3*pi/180)+(0.75)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","u":[-0.6614378277661477,0.6614378277661477],"n":12},"c":2,"w":0.7},{"line":["200+55*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","155+55*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","200+55*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","155+55*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1.25))"],"c":3,"w":3},{"circle":["200+55*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","155+55*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1.25))",4],"fill":3},{"text":["200+55*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","155+55*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1.25))-8","n"],"c":"ink","size":12},{"circle":["200+55*((cos(2*pi*t))*cos(yaw3*pi/180)-(sin(2*pi*t))*sin(yaw3*pi/180))","155+55*(sin(pitch3*pi/180)*((cos(2*pi*t))*sin(yaw3*pi/180)+(sin(2*pi*t))*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))",4],"fill":1}]
+labels: {"yaw3":"چرخش افقی (درجه)","pitch3":"زاویه ارتفاع (درجه)"}
+caption: "دیسک واحد در z=0 با نرمال +z (خط رنگی از مرکز). نقطه روی مرز با جهت مثبت مطابق قاعده دست راست حرکت می‌کند. برای F=(−y/2,x/2,0)، شار کرل و گردش مرز هر دو π هستند. جهت مثبت به نرمال وابسته است، نه زاویه دوربین."
+alt: "دیسک واحد در z=0 با نرمال +z (خط رنگی از مرکز). نقطه روی مرز با جهت مثبت مطابق قاعده دست راست حرکت می‌کند. برای F=(−y/2,x/2,0)، شار کرل و گردش مرز هر دو π هستند. جهت مثبت به نرمال وابسته است، نه زاویه دوربین."
+```
+
+:::
+
+:::stage
+```widget scene
+id: "ch10-l05-s3"
+w: 400
+h: 280
+items: [{"line":["200+46*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","200+46*((1.7)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1.7)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))"],"c":"muted","w":1},{"text":["200+46*((1.7)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1.7)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","x"],"c":"ink","size":12},{"line":["200+46*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","200+46*((0)*cos(yaw3*pi/180)-(1.7)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(1.7)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))"],"c":"muted","w":1},{"text":["200+46*((0)*cos(yaw3*pi/180)-(1.7)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(1.7)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","y"],"c":"ink","size":12},{"line":["200+46*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","200+46*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1.7))"],"c":"muted","w":1},{"text":["200+46*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1.7))","z"],"c":"ink","size":12},{"line":["200+46*((-1)*cos(yaw3*pi/180)-(-1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1)*sin(yaw3*pi/180)+(-1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1))","200+46*((-1)*cos(yaw3*pi/180)-(-1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1)*sin(yaw3*pi/180)+(-1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1))"],"c":1,"w":1.5},{"line":["200+46*((-1)*cos(yaw3*pi/180)-(-1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1)*sin(yaw3*pi/180)+(-1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1))","200+46*((-1)*cos(yaw3*pi/180)-(1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1)*sin(yaw3*pi/180)+(1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1))"],"c":1,"w":1.5},{"line":["200+46*((-1)*cos(yaw3*pi/180)-(-1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1)*sin(yaw3*pi/180)+(-1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1))","200+46*((1)*cos(yaw3*pi/180)-(-1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1)*sin(yaw3*pi/180)+(-1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1))"],"c":1,"w":1.5},{"line":["200+46*((-1)*cos(yaw3*pi/180)-(-1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1)*sin(yaw3*pi/180)+(-1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1))","200+46*((-1)*cos(yaw3*pi/180)-(1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1)*sin(yaw3*pi/180)+(1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1))"],"c":1,"w":1.5},{"line":["200+46*((-1)*cos(yaw3*pi/180)-(-1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1)*sin(yaw3*pi/180)+(-1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1))","200+46*((1)*cos(yaw3*pi/180)-(-1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1)*sin(yaw3*pi/180)+(-1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1))"],"c":1,"w":1.5},{"line":["200+46*((-1)*cos(yaw3*pi/180)-(1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1)*sin(yaw3*pi/180)+(1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1))","200+46*((-1)*cos(yaw3*pi/180)-(1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1)*sin(yaw3*pi/180)+(1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1))"],"c":1,"w":1.5},{"line":["200+46*((-1)*cos(yaw3*pi/180)-(1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1)*sin(yaw3*pi/180)+(1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1))","200+46*((1)*cos(yaw3*pi/180)-(1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1)*sin(yaw3*pi/180)+(1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1))"],"c":1,"w":1.5},{"line":["200+46*((-1)*cos(yaw3*pi/180)-(1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1)*sin(yaw3*pi/180)+(1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1))","200+46*((1)*cos(yaw3*pi/180)-(1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1)*sin(yaw3*pi/180)+(1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1))"],"c":1,"w":1.5},{"line":["200+46*((1)*cos(yaw3*pi/180)-(-1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1)*sin(yaw3*pi/180)+(-1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1))","200+46*((1)*cos(yaw3*pi/180)-(-1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1)*sin(yaw3*pi/180)+(-1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1))"],"c":1,"w":1.5},{"line":["200+46*((1)*cos(yaw3*pi/180)-(-1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1)*sin(yaw3*pi/180)+(-1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1))","200+46*((1)*cos(yaw3*pi/180)-(1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1)*sin(yaw3*pi/180)+(1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1))"],"c":1,"w":1.5},{"line":["200+46*((1)*cos(yaw3*pi/180)-(-1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1)*sin(yaw3*pi/180)+(-1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1))","200+46*((1)*cos(yaw3*pi/180)-(1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1)*sin(yaw3*pi/180)+(1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1))"],"c":1,"w":1.5},{"line":["200+46*((1)*cos(yaw3*pi/180)-(1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1)*sin(yaw3*pi/180)+(1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1))","200+46*((1)*cos(yaw3*pi/180)-(1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1)*sin(yaw3*pi/180)+(1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1))"],"c":1,"w":1.5},{"circle":["200+46*((-1)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))",4],"fill":2},{"line":["200+46*((-1)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","200+46*((-1.65)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1.65)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))"],"c":3,"w":2.5},{"circle":["200+46*((-1.65)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((-1.65)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))",4],"fill":3},{"circle":["200+46*((1)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))",4],"fill":2},{"line":["200+46*((1)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","200+46*((1.65)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1.65)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))"],"c":3,"w":2.5},{"circle":["200+46*((1.65)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((1.65)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))",4],"fill":3},{"circle":["200+46*((0)*cos(yaw3*pi/180)-(-1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(-1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))",4],"fill":2},{"line":["200+46*((0)*cos(yaw3*pi/180)-(-1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(-1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","200+46*((0)*cos(yaw3*pi/180)-(-1.65)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(-1.65)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))"],"c":3,"w":2.5},{"circle":["200+46*((0)*cos(yaw3*pi/180)-(-1.65)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(-1.65)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))",4],"fill":3},{"circle":["200+46*((0)*cos(yaw3*pi/180)-(1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))",4],"fill":2},{"line":["200+46*((0)*cos(yaw3*pi/180)-(1)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(1)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))","200+46*((0)*cos(yaw3*pi/180)-(1.65)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(1.65)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))"],"c":3,"w":2.5},{"circle":["200+46*((0)*cos(yaw3*pi/180)-(1.65)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(1.65)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(0))",4],"fill":3},{"circle":["200+46*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1))",4],"fill":2},{"line":["200+46*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1))","200+46*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1.65))"],"c":3,"w":2.5},{"circle":["200+46*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(-1.65))",4],"fill":3},{"circle":["200+46*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1))",4],"fill":2},{"line":["200+46*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1))","200+46*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1.65))"],"c":3,"w":2.5},{"circle":["200+46*((0)*cos(yaw3*pi/180)-(0)*sin(yaw3*pi/180))","145+46*(sin(pitch3*pi/180)*((0)*sin(yaw3*pi/180)+(0)*cos(yaw3*pi/180))-cos(pitch3*pi/180)*(1.65))",4],"fill":3}]
+caption: "مکعب [−1,1]³ و شش نرمال بیرونی در مرکز وجه‌ها (از نقطه روی وجه به نقطه بیرونی). زاویه دید با اسلایدر نمای قبلی مشترک است. برای F=(x,y,z)، هر وجه شار ۴ دارد؛ کل ۲۴، برابر واگرایی ۳ ضربدر حجم ۸."
+alt: "مکعب [−1,1]³ و شش نرمال بیرونی در مرکز وجه‌ها (از نقطه روی وجه به نقطه بیرونی). زاویه دید با اسلایدر نمای قبلی مشترک است. برای F=(x,y,z)، هر وجه شار ۴ دارد؛ کل ۲۴، برابر واگرایی ۳ ضربدر حجم ۸."
+```
+
+:::
+
+## تعریف و روش
+
+:::proof
+استوکس: برای سطح جهت‌دار قطعه‌ای هموار S با مرز سازگار و میدان C¹ روی همسایگی S، $\oint_{\partial S}\mathbf F\cdot d\mathbf r=\iint_S(\nabla\times\mathbf F)\cdot\mathbf n\,dS$. اثبات قطعه: r(u,v) از کلاس C² منظم و یک‌به‌یک روی داخل D با مرز مناسب؛ جهت N=r_u×r_v. بگذار A=F(r)·r_u و B=F(r)·r_v. انتگرال مرز به ∮(Adu+Bdv) تبدیل می‌شود. گرین: ∫∫(B_u−A_v). قاعده زنجیره‌ای و برابری r_uv=r_vu جمله‌های مشتق مختلط r را حذف می‌کنند؛ $B_u-A_v=(D\mathbf F\,r_u)\cdot r_v-(D\mathbf F\,r_v)\cdot r_u=(\nabla\times\mathbf F)\cdot(r_u\times r_v)$، هویت آخر با بسط مؤلفه‌ها. قطعات با جهت سازگار، مرز داخلی را دو بار با علامت مخالف می‌شمارند. گاوس: برای حجم E با مرز بسته قطعه‌ای هموار و نرمال بیرونی و میدان C¹ روی همسایگی کل حجم، $\iint_{\partial E}\mathbf F\cdot\mathbf n\,dS=\iiint_E\nabla\cdot\mathbf F\,dV$. اثبات برای حجم ساده نسبت به هر سه محور: برای مؤلفه F₃ و z بین a(x,y),b(x,y)، شار بالایی ∫∫F₃(x,y,b)dxdy و پایینی منفی ∫∫F₃(x,y,a)dxdy؛ روی دیواره قائم n_z=0. تفاضل با FTC برابر ∫∫∫∂_zF₃ dV است. دو هویت مشابه برای F₁,F₂ با برش x,y؛ جمع نتیجه. برای افراز متناهی به حجم‌های ساده، شار وجه‌های داخلی خنثی می‌شود. اثبات‌های قطعه‌ای این درس تمام ظرایف تعمیم هندسی را پوشش نمی‌دهند. استوکس گردش مرز و کرل سطح را مرتبط می‌کند؛ گاوس شار مرز حجم و واگرایی حجم را. اگر سطح بسته باشد، شار کرل میدان هموار با استوکس صفر است؛ اگر F از کلاس C² باشد، div curl F=0 نیز از تقارن مشتق‌ها حاصل می‌شود. میدان شعاعی تکین در مبدأ را نباید بدون بررسی همواری داخل حجم با گاوس محاسبه کرد.
+:::
+
+## مثال حل‌شده
+
+::::example
+F=(-y/2,x/2,0) روی دیسک واحد z=0 رو به بالا، و G=(x,y,z) روی مرز مکعب ضلع ۲؛ استوکس و گاوس؟
+
+:::solution
+1. curl F=(0,0,1)؛ گردش مرز دیسک=π.
+2. div G=3؛ حجم مکعب ۸.
+3. شار بیرونی=3×8=24؛ میدان‌ها هموارند و جهت‌ها سازگار.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+استوکس را با گاوس جابه‌جا نکن؛ اول نوع انتگرال، بسته یا باز بودن سطح، نرمال و تکینگی میدان را بررسی کن.
+:::
+
+## سنجش
+
+```quiz
+id: "ch10-l05-q1"
+type: "numeric"
+answer: 9
+tol: 0.000001
+tags: ["stokes-theorem"]
+prompt: "div F برای F=(2x,3y,4z)؟"
+explain: "2+3+4."
+```
+
+```quiz
+id: "ch10-l05-q2"
+type: "tf"
+answer: true
+tags: ["stokes-theorem"]
+prompt: "اگر دو سطح جهت‌دار مرز سازگار یکسان داشته باشند و میدان C¹ روی همسایگی هر دو باشد، شار curl F از آن‌ها برابر است."
+explain: "هر دو برابر گردش همان مرز هستند."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch10-l05-q3"
+type: "numeric"
+answer: 3
+tol: 0.000001
+tags: ["stokes-theorem"]
+prompt: "شار بیرونی F=(x,y,z) روی مکعب [0,1]³؟"
+explain: "div F=3 و حجم ۱."
+```
+
+:::hint
+واگرایی را حساب کن.
+:::
+:::hint
+کل مرز بسته است.
+:::
+:::solution
+1. div F=1+1+1=3.
+2. حجم ۱.
+3. شار ۳.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **استوکس؟** گردش مرز = شار کرل سطح.
+- **گاوس؟** شار بیرونی = انتگرال حجمی واگرایی.
+- **وجه داخلی افراز؟** با نرمال‌های مخالف خنثی می‌شود.
+:::
+
+:::note
+**منابع تکمیلی این فصل (نسخه ثابت در مخزن عمومی)**
+
+- [صورت سؤال‌های مستقل فصل 10](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/blob/4c23c3b568ddf704e25ec1013d55c0bbd4f02bcf/courses/calculus/assessments/CH10-QUESTIONS.fa.md) — ابتدا بدون پاسخ‌نامه حل کن.
+- [پاسخ‌نامه تشریحی فصل 10](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/blob/4c23c3b568ddf704e25ec1013d55c0bbd4f02bcf/courses/calculus/assessments/CH10-ANSWERS.fa.md) — فقط پس از پایان آزمون.
+- [کد آزمایشگاه پایتون فصل 10](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/blob/4c23c3b568ddf704e25ec1013d55c0bbd4f02bcf/courses/calculus/labs/vector_calculus_lab.py)؛ [راهنمای اجرا و خروجی مرجع](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/blob/4c23c3b568ddf704e25ec1013d55c0bbd4f02bcf/courses/calculus/labs/README.md).
+
+آزمون تشریحی جداگانه است و نمره آن را دستی ثبت کن.
+:::
+
+```cards
+- {"id":"ch10-l05-c1","kind":"why","q":"استوکس؟","a":"گردش مرز = شار کرل سطح."}
+- {"id":"ch10-l05-c2","kind":"apply","q":"گاوس؟","a":"شار بیرونی = انتگرال حجمی واگرایی."}
+- {"id":"ch10-l05-c3","kind":"apply","q":"وجه داخلی افراز؟","a":"با نرمال‌های مخالف خنثی می‌شود."}
+```
+
+@@@ en
+title: "Stokes and divergence proofs and applications"
+summary: "Derive Stokes on a regular patch from Green. Prove divergence theorem for simple solids and choose appropriate theorem."
+objectives: ["Derive Stokes on a regular patch from Green.","Prove divergence theorem for simple solids and choose appropriate theorem."]
+@@@
+## Predict
+
+Can a volume integral replace flux integration over six cube faces?
+
+::::predict
+```quiz
+id: "ch10-l05-p1"
+prompt: "Divergence theorem applies to entire closed solid boundary, not arbitrary open surface without completion."
+explain: "Omitted faces must be accounted for separately."
+```
+
+:::reveal
+Omitted faces must be accounted for separately.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+For cube [0,a]³ and F=(x,y,z), outward flux 3a³ and volume a³ versus side length, using arbitrary units. a selects example side length.
+:::
+
+:::stage
+```widget plot
+id: "ch10-l05-s1"
+caption: "For cube [0,a]³ and F=(x,y,z), outward flux 3a³ and volume a³ versus side length, using arbitrary units. a selects example side length."
+alt: "For cube [0,a]³ and F=(x,y,z), outward flux 3a³ and volume a³ versus side length, using arbitrary units. a selects example side length."
+```
+
+:::
+
+:::stage
+```widget scene
+id: "ch10-l05-s2"
+labels: {"yaw3":"Yaw (degrees)","pitch3":"Elevation (degrees)"}
+caption: "Unit disk in z=0 with +z normal (colored line from center). Boundary point follows positive orientation by the right-hand rule. For F=(−y/2,x/2,0), curl flux and circulation both equal π. Orientation is tied to the normal, not camera angle."
+alt: "Unit disk in z=0 with +z normal (colored line from center). Boundary point follows positive orientation by the right-hand rule. For F=(−y/2,x/2,0), curl flux and circulation both equal π. Orientation is tied to the normal, not camera angle."
+```
+
+:::
+
+:::stage
+```widget scene
+id: "ch10-l05-s3"
+caption: "Cube [−1,1]³ and six outward normals at face centers (from face marker to outer marker). View sliders are shared with preceding scene. For F=(x,y,z), flux is 4 per face and 24 total, equal to divergence 3 times volume 8."
+alt: "Cube [−1,1]³ and six outward normals at face centers (from face marker to outer marker). View sliders are shared with preceding scene. For F=(x,y,z), flux is 4 per face and 24 total, equal to divergence 3 times volume 8."
+```
+
+:::
+
+## Definition and method
+
+:::proof
+Stokes: for oriented piecewise smooth S with compatible boundary and C¹ field near S, $\oint_{\partial S}\mathbf F\cdot d\mathbf r=\iint_S(\nabla\times\mathbf F)\cdot\mathbf n\,dS$. Patch proof: regular C² r(u,v), injective in interior D with suitable boundary, orientation N=r_u×r_v. Set A=F(r)·r_u, B=F(r)·r_v. Boundary integral pulls back to ∮(Adu+Bdv). Green gives ∫∫(B_u−A_v). Chain rule and r_uv=r_vu cancel mixed derivatives of r; $B_u-A_v=(D\mathbf F\,r_u)\cdot r_v-(D\mathbf F\,r_v)\cdot r_u=(\nabla\times\mathbf F)\cdot(r_u\times r_v)$, last identity by component expansion. Compatible patches cancel internal edges in pairs with opposite orientation. Gauss: for solid E with piecewise smooth closed boundary, outward normal, and C¹ field near entire solid, $\iint_{\partial E}\mathbf F\cdot\mathbf n\,dS=\iiint_E\nabla\cdot\mathbf F\,dV$. Proof for solid simple along each coordinate axis: for F₃ component with z between a(x,y),b(x,y), upper flux ∫∫F₃(x,y,b)dxdy, lower negative ∫∫F₃(x,y,a)dxdy; vertical walls have n_z=0. Difference by FTC is ∫∫∫∂_zF₃ dV. Analogous x,y slicing for F₁,F₂; add. Finite partitions into simple solids cancel interior face fluxes. These patch proofs do not cover every technical detail of geometric generalization. Stokes relates boundary circulation to surface curl; Gauss relates boundary flux to volume divergence. On closed oriented surface, flux of curl of smooth field is zero by Stokes; for C² F, div curl F=0 also follows from mixed partial symmetry. Do not apply Gauss to field singular at origin without checking smoothness inside solid.
+:::
+
+## Worked example
+
+::::example
+F=(-y/2,x/2,0) on upward unit disk z=0, and G=(x,y,z) on boundary of cube side 2; use Stokes and Gauss.
+
+:::solution
+1. curl F=(0,0,1); disk boundary circulation=π.
+2. div G=3; cube volume 8.
+3. Outward flux=3×8=24; fields smooth and orientations compatible.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+Do not confuse Stokes and Gauss; check integral type, closed/open surface, normal and field singularities first.
+:::
+
+## Check
+
+```quiz
+id: "ch10-l05-q1"
+prompt: "div F for F=(2x,3y,4z)?"
+explain: "2+3+4."
+```
+
+```quiz
+id: "ch10-l05-q2"
+prompt: "If two oriented surfaces have the same compatible boundary and field is C¹ near both, flux of curl F through them agrees."
+explain: "Both equal circulation of same boundary."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch10-l05-q3"
+prompt: "Outward flux of F=(x,y,z) on cube [0,1]³?"
+explain: "div F=3 and volume 1."
+```
+
+:::hint
+Compute divergence.
+:::
+:::hint
+Entire boundary is closed.
+:::
+:::solution
+1. div F=1+1+1=3.
+2. Volume 1.
+3. Flux 3.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Stokes?** Boundary circulation = surface curl flux.
+- **Gauss?** Outward flux = volume divergence integral.
+- **Internal partition face?** Cancels with opposite normals.
+:::
+
+:::note
+**Chapter resources (versioned public repository)**
+
+- [Chapter 10 written questions](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/blob/4c23c3b568ddf704e25ec1013d55c0bbd4f02bcf/courses/calculus/assessments/CH10-QUESTIONS.en.md) — attempt without the key.
+- [Chapter 10 worked answer key](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/blob/4c23c3b568ddf704e25ec1013d55c0bbd4f02bcf/courses/calculus/assessments/CH10-ANSWERS.en.md) — open only after the attempt.
+- [Chapter 10 Python lab](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/blob/4c23c3b568ddf704e25ec1013d55c0bbd4f02bcf/courses/calculus/labs/vector_calculus_lab.py); [instructions and reference outputs](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/blob/4c23c3b568ddf704e25ec1013d55c0bbd4f02bcf/courses/calculus/labs/README.md).
+
+The written assessment is separate and manually scored.
+:::
+
+```cards
+- {"id":"ch10-l05-c1","q":"Stokes?","a":"Boundary circulation = surface curl flux."}
+- {"id":"ch10-l05-c2","q":"Gauss?","a":"Outward flux = volume divergence integral."}
+- {"id":"ch10-l05-c3","q":"Internal partition face?","a":"Cancels with opposite normals."}
+```
+

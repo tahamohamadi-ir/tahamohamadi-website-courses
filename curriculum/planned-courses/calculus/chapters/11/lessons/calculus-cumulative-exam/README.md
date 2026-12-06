@@ -1,3 +1,3 @@
 # Cumulative calculus exam / آزمون جامع حسابان
 
-Status: planned, not authored. Verify references and prerequisites before authoring.
+Status: authored-draft. Source: [Chapter 11](../../../../../../../courses/calculus/chapters/11-cumulative-review.lmd). CMS preview, independent review and publication pending.
