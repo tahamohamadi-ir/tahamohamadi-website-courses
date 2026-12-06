@@ -1,0 +1,47 @@
+name: calculus public acceptance
+on:
+  push:
+    branches: ['qa/calculus-release-20261206']
+    paths: ['.github/workflows/calculus-public-qa.yml', 'scripts/qa_calculus_release.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      LX_SITE_URL: https://tahamohamadi.ir
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright matching frontend
+        run: |
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund --save-exact @playwright/test@1.62.1
+          npx playwright install --with-deps chromium
+      - run: node --check scripts/qa_calculus_release.mjs
+      - name: Verify public routes and interactive pages
+        run: node scripts/qa_calculus_release.mjs
+      - name: Summarize evidence
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob,json
+          for p in glob.glob("calculus-release-qa-*/report.json"):
+              r=json.load(open(p,encoding="utf-8"))
+              for k in ("http","browser"):
+                  items=r[k]
+                  print(f"- {k}: {sum(bool(x.get('ok')) for x in items)}/{len(items)} passed")
+                  for x in items:
+                      if not x.get("ok"):
+                          print(f"  - {x.get('locale')} / {x.get('slug')} / {x.get('mode','HTTP')} / {x.get('status','')} / {x.get('errors',x.get('error',''))}")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calculus-public-qa
+          path: calculus-release-qa-*/
+          if-no-files-found: warn

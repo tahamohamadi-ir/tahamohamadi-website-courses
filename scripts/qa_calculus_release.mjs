@@ -55,6 +55,10 @@ try{
     try{
       for(const [slug,id,tag] of targets){
         const result={locale,mode:mode.name,slug,checks:[],errors:[]}
+        if(!report.http.some(h=>h.locale===locale&&h.slug===slug&&h.ok)){
+          result.errors.push('Blocked: public HTTP/lesson identity check failed')
+          result.ok=false;report.browser.push(result);continue
+        }
         const page=await context.newPage()
         page.on('pageerror',e=>result.errors.push(String(e)))
         const check=(name,ok)=>result.checks.push({name,ok:!!ok})
