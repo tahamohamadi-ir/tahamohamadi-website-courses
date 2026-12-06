@@ -66,3 +66,13 @@
 | 8 | rank-based-tests | SciPy mannwhitneyu, kruskal and wilcoxon documentation |
 | 8 | multiple-linear-regression | Penn State STAT 501 Lessons 5, 12 |
 | 8 | experimental-design-and-planning | NIST DOE §§5.1.1, 5.3.3.1–2, 5.7; chapter 6 power model |
+
+## Optional supplement 2 (five additional lessons)
+
+| Chapter | Lesson slug | Reference |
+|---|---|---|
+| 9 | geometric-and-hypergeometric | Penn State STAT 414 Lessons 7 and 11 |
+| 9 | exponential-gamma-chi-square | NIST EDA §§1.3.6.6.6–7, 1.3.6.6.11; NIST APR §8.1.6.5 |
+| 9 | beta-and-bayesian-inference | NIST EDA §1.3.6.6.17; Penn State STAT 415 Bayesian Methods |
+| 9 | binary-logistic-regression | Penn State STAT 504 Lesson 6; STAT 501 Lesson 13 |
+| 9 | factorial-anova-and-interactions | Penn State STAT 502 Lesson 5; STAT 503 Lesson 5 |

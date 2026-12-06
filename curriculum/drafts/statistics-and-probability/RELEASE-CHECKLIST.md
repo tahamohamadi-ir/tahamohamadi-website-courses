@@ -1,10 +1,10 @@
 # Release readiness — statistics and probability
 
-All 46 original core lessons and six optional supplemental lessons are authored in both languages. Authoring complete is not a release approval.
+All 46 original core lessons and eleven optional supplemental lessons are authored in both languages. Authoring complete is not a release approval.
 
 | Gate | State |
 |---|---|
-| Planned lesson coverage | 46 core + 6 supplement authored |
+| Planned lesson coverage | 46 core + 11 supplement authored |
 | Stable slugs and dependency checks | CI to verify |
 | Original examples and numerical regression tests | Added; CI to verify |
 | Source-to-lesson exact reference audit | 46-pointer inventory and MIT reading index corrections; full claim verification pending |
@@ -19,3 +19,5 @@ Do not merge as a published course merely because the existing-site Dry Run pass
 Internal first-pass review: [Audit 01](review/AUDIT-01.md), [source map](review/SOURCE-MAP.md), [assessment pack](assessments/README.md), formula sheets [FA](review/FORMULAS.fa.md) / [EN](review/FORMULAS.en.md).
 
 Chapter 8 extends introductory scope to categorical tests, one-way ANOVA, rank tests, multiple linear regression and experimental design. The core exams still cover chapters 1–7 only. Remaining follow-on topics include logistic regression, repeated-measures/mixed models, ANOVA contrasts, Bayesian inference, and additional distributions. The supplement is subject to the same release gates.
+
+Chapter 9 drafts geometric/hypergeometric, exponential/gamma/chi-square, beta Bayesian updating, logistic regression and balanced factorial ANOVA. Core exams still cover chapters 1–7 only. Remaining priorities: repeated measures, mixed effects, missingness, supplemental exam, rendering and review.

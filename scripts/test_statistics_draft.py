@@ -11,7 +11,7 @@ class StatisticsDraftTests(unittest.TestCase):
     def test_draft_structure(self):
         report = check_course(DRAFT)
         self.assertEqual(report.errors, [])
-        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 52)
+        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 57)
 
     def test_twenty_observations(self):
         x = [8,9,10,10,11,11,12,12,12,13,13,14,14,15,15,16,16,17,18,24]
@@ -259,8 +259,8 @@ class StatisticsDraftTests(unittest.TestCase):
                 for qid in ids(fa):
                     self.assertNotIn(qid,quiz_ids)
                     quiz_ids.add(qid)
-        self.assertEqual(len(slugs),52)
-        self.assertEqual(len(quiz_ids),208)
+        self.assertEqual(len(slugs),57)
+        self.assertEqual(len(quiz_ids),228)
         for q in questions:
             self.assertIn(q["lesson"],slugs)
             self.assertTrue(q["prompt"]["fa"] and q["prompt"]["en"])
@@ -301,3 +301,22 @@ class StatisticsDraftTests(unittest.TestCase):
         self.assertGreaterEqual(power,.8)
         self.assertEqual(lab["chi_square"]([15,25,20],[20,20,20]),F(5,2))
         self.assertEqual(lab["anova"]([[4,6,8],[8,10,12],[12,14,16]])[2],12)
+
+    def test_probability_models_supplement(self):
+        import runpy
+        from fractions import Fraction as F
+        from math import exp, log, factorial
+        lab=runpy.run_path(str(DRAFT/"labs"/"probability_models.py"))
+        self.assertEqual(lab["geometric"](3,F(1,4)),F(9,64))
+        self.assertEqual(lab["hypergeom"](10,4,3,2),F(3,10))
+        self.assertEqual(sum(lab["hypergeom"](10,4,3,k) for k in range(4)),1)
+        self.assertEqual(lab["hypergeom"](8,3,2,2),F(3,28))
+        self.assertAlmostEqual(exp(-1),.367879,places=6)
+        self.assertEqual(F(3,4),F(3,2**2))
+        self.assertEqual(lab["beta_update"](2,3,10,7),(9,6,F(3,5),F(3,200)))
+        self.assertEqual(lab["beta_update"](3,2,5,2)[2],F(1,2))
+        self.assertEqual(F(factorial(14),factorial(8)*factorial(5)),18018)
+        for x,expected in enumerate([.25,.5,.75]):
+            self.assertAlmostEqual(lab["logistic"]((x-1)*log(3)),expected)
+        self.assertAlmostEqual(-log(lab["logistic"](0)),.693147,places=6)
+        self.assertEqual(lab["factorial_example"](),(18,32,8,8,(9,16,4)))
