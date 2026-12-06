@@ -15,7 +15,7 @@ Build language with GFI and VFI, then apply it to the four skills tested in IELT
 1. **Study plan / برنامهٔ مطالعه** · Choose Academic or General Training. Record the required score per skill and a baseline.
 2. **Reading / خواندن** · Match a statement to the evidence, identify missing information and practise with an Academic-style passage and a GT-style notice.
 3. **Listening / شنیدن** · Practise form completion with a partner and use an official recording to review recognition, corrections and spelling.
-4. **Writing Task 1** · Use the interactive chart in the Academic route or practise the GT letter. Review the full model for the chosen task.
+4. **Writing Task 1** · Use the line chart in the Academic route or practise the GT letter. Review the full model for the chosen task.
 5. **Writing Task 2** · Develop both sides of an argument and a clear position, then compare your essay with a full model.
 6. **Speaking / صحبت‌کردن** · Record all three parts, from personal answers to an extended turn and discussion.
 7. **Mixed practice / تمرین ترکیبی** · Use a fresh topic to practise four skills and log errors.
