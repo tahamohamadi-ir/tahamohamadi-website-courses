@@ -1,3 +1,3 @@
 # Substitution / تغییر متغیر
 
-Status: planned, no authored content. Chapter 3. Define source sections, prerequisites, learning objectives, original examples, interactive scene, exercises and tests before writing LMD. Actual lesson belongs in curriculum/drafts/calculus/chapters/.
+Status: authored draft, not published. Source: OpenStax Calculus 1 §5.5; Stewart ET 9e Ch. 5 (TOC); MIT 18.01SC Unit 3. [Chapter bundle](../../../../../drafts/calculus/chapters/03-integration.lmd).

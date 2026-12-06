@@ -11,13 +11,13 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(check_course(DRAFT).errors,[])
         content=build(DRAFT)
         slugs=re.findall(r'^@@@ lesson\nslug: "([^"]+)"',content,re.M)
-        self.assertEqual(len(slugs),15)
+        self.assertEqual(len(slugs),23)
         outline=json.loads((PLAN/"lesson-outline.json").read_text(encoding="utf-8"))
         self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),44)
-        self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"][:2] for item in c["lessons"]]])
-        self.assertEqual(content.count("```quiz\n"),120)
-        self.assertEqual(content.count("```widget plot\n"),30)
-        self.assertEqual(content.count("```cards\n"),30)
+        self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"][:3] for item in c["lessons"]]])
+        self.assertEqual(content.count("```quiz\n"),184)
+        self.assertEqual(content.count("```widget plot\n"),46)
+        self.assertEqual(content.count("```cards\n"),46)
         self.assertFalse((ROOT/"courses/calculus").exists())
     def test_examples(self):
         self.assertEqual(sqrt(9),3)
@@ -69,3 +69,28 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(lab["gradient_quadratic"](7,3,1,2),[7,-1,7])
         self.assertGreater(abs(lab["gradient_quadratic"](7,3,1.2,3)[-1]-3),4)
         with self.assertRaises(ValueError): lab["newton"](lambda x:x*x-2,lambda x:2*x,0)
+
+    def test_integration(self):
+        from math import exp, erf, pi, sqrt, log
+        lab=runpy.run_path(str(DRAFT/"labs/integration_lab.py"))
+        q=lab["quadrature"]; bound=lab["error_bound"]
+        f=lambda x:x*x
+        self.assertAlmostEqual(q(f,0,1,4,"left"),7/32)
+        self.assertAlmostEqual(q(f,0,1,4,"right"),15/32)
+        self.assertAlmostEqual(q(f,0,2,2,"midpoint"),2.5)
+        self.assertAlmostEqual(q(f,0,1,2,"midpoint"),5/16)
+        self.assertAlmostEqual(q(f,0,1,2,"trapezoid"),3/8)
+        self.assertAlmostEqual(q(f,0,1,2,"simpson"),1/3)
+        self.assertAlmostEqual(q(lambda x:x**3,0,2,2,"simpson"),4)
+        for n in (2,4,8,16):
+            for method in ("midpoint","trapezoid","simpson"):
+                self.assertLessEqual(abs(q(f,0,1,n,method)-1/3),bound(0,1,n,method,0 if method=="simpson" else 2)+1e-14)
+        self.assertAlmostEqual(q(lambda x:exp(-x*x),0,1,32,"simpson"),sqrt(pi)*erf(1)/2,places=6)
+        self.assertAlmostEqual(lab["trapezoid_samples"]([0,.5,2],[0,1,4]),4)
+        self.assertEqual((2**4-1)/4,15/4)
+        self.assertEqual(3**3-2**3,19)
+        self.assertAlmostEqual(q(lambda x:x*exp(x),0,1,64,"simpson"),1,places=7)
+        self.assertAlmostEqual(q(lambda x:1/((x+1)*(x+2)),0,1,64,"simpson"),log(4/3),places=7)
+        self.assertAlmostEqual(bound(0,2,4,"trapezoid",2),1/12)
+        with self.assertRaises(ValueError): q(f,0,1,3,"simpson")
+        with self.assertRaises(ValueError): lab["trapezoid_samples"]([0,0],[1,2])

@@ -5,3 +5,5 @@
 Chapter 1: seven authored bilingual lessons in [draft](../../drafts/calculus/chapters/01-functions-and-limits.lmd); remaining 37 planned. No publication.
 
 Chapter 2 authored: eight lessons; total 15/44. Added Stewart/Clegg/Watson 9e TOC and Stanford topics as coverage benchmarks, with access limitations recorded in source map.
+
+Chapter 3 authored: eight lessons; total 23/44. Chapter references and numerical quadrature laboratory added.
