@@ -56,3 +56,18 @@ Public HTML pages verified for OpenStax Calculus Volume 1 §1.1, 1.2, 1.3, 1.5 a
 | taylor-error | OpenStax Calculus 2 §§6.3–6.4; MIT 18.01SC Unit 5B; Stewart ET 9e Ch. 11 (TOC) |
 
 Verified public source pages / indexed descriptions: [Stewart publisher Ch. 11](https://faculty.cengage.com/titles/9781337613927), [OpenStax Ch. 5 concepts](https://openstax.org/books/calculus-volume-2/pages/5-key-concepts), [Ch. 6 concepts](https://openstax.org/books/calculus-volume-2/pages/6-key-concepts), [Taylor theorem](https://openstax.org/books/calculus-volume-2/pages/6-3-taylor-and-maclaurin-series), [MIT Unit 5B](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-5-exploring-the-infinite/part-b-taylor-series/), [Stanford Math 21 scope](https://mathematics.stanford.edu/academics/introductory-math-courses). Publisher TOC and Stanford course scope are benchmarks, not full textbook or lecture inspection. Original examples. Independent review and browser validation pending.
+
+## Chapter 5 — Multivariable calculus
+
+| Lesson | Reading |
+|---|---|
+| multivariable-functions | OpenStax Calculus 3 §4.1; Stewart ET 9e Ch. 14 (TOC); MIT 18.02SC Units 1–2; Stanford Math 51 |
+| multivariable-limits | OpenStax Calculus 3 §4.2; Stewart ET 9e Ch. 14 (TOC) |
+| partial-derivatives | OpenStax Calculus 3 §4.3; Stewart ET 9e Ch. 14 (TOC); MIT 18.02SC Unit 2 |
+| total-differential | OpenStax Calculus 3 §4.4; MIT 18.02SC Unit 2; Stewart ET 9e Ch. 14 (TOC); Stanford Math 51 |
+| multiple-integrals | OpenStax Calculus 3 §§5.1–5.4; Stewart ET 9e Ch. 15 (TOC); MIT 18.02SC Units 3–4; Stanford Math 52 |
+| coordinate-change | OpenStax Calculus 3 §§5.3,5.5,5.7; Stewart ET 9e Ch. 15 (TOC); MIT 18.02SC Units 3–4; Stanford Math 52 |
+| vector-fields-and-line-integrals | OpenStax Calculus 3 §§6.1–6.3; MIT 18.02SC Unit 3; Stewart ET 9e Ch. 13,16 (TOC); Stanford Math 52 |
+| vector-calculus-theorems | OpenStax Calculus 3 §§6.4–6.8; Stewart ET 9e Ch. 16 (TOC); MIT 18.02SC Units 3–4; Stanford Math 52 |
+
+Source verification: official [Stewart publisher](https://www.cengage.com/c/calculus-early-transcendentals-9e-stewart-clegg-watson/9781337613927) topic map (not full book), [MIT 18.02SC syllabus](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/syllabus/) and [Unit 2](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/2.-partial-derivatives/), [Stanford Math 51/52 topics](https://mathematics.stanford.edu/node/58146/introductory-course-topic-lists) and [introductory courses](https://mathematics.stanford.edu/academics/introductory-math-courses), [OpenStax Vol. 3 Ch. 4 concepts](https://openstax.org/books/calculus-volume-3/pages/4-key-concepts), [partial derivatives](https://openstax.org/books/calculus-volume-3/pages/4-3-partial-derivatives), [divergence theorem](https://openstax.org/books/calculus-volume-3/pages/6-8-the-divergence-theorem). Other section pointers are for further reading; not every section independently inspected. Original examples and mathematical derivations. Chapter 5 introduces gradient and derivative matrix before formal directional derivatives and general Jacobian in Chapter 6. True 3D vector-field/surface visualization and full theorem proofs remain extensions. Independent review and browser validation pending.

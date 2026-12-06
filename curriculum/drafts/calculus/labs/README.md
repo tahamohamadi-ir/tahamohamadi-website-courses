@@ -13,3 +13,7 @@ Run `python labs/integration_lab.py`. Compare midpoint, trapezoid and Simpson wi
 ## Chapter 4 / فصل چهارم
 
 Run `python labs/series_lab.py`. Compare harmonic and alternating partial sums; the finite plots do not prove convergence. Geometric a=3,r=1/4,n=3 gives 63/16 and exact infinite sum 4. Taylor exp uses recurrence for terms, not repeated factorial powers. Compute minimum degree satisfying the conservative Lagrange bound for exp(.5), tolerance 1e-6, then compare actual error. Bound is analytic in exact arithmetic; floating-point roundoff is separate. Try x=−.5 and 1. Standard library only.
+
+## Chapter 5 / فصل پنجم
+
+Run `python labs/multivariable_lab.py`. Compare centered partial differences with exact (2,12), triangle integral with 1/3 and polar disk integral with π/2 (Jacobian r included). Compare straight and curved path work for F=(2x,2y) with exact 5, circle circulation for (-y,x) with 2π. Compare path counterexample on y=x and y=x²; equal values on sampled paths do not prove a limit. Refine grids and report errors; numerical integration and differences do not prove theorems. Standard library only.

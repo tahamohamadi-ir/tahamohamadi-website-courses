@@ -1,3 +1,3 @@
 # Partial derivatives / مشتق جزئی
 
-Status: planned, no authored content. Chapter 5. Define source sections, prerequisites, learning objectives, original examples, interactive scene, exercises and tests before writing LMD. Actual lesson belongs in curriculum/drafts/calculus/chapters/.
+Status: authored draft, not published. Source: OpenStax Calculus 3 §4.3; Stewart ET 9e Ch. 14 (TOC); MIT 18.02SC Unit 2. [Chapter bundle](../../../../../drafts/calculus/chapters/05-multivariable-calculus.lmd).

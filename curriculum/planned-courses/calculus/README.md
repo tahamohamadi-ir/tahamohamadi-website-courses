@@ -9,3 +9,5 @@ Chapter 2 authored: eight lessons; total 15/44. Added Stewart/Clegg/Watson 9e TO
 Chapter 3 authored: eight lessons; total 23/44. Chapter references and numerical quadrature laboratory added.
 
 Chapter 4 authored: six lessons; total 29/44. Series and Taylor lab, source map and self-check added.
+
+Chapter 5 authored: eight lessons; total 37/44. Multivariable and vector calculus introductory source map, lab and self-check. True 3D visualization and comprehensive theorem proofs remain extensions.

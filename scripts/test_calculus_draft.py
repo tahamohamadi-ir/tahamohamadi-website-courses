@@ -11,13 +11,13 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertEqual(check_course(DRAFT).errors,[])
         content=build(DRAFT)
         slugs=re.findall(r'^@@@ lesson\nslug: "([^"]+)"',content,re.M)
-        self.assertEqual(len(slugs),29)
+        self.assertEqual(len(slugs),37)
         outline=json.loads((PLAN/"lesson-outline.json").read_text(encoding="utf-8"))
         self.assertEqual(sum(len(c["lessons"]) for c in outline["chapters"]),44)
-        self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"][:4] for item in c["lessons"]]])
-        self.assertEqual(content.count("```quiz\n"),232)
-        self.assertEqual(content.count("```widget plot\n"),58)
-        self.assertEqual(content.count("```cards\n"),58)
+        self.assertEqual(slugs,[x["slug"] for x in [item for c in outline["chapters"][:5] for item in c["lessons"]]])
+        self.assertEqual(content.count("```quiz\n"),296)
+        self.assertEqual(content.count("```widget plot\n"),74)
+        self.assertEqual(content.count("```cards\n"),74)
         self.assertFalse((ROOT/"courses/calculus").exists())
     def test_examples(self):
         self.assertEqual(sqrt(9),3)
@@ -114,3 +114,32 @@ class CalculusDraftTests(unittest.TestCase):
         self.assertGreater(lab["lagrange_bound"](.5,n-1,exp(.5)),1e-6)
         with self.assertRaises(ValueError): lab["exp_taylor"](.5,-1)
         with self.assertRaises(ValueError): lab["required_exp_degree"](.5,0)
+
+    def test_multivariable(self):
+        from math import pi,cos,sin
+        lab=runpy.run_path(str(DRAFT/"labs/multivariable_lab.py"))
+        f=lambda x,y:x*x+3*y*y
+        dx,dy=lab["partials"](f,1,2)
+        self.assertAlmostEqual(dx,2,places=7)
+        self.assertAlmostEqual(dy,12,places=7)
+        self.assertAlmostEqual(f(1.1,1.9),12.04)
+        self.assertAlmostEqual(13+2*.1+12*(-.1),12)
+        self.assertAlmostEqual(lab["path_counterexample"](.01,.01**2),.5)
+        self.assertLess(lab["path_counterexample"](.01,.01),.01)
+        self.assertEqual(lab["det2"](2,0,0,3),6)
+        for t in (0,.4,1.5):
+            r=2
+            self.assertAlmostEqual(lab["det2"](cos(t),-r*sin(t),sin(t),r*cos(t)),r)
+        integ=lab["midpoint2"]
+        self.assertAlmostEqual(integ(lambda x,y:x+y,0,1,lambda x:0,lambda x:1-x,200),1/3,places=5)
+        self.assertAlmostEqual(integ(lambda r,t:r**3,0,1,lambda r:0,lambda r:2*pi,200),pi/2,places=4)
+        work=lab["line_work"]
+        F=lambda x,y:(2*x,2*y)
+        self.assertAlmostEqual(work(F,lambda t:(t,2*t),lambda t:(1,2),0,1),5)
+        self.assertAlmostEqual(work(F,lambda t:(t,2*t*t),lambda t:(1,4*t),0,1),5,places=5)
+        self.assertAlmostEqual(work(lambda x,y:(-y,x),lambda t:(cos(t),sin(t)),lambda t:(-sin(t),cos(t)),0,2*pi),2*pi)
+        self.assertAlmostEqual(work(lambda x,y:(-y,x),lambda t:(cos(t),-sin(t)),lambda t:(-sin(t),-cos(t)),0,2*pi),-2*pi)
+        self.assertEqual((2+1+3)*2**3,48)
+        with self.assertRaises(ValueError): lab["partials"](f,1,2,0)
+        with self.assertRaises(ValueError): lab["path_counterexample"](0,0)
+        with self.assertRaises(ValueError): integ(f,0,1,lambda x:1,lambda x:0)
