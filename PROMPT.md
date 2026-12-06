@@ -16,7 +16,7 @@ Before writing, read these files from the repository:
    its existing lessons, slugs and fence ids, so yours fit in and do not repeat.
 4. courses/<course>/glossary.lmd — existing term slugs to link with :term[…]{id=…}.
 
-For new courses also read curriculum/MASTER_CURRICULUM.md, the course catalog and standards/QUALITY-GATES.md. Keep planning-only files outside courses/. Verify sources and report limitations; do not claim independent review or publication from a local check.
+For new courses also read curriculum/MASTER_CURRICULUM.md, the course catalog and standards/QUALITY-GATES.md. Keep planning and draft LMD outside courses/ until registration and review. Verify sources and report limitations.
 
 What to produce:
 - Lessons as LMD Bundle v2 text: @@@ lesson, then @@@ fa + Persian body,
@@ -35,7 +35,7 @@ What to produce:
 - Pick the stage widget that fits the idea (AUTHORING §4.7): vectors, lines, rowops,
   matrix2d, matmul, cofactor, planes3d, plot, formula, hotspot, brainmap (brain
   regions, an exploded brain, eye and ear sections, the visual pathway, EEG electrode sites; with
-  explode, flow and measure animations), signal (EEG traces, bands, filters,
+  explode, flow and measure animations, and a 3D model in deep), signal (EEG traces, bands, filters,
   sampling; sweep and stack), lif (a spiking neuron) or erp (averaging trials).
   Use :num/:out page variables where a reader should change a number and watch
   the result.

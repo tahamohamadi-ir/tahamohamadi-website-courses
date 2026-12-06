@@ -431,6 +431,7 @@ plays by itself for readers who ask for reduced motion):
 
 - `explode: true` adds a button that pulls the parts apart (`lateral`, `medial`, `eye`, `ear`, `deep`; sub-areas move with their lobe).
 - `flow: true` sends signals along the arrows, stage by stage (an arrow that starts where another ends goes next); in `pathway` they run along each eye's fibres and cross at the chiasm.
+- `model3d: true` (`deep` only) adds a button that opens a 3D model of the lobes and brainstem: the reader turns it, pulls it apart with the explode button and taps a lobe (quiz and notes work as in the drawing). It loads only when asked; the credit line for the model shows under it.
 - `measure: true` (`eeg1020` only) draws the 10% / 20% measuring lines from nasion to inion and ear to ear, then brings in the sites.
 
 A brainmap in quiz mode is graded like a quiz. In quiz mode the region names stay
@@ -735,7 +736,8 @@ python manage.py lmd_bundle_import --course <slug> - < chapter.lmd \
     [--accept-warnings] [--update-published] [--publish]
 ```
 
-
 ## 10. Curriculum, planning and quality evidence
 
 Before a new course, consult [Master Curriculum](curriculum/MASTER_CURRICULUM.md), the [catalog](curriculum/course-catalog.json), and [quality gates](standards/QUALITY-GATES.md). Draft chapter plans under `curriculum/planned-courses/`; only create a directory under `courses/` with substantive LMD content and update the registry in the same PR. Never put empty bundles in the sync path. Preserve existing slugs and course-local `requires`; cross-course prerequisites are catalog metadata until the CMS explicitly supports them. Run `python scripts/check_curriculum.py` and `python -m unittest discover -s scripts -p 'test_*.py'` in addition to the existing checker. Record source checks, numerical verification, limitations, and accessibility review; CI is not scientific peer review.
+
+Draft LMD may be checked outside courses/ using an explicit path, e.g. `python scripts/lmdkit.py check curriculum/drafts/statistics-and-probability`. It must not be synced before course registration and full CMS review.
