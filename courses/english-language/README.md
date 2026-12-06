@@ -1,22 +1,30 @@
-# English Language / زبان انگلیسی
+# English for IELTS / زبان انگلیسی برای آیلتس
 
-The course starts with Grammar and Vocabulary. The grammar lessons use IELTS contexts in examples and practice. Grammar covers all 25 GFI units in 31 lessons and two reviews, with a topic index for targeted practice. Vocabulary covers all 25 VFI units in 28 lessons and five checkpoints.
+Build language with GFI and VFI, then apply it to the four skills tested in IELTS. Start with the study plan for a baseline or use the topic maps to work directly on a weakness.
 
-دوره با گرامر و واژگان شروع می‌شود و تمرین‌های گرامر در بافت آمادگی برای آیلتس طراحی شده‌اند. فصل گرامر هر ۲۵ واحد را در ۳۱ درس و دو مرور پوشش می‌دهد و فهرست موضوعی برای مرور انتخابی دارد. فصل واژگان هر ۲۵ واحد VFI را در ۲۸ درس و پنج مرور پوشش می‌دهد.
+با GFI و VFI زبانت را تقویت کن و در چهار مهارت آیلتس به کار ببر. برای سنجش اولیه از برنامهٔ مطالعه شروع کن یا با نقشه‌های موضوعی مستقیم به درس مرتبط با خطا برو.
 
-[Grammar study path and unit map / مسیر مطالعه و نقشهٔ واحدهای گرامر](GRAMMAR.md) · [Editorial audit / گزارش بازبینی](EDITORIAL-AUDIT.md)
-
-| Chapter / فصل | Source / منبع | Planned coverage / سرفصل پیشنهادی |
+| Chapter / فصل | Coverage / پوشش | Study route / مسیر مطالعه |
 | --- | --- | --- |
-| [Grammar / گرامر](chapters/01-grammar.lmd) | `gfi` handouts, including supplementary notes in `Others`, and *Cambridge Grammar for IELTS* from the books collection | Verb tenses and stative verbs, nouns and reference, comparisons, modals, verb patterns, conditionals, reported speech, prepositions and linking ideas. / زمان‌های فعل و افعال حالتی، اسم و ارجاع، مقایسه، افعال وجهی، الگوهای فعل، شرطی‌ها، نقل‌قول، حروف اضافه و پیوند ایده‌ها. |
-| [Vocabulary / واژگان](chapters/02-vocabulary.lmd) | `VFI` handouts for Units 1–25 and *Cambridge Vocabulary for IELTS* from the books collection | Topic-based vocabulary from personal life and education to the environment, technology and the arts. Later units support word-building and vocabulary for writing. / واژگان موضوعی از زندگی روزمره و آموزش تا محیط‌زیست، فناوری و هنر. واحدهای پایانی برای واژه‌سازی و واژگان نوشتاری به‌کار می‌روند. |
+| [GFI Grammar / گرامر GFI](chapters/01-grammar.lmd) | *Cambridge Grammar for IELTS*, all 25 units, 31 lessons and two reviews. / هر ۲۵ واحد در ۳۱ درس و دو مرور. | [GFI unit and topic maps / نقشهٔ واحدها و موضوع‌ها](GRAMMAR.md) |
+| [VFI Vocabulary / واژگان VFI](chapters/02-vocabulary.lmd) | *Cambridge Vocabulary for IELTS*, all 25 units, 28 lessons and five checkpoints, plus a supplement from the grammar examples. / هر ۲۵ واحد در ۲۸ درس و پنج مرور، به‌همراه درس مکمل واژگان مثال‌های گرامر. | [VFI unit and topic maps / نقشهٔ واحدها و موضوع‌ها](VOCABULARY.md) |
+| [IELTS Practice / تمرین آیلتس](chapters/03-ielts-practice.lmd) | Eight lessons covering a baseline, Reading, Listening, both Writing tasks, all three Speaking parts, mixed practice and a readiness check. / هشت درس شامل سنجش اولیه، چهار مهارت، تمرین ترکیبی و ارزیابی آمادگی. | [Go directly to test-practice topics / انتخاب از موضوع‌های تمرین](#practice-route--مسیر-تمرین) |
 
-[Vocabulary study path and unit map / مسیر مطالعه و نقشهٔ واحدهای واژگان](VOCABULARY.md)
+## Practice route / مسیر تمرین
 
-The books collection also includes the Collins *Listening for IELTS*, *Reading for IELTS*, *Speaking for IELTS* and *Writing for IELTS* titles for future chapters. Unit 16 uses the two complementary energy handouts from the VFI folder.
+1. **Study plan / برنامهٔ مطالعه** · Choose Academic or General Training. Record the required score per skill and a baseline.
+2. **Reading / خواندن** · Match a statement to the evidence, identify missing information and practise with an Academic-style passage and a GT-style notice.
+3. **Listening / شنیدن** · Practise form completion with a partner and use an official recording to review recognition, corrections and spelling.
+4. **Writing Task 1** · Use the interactive chart in the Academic route or practise the GT letter. Review the full model for the chosen task.
+5. **Writing Task 2** · Develop both sides of an argument and a clear position, then compare your essay with a full model.
+6. **Speaking / صحبت‌کردن** · Record all three parts, from personal answers to an extended turn and discussion.
+7. **Mixed practice / تمرین ترکیبی** · Use a fresh topic to practise four skills and log errors.
+8. **Readiness check / سنجش آمادگی** · Repeat a timed full set for your test type and review the result for each skill against your target.
 
-در مجموعهٔ کتاب‌ها، چهار کتاب Collins برای شنیدن، خواندن، صحبت‌کردن و نوشتن هم هست که می‌توانند منبع فصل‌های بعدی باشند. درس واحد ۱۶ از دو جزوهٔ مکمل دربارهٔ انرژی استفاده می‌کند.
+Use [official IELTS samples](https://ielts.org/take-a-test/preparation-resources/sample-test-questions) and [British Council practice tests](https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests) for full timed practice. Use the [official scoring criteria](https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail) for Writing and Speaking feedback.
 
-To add a chapter, create a bilingual LMD file in `chapters/`, give it a unique slug and the next position, and add it to `files` in [course.json](course.json) before the glossary. Follow the [authoring guide](../../AUTHORING.md). Verify the unit or section in the source before setting a lesson's `source_ref`. Write original explanations, examples and exercises, and keep source PDFs in their local folders.
+برای آزمون زمان‌دار از نمونه‌های کامل رسمی استفاده کن. برای ارزیابی نوشتار و گفتار، به معیارهای رسمی مراجعه کن و از فرد آشنا با آن‌ها بازخورد بگیر.
 
-برای افزودن فصل، یک فایل دوزبانه در `chapters/` با شناسهٔ یکتا و شمارهٔ بعدی بساز و آن را در فهرست `files` در [course.json](course.json)، پیش از واژه‌نامه، اضافه کن. برای هر درس، شمارهٔ واحد یا بخش را پیش از ثبت `source_ref` بررسی کن. توضیح‌ها، مثال‌ها و تمرین‌ها را تازه بنویس و فایل‌های PDF را در پوشه‌های محلی نگه دار.
+## Authoring / نگارش
+
+See the [grammar editorial audit](EDITORIAL-AUDIT.md) and the [authoring guide](../../AUTHORING.md). Use a verified unit reference, write original examples and exercises, and keep source PDFs in their local folders. To add a chapter, give it its own slug and next position, then list it in [course.json](course.json) before the glossary.
