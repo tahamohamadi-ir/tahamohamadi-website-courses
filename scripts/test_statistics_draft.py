@@ -11,7 +11,7 @@ class StatisticsDraftTests(unittest.TestCase):
     def test_draft_structure(self):
         report = check_course(DRAFT)
         self.assertEqual(report.errors, [])
-        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 33)
+        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 40)
 
     def test_twenty_observations(self):
         x = [8,9,10,10,11,11,12,12,12,13,13,14,14,15,15,16,16,17,18,24]
@@ -155,3 +155,40 @@ class StatisticsDraftTests(unittest.TestCase):
         self.assertLess(abs(stdev(means)-pstdev(x)/sqrt(len(x))),0.05)
         self.assertLess(q[0],mean(x))
         self.assertGreater(q[-1],mean(x))
+
+    def test_hypothesis_examples(self):
+        from fractions import Fraction as F
+        from math import comb, sqrt, ceil, atan, pi
+        from statistics import NormalDist, mean, variance
+        def tail(n,k):
+            return F(sum(comb(n,j) for j in range(k,n+1)),2**n)
+        self.assertEqual(tail(10,8),F(56,1024))
+        self.assertEqual(2*tail(10,8),F(7,64))
+        self.assertEqual(tail(5,5),F(1,32))
+        normal=NormalDist()
+        critical=normal.inv_cdf(.95)
+        self.assertAlmostEqual(1-normal.cdf(critical-2),.63876,places=5)
+        self.assertAlmostEqual((1.645+.842)**2*4,24.740676)
+        self.assertEqual(ceil((1.645+.842)**2*4),25)
+        self.assertEqual((12-10)/(4/sqrt(16)),2)
+        self.assertLess(2,2.131)
+        self.assertAlmostEqual(12-2.131,9.869)
+        self.assertAlmostEqual(12+2.131,14.131)
+        d=[1,2,3,4,5]
+        self.assertEqual(mean(d),3)
+        self.assertEqual(variance(d),2.5)
+        self.assertAlmostEqual(mean(d)/sqrt(variance(d)/5),4.242640687119285)
+        v1=v2=.4
+        self.assertAlmostEqual(2/sqrt(v1+v2),2.23606797749979)
+        self.assertAlmostEqual((v1+v2)**2/(v1**2/9+v2**2/9),18)
+        self.assertEqual(F(2,4),F(1,2))
+        def holm(ps,alpha=F(1,20)):
+            result=0
+            for i,p in enumerate(sorted(ps)):
+                if p>alpha/(len(ps)-i): break
+                result+=1
+            return result
+        self.assertEqual(holm([F(1,100),F(3,100),F(4,100)]),1)
+        self.assertEqual(holm([F(5,1000),F(2,100),F(4,100)]),3)
+        self.assertEqual(2*tail(5,4),F(3,8))
+        self.assertEqual(2*tail(6,6),F(1,32))
