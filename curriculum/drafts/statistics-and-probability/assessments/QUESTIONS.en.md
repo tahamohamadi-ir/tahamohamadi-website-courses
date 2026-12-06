@@ -1,6 +1,6 @@
 # Statistics review and cumulative assessments
 
-Answer key is separate. Work by hand first, then verify. Times are suggested.
+Separate answer key. Core assessments cover chapters 1–7; supplement assessments cover 8–10.
 
 ## chapter-1 — 25 minutes — 10 points
 
@@ -119,3 +119,65 @@ Answer key is separate. Work by hand first, then verify. Times are suggested.
 13. y=[3,6,9] and fits=[4,5,8]; SSE? (2)
 
 14. Why can random splitting of one person's epochs cause leakage when predicting new people? (4)
+
+## chapter-8 — 35 minutes — 14 points
+
+1. Observed [15,25,20], expected [20,20,20]; X²? (2)
+
+2. 4×3 table; df? (2)
+
+3. SSB=18, SSW=12, k=3, N=9; F? (2)
+
+4. n1=3, R1=8; U1? (2)
+
+5. R_j²=0.75; VIF? (2)
+
+6. Why are 100 records from one device not independent replication? (4)
+
+## chapter-9 — 35 minutes — 12 points
+
+1. p=0.5; probability first success on trial four? (2)
+
+2. N=10,K=3,n=4; expected successes? (2)
+
+3. Gamma shape 4 rate 2; mean? (2)
+
+4. Beta(2,2), 8 successes of 10; posterior mean? (2)
+
+5. odds=3; probability? (2)
+
+6. A effect at B0=2 and B1=7; difference-of-differences interaction? (2)
+
+## chapter-10 — 35 minutes — 16 points
+
+1. 12 people, 3 times; classical time-error df before correction? (2)
+
+2. τ²=5, σ²=15; simple ICC? (2)
+
+3. Why does no observed missingness association not prove MCAR? (4)
+
+4. [3,NA,7,NA] bounded [0,10]; lower mean bound? (2)
+
+5. m=5, Ū=0.4, B=0.5; T? (2)
+
+6. For prediction, what risk arises from imputation before splitting? (4)
+
+## supplement-final — 60 minutes — 24 points
+
+1. Three independent groups with unequal variances; is classical ANOVA automatically suitable? (4)
+
+2. N=200, X²=18 in 2×2; V? (2)
+
+3. n=30, four predictors and intercept; residual df? (2)
+
+4. Beta(1,1), four successes of six; posterior predictive mean? (2)
+
+5. Odds rises from 1/2 to 1; OR? (2)
+
+6. Can a difference of simple effects be inferred from main-effect p alone? (4)
+
+7. τ²=2, σ²=6; covariance of two times in same person in simple model? (2)
+
+8. Q=[1,3,5]; B? (2)
+
+9. For missingness driven by unobserved signal intensity, describe a sensitivity analysis. (4)

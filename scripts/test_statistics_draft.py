@@ -11,7 +11,7 @@ class StatisticsDraftTests(unittest.TestCase):
     def test_draft_structure(self):
         report = check_course(DRAFT)
         self.assertEqual(report.errors, [])
-        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 57)
+        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 61)
 
     def test_twenty_observations(self):
         x = [8,9,10,10,11,11,12,12,12,13,13,14,14,15,15,16,16,17,18,24]
@@ -240,10 +240,10 @@ class StatisticsDraftTests(unittest.TestCase):
         import json
         from statistics import NormalDist
         data=json.loads((DRAFT/"assessments/question-bank.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(data["exams"]),9)
+        self.assertEqual(len(data["exams"]),13)
         questions=[q for e in data["exams"] for q in e["questions"]]
-        self.assertEqual(len(questions),50)
-        self.assertEqual(len({q["id"] for q in questions}),50)
+        self.assertEqual(len(questions),77)
+        self.assertEqual(len({q["id"] for q in questions}),77)
         manifest=json.loads((DRAFT/"course.json").read_text(encoding="utf-8"))
         import re
         slugs=set()
@@ -259,8 +259,8 @@ class StatisticsDraftTests(unittest.TestCase):
                 for qid in ids(fa):
                     self.assertNotIn(qid,quiz_ids)
                     quiz_ids.add(qid)
-        self.assertEqual(len(slugs),57)
-        self.assertEqual(len(quiz_ids),228)
+        self.assertEqual(len(slugs),61)
+        self.assertEqual(len(quiz_ids),244)
         for q in questions:
             self.assertIn(q["lesson"],slugs)
             self.assertTrue(q["prompt"]["fa"] and q["prompt"]["en"])
@@ -320,3 +320,24 @@ class StatisticsDraftTests(unittest.TestCase):
             self.assertAlmostEqual(lab["logistic"]((x-1)*log(3)),expected)
         self.assertAlmostEqual(-log(lab["logistic"](0)),.693147,places=6)
         self.assertEqual(lab["factorial_example"](),(18,32,8,8,(9,16,4)))
+
+    def test_longitudinal_missing_supplement(self):
+        import runpy
+        from fractions import Fraction as F
+        from math import sqrt
+        lab=runpy.run_path(str(DRAFT/"labs"/"longitudinal_missing.py"))
+        m,se=lab["paired_change"]([10,15,8,12],[13,19,11,16])
+        self.assertEqual(m,3.5)
+        self.assertAlmostEqual(se,sqrt(1/12))
+        self.assertEqual(lab["icc"](4,6),F(2,5))
+        self.assertEqual(lab["icc"](5,15),F(1,4))
+        self.assertEqual(lab["random_intercept_prediction"](2,4,6,3),F(12,7))
+        self.assertEqual(lab["bounded_mean"]([2,4,None,6,None],0,10),(F(12,5),F(32,5)))
+        self.assertEqual(lab["bounded_mean"]([3,None,7,None],0,10)[0],F(5,2))
+        self.assertEqual(lab["rubin"]([4,5,6],[F(1,4)]*3),(5,F(1,4),1,F(19,12)))
+        self.assertEqual(lab["rubin"]([5,5,5],[F(1,4)]*3)[-1],F(1,4))
+        self.assertEqual(lab["rubin"]([1,3,5],[1]*3)[2],4)
+        self.assertEqual((12-1)*(3-1),22)
+        with self.assertRaises(ValueError): lab["icc"](0,0)
+        with self.assertRaises(ValueError): lab["rubin"]([1],[1])
+        with self.assertRaises(ValueError): lab["bounded_mean"]([11,None],0,10)

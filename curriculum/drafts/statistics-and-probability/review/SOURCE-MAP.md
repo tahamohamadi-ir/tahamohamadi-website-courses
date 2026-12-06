@@ -76,3 +76,12 @@
 | 9 | beta-and-bayesian-inference | NIST EDA §1.3.6.6.17; Penn State STAT 415 Bayesian Methods |
 | 9 | binary-logistic-regression | Penn State STAT 504 Lesson 6; STAT 501 Lesson 13 |
 | 9 | factorial-anova-and-interactions | Penn State STAT 502 Lesson 5; STAT 503 Lesson 5 |
+
+## Optional supplement 3
+
+| Chapter | Lesson slug | Reference |
+|---|---|---|
+| 10 | repeated-measures-and-dependence | JCI 2023 doi:10.1172/JCI171058; PMID 28726257 |
+| 10 | linear-mixed-effects | statsmodels Linear Mixed Effects Models; JCI 2023 171058 |
+| 10 | missing-data-mechanisms | Columbia Mailman Missing Data and Multiple Imputation; PMC8499698 |
+| 10 | multiple-imputation-and-sensitivity | PMC8499698; Columbia Mailman Missing Data and Multiple Imputation |

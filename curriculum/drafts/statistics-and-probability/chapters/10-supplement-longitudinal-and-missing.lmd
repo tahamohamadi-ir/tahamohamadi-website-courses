@@ -1,0 +1,1005 @@
+@@@ bundle
+version: 2
+course: "statistics-and-probability"
+@@@
+@@@ chapter
+slug: "ch10"
+position: 10
+source_ref: "JCI 2023 171058; statsmodels mixed linear models; Columbia Mailman; PMC8499698"
+@@@
+@@@ fa
+title: "تکمیلی: داده‌های طولی، مدل آمیخته و فقدان داده"
+summary: "وابستگی درون واحد، مدل‌سازی سلسله‌مراتبی و عدم‌قطعیت فقدان."
+@@@
+@@@ en
+title: "Supplement: longitudinal data, mixed models and missingness"
+summary: "Within-unit dependence, hierarchical models and missingness uncertainty."
+@@@
+@@@ lesson
+slug: "repeated-measures-and-dependence"
+chapter: "ch10"
+minutes: 40
+source_ref: "JCI 2023 doi:10.1172/JCI171058; PMID 28726257"
+concepts: ["repeated-measures","pseudoreplication","sphericity"]
+requires: ["paired-independent-tests","factorial-anova-and-interactions"]
+@@@
+@@@ fa
+title: "اندازه‌گیری تکرارشونده و وابستگی"
+summary: "واحد مستقل و ساختار درون‌فردی را تشخیص بده. اثر تغییر را با کنتراست درون‌فردی محاسبه و فرض کرویت را توضیح بده."
+objectives: ["واحد مستقل و ساختار درون‌فردی را تشخیص بده.","اثر تغییر را با کنتراست درون‌فردی محاسبه و فرض کرویت را توضیح بده."]
+@@@
+## پیش‌بینی
+
+چهار فرد در سه زمان آزمون می‌شوند. آیا ۱۲ ثبت معادل ۱۲ فرد مستقل است؟
+
+:::predict
+```quiz
+id: "st10-l01-p1"
+type: "tf"
+answer: false
+tags: ["repeated-measures"]
+prompt: "با افزایش تعداد epoch در یک فرد، تعداد افراد مستقل نیز افزایش می‌یابد."
+explain: "ثبت‌ها درون فرد خوشه‌بندی شده‌اند."
+```
+
+:::reveal
+ثبت‌ها درون فرد خوشه‌بندی شده‌اند.
+:::
+:::
+
+## شهود و بررسی بصری
+
+:::intuition
+مسیرهای چهار فرد مصنوعی در سه زمان؛ خطوط پیوند درون‌فردی هستند و شواهد علیت نیستند.
+:::
+
+```chart
+id: "st10-l01-s1"
+kind: "line"
+x: ["T0","T1","T2"]
+series: [{"name":"فرد A","values":[10,12,13]},{"name":"فرد B","values":[15,16,19]},{"name":"فرد C","values":[8,11,11]},{"name":"فرد D","values":[12,13,16]}]
+caption: "مسیرهای چهار فرد مصنوعی در سه زمان؛ خطوط پیوند درون‌فردی هستند و شواهد علیت نیستند."
+alt: "مسیرهای چهار فرد مصنوعی در سه زمان؛ خطوط پیوند درون‌فردی هستند و شواهد علیت نیستند."
+```
+
+## تعریف و روش
+
+:::definition
+در داده طولی، $Y_{it}$ پاسخ واحد i در زمان t است. وابستگی درون واحد را از استقلال بین واحدها تفکیک کن. برای دو زمان، کنتراست $D_i=Y_{i1}-Y_{i0}$ و آزمون t زوجی روی اختلاف مستقل افراد مناسب است اگر فرض‌های آن برقرار باشند. برای سه زمان یا بیشتر، ANOVA تکرار اندازه‌گیری یک‌عاملی کلاسیک به داده کامل متوازن، استقلال افراد، نرمال بودن مناسب کنتراست‌ها و کرویت نیاز دارد. کرویت یعنی واریانس اختلاف پاسخ بین هر دو سطح درون‌فردی برابر باشد؛ برابری واریانس‌های خام کافی نیست. در مدل ساده با n فرد و k زمان، درجات آزادی آزمون زمان تحت کرویت k−1 و (n−1)(k−1) است. اصلاح Greenhouse–Geisser با ضریب ε در بازه [1/(k−1),1] هر دو df را کوچک می‌کند؛ F همان می‌ماند. آزمون Mauchly با نمونه کوچک توان محدود دارد؛ عدم رد آن اثبات کرویت نیست. برای زمان نامنظم، داده مفقود یا ساختار کوواریانس متفاوت، مدل آمیخته مناسب را بررسی کن. Friedman برای داده بلوکی کامل و فرض‌های رتبه‌ای مناسب جایگزینی با کمیت هدف متفاوت است. مقایسه‌های زمانی متعدد نیازمند کنترل تعدد‌اند.
+:::
+
+## مثال حل‌شده
+
+::::example
+پاسخ چهار فرد در T0 برابر [10,15,8,12] و در T2 برابر [13,19,11,16]. تغییر نهایی نسبت به پایه را محاسبه کن.
+
+:::solution
+1. اختلاف‌های فردی [3,4,3,4]؛ n=4.
+2. میانگین ۳٫۵؛ واریانس نمونه اختلاف ۱/۳.
+3. SE=√(1/12)≈0.288675؛ این SE تحت استقلال افراد است، نه استقلال ۸ ثبت.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+زمان‌های مختلف یک فرد را در آزمون مستقل یا تقسیم تصادفی train/test برای پیش‌بینی افراد جدید پخش نکن. تغییر مشاهده‌شده بدون طرح مناسب اثر علّی مداخله نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "st10-l01-q1"
+type: "numeric"
+answer: 8
+tol: 0.000001
+tags: ["repeated-measures"]
+prompt: "هشت فرد مستقل، هرکدام سه زمان؛ تعداد واحد مستقل؟"
+explain: "واحد فرد است."
+```
+
+```quiz
+id: "st10-l01-q2"
+type: "tf"
+answer: true
+tags: ["repeated-measures"]
+prompt: "کرویت به واریانس اختلاف‌ها مربوط است."
+explain: "نه فقط واریانس هر زمان."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "st10-l01-q3"
+type: "numeric"
+answer: 27
+tol: 0.000001
+tags: ["repeated-measures"]
+prompt: "n=10 و k=4 در ANOVA تکراری کامل؛ df خطای زمان قبل از اصلاح؟"
+explain: "(۱۰−۱)(۴−۱)=۲۷."
+```
+
+:::hint
+تعداد افراد منهای یک.
+:::
+:::hint
+تعداد زمان‌ها منهای یک؛ حاصل‌ضرب.
+:::
+:::solution
+1. n−1=9.
+2. k−1=3.
+3. df=27.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **واحد مستقل؟** واحد تخصیص/نمونه‌گیری مستقل.
+- **کرویت؟** برابری واریانس اختلاف‌های زوج سطوح.
+- **GG؟** اصلاح df، نه تغییر F.
+:::
+
+```cards
+- {"id":"st10-l01-c1","kind":"why","q":"واحد مستقل؟","a":"واحد تخصیص/نمونه‌گیری مستقل."}
+- {"id":"st10-l01-c2","kind":"apply","q":"کرویت؟","a":"برابری واریانس اختلاف‌های زوج سطوح."}
+- {"id":"st10-l01-c3","kind":"apply","q":"GG؟","a":"اصلاح df، نه تغییر F."}
+```
+
+@@@ en
+title: "Repeated measures and dependence"
+summary: "Identify independent units and within-person structure. Compute within-unit change contrasts and explain sphericity."
+objectives: ["Identify independent units and within-person structure.","Compute within-unit change contrasts and explain sphericity."]
+@@@
+## Predict
+
+Four people are measured at three times. Are 12 records equivalent to 12 independent people?
+
+:::predict
+```quiz
+id: "st10-l01-p1"
+prompt: "More epochs within one participant increase the independent participant count."
+explain: "Records are clustered within participant."
+```
+
+:::reveal
+Records are clustered within participant.
+:::
+:::
+
+## Intuition and visual exploration
+
+:::intuition
+Four synthetic participant trajectories over three times; lines connect within-person observations and do not establish causality.
+:::
+
+```chart
+id: "st10-l01-s1"
+x: ["T0","T1","T2"]
+series: [{"name":"Person A"},{"name":"Person B"},{"name":"Person C"},{"name":"Person D"}]
+caption: "Four synthetic participant trajectories over three times; lines connect within-person observations and do not establish causality."
+alt: "Four synthetic participant trajectories over three times; lines connect within-person observations and do not establish causality."
+```
+
+## Definition and method
+
+:::definition
+For longitudinal data $Y_{it}$ is unit i's response at time t. Distinguish within-unit dependence from between-unit independence. With two times use contrast $D_i=Y_{i1}-Y_{i0}$ and paired t on independent unit differences if assumptions hold. With three or more times classical one-factor repeated-measures ANOVA requires complete balanced data, independent people, appropriate normal contrasts and sphericity. Sphericity means equal variance of differences between any two within-unit levels; equal raw variances alone are insufficient. For n people and k times, time-test degrees of freedom under sphericity are k−1 and (n−1)(k−1). Greenhouse–Geisser correction multiplies both df by ε in [1/(k−1),1], leaving F unchanged. Mauchly's test has limited power with small samples; nonrejection does not establish sphericity. For irregular times, missing data or different covariance structures consider suitable mixed models. Friedman is a complete-block rank alternative with a different target and assumptions. Multiple time comparisons need multiplicity control.
+:::
+
+## Worked example
+
+::::example
+Four baseline responses [10,15,8,12] and final responses [13,19,11,16]. Compute final-minus-baseline change.
+
+:::solution
+1. Individual differences [3,4,3,4]; n=4.
+2. Mean 3.5; sample difference variance 1/3.
+3. SE=√(1/12)≈0.288675; requires independent people, not eight independent records.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+Do not treat one person's time points as independent or randomly spread them across train/test for new-person prediction. Change alone is not causal without suitable design.
+:::
+
+## Check
+
+```quiz
+id: "st10-l01-q1"
+prompt: "Eight independent people, three times each; independent unit count?"
+explain: "Person is the unit."
+```
+
+```quiz
+id: "st10-l01-q2"
+prompt: "Sphericity concerns variances of differences."
+explain: "Not just variance at each time."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "st10-l01-q3"
+prompt: "n=10 and k=4 in complete repeated ANOVA; time-error df before correction?"
+explain: "(10−1)(4−1)=27."
+```
+
+:::hint
+People minus one.
+:::
+:::hint
+Times minus one; multiply.
+:::
+:::solution
+1. n−1=9.
+2. k−1=3.
+3. df=27.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Independent unit?** Independently sampled/assigned unit.
+- **Sphericity?** Equal variances of pairwise level differences.
+- **GG?** Adjust df, not F.
+:::
+
+```cards
+- {"id":"st10-l01-c1","q":"Independent unit?","a":"Independently sampled/assigned unit."}
+- {"id":"st10-l01-c2","q":"Sphericity?","a":"Equal variances of pairwise level differences."}
+- {"id":"st10-l01-c3","q":"GG?","a":"Adjust df, not F."}
+```
+
+@@@ lesson
+slug: "linear-mixed-effects"
+chapter: "ch10"
+minutes: 40
+source_ref: "statsmodels Linear Mixed Effects Models; JCI 2023 171058"
+concepts: ["fixed-effect","random-intercept","random-slope","intraclass-correlation","partial-pooling"]
+requires: ["repeated-measures-and-dependence","multiple-linear-regression"]
+@@@
+@@@ fa
+title: "مدل خطی اثرات آمیخته"
+summary: "مدل عرض از مبدأ تصادفی و ICC را استخراج کن. اثر ثابت و تصادفی و محدودیت‌های برازش را تفسیر کن."
+objectives: ["مدل عرض از مبدأ تصادفی و ICC را استخراج کن.","اثر ثابت و تصادفی و محدودیت‌های برازش را تفسیر کن."]
+@@@
+## پیش‌بینی
+
+افراد خط پایه متفاوت دارند. چگونه یک روند متوسط جمعیت را با تفاوت فردی مدل کنیم؟
+
+:::predict
+```quiz
+id: "st10-l02-p1"
+type: "tf"
+answer: false
+tags: ["fixed-effect"]
+prompt: "اثر تصادفی یعنی متغیر مستقل به صورت تصادفی انتخاب شده است."
+explain: "اثر تصادفی جزء مدل تغییرپذیری واحدهاست."
+```
+
+:::reveal
+اثر تصادفی جزء مدل تغییرپذیری واحدهاست.
+:::
+:::
+
+## شهود و بررسی بصری
+
+:::intuition
+خط ثابت با شیب ۱ و دو مسیر شرطی با عرض از مبدأ متفاوت؛ این خطوط بدون نویز صرفاً مدل را نشان می‌دهند.
+:::
+
+:::stage
+```widget plot
+id: "st10-l02-s1"
+fns: ["x","x+2","x-2"]
+x: [0,5]
+y: [-3,8]
+caption: "خط ثابت با شیب ۱ و دو مسیر شرطی با عرض از مبدأ متفاوت؛ این خطوط بدون نویز صرفاً مدل را نشان می‌دهند."
+alt: "خط ثابت با شیب ۱ و دو مسیر شرطی با عرض از مبدأ متفاوت؛ این خطوط بدون نویز صرفاً مدل را نشان می‌دهند."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+مدل عرض از مبدأ تصادفی: $Y_{it}=\beta_0+\beta_1t+b_i+e_{it}$، با $b_i\sim N(0,\tau^2)$ مستقل بین افراد و $e_{it}\sim N(0,\sigma^2)$ مستقل از b و یکدیگر در مدل ساده. βها اثر ثابت‌اند؛ b تغییر فردی حول میانگین است. برای دو زمان متفاوت همان فرد، $Cov(Y_{it},Y_{is})=\tau^2$ و $Var(Y_{it})=\tau^2+\sigma^2$ (مشروط به طراحی ثابت). بنابراین
+
+$$ICC=\frac{\tau^2}{\tau^2+\sigma^2}.$$
+
+برای شیب تصادفی $b_{1i}t$، کوواریانس به زمان‌ها وابسته می‌شود و یک ICC ثابت عمومی نیست. در مدل نرمال ساده با پارامترهای معلوم، پیش‌بینی b برای m باقیمانده فردی حول خط ثابت برابر $\frac{m\tau^2}{m\tau^2+\sigma^2}\bar r_i$ است: تجمیع جزئی. پارامترها معمولاً با ML یا REML برآورد می‌شوند؛ برای مقایسه درستنمایی مدل‌های با اثر ثابت متفاوت از ML نه REML استفاده کن. استقلال گروه‌ها، ساختار کوواریانس، توزیع خطا، تعداد گروه‌ها، همگرایی و برازش تکین را بررسی کن. مدل آمیخته وابستگی و عدم‌توازن را می‌تواند مدل کند، نه اینکه خودکار هر سوگیری یا MNAR را رفع کند.
+:::
+
+## مثال حل‌شده
+
+::::example
+τ²=4 و σ²=6؛ فرد دارای دو باقیمانده نسبت به خط ثابت با میانگین ۳ است. پارامترها فرضی و معلوم‌اند.
+
+:::solution
+1. واریانس حاشیه‌ای ۱۰ و کوواریانس دو ثبت همان فرد ۴.
+2. ICC=4/10=0.4.
+3. ضریب تجمیع ۸/۱۴=۴/۷؛ پیش‌بینی b برابر ۱۲/۷≈1.714286.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+مدل آمیخته ساده همه انواع همبستگی زمانی را پوشش نمی‌دهد. برای مقایسه اثرهای ثابت با تغییر مدل، روش استنباط و ساختار تصادفی را توجیه کن؛ تعداد رکورد زیاد جای تعداد گروه مستقل را نمی‌گیرد.
+:::
+
+## سنجش
+
+```quiz
+id: "st10-l02-q1"
+type: "numeric"
+answer: 0.25
+tol: 0.000001
+tags: ["fixed-effect"]
+prompt: "τ²=3 و σ²=9؛ ICC؟"
+explain: "۳/۱۲."
+```
+
+```quiz
+id: "st10-l02-q2"
+type: "tf"
+answer: true
+tags: ["fixed-effect"]
+prompt: "با شیب تصادفی، کوواریانس می‌تواند به زمان وابسته شود."
+explain: "جزء b1t با زمان تغییر می‌کند."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "st10-l02-q3"
+type: "numeric"
+answer: 0.5
+tol: 0.000001
+tags: ["fixed-effect"]
+prompt: "τ²=2، σ²=4، m=2؛ ضریب تجمیع جزئی؟"
+explain: "۴/(۴+۴)."
+```
+
+:::hint
+mτ² را حساب کن.
+:::
+:::hint
+بر mτ²+σ² تقسیم کن.
+:::
+:::solution
+1. mτ²=4.
+2. مخرج ۸.
+3. وزن ۰٫۵.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **اثر ثابت؟** ضریب میانگین مدل.
+- **عرض تصادفی؟** انحراف پایه گروه.
+- **ICC ساده؟** τ²/(τ²+σ²).
+:::
+
+```cards
+- {"id":"st10-l02-c1","kind":"why","q":"اثر ثابت؟","a":"ضریب میانگین مدل."}
+- {"id":"st10-l02-c2","kind":"apply","q":"عرض تصادفی؟","a":"انحراف پایه گروه."}
+- {"id":"st10-l02-c3","kind":"apply","q":"ICC ساده؟","a":"τ²/(τ²+σ²)."}
+```
+
+@@@ en
+title: "Linear mixed-effects models"
+summary: "Derive random-intercept covariance and ICC. Interpret fixed/random effects and fitting limitations."
+objectives: ["Derive random-intercept covariance and ICC.","Interpret fixed/random effects and fitting limitations."]
+@@@
+## Predict
+
+People have different baselines. How can we model a population trend and individual variation together?
+
+:::predict
+```quiz
+id: "st10-l02-p1"
+prompt: "A random effect means a predictor was randomly chosen."
+explain: "A random effect is a modeled component of unit variability."
+```
+
+:::reveal
+A random effect is a modeled component of unit variability.
+:::
+:::
+
+## Intuition and visual exploration
+
+:::intuition
+Fixed slope 1 and two conditional trajectories with different intercepts; noise-free lines illustrate the model only.
+:::
+
+:::stage
+```widget plot
+id: "st10-l02-s1"
+caption: "Fixed slope 1 and two conditional trajectories with different intercepts; noise-free lines illustrate the model only."
+alt: "Fixed slope 1 and two conditional trajectories with different intercepts; noise-free lines illustrate the model only."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+Random-intercept model: $Y_{it}=\beta_0+\beta_1t+b_i+e_{it}$, with independent-across-person $b_i\sim N(0,\tau^2)$ and $e_{it}\sim N(0,\sigma^2)$ independent of b and each other in this simple model. β are fixed effects; b is person deviation. For two distinct times of one person, $Cov(Y_{it},Y_{is})=\tau^2$ and $Var(Y_{it})=\tau^2+\sigma^2$ (conditional on fixed design). Thus
+
+$$ICC=\frac{\tau^2}{\tau^2+\sigma^2}.$$
+
+Adding random slope $b_{1i}t$ makes covariance time-dependent; one constant ICC is not general. In the simple Gaussian model with known parameters, predicting b from m residuals around the fixed line gives $\frac{m\tau^2}{m\tau^2+\sigma^2}\bar r_i$: partial pooling. Parameters are commonly estimated by ML or REML; use ML rather than REML for likelihood comparison of models with different fixed effects. Check group independence, covariance structure, error distribution, number of groups, convergence and singular fits. Mixed models can represent dependence and imbalance but do not automatically fix selection bias or MNAR.
+:::
+
+## Worked example
+
+::::example
+τ²=4 and σ²=6; one person has two residuals averaging 3 around the fixed line. Parameters are hypothetical and known.
+
+:::solution
+1. Marginal variance 10 and within-person covariance 4.
+2. ICC=4/10=0.4.
+3. Pooling weight 8/14=4/7; predicted b=12/7≈1.714286.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+A simple mixed model does not cover every serial correlation pattern. Justify inference and random structure when comparing fixed effects; many records do not substitute for independent groups.
+:::
+
+## Check
+
+```quiz
+id: "st10-l02-q1"
+prompt: "τ²=3 and σ²=9; ICC?"
+explain: "3/12."
+```
+
+```quiz
+id: "st10-l02-q2"
+prompt: "With a random slope covariance can depend on time."
+explain: "The b1t term varies with time."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "st10-l02-q3"
+prompt: "τ²=2, σ²=4, m=2; partial pooling weight?"
+explain: "4/(4+4)."
+```
+
+:::hint
+Compute mτ².
+:::
+:::hint
+Divide by mτ²+σ².
+:::
+:::solution
+1. mτ²=4.
+2. Denominator 8.
+3. Weight 0.5.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Fixed effect?** Mean-model coefficient.
+- **Random intercept?** Group baseline deviation.
+- **Simple ICC?** τ²/(τ²+σ²).
+:::
+
+```cards
+- {"id":"st10-l02-c1","q":"Fixed effect?","a":"Mean-model coefficient."}
+- {"id":"st10-l02-c2","q":"Random intercept?","a":"Group baseline deviation."}
+- {"id":"st10-l02-c3","q":"Simple ICC?","a":"τ²/(τ²+σ²)."}
+```
+
+@@@ lesson
+slug: "missing-data-mechanisms"
+chapter: "ch10"
+minutes: 40
+source_ref: "Columbia Mailman Missing Data and Multiple Imputation; PMC8499698"
+concepts: ["missing-completely-at-random","missing-at-random","missing-not-at-random","complete-case-analysis"]
+requires: ["sampling-and-bias","conditional-probability","repeated-measures-and-dependence"]
+@@@
+@@@ fa
+title: "سازوکار داده‌های مفقود"
+summary: "MCAR، MAR و MNAR را با شرط‌گذاری تفکیک کن. الگوی فقدان و حساسیت نتیجه به مقادیر نامشهود را بررسی کن."
+objectives: ["MCAR، MAR و MNAR را با شرط‌گذاری تفکیک کن.","الگوی فقدان و حساسیت نتیجه به مقادیر نامشهود را بررسی کن."]
+@@@
+## پیش‌بینی
+
+حسگر پوشیدنی هنگام حرکت شدید داده از دست می‌دهد. آیا حذف تمام رکوردهای ناقص بی‌طرفانه است؟
+
+:::predict
+```quiz
+id: "st10-l03-p1"
+type: "tf"
+answer: false
+tags: ["missing-completely-at-random"]
+prompt: "با داده مشاهده‌شده به تنهایی همیشه می‌توان MAR را از MNAR تشخیص داد."
+explain: "رفتار مقادیر نامشهود معمولاً قابل شناسایی نیست."
+```
+
+:::reveal
+رفتار مقادیر نامشهود معمولاً قابل شناسایی نیست.
+:::
+:::
+
+## شهود و بررسی بصری
+
+:::intuition
+دو گروه فرضی هرکدام ۱۰ واحد: فقدان ۲۰٪ و ۵۰٪. تفاوت نرخ‌ها هشدار است، نه شناسایی قطعی سازوکار.
+:::
+
+```chart
+id: "st10-l03-s1"
+kind: "bar"
+x: ["A","B"]
+series: [{"name":"مشاهده","values":[8,5]},{"name":"مفقود","values":[2,5]}]
+caption: "دو گروه فرضی هرکدام ۱۰ واحد: فقدان ۲۰٪ و ۵۰٪. تفاوت نرخ‌ها هشدار است، نه شناسایی قطعی سازوکار."
+alt: "دو گروه فرضی هرکدام ۱۰ واحد: فقدان ۲۰٪ و ۵۰٪. تفاوت نرخ‌ها هشدار است، نه شناسایی قطعی سازوکار."
+```
+
+## تعریف و روش
+
+:::definition
+R شاخص مشاهده‌شدن (۱ مشاهده، ۰ مفقود) و Y مجموعه داده کامل است. برای هر الگوی فقدان r، $Y_{obs}$ و $Y_{mis}$ بخش مشاهده و مفقود همان الگو هستند. MCAR: $P(R=r\mid Y)=P(R=r)$؛ MAR: $P(R=r\mid Y)=P(R=r\mid Y_{obs})$؛ MNAR یعنی وابستگی به داده نامشهود حتی پس از شرط‌گذاری مناسب. تعریف MAR به الگو و مدل وابسته است؛ «تصادفی» بودن نام به معنی فقدان مستقل از داده نیست. قطع ثبت ناشی از باتری ممکن است MCAR باشد تنها اگر مستقل از تمام مقادیر هدف باشد؛ فقدان وابسته به شدت حرکت ثبت‌شده می‌تواند MAR باشد اگر وابستگی باقیمانده به مقدار مفقود نباشد. اگر شدت واقعی مفقود عامل قطع ثبت باشد، MNAR محتمل است. تحلیل موارد کامل تحت MCAR و شرایط مناسب معتبر اما ممکن است کم‌توان باشد؛ در برخی مدل‌ها شرایط ضعیف‌تر نیز کافی است. جایگزینی میانگین، پراکندگی و رابطه را تغییر می‌دهد و عدم‌قطعیت را دست‌کم می‌گیرد. علت و زمان فقدان، مخرج، درصد در گروه/فرد، الگو و مدل را گزارش کن؛ مقدار ناموجود را با صفر واقعی یکی نکن. حساسیت به فرض MNAR را بررسی کن.
+:::
+
+## مثال حل‌شده
+
+::::example
+پنج مقدار هدف در بازه ۰ تا ۱۰: [2,4,NA,6,NA]. میانگین موارد موجود و کران ممکن میانگین کامل را پیدا کن.
+
+:::solution
+1. سه مشاهده و دو مفقود؛ نرخ فقدان ۲/۵=۰٫۴.
+2. میانگین موجود ۱۲/۳=۴.
+3. کمینه ممکن (۱۲+۰)/۵=۲٫۴؛ بیشینه (۱۲+۲۰)/۵=۶٫۴. این کران شناسایی برای داده ثابت است، نه فاصله اطمینان جامعه.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+از اینکه فقدان با متغیر مشاهده‌شده ارتباط ندارد نتیجه MCAR نگیر. پیش‌پردازش و برآورد برای پیش‌بینی باید فقط از اطلاعات مجاز آموزش استفاده کنند.
+:::
+
+## سنجش
+
+```quiz
+id: "st10-l03-q1"
+type: "numeric"
+answer: 0.2
+tol: 0.000001
+tags: ["missing-completely-at-random"]
+prompt: "از ۲۵ رکورد، ۵ مفقود؛ نسبت فقدان؟"
+explain: "۵/۲۵."
+```
+
+```quiz
+id: "st10-l03-q2"
+type: "mcq"
+answer: 2
+tags: ["missing-completely-at-random"]
+prompt: "فقدان پس از شرط بر داده مشاهده‌شده به مقدار نامشهود وابسته است؛ سازوکار؟"
+choices: ["MCAR","MAR","MNAR"]
+explain: "وابستگی باقیمانده به نامشهود."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "st10-l03-q3"
+type: "numeric"
+answer: 6
+tol: 0.000001
+tags: ["missing-completely-at-random"]
+prompt: "چهار مقدار با حدود [0,8]؛ دو مشاهده ۲ و ۶ و دو مفقود. کران بالای میانگین کامل؟"
+explain: "(۲+۶+۸+۸)/۴=۶."
+```
+
+:::hint
+هر مقدار مفقود را در کران بالا قرار بده.
+:::
+:::hint
+مجموع را بر تعداد کل تقسیم کن.
+:::
+:::solution
+1. جمع مشاهده ۸.
+2. حداکثر جمع مفقود ۱۶.
+3. ۲۴/۴=۶.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **MCAR؟** استقلال فقدان از داده کامل.
+- **MAR؟** وابستگی توضیح‌پذیر با داده مشاهده‌شده در مدل.
+- **MNAR؟** وابستگی باقیمانده به نامشهود.
+:::
+
+```cards
+- {"id":"st10-l03-c1","kind":"why","q":"MCAR؟","a":"استقلال فقدان از داده کامل."}
+- {"id":"st10-l03-c2","kind":"apply","q":"MAR؟","a":"وابستگی توضیح‌پذیر با داده مشاهده‌شده در مدل."}
+- {"id":"st10-l03-c3","kind":"apply","q":"MNAR؟","a":"وابستگی باقیمانده به نامشهود."}
+```
+
+@@@ en
+title: "Missing data mechanisms"
+summary: "Distinguish MCAR, MAR and MNAR by conditioning. Inspect missingness patterns and sensitivity to unobserved values."
+objectives: ["Distinguish MCAR, MAR and MNAR by conditioning.","Inspect missingness patterns and sensitivity to unobserved values."]
+@@@
+## Predict
+
+A wearable loses readings during intense motion. Is dropping all incomplete records unbiased?
+
+:::predict
+```quiz
+id: "st10-l03-p1"
+prompt: "Observed data alone always distinguish MAR from MNAR."
+explain: "Behavior of unobserved values is generally not identified."
+```
+
+:::reveal
+Behavior of unobserved values is generally not identified.
+:::
+:::
+
+## Intuition and visual exploration
+
+:::intuition
+Two hypothetical groups of 10 each: 20% and 50% missing. Different rates are a warning, not definitive mechanism identification.
+:::
+
+```chart
+id: "st10-l03-s1"
+x: ["A","B"]
+series: [{"name":"Observed"},{"name":"Missing"}]
+caption: "Two hypothetical groups of 10 each: 20% and 50% missing. Different rates are a warning, not definitive mechanism identification."
+alt: "Two hypothetical groups of 10 each: 20% and 50% missing. Different rates are a warning, not definitive mechanism identification."
+```
+
+## Definition and method
+
+:::definition
+Let R indicate observation (1 observed, 0 missing) and Y be complete data. For each missingness pattern r, $Y_{obs}$ and $Y_{mis}$ denote that pattern's observed and missing parts. MCAR: $P(R=r\mid Y)=P(R=r)$; MAR: $P(R=r\mid Y)=P(R=r\mid Y_{obs})$; MNAR retains dependence on unobserved data after appropriate conditioning. MAR is pattern/model-dependent; 'random' does not mean independence from data. Battery loss could be MCAR only if independent of all target values; missingness depending on recorded motion could be MAR if no residual dependence on missing values remains. If the unobserved true intensity drives recording loss, MNAR is plausible. Complete-case analysis can be valid under MCAR and suitable conditions but lose power; some models permit weaker conditions. Mean substitution changes variation and relationships and understates uncertainty. Report reasons, timing, denominators, missing fractions by group/person, patterns and model; distinguish missing from genuine zero. Assess sensitivity to MNAR assumptions.
+:::
+
+## Worked example
+
+::::example
+Five target values bounded 0–10: [2,4,NA,6,NA]. Find observed-case mean and possible full-data mean bounds.
+
+:::solution
+1. Three observed, two missing; missing rate 2/5=0.4.
+2. Observed mean 12/3=4.
+3. Minimum (12+0)/5=2.4; maximum (12+20)/5=6.4. These are identification bounds for fixed data, not population CIs.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+Lack of observed associations does not establish MCAR. Predictive preprocessing and imputation must use only permitted training information.
+:::
+
+## Check
+
+```quiz
+id: "st10-l03-q1"
+prompt: "5 of 25 records missing; missing fraction?"
+explain: "5/25."
+```
+
+```quiz
+id: "st10-l03-q2"
+prompt: "Missingness depends on unobserved value after conditioning on observed data; mechanism?"
+choices: ["MCAR","MAR","MNAR"]
+explain: "Residual dependence on missing values."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "st10-l03-q3"
+prompt: "Four values bounded [0,8]; observed 2 and 6, two missing. Upper full-data mean bound?"
+explain: "(2+6+8+8)/4=6."
+```
+
+:::hint
+Set each missing value to upper bound.
+:::
+:::hint
+Divide sum by total count.
+:::
+:::solution
+1. Observed sum 8.
+2. Maximum missing sum 16.
+3. 24/4=6.
+:::
+::::
+
+## Summary
+
+:::summary
+- **MCAR?** Missingness independent of full data.
+- **MAR?** Dependence explained by observed data in model.
+- **MNAR?** Residual dependence on unobserved values.
+:::
+
+```cards
+- {"id":"st10-l03-c1","q":"MCAR?","a":"Missingness independent of full data."}
+- {"id":"st10-l03-c2","q":"MAR?","a":"Dependence explained by observed data in model."}
+- {"id":"st10-l03-c3","q":"MNAR?","a":"Residual dependence on unobserved values."}
+```
+
+@@@ lesson
+slug: "multiple-imputation-and-sensitivity"
+chapter: "ch10"
+minutes: 40
+source_ref: "PMC8499698; Columbia Mailman Missing Data and Multiple Imputation"
+concepts: ["multiple-imputation","rubins-rules","sensitivity-analysis"]
+requires: ["missing-data-mechanisms","confidence-intervals","bootstrap-intro"]
+@@@
+@@@ fa
+title: "درون‌یابی چندگانه و تحلیل حساسیت"
+summary: "مراحل MI و ترکیب برآوردها را توضیح بده. عدم‌قطعیت درون و بین جایگذاری را با قواعد روبین محاسبه کن."
+objectives: ["مراحل MI و ترکیب برآوردها را توضیح بده.","عدم‌قطعیت درون و بین جایگذاری را با قواعد روبین محاسبه کن."]
+@@@
+## پیش‌بینی
+
+اگر پنج مجموعه داده تکمیل‌شده با پاسخ‌های کمی متفاوت داشته باشیم، چگونه عدم‌قطعیت را حفظ کنیم؟
+
+:::predict
+```quiz
+id: "st10-l04-p1"
+type: "tf"
+answer: false
+tags: ["multiple-imputation"]
+prompt: "MI یعنی یک مقدار میانگین ثابت را پنج بار جایگزین کنیم."
+explain: "جایگذاری‌ها باید تغییرپذیری مناسب مدل را منعکس کنند."
+```
+
+:::reveal
+جایگذاری‌ها باید تغییرپذیری مناسب مدل را منعکس کنند.
+:::
+:::
+
+## شهود و بررسی بصری
+
+:::intuition
+سهم درون و بین جایگذاری تعدیل‌شده در مثال سه مجموعه فرضی؛ مجموع، واریانس ترکیبی است.
+:::
+
+```chart
+id: "st10-l04-s1"
+kind: "bar"
+x: ["Within","Between adj."]
+series: [{"name":"سهم واریانس","values":[0.25,1.3333333333333333]}]
+caption: "سهم درون و بین جایگذاری تعدیل‌شده در مثال سه مجموعه فرضی؛ مجموع، واریانس ترکیبی است."
+alt: "سهم درون و بین جایگذاری تعدیل‌شده در مثال سه مجموعه فرضی؛ مجموع، واریانس ترکیبی است."
+```
+
+## تعریف و روش
+
+:::definition
+جایگذاری چندگانه (MI): مدل جایگذاری را با متغیرهای تحلیل، پیش‌بین فقدان و ساختار وابستگی سازگار طراحی کن؛ m مجموعه داده تکمیل‌شده با نمونه‌گیری مناسب از توزیع پیش‌بینی بساز؛ همان تحلیل را جدا روی هرکدام اجرا کن؛ برآورد و واریانس را ترکیب کن. برای برآورد اسکالر $Q_j$ و واریانس برآوردی $U_j$، m≥2:
+
+$$\bar Q=\frac1m\sum_j Q_j,\quad \bar U=\frac1m\sum_j U_j,$$
+$$B=\frac1{m-1}\sum_j(Q_j-\bar Q)^2,\quad T=\bar U+(1+1/m)B.$$
+
+SE ترکیبی √T است. این قواعد روبین تحت جایگذاری مناسب و سازگاری مدل‌ها معتبرند؛ برای CI از df مناسب MI و در صورت لزوم اصلاح نمونه کوچک استفاده کن، نه خودکار z=1.96. اگر داده طولی است مدل جایگذاری باید ساختار درون‌گروه را حفظ کند. مدل‌های درستنمایی تحت MAR و شرایط ignorable نیز می‌توانند مناسب باشند. در MNAR، تحلیل حساسیت (مثلاً انتقال δ به مقادیر جایگذاری‌شده برای الگوی فقدان مشخص) با دامنه توجیه‌شده انجام بده و اثر آن بر نتیجه را گزارش کن؛ این کار سازوکار حقیقی را اثبات نمی‌کند. برای ML، هر مدل جایگذاری درون fold آموزش برازش شود و زمان دسترسی متغیرها رعایت شود. MI استنباطی با خط لوله پیش‌بینی یکسان نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+سه برآورد Q=[4,5,6] و U=[0.25,0.25,0.25]. این‌ها خروجی فرضی تحلیل‌اند، نه جایگذاری واقعی.
+
+:::solution
+1. Q̄=5 و Ū=0.25.
+2. B=(1+0+1)/2=1.
+3. T=0.25+4/3=19/12≈1.583333؛ SE≈1.258306. تنها استفاده از Ū عدم‌قطعیت را کم می‌کند.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+MI تضمین بی‌طرفی نیست؛ مدل بد یا MNAR می‌تواند سوگیری باقی بگذارد. داده‌های جایگذاری‌شده را به عنوان مشاهده واقعی معرفی نکن.
+:::
+
+## سنجش
+
+```quiz
+id: "st10-l04-q1"
+type: "numeric"
+answer: 3
+tol: 0.000001
+tags: ["multiple-imputation"]
+prompt: "Q=[2,4]؛ میانگین ترکیبی؟"
+explain: "(۲+۴)/۲."
+```
+
+```quiz
+id: "st10-l04-q2"
+type: "tf"
+answer: true
+tags: ["multiple-imputation"]
+prompt: "واریانس بین جایگذاری می‌تواند صفر باشد."
+explain: "اگر برآوردها برابر باشند B=0؛ کیفیت جایگذاری جداگانه بررسی می‌شود."
+```
+
+## تمرین
+
+::::exercise
+```quiz
+id: "st10-l04-q3"
+type: "numeric"
+answer: 1
+tol: 0.000001
+tags: ["multiple-imputation"]
+prompt: "m=4، Ū=0.5 و B=0.4؛ T؟"
+explain: "۰٫۵+۱٫۲۵×۰٫۴=۱."
+```
+
+:::hint
+ضریب 1+1/m را حساب کن.
+:::
+:::hint
+به واریانس درون اضافه کن.
+:::
+:::solution
+1. ضریب ۱٫۲۵.
+2. سهم بین ۰٫۵.
+3. T=1.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **MI؟** چند تکمیل مناسب، تحلیل جدا، ترکیب.
+- **B؟** واریانس برآوردهای بین تکمیل.
+- **T؟** Ū+(1+1/m)B.
+:::
+
+```cards
+- {"id":"st10-l04-c1","kind":"why","q":"MI؟","a":"چند تکمیل مناسب، تحلیل جدا، ترکیب."}
+- {"id":"st10-l04-c2","kind":"apply","q":"B؟","a":"واریانس برآوردهای بین تکمیل."}
+- {"id":"st10-l04-c3","kind":"apply","q":"T؟","a":"Ū+(1+1/m)B."}
+```
+
+@@@ en
+title: "Multiple imputation and sensitivity analysis"
+summary: "Explain MI workflow and pooling. Compute within/between-imputation uncertainty using Rubin's rules."
+objectives: ["Explain MI workflow and pooling.","Compute within/between-imputation uncertainty using Rubin's rules."]
+@@@
+## Predict
+
+If five completed datasets yield slightly different answers, how do we preserve uncertainty?
+
+:::predict
+```quiz
+id: "st10-l04-p1"
+prompt: "MI means substituting the same fixed mean five times."
+explain: "Imputations should reflect appropriate model uncertainty."
+```
+
+:::reveal
+Imputations should reflect appropriate model uncertainty.
+:::
+:::
+
+## Intuition and visual exploration
+
+:::intuition
+Within and adjusted between-imputation contributions in the three-dataset example; sum is pooled variance.
+:::
+
+```chart
+id: "st10-l04-s1"
+x: ["Within","Between adj."]
+series: [{"name":"Variance contribution"}]
+caption: "Within and adjusted between-imputation contributions in the three-dataset example; sum is pooled variance."
+alt: "Within and adjusted between-imputation contributions in the three-dataset example; sum is pooled variance."
+```
+
+## Definition and method
+
+:::definition
+Multiple imputation (MI): specify an imputation model compatible with analysis variables, missingness predictors and dependence; generate m completed datasets with appropriate draws from the predictive distribution; run the same analysis separately on each; pool estimates and variances. For scalar estimate $Q_j$ and estimated variance $U_j$, m≥2:
+
+$$\bar Q=\frac1m\sum_j Q_j,\quad \bar U=\frac1m\sum_j U_j,$$
+$$B=\frac1{m-1}\sum_j(Q_j-\bar Q)^2,\quad T=\bar U+(1+1/m)B.$$
+
+Pooled SE is √T. Rubin's rules require proper imputation and compatible models; for CI use suitable MI degrees of freedom and small-sample adjustment where needed, not automatic z=1.96. Longitudinal imputation should preserve within-group structure. Likelihood methods under MAR and ignorability conditions may also be suitable. For MNAR, sensitivity analysis (e.g. δ shifts to imputed values for a specified pattern) over justified ranges shows consequences, not the true mechanism. In ML, fit imputation within each training fold and respect feature availability at prediction time. Inferential MI differs from a predictive pipeline.
+:::
+
+## Worked example
+
+::::example
+Three estimates Q=[4,5,6] and U=[0.25,0.25,0.25]. Hypothetical analysis outputs, not actual imputations.
+
+:::solution
+1. Q̄=5 and Ū=0.25.
+2. B=(1+0+1)/2=1.
+3. T=0.25+4/3=19/12≈1.583333; SE≈1.258306. Using only Ū misses uncertainty.
+:::
+::::
+
+## Pitfall
+
+:::pitfall
+MI does not guarantee unbiasedness; misspecification or MNAR can retain bias. Do not present imputed values as real observations.
+:::
+
+## Check
+
+```quiz
+id: "st10-l04-q1"
+prompt: "Q=[2,4]; pooled mean?"
+explain: "(2+4)/2."
+```
+
+```quiz
+id: "st10-l04-q2"
+prompt: "Between-imputation variance can be zero."
+explain: "Equal estimates give B=0; imputation quality needs separate checking."
+```
+
+## Practice
+
+::::exercise
+```quiz
+id: "st10-l04-q3"
+prompt: "m=4, Ū=0.5 and B=0.4; T?"
+explain: "0.5+1.25×0.4=1."
+```
+
+:::hint
+Compute 1+1/m.
+:::
+:::hint
+Add to within variance.
+:::
+:::solution
+1. Factor 1.25.
+2. Between contribution 0.5.
+3. T=1.
+:::
+::::
+
+## Summary
+
+:::summary
+- **MI?** Multiple proper completions, separate analyses, pooling.
+- **B?** Between-completion estimate variance.
+- **T?** Ū+(1+1/m)B.
+:::
+
+```cards
+- {"id":"st10-l04-c1","q":"MI?","a":"Multiple proper completions, separate analyses, pooling."}
+- {"id":"st10-l04-c2","q":"B?","a":"Between-completion estimate variance."}
+- {"id":"st10-l04-c3","q":"T?","a":"Ū+(1+1/m)B."}
+```
+

@@ -189,3 +189,47 @@ OLS; full rank for unique solution. QR or SVD for computation.
 $$n_{\rm each}\approx\left\lceil2\left[(z_{1-\alpha/2}+z_{1-\beta})\sigma/\delta\right]^2\right\rceil$$
 
 Approximate independent two-sided z planning with equal groups and known common σ; verify exact power.
+
+## 9. Extended models
+
+$$P(X=k)=(1-p)^{k-1}p$$
+
+Geometric first-success number; iid Bernoulli.
+
+$$P(Y=k)=\frac{\binom Kk\binom{N-K}{n-k}}{\binom Nn}$$
+
+Hypergeometric; simple random sample without replacement.
+
+$$E[T]=a/\lambda,\quad Var(T)=a/\lambda^2$$
+
+Gamma shape a, rate λ.
+
+$$p\mid x\sim Beta(a+k,b+n-k)$$
+
+Beta prior, conditionally independent Bernoulli model.
+
+$$p(x)=1/(1+e^{-\eta}),\quad OR=e^{\beta_1}$$
+
+Logistic; one-unit OR holding other predictors fixed.
+
+$$(m_{11}-m_{01})-(m_{10}-m_{00})$$
+
+Difference-of-differences interaction in 2×2.
+
+## 10. Longitudinal and missing data
+
+$$df_1=k-1,\quad df_2=(n-1)(k-1)$$
+
+Complete one-factor repeated ANOVA; sphericity and classical assumptions.
+
+$$ICC=\tau^2/(\tau^2+\sigma^2)$$
+
+Simple random-intercept model, independent constant-variance residuals.
+
+$$\hat b_i=\frac{m\tau^2}{m\tau^2+\sigma^2}\bar r_i$$
+
+Known parameters, simple Gaussian model.
+
+$$T=\bar U+(1+1/m)B,\quad SE=\sqrt T$$
+
+Scalar Rubin rules; proper imputation and compatible model.
