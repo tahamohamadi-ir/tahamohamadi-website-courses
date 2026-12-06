@@ -60,3 +60,7 @@ Five original bilingual [lessons](chapters/09-supplement-probability-models.lmd)
 ## Chapter 10 — Longitudinal data and missingness
 
 Four bilingual [lessons](chapters/10-supplement-longitudinal-and-missing.lmd), 16 quiz blocks, 12 cards per locale, one plot and three charts. [Repeated-measures guidance](https://www.jci.org/articles/view/171058), [sphericity review](https://pubmed.ncbi.nlm.nih.gov/28726257/), [statsmodels mixed models](https://www.statsmodels.org/stable/mixed_linear.html), [Columbia missing data](https://www.publichealth.columbia.edu/research/population-health-methods/missing-data-and-multiple-imputation), [MI tutorial](https://pmc.ncbi.nlm.nih.gov/articles/PMC8499698/). Reference pages checked; no independent peer review. Focus on assumptions, unit dependence, random intercept covariance, MAR/MNAR and scalar pooling. [Lab](labs/longitudinal-missing.md) demonstrates exact arithmetic, not fitted mixed models or performed MI. Supplemental assessment pack covers chapters 8–10. All examples synthetic.
+
+## Cross-software laboratory
+
+[Software lab guide](labs/software/README.md): common numerical examples for Python, base R and SPSS, fixed reference answers, actual MixedLM fitting and Bayesian normal-regression outcome imputation in Python. Dedicated CI verifies Python and R execution. SPSS syntax is not executed by CI. No publication change.

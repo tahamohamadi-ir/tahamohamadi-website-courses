@@ -23,3 +23,5 @@ Chapter 8 extends introductory scope to categorical tests, one-way ANOVA, rank t
 Chapter 9 drafts geometric/hypergeometric, exponential/gamma/chi-square, beta Bayesian updating, logistic regression and balanced factorial ANOVA. Core exams still cover chapters 1–7 only. Remaining priorities: repeated measures, mixed effects, missingness, supplemental exam, rendering and review.
 
 Chapter 10 and supplemental assessments now drafted. The 9 core exams remain unchanged; four additional assessments cover chapters 8–10. Remaining: full scientific and bilingual editorial review, CMS rendering and course registration. The course is introductory with applied extensions, not a comprehensive graduate statistics curriculum.
+
+Software lab extension: common Python/R/SPSS scripts and advanced Python mixed-model/MI lab added. Verify Python/R CI and separately execute SPSS in a licensed installation. Full scientific review and visual CMS audit remain pending.
