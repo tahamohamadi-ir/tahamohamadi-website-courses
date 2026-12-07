@@ -1,0 +1,1870 @@
+@@@ bundle
+version: 2
+course: "discrete-mathematics"
+@@@
+@@@ chapter
+slug: "ch8"
+position: 8
+source_ref: "MIT 6.1200J Spring 2024 Unit 2 (Lectures 4,6,7); Levin DMOI 4e Chapter 4; original supplemental proofs"
+@@@
+@@@ fa
+title: "روابط بازگشتی و تحلیل الگوریتم"
+summary: "دنباله، بازگشت، کران مجانبی، تقسیم و حل و درستی الگوریتم."
+@@@
+@@@ en
+title: "Recurrences and algorithm analysis"
+summary: "Sequences, recurrences, asymptotics, divide and conquer, correctness."
+@@@
+@@@ lesson
+slug: "sequences-and-sums"
+chapter: "ch8"
+minutes: 55
+source_ref: "MIT 6.1200J Spring 2024 Unit 2 (Lectures 4,6,7); Levin DMOI 4e Chapter 4; original supplemental proofs"
+concepts: ["sequence","partial-sum","arithmetic-sequence","geometric-sequence","telescoping-sum"]
+requires: ["recursive-definitions","strong-induction","sum-product-rules"]
+@@@
+@@@ fa
+title: "دنباله‌ها و مجموع‌های متناهی"
+summary: "دنباله تابعی از شاخص‌های صحیح است؛ جمع جزئی اطلاعات تجمعی را نگه می‌دارد."
+objectives: ["فرمول یا شرط اصلی درستی را استنتاج کن.","مثال جدید را با فرض‌های مشخص حل و کنترل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch8-l01-p1"
+type: "tf"
+answer: false
+tags: ["sequence"]
+prompt: "آیا مشاهده سه جمله فرمول دنباله را یکتا می‌کند؟"
+explain: "دنباله‌های متفاوت می‌توانند پیشوند مشترک داشته باشند."
+```
+
+:::reveal
+دنباله‌های متفاوت می‌توانند پیشوند مشترک داشته باشند.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+دنباله تابعی از شاخص‌های صحیح است؛ جمع جزئی اطلاعات تجمعی را نگه می‌دارد.
+:::
+
+:::stage
+```widget formula
+id: "ch8-l01-s1"
+tex: "S_{\\var{n}}=3\\var{n}+2\\var{n}(\\var{n}-1)"
+params: {"n":[0,12,1,6]}
+caption: "ورودی‌ها را تغییر بده، فرمول نمایش‌داده‌شده را دستی حساب کن و با روش درس کنترل کن."
+alt: "ورودی‌ها را تغییر بده، فرمول نمایش‌داده‌شده را دستی حساب کن و با روش درس کنترل کن."
+```
+
+```widget scene
+id: "ch8-l01-s2"
+w: 420
+h: 235
+params: {"sumstep":[0,6,1,4]}
+items: [{"rect":[25,165,40,15],"fill":1,"o":"max(0,min(1,sumstep-0))"},{"text":[45,195,"0"],"c":"ink","size":12},{"text":[45,157,"3"],"c":"ink","o":"max(0,min(1,sumstep-0))"},{"rect":[85,145,40,35],"fill":1,"o":"max(0,min(1,sumstep-1))"},{"text":[105,195,"1"],"c":"ink","size":12},{"text":[105,137,"7"],"c":"ink","o":"max(0,min(1,sumstep-1))"},{"rect":[145,125,40,55],"fill":1,"o":"max(0,min(1,sumstep-2))"},{"text":[165,195,"2"],"c":"ink","size":12},{"text":[165,117,"11"],"c":"ink","o":"max(0,min(1,sumstep-2))"},{"rect":[205,105,40,75],"fill":1,"o":"max(0,min(1,sumstep-3))"},{"text":[225,195,"3"],"c":"ink","size":12},{"text":[225,97,"15"],"c":"ink","o":"max(0,min(1,sumstep-3))"},{"rect":[265,85,40,95],"fill":1,"o":"max(0,min(1,sumstep-4))"},{"text":[285,195,"4"],"c":"ink","size":12},{"text":[285,77,"19"],"c":"ink","o":"max(0,min(1,sumstep-4))"},{"rect":[325,65,40,115],"fill":1,"o":"max(0,min(1,sumstep-5))"},{"text":[345,195,"5"],"c":"ink","size":12},{"text":[345,57,"23"],"c":"ink","o":"max(0,min(1,sumstep-5))"},{"line":[15,180,390,180],"c":"muted"},{"text":[210,32,"S = {3*sumstep+2*sumstep*(sumstep-1)|0}"],"c":"ink","size":17,"bold":true}]
+labels: {"sumstep":"تعداد جمله‌ها"}
+caption: "میله‌های ۳،۷،۱۱،۱۵،۱۹،۲۳ به ترتیب ظاهر می‌شوند؛ مجموع تجمعی نمایش داده می‌شود."
+alt: "میله‌های ۳،۷،۱۱،۱۵،۱۹،۲۳ به ترتیب ظاهر می‌شوند؛ مجموع تجمعی نمایش داده می‌شود."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+با شاخص آغاز صفر، دنباله حسابی $a_n=a_0+nd$ و هندسی $a_n=a_0r^n$ است (توان صفر برابر یک). مجموع n جمله حسابی از شاخص صفر برابر $na_0+d n(n-1)/2$ است؛ با جفت کردن جمله اول و آخر، دو برابر مجموع برابر n ضرب در مجموع آن دو می‌شود. برای $r\ne1$، $S_n=\sum_{k=0}^{n-1}r^k=(1-r^n)/(1-r)$، زیرا S_n−rS_n=1−r^n. اگر r=1، مجموع n است؛ n=0 مجموع تهی صفر. مجموع تلسکوپی $\sum_{k=1}^n(b_k-b_{k-1})=b_n-b_0$ با حذف جمله‌های میانی ثابت می‌شود. رابطه $a_n=S_{n+1}-S_n$ برای $S_n=\sum_{k=0}^{n-1}a_k$ برقرار است. از استقرا برای کنترل فرمول بسته استفاده کن؛ مشاهده چند جمله الگو را اثبات نمی‌کند.
+:::
+
+## مثال حل‌شده
+
+::::example
+مجموع ۶ جمله نخست ۳،۷،۱۱،... را بیاب.
+
+:::solution
+1. a₀=3، d=4 و a₅=23.
+2. 6(3+23)/2=78.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+شاخص آخر n−1 است نه n. فرمول هندسی با مخرج 1−r برای r=1 قابل استفاده نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch8-l01-q1"
+type: "numeric"
+answer: 21
+tags: ["sequence"]
+tol: 0.000001
+prompt: "مجموع ۱ تا ۶؟"
+explain: "6×7/2=21."
+```
+
+```quiz
+id: "ch8-l01-q2"
+type: "mcq"
+answer: 1
+tags: ["sequence"]
+prompt: "مجموع تهی چیست؟"
+explain: "صفر عنصر خنثی جمع است."
+choices: ["1","0","تعریف نشده"]
+```
+
+```quiz
+id: "ch8-l01-q3"
+type: "numeric"
+answer: 31
+tags: ["sequence"]
+tol: 0.000001
+prompt: "مجموع 2^k برای k=0 تا 4؟"
+explain: "32−1=31."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch8-l01-q4"
+type: "numeric"
+answer: 24
+tags: ["sequence"]
+tol: 0.000001
+prompt: "مجموع (k²−(k−1)²) برای k=2 تا 5؟"
+explain: "25−1=24."
+```
+
+:::hint
+جمله‌های میانی را حذف کن.
+:::
+:::hint
+کران آغاز k=2 است.
+:::
+:::solution
+1. 4−1+9−4+16−9+25−16.
+2. 25−1=24.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **آیا مشاهده سه جمله فرمول دنباله را یکتا می‌کند؟** دنباله‌های متفاوت می‌توانند پیشوند مشترک داشته باشند.
+- **مجموع ۱ تا ۶؟** 6×7/2=21.
+- **مجموع تهی چیست؟** صفر عنصر خنثی جمع است.
+:::
+
+```cards
+- {"id":"ch8-l01-c1","kind":"why","q":"آیا مشاهده سه جمله فرمول دنباله را یکتا می‌کند؟","a":"دنباله‌های متفاوت می‌توانند پیشوند مشترک داشته باشند."}
+- {"id":"ch8-l01-c2","kind":"apply","q":"مجموع ۱ تا ۶؟","a":"6×7/2=21."}
+- {"id":"ch8-l01-c3","kind":"apply","q":"مجموع تهی چیست؟","a":"صفر عنصر خنثی جمع است."}
+```
+
+@@@ en
+title: "Sequences and finite sums"
+summary: "A sequence maps integer indices to values; partial sums accumulate them."
+objectives: ["Derive the main formula or correctness condition.","Solve and verify a new example using the stated assumptions."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch8-l01-p1"
+prompt: "Do three observed terms uniquely determine a sequence?"
+explain: "Different sequences can share a prefix."
+```
+
+:::reveal
+Different sequences can share a prefix.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+A sequence maps integer indices to values; partial sums accumulate them.
+:::
+
+:::stage
+```widget formula
+id: "ch8-l01-s1"
+caption: "Change the inputs, evaluate the displayed formula manually and check the worked method."
+alt: "Change the inputs, evaluate the displayed formula manually and check the worked method."
+```
+
+```widget scene
+id: "ch8-l01-s2"
+labels: {"sumstep":"Number of terms"}
+caption: "Bars 3,7,11,15,19,23 appear in order; the cumulative sum is shown."
+alt: "Bars 3,7,11,15,19,23 appear in order; the cumulative sum is shown."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+With zero-based indexing, arithmetic sequences satisfy $a_n=a_0+nd$ and geometric sequences $a_n=a_0r^n$ (zeroth power is one). The first n arithmetic terms sum to $na_0+d n(n-1)/2$: pairing the sum with its reversal gives n times the sum of first and last. For $r\ne1$, $S_n=\sum_{k=0}^{n-1}r^k=(1-r^n)/(1-r)$ since S_n−rS_n=1−r^n. For r=1 the sum is n; n=0 gives the empty sum zero. Telescoping $\sum_{k=1}^n(b_k-b_{k-1})=b_n-b_0$ follows by cancellation. With $S_n=\sum_{k=0}^{n-1}a_k$, $a_n=S_{n+1}-S_n$. Verify closed forms by induction; a few observed terms do not prove a pattern.
+:::
+
+## Worked example
+
+::::example
+Sum the first six terms of 3,7,11,... .
+
+:::solution
+1. a₀=3, d=4 and a₅=23.
+2. 6(3+23)/2=78.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Last index is n−1, not n. The geometric quotient is undefined at r=1.
+:::
+
+## Check
+
+```quiz
+id: "ch8-l01-q1"
+prompt: "Sum of integers 1 through 6?"
+explain: "6×7/2=21."
+```
+
+```quiz
+id: "ch8-l01-q2"
+prompt: "What is the empty sum?"
+explain: "Zero is the additive identity."
+choices: ["1","0","Undefined"]
+```
+
+```quiz
+id: "ch8-l01-q3"
+prompt: "Sum 2^k for k=0 through 4?"
+explain: "32−1=31."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch8-l01-q4"
+prompt: "Sum (k²−(k−1)²) for k=2 through 5?"
+explain: "25−1=24."
+```
+
+:::hint
+Cancel interior terms.
+:::
+:::hint
+The first index is k=2.
+:::
+:::solution
+1. 4−1+9−4+16−9+25−16.
+2. 25−1=24.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Do three observed terms uniquely determine a sequence?** Different sequences can share a prefix.
+- **Sum of integers 1 through 6?** 6×7/2=21.
+- **What is the empty sum?** Zero is the additive identity.
+:::
+
+```cards
+- {"id":"ch8-l01-c1","q":"Do three observed terms uniquely determine a sequence?","a":"Different sequences can share a prefix."}
+- {"id":"ch8-l01-c2","q":"Sum of integers 1 through 6?","a":"6×7/2=21."}
+- {"id":"ch8-l01-c3","q":"What is the empty sum?","a":"Zero is the additive identity."}
+```
+
+@@@ lesson
+slug: "linear-recurrences"
+chapter: "ch8"
+minutes: 55
+source_ref: "MIT 6.1200J Spring 2024 Unit 2 (Lectures 4,6,7); Levin DMOI 4e Chapter 4; original supplemental proofs"
+concepts: ["linear-recurrence","homogeneous-recurrence","nonhomogeneous-recurrence","initial-condition","recurrence-order"]
+requires: ["sequences-and-sums"]
+@@@
+@@@ fa
+title: "روابط بازگشتی خطی"
+summary: "رابطه بازگشتی قانون انتقال و شرایط اولیه نقطه شروع هستند."
+objectives: ["فرمول یا شرط اصلی درستی را استنتاج کن.","مثال جدید را با فرض‌های مشخص حل و کنترل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch8-l02-p1"
+type: "tf"
+answer: true
+tags: ["linear-recurrence"]
+prompt: "آیا مجموع دو جواب همگن خطی نیز جواب است؟"
+explain: "از خطی بودن."
+```
+
+:::reveal
+از خطی بودن.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+رابطه بازگشتی قانون انتقال و شرایط اولیه نقطه شروع هستند.
+:::
+
+:::stage
+```widget formula
+id: "ch8-l02-s1"
+tex: "a_{\\var{n}}=5\\cdot2^{\\var{n}}-3"
+params: {"n":[0,8,1,3]}
+caption: "ورودی‌ها را تغییر بده، فرمول نمایش‌داده‌شده را دستی حساب کن و با روش درس کنترل کن."
+alt: "ورودی‌ها را تغییر بده، فرمول نمایش‌داده‌شده را دستی حساب کن و با روش درس کنترل کن."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+رابطه خطی مرتبه k با ضرایب ثابت $a_n=c_1a_{n-1}+\cdots+c_ka_{n-k}+f(n)$ برای n≥k و c_k≠0 است. اگر f=0 همگن است. k مقدار آغازین دقیقاً یک دنباله تعیین می‌کنند: هر جمله بعدی از جمله‌های معلوم به دست می‌آید؛ یکتایی با استقرا. مجموعه جواب‌های همگن روی اعداد حقیقی فضای برداری است، چون ترکیب خطی معادله را حفظ می‌کند. تفاضل دو جواب ناهمگن همگن است؛ اگر p جواب خاص باشد، همه جواب‌ها p+h هستند. برای مرتبه اول $a_n=ra_{n-1}+b$، اگر r≠1 نقطه ثابت $s=b/(1-r)$ است و $a_n-s=r(a_{n-1}-s)$، پس $a_n=s+(a_0-s)r^n$. برای r=1، $a_n=a_0+nb$. این مدل ساده رشد با ورودی ثابت است؛ پیش‌بینی تجربی نیازمند اعتبارسنجی فرض‌هاست.
+:::
+
+## مثال حل‌شده
+
+::::example
+a₀=2 و aₙ=2aₙ₋₁+3 را حل کن.
+
+:::solution
+1. s=−3؛ aₙ+3=2(aₙ₋₁+3).
+2. aₙ=5×2^n−3؛ a₁=7 و a₂=17.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+مرتبه رابطه با بزرگ‌ترین فاصله شاخص دارای ضریب ناصفر تعیین می‌شود. غیرخطی بودن با ناهمگن بودن یکی نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch8-l02-q1"
+type: "numeric"
+answer: 2
+tags: ["linear-recurrence"]
+tol: 0.000001
+prompt: "مرتبه aₙ=3aₙ₋₁−aₙ₋₂؟"
+explain: "بزرگ‌ترین فاصله دو."
+```
+
+```quiz
+id: "ch8-l02-q2"
+type: "mcq"
+answer: 0
+tags: ["linear-recurrence"]
+prompt: "کدام رابطه همگن خطی است؟"
+explain: "ضریب ثابت و بدون ورودی مستقل."
+choices: ["aₙ=2aₙ₋₁","aₙ=2aₙ₋₁+1","aₙ=(aₙ₋₁)²"]
+```
+
+```quiz
+id: "ch8-l02-q3"
+type: "numeric"
+answer: 37
+tags: ["linear-recurrence"]
+tol: 0.000001
+prompt: "a₃ در مثال؟"
+explain: "5×8−3=37."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch8-l02-q4"
+type: "numeric"
+answer: 14
+tags: ["linear-recurrence"]
+tol: 0.000001
+prompt: "b₀=2، bₙ=bₙ₋₁+4؛ b₃؟"
+explain: "2+3×4=14."
+```
+
+:::hint
+r=1 است؛ نقطه ثابت را به کار نبر.
+:::
+:::hint
+هر گام چهار اضافه می‌کند.
+:::
+:::solution
+1. b₁=6، b₂=10، b₃=14.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **آیا مجموع دو جواب همگن خطی نیز جواب است؟** از خطی بودن.
+- **مرتبه aₙ=3aₙ₋₁−aₙ₋₂؟** بزرگ‌ترین فاصله دو.
+- **کدام رابطه همگن خطی است؟** ضریب ثابت و بدون ورودی مستقل.
+:::
+
+```cards
+- {"id":"ch8-l02-c1","kind":"why","q":"آیا مجموع دو جواب همگن خطی نیز جواب است؟","a":"از خطی بودن."}
+- {"id":"ch8-l02-c2","kind":"apply","q":"مرتبه aₙ=3aₙ₋₁−aₙ₋₂؟","a":"بزرگ‌ترین فاصله دو."}
+- {"id":"ch8-l02-c3","kind":"apply","q":"کدام رابطه همگن خطی است؟","a":"ضریب ثابت و بدون ورودی مستقل."}
+```
+
+@@@ en
+title: "Linear recurrences"
+summary: "A recurrence is a transition law; initial conditions specify the start."
+objectives: ["Derive the main formula or correctness condition.","Solve and verify a new example using the stated assumptions."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch8-l02-p1"
+prompt: "Is the sum of homogeneous linear solutions also a solution?"
+explain: "By linearity."
+```
+
+:::reveal
+By linearity.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+A recurrence is a transition law; initial conditions specify the start.
+:::
+
+:::stage
+```widget formula
+id: "ch8-l02-s1"
+caption: "Change the inputs, evaluate the displayed formula manually and check the worked method."
+alt: "Change the inputs, evaluate the displayed formula manually and check the worked method."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+A constant-coefficient linear recurrence of order k is $a_n=c_1a_{n-1}+\cdots+c_ka_{n-k}+f(n)$ for n≥k and c_k≠0. It is homogeneous if f=0. The k initial values determine exactly one sequence: each next term follows from known terms, and uniqueness follows by induction. Homogeneous solutions over the reals form a vector space by linearity. The difference of two nonhomogeneous solutions is homogeneous; given particular solution p, every solution is p+h. For first order $a_n=ra_{n-1}+b$ with r≠1, fixed point $s=b/(1-r)$ gives $a_n-s=r(a_{n-1}-s)$, hence $a_n=s+(a_0-s)r^n$. For r=1, $a_n=a_0+nb$. This is a simple constant-input growth model; empirical prediction requires validating assumptions.
+:::
+
+## Worked example
+
+::::example
+Solve a₀=2 and aₙ=2aₙ₋₁+3.
+
+:::solution
+1. s=−3; aₙ+3=2(aₙ₋₁+3).
+2. aₙ=5×2^n−3; a₁=7 and a₂=17.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Order is the largest lag with nonzero coefficient. Nonlinear is not the same as nonhomogeneous.
+:::
+
+## Check
+
+```quiz
+id: "ch8-l02-q1"
+prompt: "Order of aₙ=3aₙ₋₁−aₙ₋₂?"
+explain: "Largest lag two."
+```
+
+```quiz
+id: "ch8-l02-q2"
+prompt: "Which recurrence is linear homogeneous?"
+explain: "Constant coefficient and no independent input."
+choices: ["aₙ=2aₙ₋₁","aₙ=2aₙ₋₁+1","aₙ=(aₙ₋₁)²"]
+```
+
+```quiz
+id: "ch8-l02-q3"
+prompt: "a₃ in the example?"
+explain: "5×8−3=37."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch8-l02-q4"
+prompt: "b₀=2, bₙ=bₙ₋₁+4; b₃?"
+explain: "2+3×4=14."
+```
+
+:::hint
+r=1; do not use fixed-point division.
+:::
+:::hint
+Each step adds four.
+:::
+:::solution
+1. b₁=6, b₂=10, b₃=14.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Is the sum of homogeneous linear solutions also a solution?** By linearity.
+- **Order of aₙ=3aₙ₋₁−aₙ₋₂?** Largest lag two.
+- **Which recurrence is linear homogeneous?** Constant coefficient and no independent input.
+:::
+
+```cards
+- {"id":"ch8-l02-c1","q":"Is the sum of homogeneous linear solutions also a solution?","a":"By linearity."}
+- {"id":"ch8-l02-c2","q":"Order of aₙ=3aₙ₋₁−aₙ₋₂?","a":"Largest lag two."}
+- {"id":"ch8-l02-c3","q":"Which recurrence is linear homogeneous?","a":"Constant coefficient and no independent input."}
+```
+
+@@@ lesson
+slug: "recurrence-iteration"
+chapter: "ch8"
+minutes: 55
+source_ref: "MIT 6.1200J Spring 2024 Unit 2 (Lectures 4,6,7); Levin DMOI 4e Chapter 4; original supplemental proofs"
+concepts: ["recurrence-expansion","substitution-method","recursion-tree","partial-sum"]
+requires: ["linear-recurrences"]
+@@@
+@@@ fa
+title: "حل با بازکردن رابطه و جایگذاری"
+summary: "بازکردن رابطه نشان می‌دهد هزینه هر گام چگونه جمع می‌شود؛ جایگذاری استقرایی حدس را اثبات می‌کند."
+objectives: ["فرمول یا شرط اصلی درستی را استنتاج کن.","مثال جدید را با فرض‌های مشخص حل و کنترل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch8-l03-p1"
+type: "tf"
+answer: false
+tags: ["recurrence-expansion"]
+prompt: "آیا حدس رابطه بسته بدون کنترل پایه اثبات است؟"
+explain: "پایه برای استقرا ضروری است."
+```
+
+:::reveal
+پایه برای استقرا ضروری است.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+بازکردن رابطه نشان می‌دهد هزینه هر گام چگونه جمع می‌شود؛ جایگذاری استقرایی حدس را اثبات می‌کند.
+:::
+
+:::stage
+```widget formula
+id: "ch8-l03-s1"
+tex: "T(\\var{n})=1+\\var{n}(\\var{n}+1)"
+params: {"n":[0,10,1,4]}
+caption: "ورودی‌ها را تغییر بده، فرمول نمایش‌داده‌شده را دستی حساب کن و با روش درس کنترل کن."
+alt: "ورودی‌ها را تغییر بده، فرمول نمایش‌داده‌شده را دستی حساب کن و با روش درس کنترل کن."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای $T(n)=T(n-1)+f(n)$ با n≥1، پس از j گام $T(n)=T(n-j)+\sum_{i=0}^{j-1}f(n-i)$؛ این همانی با استقرا روی j برقرار است. j=n می‌دهد $T(n)=T(0)+\sum_{i=1}^nf(i)$. برای $a_n=ra_{n-1}+f(n)$، بازکردن مشابه $a_n=r^na_0+\sum_{j=1}^nr^{n-j}f(j)$ را می‌دهد. برای تقسیم اندازه، مثلاً n=2^k و $T(n)=T(n/2)+3$ با T(1)=2، پس از j گام T(n/2^j)+3j داریم؛ در j=k به $2+3\log_2 n$ می‌رسیم. برای n صحیح دلخواه با کف یا سقف باید تعداد دقیق گام‌ها و شرط پایه را دوباره تعیین کرد. روش جایگذاری: حدس فرمول، کنترل پایه، جایگزینی فرض در رابطه و ساده‌سازی. فیبوناچی بازگشتی ساده زیرمسئله تکراری دارد؛ ذخیره جواب‌ها یا محاسبه پایین‌به‌بالا تعداد زیرمسئله‌های متمایز را به O(n) کاهش می‌دهد؛ هزینه عملیات روی اعداد بزرگ جداست.
+:::
+
+## مثال حل‌شده
+
+::::example
+T(0)=1 و T(n)=T(n−1)+2n را حل و اثبات کن.
+
+:::solution
+1. بازکردن: 1+2(1+…+n)=1+n(n+1).
+2. پایه ۱؛ فرض T(n−1)=1+(n−1)n.
+3. افزودن 2n نتیجه 1+n(n+1) را می‌دهد.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+حدس حاصل از بازکردن را بدون بررسی شرط پایه و دامنه تعمیم نده.
+:::
+
+## سنجش
+
+```quiz
+id: "ch8-l03-q1"
+type: "numeric"
+answer: 21
+tags: ["recurrence-expansion"]
+tol: 0.000001
+prompt: "T(4) در مثال؟"
+explain: "1+4×5=21."
+```
+
+```quiz
+id: "ch8-l03-q2"
+type: "mcq"
+answer: 1
+tags: ["recurrence-expansion"]
+prompt: "کدام روش حدس را اثبات می‌کند؟"
+explain: "جایگذاری با استقرا."
+choices: ["فقط نمودار","جایگذاری استقرایی","فقط یک مقدار"]
+```
+
+```quiz
+id: "ch8-l03-q3"
+type: "numeric"
+answer: 14
+tags: ["recurrence-expansion"]
+tol: 0.000001
+prompt: "T(16) برای T(n)=T(n/2)+3 و T(1)=2؟"
+explain: "2+3×4=14."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch8-l03-q4"
+type: "numeric"
+answer: 29
+tags: ["recurrence-expansion"]
+tol: 0.000001
+prompt: "T(0)=1، T(n)=T(n−1)+n؛ T(7)؟"
+explain: "1+28=29."
+```
+
+:::hint
+جمع ۱ تا ۷ را حساب کن.
+:::
+:::hint
+مقدار پایه را اضافه کن.
+:::
+:::solution
+1. 7×8/2=28.
+2. T(7)=29.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **آیا حدس رابطه بسته بدون کنترل پایه اثبات است؟** پایه برای استقرا ضروری است.
+- **T(4) در مثال؟** 1+4×5=21.
+- **کدام روش حدس را اثبات می‌کند؟** جایگذاری با استقرا.
+:::
+
+```cards
+- {"id":"ch8-l03-c1","kind":"why","q":"آیا حدس رابطه بسته بدون کنترل پایه اثبات است؟","a":"پایه برای استقرا ضروری است."}
+- {"id":"ch8-l03-c2","kind":"apply","q":"T(4) در مثال؟","a":"1+4×5=21."}
+- {"id":"ch8-l03-c3","kind":"apply","q":"کدام روش حدس را اثبات می‌کند؟","a":"جایگذاری با استقرا."}
+```
+
+@@@ en
+title: "Solving recurrences by expansion and substitution"
+summary: "Expansion exposes accumulated cost; inductive substitution proves a conjecture."
+objectives: ["Derive the main formula or correctness condition.","Solve and verify a new example using the stated assumptions."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch8-l03-p1"
+prompt: "Is a guessed closed form without a base check a proof?"
+explain: "Induction requires a base."
+```
+
+:::reveal
+Induction requires a base.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Expansion exposes accumulated cost; inductive substitution proves a conjecture.
+:::
+
+:::stage
+```widget formula
+id: "ch8-l03-s1"
+caption: "Change the inputs, evaluate the displayed formula manually and check the worked method."
+alt: "Change the inputs, evaluate the displayed formula manually and check the worked method."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For $T(n)=T(n-1)+f(n)$, n≥1, after j steps $T(n)=T(n-j)+\sum_{i=0}^{j-1}f(n-i)$ by induction on j. Setting j=n gives $T(n)=T(0)+\sum_{i=1}^nf(i)$. Similarly $a_n=ra_{n-1}+f(n)$ expands to $a_n=r^na_0+\sum_{j=1}^nr^{n-j}f(j)$. For size reduction, e.g. n=2^k and $T(n)=T(n/2)+3$, T(1)=2, after j steps obtain T(n/2^j)+3j; at j=k this gives $2+3\log_2 n$. For arbitrary integer n with floors or ceilings, recompute exact step counts and base conditions. Substitution: conjecture a formula, verify base, insert inductive hypothesis and simplify. Naive recursive Fibonacci repeats subproblems; memoization or bottom-up computation reduces distinct subproblems to O(n); large-integer arithmetic costs are separate.
+:::
+
+## Worked example
+
+::::example
+Solve and prove T(0)=1 and T(n)=T(n−1)+2n.
+
+:::solution
+1. Expansion: 1+2(1+…+n)=1+n(n+1).
+2. Base 1; assume T(n−1)=1+(n−1)n.
+3. Adding 2n gives 1+n(n+1).
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not generalize an expansion without checking base and domain.
+:::
+
+## Check
+
+```quiz
+id: "ch8-l03-q1"
+prompt: "T(4) in the example?"
+explain: "1+4×5=21."
+```
+
+```quiz
+id: "ch8-l03-q2"
+prompt: "Which method proves the conjecture?"
+explain: "Inductive substitution."
+choices: ["Plot only","Inductive substitution","One value only"]
+```
+
+```quiz
+id: "ch8-l03-q3"
+prompt: "T(16) for T(n)=T(n/2)+3 and T(1)=2?"
+explain: "2+3×4=14."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch8-l03-q4"
+prompt: "T(0)=1, T(n)=T(n−1)+n; T(7)?"
+explain: "1+28=29."
+```
+
+:::hint
+Sum 1 through 7.
+:::
+:::hint
+Add the base value.
+:::
+:::solution
+1. 7×8/2=28.
+2. T(7)=29.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Is a guessed closed form without a base check a proof?** Induction requires a base.
+- **T(4) in the example?** 1+4×5=21.
+- **Which method proves the conjecture?** Inductive substitution.
+:::
+
+```cards
+- {"id":"ch8-l03-c1","q":"Is a guessed closed form without a base check a proof?","a":"Induction requires a base."}
+- {"id":"ch8-l03-c2","q":"T(4) in the example?","a":"1+4×5=21."}
+- {"id":"ch8-l03-c3","q":"Which method proves the conjecture?","a":"Inductive substitution."}
+```
+
+@@@ lesson
+slug: "characteristic-roots"
+chapter: "ch8"
+minutes: 55
+source_ref: "MIT 6.1200J Spring 2024 Unit 2 (Lectures 4,6,7); Levin DMOI 4e Chapter 4; original supplemental proofs"
+concepts: ["characteristic-polynomial","characteristic-root","repeated-root","particular-solution"]
+requires: ["recurrence-iteration"]
+@@@
+@@@ fa
+title: "ریشه‌های مشخصه و جواب بسته"
+summary: "توان r^n را در رابطه همگن امتحان می‌کنیم؛ شرط سازگاری به یک معادله جبری تبدیل می‌شود."
+objectives: ["فرمول یا شرط اصلی درستی را استنتاج کن.","مثال جدید را با فرض‌های مشخص حل و کنترل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch8-l04-p1"
+type: "tf"
+answer: true
+tags: ["characteristic-polynomial"]
+prompt: "آیا nr^n در حالت ریشه مضاعف ناصفر جواب همگن است؟"
+explain: "با جایگذاری مستقیم."
+```
+
+:::reveal
+با جایگذاری مستقیم.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+توان r^n را در رابطه همگن امتحان می‌کنیم؛ شرط سازگاری به یک معادله جبری تبدیل می‌شود.
+:::
+
+:::stage
+```widget formula
+id: "ch8-l04-s1"
+tex: "a_{\\var{n}}=(1+\\var{n})2^{\\var{n}}"
+params: {"n":[0,8,1,3]}
+caption: "ورودی‌ها را تغییر بده، فرمول نمایش‌داده‌شده را دستی حساب کن و با روش درس کنترل کن."
+alt: "ورودی‌ها را تغییر بده، فرمول نمایش‌داده‌شده را دستی حساب کن و با روش درس کنترل کن."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای $a_n=pa_{n-1}+qa_{n-2}$ با q≠0 و n≥2، چندجمله‌ای مشخصه $r^2-pr-q=0$ است. ریشه‌ها ناصفرند. اگر r₁,r₂ متمایز باشند، $a_n=Ar_1^n+Br_2^n$؛ هر پایه با جایگذاری جواب است و دستگاه اولیه A+B=a₀، Ar₁+Br₂=a₁ دترمینان r₂−r₁ ناصفر دارد. یکتایی رابطه کامل بودن جواب را ثابت می‌کند. اگر ریشه مضاعف r باشد، p=2r و q=−r²؛ هم r^n و هم nr^n جواب‌اند، زیرا $2r(n-1)r^{n-1}-r^2(n-2)r^{n-2}=nr^n$. بنابراین $(A+Bn)r^n$ با A=a₀ و B=a₁/r−A همه جواب‌ها را می‌دهد. برای ضرایب حقیقی و ریشه مختلط مزدوج $\rho e^{\pm i\theta}$، ترکیب حقیقی $\rho^n(C\cos n\theta+D\sin n\theta)$ است؛ از فرمول اویلر و شرایط اولیه نتیجه می‌شود. اگر q=0 مسئله مرتبه اول است. برای ناهمگن، ابتدا جواب خاص پیدا و جواب همگن را اضافه کن؛ حدس جواب خاص باید جایگذاری شود، و در هم‌پوشانی با جواب همگن به اصلاح نیاز دارد.
+:::
+
+## مثال حل‌شده
+
+::::example
+a₀=1، a₁=4، aₙ=4aₙ₋₁−4aₙ₋₂ را حل کن.
+
+:::solution
+1. معادله (r−2)²=0؛ ریشه مضاعف ۲.
+2. aₙ=(A+Bn)2^n؛ A=1 و 2(1+B)=4 پس B=1.
+3. aₙ=(1+n)2^n؛ a₂=12.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+برای ریشه مضاعف دو نسخه از r^n مستقل نیستند؛ عامل n ضروری است. روش مشخصه برای هر رابطه غیرخطی یا ضرایب متغیر معتبر نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch8-l04-q1"
+type: "numeric"
+answer: 2
+tags: ["characteristic-polynomial"]
+tol: 0.000001
+prompt: "ریشه مضاعف r²−4r+4؟"
+explain: "(r−2)²."
+```
+
+```quiz
+id: "ch8-l04-q2"
+type: "mcq"
+answer: 1
+tags: ["characteristic-polynomial"]
+prompt: "برای ریشه‌های 2 و 3 فرم جواب؟"
+explain: "ترکیب دو پایه مستقل."
+choices: ["A(2+3)^n","A2^n+B3^n","(A+Bn)2^n"]
+```
+
+```quiz
+id: "ch8-l04-q3"
+type: "numeric"
+answer: 32
+tags: ["characteristic-polynomial"]
+tol: 0.000001
+prompt: "a₃ در مثال؟"
+explain: "4×8=32."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch8-l04-q4"
+type: "numeric"
+answer: 13
+tags: ["characteristic-polynomial"]
+tol: 0.000001
+prompt: "a₀=2، a₁=5، aₙ=5aₙ₋₁−6aₙ₋₂؛ a₂؟"
+explain: "25−12=13."
+```
+
+:::hint
+ریشه‌ها ۲ و ۳ هستند.
+:::
+:::hint
+A+B=2 و 2A+3B=5.
+:::
+:::solution
+1. A=B=1.
+2. a₂=4+9=13؛ کنترل مستقیم 25−12.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **آیا nr^n در حالت ریشه مضاعف ناصفر جواب همگن است؟** با جایگذاری مستقیم.
+- **ریشه مضاعف r²−4r+4؟** (r−2)².
+- **برای ریشه‌های 2 و 3 فرم جواب؟** ترکیب دو پایه مستقل.
+:::
+
+```cards
+- {"id":"ch8-l04-c1","kind":"why","q":"آیا nr^n در حالت ریشه مضاعف ناصفر جواب همگن است؟","a":"با جایگذاری مستقیم."}
+- {"id":"ch8-l04-c2","kind":"apply","q":"ریشه مضاعف r²−4r+4؟","a":"(r−2)²."}
+- {"id":"ch8-l04-c3","kind":"apply","q":"برای ریشه‌های 2 و 3 فرم جواب؟","a":"ترکیب دو پایه مستقل."}
+```
+
+@@@ en
+title: "Characteristic roots and closed forms"
+summary: "Try r^n in a homogeneous recurrence; compatibility becomes an algebraic equation."
+objectives: ["Derive the main formula or correctness condition.","Solve and verify a new example using the stated assumptions."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch8-l04-p1"
+prompt: "Does nr^n solve the homogeneous recurrence for a nonzero repeated root?"
+explain: "By direct substitution."
+```
+
+:::reveal
+By direct substitution.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Try r^n in a homogeneous recurrence; compatibility becomes an algebraic equation.
+:::
+
+:::stage
+```widget formula
+id: "ch8-l04-s1"
+caption: "Change the inputs, evaluate the displayed formula manually and check the worked method."
+alt: "Change the inputs, evaluate the displayed formula manually and check the worked method."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For $a_n=pa_{n-1}+qa_{n-2}$ with q≠0, n≥2, the characteristic polynomial is $r^2-pr-q=0$. Roots are nonzero. Distinct roots r₁,r₂ give $a_n=Ar_1^n+Br_2^n$: each basis satisfies the recurrence, and initial equations A+B=a₀, Ar₁+Br₂=a₁ have nonzero determinant r₂−r₁. Uniqueness proves completeness. For repeated root r, p=2r and q=−r²; both r^n and nr^n solve since $2r(n-1)r^{n-1}-r^2(n-2)r^{n-2}=nr^n$. Thus $(A+Bn)r^n$ with A=a₀ and B=a₁/r−A gives all solutions. For real coefficients with conjugate complex roots $\rho e^{\pm i\theta}$, real combinations are $\rho^n(C\cos n\theta+D\sin n\theta)$, by Euler's formula and initial values. If q=0 reduce to first order. For nonhomogeneous recurrences find a particular solution then add the homogeneous one; check a guessed particular solution by substitution and modify it if it overlaps the homogeneous solution.
+:::
+
+## Worked example
+
+::::example
+Solve a₀=1, a₁=4, aₙ=4aₙ₋₁−4aₙ₋₂.
+
+:::solution
+1. Equation (r−2)²=0; repeated root 2.
+2. aₙ=(A+Bn)2^n; A=1 and 2(1+B)=4 so B=1.
+3. aₙ=(1+n)2^n; a₂=12.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Two copies of r^n are not independent for a repeated root; the factor n matters. The method is not general for nonlinear or variable-coefficient recurrences.
+:::
+
+## Check
+
+```quiz
+id: "ch8-l04-q1"
+prompt: "Repeated root of r²−4r+4?"
+explain: "(r−2)²."
+```
+
+```quiz
+id: "ch8-l04-q2"
+prompt: "Solution form for roots 2 and 3?"
+explain: "Linear combination of independent bases."
+choices: ["A(2+3)^n","A2^n+B3^n","(A+Bn)2^n"]
+```
+
+```quiz
+id: "ch8-l04-q3"
+prompt: "a₃ in example?"
+explain: "4×8=32."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch8-l04-q4"
+prompt: "a₀=2, a₁=5, aₙ=5aₙ₋₁−6aₙ₋₂; a₂?"
+explain: "25−12=13."
+```
+
+:::hint
+Roots are 2 and 3.
+:::
+:::hint
+A+B=2 and 2A+3B=5.
+:::
+:::solution
+1. A=B=1.
+2. a₂=4+9=13; direct check 25−12.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Does nr^n solve the homogeneous recurrence for a nonzero repeated root?** By direct substitution.
+- **Repeated root of r²−4r+4?** (r−2)².
+- **Solution form for roots 2 and 3?** Linear combination of independent bases.
+:::
+
+```cards
+- {"id":"ch8-l04-c1","q":"Does nr^n solve the homogeneous recurrence for a nonzero repeated root?","a":"By direct substitution."}
+- {"id":"ch8-l04-c2","q":"Repeated root of r²−4r+4?","a":"(r−2)²."}
+- {"id":"ch8-l04-c3","q":"Solution form for roots 2 and 3?","a":"Linear combination of independent bases."}
+```
+
+@@@ lesson
+slug: "asymptotic-notation"
+chapter: "ch8"
+minutes: 55
+source_ref: "MIT 6.1200J Spring 2024 Unit 2 (Lectures 4,6,7); Levin DMOI 4e Chapter 4; original supplemental proofs"
+concepts: ["big-o","big-omega","big-theta","little-o","worst-case-complexity"]
+requires: ["characteristic-roots"]
+@@@
+@@@ fa
+title: "تحلیل مجانبی و مرتبه رشد"
+summary: "مرتبه رشد از ضرایب و اندازه کوچک مستقل است؛ تعریف با ثابت و آستانه دقیق می‌شود."
+objectives: ["فرمول یا شرط اصلی درستی را استنتاج کن.","مثال جدید را با فرض‌های مشخص حل و کنترل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch8-l05-p1"
+type: "tf"
+answer: false
+tags: ["big-o"]
+prompt: "آیا Big O همیشه یعنی بدترین حالت؟"
+explain: "نوع کران مستقل از نوع هزینه است."
+```
+
+:::reveal
+نوع کران مستقل از نوع هزینه است.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+مرتبه رشد از ضرایب و اندازه کوچک مستقل است؛ تعریف با ثابت و آستانه دقیق می‌شود.
+:::
+
+:::stage
+```widget formula
+id: "ch8-l05-s1"
+tex: "C(\\var{n})=\\frac{\\var{n}(\\var{n}+1)}2"
+params: {"n":[1,20,1,8]}
+caption: "ورودی‌ها را تغییر بده، فرمول نمایش‌داده‌شده را دستی حساب کن و با روش درس کنترل کن."
+alt: "ورودی‌ها را تغییر بده، فرمول نمایش‌داده‌شده را دستی حساب کن و با روش درس کنترل کن."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای توابع هزینه نامنفی نهایی f,g روی صحیح‌های مثبت، $f\in O(g)$ اگر c>0 و n₀ وجود داشته باشند که برای همه n≥n₀، f(n)≤cg(n). تعریف $\Omega$ با f(n)≥cg(n) و $\Theta$ با هر دو کران (ثابت‌های مثبت جداگانه) است. $f\in o(g)$ یعنی برای هر ε>0 نهایتاً f(n)≤εg(n) (فرض g نهایتاً مثبت). مثال $3n^2+7n+2\in\Theta(n^2)$: برای n≥1 بین 3n² و 12n² است. ترتیب رشد برای n بزرگ: 1، log n، n، n log n، n²، 2^n، n!؛ هر مورد نسبت به بعدی little-o است. برای لگاریتم با پایه ثابت بزرگ‌تر از ۱، تغییر پایه ضریب ثابت است. اثبات نمونه n²=o(2^n): نسبت جمله‌های متوالی n²/2^n برای n≥5 حداکثر 0.72 است و به صفر می‌رسد. هزینه بدترین حالت بیشینه هزینه روی ورودی‌های اندازه n، بهترین حالت کمینه، و متوسط امید ریاضی تحت توزیع مشخص است؛ Big O مترادف بدترین حالت نیست. مدل هزینه واحد برای مقایسه عملیات پایه است؛ طول بیت اعداد و هزینه حافظه را جداگانه تعیین کن. دو حلقه مستقل متوالی هزینه جمع و حلقه‌های تودرتوی وابسته هزینه جمع تعداد تکرارهای داخلی دارند.
+:::
+
+## مثال حل‌شده
+
+::::example
+حلقه بیرونی i=1,…,n و داخلی j=1,…,i؛ تعداد اجرای بدنه و مرتبه آن؟
+
+:::solution
+1. جمع 1+…+n=n(n+1)/2.
+2. برای n≥1 بین n²/2 و n² است؛ Θ(n²).
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+O(n²) برای الگوریتم خطی هم درست است ولی کران تنگ نیست. زمان دیواری اجرای برنامه با اثبات مجانبی یکی نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch8-l05-q1"
+type: "numeric"
+answer: 55
+tags: ["big-o"]
+tol: 0.000001
+prompt: "تعداد اجرای حلقه مثال برای n=10؟"
+explain: "10×11/2=55."
+```
+
+```quiz
+id: "ch8-l05-q2"
+type: "mcq"
+answer: 2
+tags: ["big-o"]
+prompt: "کران تنگ 7n+3 چیست؟"
+explain: "رشد خطی."
+choices: ["Θ(1)","Θ(n²)","Θ(n)"]
+```
+
+```quiz
+id: "ch8-l05-q3"
+type: "tf"
+answer: true
+tags: ["big-o"]
+prompt: "آیا n عضو O(n²) است؟"
+explain: "برای n≥1، n≤n²."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch8-l05-q4"
+type: "mcq"
+answer: 1
+tags: ["big-o"]
+prompt: "کران تنگ n²+n log₂ n؟"
+explain: "برای n≥1، log₂ n≤n."
+choices: ["Θ(n log n)","Θ(n²)","Θ(2^n)"]
+```
+
+:::hint
+جمله غالب را مشخص کن.
+:::
+:::hint
+از log₂ n≤n استفاده کن.
+:::
+:::solution
+1. n²≤f(n)≤2n².
+2. با c₁=1 و c₂=2، Θ(n²).
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **آیا Big O همیشه یعنی بدترین حالت؟** نوع کران مستقل از نوع هزینه است.
+- **تعداد اجرای حلقه مثال برای n=10؟** 10×11/2=55.
+- **کران تنگ 7n+3 چیست؟** رشد خطی.
+:::
+
+```cards
+- {"id":"ch8-l05-c1","kind":"why","q":"آیا Big O همیشه یعنی بدترین حالت؟","a":"نوع کران مستقل از نوع هزینه است."}
+- {"id":"ch8-l05-c2","kind":"apply","q":"تعداد اجرای حلقه مثال برای n=10؟","a":"10×11/2=55."}
+- {"id":"ch8-l05-c3","kind":"apply","q":"کران تنگ 7n+3 چیست؟","a":"رشد خطی."}
+```
+
+@@@ en
+title: "Asymptotic notation and growth orders"
+summary: "Growth classes ignore constant factors and small sizes; constants and thresholds make this precise."
+objectives: ["Derive the main formula or correctness condition.","Solve and verify a new example using the stated assumptions."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch8-l05-p1"
+prompt: "Does Big O always mean worst case?"
+explain: "Bound type is independent of cost case."
+```
+
+:::reveal
+Bound type is independent of cost case.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Growth classes ignore constant factors and small sizes; constants and thresholds make this precise.
+:::
+
+:::stage
+```widget formula
+id: "ch8-l05-s1"
+caption: "Change the inputs, evaluate the displayed formula manually and check the worked method."
+alt: "Change the inputs, evaluate the displayed formula manually and check the worked method."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For eventually nonnegative cost functions f,g on positive integers, $f\in O(g)$ iff there exist c>0 and n₀ such that for every n≥n₀, f(n)≤cg(n). $\Omega$ reverses the inequality; $\Theta$ requires both bounds with possibly different positive constants. $f\in o(g)$ means for every ε>0 eventually f(n)≤εg(n), assuming g eventually positive. Example $3n^2+7n+2\in\Theta(n^2)$: for n≥1 it lies between 3n² and 12n². Growth hierarchy: 1, log n, n, n log n, n², 2^n, n!, each little-o of the next. Logarithms with fixed base above one differ by constant factors. Example proof n²=o(2^n): successive ratios of n²/2^n for n≥5 are at most 0.72, so it tends to zero. Worst case maximizes cost over inputs of size n, best case minimizes, average case takes expectation under a specified distribution; Big O does not mean worst case. State unit-cost assumptions; bit lengths and memory costs separately matter. Sequential loops add costs; dependent nested loops sum their actual inner iteration counts.
+:::
+
+## Worked example
+
+::::example
+Outer loop i=1,…,n and inner j=1,…,i; count body executions and classify growth.
+
+:::solution
+1. Sum 1+…+n=n(n+1)/2.
+2. For n≥1 between n²/2 and n²; Θ(n²).
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+O(n²) is also valid for linear algorithms but not tight. Wall-clock time is not an asymptotic proof.
+:::
+
+## Check
+
+```quiz
+id: "ch8-l05-q1"
+prompt: "Example body count for n=10?"
+explain: "10×11/2=55."
+```
+
+```quiz
+id: "ch8-l05-q2"
+prompt: "Tight bound for 7n+3?"
+explain: "Linear growth."
+choices: ["Θ(1)","Θ(n²)","Θ(n)"]
+```
+
+```quiz
+id: "ch8-l05-q3"
+prompt: "Is n in O(n²)?"
+explain: "For n≥1, n≤n²."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch8-l05-q4"
+prompt: "Tight bound of n²+n log₂ n?"
+explain: "For n≥1, log₂ n≤n."
+choices: ["Θ(n log n)","Θ(n²)","Θ(2^n)"]
+```
+
+:::hint
+Identify the dominant term.
+:::
+:::hint
+Use log₂ n≤n.
+:::
+:::solution
+1. n²≤f(n)≤2n².
+2. With c₁=1 and c₂=2, Θ(n²).
+:::
+::::
+
+## Summary
+
+:::summary
+- **Does Big O always mean worst case?** Bound type is independent of cost case.
+- **Example body count for n=10?** 10×11/2=55.
+- **Tight bound for 7n+3?** Linear growth.
+:::
+
+```cards
+- {"id":"ch8-l05-c1","q":"Does Big O always mean worst case?","a":"Bound type is independent of cost case."}
+- {"id":"ch8-l05-c2","q":"Example body count for n=10?","a":"10×11/2=55."}
+- {"id":"ch8-l05-c3","q":"Tight bound for 7n+3?","a":"Linear growth."}
+```
+
+@@@ lesson
+slug: "divide-and-conquer"
+chapter: "ch8"
+minutes: 55
+source_ref: "MIT 6.1200J Spring 2024 Unit 2 (Lectures 4,6,7); Levin DMOI 4e Chapter 4; original supplemental proofs"
+concepts: ["divide-and-conquer","master-theorem","branching-factor","regularity-condition","recursion-tree"]
+requires: ["asymptotic-notation"]
+@@@
+@@@ fa
+title: "تقسیم و حل و قضیه مستر"
+summary: "در درخت بازگشت، هزینه هر سطح به تعداد زیرمسئله‌ها و اندازه آن‌ها بستگی دارد."
+objectives: ["فرمول یا شرط اصلی درستی را استنتاج کن.","مثال جدید را با فرض‌های مشخص حل و کنترل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch8-l06-p1"
+type: "tf"
+answer: false
+tags: ["divide-and-conquer"]
+prompt: "آیا مستر کلاسیک روی T(n)=T(n−1)+n اعمال می‌شود؟"
+explain: "کاهش اندازه با ضریب ثابت نیست."
+```
+
+:::reveal
+کاهش اندازه با ضریب ثابت نیست.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+در درخت بازگشت، هزینه هر سطح به تعداد زیرمسئله‌ها و اندازه آن‌ها بستگی دارد.
+:::
+
+:::stage
+```widget formula
+id: "ch8-l06-s1"
+tex: "T(2^{\\var{k}})=2^{\\var{k}}(1+\\var{k})"
+params: {"k":[0,8,1,3]}
+caption: "ورودی‌ها را تغییر بده، فرمول نمایش‌داده‌شده را دستی حساب کن و با روش درس کنترل کن."
+alt: "ورودی‌ها را تغییر بده، فرمول نمایش‌داده‌شده را دستی حساب کن و با روش درس کنترل کن."
+```
+
+```widget scene
+id: "ch8-l06-s2"
+w: 420
+h: 235
+params: {"treelevel":[0,3,1,2]}
+items: [{"circle":[210,28,15],"fill":1,"o":"max(0,min(1,treelevel-0+1))"},{"text":[210,32,"8"],"c":"ink","size":12,"o":"max(0,min(1,treelevel-0+1))"},{"line":[210,28,115,83],"c":"muted","o":"max(0,min(1,treelevel-1+1))"},{"circle":[115,83,15],"fill":1,"o":"max(0,min(1,treelevel-1+1))"},{"text":[115,87,"4"],"c":"ink","size":12,"o":"max(0,min(1,treelevel-1+1))"},{"line":[210,28,305,83],"c":"muted","o":"max(0,min(1,treelevel-1+1))"},{"circle":[305,83,15],"fill":1,"o":"max(0,min(1,treelevel-1+1))"},{"text":[305,87,"4"],"c":"ink","size":12,"o":"max(0,min(1,treelevel-1+1))"},{"line":[115,83,67.5,138],"c":"muted","o":"max(0,min(1,treelevel-2+1))"},{"circle":[67.5,138,15],"fill":1,"o":"max(0,min(1,treelevel-2+1))"},{"text":[67.5,142,"2"],"c":"ink","size":12,"o":"max(0,min(1,treelevel-2+1))"},{"line":[115,83,162.5,138],"c":"muted","o":"max(0,min(1,treelevel-2+1))"},{"circle":[162.5,138,15],"fill":1,"o":"max(0,min(1,treelevel-2+1))"},{"text":[162.5,142,"2"],"c":"ink","size":12,"o":"max(0,min(1,treelevel-2+1))"},{"line":[305,83,257.5,138],"c":"muted","o":"max(0,min(1,treelevel-2+1))"},{"circle":[257.5,138,15],"fill":1,"o":"max(0,min(1,treelevel-2+1))"},{"text":[257.5,142,"2"],"c":"ink","size":12,"o":"max(0,min(1,treelevel-2+1))"},{"line":[305,83,352.5,138],"c":"muted","o":"max(0,min(1,treelevel-2+1))"},{"circle":[352.5,138,15],"fill":1,"o":"max(0,min(1,treelevel-2+1))"},{"text":[352.5,142,"2"],"c":"ink","size":12,"o":"max(0,min(1,treelevel-2+1))"},{"line":[67.5,138,43.75,193],"c":"muted","o":"max(0,min(1,treelevel-3+1))"},{"circle":[43.75,193,15],"fill":2,"o":"max(0,min(1,treelevel-3+1))"},{"text":[43.75,197,"1"],"c":"ink","size":12,"o":"max(0,min(1,treelevel-3+1))"},{"line":[67.5,138,91.25,193],"c":"muted","o":"max(0,min(1,treelevel-3+1))"},{"circle":[91.25,193,15],"fill":2,"o":"max(0,min(1,treelevel-3+1))"},{"text":[91.25,197,"1"],"c":"ink","size":12,"o":"max(0,min(1,treelevel-3+1))"},{"line":[162.5,138,138.75,193],"c":"muted","o":"max(0,min(1,treelevel-3+1))"},{"circle":[138.75,193,15],"fill":2,"o":"max(0,min(1,treelevel-3+1))"},{"text":[138.75,197,"1"],"c":"ink","size":12,"o":"max(0,min(1,treelevel-3+1))"},{"line":[162.5,138,186.25,193],"c":"muted","o":"max(0,min(1,treelevel-3+1))"},{"circle":[186.25,193,15],"fill":2,"o":"max(0,min(1,treelevel-3+1))"},{"text":[186.25,197,"1"],"c":"ink","size":12,"o":"max(0,min(1,treelevel-3+1))"},{"line":[257.5,138,233.75,193],"c":"muted","o":"max(0,min(1,treelevel-3+1))"},{"circle":[233.75,193,15],"fill":2,"o":"max(0,min(1,treelevel-3+1))"},{"text":[233.75,197,"1"],"c":"ink","size":12,"o":"max(0,min(1,treelevel-3+1))"},{"line":[257.5,138,281.25,193],"c":"muted","o":"max(0,min(1,treelevel-3+1))"},{"circle":[281.25,193,15],"fill":2,"o":"max(0,min(1,treelevel-3+1))"},{"text":[281.25,197,"1"],"c":"ink","size":12,"o":"max(0,min(1,treelevel-3+1))"},{"line":[352.5,138,328.75,193],"c":"muted","o":"max(0,min(1,treelevel-3+1))"},{"circle":[328.75,193,15],"fill":2,"o":"max(0,min(1,treelevel-3+1))"},{"text":[328.75,197,"1"],"c":"ink","size":12,"o":"max(0,min(1,treelevel-3+1))"},{"line":[352.5,138,376.25,193],"c":"muted","o":"max(0,min(1,treelevel-3+1))"},{"circle":[376.25,193,15],"fill":2,"o":"max(0,min(1,treelevel-3+1))"},{"text":[376.25,197,"1"],"c":"ink","size":12,"o":"max(0,min(1,treelevel-3+1))"}]
+labels: {"treelevel":"عمق نمایش"}
+caption: "درخت بازگشت برای n=8: در هر سطح هزینه کل ۸ است؛ سطح ۳ برگ‌ها با هزینه یک هستند. اسلایدر سطح‌های آشکار را تغییر می‌دهد."
+alt: "درخت بازگشت برای n=8: در هر سطح هزینه کل ۸ است؛ سطح ۳ برگ‌ها با هزینه یک هستند. اسلایدر سطح‌های آشکار را تغییر می‌دهد."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای n=b^k، b صحیح حداقل دو، a صحیح مثبت، $T(n)=aT(n/b)+f(n)$، T(1)=Θ(1) مثبت و f نهایتاً نامنفی. در سطح i تعداد a^i زیرمسئله اندازه n/b^i داریم؛ هزینه سطح a^i f(n/b^i)، و تعداد برگ $a^k=n^{\log_b a}$. بگذار p=log_b a. نسخه کلاسیک مستر: اگر f=O(n^{p−ε}) برای ε>0، T=Θ(n^p)؛ اگر f=Θ(n^p)، T=Θ(n^p log n)؛ اگر f=Ω(n^{p+ε}) و $af(n/b)\le cf(n)$ با 0<c<1 برای n بزرگ، T=Θ(f(n)). دلیل: در حالت اول هزینه سطح از بالا با n^p ضرب در دنباله هندسی نزولی از پایین به بالا کران می‌خورد و برگ‌ها کران پایین می‌دهند؛ در حالت دوم Θ(n^p) در هر سطح و k سطح؛ در حالت سوم هزینه سطح با ضریب c از ریشه به پایین کاهش می‌یابد، مجموع O(f(n)) و ریشه کران پایین است (تعداد ثابت سطوح نزدیک پایه نیز جذب می‌شود). این نسخه برای توان‌های b اثبات شده؛ برای کف/سقف دلخواه به نسخه معتبر یا اثبات جدا نیاز است. رابطه T(n−1)، زیرمسئله‌های نامساوی، یا f=n^p log n در هیچ‌یک از سه حالت دقیق این نسخه قرار نمی‌گیرند. نمونه f=n^p log n با جمع سطح‌ها Θ(n^p log² n) است؛ زیرا لگاریتم اندازه سطح i برابر (k−i)log b است.
+:::
+
+## مثال حل‌شده
+
+::::example
+T(1)=1، T(n)=2T(n/2)+n، n=2^k را حل کن.
+
+:::solution
+1. هر سطح غیر برگ 2^i×n/2^i=n هزینه دارد.
+2. k سطح غیر برگ و n برگ با هزینه ۱.
+3. T(n)=n(k+1)=n(1+log₂ n)، پس Θ(n log n).
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+در حالت سوم شرط منظم بودن را حذف نکن. قضیه مستر سه حالت کلاسیک همه روابط بازگشتی را پوشش نمی‌دهد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch8-l06-q1"
+type: "numeric"
+answer: 32
+tags: ["divide-and-conquer"]
+tol: 0.000001
+prompt: "T(8) در مثال؟"
+explain: "8×(1+3)=32."
+```
+
+```quiz
+id: "ch8-l06-q2"
+type: "mcq"
+answer: 1
+tags: ["divide-and-conquer"]
+prompt: "T(n)=4T(n/2)+n، کران تنگ؟"
+explain: "p=2 و f=n؛ حالت اول."
+choices: ["Θ(n)","Θ(n²)","Θ(n² log n)"]
+```
+
+```quiz
+id: "ch8-l06-q3"
+type: "numeric"
+answer: 4
+tags: ["divide-and-conquer"]
+tol: 0.000001
+prompt: "تعداد سطوح غیر برگ برای n=16 و b=2؟"
+explain: "log₂16=4."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch8-l06-q4"
+type: "mcq"
+answer: 2
+tags: ["divide-and-conquer"]
+prompt: "T(n)=2T(n/2)+n²، کران تنگ؟"
+explain: "2(n/2)²=n²/2؛ حالت سوم."
+choices: ["Θ(n)","Θ(n log n)","Θ(n²)"]
+```
+
+:::hint
+p=log₂2=1.
+:::
+:::hint
+نسبت هزینه فرزندان به والد را حساب کن.
+:::
+:::solution
+1. f=n² و ε=1.
+2. 2f(n/2)=f(n)/2؛ شرط منظم بودن برقرار است؛ Θ(n²).
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **آیا مستر کلاسیک روی T(n)=T(n−1)+n اعمال می‌شود؟** کاهش اندازه با ضریب ثابت نیست.
+- **T(8) در مثال؟** 8×(1+3)=32.
+- **T(n)=4T(n/2)+n، کران تنگ؟** p=2 و f=n؛ حالت اول.
+:::
+
+```cards
+- {"id":"ch8-l06-c1","kind":"why","q":"آیا مستر کلاسیک روی T(n)=T(n−1)+n اعمال می‌شود؟","a":"کاهش اندازه با ضریب ثابت نیست."}
+- {"id":"ch8-l06-c2","kind":"apply","q":"T(8) در مثال؟","a":"8×(1+3)=32."}
+- {"id":"ch8-l06-c3","kind":"apply","q":"T(n)=4T(n/2)+n، کران تنگ؟","a":"p=2 و f=n؛ حالت اول."}
+```
+
+@@@ en
+title: "Divide and conquer and the Master theorem"
+summary: "In a recursion tree, each level's cost depends on subproblem count and size."
+objectives: ["Derive the main formula or correctness condition.","Solve and verify a new example using the stated assumptions."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch8-l06-p1"
+prompt: "Does classical Master apply to T(n)=T(n−1)+n?"
+explain: "Size reduction is not by a fixed factor."
+```
+
+:::reveal
+Size reduction is not by a fixed factor.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+In a recursion tree, each level's cost depends on subproblem count and size.
+:::
+
+:::stage
+```widget formula
+id: "ch8-l06-s1"
+caption: "Change the inputs, evaluate the displayed formula manually and check the worked method."
+alt: "Change the inputs, evaluate the displayed formula manually and check the worked method."
+```
+
+```widget scene
+id: "ch8-l06-s2"
+labels: {"treelevel":"Visible depth"}
+caption: "Recursion tree for n=8: each level totals eight units; level 3 contains unit-cost leaves. Reveal levels with the slider."
+alt: "Recursion tree for n=8: each level totals eight units; level 3 contains unit-cost leaves. Reveal levels with the slider."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For n=b^k, integer b≥2, positive integer a, $T(n)=aT(n/b)+f(n)$, positive T(1)=Θ(1) and eventually nonnegative f. Level i has a^i subproblems of size n/b^i, costing a^i f(n/b^i); leaves number $a^k=n^{\log_b a}$. Set p=log_b a. Classical Master theorem: if f=O(n^{p−ε}) for ε>0 then T=Θ(n^p); if f=Θ(n^p) then T=Θ(n^p log n); if f=Ω(n^{p+ε}) and $af(n/b)\le cf(n)$ with 0<c<1 eventually, T=Θ(f(n)). Proof sketch: case one bounds level costs by n^p times a geometric sequence decreasing upward from leaves, which give the lower bound. Case two has Θ(n^p) per level and k levels. Case three costs shrink by factor c downward from root, giving O(f(n)) in total and root lower bound (a fixed number of near-base levels are absorbed). This proof covers powers of b; arbitrary floors/ceilings require an applicable version or separate proof. T(n−1), unequal splits, and f=n^p log n do not fit the three exact cases of this version. For f=n^p log n summing levels gives Θ(n^p log² n), since the size logarithm at level i is (k−i)log b.
+:::
+
+## Worked example
+
+::::example
+Solve T(1)=1, T(n)=2T(n/2)+n for n=2^k.
+
+:::solution
+1. Each nonleaf level costs 2^i×n/2^i=n.
+2. k nonleaf levels and n leaves of cost one.
+3. T(n)=n(k+1)=n(1+log₂ n), hence Θ(n log n).
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not omit regularity in case three. The three classical cases do not cover all recurrences.
+:::
+
+## Check
+
+```quiz
+id: "ch8-l06-q1"
+prompt: "T(8) in example?"
+explain: "8×(1+3)=32."
+```
+
+```quiz
+id: "ch8-l06-q2"
+prompt: "T(n)=4T(n/2)+n, tight bound?"
+explain: "p=2 and f=n; case one."
+choices: ["Θ(n)","Θ(n²)","Θ(n² log n)"]
+```
+
+```quiz
+id: "ch8-l06-q3"
+prompt: "Number of nonleaf levels for n=16,b=2?"
+explain: "log₂16=4."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch8-l06-q4"
+prompt: "T(n)=2T(n/2)+n², tight bound?"
+explain: "2(n/2)²=n²/2; case three."
+choices: ["Θ(n)","Θ(n log n)","Θ(n²)"]
+```
+
+:::hint
+p=log₂2=1.
+:::
+:::hint
+Compute child cost relative to parent.
+:::
+:::solution
+1. f=n² and ε=1.
+2. 2f(n/2)=f(n)/2 satisfies regularity; Θ(n²).
+:::
+::::
+
+## Summary
+
+:::summary
+- **Does classical Master apply to T(n)=T(n−1)+n?** Size reduction is not by a fixed factor.
+- **T(8) in example?** 8×(1+3)=32.
+- **T(n)=4T(n/2)+n, tight bound?** p=2 and f=n; case one.
+:::
+
+```cards
+- {"id":"ch8-l06-c1","q":"Does classical Master apply to T(n)=T(n−1)+n?","a":"Size reduction is not by a fixed factor."}
+- {"id":"ch8-l06-c2","q":"T(8) in example?","a":"8×(1+3)=32."}
+- {"id":"ch8-l06-c3","q":"T(n)=4T(n/2)+n, tight bound?","a":"p=2 and f=n; case one."}
+```
+
+@@@ lesson
+slug: "algorithm-invariants"
+chapter: "ch8"
+minutes: 55
+source_ref: "MIT 6.1200J Spring 2024 Unit 2 (Lectures 4,6,7); Levin DMOI 4e Chapter 4; original supplemental proofs"
+concepts: ["loop-invariant","partial-correctness","total-correctness","ranking-function","binary-search"]
+requires: ["divide-and-conquer"]
+@@@
+@@@ fa
+title: "ناوردا و اثبات درستی الگوریتم"
+summary: "ناوردا حقیقتی است که پیش و پس از هر تکرار برقرار می‌ماند؛ توقف نیز جداگانه ثابت می‌شود."
+objectives: ["فرمول یا شرط اصلی درستی را استنتاج کن.","مثال جدید را با فرض‌های مشخص حل و کنترل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch8-l07-p1"
+type: "tf"
+answer: false
+tags: ["loop-invariant"]
+prompt: "آیا درستی جزئی به تنهایی توقف را ثابت می‌کند؟"
+explain: "توقف شرط جداست."
+```
+
+:::reveal
+توقف شرط جداست.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+ناوردا حقیقتی است که پیش و پس از هر تکرار برقرار می‌ماند؛ توقف نیز جداگانه ثابت می‌شود.
+:::
+
+:::stage
+```widget formula
+id: "ch8-l07-s1"
+tex: "m=\\var{l}+\\left\\lfloor\\frac{\\var{h}-\\var{l}}2\\right\\rfloor"
+params: {"l":[0,4,1,1],"h":[5,12,1,9]}
+caption: "ورودی‌ها را تغییر بده، فرمول نمایش‌داده‌شده را دستی حساب کن و با روش درس کنترل کن."
+alt: "ورودی‌ها را تغییر بده، فرمول نمایش‌داده‌شده را دستی حساب کن و با روش درس کنترل کن."
+```
+
+```widget scene
+id: "ch8-l07-s2"
+w: 420
+h: 235
+params: {"searchstep":[0,3,1,0]}
+items: [{"rect":[35,90,60,55],"fill":"soft","stroke":"muted"},{"text":[65,122,"1"],"c":"ink","size":18},{"text":[65,163,"0"],"c":"muted","size":12},{"rect":[35,90,60,55],"stroke":1,"w":3,"o":"max(0,1-abs(searchstep-0))+max(0,1-abs(searchstep-1))+max(0,1-abs(searchstep-2))"},{"text":[65,78,"mid"],"c":2,"bold":true,"o":"max(0,1-abs(searchstep-2))"},{"rect":[105,90,60,55],"fill":"soft","stroke":"muted"},{"text":[135,122,"3"],"c":"ink","size":18},{"text":[135,163,"1"],"c":"muted","size":12},{"rect":[105,90,60,55],"stroke":1,"w":3,"o":"max(0,1-abs(searchstep-0))+max(0,1-abs(searchstep-1))"},{"text":[135,78,"mid"],"c":2,"bold":true,"o":"max(0,1-abs(searchstep-1))"},{"rect":[175,90,60,55],"fill":"soft","stroke":"muted"},{"text":[205,122,"3"],"c":"ink","size":18},{"text":[205,163,"2"],"c":"muted","size":12},{"rect":[175,90,60,55],"stroke":1,"w":3,"o":"max(0,1-abs(searchstep-0))"},{"text":[205,78,"mid"],"c":2,"bold":true,"o":"max(0,1-abs(searchstep-0))"},{"rect":[245,90,60,55],"fill":"soft","stroke":"muted"},{"text":[275,122,"7"],"c":"ink","size":18},{"text":[275,163,"3"],"c":"muted","size":12},{"rect":[245,90,60,55],"stroke":1,"w":3,"o":"max(0,1-abs(searchstep-0))"},{"text":[275,78,"mid"],"c":2,"bold":true,"o":"0"},{"rect":[315,90,60,55],"fill":"soft","stroke":"muted"},{"text":[345,122,"9"],"c":"ink","size":18},{"text":[345,163,"4"],"c":"muted","size":12},{"rect":[315,90,60,55],"stroke":1,"w":3,"o":"max(0,1-abs(searchstep-0))"},{"text":[345,78,"mid"],"c":2,"bold":true,"o":"0"},{"text":[210,205,"lo=0, hi=5"],"c":"ink","size":16,"o":"max(0,1-abs(searchstep-0))"},{"text":[210,205,"lo=0, hi=2"],"c":"ink","size":16,"o":"max(0,1-abs(searchstep-1))"},{"text":[210,205,"lo=0, hi=1"],"c":"ink","size":16,"o":"max(0,1-abs(searchstep-2))"},{"text":[210,205,"lo=1, hi=1"],"c":"ink","size":16,"o":"max(0,1-abs(searchstep-3))"}]
+labels: {"searchstep":"گام جست‌وجو"}
+caption: "جست‌وجوی اولین مقدار حداقل ۳ در آرایه مثال. کادر روشن بازه فعال [lo,hi) و نشانگر میانه را نمایش می‌دهد؛ در گام ۳ بازه تهی و جواب ۱ است."
+alt: "جست‌وجوی اولین مقدار حداقل ۳ در آرایه مثال. کادر روشن بازه فعال [lo,hi) و نشانگر میانه را نمایش می‌دهد؛ در گام ۳ بازه تهی و جواب ۱ است."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای حلقه while با شرط B، پیش‌شرط P و پس‌شرط Q، ناوردای I را چنان انتخاب کن که P⇒I (آغاز)، اجرای بدنه در حالت I∧B دوباره I را برقرار کند (حفظ)، و I∧¬B⇒Q (خروج). این درستی جزئی است: اگر الگوریتم متوقف شود نتیجه درست است. برای درستی کامل، تابع رتبه‌بندی صحیح نامنفی که در هر تکرار اکیداً کم شود توقف را ثابت می‌کند. نمونه جست‌وجوی دودویی lower bound روی آرایه مرتب صعودی غیرکاهشی با n عضو: lo=0، hi=n، بازه نیمه‌باز [lo,hi). ناوردا: 0≤lo≤hi≤n، همه شاخص‌های کمتر از lo مقدار کمتر از x و همه شاخص‌های حداقل hi مقدار بزرگ‌تر یا مساوی x دارند. تا lo<hi، mid=lo+(hi−lo)//2. اگر A[mid]<x، lo=mid+1؛ وگرنه hi=mid. مرتب بودن حفظ ناوردا را می‌دهد؛ hi−lo کاهش اکید دارد و حداکثر نصف (گرد به پایین) می‌شود. هنگام خروج lo=hi اولین شاخص با مقدار ≥x است یا n اگر وجود ندارد. حداکثر $\lfloor\log_2 n\rfloor+1$ مقایسه برای n≥1 و صفر برای n=0؛ زمان بدترین حالت Θ(log(n+1)) برای n≥1 و فضای کمکی O(1) در مدل هزینه واحد. برای یافتن x دقیقاً بررسی کن lo<n و A[lo]=x. در Java محاسبه میانه با تفاضل از جمع بالقوه سرریز جلوگیری می‌کند.
+:::
+
+## مثال حل‌شده
+
+::::example
+در A=[1,3,3,7,9]، lower bound برای x=3 را اجرا کن.
+
+:::solution
+1. [0,5): mid=2 و A[2]=3؛ hi=2.
+2. [0,2): mid=1 و A[1]=3؛ hi=1.
+3. [0,1): mid=0 و A[0]=1؛ lo=1. خروج ۱؛ اولین رخداد ۳.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+ناوردا نباید فقط در نمونه‌ها درست باشد؛ همه حالت‌های مجاز باید حفظش کنند. درستی جزئی توقف را تضمین نمی‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch8-l07-q1"
+type: "numeric"
+answer: 1
+tags: ["loop-invariant"]
+tol: 0.000001
+prompt: "lower bound مثال برای ۳؟"
+explain: "اولین شاخص ۱."
+```
+
+```quiz
+id: "ch8-l07-q2"
+type: "mcq"
+answer: 2
+tags: ["loop-invariant"]
+prompt: "تابع رتبه‌بندی مناسب چیست؟"
+explain: "طول بازه باقی‌مانده."
+choices: ["lo+hi","مقدار x","hi−lo"]
+```
+
+```quiz
+id: "ch8-l07-q3"
+type: "numeric"
+answer: 5
+tags: ["loop-invariant"]
+tol: 0.000001
+prompt: "lower bound مثال برای ۱۰؟"
+explain: "همه عناصر کمترند؛ n=5."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch8-l07-q4"
+type: "numeric"
+answer: 3
+tags: ["loop-invariant"]
+tol: 0.000001
+prompt: "lower bound مثال برای ۶؟"
+explain: "اولین مقدار ≥6 عدد ۷ در شاخص ۳."
+```
+
+:::hint
+mid اولیه ۲ است و مقدار ۳ کمتر از ۶.
+:::
+:::hint
+بازه [3,5) را بررسی کن.
+:::
+:::solution
+1. lo=3، mid=4 و 9≥6 پس hi=4.
+2. mid=3 و 7≥6 پس hi=3؛ خروج ۳.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **آیا درستی جزئی به تنهایی توقف را ثابت می‌کند؟** توقف شرط جداست.
+- **lower bound مثال برای ۳؟** اولین شاخص ۱.
+- **تابع رتبه‌بندی مناسب چیست؟** طول بازه باقی‌مانده.
+:::
+
+```cards
+- {"id":"ch8-l07-c1","kind":"why","q":"آیا درستی جزئی به تنهایی توقف را ثابت می‌کند؟","a":"توقف شرط جداست."}
+- {"id":"ch8-l07-c2","kind":"apply","q":"lower bound مثال برای ۳؟","a":"اولین شاخص ۱."}
+- {"id":"ch8-l07-c3","kind":"apply","q":"تابع رتبه‌بندی مناسب چیست؟","a":"طول بازه باقی‌مانده."}
+```
+
+@@@ en
+title: "Loop invariants and algorithm correctness"
+summary: "An invariant remains true before and after each iteration; termination is proved separately."
+objectives: ["Derive the main formula or correctness condition.","Solve and verify a new example using the stated assumptions."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch8-l07-p1"
+prompt: "Does partial correctness alone prove termination?"
+explain: "Termination is separate."
+```
+
+:::reveal
+Termination is separate.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+An invariant remains true before and after each iteration; termination is proved separately.
+:::
+
+:::stage
+```widget formula
+id: "ch8-l07-s1"
+caption: "Change the inputs, evaluate the displayed formula manually and check the worked method."
+alt: "Change the inputs, evaluate the displayed formula manually and check the worked method."
+```
+
+```widget scene
+id: "ch8-l07-s2"
+labels: {"searchstep":"Search step"}
+caption: "Lower bound for 3 in the example array. Highlight marks active half-open interval and midpoint; step 3 is empty with result 1."
+alt: "Lower bound for 3 in the example array. Highlight marks active half-open interval and midpoint; step 3 is empty with result 1."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For a while loop with guard B, precondition P and postcondition Q, choose invariant I so P⇒I (initialization), executing the body under I∧B restores I (maintenance), and I∧¬B⇒Q (exit). This proves partial correctness: if it terminates the result is correct. Total correctness also requires termination, e.g. a nonnegative integer ranking function strictly decreasing each iteration. Example lower-bound binary search on a nondecreasing sorted array of n items: lo=0, hi=n, half-open interval [lo,hi). Invariant: 0≤lo≤hi≤n; indices below lo have values less than x; indices at least hi have values at least x. While lo<hi set mid=lo+(hi−lo)//2. If A[mid]<x set lo=mid+1, else hi=mid. Sortedness preserves the invariant; hi−lo strictly decreases and is at most halved (rounded down). At exit lo=hi is the first index with value ≥x or n if absent. At most $\lfloor\log_2 n\rfloor+1$ comparisons for n≥1 and zero for n=0; worst-case time Θ(log(n+1)) for n≥1 and O(1) auxiliary space under unit cost. For exact membership check lo<n and A[lo]=x. In Java midpoint by difference avoids potentially overflowing index addition.
+:::
+
+## Worked example
+
+::::example
+Run lower bound for x=3 in A=[1,3,3,7,9].
+
+:::solution
+1. [0,5): mid=2 and A[2]=3; hi=2.
+2. [0,2): mid=1 and A[1]=3; hi=1.
+3. [0,1): mid=0 and A[0]=1; lo=1. Exit 1; first occurrence of 3.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+An invariant must hold for all valid states, not just examples. Partial correctness does not guarantee termination.
+:::
+
+## Check
+
+```quiz
+id: "ch8-l07-q1"
+prompt: "Lower bound of example for 3?"
+explain: "First index 1."
+```
+
+```quiz
+id: "ch8-l07-q2"
+prompt: "Suitable ranking function?"
+explain: "Remaining interval length."
+choices: ["lo+hi","Target x","hi−lo"]
+```
+
+```quiz
+id: "ch8-l07-q3"
+prompt: "Lower bound of example for 10?"
+explain: "All elements smaller; n=5."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch8-l07-q4"
+prompt: "Lower bound of example for 6?"
+explain: "First value ≥6 is 7 at index 3."
+```
+
+:::hint
+Initial mid is 2 with value 3 below 6.
+:::
+:::hint
+Inspect [3,5).
+:::
+:::solution
+1. lo=3, mid=4 and 9≥6 so hi=4.
+2. mid=3 and 7≥6 so hi=3; exit 3.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Does partial correctness alone prove termination?** Termination is separate.
+- **Lower bound of example for 3?** First index 1.
+- **Suitable ranking function?** Remaining interval length.
+:::
+
+```cards
+- {"id":"ch8-l07-c1","q":"Does partial correctness alone prove termination?","a":"Termination is separate."}
+- {"id":"ch8-l07-c2","q":"Lower bound of example for 3?","a":"First index 1."}
+- {"id":"ch8-l07-c3","q":"Suitable ranking function?","a":"Remaining interval length."}
+```
+

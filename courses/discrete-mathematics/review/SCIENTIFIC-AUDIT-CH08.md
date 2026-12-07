@@ -1,0 +1,3 @@
+# Chapter 8 author-side audit
+
+Checked empty sums, indexing, fixed point r=1 exception, recurrence existence/uniqueness, expansion and induction, distinct/repeated/complex characteristic roots with q nonzero, separate particular solutions, quantifier definitions of asymptotic bounds, cost-model distinctions, classical Master cases on powers of b including regularity and a noncovered log factor, and lower-bound binary-search invariant, rank and duplicates. 35 quiz keys, 12 separate written questions, three native interactive scenes. Finite tests complement mathematical proofs; instrumentation overhead is excluded from theoretical complexity. No independent review or public release claimed. Compiler acceptance requires observed CI results.

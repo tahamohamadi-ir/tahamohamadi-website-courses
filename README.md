@@ -9,7 +9,7 @@ Bilingual (Persian / English) interactive courses for
 | Cognitive Neuroscience · علوم اعصاب شناختی | [`courses/cognitive-neuroscience`](courses/cognitive-neuroscience) | 4 | 20 |
 | English for IELTS · زبان انگلیسی برای آیلتس | [`courses/english-language`](courses/english-language) | 3 | 75 |
 | Calculus · حساب دیفرانسیل و انتگرال | [`courses/calculus`](courses/calculus) | 11 | 71 |
-| Discrete Mathematics · ریاضیات گسسته (source draft) | [`courses/discrete-mathematics`](courses/discrete-mathematics) | 7 | 49 |
+| Discrete Mathematics · ریاضیات گسسته (source draft) | [`courses/discrete-mathematics`](courses/discrete-mathematics) | 8 | 56 |
 
 - **Linear algebra class sources and supplements:** see the [source coverage map](docs/LINEAR-ALGEBRA-CLASS-SOURCE-MAP.md).
 - **English for IELTS:** see the [GFI, VFI and test-practice study route](courses/english-language/README.md).

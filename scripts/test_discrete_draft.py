@@ -13,19 +13,19 @@ class DiscreteDraftTests(unittest.TestCase):
         texts=[(C/p).read_text(encoding="utf-8") for p in chapters]
         found=[s for text in texts for s in re.findall(r'^@@@ lesson\nslug: "([^"]+)"',text,re.M)]
         self.assertEqual(found,authored)
-        self.assertEqual(len(found),49)
+        self.assertEqual(len(found),56)
         keys={}
         for text in texts:
             for lesson in text.split("@@@ lesson\n")[1:]:
                 fa,en=lesson.split("@@@ fa\n",1)[1].split("@@@ en\n",1)
                 for block in re.findall(r"\x60\x60\x60quiz\n([\s\S]*?)\n\x60\x60\x60",fa):
                     v=yaml.safe_load(block);keys[v["id"]]=v["answer"]
-                expected_quizzes=5 if any(f'chapter: "ch{i}"' in lesson.split("@@@ fa\n",1)[0] for i in (5,6,7)) else 4
+                expected_quizzes=5 if any(f'chapter: "ch{i}"' in lesson.split("@@@ fa\n",1)[0] for i in (5,6,7,8)) else 4
                 self.assertEqual(fa.count("\x60\x60\x60quiz\n"),expected_quizzes)
                 self.assertEqual(en.count("\x60\x60\x60quiz\n"),expected_quizzes)
                 self.assertEqual(fa.count("\x60\x60\x60widget formula\n"),1)
                 self.assertEqual(en.count("\x60\x60\x60widget formula\n"),1)
-        self.assertEqual(len(keys),218)
+        self.assertEqual(len(keys),253)
         self.assertEqual(keys["ch1-l06-q3"],2*1*3+1+3)
         self.assertEqual(keys["ch1-l02-q1"],2**4)
         self.assertEqual(keys["ch1-l07-q2"],(-5)*(-4))
@@ -86,6 +86,18 @@ class DiscreteDraftTests(unittest.TestCase):
             'ch7-l08-p1':False,'ch7-l08-q1':3,'ch7-l08-q2':1,'ch7-l08-q3':4,'ch7-l08-q4':2,
         }
         self.assertEqual({k:v for k,v in keys.items() if k.startswith('ch7-')},expected7)
+        expected8={
+            'ch8-l01-p1':False,'ch8-l01-q1':sum(range(1,7)),'ch8-l01-q2':1,'ch8-l01-q3':sum(2**k for k in range(5)),'ch8-l01-q4':sum(k*k-(k-1)**2 for k in range(2,6)),
+            'ch8-l02-p1':True,'ch8-l02-q1':2,'ch8-l02-q2':0,'ch8-l02-q3':5*2**3-3,'ch8-l02-q4':2+3*4,
+            'ch8-l03-p1':False,'ch8-l03-q1':1+sum(2*k for k in range(1,5)),'ch8-l03-q2':1,'ch8-l03-q3':2+3*4,'ch8-l03-q4':1+sum(range(1,8)),
+            'ch8-l04-p1':True,'ch8-l04-q1':2,'ch8-l04-q2':1,'ch8-l04-q3':4*2**3,'ch8-l04-q4':5*5-6*2,
+            'ch8-l05-p1':False,'ch8-l05-q1':sum(range(1,11)),'ch8-l05-q2':2,'ch8-l05-q3':True,'ch8-l05-q4':1,
+            'ch8-l06-p1':False,'ch8-l06-q1':8*(1+3),'ch8-l06-q2':1,'ch8-l06-q3':4,'ch8-l06-q4':2,
+            'ch8-l07-p1':False,'ch8-l07-q1':1,'ch8-l07-q2':2,'ch8-l07-q3':5,'ch8-l07-q4':3,
+        }
+        self.assertEqual({k:v for k,v in keys.items() if k.startswith('ch8-')},expected8)
+    def test_recurrences_lab(self):
+        runpy.run_path(str(C/'labs/recurrences_lab.py'),run_name='__main__')
     def test_graphs_lab(self):
         runpy.run_path(str(C/'labs/graphs_lab.py'),run_name='__main__')
     def test_relations_lab(self):

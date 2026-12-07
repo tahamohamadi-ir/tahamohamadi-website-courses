@@ -39,3 +39,9 @@ Run `python labs/relations_lab.py` using the standard library. The lab enumerate
 Run `python labs/graphs_lab.py`. It checks all 1024 labelled simple graphs on five vertices using independent distance relaxation, exhaustive two-coloring and edge-trail search; Kruskal is compared with all spanning trees on connected four-vertex graphs. DFS is also checked against BFS reachability. BFS sorts neighbors for deterministic demonstrations; the linear-time bound assumes traversal of an existing unsorted or presorted adjacency list without sorting during traversal. Extend with vertex deletion for cut vertices, and an exact coloring search for small graphs. The exhaustive oracle is intentionally limited to small instances; do not use it as a scalable graph algorithm.
 
 آزمون رأس برشی را اضافه کن و ترتیب پیمایش DFS را بررسی کن؛ سپس تفاوت جواب حریصانه و کمینه را با شمارش رنگ‌ها روی گراف کوچک بررسی کن.
+
+## Recurrences and algorithms / بازگشت و الگوریتم
+
+Run `python labs/recurrences_lab.py`. Compare recurrence iteration with exact closed forms and count recurrence-tree costs. The instrumented lower-bound search checks invariants at every iteration against the standard-library `bisect_left` on all nondecreasing arrays of length 0–8 over integers −2 through 2 and targets −3 through 3. Assertions add overhead and are not part of the uninstrumented logarithmic algorithm. Extend the lab with a non-instrumented search and compare comparison counts rather than hardware-dependent elapsed time.
+
+رابطه‌های بازگشتی را با فرمول بسته مقایسه کن؛ سپس جست‌وجوی دودویی را بدون آزمون‌های تشخیصی داخل حلقه پیاده‌سازی کن و شمار مقایسه‌ها را بسنج.
