@@ -11,7 +11,7 @@ class StatisticsDraftTests(unittest.TestCase):
     def test_draft_structure(self):
         report = check_course(DRAFT)
         self.assertEqual(report.errors, [])
-        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 75)
+        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 85)
 
     def test_engineering_and_inference_examples(self):
         from math import ceil, comb, exp, log, sqrt
@@ -34,6 +34,30 @@ class StatisticsDraftTests(unittest.TestCase):
         self.assertAlmostEqual(40 * exp(1.96 * 2 / 40), 44.12, places=2)
         self.assertLess(-3, 1 - 1.645 * .7)
         self.assertLess(1 + 1.645 * .7, 3)
+
+    def test_cognitive_statistics_examples(self):
+        from math import prod, sqrt
+
+        change = [4, 1, 3, 2, 5]
+        paired_se = sqrt(variance(change) / len(change))
+        self.assertAlmostEqual(mean(change) / paired_se, 4.242641, places=6)
+        self.assertAlmostEqual(mean(change) - 2.776445 * paired_se, 1.036757, places=6)
+
+        first = [10, 11, 12, 13, 14]
+        second = [9, 12, 15, 18, 21, 24, 27]
+        v1 = variance(first) / len(first)
+        v2 = variance(second) / len(second)
+        self.assertAlmostEqual((mean(first) - mean(second)) / sqrt(v1 + v2), -2.353394, places=6)
+        self.assertAlmostEqual((v1 + v2)**2 / (v1**2 / 4 + v2**2 / 6), 6.969072, places=6)
+
+        self.assertEqual((5 - 1) / 6, 2 / 3)
+        self.assertAlmostEqual((.6 - .5 * .6)**2 / (1 - .5**2), .12)
+        self.assertEqual(30 * 20 / (10 * 20), 60 * 30 / (20 * 30))
+        self.assertEqual(mean([1, 3, 2, 4]) - mean([0, 1, 2, 1]), 1.5)
+        self.assertAlmostEqual(1 / prod(1 + root for root in (1, .25)), .4)
+        self.assertAlmostEqual(sum(root / (1 + root) for root in (1, .25)), .7)
+        self.assertAlmostEqual(.8 * .6, .48)
+        self.assertAlmostEqual(3 / 2 * (1 - 3 / 6), .75)
 
     def test_twenty_observations(self):
         x = [8,9,10,10,11,11,12,12,12,13,13,14,14,15,15,16,16,17,18,24]
@@ -281,8 +305,8 @@ class StatisticsDraftTests(unittest.TestCase):
                 for qid in ids(fa):
                     self.assertNotIn(qid,quiz_ids)
                     quiz_ids.add(qid)
-        self.assertEqual(len(slugs),75)
-        self.assertEqual(len(quiz_ids),286)
+        self.assertEqual(len(slugs),85)
+        self.assertEqual(len(quiz_ids),316)
         for q in questions:
             self.assertIn(q["lesson"],slugs)
             self.assertTrue(q["prompt"]["fa"] and q["prompt"]["en"])

@@ -1,6 +1,6 @@
 # Statistics and probability / آمار و احتمال
 
-The 75 bilingual lessons span seven core chapters and six supplements, with 286 quizzes, 225 review cards, 40 plots, 26 charts and 214 glossary entries. The descriptive lab pairs a synthetic worked example with a field exercise using 20 observations collected by the reader.
+The 85 bilingual lessons span seven core chapters and eight supplements, with 316 quizzes, 255 review cards, 40 plots, 26 charts and 224 glossary entries. The descriptive lab pairs a synthetic worked example with a field exercise using 20 observations collected by the reader.
 
 See the [editorial review record](review/AUDIT-02.md) and [release checklist](RELEASE-CHECKLIST.md). Run `python scripts/lmdkit.py check courses/statistics-and-probability` to validate the source.
 
@@ -79,3 +79,13 @@ The [software lab guide](labs/software/README.md) provides shared Python, R and 
 Start Chapter 11 after estimation and testing. Basic differentiation and first-order Taylor expansion are used there. Chapter 12 draws on distributions, inference and experimental design. Chapter 13 uses selected lessons from Chapter 12. The examples use synthetic data, with worked calculations and answer feedback in both languages.
 
 References for Chapters 11 and 13 include [STAT 415](https://online.stat.psu.edu/stat415/), its [Neyman–Pearson lesson](https://online.stat.psu.edu/stat415/lesson/26/26.1), [NIST on variance inference](https://itl.nist.gov/div898/handbook/eda/section3/eda358.htm), [NIST on tolerance limits](https://itl.nist.gov/div898/handbook/prc/section2/prc264.htm) and [Lakens et al. on equivalence](https://doi.org/10.1177/2515245918770963). Chapter 12 follows the topical coverage of the [NIST engineering handbook](https://www.itl.nist.gov/div898/handbook/), including [individuals charts](https://itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm), [proportions charts](https://itl.nist.gov/div898/handbook/pmc/section3/pmc332.htm), [process capability](https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm), [fractional factorial designs](https://itl.nist.gov/div898/handbook/pri/section3/pri334.htm) and [Weibull reliability](https://www.itl.nist.gov/div898/handbook/apr/section1/apr162.htm).
+
+
+## Chapters 14–15 — Cognitive research and measurement
+
+| Chapter | Main topics |
+| --- | --- |
+| [14. Cognitive research and statistical output](chapters/14-cognitive-research-and-statistical-output.lmd) | Test selection by design, independent and paired SPSS t output, rank and binary associations, partial and semipartial correlation, McNemar and multiway tables |
+| [15. Multivariate methods and measurement reliability](chapters/15-multivariate-methods-and-measurement.lmd) | Repeated and mixed factorial contrasts, ANCOVA, MANOVA and MANCOVA, exploratory factor analysis versus PCA, alpha and omega |
+
+Use Chapter 14 after the hypothesis testing and association chapters. Read Chapter 15 after factorial ANOVA and repeated measures. The [SPSS practice](labs/software/README.md#reading-t-test-output) uses new synthetic data. The [source coverage review](review/COGNITIVE-STATISTICS-COVERAGE.md) maps the additions to the supplied references.
