@@ -27,3 +27,9 @@ Run `python labs/number_theory_lab.py` (standard library only). Extended Euclid,
 Run `python labs/counting_lab.py` using Python 3.10+ and its standard library. The lab compares exact formulas with exhaustive enumeration on small inputs, checks derangements, allocation vectors, binomial coefficients and the sharp pigeonhole bound. Extend it to compare bounded allocations using inclusion–exclusion, then explain why enumerating factorially many permutations is inappropriate for large n. Expected: C(7,3)=35, P(6,3)=120, D(5)=44, constrained allocations=15.
 
 تعداد جواب‌ها را با شمارش مستقیم و فرمول دقیق مقایسه کن؛ سپس کران بالای دو ظرف را به کمک شمول و عدم شمول اعمال کن. پیچیدگی شمارش تمام جایگشت‌ها را توضیح بده.
+
+## Relations and orders / روابط و ترتیب‌ها
+
+Run `python labs/relations_lab.py` using the standard library. The lab enumerates all 512 binary relations on three vertices and compares Warshall with independent traversal, both with and without zero-length reachability. It reconstructs every three-element partial order from its covers and checks Bell numbers and power-set covers. Extend it to print each intermediate matrix for a four-vertex chain; compare direct prerequisites and all indirect prerequisites, then explain why cyclic dependencies cannot be a strict partial order. Finite tests complement proofs.
+
+ماتریس هر مرحله وارشال را چاپ کن و رابطه پیش‌نیاز مستقیم و غیرمستقیم را مقایسه کن؛ وابستگی چرخه‌دار را جداگانه تحلیل کن.

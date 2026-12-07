@@ -13,19 +13,19 @@ class DiscreteDraftTests(unittest.TestCase):
         texts=[(C/p).read_text(encoding="utf-8") for p in chapters]
         found=[s for text in texts for s in re.findall(r'^@@@ lesson\nslug: "([^"]+)"',text,re.M)]
         self.assertEqual(found,authored)
-        self.assertEqual(len(found),34)
+        self.assertEqual(len(found),41)
         keys={}
         for text in texts:
             for lesson in text.split("@@@ lesson\n")[1:]:
                 fa,en=lesson.split("@@@ fa\n",1)[1].split("@@@ en\n",1)
                 for block in re.findall(r"\x60\x60\x60quiz\n([\s\S]*?)\n\x60\x60\x60",fa):
                     v=yaml.safe_load(block);keys[v["id"]]=v["answer"]
-                expected_quizzes=5 if 'chapter: "ch5"' in lesson.split("@@@ fa\n",1)[0] else 4
+                expected_quizzes=5 if any(f'chapter: "ch{i}"' in lesson.split("@@@ fa\n",1)[0] for i in (5,6)) else 4
                 self.assertEqual(fa.count("\x60\x60\x60quiz\n"),expected_quizzes)
                 self.assertEqual(en.count("\x60\x60\x60quiz\n"),expected_quizzes)
                 self.assertEqual(fa.count("\x60\x60\x60widget formula\n"),1)
                 self.assertEqual(en.count("\x60\x60\x60widget formula\n"),1)
-        self.assertEqual(len(keys),143)
+        self.assertEqual(len(keys),178)
         self.assertEqual(keys["ch1-l06-q3"],2*1*3+1+3)
         self.assertEqual(keys["ch1-l02-q1"],2**4)
         self.assertEqual(keys["ch1-l07-q2"],(-5)*(-4))
@@ -64,6 +64,19 @@ class DiscreteDraftTests(unittest.TestCase):
             'ch5-l07-p1':True,'ch5-l07-q1':comb(6,2),'ch5-l07-q2':1,'ch5-l07-q3':comb(5,2),'ch5-l07-q4':sum(1 for a in range(3) for b in range(6-a) if 5-a-b>=0),
         }
         self.assertEqual({k:v for k,v in keys.items() if k.startswith('ch5-')},expected5)
+        from itertools import product
+        expected6={
+            'ch6-l01-p1':False,'ch6-l01-q1':2**6,'ch6-l01-q2':1,'ch6-l01-q3':3,'ch6-l01-q4':len({(a,c) for a,b in {(1,2),(1,3)} for d,c in {(2,4),(3,4)} if b==d}),
+            'ch6-l02-p1':True,'ch6-l02-q1':2,'ch6-l02-q2':3,'ch6-l02-q3':False,'ch6-l02-q4':1,
+            'ch6-l03-p1':True,'ch6-l03-q1':5,'ch6-l03-q2':2,'ch6-l03-q3':len({abs(i) for i in range(-3,4)}),'ch6-l03-q4':sum(i%3==0 for i in range(7)),
+            'ch6-l04-p1':False,'ch6-l04-q1':5,'ch6-l04-q2':1,'ch6-l04-q3':3,'ch6-l04-q4':sum(s*s for s in (2,3,1)),
+            'ch6-l05-p1':False,'ch6-l05-q1':sum(not any(b!=a and a%b==0 for b in (2,3,6,10,15)) for a in (2,3,6,10,15)),'ch6-l05-q2':1,'ch6-l05-q3':3,'ch6-l05-q4':2,
+            'ch6-l06-p1':False,'ch6-l06-q1':7,'ch6-l06-q2':1,'ch6-l06-q3':3*2**2,'ch6-l06-q4':4,
+            'ch6-l07-p1':False,'ch6-l07-q1':sum(i<j for i,j in product(range(4),repeat=2)),'ch6-l07-q2':1,'ch6-l07-q3':sum(i<=j for i,j in product(range(4),repeat=2)),'ch6-l07-q4':4,
+        }
+        self.assertEqual({k:v for k,v in keys.items() if k.startswith('ch6-')},expected6)
+    def test_relations_lab(self):
+        runpy.run_path(str(C/'labs/relations_lab.py'),run_name='__main__')
     def test_counting_lab(self):
         runpy.run_path(str(C/'labs/counting_lab.py'),run_name='__main__')
     def test_number_theory_lab(self):
