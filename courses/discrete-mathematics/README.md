@@ -12,8 +12,8 @@ Original bilingual undergraduate course for mathematics, computer science, softw
 - Chapter 7: 8 lessons, 40 questions, 24 cards, 8 formulas, 8 diagrams and 3 interactive scenes per locale; 38 new terms.
 - Chapter 8: 7 lessons, 35 questions, 21 cards, 7 formulas and 3 interactive scenes per locale; 28 new terms.
 - Chapter 9: 7 lessons, 35 questions, 21 cards, 7 formulas and 3 interactive scenes per locale; 35 new terms.
-- Total: 63 lessons, 288 quizzes, 189 cards, 63 parameterized formulas, 19 diagrams and 9 interactive scenes per locale, 253 glossary terms, 9 written assessments and 9 Python labs.
-- Chapter 10: planned only. See [curriculum.json](curriculum.json). Target 67 lessons. The target may be revised after review.
+- Chapter 10: 4 lessons, 32 quizzes, 12 cards, 4 formulas and 2 native scenes per locale; 8 new terms, 20 written exam questions, 2 capstones.
+- Total: 67 lessons, 320 quizzes, 201 cards, 67 parameterized formulas, 19 diagrams and 11 interactive scenes per locale, 261 glossary terms, 10 written assessments (106 written questions) and 10 Python labs. All planned lessons authored; release and independent review remain separate gates.
 - Source-only. Register the FA/EN course pair in CMS before merge; dry run requires an existing course row. New content remains draft until authorized publication. No public release claimed.
 
 ## Study method / روش مطالعه
@@ -37,3 +37,5 @@ Read the definition, manipulate the binary or integer inputs, reproduce the work
 [Chapter 8 written assessment](assessments/CH08-QUESTIONS.fa.md) · [English assessment](assessments/CH08-QUESTIONS.en.md) · [Recurrences lab](labs/recurrences_lab.py)
 
 [Chapter 9 written assessment](assessments/CH09-QUESTIONS.fa.md) · [English assessment](assessments/CH09-QUESTIONS.en.md) · [Boolean and probability lab](labs/boolean_probability_lab.py)
+
+[Final examination](assessments/CH10-QUESTIONS.fa.md) · [English examination](assessments/CH10-QUESTIONS.en.md) · [Capstone FA](labs/CAPSTONE.fa.md) · [Capstone EN](labs/CAPSTONE.en.md) · [Capstone lab](labs/capstone_lab.py)

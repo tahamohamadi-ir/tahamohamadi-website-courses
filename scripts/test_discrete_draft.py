@@ -13,19 +13,19 @@ class DiscreteDraftTests(unittest.TestCase):
         texts=[(C/p).read_text(encoding="utf-8") for p in chapters]
         found=[s for text in texts for s in re.findall(r'^@@@ lesson\nslug: "([^"]+)"',text,re.M)]
         self.assertEqual(found,authored)
-        self.assertEqual(len(found),63)
+        self.assertEqual(len(found),67)
         keys={}
         for text in texts:
             for lesson in text.split("@@@ lesson\n")[1:]:
                 fa,en=lesson.split("@@@ fa\n",1)[1].split("@@@ en\n",1)
                 for block in re.findall(r"\x60\x60\x60quiz\n([\s\S]*?)\n\x60\x60\x60",fa):
                     v=yaml.safe_load(block);keys[v["id"]]=v["answer"]
-                expected_quizzes=5 if any(f'chapter: "ch{i}"' in lesson.split("@@@ fa\n",1)[0] for i in (5,6,7,8,9)) else 4
+                expected_quizzes=18 if 'slug: "discrete-diagnostic-review"' in lesson.split("@@@ fa\n",1)[0] else 4 if 'slug: "discrete-cumulative-exam"' in lesson.split("@@@ fa\n",1)[0] else 5 if any(f'chapter: "ch{i}"' in lesson.split("@@@ fa\n",1)[0] for i in (5,6,7,8,9,10)) else 4
                 self.assertEqual(fa.count("\x60\x60\x60quiz\n"),expected_quizzes)
                 self.assertEqual(en.count("\x60\x60\x60quiz\n"),expected_quizzes)
                 self.assertEqual(fa.count("\x60\x60\x60widget formula\n"),1)
                 self.assertEqual(en.count("\x60\x60\x60widget formula\n"),1)
-        self.assertEqual(len(keys),288)
+        self.assertEqual(len(keys),320)
         self.assertEqual(keys["ch1-l06-q3"],2*1*3+1+3)
         self.assertEqual(keys["ch1-l02-q1"],2**4)
         self.assertEqual(keys["ch1-l07-q2"],(-5)*(-4))
@@ -106,6 +106,16 @@ class DiscreteDraftTests(unittest.TestCase):
             'ch9-l07-p1':False,'ch9-l07-q1':8/4,'ch9-l07-q2':1,'ch9-l07-q3':3/4,'ch9-l07-q4':comb(3,2)/comb(5,2),
         }
         self.assertEqual({k:v for k,v in keys.items() if k.startswith('ch9-')},expected9)
+        expected10={'ch10-l01-p1':False,'ch10-l01-q1':0,'ch10-l01-q2':16,'ch10-l01-q3':False,'ch10-l01-q4':False,'ch10-l01-q5':16,'ch10-l01-q6':6,'ch10-l01-q7':4,'ch10-l01-q8':10,'ch10-l01-q9':3,'ch10-l01-q10':True,'ch10-l01-q11':3,'ch10-l01-q12':6,'ch10-l01-q13':False,'ch10-l01-q14':True,'ch10-l01-q15':4,'ch10-l01-q16':0,'ch10-l01-q17':0.25,'ch10-l02-p1':False,'ch10-l02-q1':15,'ch10-l02-q2':4,'ch10-l02-q3':0.5,'ch10-l03-p1':False,'ch10-l03-q1':3,'ch10-l03-q2':10,'ch10-l03-q3':1,'ch10-l03-q4':12,'ch10-l04-p1':False,'ch10-l04-q1':11,'ch10-l04-q2':9,'ch10-l04-q3':True,'ch10-l04-q4':0}
+        self.assertEqual({k:v for k,v in keys.items() if k.startswith('ch10-')},expected10)
+    def test_capstone_lab(self):
+        runpy.run_path(str(C/'labs/capstone_lab.py'),run_name='__main__')
+    def test_cumulative_paper(self):
+        for locale in ('fa','en'):
+            paper=(C/f'assessments/CH10-QUESTIONS.{locale}.md').read_text(encoding='utf-8')
+            key=(C/f'assessments/CH10-ANSWERS.{locale}.md').read_text(encoding='utf-8')
+            for doc in (paper,key):
+                self.assertEqual([int(x) for x in re.findall(r'^([0-9]+)\. ',doc,re.M)],list(range(1,21)))
     def test_boolean_probability_lab(self):
         runpy.run_path(str(C/'labs/boolean_probability_lab.py'),run_name='__main__')
     def test_recurrences_lab(self):

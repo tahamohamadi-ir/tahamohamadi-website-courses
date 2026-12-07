@@ -51,3 +51,7 @@ Run `python labs/recurrences_lab.py`. Compare recurrence iteration with exact cl
 Run `python labs/boolean_probability_lab.py` using the standard library. Exact rational arithmetic checks Boolean identities, NAND-only XOR, full adder, all 65,536 pairs of eight-bit numbers, Bayes including zero-mass rejection, binomial and hypergeometric probability masses against exhaustive enumeration, and moments. Extend with a seeded simulation and compare empirical frequencies to exact masses; report sample size and sampling assumptions. These finite checks complement proofs and do not validate real-world detector performance.
 
 با شبیه‌سازی دارای seed، فراوانی تجربی را با جرم دقیق مقایسه و اندازه نمونه و فرض استقلال را ذکر کن.
+
+## Final capstones / پروژه‌های نهایی
+
+Run `python labs/capstone_lab.py`; validates Kahn and critical path against exhaustive path lengths on 1024 edge subsets of a fixed five-vertex topological order; validates DP reconstruction against exhaustive subset enumeration on 2816 cases. Not an exhaustive test of arbitrary labelled DAGs. Start with [FA](CAPSTONE.fa.md) or [EN](CAPSTONE.en.md) specification and rubric before consulting the reference code.
