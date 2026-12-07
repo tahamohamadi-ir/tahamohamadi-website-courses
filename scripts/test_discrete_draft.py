@@ -110,6 +110,96 @@ class DiscreteDraftTests(unittest.TestCase):
         self.assertEqual({k:v for k,v in keys.items() if k.startswith('ch10-')},expected10)
     def test_capstone_lab(self):
         runpy.run_path(str(C/'labs/capstone_lab.py'),run_name='__main__')
+    def test_release_inventory_and_locale_parity(self):
+        manifest=json.loads((C/'course.json').read_text(encoding='utf-8'))
+        plan=json.loads((C/'curriculum.json').read_text(encoding='utf-8'))
+        self.assertEqual(len(plan['chapters']),10)
+        self.assertTrue(all(l['status']=='authored' for c in plan['chapters'] for l in c['lessons']))
+        totals={'quiz':0,'cards':0,'formula':0,'diagram':0,'scene':0}
+        quiz_ids=set()
+        for path in manifest['files']:
+            if not path.startswith('chapters/'): continue
+            for lesson in (C/path).read_text(encoding='utf-8').split('@@@ lesson\n')[1:]:
+                fa,en=lesson.split('@@@ fa\n',1)[1].split('@@@ en\n',1)
+                def blocks(body,kind):
+                    return [yaml.safe_load(s) for s in re.findall(r'^\x60\x60\x60'+kind+r'\n([\s\S]*?)^\x60\x60\x60\s*
+        for locale in ('fa','en'):
+            paper=(C/f'assessments/CH10-QUESTIONS.{locale}.md').read_text(encoding='utf-8')
+            key=(C/f'assessments/CH10-ANSWERS.{locale}.md').read_text(encoding='utf-8')
+            for doc in (paper,key):
+                self.assertEqual([int(x) for x in re.findall(r'^([0-9]+)\. ',doc,re.M)],list(range(1,21)))
+    def test_boolean_probability_lab(self):
+        runpy.run_path(str(C/'labs/boolean_probability_lab.py'),run_name='__main__')
+    def test_recurrences_lab(self):
+        runpy.run_path(str(C/'labs/recurrences_lab.py'),run_name='__main__')
+    def test_graphs_lab(self):
+        runpy.run_path(str(C/'labs/graphs_lab.py'),run_name='__main__')
+    def test_relations_lab(self):
+        runpy.run_path(str(C/'labs/relations_lab.py'),run_name='__main__')
+    def test_counting_lab(self):
+        runpy.run_path(str(C/'labs/counting_lab.py'),run_name='__main__')
+    def test_number_theory_lab(self):
+        runpy.run_path(str(C/'labs/number_theory_lab.py'),run_name='__main__')
+    def test_induction_lab(self):
+        runpy.run_path(str(C/'labs/induction_recursion_lab.py'),run_name='__main__')
+    def test_sets_lab(self):
+        runpy.run_path(str(C/'labs/sets_functions_lab.py'),run_name='__main__')
+    def test_logic_lab(self):
+        runpy.run_path(str(C/"labs/logic_lab.py"),run_name="__main__")
+,body,re.M)]
+                for kind,pattern in (('quiz','quiz'),('formula','widget formula'),('diagram','diagram'),('scene','widget scene')):
+                    f,e=blocks(fa,pattern),blocks(en,pattern)
+                    self.assertEqual([x['id'] for x in f],[x['id'] for x in e])
+                    totals[kind]+=len(f)
+                    if kind=='quiz':
+                        for x,y in zip(f,e):
+                            self.assertNotIn(x['id'],quiz_ids)
+                            quiz_ids.add(x['id'])
+                            self.assertTrue(x.get('prompt') and y.get('prompt') and x.get('explain') and y.get('explain'))
+                f,e=blocks(fa,'cards'),blocks(en,'cards')
+                self.assertEqual(len(f),1)
+                self.assertEqual(len(e),1)
+                self.assertEqual([x['id'] for x in f[0]],[x['id'] for x in e[0]])
+                totals['cards']+=len(f[0])
+        self.assertEqual(totals,{'quiz':320,'cards':201,'formula':67,'diagram':19,'scene':11})
+        glossary=(C/'glossary.lmd').read_text(encoding='utf-8')
+        terms=re.findall(r'^  - slug: (.+)
+        for locale in ('fa','en'):
+            paper=(C/f'assessments/CH10-QUESTIONS.{locale}.md').read_text(encoding='utf-8')
+            key=(C/f'assessments/CH10-ANSWERS.{locale}.md').read_text(encoding='utf-8')
+            for doc in (paper,key):
+                self.assertEqual([int(x) for x in re.findall(r'^([0-9]+)\. ',doc,re.M)],list(range(1,21)))
+    def test_boolean_probability_lab(self):
+        runpy.run_path(str(C/'labs/boolean_probability_lab.py'),run_name='__main__')
+    def test_recurrences_lab(self):
+        runpy.run_path(str(C/'labs/recurrences_lab.py'),run_name='__main__')
+    def test_graphs_lab(self):
+        runpy.run_path(str(C/'labs/graphs_lab.py'),run_name='__main__')
+    def test_relations_lab(self):
+        runpy.run_path(str(C/'labs/relations_lab.py'),run_name='__main__')
+    def test_counting_lab(self):
+        runpy.run_path(str(C/'labs/counting_lab.py'),run_name='__main__')
+    def test_number_theory_lab(self):
+        runpy.run_path(str(C/'labs/number_theory_lab.py'),run_name='__main__')
+    def test_induction_lab(self):
+        runpy.run_path(str(C/'labs/induction_recursion_lab.py'),run_name='__main__')
+    def test_sets_lab(self):
+        runpy.run_path(str(C/'labs/sets_functions_lab.py'),run_name='__main__')
+    def test_logic_lab(self):
+        runpy.run_path(str(C/"labs/logic_lab.py"),run_name="__main__")
+,glossary,re.M)
+        self.assertEqual(len(terms),261)
+        self.assertEqual(len(set(terms)),261)
+        for locale in ('fa','en'):
+            count=0
+            for chapter in range(1,11):
+                qs=(C/f'assessments/CH{chapter:02}-QUESTIONS.{locale}.md').read_text(encoding='utf-8')
+                ans=(C/f'assessments/CH{chapter:02}-ANSWERS.{locale}.md').read_text(encoding='utf-8')
+                ids=lambda s:[int(x) for x in re.findall(r'^([0-9]+)\. ',s,re.M)]
+                self.assertEqual(ids(qs),list(range(1,len(ids(qs))+1)))
+                self.assertEqual(ids(qs),ids(ans))
+                count+=len(ids(qs))
+            self.assertEqual(count,106)
     def test_cumulative_paper(self):
         for locale in ('fa','en'):
             paper=(C/f'assessments/CH10-QUESTIONS.{locale}.md').read_text(encoding='utf-8')
