@@ -122,31 +122,7 @@ class DiscreteDraftTests(unittest.TestCase):
             for lesson in (C/path).read_text(encoding='utf-8').split('@@@ lesson\n')[1:]:
                 fa,en=lesson.split('@@@ fa\n',1)[1].split('@@@ en\n',1)
                 def blocks(body,kind):
-                    return [yaml.safe_load(s) for s in re.findall(r'^\x60\x60\x60'+kind+r'\n([\s\S]*?)^\x60\x60\x60\s*
-        for locale in ('fa','en'):
-            paper=(C/f'assessments/CH10-QUESTIONS.{locale}.md').read_text(encoding='utf-8')
-            key=(C/f'assessments/CH10-ANSWERS.{locale}.md').read_text(encoding='utf-8')
-            for doc in (paper,key):
-                self.assertEqual([int(x) for x in re.findall(r'^([0-9]+)\. ',doc,re.M)],list(range(1,21)))
-    def test_boolean_probability_lab(self):
-        runpy.run_path(str(C/'labs/boolean_probability_lab.py'),run_name='__main__')
-    def test_recurrences_lab(self):
-        runpy.run_path(str(C/'labs/recurrences_lab.py'),run_name='__main__')
-    def test_graphs_lab(self):
-        runpy.run_path(str(C/'labs/graphs_lab.py'),run_name='__main__')
-    def test_relations_lab(self):
-        runpy.run_path(str(C/'labs/relations_lab.py'),run_name='__main__')
-    def test_counting_lab(self):
-        runpy.run_path(str(C/'labs/counting_lab.py'),run_name='__main__')
-    def test_number_theory_lab(self):
-        runpy.run_path(str(C/'labs/number_theory_lab.py'),run_name='__main__')
-    def test_induction_lab(self):
-        runpy.run_path(str(C/'labs/induction_recursion_lab.py'),run_name='__main__')
-    def test_sets_lab(self):
-        runpy.run_path(str(C/'labs/sets_functions_lab.py'),run_name='__main__')
-    def test_logic_lab(self):
-        runpy.run_path(str(C/"labs/logic_lab.py"),run_name="__main__")
-,body,re.M)]
+                    return [yaml.safe_load(s) for s in re.findall(r'^\x60\x60\x60'+kind+r'\n([\s\S]*?)^\x60\x60\x60\s*$',body,re.M)]
                 for kind,pattern in (('quiz','quiz'),('formula','widget formula'),('diagram','diagram'),('scene','widget scene')):
                     f,e=blocks(fa,pattern),blocks(en,pattern)
                     self.assertEqual([x['id'] for x in f],[x['id'] for x in e])
@@ -163,31 +139,7 @@ class DiscreteDraftTests(unittest.TestCase):
                 totals['cards']+=len(f[0])
         self.assertEqual(totals,{'quiz':320,'cards':201,'formula':67,'diagram':19,'scene':11})
         glossary=(C/'glossary.lmd').read_text(encoding='utf-8')
-        terms=re.findall(r'^  - slug: (.+)
-        for locale in ('fa','en'):
-            paper=(C/f'assessments/CH10-QUESTIONS.{locale}.md').read_text(encoding='utf-8')
-            key=(C/f'assessments/CH10-ANSWERS.{locale}.md').read_text(encoding='utf-8')
-            for doc in (paper,key):
-                self.assertEqual([int(x) for x in re.findall(r'^([0-9]+)\. ',doc,re.M)],list(range(1,21)))
-    def test_boolean_probability_lab(self):
-        runpy.run_path(str(C/'labs/boolean_probability_lab.py'),run_name='__main__')
-    def test_recurrences_lab(self):
-        runpy.run_path(str(C/'labs/recurrences_lab.py'),run_name='__main__')
-    def test_graphs_lab(self):
-        runpy.run_path(str(C/'labs/graphs_lab.py'),run_name='__main__')
-    def test_relations_lab(self):
-        runpy.run_path(str(C/'labs/relations_lab.py'),run_name='__main__')
-    def test_counting_lab(self):
-        runpy.run_path(str(C/'labs/counting_lab.py'),run_name='__main__')
-    def test_number_theory_lab(self):
-        runpy.run_path(str(C/'labs/number_theory_lab.py'),run_name='__main__')
-    def test_induction_lab(self):
-        runpy.run_path(str(C/'labs/induction_recursion_lab.py'),run_name='__main__')
-    def test_sets_lab(self):
-        runpy.run_path(str(C/'labs/sets_functions_lab.py'),run_name='__main__')
-    def test_logic_lab(self):
-        runpy.run_path(str(C/"labs/logic_lab.py"),run_name="__main__")
-,glossary,re.M)
+        terms=re.findall(r'^  - slug: (.+)$',glossary,re.M)
         self.assertEqual(len(terms),261)
         self.assertEqual(len(set(terms)),261)
         for locale in ('fa','en'):
