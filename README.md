@@ -8,6 +8,7 @@ Bilingual (Persian / English) interactive courses for
 | Elementary Linear Algebra · جبر خطی مقدماتی | [`courses/elementary-linear-algebra`](courses/elementary-linear-algebra) | 14 | 73 |
 | Cognitive Neuroscience · علوم اعصاب شناختی | [`courses/cognitive-neuroscience`](courses/cognitive-neuroscience) | 4 | 20 |
 | English for IELTS · زبان انگلیسی برای آیلتس | [`courses/english-language`](courses/english-language) | 3 | 75 |
+| Statistics and Probability · آمار و احتمال | [`courses/statistics-and-probability`](courses/statistics-and-probability) | 18 | 93 |
 | Calculus · حساب دیفرانسیل و انتگرال | [`courses/calculus`](courses/calculus) | 11 | 71 |
 | Discrete Mathematics · ریاضیات گسسته (source draft) | [`courses/discrete-mathematics`](courses/discrete-mathematics) | 10 | 67 |
 
@@ -20,6 +21,8 @@ Bilingual (Persian / English) interactive courses for
 - **Building one file per course:** `python scripts/lmdkit.py build <course-slug>` → `dist/`.
 
 ## Curriculum and educational standards
+
+- [Repository architecture](docs/REPOSITORY-ARCHITECTURE.md) · [Mathematics for AI track](curriculum/tracks/mathematics-for-ai/README.md) · [Python lab architecture](laboratories/README.md).
 
 - [Master Curriculum](curriculum/MASTER_CURRICULUM.md) · [course catalog](curriculum/course-catalog.json) · [learning paths](curriculum/learning-paths/) · [baseline audit](docs/CURRICULUM-BASELINE-AUDIT.md).
 - [Scientific and editorial quality gates](standards/QUALITY-GATES.md) · [citation and rights](standards/CITATION-AND-RIGHTS.md) · [accessibility](standards/ACCESSIBILITY.md) · [teaching and mentoring](standards/TEACHING-AND-MENTORING.md) · [release and errata](standards/RELEASE-AND-ERRATA.md).

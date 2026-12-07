@@ -13,7 +13,7 @@ Independent bilingual learning resources for students, instructors, mentees, eng
 - Existing published slugs and FA/EN URLs are immutable unless a tested migration and redirects are approved. Keep published content separate from authored, reviewed and planned states.
     
 ## Scope / دامنه
-Existing courses are retained under their real slugs. Statistics has 61 authored lessons and calculus has 71. Discrete Mathematics has 67 authored lessons in all ten chapters; CMS registration and independent review are pending. The 36 future courses have planning workspaces. References and precise section numbers must be verified before authoring; empty sources are intentional. Course-wide prerequisites may be relaxed for a learner who passes a diagnostic or follows a documented lesson-level route.
+Existing courses are retained under their real slugs. Current authored counts are maintained in the root README and actual course manifests. Future courses have planning workspaces. References and precise section numbers must be verified before authoring; empty sources are intentional. Course-wide prerequisites may be relaxed for a learner who passes a diagnostic or follows a documented lesson-level route. Discrete Mathematics has 67 authored bilingual lessons in ten chapters; refer to its release checklist for publication status.
     
 ## Lifecycle / چرخه
 1. Define audience, observable outcomes, boundaries and prerequisites.
@@ -26,7 +26,7 @@ Existing courses are retained under their real slugs. Statistics has 61 authored
 Follow [AUTHORING](../AUTHORING.md), [quality gates](../standards/QUALITY-GATES.md), [citation and rights](../standards/CITATION-AND-RIGHTS.md), [accessibility](../standards/ACCESSIBILITY.md) and [teacher and mentoring guide](../standards/TEACHING-AND-MENTORING.md). A green check is not independent scientific peer review or verification of live deployment. Do not label a planned course as available.
     
 ## Priorities / اولویت
-Maintain the authored courses first. Next: Python where needed, signal processing, sensing, robotics and control, then ML/robot learning in dependency order. Other tracks remain available independently. Project priorities reflect technical learning goals, not a confirmed industrial research assignment.
+Maintain authored courses first. The [Mathematics for AI track](tracks/mathematics-for-ai/README.md) defines the next mathematics sequence; Python and signal processing, sensing, robotics and control remain linked paths. Other tracks remain available independently. Project priorities reflect technical learning goals, not a confirmed industrial research assignment.
 
 ## Authoring workspaces
 

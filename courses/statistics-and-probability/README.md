@@ -1,6 +1,6 @@
-# Statistics and probability — authoring draft / پیش‌نویس تألیف
+# Statistics and probability / آمار و احتمال
 
-Sixty-one bilingual LMD lessons cover seven core chapters and three optional supplements, with 244 quiz blocks and 183 review cards per locale, thirty-seven interactive plots, twenty-four educational charts, and 187 glossary terms. The descriptive lab pairs a synthetic worked example with a field exercise using 20 observations collected by the reader.
+The 93 bilingual lessons span seven core chapters, eight supplements and three software labs, with 332 quizzes, 279 review cards, 40 plots, 26 charts and 224 glossary entries. The descriptive lab pairs a synthetic worked example with a field exercise using 20 observations collected by the reader.
 
 See the [editorial review record](review/AUDIT-02.md) and [release checklist](RELEASE-CHECKLIST.md). Run `python scripts/lmdkit.py check courses/statistics-and-probability` to validate the source.
 
@@ -66,3 +66,37 @@ Four bilingual [lessons](chapters/10-supplement-longitudinal-and-missing.lmd), 1
 ## Cross-software laboratory
 
 The [software lab guide](labs/software/README.md) provides shared Python, R and SPSS examples with reference answers, plus synthetic mixed-model and outcome-imputation labs in Python. Dedicated CI verifies Python and R execution. Licensed SPSS execution remains pending.
+
+
+## Chapters 11–13 — Mathematical inference and engineering statistics
+
+| Chapter | Main topics |
+| --- | --- |
+| [11. Mathematical statistical inference](chapters/11-mathematical-inference.lmd) | Moments, sufficiency, Fisher information and the Cramér–Rao bound, Neyman–Pearson and likelihood-ratio tests, delta method and Wald inference |
+| [12. Engineering statistics](chapters/12-engineering-statistics.lmd) | Measurement systems, continuous and attribute control charts, capability, fractional factorial designs, Weibull and censoring |
+| [13. Inference for engineering decisions](chapters/13-inference-for-engineering-decisions.lmd) | Variance inference, TOST, tolerance limits and an integrated furnace case study |
+
+Start Chapter 11 after estimation and testing. Basic differentiation and first-order Taylor expansion are used there. Chapter 12 draws on distributions, inference and experimental design. Chapter 13 uses selected lessons from Chapter 12. The examples use synthetic data, with worked calculations and answer feedback in both languages.
+
+References for Chapters 11 and 13 include [STAT 415](https://online.stat.psu.edu/stat415/), its [Neyman–Pearson lesson](https://online.stat.psu.edu/stat415/lesson/26/26.1), [NIST on variance inference](https://itl.nist.gov/div898/handbook/eda/section3/eda358.htm), [NIST on tolerance limits](https://itl.nist.gov/div898/handbook/prc/section2/prc264.htm) and [Lakens et al. on equivalence](https://doi.org/10.1177/2515245918770963). Chapter 12 follows the topical coverage of the [NIST engineering handbook](https://www.itl.nist.gov/div898/handbook/), including [individuals charts](https://itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm), [proportions charts](https://itl.nist.gov/div898/handbook/pmc/section3/pmc332.htm), [process capability](https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm), [fractional factorial designs](https://itl.nist.gov/div898/handbook/pri/section3/pri334.htm) and [Weibull reliability](https://www.itl.nist.gov/div898/handbook/apr/section1/apr162.htm).
+
+
+## Chapters 14–15 — Cognitive research and measurement
+
+| Chapter | Main topics |
+| --- | --- |
+| [14. Cognitive research analysis](chapters/14-cognitive-research-and-statistical-output.lmd) | Test selection by design, rank and binary associations, partial and semipartial correlation, McNemar and multiway tables |
+| [15. Multivariate methods and measurement reliability](chapters/15-multivariate-methods-and-measurement.lmd) | Repeated and mixed factorial contrasts, ANCOVA, MANOVA and MANCOVA, exploratory factor analysis versus PCA, alpha and omega |
+
+Use Chapter 14 after the hypothesis testing and association chapters. Read Chapter 15 after factorial ANOVA and repeated measures. The [source coverage review](review/COGNITIVE-STATISTICS-COVERAGE.md) maps the additions to the supplied references.
+
+
+## Chapters 16–18 — Software laboratories
+
+Choose a tool after studying the statistical method. Each chapter depends only on the relevant theory and its own earlier practical lessons. The [software guide](labs/software/README.md) provides the scripts, data and reference values.
+
+| Chapter | Tool | Practical work |
+| --- | --- | --- |
+| [16](chapters/16-spss-laboratory.lmd) | SPSS | Data entry and descriptives, reading independent and paired t output, crosstabs, ANOVA and regression |
+| [17](chapters/17-python-laboratory.lmd) | Python | NumPy data checks, SciPy inference, statsmodels regression and held-out evaluation |
+| [18](chapters/18-r-laboratory.lmd) | Base R | Data checks, t tests and chi-square, ANOVA and regression using model formulas |
