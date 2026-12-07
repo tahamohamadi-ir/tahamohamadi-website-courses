@@ -1,6 +1,6 @@
 # Course workspaces / محیط تألیف دوره‌ها
 
-The catalog currently has 40 courses (3 authored, 37 planned). Statistics has an existing content draft; 36 other planned courses have authoring workspaces and 215 chapter planning folders. The latter counts describe the initial scaffold, not fixed limits.
+The canonical catalog is course-catalog.json. Initial scaffold counts are historical, not fixed limits. New mathematics plans follow the same validated workspace contract; see [Mathematics for AI](tracks/mathematics-for-ai/README.md).
 
 - `planned-courses/<slug>/course-plan.json` is the canonical course/chapter plan.
 - `planned-courses/<slug>/chapters/NN/chapter-plan.json` mirrors the chapter identity and holds future lesson specifications; `lessons/` holds future editorial lesson plans.
