@@ -10,6 +10,7 @@ Bilingual (Persian / English) interactive courses for
 | English for IELTS · زبان انگلیسی برای آیلتس | [`courses/english-language`](courses/english-language) | 3 | 75 |
 | Statistics and Probability · آمار و احتمال | [`courses/statistics-and-probability`](courses/statistics-and-probability) | 18 | 93 |
 | Calculus · حساب دیفرانسیل و انتگرال | [`courses/calculus`](courses/calculus) | 11 | 71 |
+| Discrete Mathematics · ریاضیات گسسته (source draft) | [`courses/discrete-mathematics`](courses/discrete-mathematics) | 10 | 67 |
 
 - **Linear algebra class sources and supplements:** see the [source coverage map](docs/LINEAR-ALGEBRA-CLASS-SOURCE-MAP.md).
 - **English for IELTS:** see the [GFI, VFI and test-practice study route](courses/english-language/README.md).

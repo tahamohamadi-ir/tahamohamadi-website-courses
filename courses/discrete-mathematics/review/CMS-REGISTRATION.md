@@ -1,0 +1,9 @@
+# CMS registration (draft only)
+
+Observed backend response for sync run [47798346907](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/actions/runs/47798346907): HTTP 404, missing course slug. Source contract: apps/content/learning_repo_sync.py selects the Persian row first, and apps/content/learning_import.py course_pair uses a shared UUID translation key (or same slug if both keys are empty). Official staff endpoint POST /api/v1/admin/content/course requires CSRF and verified OTP; payload locale, slug, title, status and camelCase fields. No database or token workaround.
+
+Locally run scripts/register_discrete_course.ps1 for read-only inspection; add -CreateDrafts and type the confirmation to create only missing locale rows. It never changes existing rows, approval flags, lessons or publication status. On interrupted partial creation, rerun preview; it reuses an existing key and stops on conflicting pairs. If keys are blank, backend same-slug fallback is used. Do not paste login or TOTP into chat. Script has been reviewed against source, not executed against production or syntax-tested with PowerShell in this environment.
+
+Metadata follows course.json (study, beginner, bilingual, self-paced); source attribution is informational, not MIT affiliation. Last updated 2026-12-07. Default server license/availability retained; owner should review cover media, body, outcomes, license and availability before publication. No existing course data changed.
+
+After pair creation: rerun failed PR #40 sync dry run; expect HTTP 200, no removed slugs, 10 logical chapters and 67 logical new drafts if empty. Verify no unrelated changes; follow release checklist before merge. A merge imports new lessons as drafts, not public pages. Authorized owner publishes only after scientific review and lifecycle checks; verify actual 134 locale routes, links, exam and visual runtime separately.

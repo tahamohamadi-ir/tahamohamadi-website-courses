@@ -13,7 +13,7 @@ Independent bilingual learning resources for students, instructors, mentees, eng
 - Existing published slugs and FA/EN URLs are immutable unless a tested migration and redirects are approved. Keep published content separate from authored, reviewed and planned states.
     
 ## Scope / دامنه
-Existing courses are retained under their real slugs. Current authored counts are maintained in the root README and actual course manifests. Future courses have planning workspaces. References and precise section numbers must be verified before authoring; empty sources are intentional. Course-wide prerequisites may be relaxed for a learner who passes a diagnostic or follows a documented lesson-level route.
+Existing courses are retained under their real slugs. Current authored counts are maintained in the root README and actual course manifests. Future courses have planning workspaces. References and precise section numbers must be verified before authoring; empty sources are intentional. Course-wide prerequisites may be relaxed for a learner who passes a diagnostic or follows a documented lesson-level route. Discrete Mathematics has 67 authored bilingual lessons in ten chapters; refer to its release checklist for publication status.
     
 ## Lifecycle / چرخه
 1. Define audience, observable outcomes, boundaries and prerequisites.
