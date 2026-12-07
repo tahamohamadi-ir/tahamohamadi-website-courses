@@ -11,7 +11,80 @@ class StatisticsDraftTests(unittest.TestCase):
     def test_draft_structure(self):
         report = check_course(DRAFT)
         self.assertEqual(report.errors, [])
-        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 61)
+        self.assertEqual(build(DRAFT).count("@@@ lesson\n"), 93)
+
+    def test_engineering_and_inference_examples(self):
+        from math import ceil, comb, exp, log, sqrt
+
+        self.assertAlmostEqual(7 / 20, 0.35)
+        self.assertAlmostEqual(4 / 100, 0.04)
+        self.assertAlmostEqual(sum(comb(3, k) * .2**k * .8**(3-k) for k in (2, 3)), .104)
+        self.assertAlmostEqual(4 / 50, .08)
+        self.assertEqual(100 * 2 / (2 + 8), 20)
+        self.assertEqual(10 + 3 * 1.128 / 1.128, 13)
+        self.assertAlmostEqual(.10 + 3 * sqrt(.10 * .90 / 400), .145)
+        self.assertAlmostEqual(min(10.6 - 10, 10 - 9.4) / (3 * .10), 2)
+        self.assertEqual(mean([14, 24]) - mean([10, 12]), 8)
+        self.assertAlmostEqual(2 / 500, .004)
+        self.assertEqual((11 - 1) * 4 / 5, 8)
+        self.assertAlmostEqual(100 * (1 - 2 * .025), 95)
+        self.assertEqual(ceil(log(.05) / log(.90)), 29)
+        self.assertTrue(1 - .95**58 < .95 <= 1 - .95**59)
+        self.assertAlmostEqual(40 * exp(-1.96 * 2 / 40), 36.27, places=2)
+        self.assertAlmostEqual(40 * exp(1.96 * 2 / 40), 44.12, places=2)
+        self.assertLess(-3, 1 - 1.645 * .7)
+        self.assertLess(1 + 1.645 * .7, 3)
+
+    def test_cognitive_statistics_examples(self):
+        from math import prod, sqrt
+
+        change = [4, 1, 3, 2, 5]
+        paired_se = sqrt(variance(change) / len(change))
+        self.assertAlmostEqual(mean(change) / paired_se, 4.242641, places=6)
+        self.assertAlmostEqual(mean(change) - 2.776445 * paired_se, 1.036757, places=6)
+
+        first = [10, 11, 12, 13, 14]
+        second = [9, 12, 15, 18, 21, 24, 27]
+        v1 = variance(first) / len(first)
+        v2 = variance(second) / len(second)
+        self.assertAlmostEqual((mean(first) - mean(second)) / sqrt(v1 + v2), -2.353394, places=6)
+        self.assertAlmostEqual((v1 + v2)**2 / (v1**2 / 4 + v2**2 / 6), 6.969072, places=6)
+
+        self.assertEqual((5 - 1) / 6, 2 / 3)
+        self.assertAlmostEqual((.6 - .5 * .6)**2 / (1 - .5**2), .12)
+        self.assertEqual(30 * 20 / (10 * 20), 60 * 30 / (20 * 30))
+        self.assertEqual(mean([1, 3, 2, 4]) - mean([0, 1, 2, 1]), 1.5)
+        self.assertAlmostEqual(1 / prod(1 + root for root in (1, .25)), .4)
+        self.assertAlmostEqual(sum(root / (1 + root) for root in (1, .25)), .7)
+        self.assertAlmostEqual(.8 * .6, .48)
+        self.assertAlmostEqual(3 / 2 * (1 - 3 / 6), .75)
+
+    def test_software_chapters_are_independent(self):
+        import json
+        import re
+
+        manifest = json.loads((DRAFT / "course.json").read_text(encoding="utf-8"))
+        tool_chapters = {}
+        for file in manifest["files"]:
+            if not file.startswith("chapters/"):
+                continue
+            content = (DRAFT / file).read_text(encoding="utf-8")
+            for lesson in content.split("@@@ lesson\n")[1:]:
+                slug = re.search(r'^slug: "([^"]+)"', lesson, re.M)[1]
+                chapter = re.search(r'^chapter: "([^"]+)"', lesson, re.M)[1]
+                dependencies = re.search(r'^requires: (.*)$', lesson, re.M)
+                requires = json.loads(dependencies[1]) if dependencies else []
+                tool_chapters[slug] = (chapter, requires)
+
+        lab_chapters = {"ch16", "ch17", "ch18"}
+        self.assertEqual(tool_chapters["reading-spss-t-output"][0], "ch16")
+        for chapter in lab_chapters:
+            self.assertEqual(sum(owner == chapter for owner, _ in tool_chapters.values()), 3)
+        for chapter, requirements in tool_chapters.values():
+            for requirement in requirements:
+                prerequisite_chapter = tool_chapters[requirement][0]
+                if prerequisite_chapter in lab_chapters:
+                    self.assertEqual(chapter, prerequisite_chapter)
 
     def test_twenty_observations(self):
         x = [8,9,10,10,11,11,12,12,12,13,13,14,14,15,15,16,16,17,18,24]
@@ -259,8 +332,8 @@ class StatisticsDraftTests(unittest.TestCase):
                 for qid in ids(fa):
                     self.assertNotIn(qid,quiz_ids)
                     quiz_ids.add(qid)
-        self.assertEqual(len(slugs),61)
-        self.assertEqual(len(quiz_ids),244)
+        self.assertEqual(len(slugs),93)
+        self.assertEqual(len(quiz_ids),332)
         for q in questions:
             self.assertIn(q["lesson"],slugs)
             self.assertTrue(q["prompt"]["fa"] and q["prompt"]["en"])

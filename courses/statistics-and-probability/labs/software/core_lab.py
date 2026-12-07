@@ -14,6 +14,11 @@ def calculate():
     after=np.array([13,19,11,16])
     test=stats.ttest_1samp(one,10)
     paired=stats.ttest_rel(after,before)
+    # These are the same rows as in t_output_lab.sps.
+    welch = stats.ttest_ind([10, 11, 12, 13, 14], [9, 12, 15, 18, 21, 24, 27], equal_var=False)
+    paired_output = stats.ttest_rel([14, 13, 14, 11, 18], [10, 12, 11, 9, 13])
+    welch_ci = welch.confidence_interval()
+    paired_ci = paired_output.confidence_interval()
     chi=stats.chi2_contingency([[30,10],[20,40]],correction=False)
     a=stats.f_oneway([2,3,4],[4,5,6],[6,7,8])
     train=np.array([[1,4],[2,4],[3,7],[4,8],[5,12]])
@@ -24,6 +29,10 @@ def calculate():
     return dict(mean=np.mean(x),median=np.median(x),sample_variance=np.var(x,ddof=1),
       q1=np.median(x[:10]),q3=np.median(x[10:]),one_sample_t=test.statistic,
       paired_change=np.mean(after-before),paired_t=paired.statistic,
+      welch_t=welch.statistic,welch_df=welch.df,welch_p=welch.pvalue,
+      welch_lower=welch_ci.low,welch_upper=welch_ci.high,
+      paired_output_t=paired_output.statistic,paired_output_df=paired_output.df,paired_output_p=paired_output.pvalue,
+      paired_output_lower=paired_ci.low,paired_output_upper=paired_ci.high,
       pearson_chi2=chi.statistic,anova_f=a.statistic,anova_p=a.pvalue,
       intercept=model.params[0],slope=model.params[1],r2=model.rsquared,
       test_mae=np.mean(abs(err)),test_rmse=np.sqrt(np.mean(err**2)),
