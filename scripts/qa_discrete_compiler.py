@@ -21,6 +21,6 @@ for lesson in checked.lessons:
             widgets.append({"type":kind,"id":data["id"],"vectors":vectors})
         records.append({"slug":lesson.slug,"locale":locale,"body":body,"widgets":widgets})
 assert len(records)==98
-assert sum(len(r["widgets"]) for r in records)==136
+assert sum(len(r["widgets"]) for r in records)==142
 Path(sys.argv[2]).write_text(json.dumps(records,ensure_ascii=False),encoding="utf-8")
-print("Backend merge: 98 localized lessons, 136 visual fences")
+print("Backend merge: 98 localized lessons, 142 visual fences")

@@ -36,6 +36,6 @@ Run `python labs/relations_lab.py` using the standard library. The lab enumerate
 
 ## Graphs and trees / گراف‌ها و درخت‌ها
 
-Run `python labs/graphs_lab.py`. It checks all 1024 labelled simple graphs on five vertices using independent distance relaxation, exhaustive two-coloring and edge-trail search; Kruskal is compared with all spanning trees on connected four-vertex graphs. Extend with DFS, vertex deletion for cut vertices, and an exact coloring search for small graphs. The exhaustive oracle is intentionally limited to small instances; do not use it as a scalable graph algorithm.
+Run `python labs/graphs_lab.py`. It checks all 1024 labelled simple graphs on five vertices using independent distance relaxation, exhaustive two-coloring and edge-trail search; Kruskal is compared with all spanning trees on connected four-vertex graphs. DFS is also checked against BFS reachability. BFS sorts neighbors for deterministic demonstrations; the linear-time bound assumes traversal of an existing unsorted or presorted adjacency list without sorting during traversal. Extend with vertex deletion for cut vertices, and an exact coloring search for small graphs. The exhaustive oracle is intentionally limited to small instances; do not use it as a scalable graph algorithm.
 
-DFS و آزمون رأس برشی را اضافه کن؛ سپس تفاوت جواب حریصانه و کمینه را با شمارش رنگ‌ها روی گراف کوچک بررسی کن.
+آزمون رأس برشی را اضافه کن و ترتیب پیمایش DFS را بررسی کن؛ سپس تفاوت جواب حریصانه و کمینه را با شمارش رنگ‌ها روی گراف کوچک بررسی کن.

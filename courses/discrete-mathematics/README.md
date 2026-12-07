@@ -9,8 +9,8 @@ Original bilingual undergraduate course for mathematics, computer science, softw
 - Chapter 4: 7 authored lessons, 28 questions and 21 review cards per locale, 7 parameterized formulas, 24 new terms.
 - Chapter 5: 7 lessons, 35 questions and 21 review cards per locale, 7 parameterized formulas and 4 diagrams; 23 new terms.
 - Chapter 6: 7 lessons, 35 questions and 21 review cards per locale, 7 parameterized formulas and 5 diagrams; 28 new terms.
-- Chapter 7: 8 lessons, 40 questions, 24 cards, 8 formulas and 8 diagrams per locale; 38 new terms.
-- Total: 49 lessons, 218 quizzes, 147 cards, 49 parameterized formulas and 19 diagrams per locale, 190 glossary terms, 7 written assessments and 7 Python labs.
+- Chapter 7: 8 lessons, 40 questions, 24 cards, 8 formulas, 8 diagrams and 3 interactive scenes per locale; 38 new terms.
+- Total: 49 lessons, 218 quizzes, 147 cards, 49 parameterized formulas, 19 diagrams and 3 interactive scenes per locale, 190 glossary terms, 7 written assessments and 7 Python labs.
 - Chapters 8–10: planned only. See [curriculum.json](curriculum.json). Target 67 lessons. The target may be revised after review.
 - Source-only. Register the FA/EN course pair in CMS before merge; dry run requires an existing course row. New content remains draft until authorized publication. No public release claimed.
 

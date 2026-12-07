@@ -12,9 +12,12 @@ it('compiles every localized discrete-mathematics lesson',()=>{
     const expectedArrows=widgets.reduce((sum,w)=>sum+w.vectors,0)
     const actualArrows=(html.match(/class="lx-dg__vec /g)||[]).length
     const arrowsOk=actualArrows===expectedArrows
+    const expectedScenes=widgets.filter(w=>w.type==='widget scene').length
+    const actualScenes=(html.match(/class="lx-sc__svg"/g)||[]).length
+    const scenesOk=expectedScenes===actualScenes
     const mathErrors=(html.match(/class="katex-error"/g)||[]).length
-    return {slug,locale,expectedWidgets:widgets.length,missing,mathErrors,expectedArrows,actualArrows,issues:out.issues,
-      ok:arrowsOk&&missing.length===0&&mathErrors===0&&out.issues.length===0}
+    return {slug,locale,expectedWidgets:widgets.length,missing,mathErrors,expectedArrows,actualArrows,expectedScenes,actualScenes,issues:out.issues,
+      ok:scenesOk&&arrowsOk&&missing.length===0&&mathErrors===0&&out.issues.length===0}
   })
   writeFileSync(process.env.LX_COMPILE_REPORT!,JSON.stringify(results,null,2))
   const failed=results.filter(r=>!r.ok)

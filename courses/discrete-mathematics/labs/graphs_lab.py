@@ -18,6 +18,15 @@ def bfs(adj,s):
                 dist[v]=dist[u]+1; q.append(v)
     return dist
 
+def dfs(adj,s):
+    seen={s}; stack=[s]
+    while stack:
+        u=stack.pop()
+        for v in adj[u]:
+            if v not in seen:
+                seen.add(v); stack.append(v)
+    return seen
+
 def components(adj):
     unseen=set(range(len(adj))); blocks=[]
     while unseen:
@@ -102,6 +111,7 @@ def main():
                     dist[a]=min(dist[a],dist[b]+1)
                     dist[b]=min(dist[b],dist[a]+1)
             assert bfs(adj,s)=={u:d for u,d in enumerate(dist) if d<99}
+            assert dfs(adj,s)==set(bfs(adj,s))
         blocks=components(adj)
         assert sum(map(len,blocks))==5 and len(set.union(*blocks))==5
         route=euler(adj)
