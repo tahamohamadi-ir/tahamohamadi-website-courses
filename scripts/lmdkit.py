@@ -28,7 +28,7 @@ SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 HEADER = re.compile(r"^@@@ ([a-z]+)\s*$")
 FENCE = re.compile(r"^(`{3,}|~{3,})\s*([a-z]+)?(?:\s+([a-z0-9-]+))?")
 KINDS = {"lesson", "review", "exam", "lab"}
-ID_FENCES = {"quiz", "cards", "widget", "chart", "diagram", "derive", "conceptmap"}
+ID_FENCES = {"quiz", "cards", "widget", "chart", "diagram", "derive", "conceptmap", "pylab"}
 
 
 @dataclass
@@ -199,6 +199,22 @@ def quiz_answer_error(q: dict) -> str | None:
     return None if ok else f"invalid {kind} answer key: {a!r}"
 
 
+def pylab_error(data: object) -> str | None:
+    """Fields of a `pylab` fence; the Persian half carries the code."""
+    if not isinstance(data, dict):
+        return "pylab must be a YAML mapping"
+    for key in ("id", "title", "code", "output"):
+        if not isinstance(data.get(key), str) or not data[key].strip():
+            return f"pylab needs '{key}'"
+    for key in ("code", "output"):
+        if len(data[key]) > 4000:
+            return f"'{key}' is at most 4000 characters"
+    timeout = data.get("timeout", 10)
+    if type(timeout) is not int or not 1 <= timeout <= 30:
+        return "'timeout' is 1-30 seconds"
+    return None
+
+
 def check_quiz_answers(block: Block, filename: str, rep: Report) -> None:
     fence = None
     kind = None
@@ -221,6 +237,14 @@ def check_quiz_answers(block: Block, filename: str, rep: Report) -> None:
                         rep.err(where, "quiz must be a YAML mapping")
                     elif problem := quiz_answer_error(q):
                         rep.err(where, f"{q.get('id', '<no id>')}: {problem}")
+            elif kind == "pylab":
+                where = f"{filename}:{start}"
+                try:
+                    problem = pylab_error(yaml.safe_load("\n".join(lines)))
+                except yaml.YAMLError:
+                    problem = "invalid pylab YAML"
+                if problem:
+                    rep.err(where, problem)
             fence = None
         else:
             lines.append(line)
