@@ -1,6 +1,6 @@
 # Statistics and probability / آمار و احتمال
 
-The 85 bilingual lessons span seven core chapters and eight supplements, with 316 quizzes, 255 review cards, 40 plots, 26 charts and 224 glossary entries. The descriptive lab pairs a synthetic worked example with a field exercise using 20 observations collected by the reader.
+The 93 bilingual lessons span seven core chapters, eight supplements and three software labs, with 332 quizzes, 279 review cards, 40 plots, 26 charts and 224 glossary entries. The descriptive lab pairs a synthetic worked example with a field exercise using 20 observations collected by the reader.
 
 See the [editorial review record](review/AUDIT-02.md) and [release checklist](RELEASE-CHECKLIST.md). Run `python scripts/lmdkit.py check courses/statistics-and-probability` to validate the source.
 
@@ -85,7 +85,18 @@ References for Chapters 11 and 13 include [STAT 415](https://online.stat.psu.edu
 
 | Chapter | Main topics |
 | --- | --- |
-| [14. Cognitive research and statistical output](chapters/14-cognitive-research-and-statistical-output.lmd) | Test selection by design, independent and paired SPSS t output, rank and binary associations, partial and semipartial correlation, McNemar and multiway tables |
+| [14. Cognitive research analysis](chapters/14-cognitive-research-and-statistical-output.lmd) | Test selection by design, rank and binary associations, partial and semipartial correlation, McNemar and multiway tables |
 | [15. Multivariate methods and measurement reliability](chapters/15-multivariate-methods-and-measurement.lmd) | Repeated and mixed factorial contrasts, ANCOVA, MANOVA and MANCOVA, exploratory factor analysis versus PCA, alpha and omega |
 
-Use Chapter 14 after the hypothesis testing and association chapters. Read Chapter 15 after factorial ANOVA and repeated measures. The [SPSS practice](labs/software/README.md#reading-t-test-output) uses new synthetic data. The [source coverage review](review/COGNITIVE-STATISTICS-COVERAGE.md) maps the additions to the supplied references.
+Use Chapter 14 after the hypothesis testing and association chapters. Read Chapter 15 after factorial ANOVA and repeated measures. The [source coverage review](review/COGNITIVE-STATISTICS-COVERAGE.md) maps the additions to the supplied references.
+
+
+## Chapters 16–18 — Software laboratories
+
+Choose a tool after studying the statistical method. Each chapter depends only on the relevant theory and its own earlier practical lessons. The [software guide](labs/software/README.md) provides the scripts, data and reference values.
+
+| Chapter | Tool | Practical work |
+| --- | --- | --- |
+| [16](chapters/16-spss-laboratory.lmd) | SPSS | Data entry and descriptives, reading independent and paired t output, crosstabs, ANOVA and regression |
+| [17](chapters/17-python-laboratory.lmd) | Python | NumPy data checks, SciPy inference, statsmodels regression and held-out evaluation |
+| [18](chapters/18-r-laboratory.lmd) | Base R | Data checks, t tests and chi-square, ANOVA and regression using model formulas |

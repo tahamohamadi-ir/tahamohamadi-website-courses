@@ -1,6 +1,12 @@
 # Software laboratory / آزمایشگاه نرم‌افزاری
 
-Same synthetic datasets, same estimands, same reference answers. Work manually first; do not select tests by the smallest p-value.
+The three software chapters use the same synthetic observations, estimands and reference answers. Complete the theory prerequisites and choose a tool.
+
+| Chapter | Tool | Files |
+| --- | --- | --- |
+| [16](../../chapters/16-spss-laboratory.lmd) | SPSS | [core_lab.sps](core_lab.sps), [t_output_lab.sps](t_output_lab.sps) |
+| [17](../../chapters/17-python-laboratory.lmd) | Python | [core_lab.py](core_lab.py), [advanced_lab.py](advanced_lab.py) |
+| [18](../../chapters/18-r-laboratory.lmd) | Base R | [core_lab.R](core_lab.R) |
 
 ## مسیر فارسی
 ۱. محاسبات دستی را انجام بده. ۲. Python 3.12: در محیط مجازی، `pip install -r requirements.txt` و سپس `python core_lab.py` و `python advanced_lab.py`. ۳. R پایه: `Rscript core_lab.R`. ۴. SPSS: فایل `core_lab.sps` را در یک نشست تازه بدون داده ذخیره‌نشده در Syntax Editor اجرا کن؛ داده فعال جایگزین می‌شود. ۵. نسخه نرم‌افزار، طرح، فرض‌ها، اثر، فاصله اطمینان و محدودیت را گزارش کن. SPSS نیازمند اجرای مستقل در نسخه نصب‌شده است.
@@ -53,4 +59,4 @@ For the independent case, inspect group summaries and the Q–Q plot within each
 
 در حالت مستقل، شکل داده‌ها را در هر گروه بررسی کنید. در حالت زوجی، نمودار Q–Q را برای اختلاف‌ها بخوانید و نتیجه را با t تک‌نمونه‌ای اختلاف‌ها در برابر صفر مقایسه کنید. توضیح دهید چرا با برعکس کردن ترتیب تفریق، علامت اثر عوض می‌شود ولی p دوطرفه ثابت می‌ماند.
 
-Reference values were computed independently from the synthetic rows. Output labels and decimal display can differ by SPSS version. See IBM's [T-TEST overview](https://www.ibm.com/docs/en/spss-statistics/30.0.0?topic=test-overview-t-command) and [EXAMINE documentation](https://www.ibm.com/docs/en/spss-statistics/31.0.0?topic=examine-overview-command).
+The Python and R core scripts also compute both t-output examples from the same synthetic rows and check their results against reference values. Output labels and decimal display can differ by SPSS version. See IBM's [T-TEST overview](https://www.ibm.com/docs/en/spss-statistics/30.0.0?topic=test-overview-t-command) and [EXAMINE documentation](https://www.ibm.com/docs/en/spss-statistics/31.0.0?topic=examine-overview-command).

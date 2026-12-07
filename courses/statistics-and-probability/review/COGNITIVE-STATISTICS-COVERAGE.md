@@ -5,7 +5,7 @@ The comparison used the 14-page introductory cognitive-statistics handout, the s
 | Topic checked | Existing coverage | Addition |
 | --- | --- | --- |
 | Population and sample, measurement scales, hypotheses, error rates and power | Chapters 1, 5 and 6 | Cognitive design example that distinguishes trial, person and unit of inference |
-| Independent and paired t tests | Chapter 6 and software lab | Output-reading lesson and a self-contained SPSS syntax exercise with expected values |
+| Independent and paired t tests | Chapter 6 and software lab | Output-reading lesson in Chapter 16 (SPSS) and a self-contained syntax exercise with expected values |
 | Pearson, categorical association, nonparametric alternatives | Chapters 7, 8 and 10 | Spearman and Kendall tau-b, point-biserial, signed phi, partial and semipartial correlation, McNemar worked selection and three-way log-linear modeling |
 | One-way, factorial and repeated-measures ANOVA | Chapters 8–10 | Simple effects, a mixed-design interaction and a within-person difference of differences |
 | Multivariate models and measurement | Related regression and covariance foundations | ANCOVA, introductory MANOVA/MANCOVA, EFA versus PCA, and score reliability with alpha and omega |
