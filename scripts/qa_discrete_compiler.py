@@ -16,7 +16,9 @@ for lesson in checked.lessons:
         widgets=[]
         for m in re.finditer(r"^\x60\x60\x60(widget [^\n]+|diagram)\n([\s\S]*?)^\x60\x60\x60\s*$",body,re.M):
             data=yaml.safe_load(m.group(2))
-            widgets.append({"type":m.group(1).strip(),"id":data["id"]})
+            kind=m.group(1).strip()
+            vectors=sum("vector" in item for item in data.get("items",[])) if kind=="diagram" else 0
+            widgets.append({"type":kind,"id":data["id"],"vectors":vectors})
         records.append({"slug":lesson.slug,"locale":locale,"body":body,"widgets":widgets})
 assert len(records)==82
 assert sum(len(r["widgets"]) for r in records)==104

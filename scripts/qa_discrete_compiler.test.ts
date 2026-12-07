@@ -2,16 +2,19 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { compileLmd } from './lmd'
-type RecordIn={slug:string;locale:'fa'|'en';body:string;widgets:{type:string;id:string}[]}
+type RecordIn={slug:string;locale:'fa'|'en';body:string;widgets:{type:string;id:string;vectors:number}[]}
 it('compiles every localized discrete-mathematics lesson',()=>{
   const rows=JSON.parse(readFileSync(process.env.LX_COMPILE_INPUT!,'utf8')) as RecordIn[]
   const results=rows.map(({slug,locale,body,widgets})=>{
     const out=compileLmd(body,{locale,glossaryHref:'/'+locale+'/education/discrete-mathematics/glossary/'})
     const html=out.introHtml+out.steps.map(s=>s.html+s.stageHtml).join('')
     const missing=widgets.filter(w=>!html.includes('id="lx-'+w.id+'"'))
+    const expectedArrows=widgets.reduce((sum,w)=>sum+w.vectors,0)
+    const actualArrows=(html.match(/class="lx-dg__vec /g)||[]).length
+    const arrowsOk=actualArrows===expectedArrows
     const mathErrors=(html.match(/class="katex-error"/g)||[]).length
-    return {slug,locale,expectedWidgets:widgets.length,missing,mathErrors,issues:out.issues,
-      ok:missing.length===0&&mathErrors===0&&out.issues.length===0}
+    return {slug,locale,expectedWidgets:widgets.length,missing,mathErrors,expectedArrows,actualArrows,issues:out.issues,
+      ok:arrowsOk&&missing.length===0&&mathErrors===0&&out.issues.length===0}
   })
   writeFileSync(process.env.LX_COMPILE_REPORT!,JSON.stringify(results,null,2))
   const failed=results.filter(r=>!r.ok)
