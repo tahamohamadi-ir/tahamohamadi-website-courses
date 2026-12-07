@@ -1,0 +1,58 @@
+# Course Source Register — بانک منابع و پوشش علمی
+
+Audit date: 2026-12-07. Source repository snapshot 85f1d5d2c47c0318223d5cad357c3a1f21f0e6b2. This is a navigational index to actual source maps and 399 lesson-level source_ref pointers in [inventory](COURSE_STATUS_REGISTER.md), not a claim that every reference was read or every assertion validated.
+
+Evidence labels: **D** = public HTML directly inspected in this audit, scope stated; **R** = reference and prior review reported in repository document inspected today; **C** = candidate/pointer only; **U** = current retrieval unsuccessful. D and R do not imply independent review or permission to republish. All prior inspections remain attributed to the repository reports.
+
+| ID | Course | Author/institution and source | Edition / scope | Link / evidence | Role | Status / limits |
+|---|---|---|---|---|---|---|
+| CAL-01 | calculus | OpenStax Calculus | Vol 1 ch1 outline, §§1.1–1.5 | [Ch1](https://openstax.org/books/calculus-volume-1/pages/1-introduction) | Primary | D outline only; full sections not read today |
+| CAL-02 | calculus | OpenStax Calculus 1–3 | Chapter-by-chapter topic references | [Source map](../courses/calculus/review/SOURCE-MAP.md) | Primary | R; full claim audit pending |
+| CAL-03 | calculus | MIT 18.01SC and 18.02SC | Single/multivariable calculus | [18.01SC](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/syllabus/) · [18.02SC](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/syllabus/) | Primary | R topic mapping |
+| CAL-04 | calculus | James Stewart Calculus Early Transcendentals | 9e, publisher/TOC only per source map | [Map](../courses/calculus/review/SOURCE-MAP.md) | Supplement | R topic scope; full book not consulted |
+| LA-01 | linear algebra | Ron Larson, Elementary Linear Algebra | 8e; supplied 234-page copy, limitations in map | [Class source map](LINEAR-ALGEBRA-CLASS-SOURCE-MAP.md) | Primary | R; ch8–10 text unavailable according to audit; private source not reopened |
+| LA-02 | linear algebra | M. M. Pedram, Mathematics of Learning | Field/vector space 49 pp; independence/bases 57 pp; inner product 46 pp | [Class source map](LINEAR-ALGEBRA-CLASS-SOURCE-MAP.md) | Primary for class alignment | R; private PDFs not reopened, no redistribution |
+| LA-03 | linear algebra | Gilbert Strang, MIT 18.06 | Spring 2010 course overview | [MIT OCW](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/) | Independent curriculum reference | D overview only |
+| LA-04 | linear algebra / AI | Deisenroth, Faisal, Ong, Mathematics for Machine Learning | Scope and source pointer | [Book site](https://mml-book.github.io/) | Supplement | R; detailed sections pending |
+| LA-05 | linear algebra | Boyd and Vandenberghe, Introduction to Applied Linear Algebra | Scope pointer | [Book site](https://web.stanford.edu/~boyd/vmls/) | Supplement | R |
+| DM-01 | discrete | Lehman, Leighton, Meyer, Mathematics for Computer Science | MIT 6.1200J Spring 2024 reading index | [Readings](https://ocw.mit.edu/courses/6-1200j-mathematics-for-computer-science-spring-2024/pages/readings/) | Primary | D reading index; book CC BY-SA per page |
+| DM-02 | discrete | Oscar Levin, Discrete Mathematics: An Open Introduction | 4th ed, overview and license | [Book page](https://discrete.openmathbooks.org/dmoi4.html) | Primary | D overview; CC BY-NC-SA 4.0, original content only |
+| DM-03 | discrete | Kenneth Rosen, Discrete Mathematics and Its Applications | Edition and section not verified | Project handoff candidate list | Supplement | C |
+| ST-01 | statistics | OpenStax Introductory Statistics | 2e, chapter 1 objectives | [Ch1](https://openstax.org/books/introductory-statistics-2e/pages/1-introduction) | Primary | D intro only; core map R |
+| ST-02 | statistics | MIT 18.05 | Spring 2022 readings | [Calendar](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/calendar/) | Primary | R |
+| ST-03 | statistics | Penn State STAT 415/501/502/504/505 | Inference, regression, ANCOVA, categorical and multivariate | [Core map](../courses/statistics-and-probability/review/SOURCE-MAP.md) · [Cognitive map](../courses/statistics-and-probability/review/COGNITIVE-STATISTICS-COVERAGE.md) | Primary/supplement | R |
+| ST-04 | statistics | NIST/SEMATECH e-Handbook | Welch, intervals, sign test, engineering methods | [Welch](https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm) · [Audit](../courses/statistics-and-probability/review/AUDIT-02.md) | Primary/supplement | R |
+| ST-05 | statistics | Andrew Mayers, Introduction to Statistics and SPSS in Psychology | 2013; contents and selected sections ch5–8,11–15,19–21 | [Cognitive coverage](../courses/statistics-and-probability/review/COGNITIVE-STATISTICS-COVERAGE.md) | Class supplement | R; original PDF not reopened, no redistribution |
+| ST-06 | statistics | Cognitive statistics handouts | 14-page introductory and six-page SPSS output | [Cognitive coverage](../courses/statistics-and-probability/review/COGNITIVE-STATISTICS-COVERAGE.md) | Class supplement | R; private documents not reopened |
+| ST-07 | statistics | IBM SPSS documentation | T-TEST 30, EXAMINE 31 | [T-TEST](https://www.ibm.com/docs/en/spss-statistics/30.0.0?topic=test-overview-t-command) | Lab | R; licensed execution pending |
+| ST-08 | statistics | ASA statement on p-values (2016), Lakens (2013) | p-value, effect size | [Core map](../courses/statistics-and-probability/review/SOURCE-MAP.md) | Supplement | R |
+| ST-09 | statistics | Ross; Casella & Berger; Montgomery & Runger | Probability, inference, engineering statistics | Project handoff candidates | Primary candidates | C; edition/sections pending |
+| NS-01 | neuroscience | Gazzaniga, Ivry, Mangun, Cognitive Neuroscience: The Biology of the Mind | 5e per course.json | [Manifest](../courses/cognitive-neuroscience/course.json) | Primary | C; original text not reopened |
+| NS-02 | neuroscience | IFCN/ILAE routine and sleep EEG minimum recording standards | 2023 | [PMID 36775678](https://pubmed.ncbi.nlm.nih.gov/36775678/) | Supplement | R/U; reCAPTCHA blocked reinspection |
+| NS-03 | neuroscience | Recommendations for neural frequency-domain analyses | Spectral analysis | [DOI](https://doi.org/10.1111/psyp.14052) | Supplement | R/U; DOI fetch unsuccessful |
+| NS-04 | neuroscience | EEG history, psychophysics, Wernicke area, sampling references | Scope of targeted six-lesson review | [Targeted review](COGNITIVE-NEUROSCIENCE-TARGETED-REVIEW.md) | Supplement | R; broader review pending |
+| NS-05 | neuroscience | Kandel et al.; Purves et al.; Luck ERP technique; MNE-Python | Foundational neuroscience, ERP, reproducible signal labs | Project handoff candidates | Primary/supplement | C; precise edition/section pending |
+| EN-01 | GFI | Diana Hopkins with Pauline Cullen, Cambridge Grammar for IELTS | 2007, 25 units; publisher contents cited | [Grammar map](../courses/english-language/GRAMMAR.md) · [Audit](../courses/english-language/EDITORIAL-AUDIT.md) | Primary | R; no reproduction of book questions/audio |
+| EN-02 | VFI | Cambridge Vocabulary for IELTS and VFI handouts | 25 units, two energy handouts per map | [Vocabulary map](../courses/english-language/VOCABULARY.md) | Primary | R; actual PDFs not reopened and full editorial audit pending |
+| EN-03 | IELTS practice | IELTS official sample test questions | Public preparation index | [IELTS](https://ielts.org/take-a-test/preparation-resources/sample-test-questions) | Supplement | D index only, do not republish tests |
+| EN-04 | IELTS practice | IELTS scoring criteria; British Council practice | Writing/Speaking and timed practice | [Course README](../courses/english-language/README.md) | Supplement | R |
+| AI-01 | optimization | Stephen Boyd and Lieven Vandenberghe, Convex Optimization | Official book landing page | [Stanford](https://web.stanford.edu/~boyd/cvxbook/) | Primary candidate | D landing page only; Cambridge copyright |
+| AI-02 | future math/AI/robotics | MIT Signals and Systems, Stanford CS229, Lynch & Park Modern Robotics, Underactuated Robotics | Nine priority plans reference shortlist | [Roadmap](../curriculum/REFERENCE-ROADMAP.md) | Candidates | R topic shortlist only |
+
+## Coverage matrix / ماتریس پوشش
+
+| Course / chapter scope | Required depth / evidence | Source IDs | Existing lesson IDs | Coverage status | Action |
+|---|---|---|---|---|---|
+| Calculus ch1–11 | Undergraduate single/multivariable, vector calculus, introductory ODE and review | CAL-01–04 | [71 lessons](course-studio-inventory/calculus.md) | Authored; topic map present; claim-level unknown | Full scientific audit and 142 public pages |
+| Linear algebra ch0–13 | Core and class mapping plus spectral, fitting, signals, numerics and AI | LA-01–05 | [73 lessons](course-studio-inventory/elementary-linear-algebra.md) | Authored; documented editorial pass; external scope partial | Reopen sources, inspect 29 no-widget candidates, human review |
+| Discrete ch1–10 | Logic, proofs, sets, induction, number theory, counting, relations, graphs, algorithms and probability | DM-01–03 | [67 lessons](course-studio-inventory/discrete-mathematics.md) | All planned slugs present; human review pending | CMS 67 drafts and browser acceptance |
+| Statistics ch1–10 | Descriptive, probability, inference, regression and extensions | ST-01–04,08 | [ch1–9](course-studio-inventory/statistics-and-probability-01-09.md), [ch10](course-studio-inventory/statistics-and-probability-10-18.md) | Historical 61-lesson editorial scope; new full claim check unknown | Check reference and answer bank consistency |
+| Statistics ch11–18 | Mathematical inference, engineering, cognitive and multivariate statistics, SPSS/Python/R | ST-04–09 | [32 newer lessons](course-studio-inventory/statistics-and-probability-10-18.md) | Authored; aggregate editorial and runtime coverage unknown | Update lesson-level map; verify methods and keys, run labs |
+| Neuroscience ch1–4 | Foundations, sensation, perception, EEG/ERP/qEEG | NS-01–05 | [20 lessons](course-studio-inventory/cognitive-neuroscience.md) | Targeted review only; larger syllabus unknown | Obtain actual lectures, map neuroimaging, stimulation, addiction, exercise, industrial topics before adding |
+| English GFI | 25-unit grammar scope, original exercises | EN-01 | [33 lessons](course-studio-inventory/english-language.md) | Documented grammar editorial pass; full learning outcomes unknown | Inspect practice and feedback |
+| English VFI and test practice | 25 vocabulary units and four skills | EN-02–04 | [34 + 8 lessons](course-studio-inventory/english-language.md) | Authored; historical GFI audit does not certify these | VFI audit starts vocabulary-family-and-household; skills starts ielts-study-plan |
+| Mathematics for AI and other planned courses | Scope according to course plan, prerequisites and official sources | AI-01–02 | [Canonical catalog](../curriculum/course-catalog.json) | Planned; no claim of completion | Map each source to exact planned lesson, then author |
+
+## Rules
+
+Record the actual source section and version, evidence, relevant lesson slug, rights and limitations for each future claim-level audit. Use original examples/figures/tasks, not book or lecturer material copied verbatim. Keep private PDFs out of public GitHub. All source pointers for the actual 399 lessons are in the dated inventory; presence of a pointer is not verification. Full source and syllabus audits remain outstanding.
