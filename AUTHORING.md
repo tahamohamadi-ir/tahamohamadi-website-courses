@@ -552,7 +552,36 @@ steps:
 
 The reader steps through it line by line. Write full `steps` in both languages.
 
-### 4.10 Charts: `chart`
+### 4.10 Python lab: `pylab`
+
+Do not use this in a published course until the site supports it.
+
+```pylab
+id: ch3-l02-py1
+title: "Sum of squares"
+caption: "Predict the result before you run it."
+timeout: 5
+code: |
+  total = sum(k * k for k in range(1, 4))
+  print(total)
+output: |
+  14
+```
+
+| Field | Required | Rule | Translated |
+|---|---|---|---|
+| `id` | yes | unique in the lesson | no |
+| `title` | yes | text | yes |
+| `caption` | no | text | yes |
+| `code` | yes | standard library only, at most 4000 characters, English comments | no |
+| `output` | yes | exactly what the code prints | no |
+| `timeout` | no | 1 to 30 seconds, default 10 | no |
+
+The English fence holds only `id`, `title` and `caption`. Print rounded or
+formatted numbers, so the output is the same on every Python.
+`python scripts/check_pylab.py` runs every lab and compares its output.
+
+### 4.11 Charts: `chart`
 
 ```chart
 id: supp-fit-l1-ch1
@@ -568,7 +597,7 @@ caption: "…"
 
 1–4 series. In English write `x`, series `name`, `alt`, `caption`.
 
-### 4.11 Concept map
+### 4.12 Concept map
 
 ```conceptmap
 nodes:
