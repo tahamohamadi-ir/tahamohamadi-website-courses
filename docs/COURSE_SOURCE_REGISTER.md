@@ -83,3 +83,17 @@ See the [chapter 1 map](../curriculum/drafts/mathematical-prerequisites/review/C
 | MPR-CH02-6-6 | OpenStax College Algebra 2e §6.6 | [HTML](https://openstax.org/books/college-algebra-2e/pages/6-6-exponential-and-logarithmic-equations) | D: public section inspected; no copied examples or figures |
 
 Exact lesson mapping: [CH02](../curriculum/drafts/mathematical-prerequisites/review/CH02.md). Full book and independent expert review not claimed.
+
+## Source update — Mathematical prerequisites chapter 3 (2026-12-07)
+
+| ID | Verified scope | Link | Evidence |
+|---|---|---|---|
+| MPR-CH03-3-1 | OpenStax College Algebra 2e §3.1 | [HTML](https://openstax.org/books/college-algebra-2e/pages/3-1-functions-and-function-notation) | D: public section opened; objectives and topic scope inspected; full claim audit pending |
+| MPR-CH03-3-2 | OpenStax College Algebra 2e §3.2 | [HTML](https://openstax.org/books/college-algebra-2e/pages/3-2-domain-and-range) | D: public section opened; objectives and topic scope inspected; full claim audit pending |
+| MPR-CH03-3-3 | OpenStax College Algebra 2e §3.3 | [HTML](https://openstax.org/books/college-algebra-2e/pages/3-3-rates-of-change-and-behavior-of-graphs) | D: public section opened; objectives and topic scope inspected; full claim audit pending |
+| MPR-CH03-3-4 | OpenStax College Algebra 2e §3.4 | [HTML](https://openstax.org/books/college-algebra-2e/pages/3-4-composition-of-functions) | D: public section opened; objectives and topic scope inspected; full claim audit pending |
+| MPR-CH03-3-5 | OpenStax College Algebra 2e §3.5 | [HTML](https://openstax.org/books/college-algebra-2e/pages/3-5-transformation-of-functions) | D: public section opened; objectives and topic scope inspected; full claim audit pending |
+| MPR-CH03-3-6 | OpenStax College Algebra 2e §3.6 | [HTML](https://openstax.org/books/college-algebra-2e/pages/3-6-absolute-value-functions) | D: public section opened; objectives and topic scope inspected; full claim audit pending |
+| MPR-CH03-3-7 | OpenStax College Algebra 2e §3.7 | [HTML](https://openstax.org/books/college-algebra-2e/pages/3-7-inverse-functions) | D: public section opened; objectives and topic scope inspected; full claim audit pending |
+
+[Exact lesson map and scope](../curriculum/drafts/mathematical-prerequisites/review/CH03.md). Original AI examples not attributed to the textbook.

@@ -100,3 +100,7 @@ Base main `f8dba1a49d523a24fb21d4b041ee6cdd32b3ed95`. The canonical route now in
 ## Continuation update — 2026-12-07 (Mathematics for AI, chapter 2)
 
 Parent PR #45 commit `373fdf675b3189b563c01fc737649a3ddd484da0`. Seven new draft lessons in mathematical-prerequisites ch2, cumulative 12 lessons in 2 of 6 planned chapters, 24 locale bodies. New batch: 7 plot widgets, 28 quiz items, 21 review cards per locale, 18 new glossary terms. Optional standalone Python lab. Next: ch3 `function-domain-range-and-notation`. No CMS/import/publish; no change to authored main course counts. Independent review and browser QA remain open. See [CH02 review](../curriculum/drafts/mathematical-prerequisites/review/CH02.md); CI evidence after commit will be recorded in PR.
+
+## Continuation update — 2026-12-07 (Mathematics for AI, chapter 3)
+
+Parent PR #45 commit `fc26c0098d4db5bacc634c91564ff0be2ba0feba`. Seven new draft lessons; cumulative 19 in 3/6 planned chapters, 38 locale bodies, 76 quizzes and 57 cards per locale, 19 plots per locale, 53 glossary terms. Chapter 3 has an optional standalone Python lab. Next: ch4 `angles-radians-and-unit-circle`. Existing Calculus review lessons retained. CI evidence follows in PR, browser/expert review and CMS release remain pending. [CH03 review](../curriculum/drafts/mathematical-prerequisites/review/CH03.md).
