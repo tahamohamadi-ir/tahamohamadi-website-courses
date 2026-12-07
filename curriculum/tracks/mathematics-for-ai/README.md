@@ -1,21 +1,46 @@
 # Mathematics for AI / ریاضیات برای هوش مصنوعی
 
-Canonical course order: [learning path](../../learning-paths/mathematics-for-ai.json). [Track metadata](track.json). This is a curriculum index, not a second copy of courses.
+Canonical course order: [learning path](../../learning-paths/mathematics-for-ai.json). [Track metadata](track.json). A cross-course index, not a duplicate course or a claim of publication.
 
-- **Existing:** elementary linear algebra (14 chapters), calculus (11), statistics and probability (18). Preserve existing slugs and audit real lessons before extending.
-- **Pending:** discrete mathematics, PR #40; 67 authored lessons in the candidate branch. Do not copy its files or label it live. Add its slug to the learning path once the catalog entry is merged.
-- **Previously planned:** mathematical optimization, spatial geometry and transformations.
-- **New plans:** mathematical prerequisites, numerical methods, information theory, stochastic processes.
-- **Matrix calculus:** extend calculus; reuse linear algebra Jacobian/backprop and shape material. Do not establish a competing calculus course.
-- **Probability:** extend the existing statistics and probability course before considering a split.
-- **AI lab execution:** [architecture and contract](../../../laboratories/README.md). Python is an optional practical layer, not a prerequisite to understanding proofs.
+## Prerequisite-complete route / ترتیب مطالعه
 
-## Delivery order
+| Stage | Course slug | Catalog prerequisite | Authoring state at base f8dba1a |
+|---|---|---|---|
+| 1 | mathematical-prerequisites | None (diagnostic entry recommended) | Chapter 1 draft in this batch |
+| 2 | discrete-mathematics | None (diagnostic entry recommended) | authored |
+| 3 | elementary-linear-algebra | None (diagnostic entry recommended) | authored |
+| 4 | calculus | None (diagnostic entry recommended) | authored |
+| 5 | statistics-and-probability | None (diagnostic entry recommended) | authored |
+| 6 | numerical-methods | elementary-linear-algebra, calculus | planned |
+| 7 | mathematical-optimization | elementary-linear-algebra, calculus | planned |
+| 8 | information-theory | statistics-and-probability | planned |
+| 9 | stochastic-processes | statistics-and-probability, elementary-linear-algebra | planned |
+| 10 | spatial-geometry-and-transformations | elementary-linear-algebra | planned |
 
-1. Audit coverage against source roadmap and exact current lesson slugs; record missing, partial, covered and verified separately.
-2. Fill verified gaps in existing courses using additive slugs and existing importer.
-3. Author optimization, numerical methods, information theory, stochastic processes and prerequisites in draft workspaces; geometry remains a specialization.
-4. Integrate discrete only through its existing PR and CMS gate.
-5. Publish the path UI separately in the public frontend; JSON here does not automatically create a site path.
+Discrete Mathematics is already in main and catalog (67 authored lessons at prior audit), so the obsolete pending-PR entry is removed; public release is still a separate check. Numerical methods is placed before optimization for practical numerical literacy; the catalog does not impose that additional dependency. The four authored core courses retain their IDs and catalog prerequisites. Geometry is a specialization, not a prerequisite for all AI learners. A learner with verified algebra skills can skip the bridge; this ordered path is not a mandatory prerequisite graph for every independent course.
 
-Reference syllabus: user-provided machine-learning.pdf p.1. New extensions are editorial choices, not items claimed to be in the PDF.
+## Coverage and ownership
+
+| Foundation area | Existing lesson-level starting points | Remaining work / owner |
+|---|---|---|
+| Algebra and notation | mathematical-prerequisites/ch1 (five draft lessons); elementary-linear-algebra/number-fields | Complete bridge chapters 2–6, avoid duplicate advanced teaching |
+| Discrete foundations | discrete-mathematics/propositions-and-connectives, ordinary-induction, graph-models, asymptotic-notation | Verify public release and scientific review |
+| Linear algebra and analytic geometry | elementary-linear-algebra/bases-coordinates-dimension, eigenvalues-eigenvectors, singular-value-decomposition, principal-component-analysis | Audit geometric prerequisites and interactive gaps |
+| Calculus and matrix calculus | calculus/gradient-directional-derivative, jacobian-and-linearization, hessian-and-second-order, gradient-descent-and-backprop; elementary-linear-algebra/ai-jacobians-backprop | Matrix derivative conventions, shape-aware exercises and chain rule coverage audit; calculus owns extensions |
+| Probability and inference | statistics-and-probability/joint-and-marginal, bayes-rule, likelihood, moments-and-sufficiency | Audit inference and continuous probability; reuse for entropy and processes |
+| Numerical computation | elementary-linear-algebra/pivoting-and-iterative-solvers; calculus/numerical-integration | Numerical methods draft after bridge; explicit conditioning, rounding, stability |
+| Optimization | calculus/lagrange-multipliers, gradient-descent-and-backprop; elementary-linear-algebra/simplex-slack-dual | Separate planned optimization course: objectives, convexity, convergence, KKT, stochastic methods |
+| Information and stochastic models | statistics-and-probability/expectation; elementary-linear-algebra/stochastic-matrices-and-markov | Author entropy, KL, mutual information, Markov processes, HMM and MDP under their own courses |
+| Spatial specialization | elementary-linear-algebra/transition-and-affine-transformations | Frames, rotations, SO(3), SE(3), calibration |
+
+Existing lesson pointers were verified in the prior inventory on main 85f1d5d; source-level audit remains open. Compare to [Mathematics for Machine Learning](https://mml-book.github.io/) Part I TOC (directly inspected 2026-12-07); this is a topic-level mapping, not a claim of full book coverage. The user-supplied roadmap PDF was referenced historically; it was not re-read here. Additional numerical/discrete/information/stochastic/robotics areas are editorial extensions.
+
+## Delivery sequence
+
+1. [Mathematical prerequisites draft](../../drafts/mathematical-prerequisites/README.md): five lessons in chapter 1; chapters 2–6 remain. Next: integer-and-rational-powers after section verification.
+2. Audit existing four math courses against lesson-level requirements, repair actual gaps without renaming slugs.
+3. Author numerical methods (floating point and error first) and optimization (objectives and constraints first). Both require linear algebra and calculus. Python is optional for understanding proofs; executable labs may require Python.
+4. Author information theory (information and discrete entropy first), stochastic processes (processes and finite-dimensional distributions first), then spatial geometry (coordinates and frames first); verify sources before each batch.
+5. Promote complete reviewed drafts only through approved release gates; verify both public locales. Frontend path UI is a separate task, not created by this JSON.
+
+No operational settings, CMS data, catalog status or published course source modified in this batch.

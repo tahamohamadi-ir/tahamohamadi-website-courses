@@ -56,3 +56,15 @@ Evidence labels: **D** = public HTML directly inspected in this audit, scope sta
 ## Rules
 
 Record the actual source section and version, evidence, relevant lesson slug, rights and limitations for each future claim-level audit. Use original examples/figures/tasks, not book or lecturer material copied verbatim. Keep private PDFs out of public GitHub. All source pointers for the actual 399 lessons are in the dated inventory; presence of a pointer is not verification. Full source and syllabus audits remain outstanding.
+
+## Source update — Mathematics for AI, 2026-12-07
+
+| ID | Course | Verified scope | Link | State |
+|---|---|---|---|---|
+| MPR-REAL | mathematical-prerequisites | OpenStax College Algebra 2e §1.1 | [HTML](https://openstax.org/books/college-algebra-2e/pages/1-1-real-numbers-algebra-essentials) | D: section inspected; original authored examples and exercises |
+| MPR-LINEAR | mathematical-prerequisites | OpenStax College Algebra 2e §2.2 | [HTML](https://openstax.org/books/college-algebra-2e/pages/2-2-linear-equations-in-one-variable) | D: section inspected; original authored examples and exercises |
+| MPR-INEQUALITY | mathematical-prerequisites | OpenStax College Algebra 2e §2.7 | [HTML](https://openstax.org/books/college-algebra-2e/pages/2-7-linear-inequalities-and-absolute-value-inequalities) | D: section inspected; original authored examples and exercises |
+| MPR-QUADRATIC | mathematical-prerequisites | OpenStax College Algebra 2e §2.5 | [HTML](https://openstax.org/books/college-algebra-2e/pages/2-5-quadratic-equations) | D: section inspected; original authored examples and exercises |
+| MML-TOC | mathematics-for-ai | Deisenroth, Faisal & Ong, 2020, companion site Part I contents | [Book site](https://mml-book.github.io/) | D: topic outline only, full book not audited |
+
+See the [chapter 1 map](../curriculum/drafts/mathematical-prerequisites/review/CH01.md) for precise lesson mapping. Future planned course references remain candidates until their sections are inspected.

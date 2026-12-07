@@ -92,3 +92,7 @@ Canonical [catalog](../curriculum/course-catalog.json). Current planned status i
 - Automated checks: prior observed CI, no new local execution; independent review and public acceptance pending.
 - Priority P0: publication reconciliation and scientific errors/keys; P1: targeted expert review of the recent statistics extension, VFI/practice and neuroscience; P2: missing meaningful visual interactions, assessment and accessibility improvements; P3: planned courses and track integration.
 - Decisions: no CMS changes, no modifications to workflows, schema, auth, infrastructure, lesson slugs or main; no production publication during this read-only audit. Use explicit dated evidence and do not conflate import with publish.
+
+## Continuation update — 2026-12-07 (Mathematics for AI)
+
+Base main `f8dba1a49d523a24fb21d4b041ee6cdd32b3ed95`. The canonical route now includes discrete mathematics in this proposed branch; the old pending PR state is superseded. The planned course `mathematical-prerequisites` has 5 authored draft lessons in chapter 1 (10 locale bodies, 5 plot widgets/locale, 20 quiz items/locale, 15 cards/locale). It stays outside `courses/` and is not counted in the 399-course baseline above. Chapters 2–6 remain; next proposed ID `integer-and-rational-powers` after source verification. CI, independent review, promotion, CMS and public verification pending at commit creation. [Draft](../curriculum/drafts/mathematical-prerequisites/README.md) · [Track](../curriculum/tracks/mathematics-for-ai/README.md).
