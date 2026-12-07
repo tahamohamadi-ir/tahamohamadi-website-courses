@@ -33,3 +33,9 @@ Run `python labs/counting_lab.py` using Python 3.10+ and its standard library. T
 Run `python labs/relations_lab.py` using the standard library. The lab enumerates all 512 binary relations on three vertices and compares Warshall with independent traversal, both with and without zero-length reachability. It reconstructs every three-element partial order from its covers and checks Bell numbers and power-set covers. Extend it to print each intermediate matrix for a four-vertex chain; compare direct prerequisites and all indirect prerequisites, then explain why cyclic dependencies cannot be a strict partial order. Finite tests complement proofs.
 
 ماتریس هر مرحله وارشال را چاپ کن و رابطه پیش‌نیاز مستقیم و غیرمستقیم را مقایسه کن؛ وابستگی چرخه‌دار را جداگانه تحلیل کن.
+
+## Graphs and trees / گراف‌ها و درخت‌ها
+
+Run `python labs/graphs_lab.py`. It checks all 1024 labelled simple graphs on five vertices using independent distance relaxation, exhaustive two-coloring and edge-trail search; Kruskal is compared with all spanning trees on connected four-vertex graphs. Extend with DFS, vertex deletion for cut vertices, and an exact coloring search for small graphs. The exhaustive oracle is intentionally limited to small instances; do not use it as a scalable graph algorithm.
+
+DFS و آزمون رأس برشی را اضافه کن؛ سپس تفاوت جواب حریصانه و کمینه را با شمارش رنگ‌ها روی گراف کوچک بررسی کن.

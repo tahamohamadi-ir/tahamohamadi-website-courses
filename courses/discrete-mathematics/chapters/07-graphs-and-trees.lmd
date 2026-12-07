@@ -1,0 +1,2193 @@
+@@@ bundle
+version: 2
+course: "discrete-mathematics"
+@@@
+@@@ chapter
+slug: "ch7"
+position: 7
+source_ref: "MIT 6.1200J Spring 2024 Unit 4 Lectures 11–14; Levin DMOI 4e Chapter 2 (topic references; original examples and supplemental algorithm proofs)"
+@@@
+@@@ fa
+title: "گراف‌ها و درخت‌ها"
+summary: "گراف، مسیر، همبندی، درخت، تطابق، اویلر، همیلتون و رنگ‌آمیزی."
+@@@
+@@@ en
+title: "Graphs and trees"
+summary: "Graphs, paths, connectivity, trees, matching, Euler and Hamilton problems, and coloring."
+@@@
+@@@ lesson
+slug: "graph-models"
+chapter: "ch7"
+minutes: 55
+source_ref: "MIT 6.1200J Spring 2024 Unit 4 Lectures 11–14; Levin DMOI 4e Chapter 2 (topic references; original examples and supplemental algorithm proofs)"
+concepts: ["graph","vertex","edge","adjacency-matrix","graph-isomorphism"]
+requires: ["relations","combinations","closures"]
+@@@
+@@@ fa
+title: "مبانی گراف و مدل‌سازی"
+summary: "گراف نقشه ارتباط است نه لزوماً نقشه هندسی؛ جابه‌جایی محل رأس‌ها رابطه را تغییر نمی‌دهد."
+objectives: ["تعاریف و نتایج اصلی این درس را با استدلال بیان کن.","مثال گراف را حل و نتیجه الگوریتم یا شمارش را کنترل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l01-p1"
+type: "tf"
+answer: false
+tags: ["graph"]
+prompt: "آیا تقاطع دو یال همیشه رأس جدید است؟"
+explain: "خیر؛ رأس باید تعریف شود."
+```
+
+:::reveal
+خیر؛ رأس باید تعریف شود.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+گراف نقشه ارتباط است نه لزوماً نقشه هندسی؛ جابه‌جایی محل رأس‌ها رابطه را تغییر نمی‌دهد.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l01-s1"
+tex: "|E(K_{\\var{n}})|=\\frac{\\var{n}(\\var{n}-1)}2"
+params: {"n":[1,10,1,4]}
+caption: "n را تغییر بده و شمار زوج‌های بدون ترتیب را حساب کن."
+alt: "n را تغییر بده و شمار زوج‌های بدون ترتیب را حساب کن."
+```
+
+```diagram
+id: "ch7-l01-g1"
+view: [-4.3,4.3,-2.5,2.5]
+items: [{"segment":[[-2,1],[2,1]]},{"segment":[[-2,1],[-2,-1]]},{"segment":[[-2,-1],[2,-1]]},{"point":[-2,1],"label":"A"},{"point":[2,1],"label":"B"},{"point":[-2,-1],"label":"C"},{"point":[2,-1],"label":"D"}]
+caption: "گراف مثال؛ یال‌ها A–B, A–C, C–D."
+alt: "گراف مثال؛ یال‌ها A–B, A–C, C–D."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+گراف ساده بدون جهت $G=(V,E)$ دارای مجموعه متناهی رأس‌ها و مجموعه یال‌های نامرتب دو عضوی از V است؛ حلقه و یال موازی ندارد. گراف جهت‌دار یال مرتب دارد؛ گراف وزنی به یال‌ها عددی نسبت می‌دهد. در گراف ساده $K_n$ همه زوج‌های متمایز یال دارند، بنابراین $|E|=\binom n2$. تعداد گراف‌های ساده بر n رأس برچسب‌دار $2^{\binom n2}$ است: هر زوج یا یال است یا نیست. ماتریس مجاورت A متقارن، صفر و یک و با قطر صفر است؛ فهرست مجاورت همسایگان هر رأس را ذخیره می‌کند. با نمایش فهرستی فضای ذخیره O(n+m) و با ماتریس O(n²) است. هم‌ریختی تناظر دوسویی رأس‌هاست که مجاورت و عدم مجاورت را حفظ می‌کند. برابری درجه‌ها شرط لازم هم‌ریختی است نه کافی؛ مثلاً دور شش‌رأسی و دو مثلث جدا درجه‌های برابر ولی همبندی متفاوت دارند.
+:::
+
+## مثال حل‌شده
+
+::::example
+چهار سرویس A,B,C,D با اتصال‌های AB,AC,CD مدل کن و ماتریس مجاورت را بنویس.
+
+:::solution
+1. V چهار رأس و E سه یال است.
+2. سطرهای A,B,C,D به ترتیب 0110،1000،1001،0010 هستند.
+3. این مدل ارتباط دوطرفه است؛ اگر درخواست فقط در یک جهت است، گراف جهت‌دار مناسب‌تر است.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+نزدیکی هندسی یال نیست. تقاطع خطوط هم رأس جدید نیست مگر صریحاً تعریف شود. شبکه مغزی با یال همبستگی الزاماً ارتباط علّی نشان نمی‌دهد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l01-q1"
+type: "numeric"
+answer: 10
+tags: ["graph"]
+tol: 0.000001
+prompt: "K₅ چند یال دارد؟"
+explain: "5×4/2=10."
+```
+
+```quiz
+id: "ch7-l01-q2"
+type: "mcq"
+answer: 1
+tags: ["graph"]
+prompt: "ماتریس مجاورت گراف ساده بدون جهت چه خاصیتی دارد؟"
+explain: "متقارن با قطر صفر."
+choices: ["همیشه همانی","متقارن با قطر صفر","همیشه مثلثی"]
+```
+
+```quiz
+id: "ch7-l01-q3"
+type: "numeric"
+answer: 64
+tags: ["graph"]
+tol: 0.000001
+prompt: "چند گراف ساده با چهار رأس برچسب‌دار؟"
+explain: "2^6=64."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch7-l01-q4"
+type: "numeric"
+answer: 3
+tags: ["graph"]
+tol: 0.000001
+prompt: "در مثال چهار سرویس، تعداد همسایه‌های A و D روی هم (با تکرار)؟"
+explain: "۲+۱=۳."
+```
+
+:::hint
+همسایه‌های A را بنویس.
+:::
+:::hint
+همسایه‌های D را جدا بشمار.
+:::
+:::solution
+1. A دو همسایه B,C دارد.
+2. D فقط C را دارد؛ مجموع ۳.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **گراف ساده؟** بدون حلقه و یال موازی.
+- **ماتریس مجاورت؟** درایه یک برای زوج مجاور.
+- **هم‌ریختی؟** تناظر رأس‌ها با حفظ مجاورت.
+:::
+
+```cards
+- {"id":"ch7-l01-c1","kind":"why","q":"گراف ساده؟","a":"بدون حلقه و یال موازی."}
+- {"id":"ch7-l01-c2","kind":"apply","q":"ماتریس مجاورت؟","a":"درایه یک برای زوج مجاور."}
+- {"id":"ch7-l01-c3","kind":"apply","q":"هم‌ریختی؟","a":"تناظر رأس‌ها با حفظ مجاورت."}
+```
+
+@@@ en
+title: "Graph foundations and modeling"
+summary: "A graph encodes connections, not necessarily geometry; moving vertices does not change adjacency."
+objectives: ["Define and justify the main results of this lesson.","Solve graph examples and verify the algorithm or counting result."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l01-p1"
+prompt: "Does every edge crossing create a vertex?"
+explain: "No; vertices must be specified."
+```
+
+:::reveal
+No; vertices must be specified.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+A graph encodes connections, not necessarily geometry; moving vertices does not change adjacency.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l01-s1"
+caption: "Vary n and count unordered pairs."
+alt: "Vary n and count unordered pairs."
+```
+
+```diagram
+id: "ch7-l01-g1"
+caption: "Example graph; edges A–B, A–C, C–D."
+alt: "Example graph; edges A–B, A–C, C–D."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+A finite simple undirected graph $G=(V,E)$ has vertices and edges that are unordered two-element subsets of V; no loops or parallel edges. A directed graph uses ordered arcs; a weighted graph assigns numbers to edges. In $K_n$ every distinct pair is adjacent, so $|E|=\binom n2$. There are $2^{\binom n2}$ simple graphs on n labelled vertices: each pair may be present or absent. The adjacency matrix A is symmetric, binary and has zero diagonal; adjacency lists store neighbors. Lists require O(n+m) storage, matrices O(n²). An isomorphism is a vertex bijection preserving adjacency and nonadjacency. Equal degree sequences are necessary but not sufficient: a six-cycle and two disjoint triangles have identical degrees but different connectivity.
+:::
+
+## Worked example
+
+::::example
+Model four services A,B,C,D with links AB,AC,CD and find their adjacency matrix.
+
+:::solution
+1. V has four vertices and E three edges.
+2. Rows A,B,C,D are 0110,1000,1001,0010.
+3. This models bidirectional links; one-way requests require a directed graph.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Geometric proximity is not adjacency; crossed edges do not create vertices. Correlation edges in a brain network do not establish causation.
+:::
+
+## Check
+
+```quiz
+id: "ch7-l01-q1"
+prompt: "How many edges in K₅?"
+explain: "5×4/2=10."
+```
+
+```quiz
+id: "ch7-l01-q2"
+prompt: "Which property holds for the adjacency matrix of a simple undirected graph?"
+explain: "Symmetric, zero diagonal."
+choices: ["Always identity","Symmetric, zero diagonal","Always triangular"]
+```
+
+```quiz
+id: "ch7-l01-q3"
+prompt: "How many simple graphs on four labelled vertices?"
+explain: "2^6=64."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch7-l01-q4"
+prompt: "In the four-service example, sum of neighbor counts of A and D?"
+explain: "2+1=3."
+```
+
+:::hint
+List A's neighbors.
+:::
+:::hint
+Count D's neighbors separately.
+:::
+:::solution
+1. A has B,C.
+2. D has only C; total 3.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Simple graph?** No loops or parallel edges.
+- **Adjacency matrix?** One for adjacent pairs.
+- **Isomorphism?** Vertex bijection preserving adjacency.
+:::
+
+```cards
+- {"id":"ch7-l01-c1","q":"Simple graph?","a":"No loops or parallel edges."}
+- {"id":"ch7-l01-c2","q":"Adjacency matrix?","a":"One for adjacent pairs."}
+- {"id":"ch7-l01-c3","q":"Isomorphism?","a":"Vertex bijection preserving adjacency."}
+```
+
+@@@ lesson
+slug: "degree-and-handshaking"
+chapter: "ch7"
+minutes: 55
+source_ref: "MIT 6.1200J Spring 2024 Unit 4 Lectures 11–14; Levin DMOI 4e Chapter 2 (topic references; original examples and supplemental algorithm proofs)"
+concepts: ["degree","handshaking-lemma","degree-sequence","regular-graph","indegree"]
+requires: ["graph-models"]
+@@@
+@@@ fa
+title: "درجه رأس و قضیه دست‌دادن"
+summary: "هر یال یک بار در درجه هر انتها دیده می‌شود؛ جمع درجه‌ها دو برابر شمار یال‌هاست."
+objectives: ["تعاریف و نتایج اصلی این درس را با استدلال بیان کن.","مثال گراف را حل و نتیجه الگوریتم یا شمارش را کنترل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l02-p1"
+type: "tf"
+answer: true
+tags: ["degree"]
+prompt: "آیا شمار رأس‌های فرددرجه همیشه زوج است؟"
+explain: "از زوج بودن مجموع درجه‌ها."
+```
+
+:::reveal
+از زوج بودن مجموع درجه‌ها.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+هر یال یک بار در درجه هر انتها دیده می‌شود؛ جمع درجه‌ها دو برابر شمار یال‌هاست.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l02-s1"
+tex: "m=\\frac{\\var{n}\\cdot\\var{k}}2"
+params: {"n":[4,10,1,6],"k":[0,3,1,2]}
+caption: "اگر nk فرد شود چنین گراف منتظمی ممکن نیست؛ زوج بودن به تنهایی در این درس اثبات وجود نیست."
+alt: "اگر nk فرد شود چنین گراف منتظمی ممکن نیست؛ زوج بودن به تنهایی در این درس اثبات وجود نیست."
+```
+
+```diagram
+id: "ch7-l02-g1"
+view: [-4.3,4.3,-2.5,2.5]
+items: [{"segment":[[-3,1],[-3,-1]]},{"segment":[[-3,1],[-1,0]]},{"segment":[[-3,-1],[-1,0]]},{"segment":[[-1,0],[1,0]]},{"segment":[[1,0],[3,0]]},{"point":[-3,1],"label":"A"},{"point":[-3,-1],"label":"B"},{"point":[-1,0],"label":"C"},{"point":[1,0],"label":"D"},{"point":[3,0],"label":"E"}]
+caption: "گراف مثال؛ یال‌ها A–B, A–C, B–C, C–D, D–E."
+alt: "گراف مثال؛ یال‌ها A–B, A–C, B–C, C–D, D–E."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+در گراف ساده $\deg(v)$ شمار همسایگان v است. در چندگراف بدون جهت هر حلقه دو واحد به درجه می‌افزاید. قضیه دست‌دادن $\sum_{v\in V}\deg(v)=2|E|$ با دوشمارشی وقوع انتهای یال ثابت می‌شود: هر یال دو انتها دارد. پس شمار رأس‌های فرددرجه زوج است، چون مجموع درجه‌های زوج سهم زوج و مجموع درجه‌های فرد هم‌نهشت شمار آن‌ها پیمانه ۲ است. گراف k-منتظم همه رأس‌هایش درجه k دارند؛ بنابراین nk زوج و m=nk/2 است (شرط لازم). برای گراف جهت‌دار، درجه ورودی و خروجی جدا هستند و $\sum d^-(v)=\sum d^+(v)=|E|$؛ حلقه به هرکدام یک واحد می‌افزاید. در گراف ساده 0≤deg(v)≤n−1. دنباله درجه با مجموع زوج لزوماً قابل تحقق نیست؛ مثلاً (3,3,1,1) روی چهار رأس ناممکن است چون دو رأس درجه ۳ هر دو رأس دیگر را به درجه دست‌کم ۲ می‌رسانند.
+:::
+
+## مثال حل‌شده
+
+::::example
+گراف با یال‌های AB,AC,BC,CD,DE را تحلیل کن.
+
+:::solution
+1. درجه‌ها A=2،B=2،C=3،D=2،E=1.
+2. مجموع ۱۰ و تعداد یال ۵.
+3. رأس‌های فرددرجه C,E هستند؛ تعدادشان زوج است.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+قضیه دست‌دادن درباره درجه است، نه وزن یال. درجه فرد به معنی فرد بودن تعداد کل یال‌ها نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l02-q1"
+type: "numeric"
+answer: 12
+tags: ["degree"]
+tol: 0.000001
+prompt: "گراف ۳-منتظم با ۸ رأس چند یال دارد؟"
+explain: "8×3/2=12."
+```
+
+```quiz
+id: "ch7-l02-q2"
+type: "mcq"
+answer: 2
+tags: ["degree"]
+prompt: "کدام دنباله ناممکن است؟"
+explain: "مجموع ۵ فرد است."
+choices: ["2,2,2","1,1,0","2,2,1"]
+```
+
+```quiz
+id: "ch7-l02-q3"
+type: "numeric"
+answer: 3
+tags: ["degree"]
+tol: 0.000001
+prompt: "در مثال، درجه C؟"
+explain: "سه همسایه."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch7-l02-q4"
+type: "numeric"
+answer: 9
+tags: ["degree"]
+tol: 0.000001
+prompt: "در گراف ساده با ۶ رأس و مجموع درجه ۱۸ چند یال داریم؟"
+explain: "18/2=9."
+```
+
+:::hint
+هر یال دو انتها دارد.
+:::
+:::hint
+مجموع درجه را نصف کن.
+:::
+:::solution
+1. 2m=18.
+2. m=9.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **قضیه دست‌دادن؟** مجموع درجه‌ها 2m.
+- **تعداد درجه فرد؟** زوج.
+- **گراف منتظم؟** همه درجه‌ها برابرند.
+:::
+
+```cards
+- {"id":"ch7-l02-c1","kind":"why","q":"قضیه دست‌دادن؟","a":"مجموع درجه‌ها 2m."}
+- {"id":"ch7-l02-c2","kind":"apply","q":"تعداد درجه فرد؟","a":"زوج."}
+- {"id":"ch7-l02-c3","kind":"apply","q":"گراف منتظم؟","a":"همه درجه‌ها برابرند."}
+```
+
+@@@ en
+title: "Vertex degree and handshaking lemma"
+summary: "Every edge is counted at both endpoints, so the degree sum is twice the edge count."
+objectives: ["Define and justify the main results of this lesson.","Solve graph examples and verify the algorithm or counting result."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l02-p1"
+prompt: "Is the number of odd-degree vertices always even?"
+explain: "Degree sum is even."
+```
+
+:::reveal
+Degree sum is even.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Every edge is counted at both endpoints, so the degree sum is twice the edge count.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l02-s1"
+caption: "If nk is odd the regular graph is impossible; evenness alone is not a construction here."
+alt: "If nk is odd the regular graph is impossible; evenness alone is not a construction here."
+```
+
+```diagram
+id: "ch7-l02-g1"
+caption: "Example graph; edges A–B, A–C, B–C, C–D, D–E."
+alt: "Example graph; edges A–B, A–C, B–C, C–D, D–E."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+In a simple graph $\deg(v)$ counts neighbors. In an undirected multigraph a loop contributes two to degree. The handshaking identity $\sum_{v\in V}\deg(v)=2|E|$ follows by double counting edge endpoints: each edge contributes twice. The number of odd-degree vertices is even, since even degrees contribute even totals and the parity of the odd-degree sum equals their count. A k-regular graph has degree k everywhere, so nk is even and m=nk/2 (necessary condition). For directed graphs, indegree and outdegree are distinct and $\sum d^-(v)=\sum d^+(v)=|E|$; a loop adds one to each. In a simple graph 0≤deg(v)≤n−1. An even degree sum is not sufficient for realizability: (3,3,1,1) on four vertices is impossible because two degree-three vertices force the others to have degree at least two.
+:::
+
+## Worked example
+
+::::example
+Analyze graph with edges AB,AC,BC,CD,DE.
+
+:::solution
+1. Degrees A=2,B=2,C=3,D=2,E=1.
+2. Sum 10 and five edges.
+3. Odd-degree vertices C,E; count is even.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Handshaking concerns degree, not weights. An odd degree does not imply an odd total edge count.
+:::
+
+## Check
+
+```quiz
+id: "ch7-l02-q1"
+prompt: "How many edges in a 3-regular graph on 8 vertices?"
+explain: "8×3/2=12."
+```
+
+```quiz
+id: "ch7-l02-q2"
+prompt: "Which degree sequence is impossible?"
+explain: "Sum 5 is odd."
+choices: ["2,2,2","1,1,0","2,2,1"]
+```
+
+```quiz
+id: "ch7-l02-q3"
+prompt: "Degree of C in the example?"
+explain: "Three neighbors."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch7-l02-q4"
+prompt: "A simple graph has six vertices and degree sum 18. How many edges?"
+explain: "18/2=9."
+```
+
+:::hint
+Each edge has two endpoints.
+:::
+:::hint
+Halve the degree sum.
+:::
+:::solution
+1. 2m=18.
+2. m=9.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Handshaking?** Degree sum 2m.
+- **Odd-degree count?** Even.
+- **Regular graph?** All degrees equal.
+:::
+
+```cards
+- {"id":"ch7-l02-c1","q":"Handshaking?","a":"Degree sum 2m."}
+- {"id":"ch7-l02-c2","q":"Odd-degree count?","a":"Even."}
+- {"id":"ch7-l02-c3","q":"Regular graph?","a":"All degrees equal."}
+```
+
+@@@ lesson
+slug: "walks-paths-cycles"
+chapter: "ch7"
+minutes: 55
+source_ref: "MIT 6.1200J Spring 2024 Unit 4 Lectures 11–14; Levin DMOI 4e Chapter 2 (topic references; original examples and supplemental algorithm proofs)"
+concepts: ["walk","trail","path","cycle","graph-distance"]
+requires: ["degree-and-handshaking"]
+@@@
+@@@ fa
+title: "پیمایش، گذر، مسیر و دور"
+summary: "یک مسیر می‌تواند چند بار از نزدیکی یک رأس عبور کند، اما در تعریف مسیر ساده نباید همان رأس دوباره دیده شود."
+objectives: ["تعاریف و نتایج اصلی این درس را با استدلال بیان کن.","مثال گراف را حل و نتیجه الگوریتم یا شمارش را کنترل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l03-p1"
+type: "tf"
+answer: false
+tags: ["walk"]
+prompt: "آیا هر گذر الزاماً مسیر ساده است؟"
+explain: "گذر ممکن است رأس تکراری داشته باشد."
+```
+
+:::reveal
+گذر ممکن است رأس تکراری داشته باشد.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+یک مسیر می‌تواند چند بار از نزدیکی یک رأس عبور کند، اما در تعریف مسیر ساده نباید همان رأس دوباره دیده شود.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l03-s1"
+tex: "\\ell=\\var{n}-1"
+params: {"n":[1,10,1,5]}
+caption: "مسیر ساده با n رأس دارای n−1 یال است؛ برای n=1 طول صفر."
+alt: "مسیر ساده با n رأس دارای n−1 یال است؛ برای n=1 طول صفر."
+```
+
+```diagram
+id: "ch7-l03-g1"
+view: [-4.3,4.3,-2.5,2.5]
+items: [{"segment":[[-2,1],[-2,-1]]},{"segment":[[-2,-1],[0,0]]},{"segment":[[0,0],[-2,1]]},{"segment":[[0,0],[2,0]]},{"point":[-2,1],"label":"A"},{"point":[-2,-1],"label":"B"},{"point":[0,0],"label":"C"},{"point":[2,0],"label":"D"}]
+caption: "گراف مثال؛ یال‌ها A–B, B–C, C–A, C–D."
+alt: "گراف مثال؛ یال‌ها A–B, B–C, C–A, C–D."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+در این درس پیمایش (walk) دنباله رأس‌هایی است که هر دو رأس متوالی مجاورند؛ طول تعداد یال‌های طی‌شده است. گذر (trail) یال تکراری ندارد ولی رأس ممکن است تکرار شود؛ مسیر ساده (path) رأس تکراری ندارد. پیمایش بسته از همان رأس آغاز و پایان می‌یابد. دور ساده (cycle) در گراف ساده حداقل سه یال دارد و فقط رأس شروع در انتها تکرار می‌شود. مسیر تک‌رأسی طول صفر مجاز است. از هر پیمایش بین دو رأس می‌توان با حذف بخش میان دو وقوع یک رأس، مسیر ساده ساخت؛ حذف طول را کاهش می‌دهد و متوقف می‌شود. فاصله d(u,v) کمترین طول مسیر بین دو رأس است؛ برای دو رأس نامتصل ∞ می‌گذاریم. در گراف همبند فاصله متریک است: نامنفی، صفر تنها برای رأس یکسان، تقارن با وارون کردن مسیر، و نامساوی مثلثی با الحاق مسیرها و حذف تکرارها. در ماتریس مجاورت معمولی $(A^k)_{ij}$ شمار پیمایش‌های طول k است (نه مسیرهای ساده)، زیرا ضرب ماتریس تمام واسطه‌های گام آخر را جمع می‌کند؛ پایه A⁰=I و گام با استقرا.
+:::
+
+## مثال حل‌شده
+
+::::example
+در مثلث ABC با یال CD، دنباله A,B,C,A,C,D را طبقه‌بندی کن و کوتاه‌ترین فاصله A تا D را بیاب.
+
+:::solution
+1. پیمایش طول ۵ است؛ یال AC دوبار طی می‌شود، پس گذر نیست.
+2. A و C تکرار شده‌اند؛ مسیر ساده نیست.
+3. A,C,D مسیر طول ۲ است و AD یال ندارد؛ فاصله ۲.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+دور ساده در گراف بدون جهت با رفت و برگشت روی یک یال ساخته نمی‌شود؛ پیمایش بسته طول دو دور ساده نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l03-q1"
+type: "numeric"
+answer: 4
+tags: ["walk"]
+tol: 0.000001
+prompt: "مسیر ساده با ۵ رأس چه طولی دارد؟"
+explain: "5−1=4."
+```
+
+```quiz
+id: "ch7-l03-q2"
+type: "mcq"
+answer: 1
+tags: ["walk"]
+prompt: "درایه A² چه می‌شمارد؟"
+explain: "پیمایش‌های طول دو."
+choices: ["دورهای ساده","پیمایش‌های طول دو","فقط کوتاه‌ترین مسیر"]
+```
+
+```quiz
+id: "ch7-l03-q3"
+type: "numeric"
+answer: 2
+tags: ["walk"]
+tol: 0.000001
+prompt: "فاصله B تا D در مثال؟"
+explain: "B,C,D."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch7-l03-q4"
+type: "numeric"
+answer: 2
+tags: ["walk"]
+tol: 0.000001
+prompt: "در مثلث K₃، چند پیمایش طول دو از A به A وجود دارد؟"
+explain: "A,B,A و A,C,A."
+```
+
+:::hint
+هر همسایه A یک واسطه ممکن است.
+:::
+:::hint
+گام دوم باید به A بازگردد.
+:::
+:::solution
+1. دو همسایه B,C.
+2. دو پیمایش؛ نه دو دور ساده.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **گذر؟** بدون یال تکراری.
+- **مسیر ساده؟** بدون رأس تکراری.
+- **فاصله؟** کمترین طول مسیر.
+:::
+
+```cards
+- {"id":"ch7-l03-c1","kind":"why","q":"گذر؟","a":"بدون یال تکراری."}
+- {"id":"ch7-l03-c2","kind":"apply","q":"مسیر ساده؟","a":"بدون رأس تکراری."}
+- {"id":"ch7-l03-c3","kind":"apply","q":"فاصله؟","a":"کمترین طول مسیر."}
+```
+
+@@@ en
+title: "Walks, trails, paths and cycles"
+summary: "A walk may revisit a vertex; a simple path cannot."
+objectives: ["Define and justify the main results of this lesson.","Solve graph examples and verify the algorithm or counting result."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l03-p1"
+prompt: "Is every trail a simple path?"
+explain: "A trail may revisit a vertex."
+```
+
+:::reveal
+A trail may revisit a vertex.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+A walk may revisit a vertex; a simple path cannot.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l03-s1"
+caption: "A simple path on n vertices has n−1 edges; n=1 gives zero."
+alt: "A simple path on n vertices has n−1 edges; n=1 gives zero."
+```
+
+```diagram
+id: "ch7-l03-g1"
+caption: "Example graph; edges A–B, B–C, C–A, C–D."
+alt: "Example graph; edges A–B, B–C, C–A, C–D."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+A walk is a vertex sequence whose consecutive vertices are adjacent; length counts traversed edges. A trail repeats no edge but may repeat vertices; a simple path repeats no vertex. A closed walk starts and ends at the same vertex. A simple cycle in a simple graph has at least three edges and repeats only the initial vertex at the end. A one-vertex path has length zero. Any walk between vertices can be reduced to a simple path by deleting the section between repeated occurrences of a vertex; length decreases and deletion terminates. Distance d(u,v) is the shortest path length, ∞ if disconnected. On a connected graph it is a metric: nonnegative, zero only for equal vertices, symmetric by reversal, and triangle inequality by concatenation and deletion. Ordinary adjacency-matrix powers $(A^k)_{ij}$ count length-k walks, not simple paths: multiplication sums over the final-step intermediates. Base A⁰=I and induction prove the claim.
+:::
+
+## Worked example
+
+::::example
+In triangle ABC with edge CD, classify A,B,C,A,C,D and find distance A to D.
+
+:::solution
+1. Walk length five; AC is traversed twice, so not a trail.
+2. A and C repeat, so not a simple path.
+3. A,C,D has length two and AD is absent; distance two.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Traversing one undirected edge out and back makes a closed walk of length two, not a simple cycle.
+:::
+
+## Check
+
+```quiz
+id: "ch7-l03-q1"
+prompt: "Length of a simple path on five vertices?"
+explain: "5−1=4."
+```
+
+```quiz
+id: "ch7-l03-q2"
+prompt: "What does an entry of A² count?"
+explain: "Length-two walks."
+choices: ["Simple cycles","Length-two walks","Only shortest paths"]
+```
+
+```quiz
+id: "ch7-l03-q3"
+prompt: "Distance B to D in the example?"
+explain: "B,C,D."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch7-l03-q4"
+prompt: "In K₃, how many length-two walks from A back to A?"
+explain: "A,B,A and A,C,A."
+```
+
+:::hint
+Each neighbor of A is a possible intermediate.
+:::
+:::hint
+The second step must return to A.
+:::
+:::solution
+1. Two neighbors B,C.
+2. Two walks, not two simple cycles.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Trail?** No repeated edge.
+- **Simple path?** No repeated vertex.
+- **Distance?** Shortest path length.
+:::
+
+```cards
+- {"id":"ch7-l03-c1","q":"Trail?","a":"No repeated edge."}
+- {"id":"ch7-l03-c2","q":"Simple path?","a":"No repeated vertex."}
+- {"id":"ch7-l03-c3","q":"Distance?","a":"Shortest path length."}
+```
+
+@@@ lesson
+slug: "connectivity"
+chapter: "ch7"
+minutes: 55
+source_ref: "MIT 6.1200J Spring 2024 Unit 4 Lectures 11–14; Levin DMOI 4e Chapter 2 (topic references; original examples and supplemental algorithm proofs)"
+concepts: ["connected-graph","connected-component","breadth-first-search","depth-first-search","bridge"]
+requires: ["walks-paths-cycles"]
+@@@
+@@@ fa
+title: "همبندی، BFS و DFS"
+summary: "BFS موج لایه‌لایه از مبدأ است؛ DFS ابتدا یک شاخه را کاوش می‌کند. هر دو به مؤلفه مبدأ محدود می‌مانند."
+objectives: ["تعاریف و نتایج اصلی این درس را با استدلال بیان کن.","مثال گراف را حل و نتیجه الگوریتم یا شمارش را کنترل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l04-p1"
+type: "tf"
+answer: true
+tags: ["connected-graph"]
+prompt: "آیا BFS در گراف بدون وزن کوتاه‌ترین فاصله را می‌یابد؟"
+explain: "لایه‌ها به ترتیب فاصله‌اند."
+```
+
+:::reveal
+لایه‌ها به ترتیب فاصله‌اند.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+BFS موج لایه‌لایه از مبدأ است؛ DFS ابتدا یک شاخه را کاوش می‌کند. هر دو به مؤلفه مبدأ محدود می‌مانند.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l04-s1"
+tex: "T\\in O(\\var{n}+\\var{m})"
+params: {"n":[1,20,1,6],"m":[0,30,1,5]}
+caption: "n و m پارامتر اندازه‌اند؛ عبارت فقط مرتبه رشد را نمایش می‌دهد، نه زمان واقعی."
+alt: "n و m پارامتر اندازه‌اند؛ عبارت فقط مرتبه رشد را نمایش می‌دهد، نه زمان واقعی."
+```
+
+```diagram
+id: "ch7-l04-g1"
+view: [-4.3,4.3,-2.5,2.5]
+items: [{"segment":[[-3,1],[-1,1.8]]},{"segment":[[-3,1],[-1,-0.8]]},{"segment":[[-1,1.8],[1,1]]},{"segment":[[-1,-0.8],[1,1]]},{"segment":[[2,-1.4],[3.5,-1.4]]},{"point":[-3,1],"label":"A"},{"point":[-1,1.8],"label":"B"},{"point":[-1,-0.8],"label":"C"},{"point":[1,1],"label":"D"},{"point":[2,-1.4],"label":"E"},{"point":[3.5,-1.4],"label":"F"}]
+caption: "گراف مثال؛ یال‌ها A–B, A–C, B–D, C–D, E–F."
+alt: "گراف مثال؛ یال‌ها A–B, A–C, B–D, C–D, E–F."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+گراف بدون جهت ناتهی همبند است اگر هر دو رأس با مسیر متصل باشند. رابطه دسترسی با مسیر طول صفر، تقارن و الحاق مسیرها یک هم‌ارزی است؛ کلاس‌ها مؤلفه‌های همبندند. رأس برشی رأسی است که حذف آن و یال‌هایش تعداد مؤلفه‌ها را افزایش دهد؛ پل یالی است که حذفش تعداد مؤلفه‌ها را افزایش دهد. یال پل است iff در هیچ دور ساده‌ای نباشد: اگر روی دور باشد مسیر جایگزین دارد؛ اگر پل نباشد مسیر دیگری میان دو انتهای آن هست که با یال دور می‌سازد. BFS صف FIFO دارد و رأس‌ها را هنگام ورود به صف علامت می‌زند؛ نخستین کشف رأس در فاصله d از مبدأ است، زیرا لایه d قبل از d+1 پردازش می‌شود. DFS با پشته یا بازگشت شاخه را تا حد ممکن ادامه می‌دهد و برای دسترسی مناسب است اما کوتاه‌ترین مسیر تضمین نمی‌کند. روی فهرست مجاورت هر دو O(n+m) زمان دارند؛ هر رأس یک بار و هر یال حداکثر دو بار بررسی می‌شود (برای DFS تکراری، علامت‌گذاری هنگام افزودن به پشته). برای گراف جهت‌دار همبندی قوی یعنی دسترسی دوطرفه هر زوج؛ همبندی ضعیف پس از حذف جهت‌هاست.
+:::
+
+## مثال حل‌شده
+
+::::example
+در گراف AB,AC,BD,CD و EF، BFS از A با همسایه‌های الفبایی را انجام بده.
+
+:::solution
+1. صف ابتدا A؛ فاصله صفر.
+2. B,C با فاصله یک؛ هنگام پردازش B، D با فاصله دو کشف می‌شود.
+3. ترتیب A,B,C,D؛ E,F دسترس‌پذیر نیستند. دو مؤلفه {A,B,C,D} و {E,F}.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+BFS کوتاه‌ترین مسیر از نظر تعداد یال را تضمین می‌کند، نه کمترین مجموع وزن دلخواه. برای وزن‌های نامنفی دایکسترا مناسب است.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l04-q1"
+type: "numeric"
+answer: 2
+tags: ["connected-graph"]
+tol: 0.000001
+prompt: "چند مؤلفه در مثال؟"
+explain: "دو مؤلفه."
+```
+
+```quiz
+id: "ch7-l04-q2"
+type: "mcq"
+answer: 0
+tags: ["connected-graph"]
+prompt: "ساختار اصلی BFS چیست؟"
+explain: "صف FIFO."
+choices: ["صف FIFO","پشته LIFO","جدول مرتب وزن"]
+```
+
+```quiz
+id: "ch7-l04-q3"
+type: "numeric"
+answer: 2
+tags: ["connected-graph"]
+tol: 0.000001
+prompt: "فاصله A تا D؟"
+explain: "دو یال."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch7-l04-q4"
+type: "numeric"
+answer: 1
+tags: ["connected-graph"]
+tol: 0.000001
+prompt: "در همین گراف چند پل داریم؟"
+explain: "فقط EF؛ یال‌های چهارضلعی روی دورند."
+```
+
+:::hint
+دور A,B,D,C,A را پیدا کن.
+:::
+:::hint
+یال خارج این دور را بررسی کن.
+:::
+:::solution
+1. چهار یال دور پل نیستند.
+2. حذف EF مؤلفه جدید می‌سازد؛ یک پل.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **مؤلفه؟** کلاس دسترسی متقابل.
+- **BFS؟** صف و لایه‌های فاصله.
+- **پل؟** یال خارج از همه دورها.
+:::
+
+```cards
+- {"id":"ch7-l04-c1","kind":"why","q":"مؤلفه؟","a":"کلاس دسترسی متقابل."}
+- {"id":"ch7-l04-c2","kind":"apply","q":"BFS؟","a":"صف و لایه‌های فاصله."}
+- {"id":"ch7-l04-c3","kind":"apply","q":"پل؟","a":"یال خارج از همه دورها."}
+```
+
+@@@ en
+title: "Connectivity, BFS and DFS"
+summary: "BFS expands layers; DFS explores a branch first. Both stay within the source component."
+objectives: ["Define and justify the main results of this lesson.","Solve graph examples and verify the algorithm or counting result."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l04-p1"
+prompt: "Does BFS find shortest distances in an unweighted graph?"
+explain: "Layers are processed in distance order."
+```
+
+:::reveal
+Layers are processed in distance order.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+BFS expands layers; DFS explores a branch first. Both stay within the source component.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l04-s1"
+caption: "n and m are size parameters; the expression describes growth, not actual runtime."
+alt: "n and m are size parameters; the expression describes growth, not actual runtime."
+```
+
+```diagram
+id: "ch7-l04-g1"
+caption: "Example graph; edges A–B, A–C, B–D, C–D, E–F."
+alt: "Example graph; edges A–B, A–C, B–D, C–D, E–F."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+A nonempty undirected graph is connected if every vertex pair has a path. Reachability with length-zero paths, reversal and concatenation defines an equivalence relation; its classes are connected components. A cut vertex increases component count when deleted with incident edges; a bridge increases it when deleted. An edge is a bridge iff it lies on no simple cycle: a cycle gives an alternative path, and if deletion leaves endpoints connected an alternative path plus the edge forms a cycle. BFS uses a FIFO queue and marks on enqueue; first discovery is at shortest unweighted distance, since layer d is processed before layer d+1. DFS follows a branch using a stack or recursion; it finds reachability but need not find shortest paths. With adjacency lists both take O(n+m) time: each vertex once and each edge at most twice (mark on push for iterative DFS). For digraphs, strong connectivity means mutual reachability of every pair; weak connectivity ignores directions.
+:::
+
+## Worked example
+
+::::example
+Run BFS from A in graph AB,AC,BD,CD and EF, with alphabetical neighbors.
+
+:::solution
+1. Queue initially A at distance zero.
+2. B,C at distance one; processing B discovers D at distance two.
+3. Order A,B,C,D; E,F unreachable. Two components {A,B,C,D} and {E,F}.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+BFS minimizes edge count, not arbitrary total edge weight. Dijkstra is appropriate for nonnegative weights.
+:::
+
+## Check
+
+```quiz
+id: "ch7-l04-q1"
+prompt: "How many components in the example?"
+explain: "Two components."
+```
+
+```quiz
+id: "ch7-l04-q2"
+prompt: "Main BFS data structure?"
+explain: "FIFO queue."
+choices: ["FIFO queue","LIFO stack","Sorted weight table"]
+```
+
+```quiz
+id: "ch7-l04-q3"
+prompt: "Distance A to D?"
+explain: "Two edges."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch7-l04-q4"
+prompt: "How many bridges in this graph?"
+explain: "Only EF; the square edges lie on a cycle."
+```
+
+:::hint
+Find cycle A,B,D,C,A.
+:::
+:::hint
+Inspect the edge outside the cycle.
+:::
+:::solution
+1. The four cycle edges are not bridges.
+2. Removing EF creates an extra component; one bridge.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Component?** Mutual reachability class.
+- **BFS?** Queue and distance layers.
+- **Bridge?** Edge on no cycle.
+:::
+
+```cards
+- {"id":"ch7-l04-c1","q":"Component?","a":"Mutual reachability class."}
+- {"id":"ch7-l04-c2","q":"BFS?","a":"Queue and distance layers."}
+- {"id":"ch7-l04-c3","q":"Bridge?","a":"Edge on no cycle."}
+```
+
+@@@ lesson
+slug: "trees-and-spanning-trees"
+chapter: "ch7"
+minutes: 55
+source_ref: "MIT 6.1200J Spring 2024 Unit 4 Lectures 11–14; Levin DMOI 4e Chapter 2 (topic references; original examples and supplemental algorithm proofs)"
+concepts: ["tree","forest","spanning-tree","minimum-spanning-tree","leaf"]
+requires: ["connectivity"]
+@@@
+@@@ fa
+title: "درخت، جنگل و درخت پوشا"
+summary: "درخت پوشا اتصال همه رأس‌ها را بدون اتصال اضافه حفظ می‌کند؛ کمینه بودن وزن ویژگی دیگری است."
+objectives: ["تعاریف و نتایج اصلی این درس را با استدلال بیان کن.","مثال گراف را حل و نتیجه الگوریتم یا شمارش را کنترل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l05-p1"
+type: "tf"
+answer: false
+tags: ["tree"]
+prompt: "آیا گراف بدون دور ولی ناهمبند درخت است؟"
+explain: "جنگل است."
+```
+
+:::reveal
+جنگل است.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+درخت پوشا اتصال همه رأس‌ها را بدون اتصال اضافه حفظ می‌کند؛ کمینه بودن وزن ویژگی دیگری است.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l05-s1"
+tex: "m=\\var{n}-\\var{c}"
+params: {"n":[4,12,1,7],"c":[1,4,1,2]}
+caption: "برای جنگل با n رأس و c مؤلفه، تعداد یال‌ها n−c است."
+alt: "برای جنگل با n رأس و c مؤلفه، تعداد یال‌ها n−c است."
+```
+
+```diagram
+id: "ch7-l05-g1"
+view: [-4.3,4.3,-2.5,2.5]
+items: [{"segment":[[-3,0],[-1,0]]},{"text":"1","at":[-2,0.3]},{"segment":[[-1,0],[1,0]]},{"text":"2","at":[0,0.3]},{"segment":[[1,0],[3,0]]},{"text":"3","at":[2,0.3]},{"point":[-3,0],"label":"A"},{"point":[-1,0],"label":"B"},{"point":[1,0],"label":"C"},{"point":[3,0],"label":"D"}]
+caption: "گراف مثال؛ یال‌ها A–B (1), B–C (2), C–D (3)."
+alt: "گراف مثال؛ یال‌ها A–B (1), B–C (2), C–D (3)."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+درخت گراف ساده بدون جهت ناتهی، همبند و بدون دور است. میان هر دو رأس دقیقاً یک مسیر ساده دارد: وجود از همبندی و دو مسیر متمایز با جدا شدن و دوباره رسیدن به هم دور می‌سازند. برعکس ویژگی مسیر یکتا همبندی و نبود دور را نتیجه می‌دهد. درخت n رأسی n−1 یال دارد: برای n>1 انتهای یک مسیر ساده با طول بیشینه برگ است (همسایه اضافی یا مسیر را بلندتر می‌کند یا دور می‌سازد). برگ را حذف کن؛ درخت کوچک‌تر همبند و بدون دور می‌ماند. پایه یک رأس و استقرا فرمول را ثابت می‌کنند. جنگل بدون دور با c مؤلفه n−c یال دارد. هر گراف همبند متناهی درخت پوشا دارد: از گراف شروع کن، تا وجود دور یک یال آن را حذف کن؛ همبندی حفظ می‌شود. لذا گراف همبند با n−1 یال خود درخت است. در گراف همبند وزنی، درخت پوشای کمینه (MST) کمترین مجموع وزن را دارد؛ الگوریتم Kruskal یال‌ها را به ترتیب وزن اضافه می‌کند مگر دور بسازند. اثبات تبادل: فرض کن MST شامل یال‌های پذیرفته‌شده قبلی است. اگر یال جدید e در آن نیست، افزودن e دور می‌سازد. در مسیر بین دو انتهای e یالی f هست که دو مؤلفه جنگل فعلی را به هم وصل می‌کند؛ وزن f کمتر از e نیست، چون f در گام انتخاب e مجاز بود. جایگزینی f با e درختی با وزن حداکثر قبلی و شامل انتخاب‌های قبلی می‌دهد. استقرا به MST نهایی می‌رسد.
+:::
+
+## مثال حل‌شده
+
+::::example
+یال‌های وزنی AB=1, BC=2, AC=4, CD=3, BD=5. Kruskal را اجرا کن.
+
+:::solution
+1. AB با وزن ۱ و BC با وزن ۲ پذیرفته می‌شوند.
+2. CD با وزن ۳ پذیرفته می‌شود و چهار رأس متصل‌اند.
+3. سه یال و وزن ۶؛ AC و BD دیگر دور می‌سازند.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+MST کمترین مجموع وزن همه یال‌های درخت است؛ لزوماً کوتاه‌ترین مسیر از یک مبدأ به تک‌تک رأس‌ها نیست. وزن برابر می‌تواند چند MST ایجاد کند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l05-q1"
+type: "numeric"
+answer: 8
+tags: ["tree"]
+tol: 0.000001
+prompt: "درخت ۹ رأسی چند یال دارد؟"
+explain: "9−1=8."
+```
+
+```quiz
+id: "ch7-l05-q2"
+type: "mcq"
+answer: 1
+tags: ["tree"]
+prompt: "Kruskal چه یالی را رد می‌کند؟"
+explain: "یالی که دور بسازد."
+choices: ["هر یال وزن مثبت","یال ایجادکننده دور","هر یال متصل به برگ"]
+```
+
+```quiz
+id: "ch7-l05-q3"
+type: "numeric"
+answer: 6
+tags: ["tree"]
+tol: 0.000001
+prompt: "وزن MST در مثال؟"
+explain: "1+2+3=6."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch7-l05-q4"
+type: "numeric"
+answer: 7
+tags: ["tree"]
+tol: 0.000001
+prompt: "جنگل ۱۰ رأسی با ۳ مؤلفه چند یال دارد؟"
+explain: "10−3=7."
+```
+
+:::hint
+برای هر مؤلفه nᵢ−1 یال داریم.
+:::
+:::hint
+روی سه مؤلفه جمع کن.
+:::
+:::solution
+1. مجموع اندازه مؤلفه‌ها ۱۰.
+2. ۱۰−۳=۷ یال.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **درخت؟** همبند و بدون دور.
+- **جنگل؟** بدون دور؛ m=n−c.
+- **Kruskal؟** افزودن یال کم‌وزن مجاز بدون دور.
+:::
+
+```cards
+- {"id":"ch7-l05-c1","kind":"why","q":"درخت؟","a":"همبند و بدون دور."}
+- {"id":"ch7-l05-c2","kind":"apply","q":"جنگل؟","a":"بدون دور؛ m=n−c."}
+- {"id":"ch7-l05-c3","kind":"apply","q":"Kruskal؟","a":"افزودن یال کم‌وزن مجاز بدون دور."}
+```
+
+@@@ en
+title: "Trees, forests and spanning trees"
+summary: "A spanning tree preserves connectivity without redundant edges; minimum weight is an additional condition."
+objectives: ["Define and justify the main results of this lesson.","Solve graph examples and verify the algorithm or counting result."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l05-p1"
+prompt: "Is a disconnected acyclic graph a tree?"
+explain: "It is a forest."
+```
+
+:::reveal
+It is a forest.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+A spanning tree preserves connectivity without redundant edges; minimum weight is an additional condition.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l05-s1"
+caption: "A forest with n vertices and c components has n−c edges."
+alt: "A forest with n vertices and c components has n−c edges."
+```
+
+```diagram
+id: "ch7-l05-g1"
+caption: "Example graph; edges A–B (1), B–C (2), C–D (3)."
+alt: "Example graph; edges A–B (1), B–C (2), C–D (3)."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+A tree is a nonempty connected acyclic simple undirected graph. Every pair of vertices has exactly one simple path: connectivity gives existence, and two distinct paths give a cycle by diverging and rejoining. Conversely unique paths imply connectivity and acyclicity. A tree on n vertices has n−1 edges: for n>1 an endpoint of a longest simple path is a leaf (an extra neighbor extends the path or creates a cycle). Removing a leaf leaves a smaller connected acyclic graph. The single-vertex base and induction establish the count. A forest with c components has n−c edges. Every finite connected graph has a spanning tree: repeatedly remove an edge of a cycle, preserving connectivity. Hence a connected graph with n−1 edges is a tree. In a connected weighted graph a minimum spanning tree (MST) minimizes total weight. Kruskal adds edges in nondecreasing weight order unless they create a cycle. Exchange proof: assume an MST contains all previously accepted edges. If new edge e is absent, adding it creates a cycle. Its path contains an edge f crossing between components of the current forest; f weighs at least e because f was eligible when e was chosen. Replacing f with e preserves a tree with no greater weight and all previous choices. Induction yields an MST.
+:::
+
+## Worked example
+
+::::example
+Run Kruskal on weighted edges AB=1, BC=2, AC=4, CD=3, BD=5.
+
+:::solution
+1. Accept AB weight 1 and BC weight 2.
+2. Accept CD weight 3, connecting all four vertices.
+3. Three edges, weight six; AC and BD would now form cycles.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+An MST minimizes total tree weight, not necessarily distances from a source. Equal weights can yield multiple MSTs.
+:::
+
+## Check
+
+```quiz
+id: "ch7-l05-q1"
+prompt: "Edges in a nine-vertex tree?"
+explain: "9−1=8."
+```
+
+```quiz
+id: "ch7-l05-q2"
+prompt: "Which edge does Kruskal reject?"
+explain: "An edge forming a cycle."
+choices: ["Every positive-weight edge","Cycle-forming edge","Every edge at a leaf"]
+```
+
+```quiz
+id: "ch7-l05-q3"
+prompt: "MST weight in the example?"
+explain: "1+2+3=6."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch7-l05-q4"
+prompt: "Edges in a ten-vertex forest with three components?"
+explain: "10−3=7."
+```
+
+:::hint
+Each component has nᵢ−1 edges.
+:::
+:::hint
+Sum over three components.
+:::
+:::solution
+1. Component sizes total ten.
+2. 10−3=7 edges.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Tree?** Connected and acyclic.
+- **Forest?** Acyclic; m=n−c.
+- **Kruskal?** Add cheapest eligible edge without cycles.
+:::
+
+```cards
+- {"id":"ch7-l05-c1","q":"Tree?","a":"Connected and acyclic."}
+- {"id":"ch7-l05-c2","q":"Forest?","a":"Acyclic; m=n−c."}
+- {"id":"ch7-l05-c3","q":"Kruskal?","a":"Add cheapest eligible edge without cycles."}
+```
+
+@@@ lesson
+slug: "bipartite-graphs"
+chapter: "ch7"
+minutes: 55
+source_ref: "MIT 6.1200J Spring 2024 Unit 4 Lectures 11–14; Levin DMOI 4e Chapter 2 (topic references; original examples and supplemental algorithm proofs)"
+concepts: ["bipartite-graph","complete-bipartite","matching","odd-cycle"]
+requires: ["trees-and-spanning-trees"]
+@@@
+@@@ fa
+title: "گراف دوبخشی، دور فرد و تطابق"
+summary: "رنگ‌کردن دو بخش، آزمون ساده‌ای برای تشخیص دور فرد و ناسازگاری تخصیص است."
+objectives: ["تعاریف و نتایج اصلی این درس را با استدلال بیان کن.","مثال گراف را حل و نتیجه الگوریتم یا شمارش را کنترل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l06-p1"
+type: "tf"
+answer: false
+tags: ["bipartite-graph"]
+prompt: "آیا مثلث دوبخشی است؟"
+explain: "دور فرد دارد."
+```
+
+:::reveal
+دور فرد دارد.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+رنگ‌کردن دو بخش، آزمون ساده‌ای برای تشخیص دور فرد و ناسازگاری تخصیص است.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l06-s1"
+tex: "|E(K_{\\var{p},\\var{q}})|=\\var{p}\\cdot\\var{q}"
+params: {"p":[1,6,1,3],"q":[1,6,1,2]}
+caption: "اندازه دو بخش را تغییر بده و تعداد یال‌های گراف دوبخشی کامل را حساب کن."
+alt: "اندازه دو بخش را تغییر بده و تعداد یال‌های گراف دوبخشی کامل را حساب کن."
+```
+
+```diagram
+id: "ch7-l06-g1"
+view: [-4.3,4.3,-2.5,2.5]
+items: [{"segment":[[-2,1.6],[2,0.8]]},{"segment":[[-2,1.6],[2,-0.8]]},{"segment":[[-2,0],[2,0.8]]},{"segment":[[-2,-1.6],[2,-0.8]]},{"point":[-2,1.6],"label":"A"},{"point":[-2,0],"label":"B"},{"point":[-2,-1.6],"label":"C"},{"point":[2,0.8],"label":"X"},{"point":[2,-0.8],"label":"Y"}]
+caption: "گراف مثال؛ یال‌ها A–X, A–Y, B–X, C–Y."
+alt: "گراف مثال؛ یال‌ها A–X, A–Y, B–X, C–Y."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+گراف دوبخشی است اگر V به دو مجموعه جدا U,W افراز شود و هر یال یک انتها در هر بخش داشته باشد (بخش تهی مجاز است). در $K_{p,q}$ همه pq زوج بین دو بخش یال‌اند. قضیه: گراف ساده دوبخشی است iff هیچ دور فرد ندارد. ضرورت: حرکت روی یال بخش را عوض می‌کند و بازگشت به بخش اول طول زوج می‌خواهد. کفایت: در هر مؤلفه یک مبدأ و فاصله‌های BFS را انتخاب کن؛ رأس‌ها را بر اساس زوج یا فرد بودن فاصله رنگ کن. اگر یالی دو رأس هم‌زوجیت وصل کند، دو مسیر BFS از ریشه به آن‌ها، پس از آخرین رأس مشترک، با آن یال یک دور ساده فرد می‌سازند (مجموع طول دو شاخه زوج و یال اضافه فرد است). تناقض؛ پس همه یال‌ها میان دو رنگ‌اند. تطابق مجموعه یال‌های بدون رأس مشترک است؛ تطابق کامل همه رأس‌ها را پوشش می‌دهد. برای گراف دوبخشی، تطابق اشباع‌کننده U زمانی و تنها زمانی وجود دارد که برای هر S⊆U، |N(S)|≥|S| (قضیه هال، بدون اثبات در این درس). ضرورت روشن است: هر عضو S نیاز به همسایه متمایز دارد. این مدل برای تخصیص وظایف به منابع مجاز کاربرد دارد.
+:::
+
+## مثال حل‌شده
+
+::::example
+سه وظیفه A,B,C و دو منبع X,Y؛ یال‌های AX,AY,BX,CY. تطابق بیشینه و امکان اشباع همه وظایف؟
+
+:::solution
+1. BX و CY یک تطابق اندازه ۲ است.
+2. بیش از ۲ ممکن نیست چون فقط دو منبع داریم.
+3. S={A,B,C} دو همسایه دارد؛ شرط لازم هال نقض می‌شود.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+تطابق بیشینه از نظر شمول (maximal) الزاماً بیشینه از نظر تعداد (maximum) نیست؛ انتخاب AX در مثال می‌تواند انتخاب‌های بعدی را محدود کند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l06-q1"
+type: "numeric"
+answer: 12
+tags: ["bipartite-graph"]
+tol: 0.000001
+prompt: "K₃,₄ چند یال دارد؟"
+explain: "3×4=12."
+```
+
+```quiz
+id: "ch7-l06-q2"
+type: "mcq"
+answer: 2
+tags: ["bipartite-graph"]
+prompt: "کدام شرط معادل دوبخشی است؟"
+explain: "نبود دور فرد."
+choices: ["نبود هر دور","همه درجه‌ها زوج","نبود دور فرد"]
+```
+
+```quiz
+id: "ch7-l06-q3"
+type: "numeric"
+answer: 2
+tags: ["bipartite-graph"]
+tol: 0.000001
+prompt: "اندازه تطابق maximum در مثال؟"
+explain: "دو منبع و تطابق BX,CY."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch7-l06-q4"
+type: "numeric"
+answer: 3
+tags: ["bipartite-graph"]
+tol: 0.000001
+prompt: "در K₃,₅ بیشترین اندازه تطابق؟"
+explain: "min(3,5)=3."
+```
+
+:::hint
+هر یال تطابق یک رأس از هر بخش می‌گیرد.
+:::
+:::hint
+در گراف کامل دوبخشی هر جفت‌کردن متمایز مجاز است.
+:::
+:::solution
+1. بخش کوچک‌تر سه رأس دارد.
+2. هر سه را با سه رأس متفاوت بخش دیگر جفت کن؛ اندازه ۳.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **دوبخشی؟** دو بخش، یال فقط میان بخش‌ها.
+- **دور فرد؟** مانع دوبخشی.
+- **تطابق؟** یال‌های بدون رأس مشترک.
+:::
+
+```cards
+- {"id":"ch7-l06-c1","kind":"why","q":"دوبخشی؟","a":"دو بخش، یال فقط میان بخش‌ها."}
+- {"id":"ch7-l06-c2","kind":"apply","q":"دور فرد؟","a":"مانع دوبخشی."}
+- {"id":"ch7-l06-c3","kind":"apply","q":"تطابق؟","a":"یال‌های بدون رأس مشترک."}
+```
+
+@@@ en
+title: "Bipartite graphs, odd cycles and matching"
+summary: "Two-coloring tests for odd-cycle obstructions and models assignment constraints."
+objectives: ["Define and justify the main results of this lesson.","Solve graph examples and verify the algorithm or counting result."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l06-p1"
+prompt: "Is a triangle bipartite?"
+explain: "It has an odd cycle."
+```
+
+:::reveal
+It has an odd cycle.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Two-coloring tests for odd-cycle obstructions and models assignment constraints.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l06-s1"
+caption: "Change part sizes and count edges of the complete bipartite graph."
+alt: "Change part sizes and count edges of the complete bipartite graph."
+```
+
+```diagram
+id: "ch7-l06-g1"
+caption: "Example graph; edges A–X, A–Y, B–X, C–Y."
+alt: "Example graph; edges A–X, A–Y, B–X, C–Y."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+A graph is bipartite if V partitions into disjoint U,W with each edge crossing the parts (empty parts allowed). In $K_{p,q}$ all pq cross-pairs are edges. Theorem: a simple graph is bipartite iff it has no odd cycle. Necessity: crossing each edge switches parts, so returning requires even length. Sufficiency: choose a BFS root in each component and color by distance parity. If an edge joins equal-parity vertices, their two BFS-tree paths after the last common vertex plus that edge form a simple odd cycle (branch lengths sum to an even number plus one). Contradiction, so every edge crosses colors. A matching is a set of vertex-disjoint edges; a perfect matching covers every vertex. In a bipartite graph a matching saturating U exists iff |N(S)|≥|S| for every S⊆U (Hall's theorem, stated without proof here). Necessity is clear: each member of S needs a distinct neighbor. The model applies to assigning tasks to eligible resources.
+:::
+
+## Worked example
+
+::::example
+Three tasks A,B,C and resources X,Y with edges AX,AY,BX,CY. Find maximum matching size and whether all tasks can be saturated.
+
+:::solution
+1. BX and CY form a matching of size two.
+2. More than two is impossible: only two resources.
+3. S={A,B,C} has two neighbors, violating Hall's necessary condition.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A maximal matching is not necessarily maximum; selecting AX may constrain later choices.
+:::
+
+## Check
+
+```quiz
+id: "ch7-l06-q1"
+prompt: "How many edges in K₃,₄?"
+explain: "3×4=12."
+```
+
+```quiz
+id: "ch7-l06-q2"
+prompt: "Which condition is equivalent to bipartiteness?"
+explain: "No odd cycle."
+choices: ["No cycle","All degrees even","No odd cycle"]
+```
+
+```quiz
+id: "ch7-l06-q3"
+prompt: "Maximum matching size in example?"
+explain: "Two resources and matching BX,CY."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch7-l06-q4"
+prompt: "Maximum matching size in K₃,₅?"
+explain: "min(3,5)=3."
+```
+
+:::hint
+Each matching edge uses one vertex from each part.
+:::
+:::hint
+All distinct pairings are permitted in a complete bipartite graph.
+:::
+:::solution
+1. Smaller part has three vertices.
+2. Pair each to a distinct vertex in the other part; size three.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Bipartite?** Two parts, edges only across.
+- **Odd cycle?** Obstructs bipartiteness.
+- **Matching?** Vertex-disjoint edges.
+:::
+
+```cards
+- {"id":"ch7-l06-c1","q":"Bipartite?","a":"Two parts, edges only across."}
+- {"id":"ch7-l06-c2","q":"Odd cycle?","a":"Obstructs bipartiteness."}
+- {"id":"ch7-l06-c3","q":"Matching?","a":"Vertex-disjoint edges."}
+```
+
+@@@ lesson
+slug: "euler-hamilton"
+chapter: "ch7"
+minutes: 55
+source_ref: "MIT 6.1200J Spring 2024 Unit 4 Lectures 11–14; Levin DMOI 4e Chapter 2 (topic references; original examples and supplemental algorithm proofs)"
+concepts: ["euler-trail","euler-circuit","hamilton-path","hamilton-cycle"]
+requires: ["bipartite-graphs"]
+@@@
+@@@ fa
+title: "گذر اویلری و مسیر همیلتونی"
+summary: "اویلر درباره یال‌ها و همیلتون درباره رأس‌هاست؛ دو هدف متفاوت برای مسیریابی و پوشش شبکه."
+objectives: ["تعاریف و نتایج اصلی این درس را با استدلال بیان کن.","مثال گراف را حل و نتیجه الگوریتم یا شمارش را کنترل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l07-p1"
+type: "tf"
+answer: false
+tags: ["euler-trail"]
+prompt: "آیا دور اویلری الزاماً هر رأس را یک بار می‌بیند؟"
+explain: "شرط روی یال‌هاست."
+```
+
+:::reveal
+شرط روی یال‌هاست.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+اویلر درباره یال‌ها و همیلتون درباره رأس‌هاست؛ دو هدف متفاوت برای مسیریابی و پوشش شبکه.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l07-s1"
+tex: "\\deg_{K_{\\var{n}}}(v)=\\var{n}-1"
+params: {"n":[3,10,1,5]}
+caption: "Kₙ برای n≥3 همیشه دور همیلتونی دارد؛ دور اویلری دقیقاً وقتی n فرد است."
+alt: "Kₙ برای n≥3 همیشه دور همیلتونی دارد؛ دور اویلری دقیقاً وقتی n فرد است."
+```
+
+```diagram
+id: "ch7-l07-g1"
+view: [-4.3,4.3,-2.5,2.5]
+items: [{"segment":[[-3,1],[-3,-1]]},{"segment":[[-3,-1],[0,0]]},{"segment":[[0,0],[-3,1]]},{"segment":[[0,0],[3,1]]},{"segment":[[3,1],[3,-1]]},{"segment":[[3,-1],[0,0]]},{"point":[-3,1],"label":"A"},{"point":[-3,-1],"label":"B"},{"point":[0,0],"label":"C"},{"point":[3,1],"label":"D"},{"point":[3,-1],"label":"E"}]
+caption: "گراف مثال؛ یال‌ها A–B, B–C, C–A, C–D, D–E, E–C."
+alt: "گراف مثال؛ یال‌ها A–B, B–C, C–A, C–D, D–E, E–C."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+در گراف بدون جهت با حداقل یک یال، گذر اویلری هر یال را دقیقاً یک بار طی می‌کند؛ دور اویلری گذر بسته است. شرط وجود دور اویلری: همه رأس‌های دارای درجه مثبت در یک مؤلفه باشند و همه درجه‌ها زوج باشند. ضرورت: هر ورود با خروج جفت می‌شود. کفایت: از رأس غیرمنزوی گذر بیشینه با یال‌های استفاده‌نشده بساز؛ درجه زوج مانع توقف در غیرمبدأ است، پس بسته می‌شود. اگر یال استفاده‌نشده باقی باشد، همبندی تضمین می‌کند رأس مشترکی با گذر فعلی وجود دارد که یال استفاده‌نشده دارد؛ درجه باقیمانده در همه رأس‌ها زوج است، پس گذر بسته دیگری ساخته و در گذر فعلی درج می‌کنیم. تکرار متناهی همه یال‌ها را می‌پوشاند (Hierholzer). گذر باز اویلری دقیقاً دو رأس فرددرجه و همان شرط همبندی دارد؛ افزودن یال کمکی بین دو فرد (موازی مجاز در اثبات) و حذف آن از دور اویلری نتیجه را می‌دهد. گراف بی‌یال با حداقل یک رأس گذر طول صفر دارد. مسیر همیلتونی هر رأس را دقیقاً یک بار می‌بیند؛ دور همیلتونی دور ساده شامل همه رأس‌هاست. درجه زوج معیار همیلتونی نیست؛ K₄ دور همیلتونی دارد ولی همه درجه‌ها فردند. تشخیص دور همیلتونی در گراف عمومی NP-complete است؛ اینجا اثبات پیچیدگی ارائه نمی‌شود.
+:::
+
+## مثال حل‌شده
+
+::::example
+گراف دو مثلث ABC و CDE که فقط در C مشترک‌اند؛ اویلر و همیلتون را بررسی کن.
+
+:::solution
+1. درجه C چهار و بقیه دو؛ همبند است، دور اویلری A,B,C,D,E,C,A دارد.
+2. مسیر همیلتونی A,B,C,D,E وجود دارد.
+3. دور همیلتونی ندارد: حذف C گراف را جدا می‌کند، اما حذف یک رأس از دور همیلتونی باید مسیر متصل پوشای بقیه باقی بگذارد.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+گراف با همه درجه‌های زوج ولی دو مؤلفه دارای یال دور اویلری سراسری ندارد. گراف همیلتونی نیز الزاماً اویلری نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l07-q1"
+type: "numeric"
+answer: 2
+tags: ["euler-trail"]
+tol: 0.000001
+prompt: "گذر اویلری باز چند رأس فرددرجه دارد؟"
+explain: "دو انتها."
+```
+
+```quiz
+id: "ch7-l07-q2"
+type: "mcq"
+answer: 1
+tags: ["euler-trail"]
+prompt: "گراف مثال دو مثلث مشترک چه دارد؟"
+explain: "دور اویلری دارد اما دور همیلتونی ندارد."
+choices: ["فقط دور همیلتونی","دور اویلری بدون دور همیلتونی","هیچ گذر اویلری"]
+```
+
+```quiz
+id: "ch7-l07-q3"
+type: "numeric"
+answer: 6
+tags: ["euler-trail"]
+tol: 0.000001
+prompt: "طول دور اویلری مثال؟"
+explain: "شش یال."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch7-l07-q4"
+type: "numeric"
+answer: 4
+tags: ["euler-trail"]
+tol: 0.000001
+prompt: "در K₄ طول یک دور همیلتونی؟"
+explain: "چهار رأس و چهار یال."
+```
+
+:::hint
+دور شامل هر چهار رأس است.
+:::
+:::hint
+برای بازگشت به مبدأ یک یال لازم است.
+:::
+:::solution
+1. ترتیب 1,2,3,4,1.
+2. چهار یال؛ درجه فرد مانع همیلتونی نیست.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **اویلری؟** هر یال دقیقاً یک بار.
+- **همیلتونی؟** هر رأس دقیقاً یک بار در مسیر.
+- **Hierholzer؟** ساخت و ادغام گذرهای بسته.
+:::
+
+```cards
+- {"id":"ch7-l07-c1","kind":"why","q":"اویلری؟","a":"هر یال دقیقاً یک بار."}
+- {"id":"ch7-l07-c2","kind":"apply","q":"همیلتونی؟","a":"هر رأس دقیقاً یک بار در مسیر."}
+- {"id":"ch7-l07-c3","kind":"apply","q":"Hierholzer؟","a":"ساخت و ادغام گذرهای بسته."}
+```
+
+@@@ en
+title: "Euler trails and Hamilton paths"
+summary: "Euler concerns edges and Hamilton concerns vertices; distinct routing and coverage goals."
+objectives: ["Define and justify the main results of this lesson.","Solve graph examples and verify the algorithm or counting result."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l07-p1"
+prompt: "Does an Euler circuit necessarily visit each vertex once?"
+explain: "Condition concerns edges."
+```
+
+:::reveal
+Condition concerns edges.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Euler concerns edges and Hamilton concerns vertices; distinct routing and coverage goals.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l07-s1"
+caption: "Kₙ for n≥3 always has a Hamilton cycle; Euler circuit iff n is odd."
+alt: "Kₙ for n≥3 always has a Hamilton cycle; Euler circuit iff n is odd."
+```
+
+```diagram
+id: "ch7-l07-g1"
+caption: "Example graph; edges A–B, B–C, C–A, C–D, D–E, E–C."
+alt: "Example graph; edges A–B, B–C, C–A, C–D, D–E, E–C."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+In an undirected graph with at least one edge, an Euler trail traverses each edge exactly once; an Euler circuit is a closed trail. An Euler circuit exists iff all positive-degree vertices lie in one component and all degrees are even. Necessity: arrivals pair with departures. Sufficiency: start at a nonisolated vertex and follow unused edges maximally; even degree prevents stopping away from the start, so the trail closes. If unused edges remain, connectivity ensures a vertex on the current trail incident to an unused edge; remaining degrees are even, allowing another closed trail to be spliced in. Finite repetition covers every edge (Hierholzer). An open Euler trail exists iff exactly two vertices have odd degree and the same connectivity condition holds: add an auxiliary edge between odd vertices (parallel edges allowed in this proof), find a circuit then delete that edge. An edgeless graph with a vertex has a length-zero trail. A Hamilton path visits every vertex exactly once; a Hamilton cycle is a simple cycle visiting every vertex. Degree parity is not a Hamilton criterion: K₄ has a Hamilton cycle but all degrees odd. General Hamilton-cycle decision is NP-complete; complexity proof is beyond this lesson.
+:::
+
+## Worked example
+
+::::example
+Two triangles ABC and CDE sharing only C; analyze Euler and Hamilton properties.
+
+:::solution
+1. C has degree four and others two; connected, with Euler circuit A,B,C,D,E,C,A.
+2. Hamilton path A,B,C,D,E exists.
+3. No Hamilton cycle: deleting C disconnects graph, but deleting one vertex of a Hamilton cycle would leave a connected spanning path.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+All even degrees with two edge-containing components do not give a global Euler circuit. Hamiltonian need not be Eulerian.
+:::
+
+## Check
+
+```quiz
+id: "ch7-l07-q1"
+prompt: "How many odd-degree vertices for an open Euler trail?"
+explain: "Two endpoints."
+```
+
+```quiz
+id: "ch7-l07-q2"
+prompt: "What does the shared-triangle example have?"
+explain: "Euler circuit but no Hamilton cycle."
+choices: ["Hamilton cycle only","Euler circuit but no Hamilton cycle","No Euler trail"]
+```
+
+```quiz
+id: "ch7-l07-q3"
+prompt: "Euler circuit length in example?"
+explain: "Six edges."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch7-l07-q4"
+prompt: "Length of a Hamilton cycle in K₄?"
+explain: "Four vertices and four edges."
+```
+
+:::hint
+The cycle contains all four vertices.
+:::
+:::hint
+One edge returns to the start.
+:::
+:::solution
+1. Order 1,2,3,4,1.
+2. Four edges; odd degree does not prevent Hamiltonicity.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Euler?** Every edge exactly once.
+- **Hamilton?** Every vertex exactly once in a path.
+- **Hierholzer?** Build and splice closed trails.
+:::
+
+```cards
+- {"id":"ch7-l07-c1","q":"Euler?","a":"Every edge exactly once."}
+- {"id":"ch7-l07-c2","q":"Hamilton?","a":"Every vertex exactly once in a path."}
+- {"id":"ch7-l07-c3","q":"Hierholzer?","a":"Build and splice closed trails."}
+```
+
+@@@ lesson
+slug: "graph-coloring"
+chapter: "ch7"
+minutes: 55
+source_ref: "MIT 6.1200J Spring 2024 Unit 4 Lectures 11–14; Levin DMOI 4e Chapter 2 (topic references; original examples and supplemental algorithm proofs)"
+concepts: ["proper-coloring","chromatic-number","clique","greedy-coloring","maximum-degree"]
+requires: ["euler-hamilton"]
+@@@
+@@@ fa
+title: "رنگ‌آمیزی گراف و زمان‌بندی"
+summary: "رنگ‌آمیزی یک مدل ناسازگاری است؛ رنگ‌ها نام‌گذاری دلخواه‌اند و فقط مجاورت تعیین می‌کند چه رنگی ممنوع است."
+objectives: ["تعاریف و نتایج اصلی این درس را با استدلال بیان کن.","مثال گراف را حل و نتیجه الگوریتم یا شمارش را کنترل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l08-p1"
+type: "tf"
+answer: false
+tags: ["proper-coloring"]
+prompt: "آیا رنگ‌آمیزی حریصانه همیشه کمینه است؟"
+explain: "به ترتیب رأس‌ها وابسته است."
+```
+
+:::reveal
+به ترتیب رأس‌ها وابسته است.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+رنگ‌آمیزی یک مدل ناسازگاری است؛ رنگ‌ها نام‌گذاری دلخواه‌اند و فقط مجاورت تعیین می‌کند چه رنگی ممنوع است.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l08-s1"
+tex: "\\chi(G)\\le\\var{d}+1"
+params: {"d":[0,8,1,2]}
+caption: "Δ را تغییر بده و کران تضمینی حریصانه را حساب کن؛ این عدد الزاماً χ نیست."
+alt: "Δ را تغییر بده و کران تضمینی حریصانه را حساب کن؛ این عدد الزاماً χ نیست."
+```
+
+```diagram
+id: "ch7-l08-g1"
+view: [-4.3,4.3,-2.5,2.5]
+items: [{"segment":[[-3,0],[-1,0]]},{"segment":[[-1,0],[1,0]]},{"segment":[[1,0],[3,0]]},{"point":[-3,0],"label":"A","color":1},{"point":[-1,0],"label":"B","color":2},{"point":[1,0],"label":"C","color":3},{"point":[3,0],"label":"D","color":1}]
+caption: "گراف مثال؛ یال‌ها A–B, B–C, C–D. رنگ‌ها A=1، B=2، C=3، D=1."
+alt: "گراف مثال؛ یال‌ها A–B, B–C, C–D. رنگ‌ها A=1، B=2، C=3، D=1."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+رنگ‌آمیزی درست رأس‌ها به هر رأس یک رنگ می‌دهد، به‌طوری‌که دو رأس مجاور هم‌رنگ نباشند. عدد رنگی χ(G) کمترین تعداد رنگ لازم است؛ برای گراف تهی بدون رأس صفر و برای گراف ناتهی بدون یال یک است. کلیک مجموعه‌ای از رأس‌های دو به دو مجاور است و اندازه بزرگ‌ترین کلیک ω(G) کران پایین χ است. برای گراف ناتهی با بیشترین درجه Δ، الگوریتم حریصانه رأس‌ها را به ترتیبی ثابت رنگ می‌کند و کوچک‌ترین رنگ استفاده‌نشده میان همسایه‌های قبلی را انتخاب می‌کند. حداکثر Δ رنگ ممنوع است، پس $\omega(G)\le\chi(G)\le\Delta(G)+1$. ترتیب رأس‌ها می‌تواند تعداد رنگ حریصانه را تغییر دهد. برای گراف دوبخشی دارای یال χ=2؛ برای دور فرد χ=3: دو رنگ ناممکن و با رنگ متناوب برای n−1 رأس و رنگ سوم برای رأس آخر، سه رنگ کافی است. گراف کامل Kₙ عدد رنگی n دارد. قضیه چهار رنگ می‌گوید هر گراف ساده مسطح حداکثر چهار رنگ نیاز دارد؛ اثبات آن خارج از این دوره است. گراف تداخل کلاس‌ها برای زمان‌بندی، رأس امتحان و یال دانشجوی مشترک دارد؛ رنگ‌ها نوبت‌های زمانی‌اند. ظرفیت اتاق و ترجیحات زمانی قید اضافه‌اند، نه جزء رنگ‌آمیزی ساده.
+:::
+
+## مثال حل‌شده
+
+::::example
+گراف مسیر A–B–C–D را با ترتیب A,D,B,C حریصانه رنگ کن. آیا کمینه است؟
+
+:::solution
+1. A و D رنگ ۱؛ B مجاور A رنگ ۲.
+2. C مجاور B و D با رنگ‌های ۲ و ۱، پس رنگ ۳.
+3. گراف مسیر دوبخشی است؛ رنگ‌بندی {A,C} و {B,D} با دو رنگ بهینه است. حریصانه همیشه بهینه نیست.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+کران کلیک لزوماً برابر عدد رنگی نیست: دور پنج‌رأسی کلیک اندازه ۲ ولی χ=3 دارد. تعداد رنگ حریصانه فقط کران بالاست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l08-q1"
+type: "numeric"
+answer: 3
+tags: ["proper-coloring"]
+tol: 0.000001
+prompt: "عدد رنگی C₅؟"
+explain: "دور فرد نیاز به سه رنگ دارد."
+```
+
+```quiz
+id: "ch7-l08-q2"
+type: "mcq"
+answer: 1
+tags: ["proper-coloring"]
+prompt: "کدام کران بالای عمومی معتبر است؟"
+explain: "Δ+1."
+choices: ["ω−1","Δ+1","همیشه ۲"]
+```
+
+```quiz
+id: "ch7-l08-q3"
+type: "numeric"
+answer: 4
+tags: ["proper-coloring"]
+tol: 0.000001
+prompt: "عدد رنگی K₄؟"
+explain: "همه رأس‌ها مجاور یکدیگرند."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch7-l08-q4"
+type: "numeric"
+answer: 2
+tags: ["proper-coloring"]
+tol: 0.000001
+prompt: "کمترین رنگ مسیر چهاررأسی مثال؟"
+explain: "دوبخشی و دارای یال."
+```
+
+:::hint
+رأس‌های یک‌درمیان را در یک بخش بگذار.
+:::
+:::hint
+وجود یال یک رنگ را ناممکن می‌کند.
+:::
+:::solution
+1. A,C رنگ ۱؛ B,D رنگ ۲.
+2. دو رنگ کافی و لازم است.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **عدد رنگی؟** کمترین شمار رنگ درست.
+- **کلیک؟** رأس‌های دو به دو مجاور.
+- **حریصانه؟** حداکثر Δ+1 رنگ؛ نه همیشه بهینه.
+:::
+
+```cards
+- {"id":"ch7-l08-c1","kind":"why","q":"عدد رنگی؟","a":"کمترین شمار رنگ درست."}
+- {"id":"ch7-l08-c2","kind":"apply","q":"کلیک؟","a":"رأس‌های دو به دو مجاور."}
+- {"id":"ch7-l08-c3","kind":"apply","q":"حریصانه؟","a":"حداکثر Δ+1 رنگ؛ نه همیشه بهینه."}
+```
+
+@@@ en
+title: "Graph coloring and scheduling"
+summary: "Coloring models conflicts; color names are arbitrary and adjacency determines forbidden colors."
+objectives: ["Define and justify the main results of this lesson.","Solve graph examples and verify the algorithm or counting result."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l08-p1"
+prompt: "Is greedy coloring always optimal?"
+explain: "Depends on vertex order."
+```
+
+:::reveal
+Depends on vertex order.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Coloring models conflicts; color names are arbitrary and adjacency determines forbidden colors.
+:::
+
+:::stage
+```widget formula
+id: "ch7-l08-s1"
+caption: "Change Δ and calculate the greedy guarantee; it is not necessarily χ."
+alt: "Change Δ and calculate the greedy guarantee; it is not necessarily χ."
+```
+
+```diagram
+id: "ch7-l08-g1"
+caption: "Example graph; edges A–B, B–C, C–D. Colors A=1, B=2, C=3, D=1."
+alt: "Example graph; edges A–B, B–C, C–D. Colors A=1, B=2, C=3, D=1."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+A proper vertex coloring assigns colors with adjacent vertices receiving distinct colors. The chromatic number χ(G) is the minimum number needed; zero for no vertices and one for a nonempty edgeless graph. A clique is a pairwise adjacent vertex subset, so maximum clique size ω(G) lower-bounds χ. For a nonempty graph of maximum degree Δ, greedy coloring processes a fixed vertex order and chooses the smallest color not used by previously colored neighbors. At most Δ colors are forbidden, giving $\omega(G)\le\chi(G)\le\Delta(G)+1$. Greedy color count depends on vertex order. A bipartite graph with an edge has χ=2. An odd cycle has χ=3: two colors are impossible, and alternating colors on the first n−1 vertices plus a third on the last suffices. Kₙ has χ=n. The four-color theorem bounds simple planar graphs by four colors; its proof is beyond this course. In exam scheduling, vertices represent exams and edges shared students; colors are time slots. Room capacity and preferences are additional constraints, not simple coloring.
+:::
+
+## Worked example
+
+::::example
+Greedily color path A–B–C–D in order A,D,B,C. Is it optimal?
+
+:::solution
+1. A and D get color 1; B adjacent to A gets 2.
+2. C sees colors 2 and 1 at B and D, so gets 3.
+3. Path is bipartite; {A,C} and {B,D} give optimal two colors. Greedy is not always optimal.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Clique bound need not equal chromatic number: a five-cycle has clique size two but χ=3. A greedy result is only an upper bound.
+:::
+
+## Check
+
+```quiz
+id: "ch7-l08-q1"
+prompt: "Chromatic number of C₅?"
+explain: "Odd cycle needs three colors."
+```
+
+```quiz
+id: "ch7-l08-q2"
+prompt: "Which general upper bound is valid?"
+explain: "Δ+1."
+choices: ["ω−1","Δ+1","Always 2"]
+```
+
+```quiz
+id: "ch7-l08-q3"
+prompt: "Chromatic number of K₄?"
+explain: "All vertices mutually adjacent."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch7-l08-q4"
+prompt: "Minimum colors for the four-vertex path?"
+explain: "Bipartite with an edge."
+```
+
+:::hint
+Place alternating vertices in one part.
+:::
+:::hint
+An edge forbids a single color.
+:::
+:::solution
+1. A,C color 1; B,D color 2.
+2. Two colors are sufficient and necessary.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Chromatic number?** Minimum proper color count.
+- **Clique?** Pairwise adjacent vertices.
+- **Greedy?** At most Δ+1 colors, not always optimal.
+:::
+
+```cards
+- {"id":"ch7-l08-c1","q":"Chromatic number?","a":"Minimum proper color count."}
+- {"id":"ch7-l08-c2","q":"Clique?","a":"Pairwise adjacent vertices."}
+- {"id":"ch7-l08-c3","q":"Greedy?","a":"At most Δ+1 colors, not always optimal."}
+```
+
