@@ -21,6 +21,8 @@ Bilingual (Persian / English) interactive courses for
 
 ## Curriculum and educational standards
 
+- [Repository architecture](docs/REPOSITORY-ARCHITECTURE.md) · [Mathematics for AI track](curriculum/tracks/mathematics-for-ai/README.md) · [Python lab architecture](laboratories/README.md).
+
 - [Master Curriculum](curriculum/MASTER_CURRICULUM.md) · [course catalog](curriculum/course-catalog.json) · [learning paths](curriculum/learning-paths/) · [baseline audit](docs/CURRICULUM-BASELINE-AUDIT.md).
 - [Scientific and editorial quality gates](standards/QUALITY-GATES.md) · [citation and rights](standards/CITATION-AND-RIGHTS.md) · [accessibility](standards/ACCESSIBILITY.md) · [teaching and mentoring](standards/TEACHING-AND-MENTORING.md) · [release and errata](standards/RELEASE-AND-ERRATA.md).
 - Planned course folders live under `curriculum/planned-courses/`, outside the synchronization boundary. Run `python scripts/check_curriculum.py` and `python -m unittest discover -s scripts -p 'test_*.py'` before merging.
