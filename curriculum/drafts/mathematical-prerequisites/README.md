@@ -7,8 +7,9 @@ Authored draft, not a CMS course. [Canonical plan](../../planned-courses/mathema
 - Chapter 3: seven original bilingual lessons. [LMD](chapters/03-functions-and-graphs.lmd) · [Review/source map](review/CH03.md) · [Optional lab](labs/CH03-FUNCTIONS.md).
 - Chapter 4: seven original bilingual lessons. [LMD](chapters/04-trigonometry-and-analytic-geometry.lmd) · [Review/source map](review/CH04.md) · [Optional lab](labs/CH04-TRIG.md).
 - Chapter 5: eight original bilingual lessons. [LMD](chapters/05-complex-numbers-and-notation.lmd) · [Review/source map](review/CH05.md) · [Optional lab](labs/CH05-COMPLEX.py) · [Lab guide](labs/CH05-COMPLEX.md).
+- Chapter 6: four bilingual assessment lessons. [LMD](chapters/06-readiness-assessment.lmd) · [Review](review/CH06.md) · [Assessment map and rubric](assessments/READINESS.md) · [Executable capstone](labs/CH06-CAPSTONE.py).
 - [Manifest](course.json) · [Glossary](glossary.lmd).
 
-34 lessons in 5 of 6 planned chapters. All remain drafts. Next: chapter 6, readiness assessment, first proposed ID `readiness-diagnostic-and-remediation`. Verify exact source sections before authoring. This bridge does not replace linear algebra, calculus or discrete mathematics.
+38 lessons in all 6 planned chapters (authored draft). Next: full-draft scientific, structural and browser QA, then promotion only after release gates. Numerical Methods is the next planned authoring course after bridge QA. This bridge does not replace linear algebra, calculus or discrete mathematics.
 
-پنج فصل و ۳۴ درس دوزبانه تألیف اولیه شده‌اند. فصل ۶، بازبینی مستقل، آزمون مرورگر و انتشار باقی مانده‌اند.
+شش فصل و ۳۸ درس دوزبانه تألیف اولیه شده‌اند. بازبینی مستقل، آزمون مرورگر و انتشار باقی مانده‌اند.

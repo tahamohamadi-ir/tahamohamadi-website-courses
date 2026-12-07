@@ -130,3 +130,15 @@ Exact lesson mapping: [CH02](../curriculum/drafts/mathematical-prerequisites/rev
 | MPR-CH05-Q | Ernst, An Introduction to Proof via Inquiry-Based Learning §2.4 | [HTML](https://math.libretexts.org/Bookshelves/Mathematical_Logic_and_Proof/An_Introduction_to_Proof_via_Inquiry-Based_Learning_%28Ernst%29/02%3A_New_Page/2.04%3A_New_Page) | D: HTML directly opened, selected relevant passages inspected; full claim audit pending |
 
 [Exact source-to-lesson map](../curriculum/drafts/mathematical-prerequisites/review/CH05.md). AI bridge examples and code are original.
+
+## Source update — Readiness assessment (2026-12-07)
+
+- [College Algebra 2e §1.1](https://openstax.org/books/college-algebra-2e/pages/1-1-real-numbers-algebra-essentials): public HTML reopened and relevant scope inspected.
+- [College Algebra 2e §2.5](https://openstax.org/books/college-algebra-2e/pages/2-5-quadratic-equations): indexed scope verified; direct page not opened in this batch.
+- [College Algebra 2e §6.5](https://openstax.org/books/college-algebra-2e/pages/6-5-logarithmic-properties): public HTML reopened and relevant scope inspected.
+- [College Algebra 2e §3.4](https://openstax.org/books/college-algebra-2e/pages/3-4-composition-of-functions): public HTML reopened and relevant scope inspected.
+- [Precalculus 2e §6.1](https://openstax.org/books/precalculus-2e/pages/6-1-graphs-of-the-sine-and-cosine-functions): public HTML reopened and relevant scope inspected.
+- [Precalculus 2e §8.5](https://openstax.org/books/precalculus-2e/pages/8-5-polar-form-of-complex-numbers): public HTML reopened and relevant scope inspected.
+- [College Algebra 2e §9.4](https://openstax.org/books/college-algebra-2e/pages/9-4-series-and-their-notations): public HTML reopened and relevant scope inspected.
+
+Original formative assessment and rubric, not a standardized instrument. [Review](../curriculum/drafts/mathematical-prerequisites/review/CH06.md).
