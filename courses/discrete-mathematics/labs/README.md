@@ -45,3 +45,9 @@ Run `python labs/graphs_lab.py`. It checks all 1024 labelled simple graphs on fi
 Run `python labs/recurrences_lab.py`. Compare recurrence iteration with exact closed forms and count recurrence-tree costs. The instrumented lower-bound search checks invariants at every iteration against the standard-library `bisect_left` on all nondecreasing arrays of length 0–8 over integers −2 through 2 and targets −3 through 3. Assertions add overhead and are not part of the uninstrumented logarithmic algorithm. Extend the lab with a non-instrumented search and compare comparison counts rather than hardware-dependent elapsed time.
 
 رابطه‌های بازگشتی را با فرمول بسته مقایسه کن؛ سپس جست‌وجوی دودویی را بدون آزمون‌های تشخیصی داخل حلقه پیاده‌سازی کن و شمار مقایسه‌ها را بسنج.
+
+## Boolean algebra and discrete probability / جبر بولی و احتمال گسسته
+
+Run `python labs/boolean_probability_lab.py` using the standard library. Exact rational arithmetic checks Boolean identities, NAND-only XOR, full adder, all 65,536 pairs of eight-bit numbers, Bayes including zero-mass rejection, binomial and hypergeometric probability masses against exhaustive enumeration, and moments. Extend with a seeded simulation and compare empirical frequencies to exact masses; report sample size and sampling assumptions. These finite checks complement proofs and do not validate real-world detector performance.
+
+با شبیه‌سازی دارای seed، فراوانی تجربی را با جرم دقیق مقایسه و اندازه نمونه و فرض استقلال را ذکر کن.

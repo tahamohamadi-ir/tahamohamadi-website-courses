@@ -11,8 +11,9 @@ Original bilingual undergraduate course for mathematics, computer science, softw
 - Chapter 6: 7 lessons, 35 questions and 21 review cards per locale, 7 parameterized formulas and 5 diagrams; 28 new terms.
 - Chapter 7: 8 lessons, 40 questions, 24 cards, 8 formulas, 8 diagrams and 3 interactive scenes per locale; 38 new terms.
 - Chapter 8: 7 lessons, 35 questions, 21 cards, 7 formulas and 3 interactive scenes per locale; 28 new terms.
-- Total: 56 lessons, 253 quizzes, 168 cards, 56 parameterized formulas, 19 diagrams and 6 interactive scenes per locale, 218 glossary terms, 8 written assessments and 8 Python labs.
-- Chapters 9–10: planned only. See [curriculum.json](curriculum.json). Target 67 lessons. The target may be revised after review.
+- Chapter 9: 7 lessons, 35 questions, 21 cards, 7 formulas and 3 interactive scenes per locale; 35 new terms.
+- Total: 63 lessons, 288 quizzes, 189 cards, 63 parameterized formulas, 19 diagrams and 9 interactive scenes per locale, 253 glossary terms, 9 written assessments and 9 Python labs.
+- Chapter 10: planned only. See [curriculum.json](curriculum.json). Target 67 lessons. The target may be revised after review.
 - Source-only. Register the FA/EN course pair in CMS before merge; dry run requires an existing course row. New content remains draft until authorized publication. No public release claimed.
 
 ## Study method / روش مطالعه
@@ -34,3 +35,5 @@ Read the definition, manipulate the binary or integer inputs, reproduce the work
 [Chapter 7 written assessment](assessments/CH07-QUESTIONS.fa.md) · [English assessment](assessments/CH07-QUESTIONS.en.md) · [Graph algorithms lab](labs/graphs_lab.py)
 
 [Chapter 8 written assessment](assessments/CH08-QUESTIONS.fa.md) · [English assessment](assessments/CH08-QUESTIONS.en.md) · [Recurrences lab](labs/recurrences_lab.py)
+
+[Chapter 9 written assessment](assessments/CH09-QUESTIONS.fa.md) · [English assessment](assessments/CH09-QUESTIONS.en.md) · [Boolean and probability lab](labs/boolean_probability_lab.py)

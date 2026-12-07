@@ -13,19 +13,19 @@ class DiscreteDraftTests(unittest.TestCase):
         texts=[(C/p).read_text(encoding="utf-8") for p in chapters]
         found=[s for text in texts for s in re.findall(r'^@@@ lesson\nslug: "([^"]+)"',text,re.M)]
         self.assertEqual(found,authored)
-        self.assertEqual(len(found),56)
+        self.assertEqual(len(found),63)
         keys={}
         for text in texts:
             for lesson in text.split("@@@ lesson\n")[1:]:
                 fa,en=lesson.split("@@@ fa\n",1)[1].split("@@@ en\n",1)
                 for block in re.findall(r"\x60\x60\x60quiz\n([\s\S]*?)\n\x60\x60\x60",fa):
                     v=yaml.safe_load(block);keys[v["id"]]=v["answer"]
-                expected_quizzes=5 if any(f'chapter: "ch{i}"' in lesson.split("@@@ fa\n",1)[0] for i in (5,6,7,8)) else 4
+                expected_quizzes=5 if any(f'chapter: "ch{i}"' in lesson.split("@@@ fa\n",1)[0] for i in (5,6,7,8,9)) else 4
                 self.assertEqual(fa.count("\x60\x60\x60quiz\n"),expected_quizzes)
                 self.assertEqual(en.count("\x60\x60\x60quiz\n"),expected_quizzes)
                 self.assertEqual(fa.count("\x60\x60\x60widget formula\n"),1)
                 self.assertEqual(en.count("\x60\x60\x60widget formula\n"),1)
-        self.assertEqual(len(keys),253)
+        self.assertEqual(len(keys),288)
         self.assertEqual(keys["ch1-l06-q3"],2*1*3+1+3)
         self.assertEqual(keys["ch1-l02-q1"],2**4)
         self.assertEqual(keys["ch1-l07-q2"],(-5)*(-4))
@@ -96,6 +96,18 @@ class DiscreteDraftTests(unittest.TestCase):
             'ch8-l07-p1':False,'ch8-l07-q1':1,'ch8-l07-q2':2,'ch8-l07-q3':5,'ch8-l07-q4':3,
         }
         self.assertEqual({k:v for k,v in keys.items() if k.startswith('ch8-')},expected8)
+        expected9={
+            'ch9-l01-p1':False,'ch9-l01-q1':2**(2**2),'ch9-l01-q2':1,'ch9-l01-q3':1,'ch9-l01-q4':2,
+            'ch9-l02-p1':True,'ch9-l02-q1':1^1,'ch9-l02-q2':2,'ch9-l02-q3':(1+1+1)%2,'ch9-l02-q4':(0+1+1)//2,
+            'ch9-l03-p1':False,'ch9-l03-q1':3/6,'ch9-l03-q2':1,'ch9-l03-q3':0.7,'ch9-l03-q4':0.6,
+            'ch9-l04-p1':False,'ch9-l04-q1':2/4,'ch9-l04-q2':2,'ch9-l04-q3':170/1000,'ch9-l04-q4':4/5,
+            'ch9-l05-p1':False,'ch9-l05-q1':6/100,'ch9-l05-q2':1,'ch9-l05-q3':19/100,'ch9-l05-q4':7/8,
+            'ch9-l06-p1':True,'ch9-l06-q1':14/10,'ch9-l06-q2':2,'ch9-l06-q3':1/4,'ch9-l06-q4':3**2,
+            'ch9-l07-p1':False,'ch9-l07-q1':8/4,'ch9-l07-q2':1,'ch9-l07-q3':3/4,'ch9-l07-q4':comb(3,2)/comb(5,2),
+        }
+        self.assertEqual({k:v for k,v in keys.items() if k.startswith('ch9-')},expected9)
+    def test_boolean_probability_lab(self):
+        runpy.run_path(str(C/'labs/boolean_probability_lab.py'),run_name='__main__')
     def test_recurrences_lab(self):
         runpy.run_path(str(C/'labs/recurrences_lab.py'),run_name='__main__')
     def test_graphs_lab(self):
