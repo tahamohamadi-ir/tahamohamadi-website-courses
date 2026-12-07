@@ -15,3 +15,9 @@ Run `python labs/sets_functions_lab.py` from the course directory. Expected size
 Run `python labs/induction_recursion_lab.py`. Expected S(5)=15, a₂=22, a₃=67 and 3 leaves in the example with 2 internal nodes. The recursive sum checks invalid input; examples use n≤50 because Python has a finite recursion limit. Extend with an iterative sum, compare exact results and prove equality. Deliberately change the recurrence base in a copy and find the smallest failing test. Prove the ranking decrease and postcondition separately. No third-party packages required.
 
 نسخه حلقه‌ای مجموع را پیاده کن و برابری آن را اثبات کن؛ تست متناهی جای اثبات را نمی‌گیرد.
+
+## Number theory / نظریه اعداد
+
+Run `python labs/number_theory_lab.py` (standard library only). Extended Euclid, inverses, linear congruences, generalized two-modulus CRT and factorization are implemented from definitions. Bounded exhaustive comparisons verify results against enumeration and standard gcd/lcm. Extend the CRT to a list by merging pairs; prove the period invariant and test an inconsistent system. Use Python `pow(a,k,m)` for fast modular exponentiation and compare with repeated squaring. These pedagogical routines are not constant-time or suitable for production cryptography.
+
+الگوریتم ادغام چند پیمانه را بساز و دستگاه ناسازگار را آزمایش کن. تست متناهی جای اثبات را نمی‌گیرد و کد آموزشی برای رمزنگاری عملی مناسب نیست.

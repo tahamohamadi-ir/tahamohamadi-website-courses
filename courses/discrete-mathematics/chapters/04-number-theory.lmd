@@ -1,0 +1,1735 @@
+@@@ bundle
+version: 2
+course: "discrete-mathematics"
+@@@
+@@@ chapter
+slug: "ch4"
+position: 4
+source_ref: "MIT 6.1200J Spring 2024 Unit 3, Lectures 08–10; Levin DMOI 4e §6.2; supplementary proofs"
+@@@
+@@@ fa
+title: "نظریه اعداد و حساب پیمانه‌ای"
+summary: "تقسیم اقلیدسی، بزو، تجزیه اول، هم‌نهشتی و حل دستگاه پیمانه‌ای."
+@@@
+@@@ en
+title: "Number theory and modular arithmetic"
+summary: "Euclidean division, Bézout, prime factorization, congruences and modular systems."
+@@@
+@@@ lesson
+slug: "division-algorithm"
+chapter: "ch4"
+minutes: 45
+source_ref: "MIT 6.1200J Lecture 08, §§9.1–9.2; Levin 4e §6.2"
+concepts: ["division-algorithm","divisor","quotient","remainder"]
+requires: ["strong-induction","well-ordering"]
+@@@
+@@@ fa
+title: "الگوریتم تقسیم و بخش‌پذیری"
+summary: "خارج قسمت و باقیمانده استاندارد را برای اعداد صحیح تعیین کن. وجود و یکتایی تقسیم اقلیدسی را اثبات کن."
+objectives: ["خارج قسمت و باقیمانده استاندارد را برای اعداد صحیح تعیین کن.","وجود و یکتایی تقسیم اقلیدسی را اثبات کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch4-l01-p1"
+type: "tf"
+answer: false
+tags: ["division-algorithm"]
+prompt: "آیا باقیمانده تقسیم اقلیدسی بر عدد مثبت می‌تواند منفی باشد؟"
+explain: "طبق تعریف نامنفی است."
+```
+
+:::reveal
+طبق تعریف نامنفی است.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+روی محور اعداد، مضرب‌های مثبت و منفی d با فاصله d قرار دارند. هر عدد صحیح در دقیقاً یک بازه نیمه‌باز میان دو مضرب متوالی قرار می‌گیرد.
+:::
+
+:::stage
+```widget formula
+id: "ch4-l01-s1"
+tex: "q=\\left\\lfloor\\frac{\\var{a}}{\\var{d}}\\right\\rfloor,\\quad r=(\\var{a})-(\\var{d})q"
+params: {"a":[-30,30,1,-17],"d":[1,9,1,5]}
+caption: "a و d را تغییر بده، q و r را دستی محاسبه و کران باقیمانده را کنترل کن."
+alt: "a و d را تغییر بده، q و r را دستی محاسبه و کران باقیمانده را کنترل کن."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای $a\in\mathbb Z$ و $d\in\mathbb Z_{>0}$ دقیقاً یک زوج صحیح q,r وجود دارد که $a=dq+r,\ 0\le r<d$. وجود: $q=\lfloor a/d\rfloor$، پس $q\le a/d<q+1$؛ با ضرب در d مثبت و کم کردن dq، شرط r برقرار می‌شود. یکتایی: اگر $dq+r=dq'+r'$، آنگاه $d(q-q')=r'-r$. قدرمطلق سمت راست کمتر از d است؛ تنها مضرب d در این بازه صفر است. پس r=r' و q=q'. برای $d\ne0$، $d\mid a$ یعنی $a=dk$ برای k صحیح؛ برای d مثبت معادل r=0 است. باقیمانده استاندارد برای a منفی نیز نامنفی است. در Python با d مثبت، // و % همین قرارداد را دارند؛ در Java تقسیم صحیح به سوی صفر گرد می‌شود و % می‌تواند منفی باشد، پس برای d مثبت از Math.floorDiv و Math.floorMod استفاده کن.
+:::
+
+## مثال حل‌شده
+
+::::example
+−47 را بر ۶ تقسیم اقلیدسی کن.
+
+:::solution
+1. −8≤−47/6<−7، پس q=−8.
+2. r=−47−6(−8)=1.
+3. کنترل: −47=6(−8)+1 و 0≤1<6.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+خارج قسمت −۷ و باقیمانده −۵ بازسازی عدد را ممکن می‌کنند اما باقیمانده استاندارد نیست. شرط d>0 را فراموش نکن.
+:::
+
+## سنجش
+
+```quiz
+id: "ch4-l01-q1"
+type: "numeric"
+answer: -4
+tags: ["division-algorithm"]
+tol: 0.000001
+prompt: "خارج قسمت استاندارد −23 بر 6؟"
+explain: "−23=6(−4)+1."
+```
+
+```quiz
+id: "ch4-l01-q2"
+type: "mcq"
+answer: 1
+tags: ["division-algorithm"]
+prompt: "کدام زوج q,r برای 29 تقسیم بر 7 استاندارد است؟"
+explain: "29=7×4+1."
+choices: ["(3,8)","(4,1)","(5,−6)"]
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch4-l01-q3"
+type: "numeric"
+answer: 4
+tags: ["division-algorithm"]
+tol: 0.000001
+prompt: "باقیمانده استاندارد −38 بر 7؟"
+explain: "−38=7(−6)+4."
+```
+
+:::hint
+خارج قسمت را به سمت منفی بی‌نهایت گرد کن.
+:::
+:::hint
+−42 نزدیک‌ترین مضرب ۷ از پایین است.
+:::
+:::solution
+1. q=−6.
+2. r=−38+42=4.
+3. 0≤4<7.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **شرط تقسیم اقلیدسی؟** a=dq+r، d>0 و 0≤r<d.
+- **شرط بخش‌پذیری؟** باقیمانده صفر.
+- **چرا یکتاست؟** اختلاف دو باقیمانده مضرب d با قدرمطلق کمتر از d است.
+:::
+
+```cards
+- {"id":"ch4-l01-c1","kind":"why","q":"شرط تقسیم اقلیدسی؟","a":"a=dq+r، d>0 و 0≤r<d."}
+- {"id":"ch4-l01-c2","kind":"apply","q":"شرط بخش‌پذیری؟","a":"باقیمانده صفر."}
+- {"id":"ch4-l01-c3","kind":"apply","q":"چرا یکتاست؟","a":"اختلاف دو باقیمانده مضرب d با قدرمطلق کمتر از d است."}
+```
+
+@@@ en
+title: "Division algorithm and divisibility"
+summary: "Find the standard quotient and remainder for integers. Prove existence and uniqueness of Euclidean division."
+objectives: ["Find the standard quotient and remainder for integers.","Prove existence and uniqueness of Euclidean division."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch4-l01-p1"
+prompt: "Can a Euclidean remainder for positive divisor be negative?"
+explain: "It is nonnegative by definition."
+```
+
+:::reveal
+It is nonnegative by definition.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Multiples of d are spaced d units apart. Every integer belongs to exactly one half-open interval between consecutive multiples.
+:::
+
+:::stage
+```widget formula
+id: "ch4-l01-s1"
+caption: "Change a and d; evaluate q and r manually and check the remainder bound."
+alt: "Change a and d; evaluate q and r manually and check the remainder bound."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For $a\in\mathbb Z$ and $d\in\mathbb Z_{>0}$, exactly one integer pair q,r satisfies $a=dq+r,\ 0\le r<d$. Existence: let $q=\lfloor a/d\rfloor$; then $q\le a/d<q+1$. Multiply by positive d and subtract dq to obtain the remainder bound. Uniqueness: $dq+r=dq'+r'$ gives $d(q-q')=r'-r$. The right side has magnitude below d, so its only possible multiple of d is zero. Thus r=r' and q=q'. For $d\ne0$, $d\mid a$ means $a=dk$ for integer k; for positive d this is equivalent to r=0. The standard remainder stays nonnegative for negative a. Python // and % follow this convention for positive d; Java integer division truncates toward zero and % can be negative, so use Math.floorDiv and Math.floorMod for positive d.
+:::
+
+## Worked example
+
+::::example
+Find the Euclidean division of −47 by 6.
+
+:::solution
+1. −8≤−47/6<−7, so q=−8.
+2. r=−47−6(−8)=1.
+3. Check: −47=6(−8)+1 and 0≤1<6.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Quotient −7 and remainder −5 reconstruct the integer but are not the standard Euclidean pair. Require d>0.
+:::
+
+## Check
+
+```quiz
+id: "ch4-l01-q1"
+prompt: "Standard quotient of −23 divided by 6?"
+explain: "−23=6(−4)+1."
+```
+
+```quiz
+id: "ch4-l01-q2"
+prompt: "Which q,r pair is standard for 29 divided by 7?"
+explain: "29=7×4+1."
+choices: ["(3,8)","(4,1)","(5,−6)"]
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch4-l01-q3"
+prompt: "Standard remainder of −38 divided by 7?"
+explain: "−38=7(−6)+4."
+```
+
+:::hint
+Round the quotient toward negative infinity.
+:::
+:::hint
+−42 is the nearest multiple of 7 from below.
+:::
+:::solution
+1. q=−6.
+2. r=−38+42=4.
+3. 0≤4<7.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Euclidean division conditions?** a=dq+r, d>0, 0≤r<d.
+- **Divisibility condition?** Zero remainder.
+- **Why unique?** Difference of remainders is a multiple of d of magnitude below d.
+:::
+
+```cards
+- {"id":"ch4-l01-c1","q":"Euclidean division conditions?","a":"a=dq+r, d>0, 0≤r<d."}
+- {"id":"ch4-l01-c2","q":"Divisibility condition?","a":"Zero remainder."}
+- {"id":"ch4-l01-c3","q":"Why unique?","a":"Difference of remainders is a multiple of d of magnitude below d."}
+```
+
+@@@ lesson
+slug: "gcd-euclidean-algorithm"
+chapter: "ch4"
+minutes: 45
+source_ref: "MIT 6.1200J Lecture 08, §§9.1–9.2; Levin 4e §6.2"
+concepts: ["greatest-common-divisor","euclidean-algorithm","least-common-multiple","termination"]
+requires: ["division-algorithm"]
+@@@
+@@@ fa
+title: "بزرگ‌ترین مقسوم‌علیه مشترک و الگوریتم اقلیدس"
+summary: "ب.م.م را بدون تجزیه به عوامل اول محاسبه کن. ناوردایی و توقف الگوریتم اقلیدس را اثبات کن."
+objectives: ["ب.م.م را بدون تجزیه به عوامل اول محاسبه کن.","ناوردایی و توقف الگوریتم اقلیدس را اثبات کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch4-l02-p1"
+type: "tf"
+answer: true
+tags: ["greatest-common-divisor"]
+prompt: "آیا gcd(0,9)=9 است؟"
+explain: "۹ بزرگ‌ترین مقسوم‌علیه مثبت ۹ است."
+```
+
+:::reveal
+۹ بزرگ‌ترین مقسوم‌علیه مثبت ۹ است.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+به جای بررسی همه مقسوم‌علیه‌ها، مسئله را به زوج کوچک‌تر با همان مقسوم‌علیه‌های مشترک تبدیل می‌کنیم.
+:::
+
+:::stage
+```widget formula
+id: "ch4-l02-s1"
+tex: "(a,b)\\longmapsto (b,a\\bmod b),\\qquad (a,b)=(\\var{a},\\var{b})"
+params: {"a":[0,40,1,30],"b":[1,20,1,12]}
+caption: "یک گام اقلیدس را با a,b انتخابی دستی اجرا کن و ب.م.م دو زوج را مقایسه کن."
+alt: "یک گام اقلیدس را با a,b انتخابی دستی اجرا کن و ب.م.م دو زوج را مقایسه کن."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای a,b صحیح که هر دو صفر نیستند، $\gcd(a,b)$ بزرگ‌ترین مقسوم‌علیه مثبت مشترک است؛ قرارداد محاسباتی $\gcd(0,0)=0$ را جداگانه می‌پذیریم. ابتدا قدرمطلق‌ها را بگیر. اگر $a=bq+r$ و b>0، عدد مثبت c هر دو a,b را می‌شمارد اگر و تنها اگر هر دو b,r را بشمارد: چون r=a−bq و a=bq+r. بنابراین $\gcd(a,b)=\gcd(b,r)$. با تکرار، مؤلفه دوم نامنفی اکیداً کاهش می‌یابد تا صفر؛ آخرین مؤلفه اول غیرصفر همان gcd است، زیرا gcd(g,0)=g برای g>0. این هم اثبات توقف و هم ناوردایی است. برای a,b غیرصفر، $\operatorname{lcm}(a,b)=|ab|/\gcd(a,b)$؛ اثبات پس از بزو: a=gu,b=gv با gcd(u,v)=1 و هر مضرب مشترک مثبت g ضرب در مضرب مشترک u,v است؛ هم‌اولی ایجاب می‌کند |uv| آن را بشمارد. برای یکی صفر، lcm را صفر تعریف می‌کنیم.
+:::
+
+## مثال حل‌شده
+
+::::example
+ب.م.م 252 و 105 را با اقلیدس پیدا کن.
+
+:::solution
+1. 252=2×105+42.
+2. 105=2×42+21.
+3. 42=2×21+0؛ ب.م.م ۲۱.
+4. ک.م.م 252×105/21=1260.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+آخرین باقیمانده صفر پاسخ نیست؛ آخرین باقیمانده غیرصفر (یا مؤلفه اول در توقف) پاسخ است.
+:::
+
+## سنجش
+
+```quiz
+id: "ch4-l02-q1"
+type: "numeric"
+answer: 14
+tags: ["greatest-common-divisor"]
+tol: 0.000001
+prompt: "gcd(84,70)؟"
+explain: "84=70+14؛ 70 مضرب 14."
+```
+
+```quiz
+id: "ch4-l02-q2"
+type: "mcq"
+answer: 1
+tags: ["greatest-common-divisor"]
+prompt: "ناوردای اقلیدس چیست؟"
+explain: "ب.م.م ثابت می‌ماند."
+choices: ["مجموع زوج ثابت است","ب.م.م زوج ثابت است","خارج قسمت ثابت است"]
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch4-l02-q3"
+type: "numeric"
+answer: 12
+tags: ["greatest-common-divisor"]
+tol: 0.000001
+prompt: "gcd(−96,60)؟"
+explain: "gcd(96,60)=12."
+```
+
+:::hint
+ابتدا قدرمطلق ۹۶ را بگیر.
+:::
+:::hint
+باقیمانده‌ها ۳۶،۲۴،۱۲،۰ هستند.
+:::
+:::solution
+1. 96=60+36.
+2. 60=36+24؛ 36=24+12.
+3. 24=2×12؛ پاسخ ۱۲.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **ناوردا؟** gcd(a,b)=gcd(b,r).
+- **چرا متوقف می‌شود؟** مؤلفه دوم نامنفی اکیداً کاهش دارد.
+- **ارتباط gcd و lcm؟** برای a,b غیرصفر حاصل‌ضرب برابر |ab|.
+:::
+
+```cards
+- {"id":"ch4-l02-c1","kind":"why","q":"ناوردا؟","a":"gcd(a,b)=gcd(b,r)."}
+- {"id":"ch4-l02-c2","kind":"apply","q":"چرا متوقف می‌شود؟","a":"مؤلفه دوم نامنفی اکیداً کاهش دارد."}
+- {"id":"ch4-l02-c3","kind":"apply","q":"ارتباط gcd و lcm؟","a":"برای a,b غیرصفر حاصل‌ضرب برابر |ab|."}
+```
+
+@@@ en
+title: "Greatest common divisor and Euclidean algorithm"
+summary: "Compute gcd without prime factorization. Prove Euclid's invariant and termination."
+objectives: ["Compute gcd without prime factorization.","Prove Euclid's invariant and termination."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch4-l02-p1"
+prompt: "Is gcd(0,9)=9?"
+explain: "9 is the largest positive divisor of 9."
+```
+
+:::reveal
+9 is the largest positive divisor of 9.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Instead of enumerating divisors, reduce to a smaller pair with exactly the same common divisors.
+:::
+
+:::stage
+```widget formula
+id: "ch4-l02-s1"
+caption: "Perform one Euclid step manually for selected a,b and compare the two gcds."
+alt: "Perform one Euclid step manually for selected a,b and compare the two gcds."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For integers a,b not both zero, $\gcd(a,b)$ is the greatest positive common divisor; we separately adopt the computational convention $\gcd(0,0)=0$. Start with absolute values. If $a=bq+r$ with b>0, a positive c divides both a,b exactly when it divides both b,r, since r=a−bq and a=bq+r. Hence $\gcd(a,b)=\gcd(b,r)$. Repeat: the nonnegative second component strictly decreases to zero; the last nonzero first component is gcd, since gcd(g,0)=g for g>0. This proves termination and the invariant. For nonzero a,b, $\operatorname{lcm}(a,b)=|ab|/\gcd(a,b)$; proof using Bézout later: a=gu,b=gv with gcd(u,v)=1, and any positive common multiple is g times a common multiple of u,v, divisible by |uv| by coprimality. If either is zero, define lcm as zero.
+:::
+
+## Worked example
+
+::::example
+Find gcd(252,105) by Euclid.
+
+:::solution
+1. 252=2×105+42.
+2. 105=2×42+21.
+3. 42=2×21+0; gcd is 21.
+4. lcm=252×105/21=1260.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+The final zero remainder is not the answer; the final nonzero remainder (or first component at termination) is.
+:::
+
+## Check
+
+```quiz
+id: "ch4-l02-q1"
+prompt: "gcd(84,70)?"
+explain: "84=70+14; 70 is divisible by 14."
+```
+
+```quiz
+id: "ch4-l02-q2"
+prompt: "What is Euclid's invariant?"
+explain: "The gcd stays unchanged."
+choices: ["Sum stays fixed","Gcd stays fixed","Quotient stays fixed"]
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch4-l02-q3"
+prompt: "gcd(−96,60)?"
+explain: "gcd(96,60)=12."
+```
+
+:::hint
+Take absolute value 96 first.
+:::
+:::hint
+Remainders are 36,24,12,0.
+:::
+:::solution
+1. 96=60+36.
+2. 60=36+24; 36=24+12.
+3. 24=2×12; answer 12.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Invariant?** gcd(a,b)=gcd(b,r).
+- **Why terminates?** Second nonnegative component strictly decreases.
+- **gcd-lcm identity?** For nonzero a,b their product is |ab|.
+:::
+
+```cards
+- {"id":"ch4-l02-c1","q":"Invariant?","a":"gcd(a,b)=gcd(b,r)."}
+- {"id":"ch4-l02-c2","q":"Why terminates?","a":"Second nonnegative component strictly decreases."}
+- {"id":"ch4-l02-c3","q":"gcd-lcm identity?","a":"For nonzero a,b their product is |ab|."}
+```
+
+@@@ lesson
+slug: "bezout-and-inverses"
+chapter: "ch4"
+minutes: 45
+source_ref: "MIT 6.1200J Lectures 08–10, number theory; Levin 4e §6.2"
+concepts: ["bezout-identity","extended-euclidean-algorithm","coprime","modular-inverse","diophantine-equation"]
+requires: ["gcd-euclidean-algorithm"]
+@@@
+@@@ fa
+title: "همانی بزو، اقلیدس توسعه‌یافته و معکوس پیمانه‌ای"
+summary: "ضرایب بزو را محاسبه و کنترل کن. شرط وجود معکوس پیمانه‌ای و جواب معادله دیوفانتی را اثبات کن."
+objectives: ["ضرایب بزو را محاسبه و کنترل کن.","شرط وجود معکوس پیمانه‌ای و جواب معادله دیوفانتی را اثبات کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch4-l03-p1"
+type: "tf"
+answer: false
+tags: ["bezout-identity"]
+prompt: "آیا 6 پیمانه 15 معکوس دارد؟"
+explain: "gcd(6,15)=3."
+```
+
+:::reveal
+gcd(6,15)=3.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+هر باقیمانده اقلیدس ترکیبی خطی از دو ورودی است؛ با جایگذاری معکوس یا نگهداری ضرایب می‌توان این ترکیب را به دست آورد.
+:::
+
+:::stage
+```widget formula
+id: "ch4-l03-s1"
+tex: "(\\var{a})\\cdot(\\var{u})+(\\var{b})\\cdot(\\var{v})"
+params: {"a":[1,25,1,17],"b":[1,50,1,43],"u":[-8,8,1,-5],"v":[-8,8,1,2]}
+caption: "ضرایب را تغییر بده و ترکیب خطی را دستی حساب کن؛ حالت آغازین ۱ می‌دهد."
+alt: "ضرایب را تغییر بده و ترکیب خطی را دستی حساب کن؛ حالت آغازین ۱ می‌دهد."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای a,b صحیح نه هر دو صفر، اعداد صحیح u,v وجود دارند که $au+bv=g=\gcd(a,b)$. اثبات: دو مقدار اولیه a,b (یا قدرمطلق آن‌ها با علامت مناسب) ترکیب خطی‌اند؛ اگر دو باقیمانده متوالی ترکیب خطی باشند، r=a_i−q a_{i+1} نیز چنین است. پس آخرین باقیمانده غیرصفر g ترکیب خطی است. هر ترکیب خطی مضرب g است؛ بنابراین $ax+by=c$ دقیقاً وقتی جواب صحیح دارد که $g\mid c$. اگر جواب خاص x₀,y₀ باشد، تمام جواب‌ها $x=x_0+(b/g)t,\ y=y_0-(a/g)t$ برای t صحیح هستند؛ برای a,b غیرصفر، با کم کردن دو جواب و هم‌اولی a/g و b/g نتیجه می‌شود؛ اگر یکی صفر است فرمول مستقیماً بررسی می‌شود. اصل حذف هم‌اول: اگر gcd(a,m)=1 و $m\mid az$، با ضرب همانی au+mv=1 در z نتیجه $m\mid z$ است. برای m≥2، معکوس a پیمانه m یعنی au≡1 (mod m)، که دقیقاً در صورت gcd(a,m)=1 وجود دارد. ضرورت: اگر au−1 مضرب m باشد، هر مقسوم‌علیه مشترک a,m عدد ۱ را می‌شمارد. کفایت: بزو. یکتایی کلاس: از au≡av و هم‌اولی، u≡v.
+:::
+
+## مثال حل‌شده
+
+::::example
+معکوس 17 پیمانه 43 را با بزو بیاب.
+
+:::solution
+1. 43=2×17+9؛ 17=9+8؛ 9=8+1.
+2. 1=9−8=2×9−17=2×43−5×17.
+3. ضریب ۱۷ برابر −۵، پس معکوس استاندارد ۳۸ است.
+4. کنترل 17×38=646=15×43+1.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+ضرایب بزو یکتا نیستند؛ معکوس فقط به‌صورت کلاس هم‌نهشتی یکتاست. معکوس پیمانه‌ای را با 1/a حقیقی اشتباه نگیر.
+:::
+
+## سنجش
+
+```quiz
+id: "ch4-l03-q1"
+type: "numeric"
+answer: 1
+tags: ["bezout-identity"]
+tol: 0.000001
+prompt: "مقدار 17(−5)+43(2)؟"
+explain: "−85+86=1."
+```
+
+```quiz
+id: "ch4-l03-q2"
+type: "mcq"
+answer: 2
+tags: ["bezout-identity"]
+prompt: "شرط جواب صحیح 12x+18y=c؟"
+explain: "gcd=6."
+choices: ["c فرد باشد","12|c","6|c"]
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch4-l03-q3"
+type: "numeric"
+answer: 7
+tags: ["bezout-identity"]
+tol: 0.000001
+prompt: "معکوس استاندارد 3 پیمانه 10؟"
+explain: "3×7=21≡1."
+```
+
+:::hint
+عددی بین ۰ و ۹ پیدا کن.
+:::
+:::hint
+حاصل ۳ برابر آن باید باقیمانده ۱ بدهد.
+:::
+:::solution
+1. 10=3×3+1.
+2. 1=10−3×3.
+3. ضریب −۳ هم‌نهشت ۷؛ پاسخ ۷.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **همانی بزو؟** au+bv=gcd(a,b).
+- **شرط معکوس؟** gcd(a,m)=1.
+- **شرط دیوفانتی خطی؟** gcd(a,b) باید c را بشمارد.
+:::
+
+```cards
+- {"id":"ch4-l03-c1","kind":"why","q":"همانی بزو؟","a":"au+bv=gcd(a,b)."}
+- {"id":"ch4-l03-c2","kind":"apply","q":"شرط معکوس؟","a":"gcd(a,m)=1."}
+- {"id":"ch4-l03-c3","kind":"apply","q":"شرط دیوفانتی خطی؟","a":"gcd(a,b) باید c را بشمارد."}
+```
+
+@@@ en
+title: "Bézout identity, extended Euclid and modular inverses"
+summary: "Compute and verify Bézout coefficients. Prove the modular inverse and Diophantine solvability criteria."
+objectives: ["Compute and verify Bézout coefficients.","Prove the modular inverse and Diophantine solvability criteria."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch4-l03-p1"
+prompt: "Does 6 have an inverse modulo 15?"
+explain: "gcd(6,15)=3."
+```
+
+:::reveal
+gcd(6,15)=3.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Each Euclidean remainder is a linear combination of the inputs; back-substitution or tracking coefficients finds it.
+:::
+
+:::stage
+```widget formula
+id: "ch4-l03-s1"
+caption: "Change coefficients and evaluate the linear combination manually; the initial setting gives 1."
+alt: "Change coefficients and evaluate the linear combination manually; the initial setting gives 1."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For integers a,b not both zero, integers u,v exist with $au+bv=g=\gcd(a,b)$. Proof: the initial values a,b (or absolute values with suitable signs) are linear combinations; if two successive remainders are linear combinations, r=a_i−q a_{i+1} is too. Hence the final nonzero remainder g is a linear combination. Every linear combination is divisible by g, so $ax+by=c$ has integer solutions exactly when $g\mid c$. Given one solution x₀,y₀, all solutions are $x=x_0+(b/g)t,\ y=y_0-(a/g)t$ for integral t; for nonzero a,b subtract two solutions and use coprimality of a/g,b/g, while the zero cases follow directly. Coprime cancellation: if gcd(a,m)=1 and $m\mid az$, multiply au+mv=1 by z to derive $m\mid z$. For m≥2, an inverse of a modulo m satisfies au≡1 (mod m), existing exactly when gcd(a,m)=1. Necessity: if au−1 is a multiple of m, every common divisor of a,m divides 1. Sufficiency follows from Bézout. Uniqueness of class follows from au≡av by coprime cancellation.
+:::
+
+## Worked example
+
+::::example
+Find the inverse of 17 modulo 43 using Bézout.
+
+:::solution
+1. 43=2×17+9; 17=9+8; 9=8+1.
+2. 1=9−8=2×9−17=2×43−5×17.
+3. Coefficient −5 yields standard inverse 38.
+4. Check 17×38=646=15×43+1.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Bézout coefficients are not unique; an inverse is unique as a congruence class. Do not confuse it with real reciprocal 1/a.
+:::
+
+## Check
+
+```quiz
+id: "ch4-l03-q1"
+prompt: "Value of 17(−5)+43(2)?"
+explain: "−85+86=1."
+```
+
+```quiz
+id: "ch4-l03-q2"
+prompt: "Condition for integer solutions of 12x+18y=c?"
+explain: "gcd=6."
+choices: ["c is odd","12 divides c","6 divides c"]
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch4-l03-q3"
+prompt: "Standard inverse of 3 modulo 10?"
+explain: "3×7=21≡1."
+```
+
+:::hint
+Find a number from 0 to 9.
+:::
+:::hint
+Three times it must leave remainder 1.
+:::
+:::solution
+1. 10=3×3+1.
+2. 1=10−3×3.
+3. Coefficient −3 is congruent to 7; answer 7.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Bézout identity?** au+bv=gcd(a,b).
+- **Inverse criterion?** gcd(a,m)=1.
+- **Linear Diophantine criterion?** gcd(a,b) divides c.
+:::
+
+```cards
+- {"id":"ch4-l03-c1","q":"Bézout identity?","a":"au+bv=gcd(a,b)."}
+- {"id":"ch4-l03-c2","q":"Inverse criterion?","a":"gcd(a,m)=1."}
+- {"id":"ch4-l03-c3","q":"Linear Diophantine criterion?","a":"gcd(a,b) divides c."}
+```
+
+@@@ lesson
+slug: "primes-factorization"
+chapter: "ch4"
+minutes: 45
+source_ref: "MIT 6.1200J Unit 3; Levin 4e §6.2; original supplemental uniqueness proof"
+concepts: ["prime-number","composite-number","fundamental-theorem-arithmetic","euclids-lemma"]
+requires: ["bezout-and-inverses"]
+@@@
+@@@ fa
+title: "اعداد اول و قضیه اساسی حساب"
+summary: "وجود و یکتایی تجزیه اول را از هم تفکیک و اثبات کن. آزمون تقسیم تا ریشه دوم را توجیه کن."
+objectives: ["وجود و یکتایی تجزیه اول را از هم تفکیک و اثبات کن.","آزمون تقسیم تا ریشه دوم را توجیه کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch4-l04-p1"
+type: "tf"
+answer: false
+tags: ["prime-number"]
+prompt: "آیا ۱ عدد اول است؟"
+explain: "اول باید حداقل ۲ باشد."
+```
+
+:::reveal
+اول باید حداقل ۲ باشد.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+عدد اول مانند واحد سازنده ضرب است؛ برای عدد مثبت بزرگ‌تر از ۱، چندمجموعه عوامل اول با صرف‌نظر از ترتیب یکتا است.
+:::
+
+:::stage
+```widget formula
+id: "ch4-l04-s1"
+tex: "n=2^{\\var{a}}\\cdot3^{\\var{b}}\\cdot5^{\\var{c}}"
+params: {"a":[0,4,1,2],"b":[0,4,1,2],"c":[0,3,1,1]}
+caption: "توان عوامل اول را تغییر بده و عدد حاصل را دستی بساز؛ صفر یعنی عامل غایب."
+alt: "توان عوامل اول را تغییر بده و عدد حاصل را دستی بساز؛ صفر یعنی عامل غایب."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+عدد اول p≥2 فقط دو مقسوم‌علیه مثبت ۱ و p دارد. عدد مرکب صحیح بزرگ‌تر از ۱ است که اول نیست. ۱ نه اول و نه مرکب است. وجود تجزیه در استقرای قوی ثابت شد. لم اقلیدس: اگر p اول و $p\mid ab$، آنگاه $p\mid a$ یا $p\mid b$. اگر p∤a، gcd(p,a)=1؛ بزو و حذف هم‌اول نتیجه p|b را می‌دهند. برای یکتایی، دو تجزیه اول n را فرض کن؛ عامل p از تجزیه اول حاصل‌ضرب عوامل تجزیه دوم را می‌شمارد، پس با کاربرد مکرر لم اقلیدس یکی از عوامل اول دوم را می‌شمارد و با آن برابر است. عامل مشترک را حذف کن و با استقرا روی تعداد عوامل ادامه بده؛ حاصل‌ضرب ناتهی اول‌ها بزرگ‌تر از ۱ است، پس هیچ عامل اضافه‌ای نمی‌ماند. آزمون اول بودن: اگر n=ab مرکب با 2≤a≤b باشد، $a\le\sqrt n$؛ بنابراین کافی است مقسوم‌علیه‌های صحیح ۲ تا کف ریشه دوم را بیازماییم. بی‌نهایت اول وجود دارد: اگر همه اول‌ها p₁,…,pₖ باشند، عدد p₁…pₖ+1 هیچ‌کدام را مقسوم‌علیه ندارد، اما طبق وجود تجزیه باید عامل اول داشته باشد؛ تناقض.
+:::
+
+## مثال حل‌شده
+
+::::example
+عدد 756 را تجزیه و gcd آن با 540 را از توان‌ها محاسبه کن.
+
+:::solution
+1. 756=4×189=2²×3³×7.
+2. 540=2²×3³×5.
+3. کمینه توان هر اول مشترک: 2²×3³=108.
+4. ب.م.م ۱۰۸؛ اول‌های غیرمشترک توان صفر دارند.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+عدد p₁…pₖ+1 الزاماً اول نیست؛ فقط هیچ‌یک از اول‌های فهرست‌شده آن را نمی‌شمارند. آزمون چند عدد کوچک بدون کران ریشه دوم کافی نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch4-l04-q1"
+type: "numeric"
+answer: 11
+tags: ["prime-number"]
+tol: 0.000001
+prompt: "بزرگ‌ترین عدد صحیح لازم برای آزمون تقسیم اول بودن 127؟"
+explain: "floor sqrt(127)=11."
+```
+
+```quiz
+id: "ch4-l04-q2"
+type: "mcq"
+answer: 1
+tags: ["prime-number"]
+prompt: "تجزیه 180؟"
+explain: "180=4×9×5."
+choices: ["2×3²×5","2²×3²×5","2²×3×5"]
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch4-l04-q3"
+type: "numeric"
+answer: 18
+tags: ["prime-number"]
+tol: 0.000001
+prompt: "gcd(126,90) از تجزیه اول؟"
+explain: "126=2×3²×7 و 90=2×3²×5."
+```
+
+:::hint
+عوامل هر دو عدد را پیدا کن.
+:::
+:::hint
+توان کوچک‌تر اول‌های مشترک را بگیر.
+:::
+:::solution
+1. 126=2×9×7.
+2. 90=2×9×5.
+3. gcd=2×9=18.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **۱ اول است؟** خیر؛ نه اول نه مرکب.
+- **لم اقلیدس؟** اولی که حاصل‌ضرب را می‌شمارد یکی از عوامل را می‌شمارد.
+- **کران آزمون؟** کف ریشه دوم n.
+:::
+
+```cards
+- {"id":"ch4-l04-c1","kind":"why","q":"۱ اول است؟","a":"خیر؛ نه اول نه مرکب."}
+- {"id":"ch4-l04-c2","kind":"apply","q":"لم اقلیدس؟","a":"اولی که حاصل‌ضرب را می‌شمارد یکی از عوامل را می‌شمارد."}
+- {"id":"ch4-l04-c3","kind":"apply","q":"کران آزمون؟","a":"کف ریشه دوم n."}
+```
+
+@@@ en
+title: "Primes and the fundamental theorem of arithmetic"
+summary: "Prove existence and uniqueness of prime factorization separately. Justify trial division up to the square root."
+objectives: ["Prove existence and uniqueness of prime factorization separately.","Justify trial division up to the square root."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch4-l04-p1"
+prompt: "Is 1 prime?"
+explain: "A prime is at least 2."
+```
+
+:::reveal
+A prime is at least 2.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Primes are multiplicative building blocks; for integers above 1 the multiset of prime factors is unique up to order.
+:::
+
+:::stage
+```widget formula
+id: "ch4-l04-s1"
+caption: "Change prime exponents and construct the number manually; zero denotes an absent factor."
+alt: "Change prime exponents and construct the number manually; zero denotes an absent factor."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+A prime p≥2 has only positive divisors 1 and p. A composite is an integer greater than 1 that is not prime. 1 is neither prime nor composite. Existence of factorization was proved by strong induction. Euclid's lemma: if p is prime and $p\mid ab$, then $p\mid a$ or $p\mid b$. If p∤a then gcd(p,a)=1; Bézout and coprime cancellation give p|b. For uniqueness, assume two prime factorizations of n. A prime from the first divides the product in the second, so repeated Euclid's lemma gives a prime factor of the second that it divides and therefore equals. Cancel that common factor and induct on the number of factors; a nonempty product of primes exceeds 1, so no extra factors remain. Primality test: if n=ab is composite with 2≤a≤b then $a\le\sqrt n$, so checking integer divisors 2 through floor sqrt(n) suffices. Infinitely many primes exist: if all primes are p₁,…,pₖ, their product plus 1 is divisible by none of them, yet has a prime factor by existence, a contradiction.
+:::
+
+## Worked example
+
+::::example
+Factor 756 and compute its gcd with 540 using exponents.
+
+:::solution
+1. 756=4×189=2²×3³×7.
+2. 540=2²×3³×5.
+3. Take minimum exponents: 2²×3³=108.
+4. Gcd 108; absent primes have exponent zero.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+The product-plus-one number need not be prime; none of the listed primes divides it. Testing a few small divisors without the square-root bound is insufficient.
+:::
+
+## Check
+
+```quiz
+id: "ch4-l04-q1"
+prompt: "Largest integer needed for trial division of 127?"
+explain: "floor sqrt(127)=11."
+```
+
+```quiz
+id: "ch4-l04-q2"
+prompt: "Factorization of 180?"
+explain: "180=4×9×5."
+choices: ["2×3²×5","2²×3²×5","2²×3×5"]
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch4-l04-q3"
+prompt: "gcd(126,90) from prime factors?"
+explain: "126=2×3²×7 and 90=2×3²×5."
+```
+
+:::hint
+Factor both numbers.
+:::
+:::hint
+Take smaller common-prime exponents.
+:::
+:::solution
+1. 126=2×9×7.
+2. 90=2×9×5.
+3. gcd=2×9=18.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Is 1 prime?** No; neither prime nor composite.
+- **Euclid's lemma?** A prime dividing a product divides a factor.
+- **Trial division bound?** Floor of square root n.
+:::
+
+```cards
+- {"id":"ch4-l04-c1","q":"Is 1 prime?","a":"No; neither prime nor composite."}
+- {"id":"ch4-l04-c2","q":"Euclid's lemma?","a":"A prime dividing a product divides a factor."}
+- {"id":"ch4-l04-c3","q":"Trial division bound?","a":"Floor of square root n."}
+```
+
+@@@ lesson
+slug: "congruences"
+chapter: "ch4"
+minutes: 45
+source_ref: "MIT 6.1200J Lecture 09, §§9.6–9.7, 9.9; Levin 4e §6.2"
+concepts: ["congruence","residue-class","modulus","modular-arithmetic"]
+requires: ["primes-factorization"]
+@@@
+@@@ fa
+title: "هم‌نهشتی و کلاس‌های باقیمانده"
+summary: "هم‌نهشتی را به‌عنوان رابطه هم‌ارزی ثابت کن. جمع، ضرب و توان پیمانه‌ای را درست محاسبه کن."
+objectives: ["هم‌نهشتی را به‌عنوان رابطه هم‌ارزی ثابت کن.","جمع، ضرب و توان پیمانه‌ای را درست محاسبه کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch4-l05-p1"
+type: "tf"
+answer: true
+tags: ["congruence"]
+prompt: "آیا −3 و 7 پیمانه 5 هم‌نهشت‌اند؟"
+explain: "اختلاف −۱۰ مضرب ۵ است."
+```
+
+:::reveal
+اختلاف −۱۰ مضرب ۵ است.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+ساعت پیمانه‌ای با هر دور کامل به همان موقعیت برمی‌گردد؛ اعداد متفاوت ممکن است نماینده یک کلاس باشند.
+:::
+
+:::stage
+```widget formula
+id: "ch4-l05-s1"
+tex: "r=(\\var{a})\\bmod(\\var{m})"
+params: {"a":[-20,20,1,-8],"m":[2,12,1,5]}
+caption: "باقیمانده استاندارد را دستی حساب کن و اعداد با فاصله m را در همان کلاس پیدا کن."
+alt: "باقیمانده استاندارد را دستی حساب کن و اعداد با فاصله m را در همان کلاس پیدا کن."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای m≥2، $a\equiv b\pmod m$ یعنی $m\mid(a-b)$؛ معادل برابری باقیمانده‌های استاندارد. بازتابی چون m|0، تقارنی چون m|−(a−b)، و تعدی چون مجموع دو مضرب m مضرب m است. پس کلاس‌های mگانه با نمایندگان ۰ تا m−1 افراز Z می‌سازند. اگر a≡b و c≡d (mod m)، جمع و تفاضل هم‌نهشت‌اند؛ برای ضرب، $ac-bd=(a-b)c+b(c-d)$ مضرب m است. بنابراین کاهش پیمانه‌ای قبل یا بعد از جمع و ضرب نتیجه یکسان می‌دهد. برای k صحیح نامنفی، توان k نیز سازگار است (توان صفر به‌عنوان حاصل‌ضرب تهی ۱). تقسیم به‌طور کلی مجاز نیست: $ac\equiv bc\pmod m$ فقط $a\equiv b\pmod{m/g}$ را تضمین می‌کند که g=gcd(c,m)؛ با تقسیم بر g و حذف هم‌اول نتیجه می‌گیریم. اگر g=1 می‌توان همان پیمانه را حفظ کرد. اگر m/g=1، نتیجه فقط هم‌نهشتی بدیهی همه صحیح‌ها پیمانه ۱ است.
+:::
+
+## مثال حل‌شده
+
+::::example
+باقیمانده 7^13 پیمانه 10 را بدون محاسبه توان بزرگ پیدا کن.
+
+:::solution
+1. 7²≡9، 7⁴≡9²≡1 (mod 10).
+2. 13=3×4+1، پس 7^13=(7⁴)³×7.
+3. هم‌نهشت ۷؛ پاسخ استاندارد ۷.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+از 2×1≡2×4 (mod 6) نمی‌توان 1≡4 (mod 6) نتیجه گرفت. حذف ۲ پیمانه را به ۳ کاهش می‌دهد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch4-l05-q1"
+type: "numeric"
+answer: 1
+tags: ["congruence"]
+tol: 0.000001
+prompt: "باقیمانده 17×19 پیمانه 7؟"
+explain: "3×5=15≡1؛ 323=46×7+1."
+```
+
+```quiz
+id: "ch4-l05-q2"
+type: "mcq"
+answer: 1
+tags: ["congruence"]
+prompt: "کدام عملیات همیشه هم‌نهشتی را حفظ می‌کند؟"
+explain: "جمع سازگار است."
+choices: ["تقسیم بر هر عدد","جمع","جذر حقیقی"]
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch4-l05-q3"
+type: "numeric"
+answer: 2
+tags: ["congruence"]
+tol: 0.000001
+prompt: "باقیمانده 3^8 پیمانه 7؟"
+explain: "3²≡2، 3⁴≡4، 3⁸≡2."
+```
+
+:::hint
+ابتدا مربع ۳ را کاهش بده.
+:::
+:::hint
+دو بار دیگر مربع بگیر و هر بار پیمانه ۷ بگیر.
+:::
+:::solution
+1. 3²≡2.
+2. 3⁴≡4.
+3. 3⁸≡16≡2؛ پاسخ ۲.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **هم‌نهشتی؟** m اختلاف دو عدد را می‌شمارد.
+- **نماینده استاندارد؟** عدد بین صفر و m−1.
+- **حذف با حفظ پیمانه؟** عامل حذف‌شده با پیمانه هم‌اول باشد.
+:::
+
+```cards
+- {"id":"ch4-l05-c1","kind":"why","q":"هم‌نهشتی؟","a":"m اختلاف دو عدد را می‌شمارد."}
+- {"id":"ch4-l05-c2","kind":"apply","q":"نماینده استاندارد؟","a":"عدد بین صفر و m−1."}
+- {"id":"ch4-l05-c3","kind":"apply","q":"حذف با حفظ پیمانه؟","a":"عامل حذف‌شده با پیمانه هم‌اول باشد."}
+```
+
+@@@ en
+title: "Congruences and residue classes"
+summary: "Prove congruence is an equivalence relation. Compute modular addition, multiplication and powers correctly."
+objectives: ["Prove congruence is an equivalence relation.","Compute modular addition, multiplication and powers correctly."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch4-l05-p1"
+prompt: "Are −3 and 7 congruent modulo 5?"
+explain: "Difference −10 is a multiple of 5."
+```
+
+:::reveal
+Difference −10 is a multiple of 5.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+A modular clock returns to the same position after a full turn; distinct integers may represent one class.
+:::
+
+:::stage
+```widget formula
+id: "ch4-l05-s1"
+caption: "Evaluate the standard remainder manually and find numbers spaced by m in the same class."
+alt: "Evaluate the standard remainder manually and find numbers spaced by m in the same class."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For m≥2, $a\equiv b\pmod m$ means $m\mid(a-b)$, equivalent to equal standard remainders. Reflexive since m|0; symmetric since m divides −(a−b); transitive since sums of multiples are multiples. Thus m classes with representatives 0 through m−1 partition Z. If a≡b and c≡d (mod m), addition and subtraction preserve congruence. Multiplication follows from $ac-bd=(a-b)c+b(c-d)$, a multiple of m. Reduction before or after addition/multiplication gives the same class. Nonnegative integer powers are compatible (power zero is the empty product 1). Division is not generally valid: $ac\equiv bc\pmod m$ guarantees only $a\equiv b\pmod{m/g}$ with g=gcd(c,m), by dividing by g then applying coprime cancellation. When g=1 the original modulus is retained. If m/g=1, the conclusion is the trivial congruence of all integers modulo 1.
+:::
+
+## Worked example
+
+::::example
+Find the remainder of 7^13 modulo 10 without evaluating the huge power.
+
+:::solution
+1. 7²≡9, 7⁴≡9²≡1 (mod 10).
+2. 13=3×4+1, so 7^13=(7⁴)³×7.
+3. Congruent to 7; standard answer 7.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+From 2×1≡2×4 (mod 6), one cannot infer 1≡4 (mod 6). Cancelling 2 reduces the modulus to 3.
+:::
+
+## Check
+
+```quiz
+id: "ch4-l05-q1"
+prompt: "Remainder of 17×19 modulo 7?"
+explain: "3×5=15≡1; 323=46×7+1."
+```
+
+```quiz
+id: "ch4-l05-q2"
+prompt: "Which operation always preserves congruence?"
+explain: "Addition is compatible."
+choices: ["Division by any number","Addition","Real square root"]
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch4-l05-q3"
+prompt: "Remainder of 3^8 modulo 7?"
+explain: "3²≡2, 3⁴≡4, 3⁸≡2."
+```
+
+:::hint
+Reduce the square of 3 first.
+:::
+:::hint
+Square twice more, reducing modulo 7 each time.
+:::
+:::solution
+1. 3²≡2.
+2. 3⁴≡4.
+3. 3⁸≡16≡2; answer 2.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Congruence?** m divides their difference.
+- **Standard representative?** Integer from 0 to m−1.
+- **Cancellation preserving modulus?** Cancelled factor is coprime to modulus.
+:::
+
+```cards
+- {"id":"ch4-l05-c1","q":"Congruence?","a":"m divides their difference."}
+- {"id":"ch4-l05-c2","q":"Standard representative?","a":"Integer from 0 to m−1."}
+- {"id":"ch4-l05-c3","q":"Cancellation preserving modulus?","a":"Cancelled factor is coprime to modulus."}
+```
+
+@@@ lesson
+slug: "modular-equations"
+chapter: "ch4"
+minutes: 45
+source_ref: "MIT 6.1200J Lecture 09; Levin 4e §6.2"
+concepts: ["linear-congruence","modular-inverse","solution-class","greatest-common-divisor"]
+requires: ["congruences"]
+@@@
+@@@ fa
+title: "حل معادلات خطی پیمانه‌ای"
+summary: "شرط وجود جواب و شمار کلاس‌های جواب را اثبات کن. معادله با ضریب ناهم‌اول را به پیمانه کاهش‌یافته تبدیل کن."
+objectives: ["شرط وجود جواب و شمار کلاس‌های جواب را اثبات کن.","معادله با ضریب ناهم‌اول را به پیمانه کاهش‌یافته تبدیل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch4-l06-p1"
+type: "tf"
+answer: false
+tags: ["linear-congruence"]
+prompt: "آیا 6x≡5 (mod 9) جواب دارد؟"
+explain: "gcd=3 و 3∤5."
+```
+
+:::reveal
+gcd=3 و 3∤5.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+ضرب پیمانه‌ای گاهی چند ورودی را به یک خروجی می‌فرستد؛ بنابراین معادله ممکن است بی‌جواب، تک‌کلاس یا چندکلاس باشد.
+:::
+
+:::stage
+```widget formula
+id: "ch4-l06-s1"
+tex: "(\\var{a})x\\equiv\\var{b}\\pmod{\\var{m}}"
+params: {"a":[0,20,1,14],"b":[0,20,1,8],"m":[2,24,1,20]}
+caption: "ضرایب و پیمانه را تغییر بده؛ با gcd و روش کاهش، کلاس‌های جواب را دستی پیدا کن."
+alt: "ضرایب و پیمانه را تغییر بده؛ با gcd و روش کاهش، کلاس‌های جواب را دستی پیدا کن."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای $ax\equiv b\pmod m$ با m≥2، بگذار g=gcd(a,m). معادله معادل وجود y صحیح با ax+my=b است؛ بزو نشان می‌دهد دقیقاً وقتی g|b جواب وجود دارد. در این صورت a'=a/g، b'=b/g، m'=m/g و معادله معادل $a'x\equiv b'\pmod{m'}$ است. چون gcd(a',m')=1، اگر m'>1 با معکوس به $x\equiv u b'\pmod{m'}$ می‌رسیم. اگر m'=1 همه اعداد صحیح جواب‌اند و نیازی به معکوس نیست. با انتخاب x₀ در [0,m'−1]، کلاس‌های متمایز در پیمانه m برابر $x_0+jm'$ برای j=0,…,g−1 هستند. اثبات: همه جواب‌ها x₀+tm' و دو مورد دقیقاً وقتی هم‌نهشت در m هستند که g اختلاف شاخص‌ها را بشمارد. پس g کلاس. در حالت a=0، g=m؛ اگر m|b همه کلاس‌ها وگرنه هیچ‌کدام.
+:::
+
+## مثال حل‌شده
+
+::::example
+14x≡8 (mod 20) را حل کن.
+
+:::solution
+1. gcd(14,20)=2 و 2|8؛ تقسیم بر ۲: 7x≡4 (mod 10).
+2. معکوس ۷ پیمانه ۱۰ برابر ۳؛ x≡12≡2 (mod 10).
+3. کلاس‌های پیمانه ۲۰: ۲ و ۱۲.
+4. کنترل 14×2=28 و 14×12=168؛ هر دو باقیمانده ۸.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+تقسیم ضریب و طرف راست بدون تقسیم پیمانه جواب‌ها را حذف می‌کند. ابتدا شرط g|b را بررسی کن.
+:::
+
+## سنجش
+
+```quiz
+id: "ch4-l06-q1"
+type: "numeric"
+answer: 4
+tags: ["linear-congruence"]
+tol: 0.000001
+prompt: "تعداد کلاس جواب 8x≡4 (mod 12)؟"
+explain: "gcd=4 و 4|4."
+```
+
+```quiz
+id: "ch4-l06-q2"
+type: "mcq"
+answer: 1
+tags: ["linear-congruence"]
+prompt: "جواب کاهش‌یافته 6x≡12 (mod 15)؟"
+explain: "2x≡4 (mod 5)، x≡2."
+choices: ["x≡2 (mod 15)","x≡2 (mod 5)","بی‌جواب"]
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch4-l06-q3"
+type: "numeric"
+answer: 2
+tags: ["linear-congruence"]
+tol: 0.000001
+prompt: "کوچک‌ترین جواب نامنفی 10x≡6 (mod 14)؟"
+explain: "5x≡3 (mod 7)، inverse 3؛ x≡2."
+```
+
+:::hint
+gcd برابر ۲ است؛ همه ضرایب و پیمانه را تقسیم کن.
+:::
+:::hint
+معکوس ۵ پیمانه ۷ برابر ۳ است.
+:::
+:::solution
+1. 5x≡3 (mod 7).
+2. x≡9≡2 (mod 7).
+3. کلاس‌ها ۲ و ۹ پیمانه ۱۴؛ کمینه ۲.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **شرط جواب؟** gcd(a,m)|b.
+- **شمار کلاس‌ها؟** در صورت وجود، g=gcd(a,m).
+- **پیمانه کاهش‌یافته؟** m/g.
+:::
+
+```cards
+- {"id":"ch4-l06-c1","kind":"why","q":"شرط جواب؟","a":"gcd(a,m)|b."}
+- {"id":"ch4-l06-c2","kind":"apply","q":"شمار کلاس‌ها؟","a":"در صورت وجود، g=gcd(a,m)."}
+- {"id":"ch4-l06-c3","kind":"apply","q":"پیمانه کاهش‌یافته؟","a":"m/g."}
+```
+
+@@@ en
+title: "Solving linear congruences"
+summary: "Prove solvability and count solution classes. Reduce a congruence with a noncoprime coefficient."
+objectives: ["Prove solvability and count solution classes.","Reduce a congruence with a noncoprime coefficient."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch4-l06-p1"
+prompt: "Does 6x≡5 (mod 9) have a solution?"
+explain: "gcd=3 and 3 does not divide 5."
+```
+
+:::reveal
+gcd=3 and 3 does not divide 5.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Modular multiplication may send multiple inputs to one output; a congruence can have zero, one or several solution classes.
+:::
+
+:::stage
+```widget formula
+id: "ch4-l06-s1"
+caption: "Change coefficients and modulus; manually find solution classes by gcd reduction."
+alt: "Change coefficients and modulus; manually find solution classes by gcd reduction."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For $ax\equiv b\pmod m$ with m≥2, let g=gcd(a,m). The equation is equivalent to ax+my=b for some integer y; Bézout gives solvability exactly when g|b. If so, set a'=a/g, b'=b/g, m'=m/g, yielding equivalent $a'x\equiv b'\pmod{m'}$. Since gcd(a',m')=1, for m'>1 multiply by the inverse to get $x\equiv u b'\pmod{m'}$. If m'=1 every integer is a solution, with no inverse needed. Choose x₀ in [0,m'−1]; distinct classes modulo m are $x_0+jm'$ for j=0,…,g−1. Proof: all solutions are x₀+tm', and two are congruent modulo m exactly when g divides their index difference. Hence g classes. For a=0, g=m; all classes solve if m|b, otherwise none.
+:::
+
+## Worked example
+
+::::example
+Solve 14x≡8 (mod 20).
+
+:::solution
+1. gcd(14,20)=2 and 2|8; divide by 2: 7x≡4 (mod 10).
+2. Inverse of 7 modulo 10 is 3; x≡12≡2 (mod 10).
+3. Classes modulo 20: 2 and 12.
+4. Check 14×2=28 and 14×12=168; both leave remainder 8.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Dividing coefficient and RHS without reducing modulus loses solutions. Check g|b first.
+:::
+
+## Check
+
+```quiz
+id: "ch4-l06-q1"
+prompt: "Number of solution classes of 8x≡4 (mod 12)?"
+explain: "gcd=4 and 4 divides 4."
+```
+
+```quiz
+id: "ch4-l06-q2"
+prompt: "Reduced solution for 6x≡12 (mod 15)?"
+explain: "2x≡4 (mod 5), x≡2."
+choices: ["x≡2 (mod 15)","x≡2 (mod 5)","No solution"]
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch4-l06-q3"
+prompt: "Least nonnegative solution of 10x≡6 (mod 14)?"
+explain: "5x≡3 (mod 7), inverse 3; x≡2."
+```
+
+:::hint
+Gcd is 2; divide coefficient, RHS and modulus.
+:::
+:::hint
+Inverse of 5 modulo 7 is 3.
+:::
+:::solution
+1. 5x≡3 (mod 7).
+2. x≡9≡2 (mod 7).
+3. Classes 2 and 9 modulo 14; least is 2.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Solvability?** gcd(a,m)|b.
+- **Number of classes?** If solvable, g=gcd(a,m).
+- **Reduced modulus?** m/g.
+:::
+
+```cards
+- {"id":"ch4-l06-c1","q":"Solvability?","a":"gcd(a,m)|b."}
+- {"id":"ch4-l06-c2","q":"Number of classes?","a":"If solvable, g=gcd(a,m)."}
+- {"id":"ch4-l06-c3","q":"Reduced modulus?","a":"m/g."}
+```
+
+@@@ lesson
+slug: "chinese-remainder"
+chapter: "ch4"
+minutes: 45
+source_ref: "MIT 6.1200J Unit 3, modular arithmetic foundation; original supplemental general CRT proof"
+concepts: ["chinese-remainder-theorem","pairwise-coprime","least-common-multiple","modular-inverse"]
+requires: ["modular-equations"]
+@@@
+@@@ fa
+title: "قضیه باقیمانده چینی"
+summary: "وجود و یکتایی کلاس جواب CRT را اثبات کن. دستگاه با پیمانه‌های ناهم‌اول را نیز تحلیل کن."
+objectives: ["وجود و یکتایی کلاس جواب CRT را اثبات کن.","دستگاه با پیمانه‌های ناهم‌اول را نیز تحلیل کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch4-l07-p1"
+type: "tf"
+answer: false
+tags: ["chinese-remainder-theorem"]
+prompt: "آیا CRT استاندارد به صرف متمایز بودن پیمانه‌ها قابل اعمال است؟"
+explain: "دو به دو هم‌اولی لازم است."
+```
+
+:::reveal
+دو به دو هم‌اولی لازم است.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+دو چرخه مستقل با طول‌های هم‌اول، هر ترکیب از موقعیت‌ها را دقیقاً یک بار در یک دوره مشترک طی می‌کنند.
+:::
+
+:::stage
+```widget formula
+id: "ch4-l07-s1"
+tex: "x=\\var{a}+(\\var{m})t,\\qquad x\\equiv\\var{b}\\pmod{\\var{n}}"
+params: {"a":[0,10,1,2],"m":[2,12,1,3],"b":[0,10,1,3],"n":[2,12,1,5]}
+caption: "شرط دوم را با جایگذاری شرط اول حل کن. هم‌اولی و سازگاری را بررسی کن؛ حالت آغازین x≡8 (mod 15)."
+alt: "شرط دوم را با جایگذاری شرط اول حل کن. هم‌اولی و سازگاری را بررسی کن؛ حالت آغازین x≡8 (mod 15)."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای m₁,…,mₖ≥2 دو به دو هم‌اول، دستگاه $x\equiv a_i\pmod{m_i}$ دقیقاً یک کلاس جواب پیمانه $M=\prod_i m_i$ دارد. اثبات ساختنی: $M_i=M/m_i$، gcd(Mᵢ,mᵢ)=1؛ معکوس $y_i$ را طوری بگیر که Mᵢyᵢ≡1 (mod mᵢ). آنگاه $x=\sum_i a_iM_i y_i$ در هر پیمانه j فقط جمله j را باقی می‌گذارد، زیرا mⱼ همه Mᵢهای دیگر را می‌شمارد. یکتایی: اگر x,x' هر دو جواب باشند، همه mᵢ اختلاف را می‌شمارند؛ با لم حذف هم‌اول و استقرا، حاصل‌ضرب M نیز آن را می‌شمارد. برای دو پیمانه دلخواه m,n≥2 با g=gcd(m,n)، دستگاه x≡a (mod m)، x≡b (mod n) دقیقاً وقتی جواب دارد که g|(b−a): با x=a+mt، شرط دوم mt≡b−a (mod n) می‌شود. در صورت وجود جواب‌ها یک کلاس پیمانه lcm(m,n) هستند، چون اختلاف دو جواب مضرب مشترک است و هر مضرب lcm هر دو شرط را حفظ می‌کند. برای بیش از دو پیمانه ناهم‌اول می‌توان دستگاه را مرحله‌به‌مرحله ادغام کرد.
+:::
+
+## مثال حل‌شده
+
+::::example
+x≡2 (mod 3)، x≡3 (mod 5)، x≡4 (mod 7) را حل کن.
+
+:::solution
+1. M=105؛ M₁=35، M₂=21، M₃=15.
+2. معکوس‌ها: ۲،۱،۱ به ترتیب در پیمانه‌های ۳،۵،۷.
+3. x=2×35×2+3×21+4×15=263.
+4. 263 mod 105=53؛ کنترل 53 mod 3=2، mod 5=3، mod 7=4.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+پیمانه‌های ناهم‌اول ممکن است ناسازگار باشند؛ در این صورت فرمول حاصل‌ضرب CRT قابل استفاده نیست. کاربرد زمان‌بندی چرخه‌ای دقیق است، اما مدل زمان‌بندی واقعی ممکن است محدودیت‌های دیگری داشته باشد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch4-l07-q1"
+type: "numeric"
+answer: 35
+tags: ["chinese-remainder-theorem"]
+tol: 0.000001
+prompt: "پیمانه یکتایی برای ۵ و ۷؟"
+explain: "5×7=35."
+```
+
+```quiz
+id: "ch4-l07-q2"
+type: "mcq"
+answer: 2
+tags: ["chinese-remainder-theorem"]
+prompt: "x≡1 (mod 4)، x≡2 (mod 6) چه وضعیتی دارد؟"
+explain: "gcd=2 اختلاف ۱ را نمی‌شمارد."
+choices: ["یک کلاس mod 24","یک کلاس mod 12","بی‌جواب"]
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch4-l07-q3"
+type: "numeric"
+answer: 10
+tags: ["chinese-remainder-theorem"]
+tol: 0.000001
+prompt: "کوچک‌ترین جواب نامنفی x≡2 (mod 4)، x≡4 (mod 6)؟"
+explain: "x=10 و دوره ۱۲."
+```
+
+:::hint
+x=2+4t بگذار.
+:::
+:::hint
+4t≡2 (mod 6)، سپس 2t≡1 (mod 3).
+:::
+:::solution
+1. t≡2 (mod 3).
+2. x=2+4×2=10.
+3. جواب کلی 10+12k؛ کمینه نامنفی ۱۰.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **شرط CRT استاندارد؟** پیمانه‌های دو به دو هم‌اول.
+- **دوره جواب استاندارد؟** حاصل‌ضرب پیمانه‌ها.
+- **شرط دو پیمانه دلخواه؟** gcd(m,n)|(b−a)، دوره lcm.
+:::
+
+```cards
+- {"id":"ch4-l07-c1","kind":"why","q":"شرط CRT استاندارد؟","a":"پیمانه‌های دو به دو هم‌اول."}
+- {"id":"ch4-l07-c2","kind":"apply","q":"دوره جواب استاندارد؟","a":"حاصل‌ضرب پیمانه‌ها."}
+- {"id":"ch4-l07-c3","kind":"apply","q":"شرط دو پیمانه دلخواه؟","a":"gcd(m,n)|(b−a)، دوره lcm."}
+```
+
+@@@ en
+title: "Chinese remainder theorem"
+summary: "Prove existence and uniqueness of the CRT class. Analyze systems with noncoprime moduli as well."
+objectives: ["Prove existence and uniqueness of the CRT class.","Analyze systems with noncoprime moduli as well."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch4-l07-p1"
+prompt: "Does standard CRT apply just because moduli are distinct?"
+explain: "Pairwise coprimality is required."
+```
+
+:::reveal
+Pairwise coprimality is required.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Two coprime cycles encounter each combination of positions exactly once in a joint period.
+:::
+
+:::stage
+```widget formula
+id: "ch4-l07-s1"
+caption: "Substitute the first condition into the second. Check coprimality and consistency; initial result x≡8 (mod 15)."
+alt: "Substitute the first condition into the second. Check coprimality and consistency; initial result x≡8 (mod 15)."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For pairwise coprime m₁,…,mₖ≥2, the system $x\equiv a_i\pmod{m_i}$ has exactly one solution class modulo $M=\prod_i m_i$. Constructive proof: $M_i=M/m_i$, gcd(Mᵢ,mᵢ)=1; choose inverse $y_i$ with Mᵢyᵢ≡1 (mod mᵢ). Then $x=\sum_i a_iM_i y_i$ leaves only term j modulo mⱼ, because mⱼ divides all other Mᵢ. Uniqueness: if x,x' both solve, every mᵢ divides their difference; coprime cancellation and induction imply M divides it. For arbitrary two moduli m,n≥2 with g=gcd(m,n), x≡a (mod m), x≡b (mod n) is solvable exactly when g|(b−a): substitute x=a+mt to get mt≡b−a (mod n). If solvable, solutions form one class modulo lcm(m,n), since differences are common multiples and every lcm multiple preserves both conditions. More than two noncoprime moduli can be merged successively.
+:::
+
+## Worked example
+
+::::example
+Solve x≡2 (mod 3), x≡3 (mod 5), x≡4 (mod 7).
+
+:::solution
+1. M=105; M₁=35, M₂=21, M₃=15.
+2. Inverses: 2,1,1 in moduli 3,5,7 respectively.
+3. x=2×35×2+3×21+4×15=263.
+4. 263 mod 105=53; check 53 mod 3=2, mod 5=3, mod 7=4.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Noncoprime moduli can be inconsistent; the product CRT formula is not applicable then. Cyclic scheduling is an exact mathematical model, but real scheduling may have additional constraints.
+:::
+
+## Check
+
+```quiz
+id: "ch4-l07-q1"
+prompt: "Uniqueness modulus for 5 and 7?"
+explain: "5×7=35."
+```
+
+```quiz
+id: "ch4-l07-q2"
+prompt: "Status of x≡1 (mod 4), x≡2 (mod 6)?"
+explain: "gcd=2 does not divide difference 1."
+choices: ["One class mod 24","One class mod 12","No solution"]
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch4-l07-q3"
+prompt: "Least nonnegative solution of x≡2 (mod 4), x≡4 (mod 6)?"
+explain: "x=10 and period 12."
+```
+
+:::hint
+Set x=2+4t.
+:::
+:::hint
+4t≡2 (mod 6), then 2t≡1 (mod 3).
+:::
+:::solution
+1. t≡2 (mod 3).
+2. x=2+4×2=10.
+3. General solution 10+12k; least nonnegative 10.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Standard CRT condition?** Pairwise coprime moduli.
+- **Standard solution period?** Product of moduli.
+- **Arbitrary two-modulus condition?** gcd(m,n) divides b−a, period lcm.
+:::
+
+```cards
+- {"id":"ch4-l07-c1","q":"Standard CRT condition?","a":"Pairwise coprime moduli."}
+- {"id":"ch4-l07-c2","q":"Standard solution period?","a":"Product of moduli."}
+- {"id":"ch4-l07-c3","q":"Arbitrary two-modulus condition?","a":"gcd(m,n) divides b−a, period lcm."}
+```
+
