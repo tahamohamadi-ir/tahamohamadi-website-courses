@@ -97,3 +97,21 @@ Exact lesson mapping: [CH02](../curriculum/drafts/mathematical-prerequisites/rev
 | MPR-CH03-3-7 | OpenStax College Algebra 2e §3.7 | [HTML](https://openstax.org/books/college-algebra-2e/pages/3-7-inverse-functions) | D: public section opened; objectives and topic scope inspected; full claim audit pending |
 
 [Exact lesson map and scope](../curriculum/drafts/mathematical-prerequisites/review/CH03.md). Original AI examples not attributed to the textbook.
+
+## Source update — Mathematical prerequisites chapter 4 (2026-12-07)
+
+| ID | Verified scope | Link | Evidence |
+|---|---|---|---|
+| MPR-CH04-5-1 | OpenStax Precalculus 2e §5.1 | [HTML](https://openstax.org/books/precalculus-2e/pages/5-1-angles) | D: public page opened; scope and selected definitions inspected, complete claim audit pending |
+| MPR-CH04-5-2 | OpenStax Precalculus 2e §5.2 | [HTML](https://openstax.org/books/precalculus-2e/pages/5-2-unit-circle-sine-and-cosine-functions) | D: public page opened; scope and selected definitions inspected, complete claim audit pending |
+| MPR-CH04-5-3 | OpenStax Precalculus 2e §5.3 | [HTML](https://openstax.org/books/precalculus-2e/pages/5-3-the-other-trigonometric-functions) | D: public page opened; scope and selected definitions inspected, complete claim audit pending |
+| MPR-CH04-5-4 | OpenStax Precalculus 2e §5.4 | [HTML](https://openstax.org/books/precalculus-2e/pages/5-4-right-triangle-trigonometry) | D: public page opened; scope and selected definitions inspected, complete claim audit pending |
+| MPR-CH04-6-1 | OpenStax Precalculus 2e §6.1 | [HTML](https://openstax.org/books/precalculus-2e/pages/6-1-graphs-of-the-sine-and-cosine-functions) | D: public page opened; scope and selected definitions inspected, complete claim audit pending |
+| MPR-CH04-6-3 | OpenStax Precalculus 2e §6.3 | [HTML](https://openstax.org/books/precalculus-2e/pages/6-3-inverse-trigonometric-functions) | D: public page opened; scope and selected definitions inspected, complete claim audit pending |
+| MPR-CH04-7-1 | OpenStax Precalculus 2e §7.1 | [HTML](https://openstax.org/books/precalculus-2e/pages/7-1-simplifying-and-verifying-trigonometric-identities) | D: public page opened; scope and selected definitions inspected, complete claim audit pending |
+| MPR-CH04-7-2 | OpenStax Precalculus 2e §7.2 | [HTML](https://openstax.org/books/precalculus-2e/pages/7-2-sum-and-difference-identities) | D: public page opened; scope and selected definitions inspected, complete claim audit pending |
+| MPR-CH04-7-5 | OpenStax Precalculus 2e §7.5 | [HTML](https://openstax.org/books/precalculus-2e/pages/7-5-solving-trigonometric-equations) | D: public page opened; scope and selected definitions inspected, complete claim audit pending |
+| MPR-CH04-2-key | OpenStax Precalculus 2e Ch. 2 key concepts | [HTML](https://openstax.org/books/precalculus-2e/pages/2-key-concepts) | D: public page opened; scope and selected definitions inspected, complete claim audit pending |
+| MPR-CH04-IA11-1 | OpenStax Intermediate Algebra 2e §11.1 | [HTML](https://openstax.org/books/intermediate-algebra-2e/pages/11-1-distance-and-midpoint-formulas-circles) | D: public page opened; scope and selected definitions inspected, complete claim audit pending |
+
+[Exact lesson map](../curriculum/drafts/mathematical-prerequisites/review/CH04.md). AI bridge examples are original, not attributed to the textbooks.

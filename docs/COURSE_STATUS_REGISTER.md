@@ -104,3 +104,7 @@ Parent PR #45 commit `373fdf675b3189b563c01fc737649a3ddd484da0`. Seven new draft
 ## Continuation update — 2026-12-07 (Mathematics for AI, chapter 3)
 
 Parent PR #45 commit `fc26c0098d4db5bacc634c91564ff0be2ba0feba`. Seven new draft lessons; cumulative 19 in 3/6 planned chapters, 38 locale bodies, 76 quizzes and 57 cards per locale, 19 plots per locale, 53 glossary terms. Chapter 3 has an optional standalone Python lab. Next: ch4 `angles-radians-and-unit-circle`. Existing Calculus review lessons retained. CI evidence follows in PR, browser/expert review and CMS release remain pending. [CH03 review](../curriculum/drafts/mathematical-prerequisites/review/CH03.md).
+
+## Continuation update — 2026-12-07 (Mathematics for AI, chapter 4)
+
+Parent PR #45 commit `f6641dc607b5939c89bd9e1c289e4a8105557b9f`. Seven new draft lessons; cumulative 26 in 4/6 planned chapters, 52 locale bodies, 104 quiz items and 78 cards per locale, 26 plots per locale, 77 glossary terms. Optional standalone Python lab. Next: ch5 `complex-numbers-and-arithmetic`. Existing course content unchanged. CI evidence follows in PR, browser/expert review and CMS release remain pending. [CH04 review](../curriculum/drafts/mathematical-prerequisites/review/CH04.md).
