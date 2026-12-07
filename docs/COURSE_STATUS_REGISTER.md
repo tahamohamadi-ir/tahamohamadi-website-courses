@@ -108,3 +108,7 @@ Parent PR #45 commit `fc26c0098d4db5bacc634c91564ff0be2ba0feba`. Seven new draft
 ## Continuation update — 2026-12-07 (Mathematics for AI, chapter 4)
 
 Parent PR #45 commit `f6641dc607b5939c89bd9e1c289e4a8105557b9f`. Seven new draft lessons; cumulative 26 in 4/6 planned chapters, 52 locale bodies, 104 quiz items and 78 cards per locale, 26 plots per locale, 77 glossary terms. Optional standalone Python lab. Next: ch5 `complex-numbers-and-arithmetic`. Existing course content unchanged. CI evidence follows in PR, browser/expert review and CMS release remain pending. [CH04 review](../curriculum/drafts/mathematical-prerequisites/review/CH04.md).
+
+## Continuation update — 2026-12-07 (Mathematics for AI, chapter 5)
+
+Parent PR #45 commit `9adcebb1d9604ac4c19422f32d01174a30b9d4d1`. Eight new draft lessons; cumulative 34 in 5/6 chapters, 68 locale bodies, 136 quiz items and 102 cards per locale, 34 plots per locale, 108 glossary terms. Standalone executable Python lab and guide. Next: ch6 `readiness-diagnostic-and-remediation`. CI for chapter 4 was not listed at this audit; do not inherit green status from chapter 3. Browser/expert review and CMS release remain pending. [CH05 review](../curriculum/drafts/mathematical-prerequisites/review/CH05.md).

@@ -115,3 +115,18 @@ Exact lesson mapping: [CH02](../curriculum/drafts/mathematical-prerequisites/rev
 | MPR-CH04-IA11-1 | OpenStax Intermediate Algebra 2e §11.1 | [HTML](https://openstax.org/books/intermediate-algebra-2e/pages/11-1-distance-and-midpoint-formulas-circles) | D: public page opened; scope and selected definitions inspected, complete claim audit pending |
 
 [Exact lesson map](../curriculum/drafts/mathematical-prerequisites/review/CH04.md). AI bridge examples are original, not attributed to the textbooks.
+
+## Source update — Mathematical prerequisites chapter 5 (2026-12-07)
+
+| ID | Source | Link | Evidence |
+|---|---|---|---|
+| MPR-CH05-C | OpenStax College Algebra 2e §2.4 | [HTML](https://openstax.org/books/college-algebra-2e/pages/2-4-complex-numbers) | D: HTML directly opened, selected relevant passages inspected; full claim audit pending |
+| MPR-CH05-P | OpenStax Precalculus 2e §8.5 | [HTML](https://openstax.org/books/precalculus-2e/pages/8-5-polar-form-of-complex-numbers) | D: HTML directly opened, selected relevant passages inspected; full claim audit pending |
+| MPR-CH05-E | Orloff, Complex Variables with Applications §1.6 | [HTML](https://math.libretexts.org/Bookshelves/Analysis/Complex_Variables_with_Applications_%28Orloff%29/01%3A_Complex_Algebra_and_the_Complex_Plane/1.06%3A_Euler%27s_Formula) | D: HTML directly opened, selected relevant passages inspected; full claim audit pending |
+| MPR-CH05-S | OpenStax College Algebra 2e §9.1 | [HTML](https://openstax.org/books/college-algebra-2e/pages/9-1-sequences-and-their-notations) | D: HTML directly opened, selected relevant passages inspected; full claim audit pending |
+| MPR-CH05-U | OpenStax College Algebra 2e §9.4 | [HTML](https://openstax.org/books/college-algebra-2e/pages/9-4-series-and-their-notations) | D: HTML directly opened, selected relevant passages inspected; full claim audit pending |
+| MPR-CH05-D | Doerr & Levasseur, Applied Discrete Structures §1.5 | [HTML](https://math.libretexts.org/Bookshelves/Combinatorics_and_Discrete_Mathematics/Applied_Discrete_Structures_%28Doerr_and_Levasseur%29/01%3A_Set_Theory/1.05%3A_Summation_Notation_and_Generalizations) | D: HTML directly opened, selected relevant passages inspected; full claim audit pending |
+| MPR-CH05-I | Ernst, An Introduction to Proof via Inquiry-Based Learning §3.4 | [HTML](https://math.libretexts.org/Bookshelves/Mathematical_Logic_and_Proof/An_Introduction_to_Proof_via_Inquiry-Based_Learning_%28Ernst%29/03%253A_New_Page/3.04%253A_New_Page) | D: HTML directly opened, selected relevant passages inspected; full claim audit pending |
+| MPR-CH05-Q | Ernst, An Introduction to Proof via Inquiry-Based Learning §2.4 | [HTML](https://math.libretexts.org/Bookshelves/Mathematical_Logic_and_Proof/An_Introduction_to_Proof_via_Inquiry-Based_Learning_%28Ernst%29/02%3A_New_Page/2.04%3A_New_Page) | D: HTML directly opened, selected relevant passages inspected; full claim audit pending |
+
+[Exact source-to-lesson map](../curriculum/drafts/mathematical-prerequisites/review/CH05.md). AI bridge examples and code are original.
