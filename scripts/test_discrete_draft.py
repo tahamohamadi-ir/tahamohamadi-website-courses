@@ -41,6 +41,8 @@ class DiscreteDraftTests(unittest.TestCase):
         self.assertEqual(keys['ch3-l04-q3'],4+5*6)
         self.assertEqual(keys['ch3-l05-q3'],7+6)
         self.assertEqual(keys['ch3-l06-q3'],len(range(7)))
+        expected_early={'ch1-l01-p1':False,'ch1-l01-q1':1,'ch1-l01-q2':1,'ch1-l01-q3':0,'ch1-l02-p1':True,'ch1-l02-q1':16,'ch1-l02-q2':2,'ch1-l02-q3':2,'ch1-l03-p1':False,'ch1-l03-q1':1,'ch1-l03-q2':1,'ch1-l03-q3':2,'ch1-l04-p1':True,'ch1-l04-q1':0,'ch1-l04-q2':2,'ch1-l04-q3':2,'ch1-l05-p1':False,'ch1-l05-q1':1,'ch1-l05-q2':3,'ch1-l05-q3':False,'ch1-l06-p1':False,'ch1-l06-q1':1,'ch1-l06-q2':6,'ch1-l06-q3':10,'ch1-l07-p1':True,'ch1-l07-q1':2,'ch1-l07-q2':20,'ch1-l07-q3':0,'ch2-l01-p1':True,'ch2-l01-q1':1,'ch2-l01-q2':16,'ch2-l01-q3':7,'ch2-l02-p1':False,'ch2-l02-q1':0,'ch2-l02-q2':11,'ch2-l02-q3':8,'ch2-l03-p1':False,'ch2-l03-q1':1,'ch2-l03-q2':15,'ch2-l03-q3':24,'ch2-l04-p1':True,'ch2-l04-q1':2,'ch2-l04-q2':0,'ch2-l04-q3':3,'ch2-l05-p1':False,'ch2-l05-q1':2,'ch2-l05-q2':3,'ch2-l05-q3':0,'ch2-l06-p1':True,'ch2-l06-q1':-5,'ch2-l06-q2':1,'ch2-l06-q3':4,'ch2-l07-p1':True,'ch2-l07-q1':1,'ch2-l07-q2':6,'ch2-l07-q3':8,'ch3-l01-p1':False,'ch3-l01-q1':1,'ch3-l01-q2':36,'ch3-l01-q3':55,'ch3-l02-p1':True,'ch3-l02-q1':2,'ch3-l02-q2':3,'ch3-l02-q3':3,'ch3-l03-p1':False,'ch3-l03-q1':0,'ch3-l03-q2':3,'ch3-l03-q3':5,'ch3-l04-p1':False,'ch3-l04-q1':22,'ch3-l04-q2':1,'ch3-l04-q3':34,'ch3-l05-p1':True,'ch3-l05-q1':6,'ch3-l05-q2':2,'ch3-l05-q3':13,'ch3-l06-p1':False,'ch3-l06-q1':1,'ch3-l06-q2':15,'ch3-l06-q3':7}
+        self.assertEqual({k:v for k,v in keys.items() if k.startswith(('ch1-','ch2-','ch3-'))},expected_early)
         from math import gcd,isqrt
         expected={
             'ch4-l01-p1':False,'ch4-l01-q1':-23//6,'ch4-l01-q2':1,'ch4-l01-q3':-38%7,
@@ -137,7 +139,7 @@ class DiscreteDraftTests(unittest.TestCase):
                 self.assertEqual(len(e),1)
                 self.assertEqual([x['id'] for x in f[0]],[x['id'] for x in e[0]])
                 totals['cards']+=len(f[0])
-        self.assertEqual(totals,{'quiz':320,'cards':201,'formula':67,'diagram':19,'scene':11})
+        self.assertEqual(totals,{'quiz':320,'cards':201,'formula':67,'diagram':19,'scene':15})
         glossary=(C/'glossary.lmd').read_text(encoding='utf-8')
         terms=re.findall(r'^  - slug: (.+)$',glossary,re.M)
         self.assertEqual(len(terms),261)

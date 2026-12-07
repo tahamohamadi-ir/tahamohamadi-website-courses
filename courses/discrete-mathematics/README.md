@@ -13,7 +13,8 @@ Original bilingual undergraduate course for mathematics, computer science, softw
 - Chapter 8: 7 lessons, 35 questions, 21 cards, 7 formulas and 3 interactive scenes per locale; 28 new terms.
 - Chapter 9: 7 lessons, 35 questions, 21 cards, 7 formulas and 3 interactive scenes per locale; 35 new terms.
 - Chapter 10: 4 lessons, 32 quizzes, 12 cards, 4 formulas and 2 native scenes per locale; 8 new terms, 20 written exam questions, 2 capstones.
-- Total: 67 lessons, 320 quizzes, 201 cards, 67 parameterized formulas, 19 diagrams and 11 interactive scenes per locale, 261 glossary terms, 10 written assessments (106 written questions) and 10 Python labs. All planned lessons authored; release and independent review remain separate gates.
+- Release enhancement: four interactive scenes for truth tables, Euclid, Pascal coefficients and Warshall; direct assessment, answer-key and lab links in each chapter's final lesson.
+- Total: 67 lessons, 320 quizzes, 201 cards, 67 parameterized formulas, 19 diagrams and 15 interactive scenes per locale, 261 glossary terms, 10 written assessments (106 written questions) and 10 Python labs. All planned lessons authored; release and independent review remain separate gates.
 - Source-only. Register the FA/EN course pair in CMS before merge; dry run requires an existing course row. New content remains draft until authorized publication. No public release claimed.
 
 ## Study method / روش مطالعه
