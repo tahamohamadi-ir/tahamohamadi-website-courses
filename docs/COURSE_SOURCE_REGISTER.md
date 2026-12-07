@@ -68,3 +68,18 @@ Record the actual source section and version, evidence, relevant lesson slug, ri
 | MML-TOC | mathematics-for-ai | Deisenroth, Faisal & Ong, 2020, companion site Part I contents | [Book site](https://mml-book.github.io/) | D: topic outline only, full book not audited |
 
 See the [chapter 1 map](../curriculum/drafts/mathematical-prerequisites/review/CH01.md) for precise lesson mapping. Future planned course references remain candidates until their sections are inspected.
+
+## Source update — Mathematical prerequisites chapter 2 (2026-12-07)
+
+| ID | Verified scope | Link | Evidence |
+|---|---|---|---|
+| MPR-CH02-1-2 | OpenStax College Algebra 2e §1.2 | [HTML](https://openstax.org/books/college-algebra-2e/pages/1-2-exponents-and-scientific-notation) | D: public section inspected; no copied examples or figures |
+| MPR-CH02-1-3 | OpenStax College Algebra 2e §1.3 | [HTML](https://openstax.org/books/college-algebra-2e/pages/1-3-radicals-and-rational-exponents) | D: public section inspected; no copied examples or figures |
+| MPR-CH02-6-1 | OpenStax College Algebra 2e §6.1 | [HTML](https://openstax.org/books/college-algebra-2e/pages/6-1-exponential-functions) | D: public section inspected; no copied examples or figures |
+| MPR-CH02-6-2 | OpenStax College Algebra 2e §6.2 | [HTML](https://openstax.org/books/college-algebra-2e/pages/6-2-graphs-of-exponential-functions) | D: public section inspected; no copied examples or figures |
+| MPR-CH02-6-3 | OpenStax College Algebra 2e §6.3 | [HTML](https://openstax.org/books/college-algebra-2e/pages/6-3-logarithmic-functions) | D: public section inspected; no copied examples or figures |
+| MPR-CH02-6-4 | OpenStax College Algebra 2e §6.4 | [HTML](https://openstax.org/books/college-algebra-2e/pages/6-4-graphs-of-logarithmic-functions) | D: public section inspected; no copied examples or figures |
+| MPR-CH02-6-5 | OpenStax College Algebra 2e §6.5 | [HTML](https://openstax.org/books/college-algebra-2e/pages/6-5-logarithmic-properties) | D: public section inspected; no copied examples or figures |
+| MPR-CH02-6-6 | OpenStax College Algebra 2e §6.6 | [HTML](https://openstax.org/books/college-algebra-2e/pages/6-6-exponential-and-logarithmic-equations) | D: public section inspected; no copied examples or figures |
+
+Exact lesson mapping: [CH02](../curriculum/drafts/mathematical-prerequisites/review/CH02.md). Full book and independent expert review not claimed.

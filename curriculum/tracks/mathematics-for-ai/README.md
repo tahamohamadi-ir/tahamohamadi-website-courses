@@ -6,7 +6,7 @@ Canonical course order: [learning path](../../learning-paths/mathematics-for-ai.
 
 | Stage | Course slug | Catalog prerequisite | Authoring state at base f8dba1a |
 |---|---|---|---|
-| 1 | mathematical-prerequisites | None (diagnostic entry recommended) | Chapter 1 draft in this batch |
+| 1 | mathematical-prerequisites | None (diagnostic entry recommended) | Chapters 1–2 drafted |
 | 2 | discrete-mathematics | None (diagnostic entry recommended) | authored |
 | 3 | elementary-linear-algebra | None (diagnostic entry recommended) | authored |
 | 4 | calculus | None (diagnostic entry recommended) | authored |
@@ -23,7 +23,7 @@ Discrete Mathematics is already in main and catalog (67 authored lessons at prio
 
 | Foundation area | Existing lesson-level starting points | Remaining work / owner |
 |---|---|---|
-| Algebra and notation | mathematical-prerequisites/ch1 (five draft lessons); elementary-linear-algebra/number-fields | Complete bridge chapters 2–6, avoid duplicate advanced teaching |
+| Algebra and notation | mathematical-prerequisites/ch1–ch2 (12 draft lessons); elementary-linear-algebra/number-fields | Complete bridge chapters 3–6, avoid duplicate advanced teaching |
 | Discrete foundations | discrete-mathematics/propositions-and-connectives, ordinary-induction, graph-models, asymptotic-notation | Verify public release and scientific review |
 | Linear algebra and analytic geometry | elementary-linear-algebra/bases-coordinates-dimension, eigenvalues-eigenvectors, singular-value-decomposition, principal-component-analysis | Audit geometric prerequisites and interactive gaps |
 | Calculus and matrix calculus | calculus/gradient-directional-derivative, jacobian-and-linearization, hessian-and-second-order, gradient-descent-and-backprop; elementary-linear-algebra/ai-jacobians-backprop | Matrix derivative conventions, shape-aware exercises and chain rule coverage audit; calculus owns extensions |
@@ -37,7 +37,7 @@ Existing lesson pointers were verified in the prior inventory on main 85f1d5d; s
 
 ## Delivery sequence
 
-1. [Mathematical prerequisites draft](../../drafts/mathematical-prerequisites/README.md): five lessons in chapter 1; chapters 2–6 remain. Next: integer-and-rational-powers after section verification.
+1. [Mathematical prerequisites draft](../../drafts/mathematical-prerequisites/README.md): 12 lessons in chapters 1–2; chapters 3–6 remain. Next: function-domain-range-and-notation after section verification.
 2. Audit existing four math courses against lesson-level requirements, repair actual gaps without renaming slugs.
 3. Author numerical methods (floating point and error first) and optimization (objectives and constraints first). Both require linear algebra and calculus. Python is optional for understanding proofs; executable labs may require Python.
 4. Author information theory (information and discrete entropy first), stochastic processes (processes and finite-dimensional distributions first), then spatial geometry (coordinates and frames first); verify sources before each batch.

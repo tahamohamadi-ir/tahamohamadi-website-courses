@@ -96,3 +96,7 @@ Canonical [catalog](../curriculum/course-catalog.json). Current planned status i
 ## Continuation update — 2026-12-07 (Mathematics for AI)
 
 Base main `f8dba1a49d523a24fb21d4b041ee6cdd32b3ed95`. The canonical route now includes discrete mathematics in this proposed branch; the old pending PR state is superseded. The planned course `mathematical-prerequisites` has 5 authored draft lessons in chapter 1 (10 locale bodies, 5 plot widgets/locale, 20 quiz items/locale, 15 cards/locale). It stays outside `courses/` and is not counted in the 399-course baseline above. Chapters 2–6 remain; next proposed ID `integer-and-rational-powers` after source verification. CI, independent review, promotion, CMS and public verification pending at commit creation. [Draft](../curriculum/drafts/mathematical-prerequisites/README.md) · [Track](../curriculum/tracks/mathematics-for-ai/README.md).
+
+## Continuation update — 2026-12-07 (Mathematics for AI, chapter 2)
+
+Parent PR #45 commit `373fdf675b3189b563c01fc737649a3ddd484da0`. Seven new draft lessons in mathematical-prerequisites ch2, cumulative 12 lessons in 2 of 6 planned chapters, 24 locale bodies. New batch: 7 plot widgets, 28 quiz items, 21 review cards per locale, 18 new glossary terms. Optional standalone Python lab. Next: ch3 `function-domain-range-and-notation`. No CMS/import/publish; no change to authored main course counts. Independent review and browser QA remain open. See [CH02 review](../curriculum/drafts/mathematical-prerequisites/review/CH02.md); CI evidence after commit will be recorded in PR.
