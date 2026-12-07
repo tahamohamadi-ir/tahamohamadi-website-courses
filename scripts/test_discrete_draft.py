@@ -13,18 +13,19 @@ class DiscreteDraftTests(unittest.TestCase):
         texts=[(C/p).read_text(encoding="utf-8") for p in chapters]
         found=[s for text in texts for s in re.findall(r'^@@@ lesson\nslug: "([^"]+)"',text,re.M)]
         self.assertEqual(found,authored)
-        self.assertEqual(len(found),27)
+        self.assertEqual(len(found),34)
         keys={}
         for text in texts:
             for lesson in text.split("@@@ lesson\n")[1:]:
                 fa,en=lesson.split("@@@ fa\n",1)[1].split("@@@ en\n",1)
                 for block in re.findall(r"\x60\x60\x60quiz\n([\s\S]*?)\n\x60\x60\x60",fa):
                     v=yaml.safe_load(block);keys[v["id"]]=v["answer"]
-                self.assertEqual(fa.count("\x60\x60\x60quiz\n"),4)
-                self.assertEqual(en.count("\x60\x60\x60quiz\n"),4)
+                expected_quizzes=5 if 'chapter: "ch5"' in lesson.split("@@@ fa\n",1)[0] else 4
+                self.assertEqual(fa.count("\x60\x60\x60quiz\n"),expected_quizzes)
+                self.assertEqual(en.count("\x60\x60\x60quiz\n"),expected_quizzes)
                 self.assertEqual(fa.count("\x60\x60\x60widget formula\n"),1)
                 self.assertEqual(en.count("\x60\x60\x60widget formula\n"),1)
-        self.assertEqual(len(keys),108)
+        self.assertEqual(len(keys),143)
         self.assertEqual(keys["ch1-l06-q3"],2*1*3+1+3)
         self.assertEqual(keys["ch1-l02-q1"],2**4)
         self.assertEqual(keys["ch1-l07-q2"],(-5)*(-4))
@@ -51,6 +52,20 @@ class DiscreteDraftTests(unittest.TestCase):
             'ch4-l07-p1':False,'ch4-l07-q1':5*7,'ch4-l07-q2':2,'ch4-l07-q3':next(x for x in range(12) if x%4==2 and x%6==4),
         }
         self.assertEqual({k:v for k,v in keys.items() if k.startswith('ch4-')},expected)
+        from math import comb,perm,factorial
+        from itertools import permutations
+        expected5={
+            'ch5-l01-p1':False,'ch5-l01-q1':4*6,'ch5-l01-q2':1,'ch5-l01-q3':3**4,'ch5-l01-q4':4*3+5,
+            'ch5-l02-p1':True,'ch5-l02-q1':perm(6,3),'ch5-l02-q2':2,'ch5-l02-q3':5**4,'ch5-l02-q4':sum(p.index('A')<p.index('B') and abs(p.index('A')-p.index('B'))>1 for p in permutations('ABCDE')),
+            'ch5-l03-p1':True,'ch5-l03-q1':comb(7,3),'ch5-l03-q2':1,'ch5-l03-q3':2**5,'ch5-l03-q4':comb(6,1)*comb(4,2),
+            'ch5-l04-p1':False,'ch5-l04-q1':comb(6,3),'ch5-l04-q2':2,'ch5-l04-q3':factorial(4)//factorial(2),'ch5-l04-q4':comb(4,2)*3**2*2**2,
+            'ch5-l05-p1':True,'ch5-l05-q1':(31+5)//6,'ch5-l05-q2':1,'ch5-l05-q3':(28+8)//9,'ch5-l05-q4':9*4+1,
+            'ch5-l06-p1':True,'ch5-l06-q1':12+9-4,'ch5-l06-q2':2,'ch5-l06-q3':sum(all(i!=v for i,v in enumerate(p)) for p in permutations(range(4))),'ch5-l06-q4':sum(i%2!=0 and i%3!=0 for i in range(1,21)),
+            'ch5-l07-p1':True,'ch5-l07-q1':comb(6,2),'ch5-l07-q2':1,'ch5-l07-q3':comb(5,2),'ch5-l07-q4':sum(1 for a in range(3) for b in range(6-a) if 5-a-b>=0),
+        }
+        self.assertEqual({k:v for k,v in keys.items() if k.startswith('ch5-')},expected5)
+    def test_counting_lab(self):
+        runpy.run_path(str(C/'labs/counting_lab.py'),run_name='__main__')
     def test_number_theory_lab(self):
         runpy.run_path(str(C/'labs/number_theory_lab.py'),run_name='__main__')
     def test_induction_lab(self):

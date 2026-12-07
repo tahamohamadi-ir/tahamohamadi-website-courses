@@ -17,6 +17,6 @@ it('compiles every localized discrete-mathematics lesson',()=>{
   const failed=results.filter(r=>!r.ok)
   console.log(JSON.stringify({lessons:results.length,passed:results.length-failed.length,
     failed:failed.map(r=>({slug:r.slug,locale:r.locale,missing:r.missing,mathErrors:r.mathErrors,issues:r.issues}))},null,2))
-  expect(rows).toHaveLength(54)
+  expect(rows).toHaveLength(68)
   expect(failed).toEqual([])
 })

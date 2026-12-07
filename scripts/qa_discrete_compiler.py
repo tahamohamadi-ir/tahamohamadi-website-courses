@@ -18,7 +18,7 @@ for lesson in checked.lessons:
             data=yaml.safe_load(m.group(2))
             widgets.append({"type":m.group(1).strip(),"id":data["id"]})
         records.append({"slug":lesson.slug,"locale":locale,"body":body,"widgets":widgets})
-assert len(records)==54
-assert sum(len(r["widgets"]) for r in records)==58
+assert len(records)==68
+assert sum(len(r["widgets"]) for r in records)==80
 Path(sys.argv[2]).write_text(json.dumps(records,ensure_ascii=False),encoding="utf-8")
-print("Backend merge: 54 localized lessons, 58 visual fences")
+print("Backend merge: 68 localized lessons, 80 visual fences")

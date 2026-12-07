@@ -1,0 +1,1885 @@
+@@@ bundle
+version: 2
+course: "discrete-mathematics"
+@@@
+@@@ chapter
+slug: "ch5"
+position: 5
+source_ref: "MIT 6.1200J Spring 2024 Unit 5, Lectures 15–17; Levin DMOI 4e, Counting (topic references; original supplemental proofs)"
+@@@
+@@@ fa
+title: "شمارش و ترکیبیات"
+summary: "شمارش با تناظر، افراز، جایگشت، ترکیب، دوجمله‌ای، کران تضمینی و تکرار."
+@@@
+@@@ en
+title: "Counting and combinatorics"
+summary: "Counting with bijections, partitions, permutations, combinations, binomial coefficients, guarantees and repetition."
+@@@
+@@@ lesson
+slug: "sum-product-rules"
+chapter: "ch5"
+minutes: 50
+source_ref: "MIT 6.1200J Spring 2024 Unit 5, Lectures 15–17; Levin DMOI 4e, Counting (topic references; original supplemental proofs)"
+concepts: ["sum-rule","product-rule","counting-tree","bijection-principle"]
+requires: ["sets-and-subsets","cartesian-product","ordinary-induction"]
+@@@
+@@@ fa
+title: "اصول جمع و ضرب و درخت شمارش"
+summary: "فضای انتخاب را با حالت‌های جدا و مراحل متوالی مدل کن. شرط ثابت بودن شمار انتخاب‌ها در قاعده ضرب را توضیح بده."
+objectives: ["فضای انتخاب را با حالت‌های جدا و مراحل متوالی مدل کن.","شرط ثابت بودن شمار انتخاب‌ها در قاعده ضرب را توضیح بده."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch5-l01-p1"
+type: "tf"
+answer: false
+tags: ["sum-rule"]
+prompt: "آیا برای دو مجموعه هم‌پوشان می‌توان اندازه اجتماع را همیشه با جمع اندازه‌ها به دست آورد؟"
+explain: "اشتراک دوبار شمرده می‌شود."
+```
+
+:::reveal
+اشتراک دوبار شمرده می‌شود.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+انتخاب یکی از مسیرهای جدا یعنی جمع؛ ساخت یک خروجی با چند مرحله یعنی ضرب، به شرطی که هر انتخاب اولیه همان تعداد ادامه مجاز داشته باشد.
+:::
+
+:::stage
+```widget formula
+id: "ch5-l01-s1"
+tex: "N=(\\var{a})\\cdot(\\var{b})+\\var{c}"
+params: {"a":[1,6,1,2],"b":[0,8,1,4],"c":[0,8,1,2]}
+caption: "a شاخه با b ادامه و یک شاخه با c ادامه داریم؛ تعداد برگ‌ها را دستی حساب کن."
+alt: "a شاخه با b ادامه و یک شاخه با c ادامه داریم؛ تعداد برگ‌ها را دستی حساب کن."
+```
+
+```diagram
+id: "ch5-l01-g1"
+view: [-5,5,-3,3]
+items: [{"segment":[[0,2],[-3,0]]},{"segment":[[0,2],[0,0]]},{"segment":[[0,2],[3,0]]},{"point":[0,2],"label":"Start"},{"point":[-3,0],"label":"A"},{"point":[0,0],"label":"B"},{"point":[3,0],"label":"C"},{"text":"4","at":[-3,-1.2]},{"text":"4","at":[0,-1.2]},{"text":"2","at":[3,-1.2]},{"text":"4+4+2=10","at":[0,-2.4]}]
+caption: "درخت شمارش فشرده: سه شاخه مجزا با شمار ادامه‌های ۴،۴،۲."
+alt: "درخت شمارش فشرده: سه شاخه مجزا با شمار ادامه‌های ۴،۴،۲."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+اگر مجموعه‌های متناهی $A_1,\ldots,A_k$ دو به دو جدا باشند، $|\bigcup_i A_i|=\sum_i|A_i|$؛ هر عضو دقیقاً در یک حالت شمرده می‌شود. در قاعده ضرب، اگر مرحله اول m انتخاب و برای هر انتخاب آن دقیقاً n ادامه متمایز داشته باشد، تعداد زوج‌های حاصل mn است. دلیل: خروجی‌ها به m گروه جدا با اندازه n افراز می‌شوند. برای k مرحله با شمار ثابت ادامه در هر مرحله، حاصل‌ضرب شمار انتخاب‌ها برقرار است (با استقرا). اگر شمار ادامه‌ها وابسته به مسیر باشد، تعداد برگ‌های درخت تصمیم را با جمع تعداد ادامه‌ها حساب کن. اصل تناظر: اگر میان دو مجموعه متناهی تناظر دوسویی بسازیم، اندازه آن‌ها برابر است. شمارش رشته طول n از الفبای q عضوی با تکرار مجاز q^n است؛ رشته تهی یک حالت است، حتی برای الفبای تهی.
+:::
+
+## مثال حل‌شده
+
+::::example
+شناسه‌ای با یک حرف از {A,B,C} و یک رقم از {1,2,3,4} می‌سازیم. اگر پس از C فقط رقم‌های زوج مجاز باشند، چند شناسه داریم؟
+
+:::solution
+1. شاخه A چهار و شاخه B چهار ادامه دارد.
+2. شاخه C دو ادامه دارد: C2 و C4.
+3. شاخه‌ها جدا هستند، پس 4+4+2=10؛ نمی‌توان 3×4 را به کار برد.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+قاعده ضرب به استقلال احتمالاتی نیاز ندارد؛ شرط آن شمار ثابت ادامه‌های مجاز است. جمع روی حالت‌های هم‌پوشان دوباره‌شماری می‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch5-l01-q1"
+type: "numeric"
+answer: 24
+tags: ["sum-rule"]
+tol: 0.000001
+prompt: "چهار نوع حسگر و شش نوع تنظیم، با امکان همه زوج‌ها: چند پیکربندی؟"
+explain: "4×6=24."
+```
+
+```quiz
+id: "ch5-l01-q2"
+type: "mcq"
+answer: 1
+tags: ["sum-rule"]
+prompt: "سه شاخه با ۲،۴،۵ ادامه مجاز؛ روش درست؟"
+explain: "جمع شمار برگ‌های شاخه‌های جدا."
+choices: ["3×5","2+4+5","2×4×5"]
+```
+
+```quiz
+id: "ch5-l01-q3"
+type: "numeric"
+answer: 81
+tags: ["sum-rule"]
+tol: 0.000001
+prompt: "رشته طول ۴ با الفبای سه‌نمادی و تکرار مجاز چند حالت دارد؟"
+explain: "3^4=81."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch5-l01-q4"
+type: "numeric"
+answer: 17
+tags: ["sum-rule"]
+tol: 0.000001
+prompt: "چهار مسیر هرکدام سه ادامه و مسیر پنجم پنج ادامه دارد؛ چند برگ؟"
+explain: "4×3+5=17."
+```
+
+:::hint
+چهار شاخه هم‌اندازه را ضرب کن.
+:::
+:::hint
+شاخه پنجم جداست؛ جمع کن.
+:::
+:::solution
+1. 4×3=12.
+2. 12+5=17؛ هر خروجی دقیقاً یک بار.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **قاعده جمع؟** جمع اندازه حالت‌های جدا.
+- **قاعده ضرب؟** ضرب تعداد ادامه‌های ثابت در مراحل.
+- **اگر تعداد ادامه متفاوت باشد؟** تعداد برگ‌های شاخه‌ها را جمع کن.
+:::
+
+```cards
+- {"id":"ch5-l01-c1","kind":"why","q":"قاعده جمع؟","a":"جمع اندازه حالت‌های جدا."}
+- {"id":"ch5-l01-c2","kind":"apply","q":"قاعده ضرب؟","a":"ضرب تعداد ادامه‌های ثابت در مراحل."}
+- {"id":"ch5-l01-c3","kind":"apply","q":"اگر تعداد ادامه متفاوت باشد؟","a":"تعداد برگ‌های شاخه‌ها را جمع کن."}
+```
+
+@@@ en
+title: "Sum and product rules and counting trees"
+summary: "Model choices using disjoint cases and successive stages. Explain when the product rule applies."
+objectives: ["Model choices using disjoint cases and successive stages.","Explain when the product rule applies."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch5-l01-p1"
+prompt: "Can overlapping set sizes always be added to count their union?"
+explain: "The intersection is counted twice."
+```
+
+:::reveal
+The intersection is counted twice.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Choose one of disjoint branches by addition; build an outcome through successive stages by multiplication if every earlier choice has the same number of admissible continuations.
+:::
+
+:::stage
+```widget formula
+id: "ch5-l01-s1"
+caption: "There are a branches with b continuations and one with c; calculate the total leaves."
+alt: "There are a branches with b continuations and one with c; calculate the total leaves."
+```
+
+```diagram
+id: "ch5-l01-g1"
+caption: "Compressed counting tree: three disjoint branches with 4,4,2 continuations."
+alt: "Compressed counting tree: three disjoint branches with 4,4,2 continuations."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For finite pairwise disjoint sets $A_1,\ldots,A_k$, $|\bigcup_i A_i|=\sum_i|A_i|$ because each element is counted in exactly one case. The product rule: if the first stage has m choices and each such choice has exactly n distinct continuations, there are mn outcome pairs. The outcomes partition into m disjoint groups of size n. For k stages with fixed continuation counts at each stage, induction yields the product. If continuation counts depend on the path, count decision-tree leaves by adding branch counts. Bijection principle: a bijection between finite sets proves equal sizes. Length-n strings over a q-symbol alphabet with repetition allowed number q^n; the empty string is one outcome even for an empty alphabet.
+:::
+
+## Worked example
+
+::::example
+Build an identifier from one letter in {A,B,C} and a digit in {1,2,3,4}. After C only even digits are allowed. How many identifiers?
+
+:::solution
+1. Branches A and B have four continuations each.
+2. C has two: C2 and C4.
+3. Branches are disjoint, giving 4+4+2=10; 3×4 would overcount.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+The product rule does not require probabilistic independence; it requires fixed continuation counts. Adding overlapping cases double-counts.
+:::
+
+## Check
+
+```quiz
+id: "ch5-l01-q1"
+prompt: "Four sensor types and six settings, all pairs allowed: how many configurations?"
+explain: "4×6=24."
+```
+
+```quiz
+id: "ch5-l01-q2"
+prompt: "Three branches with 2,4,5 continuations: correct method?"
+explain: "Add leaf counts of disjoint branches."
+choices: ["3×5","2+4+5","2×4×5"]
+```
+
+```quiz
+id: "ch5-l01-q3"
+prompt: "How many length-4 strings over three symbols with repetition allowed?"
+explain: "3^4=81."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch5-l01-q4"
+prompt: "Four branches have three continuations each and a fifth has five; how many leaves?"
+explain: "4×3+5=17."
+```
+
+:::hint
+Multiply the four equal-sized branches.
+:::
+:::hint
+Add the separate fifth branch.
+:::
+:::solution
+1. 4×3=12.
+2. 12+5=17; each outcome counted once.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Sum rule?** Add disjoint case sizes.
+- **Product rule?** Multiply fixed continuation counts.
+- **If continuation counts differ?** Sum the branch leaf counts.
+:::
+
+```cards
+- {"id":"ch5-l01-c1","q":"Sum rule?","a":"Add disjoint case sizes."}
+- {"id":"ch5-l01-c2","q":"Product rule?","a":"Multiply fixed continuation counts."}
+- {"id":"ch5-l01-c3","q":"If continuation counts differ?","a":"Sum the branch leaf counts."}
+```
+
+@@@ lesson
+slug: "permutations"
+chapter: "ch5"
+minutes: 50
+source_ref: "MIT 6.1200J Spring 2024 Unit 5, Lectures 15–17; Levin DMOI 4e, Counting (topic references; original supplemental proofs)"
+concepts: ["permutation","factorial","partial-permutation","ordered-selection"]
+requires: ["sum-product-rules"]
+@@@
+@@@ fa
+title: "جایگشت و انتخاب مرتب"
+summary: "ترتیب و تکرار را در مسئله مشخص کن. جایگشت کامل، جزئی و قید مجاورت را محاسبه کن."
+objectives: ["ترتیب و تکرار را در مسئله مشخص کن.","جایگشت کامل، جزئی و قید مجاورت را محاسبه کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch5-l02-p1"
+type: "tf"
+answer: true
+tags: ["permutation"]
+prompt: "آیا ترتیب در جایگشت مهم است؟"
+explain: "ترتیب خروجی را تغییر می‌دهد."
+```
+
+:::reveal
+ترتیب خروجی را تغییر می‌دهد.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+پر کردن صندلی‌ها با افراد متمایز بدون تکرار: هر صندلی پرشده یک انتخاب از مرحله بعد کم می‌کند.
+:::
+
+:::stage
+```widget formula
+id: "ch5-l02-s1"
+tex: "P(\\var{n},\\var{k})=\\frac{\\var{n}!}{(\\var{n}-\\var{k})!}"
+params: {"n":[4,8,1,6],"k":[0,4,1,3]}
+caption: "دامنه اسلایدر طوری است که k≤n همیشه برقرار باشد؛ شمار انتخاب مرتب را حساب کن."
+alt: "دامنه اسلایدر طوری است که k≤n همیشه برقرار باشد؛ شمار انتخاب مرتب را حساب کن."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+جایگشت کامل n شیء متمایز، ترتیب همه آن‌هاست. با قاعده ضرب $n!=n(n-1)\cdots1$؛ $0!=1$ زیرا یک ترتیب تهی داریم. انتخاب مرتب k شیء از n شیء متمایز بدون تکرار، برای $0\le k\le n$، برابر $P(n,k)=n!/(n-k)!$ است؛ شمار انتخاب‌های متوالی n,n−1,…,n−k+1. اگر k>n، هیچ خروجی مجازی نیست. با تکرار مجاز، شمار رشته‌های k تایی n^k است (برای k=0 یک خروجی). برای قید کنار هم بودن چند شیء، آن‌ها را یک بلوک و سپس ترتیب درون بلوک را جدا بشمار. جایگشت دایره‌ای n شیء متمایز برای n≥1 وقتی فقط چرخش‌ها یکسان‌اند، $(n-1)!$ است: یک شیء را ثابت کن، بقیه را مرتب کن. بازتاب‌ها در این قرارداد جدا هستند؛ اگر بازتاب نیز یکسان باشد، برای n≥3 شمار نصف می‌شود.
+:::
+
+## مثال حل‌شده
+
+::::example
+شش سرویس مستقل A تا F را در صف قرار بده، با این قید که A و B متوالی باشند. چند ترتیب؟
+
+:::solution
+1. A و B یک بلوک؛ همراه C,D,E,F پنج واحد داریم.
+2. ترتیب واحدها 5!=120.
+3. درون بلوک AB یا BA؛ 2×120=240.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+انتخاب مرتب بدون تکرار را با n^k اشتباه نگیر. در قید مجاورت بلوک باید ترتیب داخلی را هم بشماری.
+:::
+
+## سنجش
+
+```quiz
+id: "ch5-l02-q1"
+type: "numeric"
+answer: 120
+tags: ["permutation"]
+tol: 0.000001
+prompt: "P(6,3) چند است؟"
+explain: "6×5×4=120."
+```
+
+```quiz
+id: "ch5-l02-q2"
+type: "mcq"
+answer: 2
+tags: ["permutation"]
+prompt: "پنج نفر متمایز روی دایره، فقط چرخش یکسان؛ چند ترتیب؟"
+explain: "4!=24."
+choices: ["120","60","24"]
+```
+
+```quiz
+id: "ch5-l02-q3"
+type: "numeric"
+answer: 625
+tags: ["permutation"]
+tol: 0.000001
+prompt: "کد ۴ نمادی از ۵ نماد، با تکرار مجاز؟"
+explain: "5^4=625."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch5-l02-q4"
+type: "numeric"
+answer: 36
+tags: ["permutation"]
+tol: 0.000001
+prompt: "پنج کار متمایز، A و B مجاور نباشند و A قبل از B باشد؛ چند ترتیب؟"
+explain: "کل 120 منهای 2×4!=48، سپس نصف: 36."
+```
+
+:::hint
+ابتدا همه ترتیب‌های نامجاور را پیدا کن.
+:::
+:::hint
+جابه‌جایی A و B تناظر دو حالت تقدم را می‌سازد.
+:::
+:::solution
+1. 5!−2×4!=120−48=72.
+2. نیمی A پیش از B هستند: 36.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **جایگشت کامل؟** n! برای n شیء متمایز.
+- **انتخاب مرتب بدون تکرار؟** n!/(n−k)!.
+- **قید مجاورت؟** بلوک و ترتیب داخلی.
+:::
+
+```cards
+- {"id":"ch5-l02-c1","kind":"why","q":"جایگشت کامل؟","a":"n! برای n شیء متمایز."}
+- {"id":"ch5-l02-c2","kind":"apply","q":"انتخاب مرتب بدون تکرار؟","a":"n!/(n−k)!."}
+- {"id":"ch5-l02-c3","kind":"apply","q":"قید مجاورت؟","a":"بلوک و ترتیب داخلی."}
+```
+
+@@@ en
+title: "Permutations and ordered selections"
+summary: "Identify order and repetition assumptions. Count full and partial permutations and adjacency constraints."
+objectives: ["Identify order and repetition assumptions.","Count full and partial permutations and adjacency constraints."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch5-l02-p1"
+prompt: "Does order matter in permutations?"
+explain: "Order changes the outcome."
+```
+
+:::reveal
+Order changes the outcome.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Fill seats with distinct people without reuse: each filled seat removes one choice from later stages.
+:::
+
+:::stage
+```widget formula
+id: "ch5-l02-s1"
+caption: "Slider ranges ensure k≤n; evaluate the ordered selection count."
+alt: "Slider ranges ensure k≤n; evaluate the ordered selection count."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+A full permutation of n distinct objects orders all of them. The product rule gives $n!=n(n-1)\cdots1$; $0!=1$ counts the single empty arrangement. Ordered selection of k distinct objects without replacement, for $0\le k\le n$, gives $P(n,k)=n!/(n-k)!$ using successive counts n,n−1,…,n−k+1. For k>n there are no valid outcomes. With replacement, k-symbol strings number n^k (one outcome for k=0). To require objects to be adjacent, treat them as one block and separately count internal arrangements. Circular arrangements of n distinct objects, n≥1, identifying rotations only, number $(n-1)!$: fix one object then order the rest. Reflections remain distinct; if also identified, divide by two for n≥3.
+:::
+
+## Worked example
+
+::::example
+Order six distinct services A through F, requiring A and B to be consecutive. How many schedules?
+
+:::solution
+1. Treat A,B as one block; with C,D,E,F there are five units.
+2. Arrange units in 5!=120 ways.
+3. Internal order AB or BA: 2×120=240.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not confuse ordered selection without replacement with n^k. An adjacency block needs its internal ordering count.
+:::
+
+## Check
+
+```quiz
+id: "ch5-l02-q1"
+prompt: "What is P(6,3)?"
+explain: "6×5×4=120."
+```
+
+```quiz
+id: "ch5-l02-q2"
+prompt: "Five distinct people around a circle, rotations identified only: how many?"
+explain: "4!=24."
+choices: ["120","60","24"]
+```
+
+```quiz
+id: "ch5-l02-q3"
+prompt: "Length-4 code over five symbols with repetition allowed?"
+explain: "5^4=625."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch5-l02-q4"
+prompt: "Five distinct tasks; A and B nonadjacent and A before B. How many?"
+explain: "Total 120 minus 2×4!=48, then halve: 36."
+```
+
+:::hint
+First count all nonadjacent orders.
+:::
+:::hint
+Swapping A and B pairs the two relative orders.
+:::
+:::solution
+1. 5!−2×4!=120−48=72.
+2. Half place A before B: 36.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Full permutation?** n! for n distinct objects.
+- **Ordered selection without replacement?** n!/(n−k)!.
+- **Adjacency constraint?** Block and internal ordering.
+:::
+
+```cards
+- {"id":"ch5-l02-c1","q":"Full permutation?","a":"n! for n distinct objects."}
+- {"id":"ch5-l02-c2","q":"Ordered selection without replacement?","a":"n!/(n−k)!."}
+- {"id":"ch5-l02-c3","q":"Adjacency constraint?","a":"Block and internal ordering."}
+```
+
+@@@ lesson
+slug: "combinations"
+chapter: "ch5"
+minutes: 50
+source_ref: "MIT 6.1200J Spring 2024 Unit 5, Lectures 15–17; Levin DMOI 4e, Counting (topic references; original supplemental proofs)"
+concepts: ["combination","binomial-coefficient","double-counting","ordered-selection"]
+requires: ["permutations"]
+@@@
+@@@ fa
+title: "ترکیب‌ها و اثبات دوشمارشی"
+summary: "انتخاب بدون ترتیب را از جایگشت تشخیص بده. تقارن و رابطه پاسکال را با استدلال ترکیبیاتی اثبات کن."
+objectives: ["انتخاب بدون ترتیب را از جایگشت تشخیص بده.","تقارن و رابطه پاسکال را با استدلال ترکیبیاتی اثبات کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch5-l03-p1"
+type: "tf"
+answer: true
+tags: ["combination"]
+prompt: "آیا C(9,2)=C(9,7)؟"
+explain: "تناظر متمم."
+```
+
+:::reveal
+تناظر متمم.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+اگر فقط اعضای کمیته مهم‌اند نه ترتیب انتخاب، هر کمیته k عضوی در فهرست مرتب k! بار ظاهر می‌شود.
+:::
+
+:::stage
+```widget formula
+id: "ch5-l03-s1"
+tex: "\\binom{\\var{n}}{\\var{k}}=\\frac{\\var{n}!}{\\var{k}!(\\var{n}-\\var{k})!}"
+params: {"n":[4,9,1,7],"k":[0,4,1,3]}
+caption: "n و k را تغییر بده، نسبت فاکتوریل‌ها را حساب کن و با انتخاب متمم مقایسه کن."
+alt: "n و k را تغییر بده، نسبت فاکتوریل‌ها را حساب کن و با انتخاب متمم مقایسه کن."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+تعداد زیرمجموعه‌های k عضوی از مجموعه n عضوی، $\binom nk=\frac{n!}{k!(n-k)!}$ برای $0\le k\le n$ است. اثبات: انتخاب مرتب P(n,k) را به گروه‌های k! تایی (ترتیب‌های هر زیرمجموعه) تقسیم کن. قرارداد $\binom nk=0$ برای k خارج از [0,n] و n نامنفی. تقارن $\binom nk=\binom n{n-k}$ با تناظر متمم. رابطه پاسکال $\binom nk=\binom{n-1}{k-1}+\binom{n-1}{k}$ برای n≥1، با تقسیم زیرمجموعه‌ها بر اساس داشتن یا نداشتن عضو مشخص. مجموع $\sum_{k=0}^n\binom nk=2^n$ چون همه زیرمجموعه‌ها بر اساس اندازه افراز می‌شوند. روش دوشمارشی یک مجموعه از خروجی‌ها را به دو روش مستقل می‌شمارد و تساوی به دست می‌آورد؛ برای مثال $\binom nk k=n\binom{n-1}{k-1}$ برای 1≤k≤n، با انتخاب کمیته و رئیس یا ابتدا رئیس.
+:::
+
+## مثال حل‌شده
+
+::::example
+از ۵ توسعه‌دهنده و ۴ طراح، تیم ۴ نفره با دقیقاً ۲ توسعه‌دهنده بساز. چند تیم؟
+
+:::solution
+1. ۲ توسعه‌دهنده از ۵: C(5,2)=10.
+2. ۲ طراح از ۴: C(4,2)=6.
+3. انتخاب‌ها گروه‌های جدا هستند؛ 10×6=60.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+تقسیم بر k! فقط وقتی درست است که هر خروجی بدون ترتیب دقیقاً k! ترتیب متمایز داشته باشد. اشیای تکراری قرارداد متفاوت دارند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch5-l03-q1"
+type: "numeric"
+answer: 35
+tags: ["combination"]
+tol: 0.000001
+prompt: "C(7,3)؟"
+explain: "7×6×5/6=35."
+```
+
+```quiz
+id: "ch5-l03-q2"
+type: "mcq"
+answer: 1
+tags: ["combination"]
+prompt: "برای کمیته ۳ نفره بدون نقش، کدام روش؟"
+explain: "ترتیب مهم نیست."
+choices: ["P(n,3)","C(n,3)","n³"]
+```
+
+```quiz
+id: "ch5-l03-q3"
+type: "numeric"
+answer: 32
+tags: ["combination"]
+tol: 0.000001
+prompt: "مجموع C(5,k) از k=0 تا 5؟"
+explain: "2^5=32."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch5-l03-q4"
+type: "numeric"
+answer: 36
+tags: ["combination"]
+tol: 0.000001
+prompt: "از ۶ مهندس و ۴ پژوهشگر، تیم ۳ نفره با دقیقاً یک مهندس؟"
+explain: "C(6,1)×C(4,2)=36."
+```
+
+:::hint
+یک مهندس را مستقل از دو پژوهشگر انتخاب کن.
+:::
+:::hint
+ترکیب‌ها را ضرب کن.
+:::
+:::solution
+1. C(6,1)=6.
+2. C(4,2)=6.
+3. 6×6=36.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **ترکیب؟** انتخاب زیرمجموعه بدون ترتیب.
+- **تقارن؟** C(n,k)=C(n,n−k).
+- **رابطه پاسکال؟** با یا بدون عضو مشخص.
+:::
+
+```cards
+- {"id":"ch5-l03-c1","kind":"why","q":"ترکیب؟","a":"انتخاب زیرمجموعه بدون ترتیب."}
+- {"id":"ch5-l03-c2","kind":"apply","q":"تقارن؟","a":"C(n,k)=C(n,n−k)."}
+- {"id":"ch5-l03-c3","kind":"apply","q":"رابطه پاسکال؟","a":"با یا بدون عضو مشخص."}
+```
+
+@@@ en
+title: "Combinations and double counting"
+summary: "Distinguish unordered selection from permutations. Prove symmetry and Pascal's identity combinatorially."
+objectives: ["Distinguish unordered selection from permutations.","Prove symmetry and Pascal's identity combinatorially."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch5-l03-p1"
+prompt: "Is C(9,2)=C(9,7)?"
+explain: "Complement bijection."
+```
+
+:::reveal
+Complement bijection.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+If only committee membership matters, each k-member committee occurs k! times in the ordered list.
+:::
+
+:::stage
+```widget formula
+id: "ch5-l03-s1"
+caption: "Vary n,k, calculate the factorial ratio and compare with complement selection."
+alt: "Vary n,k, calculate the factorial ratio and compare with complement selection."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+The number of k-element subsets of an n-element set is $\binom nk=\frac{n!}{k!(n-k)!}$ for $0\le k\le n$. Proof: partition P(n,k) ordered selections into groups of k! arrangements of each subset. Define $\binom nk=0$ outside [0,n] for nonnegative n. Symmetry $\binom nk=\binom n{n-k}$ follows by taking complements. Pascal's identity $\binom nk=\binom{n-1}{k-1}+\binom{n-1}{k}$ for n≥1 partitions subsets by presence of a distinguished member. The sum $\sum_{k=0}^n\binom nk=2^n$ partitions all subsets by size. Double counting counts the same outcomes in two ways; e.g. $\binom nk k=n\binom{n-1}{k-1}$ for 1≤k≤n by selecting a committee then chair or chair first.
+:::
+
+## Worked example
+
+::::example
+From five developers and four designers, choose a four-person team with exactly two developers. How many?
+
+:::solution
+1. Choose two of five developers: C(5,2)=10.
+2. Choose two of four designers: C(4,2)=6.
+3. The two selections determine the team: 10×6=60.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Dividing by k! is valid only when each unordered outcome has exactly k! distinct orderings. Repeated objects require different reasoning.
+:::
+
+## Check
+
+```quiz
+id: "ch5-l03-q1"
+prompt: "C(7,3)?"
+explain: "7×6×5/6=35."
+```
+
+```quiz
+id: "ch5-l03-q2"
+prompt: "For a three-person committee without roles, which method?"
+explain: "Order does not matter."
+choices: ["P(n,3)","C(n,3)","n³"]
+```
+
+```quiz
+id: "ch5-l03-q3"
+prompt: "Sum C(5,k) from k=0 to 5?"
+explain: "2^5=32."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch5-l03-q4"
+prompt: "From six engineers and four researchers, choose a three-person team with exactly one engineer. How many?"
+explain: "C(6,1)×C(4,2)=36."
+```
+
+:::hint
+Choose one engineer and two researchers.
+:::
+:::hint
+Multiply the combination counts.
+:::
+:::solution
+1. C(6,1)=6.
+2. C(4,2)=6.
+3. 6×6=36.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Combination?** Unordered subset selection.
+- **Symmetry?** C(n,k)=C(n,n−k).
+- **Pascal identity?** With or without a distinguished element.
+:::
+
+```cards
+- {"id":"ch5-l03-c1","q":"Combination?","a":"Unordered subset selection."}
+- {"id":"ch5-l03-c2","q":"Symmetry?","a":"C(n,k)=C(n,n−k)."}
+- {"id":"ch5-l03-c3","q":"Pascal identity?","a":"With or without a distinguished element."}
+```
+
+@@@ lesson
+slug: "binomial-theorem"
+chapter: "ch5"
+minutes: 50
+source_ref: "MIT 6.1200J Spring 2024 Unit 5, Lectures 15–17; Levin DMOI 4e, Counting (topic references; original supplemental proofs)"
+concepts: ["binomial-theorem","pascal-triangle","binomial-coefficient","multinomial-theorem"]
+requires: ["combinations"]
+@@@
+@@@ fa
+title: "قضیه دوجمله‌ای و مثلث پاسکال"
+summary: "بسط دوجمله‌ای را با شمارش انتخاب عامل‌ها اثبات کن. ضریب جمله مشخص و همانی‌های ضرایب را محاسبه کن."
+objectives: ["بسط دوجمله‌ای را با شمارش انتخاب عامل‌ها اثبات کن.","ضریب جمله مشخص و همانی‌های ضرایب را محاسبه کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch5-l04-p1"
+type: "tf"
+answer: false
+tags: ["binomial-theorem"]
+prompt: "آیا بسط دوجمله‌ای معمول برای دو ماتریس دلخواه همیشه برقرار است؟"
+explain: "جابه‌جایی‌پذیری لازم است."
+```
+
+:::reveal
+جابه‌جایی‌پذیری لازم است.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+در ضرب n عامل (a+b)، برای تولید جمله با k عامل b باید دقیقاً k موقعیت از n موقعیت را انتخاب کنیم.
+:::
+
+:::stage
+```widget formula
+id: "ch5-l04-s1"
+tex: "\\binom{\\var{n}}{\\var{k}}\\,2^{\\var{n}-\\var{k}}"
+params: {"n":[4,8,1,5],"k":[0,4,1,3]}
+caption: "ضریب x^k در (2+x)^n را با تغییر n,k دستی حساب کن."
+alt: "ضریب x^k در (2+x)^n را با تغییر n,k دستی حساب کن."
+```
+
+```diagram
+id: "ch5-l04-g1"
+view: [-5,5,-5,1]
+items: [{"text":"1","at":[0,0]},{"text":"1","at":[-0.8,-1]},{"text":"1","at":[0.8,-1]},{"text":"1","at":[-1.6,-2]},{"text":"2","at":[0,-2]},{"text":"1","at":[1.6,-2]},{"text":"1","at":[-2.4000000000000004,-3]},{"text":"3","at":[-0.8,-3]},{"text":"3","at":[0.8,-3]},{"text":"1","at":[2.4000000000000004,-3]},{"text":"1","at":[-3.2,-4]},{"text":"4","at":[-1.6,-4]},{"text":"6","at":[0,-4]},{"text":"4","at":[1.6,-4]},{"text":"1","at":[3.2,-4]},{"text":"1","at":[-4,-5]},{"text":"5","at":[-2.4000000000000004,-5]},{"text":"10","at":[-0.8,-5]},{"text":"10","at":[0.8,-5]},{"text":"5","at":[2.4000000000000004,-5]},{"text":"1","at":[4,-5]}]
+caption: "شش سطر مثلث پاسکال از n=0 تا n=5؛ هر عدد داخلی جمع دو عدد بالای خود است."
+alt: "شش سطر مثلث پاسکال از n=0 تا n=5؛ هر عدد داخلی جمع دو عدد بالای خود است."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای n صحیح نامنفی و a,b جابه‌جایی‌پذیر (مثلاً اعداد حقیقی)، $(a+b)^n=\sum_{k=0}^n\binom nk a^{n-k}b^k$. اثبات: توزیع ضرب روی جمع، برای هر عامل یکی از a,b را انتخاب می‌کند؛ هر انتخاب k موقعیت b همان تک‌جمله را تولید می‌کند. تعداد این انتخاب‌ها C(n,k) است. برای n=0، هر دو طرف ۱ (حاصل‌ضرب تهی). مثلث پاسکال از رابطه فصل پیش حاصل می‌شود، مرزها ۱ و هر درایه داخلی مجموع دو درایه بالاست. با a=b=1، مجموع ضرایب 2^n؛ با a=1,b=−1، مجموع متناوب برای n≥1 صفر است. تعمیم چندجمله‌ای: ضریب $x_1^{k_1}\cdots x_r^{k_r}$ در $(x_1+\cdots+x_r)^n$ برای kᵢ نامنفی و مجموع n برابر $n!/\prod_i k_i!$ است، چون موقعیت‌های هر نماد را انتخاب می‌کنیم. برای ماتریس‌های ناجابه‌جایی‌پذیر، بسط معمول دوجمله‌ای بدون شرط اضافی معتبر نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+ضریب x³ در (2+x)^5 را پیدا کن و جمله ثابت را نیز تعیین کن.
+
+:::solution
+1. k=3؛ ضریب C(5,3)×2²=10×4=40.
+2. جمله ثابت k=0؛ 2^5=32.
+3. توان x تعداد انتخاب x است؛ ضریب از انتخاب و عامل ثابت به دست می‌آید.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+ضریب C(n,k) تنها وقتی کل ضریب است که سایر عامل‌های عددی ۱ باشند. مثلاً در (2+x)^5 عامل 2^(5−k) را فراموش نکن.
+:::
+
+## سنجش
+
+```quiz
+id: "ch5-l04-q1"
+type: "numeric"
+answer: 20
+tags: ["binomial-theorem"]
+tol: 0.000001
+prompt: "ضریب x³ در (1+x)^6؟"
+explain: "C(6,3)=20."
+```
+
+```quiz
+id: "ch5-l04-q2"
+type: "mcq"
+answer: 2
+tags: ["binomial-theorem"]
+prompt: "مجموع متناوب ضرایب برای n=4 چیست؟"
+explain: "(1−1)^4=0."
+choices: ["16","8","0"]
+```
+
+```quiz
+id: "ch5-l04-q3"
+type: "numeric"
+answer: 12
+tags: ["binomial-theorem"]
+tol: 0.000001
+prompt: "ضریب abc² در (a+b+c)^4؟"
+explain: "4!/(1!1!2!)=12."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch5-l04-q4"
+type: "numeric"
+answer: 216
+tags: ["binomial-theorem"]
+tol: 0.000001
+prompt: "ضریب x² در (3+2x)^4؟"
+explain: "C(4,2)×3²×2²=216."
+```
+
+:::hint
+دو موقعیت 2x انتخاب کن.
+:::
+:::hint
+دو عامل باقی‌مانده ۳ هستند.
+:::
+:::solution
+1. C(4,2)=6.
+2. 6×9×4=216.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **منشأ ضریب دوجمله‌ای؟** شمار موقعیت‌های انتخاب عامل دوم.
+- **مجموع ضرایب؟** 2^n.
+- **شرط جابه‌جایی؟** a و b باید جابه‌جایی‌پذیر باشند.
+:::
+
+```cards
+- {"id":"ch5-l04-c1","kind":"why","q":"منشأ ضریب دوجمله‌ای؟","a":"شمار موقعیت‌های انتخاب عامل دوم."}
+- {"id":"ch5-l04-c2","kind":"apply","q":"مجموع ضرایب؟","a":"2^n."}
+- {"id":"ch5-l04-c3","kind":"apply","q":"شرط جابه‌جایی؟","a":"a و b باید جابه‌جایی‌پذیر باشند."}
+```
+
+@@@ en
+title: "Binomial theorem and Pascal's triangle"
+summary: "Prove binomial expansion by counting factor choices. Find coefficients and derive coefficient identities."
+objectives: ["Prove binomial expansion by counting factor choices.","Find coefficients and derive coefficient identities."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch5-l04-p1"
+prompt: "Does the ordinary binomial theorem always hold for arbitrary matrices?"
+explain: "Commutativity is required."
+```
+
+:::reveal
+Commutativity is required.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+In a product of n copies of (a+b), a term with k b-factors arises by choosing exactly k of n positions.
+:::
+
+:::stage
+```widget formula
+id: "ch5-l04-s1"
+caption: "Vary n,k and calculate the coefficient of x^k in (2+x)^n."
+alt: "Vary n,k and calculate the coefficient of x^k in (2+x)^n."
+```
+
+```diagram
+id: "ch5-l04-g1"
+caption: "First six Pascal rows n=0 through n=5; each interior entry sums its two parents."
+alt: "First six Pascal rows n=0 through n=5; each interior entry sums its two parents."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For nonnegative integer n and commuting a,b (e.g. real numbers), $(a+b)^n=\sum_{k=0}^n\binom nk a^{n-k}b^k$. Proof: distributivity chooses a or b from each factor; selecting k b-positions yields the same monomial. There are C(n,k) such choices. At n=0 both sides are 1 (empty product). Pascal's triangle follows from the previous identity: boundary ones and each interior entry the sum of its two parents. Setting a=b=1 gives coefficient sum 2^n; a=1,b=−1 gives alternating sum zero for n≥1. Multinomial extension: coefficient of $x_1^{k_1}\cdots x_r^{k_r}$ in $(x_1+\cdots+x_r)^n$ for nonnegative kᵢ summing to n is $n!/\prod_i k_i!$, by selecting positions for each symbol. For noncommuting matrices the usual binomial expansion need not hold.
+:::
+
+## Worked example
+
+::::example
+Find the coefficient of x³ in (2+x)^5 and its constant term.
+
+:::solution
+1. k=3; coefficient C(5,3)×2²=10×4=40.
+2. Constant term k=0: 2^5=32.
+3. Power of x counts x-choices; coefficient combines choices and constant factors.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+C(n,k) alone is the coefficient only when other numerical factors equal 1. In (2+x)^5 include 2^(5−k).
+:::
+
+## Check
+
+```quiz
+id: "ch5-l04-q1"
+prompt: "Coefficient of x³ in (1+x)^6?"
+explain: "C(6,3)=20."
+```
+
+```quiz
+id: "ch5-l04-q2"
+prompt: "Alternating sum of coefficients for n=4?"
+explain: "(1−1)^4=0."
+choices: ["16","8","0"]
+```
+
+```quiz
+id: "ch5-l04-q3"
+prompt: "Coefficient of abc² in (a+b+c)^4?"
+explain: "4!/(1!1!2!)=12."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch5-l04-q4"
+prompt: "Coefficient of x² in (3+2x)^4?"
+explain: "C(4,2)×3²×2²=216."
+```
+
+:::hint
+Choose two positions for 2x.
+:::
+:::hint
+The two remaining factors are 3.
+:::
+:::solution
+1. C(4,2)=6.
+2. 6×9×4=216.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Origin of binomial coefficient?** Number of positions chosen for second factor.
+- **Sum of coefficients?** 2^n.
+- **Commutativity?** a and b must commute.
+:::
+
+```cards
+- {"id":"ch5-l04-c1","q":"Origin of binomial coefficient?","a":"Number of positions chosen for second factor."}
+- {"id":"ch5-l04-c2","q":"Sum of coefficients?","a":"2^n."}
+- {"id":"ch5-l04-c3","q":"Commutativity?","a":"a and b must commute."}
+```
+
+@@@ lesson
+slug: "pigeonhole"
+chapter: "ch5"
+minutes: 50
+source_ref: "MIT 6.1200J Spring 2024 Unit 5, Lectures 15–17; Levin DMOI 4e, Counting (topic references; original supplemental proofs)"
+concepts: ["pigeonhole-principle","generalized-pigeonhole","ceiling-function","collision"]
+requires: ["binomial-theorem"]
+@@@
+@@@ fa
+title: "اصل لانه کبوتری و کران تضمینی"
+summary: "کران سقف نسبت را اثبات کن. خانه‌ها و اشیا را در مسائل برخورد و تضمین انتخاب کن."
+objectives: ["کران سقف نسبت را اثبات کن.","خانه‌ها و اشیا را در مسائل برخورد و تضمین انتخاب کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch5-l05-p1"
+type: "tf"
+answer: true
+tags: ["pigeonhole-principle"]
+prompt: "آیا ۱۳ نفر تضمین می‌کنند دو نفر ماه تولد یکسان دارند؟"
+explain: "۱۲ ماه و ۱۳ نفر."
+```
+
+:::reveal
+۱۲ ماه و ۱۳ نفر.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+اگر بیش از ظرفیت کل اشیا داشته باشیم، دست‌کم یک خانه باید از حد تعیین‌شده پرتر باشد.
+:::
+
+:::stage
+```widget formula
+id: "ch5-l05-s1"
+tex: "B=\\left\\lceil\\frac{\\var{n}}{\\var{k}}\\right\\rceil"
+params: {"n":[0,40,1,25],"k":[1,10,1,8]}
+caption: "تعداد اشیا و خانه‌ها را تغییر بده و کمترین بار تضمینی بیشترین خانه را دستی محاسبه کن."
+alt: "تعداد اشیا و خانه‌ها را تغییر بده و کمترین بار تضمینی بیشترین خانه را دستی محاسبه کن."
+```
+
+```diagram
+id: "ch5-l05-g1"
+view: [-4.5,4.5,-1,3]
+items: [{"polygon":[[-4.1,-0.4],[-2.5,-0.4],[-2.5,2.4],[-4.1,2.4]],"fill":2,"opacity":0.08},{"circle":[-3.3,0.2],"r":0.2,"color":2},{"circle":[-3.3,0.8500000000000001],"r":0.2,"color":2},{"circle":[-3.3,1.5],"r":0.2,"color":2},{"text":"3","at":[-3.3,-0.75]},{"polygon":[[-1.8999999999999997,-0.4],[-0.2999999999999996,-0.4],[-0.2999999999999996,2.4],[-1.8999999999999997,2.4]],"fill":1,"opacity":0.08},{"circle":[-1.0999999999999996,0.2],"r":0.2,"color":1},{"circle":[-1.0999999999999996,0.8500000000000001],"r":0.2,"color":1},{"text":"2","at":[-1.0999999999999996,-0.75]},{"polygon":[[0.3000000000000005,-0.4],[1.9000000000000006,-0.4],[1.9000000000000006,2.4],[0.3000000000000005,2.4]],"fill":1,"opacity":0.08},{"circle":[1.1000000000000005,0.2],"r":0.2,"color":1},{"circle":[1.1000000000000005,0.8500000000000001],"r":0.2,"color":1},{"text":"2","at":[1.1000000000000005,-0.75]},{"polygon":[[2.500000000000001,-0.4],[4.1000000000000005,-0.4],[4.1000000000000005,2.4],[2.500000000000001,2.4]],"fill":1,"opacity":0.08},{"circle":[3.3000000000000007,0.2],"r":0.2,"color":1},{"circle":[3.3000000000000007,0.8500000000000001],"r":0.2,"color":1},{"text":"2","at":[3.3000000000000007,-0.75]}]
+caption: "توزیع متوازن ۹ شیء در ۴ خانه: ۳،۲،۲،۲؛ حداقل یک خانه ۳ عضو دارد."
+alt: "توزیع متوازن ۹ شیء در ۴ خانه: ۳،۲،۲،۲؛ حداقل یک خانه ۳ عضو دارد."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای N شیء و k خانه با k≥1، اگر هر شیء دقیقاً در یک خانه باشد، دست‌کم یک خانه حداقل $\lceil N/k\rceil$ شیء دارد. اثبات خلف: اگر همه خانه‌ها حداکثر $\lceil N/k\rceil-1$ داشته باشند، مجموع حداکثر $k(\lceil N/k\rceil-1)<N$ می‌شود، تناقض. به‌ویژه N>k برخورد را تضمین می‌کند. برای تضمین وجود خانه‌ای با حداقل t شیء (t≥1)، تعداد کافی و در حالت بدون قید اضافی لازم $k(t-1)+1$ است؛ با k(t−1) می‌توان در هر خانه t−1 قرار داد. کران سقف تیز است: اگر N=kq+r با 0≤r<k، r خانه q+1 و بقیه q عضو می‌گیرند. نمونه نرم‌افزاری: اگر بیش از m کلید متمایز به m سطل نگاشت شوند، برخورد قطعی است؛ این اصل درباره احتمال برخورد یا کیفیت تابع هش به‌تنهایی چیزی نمی‌گوید.
+:::
+
+## مثال حل‌شده
+
+::::example
+در ۸ سطل هش، حداقل چند کلید متمایز لازم است تا وجود سطلی با دست‌کم ۴ کلید تضمین شود؟
+
+:::solution
+1. اگر هیچ سطلی ۴ نداشته باشد، هر سطل حداکثر ۳ دارد.
+2. ظرفیت بدون نقض 8×3=24 است.
+3. ۲۵ کلید تضمین می‌کند؛ ۲۴ با توزیع ۳ در هر سطل کافی نیست.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+اصل تضمین می‌دهد حداقل یک خانه پر است، نه همه خانه‌ها. گرد کردن به پایین کران دقیق را از دست می‌دهد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch5-l05-q1"
+type: "numeric"
+answer: 6
+tags: ["pigeonhole-principle"]
+tol: 0.000001
+prompt: "کران بار بیشترین خانه برای 31 شیء و 6 خانه؟"
+explain: "ceil(31/6)=6."
+```
+
+```quiz
+id: "ch5-l05-q2"
+type: "mcq"
+answer: 1
+tags: ["pigeonhole-principle"]
+prompt: "برای تضمین حداقل ۳ عضو در یک خانه از ۷ خانه؟"
+explain: "7×2+1=15."
+choices: ["14","15","21"]
+```
+
+```quiz
+id: "ch5-l05-q3"
+type: "numeric"
+answer: 4
+tags: ["pigeonhole-principle"]
+tol: 0.000001
+prompt: "تعداد خانه ۹، اشیا ۲۸؛ حداقل بار تضمینی؟"
+explain: "ceil(28/9)=4."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch5-l05-q4"
+type: "numeric"
+answer: 37
+tags: ["pigeonhole-principle"]
+tol: 0.000001
+prompt: "حداقل تعداد پیام برای تضمین ۵ پیام در یک صف از ۹ صف؟"
+explain: "9×4+1=37."
+```
+
+:::hint
+بدون وقوع شرط، هر صف حداکثر ۴ پیام دارد.
+:::
+:::hint
+یک پیام بیشتر از ظرفیت کل لازم است.
+:::
+:::solution
+1. 9×4=36 پیام بدون تضمین کافی است.
+2. 36+1=37 پیام تضمین می‌کند.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **کران تعمیم‌یافته؟** سقف N/k.
+- **حداقل N برای بار t؟** k(t−1)+1.
+- **برخورد هش؟** بیش از k کلید در k سطل برخورد قطعی.
+:::
+
+```cards
+- {"id":"ch5-l05-c1","kind":"why","q":"کران تعمیم‌یافته؟","a":"سقف N/k."}
+- {"id":"ch5-l05-c2","kind":"apply","q":"حداقل N برای بار t؟","a":"k(t−1)+1."}
+- {"id":"ch5-l05-c3","kind":"apply","q":"برخورد هش؟","a":"بیش از k کلید در k سطل برخورد قطعی."}
+```
+
+@@@ en
+title: "Pigeonhole principle and guaranteed bounds"
+summary: "Prove the ceiling bound. Identify boxes and objects in collision and guarantee problems."
+objectives: ["Prove the ceiling bound.","Identify boxes and objects in collision and guarantee problems."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch5-l05-p1"
+prompt: "Do 13 people guarantee a shared birth month?"
+explain: "12 months and 13 people."
+```
+
+:::reveal
+12 months and 13 people.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+If the object count exceeds total capacity, at least one box must exceed its proposed limit.
+:::
+
+:::stage
+```widget formula
+id: "ch5-l05-s1"
+caption: "Change object and box counts; compute the guaranteed lower bound on maximum load."
+alt: "Change object and box counts; compute the guaranteed lower bound on maximum load."
+```
+
+```diagram
+id: "ch5-l05-g1"
+caption: "Balanced distribution of 9 objects into 4 boxes: 3,2,2,2; some box has three."
+alt: "Balanced distribution of 9 objects into 4 boxes: 3,2,2,2; some box has three."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For N objects and k boxes, k≥1, each object assigned to exactly one box, some box contains at least $\lceil N/k\rceil$ objects. Contradiction: if each had at most $\lceil N/k\rceil-1$, total would be at most $k(\lceil N/k\rceil-1)<N$. In particular N>k guarantees a collision. To guarantee a box with at least t objects (t≥1), $k(t-1)+1$ is sufficient and necessary without additional constraints: k(t−1) objects can fill every box with t−1. The ceiling bound is tight: write N=kq+r with 0≤r<k; r boxes get q+1, the rest q. Software example: mapping more than m distinct keys into m buckets forces collision; this alone says nothing about collision probability or hash quality.
+:::
+
+## Worked example
+
+::::example
+With eight hash buckets, how many distinct keys guarantee some bucket has at least four keys?
+
+:::solution
+1. Without a bucket of four, each has at most three.
+2. Capacity without violation is 8×3=24.
+3. 25 keys guarantee it; 24 can distribute three per bucket.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+The principle guarantees at least one crowded box, not every box. Rounding down loses the sharp bound.
+:::
+
+## Check
+
+```quiz
+id: "ch5-l05-q1"
+prompt: "Guaranteed maximum-load lower bound for 31 objects and 6 boxes?"
+explain: "ceil(31/6)=6."
+```
+
+```quiz
+id: "ch5-l05-q2"
+prompt: "To guarantee at least three objects in one of seven boxes?"
+explain: "7×2+1=15."
+choices: ["14","15","21"]
+```
+
+```quiz
+id: "ch5-l05-q3"
+prompt: "Nine boxes, 28 objects; guaranteed lower bound?"
+explain: "ceil(28/9)=4."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch5-l05-q4"
+prompt: "Minimum messages to guarantee five in one of nine queues?"
+explain: "9×4+1=37."
+```
+
+:::hint
+Without the event, each queue has at most four.
+:::
+:::hint
+Add one to total capacity.
+:::
+:::solution
+1. 36 can avoid the target by distributing four per queue.
+2. 36+1=37 guarantees it.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Generalized bound?** Ceiling of N/k.
+- **Minimum N for load t?** k(t−1)+1.
+- **Hash collision?** More than k keys in k buckets forces collision.
+:::
+
+```cards
+- {"id":"ch5-l05-c1","q":"Generalized bound?","a":"Ceiling of N/k."}
+- {"id":"ch5-l05-c2","q":"Minimum N for load t?","a":"k(t−1)+1."}
+- {"id":"ch5-l05-c3","q":"Hash collision?","a":"More than k keys in k buckets forces collision."}
+```
+
+@@@ lesson
+slug: "inclusion-exclusion"
+chapter: "ch5"
+minutes: 50
+source_ref: "MIT 6.1200J Spring 2024 Unit 5, Lectures 15–17; Levin DMOI 4e, Counting (topic references; original supplemental proofs)"
+concepts: ["inclusion-exclusion","union","intersection","derangement"]
+requires: ["pigeonhole"]
+@@@
+@@@ fa
+title: "اصل شمول و عدم شمول و جایگشت بی‌نقطه ثابت"
+summary: "اصل شمول و عدم شمول را برای سه و چند مجموعه اثبات کن. شمارش متمم و جایگشت‌های بدون نقطه ثابت را به کار ببر."
+objectives: ["اصل شمول و عدم شمول را برای سه و چند مجموعه اثبات کن.","شمارش متمم و جایگشت‌های بدون نقطه ثابت را به کار ببر."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch5-l06-p1"
+type: "tf"
+answer: true
+tags: ["inclusion-exclusion"]
+prompt: "آیا عضو هر سه مجموعه در فرمول سه‌مجموعه‌ای سهم نهایی ۱ دارد؟"
+explain: "3−3+1=1."
+```
+
+:::reveal
+3−3+1=1.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+هر عضو مشترک چند بار در جمع اولیه ظاهر می‌شود؛ با کم کردن اشتراک‌های دوتایی و افزودن سه‌تایی‌ها، سهم هر عضو را دقیقاً یک می‌کنیم.
+:::
+
+:::stage
+```widget formula
+id: "ch5-l06-s1"
+tex: "|A\\cup B|=\\var{a}+\\var{b}+\\var{c}"
+params: {"a":[0,12,1,5],"b":[0,12,1,3],"c":[0,12,1,4]}
+caption: "a فقط A، b اشتراک، c فقط B؛ اندازه اجتماع برابر جمع سه ناحیه جداست. از این شمارها اندازه A و B را هم بساز."
+alt: "a فقط A، b اشتراک، c فقط B؛ اندازه اجتماع برابر جمع سه ناحیه جداست. از این شمارها اندازه A و B را هم بساز."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+برای سه مجموعه متناهی $|A\cup B\cup C|=|A|+|B|+|C|-|A\cap B|-|A\cap C|-|B\cap C|+|A\cap B\cap C|$. برای k مجموعه، همه اشتراک‌های ناتهیِ شاخص‌ها با علامت $(-1)^{|J|+1}$ جمع می‌شوند (اشتراک تهیِ اعضا اندازه صفر دارد). اثبات: عضوی که دقیقاً r≥1 مجموعه را دارد، سهم $\sum_{j=1}^r(-1)^{j+1}\binom rj=1$ دارد، از $(1-1)^r=0$؛ عضو بیرون اجتماع سهم صفر دارد. شمارش متمم در جهان متناهی: $|U\setminus A|=|U|-|A|$. جایگشت بدون نقطه ثابت از n شیء، هیچ i را به خودش نمی‌فرستد. بگذار Aᵢ رخداد ثابت ماندن i باشد؛ اشتراک j رخداد اندازه (n−j)! دارد. بنابراین $D_n=\sum_{j=0}^n(-1)^j\binom nj(n-j)!=n!\sum_{j=0}^n(-1)^j/j!$، شامل D₀=1 و D₁=0. همه فرمول‌ها برای مجموعه‌های متناهی‌اند.
+:::
+
+## مثال حل‌شده
+
+::::example
+در ۶۰ درخواست، ۲۴ دارای خطای A، ۱۹ دارای B، ۱۵ دارای C، اشتراک‌های AB=۸، AC=۶، BC=۵ و ABC=۲ هستند. چند درخواست حداقل یک خطا دارند؟
+
+:::solution
+1. جمع اولیه 24+19+15=58.
+2. اشتراک‌ها 8+6+5=19 را کم کن و سه‌تایی ۲ را اضافه کن.
+3. 58−19+2=41؛ بدون خطا 60−41=19.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+اشتراک دوتایی شامل عضو سه‌تایی نیز هست؛ نباید فقط ناحیه دقیقاً دوتایی را جایگزین کرد مگر فرمول را عوض کنیم.
+:::
+
+## سنجش
+
+```quiz
+id: "ch5-l06-q1"
+type: "numeric"
+answer: 17
+tags: ["inclusion-exclusion"]
+tol: 0.000001
+prompt: "|A|=12، |B|=9، |A∩B|=4؛ اجتماع؟"
+explain: "12+9−4=17."
+```
+
+```quiz
+id: "ch5-l06-q2"
+type: "mcq"
+answer: 2
+tags: ["inclusion-exclusion"]
+prompt: "علامت اشتراک چهارتایی در شمول و عدم شمول؟"
+explain: "(-1)^(4+1)=−1."
+choices: ["مثبت","صفر","منفی"]
+```
+
+```quiz
+id: "ch5-l06-q3"
+type: "numeric"
+answer: 9
+tags: ["inclusion-exclusion"]
+tol: 0.000001
+prompt: "D₄ چند است؟"
+explain: "24−24+12−4+1=9."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch5-l06-q4"
+type: "numeric"
+answer: 7
+tags: ["inclusion-exclusion"]
+tol: 0.000001
+prompt: "بین اعداد ۱ تا ۲۰ چند عدد نه مضرب ۲ و نه مضرب ۳ است؟"
+explain: "20−(10+6−3)=7."
+```
+
+:::hint
+مضرب‌های ۲،۳ و ۶ را بشمار.
+:::
+:::hint
+اندازه اجتماع را از ۲۰ کم کن.
+:::
+:::solution
+1. floor(20/2)=10؛ floor(20/3)=6؛ floor(20/6)=3.
+2. اجتماع 13؛ متمم 7.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **علامت اشتراک jتایی؟** (-1)^(j+1).
+- **شمارش متمم؟** کل منهای نامطلوب.
+- **جایگشت بی‌نقطه ثابت؟** هیچ عضوی در جای اولیه نیست.
+:::
+
+```cards
+- {"id":"ch5-l06-c1","kind":"why","q":"علامت اشتراک jتایی؟","a":"(-1)^(j+1)."}
+- {"id":"ch5-l06-c2","kind":"apply","q":"شمارش متمم؟","a":"کل منهای نامطلوب."}
+- {"id":"ch5-l06-c3","kind":"apply","q":"جایگشت بی‌نقطه ثابت؟","a":"هیچ عضوی در جای اولیه نیست."}
+```
+
+@@@ en
+title: "Inclusion–exclusion and derangements"
+summary: "Prove inclusion–exclusion for three and general finite families. Apply complement counting and derangements."
+objectives: ["Prove inclusion–exclusion for three and general finite families.","Apply complement counting and derangements."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch5-l06-p1"
+prompt: "Does an element in all three sets contribute exactly 1?"
+explain: "3−3+1=1."
+```
+
+:::reveal
+3−3+1=1.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+Elements in several sets appear multiple times in the initial sum; alternating intersections restores a contribution of exactly one.
+:::
+
+:::stage
+```widget formula
+id: "ch5-l06-s1"
+caption: "a is A-only, b intersection, c B-only; sum disjoint regions. Reconstruct sizes of A and B too."
+alt: "a is A-only, b intersection, c B-only; sum disjoint regions. Reconstruct sizes of A and B too."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+For three finite sets, $|A\cup B\cup C|=|A|+|B|+|C|-|A\cap B|-|A\cap C|-|B\cap C|+|A\cap B\cap C|$. For k sets, sum intersections indexed by nonempty J with sign $(-1)^{|J|+1}$ (an empty intersection set has size zero). Proof: an element in exactly r≥1 sets contributes $\sum_{j=1}^r(-1)^{j+1}\binom rj=1$ by $(1-1)^r=0$; outside elements contribute zero. Complement counting in finite U gives $|U\setminus A|=|U|-|A|$. A derangement of n objects fixes no position i. Let Aᵢ be permutations fixing i; an intersection of j such events has size (n−j)!. Thus $D_n=\sum_{j=0}^n(-1)^j\binom nj(n-j)!=n!\sum_{j=0}^n(-1)^j/j!$, including D₀=1 and D₁=0. All counting formulas here assume finite sets.
+:::
+
+## Worked example
+
+::::example
+Of 60 requests, 24 have error A, 19 B, 15 C; intersections AB=8, AC=6, BC=5 and ABC=2. How many have at least one error?
+
+:::solution
+1. Initial sum 24+19+15=58.
+2. Subtract pair intersections 8+6+5=19 and add triple 2.
+3. 58−19+2=41; no error 60−41=19.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A pairwise intersection includes the triple intersection; do not substitute the exactly-two region unless changing the formula.
+:::
+
+## Check
+
+```quiz
+id: "ch5-l06-q1"
+prompt: "|A|=12, |B|=9, |A∩B|=4; union size?"
+explain: "12+9−4=17."
+```
+
+```quiz
+id: "ch5-l06-q2"
+prompt: "Sign of a four-way intersection in inclusion–exclusion?"
+explain: "(-1)^(4+1)=−1."
+choices: ["Positive","Zero","Negative"]
+```
+
+```quiz
+id: "ch5-l06-q3"
+prompt: "What is D₄?"
+explain: "24−24+12−4+1=9."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch5-l06-q4"
+prompt: "Among integers 1 through 20, how many are divisible by neither 2 nor 3?"
+explain: "20−(10+6−3)=7."
+```
+
+:::hint
+Count multiples of 2,3 and 6.
+:::
+:::hint
+Subtract the union size from 20.
+:::
+:::solution
+1. floor(20/2)=10; floor(20/3)=6; floor(20/6)=3.
+2. Union 13; complement 7.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Sign of j-fold intersection?** (-1)^(j+1).
+- **Complement counting?** Total minus unwanted.
+- **Derangement?** No object stays at its original position.
+:::
+
+```cards
+- {"id":"ch5-l06-c1","q":"Sign of j-fold intersection?","a":"(-1)^(j+1)."}
+- {"id":"ch5-l06-c2","q":"Complement counting?","a":"Total minus unwanted."}
+- {"id":"ch5-l06-c3","q":"Derangement?","a":"No object stays at its original position."}
+```
+
+@@@ lesson
+slug: "multisets"
+chapter: "ch5"
+minutes: 50
+source_ref: "MIT 6.1200J Spring 2024 Unit 5, Lectures 15–17; Levin DMOI 4e, Counting (topic references; original supplemental proofs)"
+concepts: ["multiset","multinomial-coefficient","stars-and-bars","weak-composition"]
+requires: ["inclusion-exclusion"]
+@@@
+@@@ fa
+title: "چندمجموعه‌ها، ستاره و میله و شمارش با تکرار"
+summary: "تکرار اشیای یکسان را در جایگشت از انتخاب با تکرار جدا کن. تناظر ستاره و میله و شرط‌های کران پایین را اثبات کن."
+objectives: ["تکرار اشیای یکسان را در جایگشت از انتخاب با تکرار جدا کن.","تناظر ستاره و میله و شرط‌های کران پایین را اثبات کن."]
+@@@
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch5-l07-p1"
+type: "tf"
+answer: true
+tags: ["multiset"]
+prompt: "آیا دو میله متوالی در ستاره و میله می‌تواند ظرف تهی نشان دهد؟"
+explain: "هیچ ستاره‌ای بین آن‌ها نیست."
+```
+
+:::reveal
+هیچ ستاره‌ای بین آن‌ها نیست.
+:::
+::::
+
+## شهود و بررسی بصری
+
+:::intuition
+وقتی فقط تعداد هر نوع مهم است، خروجی یک بردار فراوانی است. ستاره‌ها واحدها و میله‌ها مرز بین نوع‌ها هستند.
+:::
+
+:::stage
+```widget formula
+id: "ch5-l07-s1"
+tex: "\\binom{\\var{k}+\\var{n}-1}{\\var{n}-1}"
+params: {"k":[0,10,1,5],"n":[1,6,1,3]}
+caption: "k واحد یکسان را میان n ظرف متمایز توزیع کن؛ با تناظر ستاره و میله تعداد را به دست آور."
+alt: "k واحد یکسان را میان n ظرف متمایز توزیع کن؛ با تناظر ستاره و میله تعداد را به دست آور."
+```
+
+```diagram
+id: "ch5-l07-g1"
+view: [-5,5,-2,2]
+items: [{"text":"★","at":[-4,0]},{"text":"★","at":[-3,0]},{"text":"★","at":[-1,0]},{"text":"★","at":[1,0]},{"text":"★","at":[2,0]},{"segment":[[-2,-0.6],[-2,0.6]]},{"segment":[[0,-0.6],[0,0.6]]},{"text":"2","at":[-3.5,-1]},{"text":"1","at":[-1,-1]},{"text":"2","at":[1.5,-1]}]
+caption: "پنج ستاره، دو میله: بردار (2,1,2) برای سه ظرف."
+alt: "پنج ستاره، دو میله: بردار (2,1,2) برای سه ظرف."
+```
+
+:::
+
+## تعریف و روش
+
+:::definition
+چندمجموعه k عضوی از n نوع، بردار صحیح نامنفی $(x_1,\ldots,x_n)$ با مجموع k است. برای n≥1 و k≥0، تعداد جواب‌های $x_1+\cdots+x_n=k$ برابر $\binom{k+n-1}{n-1}=\binom{k+n-1}{k}$ است. اثبات تناظر: k ستاره و n−1 میله در یک رشته؛ شمار ستاره‌های میان میله‌ها xᵢ است، میله‌های متوالی ظرف تهی را نشان می‌دهند. انتخاب محل میله‌ها در k+n−1 جایگاه یکتا است. برای $x_i\ge l_i$ با lᵢ صحیح نامنفی، $y_i=x_i-l_i$؛ اگر k−Σlᵢ منفی است جواب صفر، وگرنه فرمول برای مجموع جدید. کران بالا را نمی‌توان صرفاً با همین فرمول اعمال کرد؛ از شمول و عدم شمول روی تخطی از کران استفاده کن. جدا از این مسئله، تعداد ترتیب‌های n شیء با فراوانی‌های ثابت r₁,…,rₛ (مجموع n)، $n!/\prod_i r_i!$ است؛ با برچسب‌گذاری موقت اشیای هم‌نوع و تقسیم بر تعداد ترتیب‌های برچسب‌های هم‌نوع اثبات می‌شود.
+:::
+
+## مثال حل‌شده
+
+::::example
+هشت واحد محاسباتی یکسان بین سه وظیفه متمایز تقسیم می‌شوند، هر وظیفه دست‌کم یک واحد و وظیفه اول حداکثر سه واحد. چند تخصیص؟
+
+:::solution
+1. yᵢ=xᵢ−1؛ مجموع y برابر ۵، y₁≤2.
+2. بدون کران بالا C(7,2)=21.
+3. تخطی y₁≥3: z₁=y₁−3؛ مجموع جدید ۲، تعداد C(4,2)=6.
+4. پاسخ 21−6=15.
+:::
+::::
+
+## دام رایج
+
+:::pitfall
+ستاره و میله برای اشیای یکسان و ظرف‌های متمایز است. اگر اشیا متمایز باشند، تخصیص بدون محدودیت n^k است؛ اگر ظرف‌ها نامتمایز باشند، مسئله افراز عددی متفاوت است.
+:::
+
+## سنجش
+
+```quiz
+id: "ch5-l07-q1"
+type: "numeric"
+answer: 15
+tags: ["multiset"]
+tol: 0.000001
+prompt: "چهار واحد یکسان بین سه ظرف متمایز بدون محدودیت؟"
+explain: "C(6,2)=15."
+```
+
+```quiz
+id: "ch5-l07-q2"
+type: "mcq"
+answer: 1
+tags: ["multiset"]
+prompt: "تعداد ترتیب‌های حروف A,A,B,B,C؟"
+explain: "5!/(2!2!)=30."
+choices: ["120","30","10"]
+```
+
+```quiz
+id: "ch5-l07-q3"
+type: "numeric"
+answer: 10
+tags: ["multiset"]
+tol: 0.000001
+prompt: "x₁+x₂+x₃=6 با هر xᵢ≥1 چند جواب دارد؟"
+explain: "مجموع جدید ۳؛ C(5,2)=10."
+```
+
+
+## تمرین
+
+::::exercise
+```quiz
+id: "ch5-l07-q4"
+type: "numeric"
+answer: 15
+tags: ["multiset"]
+tol: 0.000001
+prompt: "x₁+x₂+x₃=5 با xᵢ≥0 و x₁≤2 چند جواب؟"
+explain: "C(7,2)−C(4,2)=15."
+```
+
+:::hint
+ابتدا همه جواب‌های نامنفی را بشمار.
+:::
+:::hint
+جواب‌های x₁≥3 را با انتقال حذف کن.
+:::
+:::solution
+1. C(7,2)=21.
+2. تخطی: مجموع ۲؛ C(4,2)=6.
+3. 21−6=15.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- **ستاره و میله؟** k واحد یکسان و n ظرف متمایز: C(k+n−1,n−1).
+- **کران پایین؟** از هر متغیر حداقل را کم کن.
+- **ترتیب با تکرار ثابت؟** n! تقسیم بر حاصل‌ضرب فاکتوریل فراوانی‌ها.
+:::
+
+```cards
+- {"id":"ch5-l07-c1","kind":"why","q":"ستاره و میله؟","a":"k واحد یکسان و n ظرف متمایز: C(k+n−1,n−1)."}
+- {"id":"ch5-l07-c2","kind":"apply","q":"کران پایین؟","a":"از هر متغیر حداقل را کم کن."}
+- {"id":"ch5-l07-c3","kind":"apply","q":"ترتیب با تکرار ثابت؟","a":"n! تقسیم بر حاصل‌ضرب فاکتوریل فراوانی‌ها."}
+```
+
+@@@ en
+title: "Multisets, stars and bars, and repetition"
+summary: "Distinguish repeated-object arrangements from selection with replacement. Prove stars and bars and handle lower bounds."
+objectives: ["Distinguish repeated-object arrangements from selection with replacement.","Prove stars and bars and handle lower bounds."]
+@@@
+## Predict
+
+::::predict
+```quiz
+id: "ch5-l07-p1"
+prompt: "Can adjacent bars represent an empty box?"
+explain: "No stars lie between them."
+```
+
+:::reveal
+No stars lie between them.
+:::
+::::
+
+## Intuition and visual exploration
+
+:::intuition
+When only counts of types matter, the outcome is a frequency vector. Stars represent units and bars separate types.
+:::
+
+:::stage
+```widget formula
+id: "ch5-l07-s1"
+caption: "Distribute k identical units into n distinct boxes; count via stars and bars."
+alt: "Distribute k identical units into n distinct boxes; count via stars and bars."
+```
+
+```diagram
+id: "ch5-l07-g1"
+caption: "Five stars and two bars: vector (2,1,2) for three boxes."
+alt: "Five stars and two bars: vector (2,1,2) for three boxes."
+```
+
+:::
+
+## Definition and method
+
+:::definition
+A size-k multiset from n types is a nonnegative integer vector $(x_1,\ldots,x_n)$ summing to k. For n≥1,k≥0 the number of solutions of $x_1+\cdots+x_n=k$ is $\binom{k+n-1}{n-1}=\binom{k+n-1}{k}$. Bijection: arrange k stars and n−1 bars; counts of stars between bars give xᵢ, adjacent bars allow empty boxes. Choosing the bar positions among k+n−1 slots uniquely specifies the vector. For $x_i\ge l_i$ with nonnegative integer lᵢ, substitute $y_i=x_i-l_i$; if k−Σlᵢ is negative there are no solutions, otherwise use the formula with the new total. Upper bounds require more work, e.g. inclusion–exclusion on violations. Separately, arrangements of n objects with fixed multiplicities r₁,…,rₛ summing to n number $n!/\prod_i r_i!$; prove by temporarily labelling identical objects and dividing by the within-type label permutations.
+:::
+
+## Worked example
+
+::::example
+Distribute eight identical compute units among three distinct tasks, each at least one and the first at most three. How many allocations?
+
+:::solution
+1. Let yᵢ=xᵢ−1; sum y is five, y₁≤2.
+2. Without upper bound C(7,2)=21.
+3. Violations y₁≥3: z₁=y₁−3; new total two, C(4,2)=6.
+4. Answer 21−6=15.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Stars and bars assumes identical objects and distinguishable boxes. Distinct objects give n^k unrestricted assignments; indistinguishable boxes give a different integer partition problem.
+:::
+
+## Check
+
+```quiz
+id: "ch5-l07-q1"
+prompt: "Four identical units in three distinct unrestricted boxes?"
+explain: "C(6,2)=15."
+```
+
+```quiz
+id: "ch5-l07-q2"
+prompt: "Number of arrangements of A,A,B,B,C?"
+explain: "5!/(2!2!)=30."
+choices: ["120","30","10"]
+```
+
+```quiz
+id: "ch5-l07-q3"
+prompt: "How many solutions x₁+x₂+x₃=6 with all xᵢ≥1?"
+explain: "New total 3; C(5,2)=10."
+```
+
+
+## Practice
+
+::::exercise
+```quiz
+id: "ch5-l07-q4"
+prompt: "How many solutions x₁+x₂+x₃=5 with xᵢ≥0 and x₁≤2?"
+explain: "C(7,2)−C(4,2)=15."
+```
+
+:::hint
+Count all nonnegative solutions first.
+:::
+:::hint
+Subtract x₁≥3 by shifting.
+:::
+:::solution
+1. C(7,2)=21.
+2. Violations: total two, C(4,2)=6.
+3. 21−6=15.
+:::
+::::
+
+## Summary
+
+:::summary
+- **Stars and bars?** k identical units, n distinct boxes: C(k+n−1,n−1).
+- **Lower bound?** Subtract each lower bound.
+- **Arrangements with fixed multiplicities?** n! divided by product of multiplicity factorials.
+:::
+
+```cards
+- {"id":"ch5-l07-c1","q":"Stars and bars?","a":"k identical units, n distinct boxes: C(k+n−1,n−1)."}
+- {"id":"ch5-l07-c2","q":"Lower bound?","a":"Subtract each lower bound."}
+- {"id":"ch5-l07-c3","q":"Arrangements with fixed multiplicities?","a":"n! divided by product of multiplicity factorials."}
+```
+

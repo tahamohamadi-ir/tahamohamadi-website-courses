@@ -7,8 +7,9 @@ Original bilingual undergraduate course for mathematics, computer science, softw
 - Chapter 2: 7 authored lessons, 28 questions and 21 review cards per locale, 7 formula scenes and one Venn diagram, 29 new glossary terms.
 - Chapter 3: 6 authored lessons, 24 questions and 18 review cards per locale, 6 parameterized formulas and a full binary tree diagram; 22 new terms.
 - Chapter 4: 7 authored lessons, 28 questions and 21 review cards per locale, 7 parameterized formulas, 24 new terms.
-- Total: 27 lessons, 108 quizzes, 81 cards, 27 parameterized formulas and 2 diagrams per locale, 101 glossary terms, 4 written assessments and 4 Python labs.
-- Chapters 5–10: planned only. See [curriculum.json](curriculum.json). Target 67 lessons. The target may be revised after review.
+- Chapter 5: 7 lessons, 35 questions and 21 review cards per locale, 7 parameterized formulas and 4 diagrams; 23 new terms.
+- Total: 34 lessons, 143 quizzes, 102 cards, 34 parameterized formulas and 6 diagrams per locale, 124 glossary terms, 5 written assessments and 5 Python labs.
+- Chapters 6–10: planned only. See [curriculum.json](curriculum.json). Target 67 lessons. The target may be revised after review.
 - Source-only. Register the FA/EN course pair in CMS before merge; dry run requires an existing course row. New content remains draft until authorized publication. No public release claimed.
 
 ## Study method / روش مطالعه
@@ -22,3 +23,5 @@ Read the definition, manipulate the binary or integer inputs, reproduce the work
 [Chapter 3 written assessment](assessments/CH03-QUESTIONS.fa.md) · [English assessment](assessments/CH03-QUESTIONS.en.md) · [Induction lab](labs/induction_recursion_lab.py)
 
 [Chapter 4 written assessment](assessments/CH04-QUESTIONS.fa.md) · [English assessment](assessments/CH04-QUESTIONS.en.md) · [Number theory lab](labs/number_theory_lab.py)
+
+[Chapter 5 written assessment](assessments/CH05-QUESTIONS.fa.md) · [English assessment](assessments/CH05-QUESTIONS.en.md) · [Counting lab](labs/counting_lab.py)

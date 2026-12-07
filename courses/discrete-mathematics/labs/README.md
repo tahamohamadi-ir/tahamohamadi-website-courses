@@ -21,3 +21,9 @@ Run `python labs/induction_recursion_lab.py`. Expected S(5)=15, a₂=22, a₃=67
 Run `python labs/number_theory_lab.py` (standard library only). Extended Euclid, inverses, linear congruences, generalized two-modulus CRT and factorization are implemented from definitions. Bounded exhaustive comparisons verify results against enumeration and standard gcd/lcm. Extend the CRT to a list by merging pairs; prove the period invariant and test an inconsistent system. Use Python `pow(a,k,m)` for fast modular exponentiation and compare with repeated squaring. These pedagogical routines are not constant-time or suitable for production cryptography.
 
 الگوریتم ادغام چند پیمانه را بساز و دستگاه ناسازگار را آزمایش کن. تست متناهی جای اثبات را نمی‌گیرد و کد آموزشی برای رمزنگاری عملی مناسب نیست.
+
+## Counting and combinatorics / شمارش و ترکیبیات
+
+Run `python labs/counting_lab.py` using Python 3.10+ and its standard library. The lab compares exact formulas with exhaustive enumeration on small inputs, checks derangements, allocation vectors, binomial coefficients and the sharp pigeonhole bound. Extend it to compare bounded allocations using inclusion–exclusion, then explain why enumerating factorially many permutations is inappropriate for large n. Expected: C(7,3)=35, P(6,3)=120, D(5)=44, constrained allocations=15.
+
+تعداد جواب‌ها را با شمارش مستقیم و فرمول دقیق مقایسه کن؛ سپس کران بالای دو ظرف را به کمک شمول و عدم شمول اعمال کن. پیچیدگی شمارش تمام جایگشت‌ها را توضیح بده.
