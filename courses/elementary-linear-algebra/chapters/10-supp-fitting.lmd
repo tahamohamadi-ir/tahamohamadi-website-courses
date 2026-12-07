@@ -214,6 +214,50 @@ $2$. مؤلفهٔ ثابت برابر میانگین مشاهدات است چو�
 :::
 :::::
 
+```pylab
+id: ls-qr-lab
+title: "همین برازش را با پایتون اجرا کن"
+caption: "پیش از اجرا حدس بزن: اگر مشاهدهٔ سوم را از ۳ به ۹ تغییر دهی، a و b چه می‌شوند و آیا باقیمانده هنوز بر هر دو ستون عمود است؟ سپس y را عوض کن و دوباره اجرا کن."
+code: |
+  # Fit y = a + b*t to three points with QR (classical Gram-Schmidt).
+  t = [-1, 0, 1]
+  y = [0, 3, 3]
+
+  def dot(u, v):
+      return sum(p * q for p, q in zip(u, v))
+
+  def norm(u):
+      return dot(u, u) ** 0.5
+
+  # The two columns of A: ones and t.
+  a1 = [1] * len(t)
+  a2 = t
+
+  r11 = norm(a1)
+  q1 = [v / r11 for v in a1]
+  r12 = dot(q1, a2)
+  w = [v - r12 * q for v, q in zip(a2, q1)]
+  r22 = norm(w)
+  q2 = [v / r22 for v in w]
+
+  # Back substitution on R x = Q^T y.
+  b = dot(q2, y) / r22
+  a = (dot(q1, y) - r12 * b) / r11
+
+  residual = [yi - (a + b * ti) for ti, yi in zip(t, y)]
+  print(f"a = {a:.3f}")
+  print(f"b = {b:.3f}")
+  print("residual =", ", ".join(f"{r:.3f}" for r in residual))
+  print(f"sum of squares = {dot(residual, residual):.3f}")
+  print(f"column checks: {abs(dot(a1, residual)):.3f} {abs(dot(a2, residual)):.3f}")
+output: |
+  a = 2.000
+  b = 1.500
+  residual = -0.500, 1.000, -0.500
+  sum of squares = 1.500
+  column checks: 0.000 0.000
+```
+
 :::pitfall
 تشکیل صریح $A^\mathsf{T}A$ عدد وضعیت ۲-نرمی را برای ستون‌های مستقل مربع می‌کند. برای محاسبهٔ عددی QR گزینهٔ مناسب‌تری است و کاهش رتبه به تحلیل جداگانه نیاز دارد.
 :::
@@ -473,6 +517,12 @@ $2$. The constant coefficient is the mean outcome because the time column is cen
 
 :::
 :::::
+
+```pylab
+id: ls-qr-lab
+title: "Run the same fit in Python"
+caption: "Predict before you run: if the third observation changes from 3 to 9, what happens to a and b, and is the residual still orthogonal to both columns? Then edit y and run again."
+```
 
 :::pitfall
 Forming $A^\mathsf{T}A$ squares the 2-norm condition number for independent columns. QR avoids that step. Rank deficiency needs additional care.
