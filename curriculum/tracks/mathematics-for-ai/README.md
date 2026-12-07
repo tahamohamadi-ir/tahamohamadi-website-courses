@@ -11,7 +11,7 @@ Canonical course order: [learning path](../../learning-paths/mathematics-for-ai.
 | 3 | elementary-linear-algebra | None (diagnostic entry recommended) | authored |
 | 4 | calculus | None (diagnostic entry recommended) | authored |
 | 5 | statistics-and-probability | None (diagnostic entry recommended) | authored |
-| 6 | numerical-methods | elementary-linear-algebra, calculus | planned |
+| 6 | numerical-methods | elementary-linear-algebra, calculus | chapter 1 drafted |
 | 7 | mathematical-optimization | elementary-linear-algebra, calculus | planned |
 | 8 | information-theory | statistics-and-probability | planned |
 | 9 | stochastic-processes | statistics-and-probability, elementary-linear-algebra | planned |
@@ -44,3 +44,7 @@ Existing lesson pointers were verified in the prior inventory on main 85f1d5d; s
 5. Promote complete reviewed drafts only through approved release gates; verify both public locales. Frontend path UI is a separate task, not created by this JSON.
 
 No operational settings, CMS data, catalog status or published course source modified in this batch.
+
+
+## Numerical methods continuation
+Six original bilingual lessons in chapter 1; [draft](../../drafts/numerical-methods/README.md). Bridge [structural audit](../../drafts/mathematical-prerequisites/review/FULL-DRAFT-STRUCTURAL-AUDIT.md) complete at parent, release gates open. Next chapter 2 problem-conditioning-and-sensitivity.

@@ -1,0 +1,1612 @@
+@@@ bundle
+version: 2
+course: "numerical-methods"
+@@@
+@@@ chapter
+slug: "ch1"
+position: 1
+source_ref: "FNC §§1.1–1.2; Python tutorial §15 and math reference"
+@@@
+@@@ fa
+title: "ممیز شناور و خطا"
+summary: "نمایش محدود، گردکردن، خطا و آزمایش محاسبات عددی."
+@@@
+@@@ en
+title: "Floating point and error"
+summary: "Finite representation, rounding, errors and numerical experiments."
+@@@
+@@@ lesson
+slug: "binary-floating-point-representation"
+chapter: "ch1"
+minutes: 45
+source_ref: "Driscoll & Braun, FNC §1.1; Python tutorial §15"
+concepts: ["binary-fraction","floating-point","significand","exponent"]
+requires: []
+@@@
+@@@ fa
+title: "نمایش دودویی و ممیز شناور"
+summary: "چرا در یک برنامه ۰٫۱+۰٫۲ ممکن است برابر ۰٫۳ نباشد؟ رایانه همه اعداد حقیقی را با تعداد متناهی بیت نگه نمی‌دارد."
+objectives: ["کسر دودویی را به عدد حقیقی تبدیل کن.","عدد نرمال را با مانتیسا و نما بخوان.","توضیح بده چرا ۰٫۱ دقیق ذخیره نمی‌شود."]
+@@@
+چرا در یک برنامه ۰٫۱+۰٫۲ ممکن است برابر ۰٫۳ نباشد؟ رایانه همه اعداد حقیقی را با تعداد متناهی بیت نگه نمی‌دارد.
+
+## پیش‌بینی
+
+:::predict[هر کسر ده‌دهی در دودویی متناهی است.]
+```quiz
+id: "ch1-l01-p1"
+type: "tf"
+answer: false
+prompt: "هر کسر ده‌دهی در دودویی متناهی است."
+explain: "۱/۱۰ عامل ۵ در مخرج دارد."
+```
+
+:::reveal
+۱/۱۰ عامل ۵ در مخرج دارد.
+:::
+:::
+
+## شهود و بررسی
+
+مدل آموزشی با سه بیت کسر: b را از ۰ تا ۷ تغییر بده و مقدار (1+b/8)2^e را ببین. e را یک واحد زیاد کن؛ فاصله مقادیر دو برابر می‌شود. خطوط افقی فقط سطح مقادیرند.
+
+:::stage
+```widget plot
+id: "ch1-l01-s1"
+fns: ["2^e","(1+b/8)*2^e"]
+params: {"e":[-3,3,1,1],"b":[0,7,1,3]}
+x: [0,1]
+y: [0,16]
+caption: "مدل آموزشی با سه بیت کسر: b را از ۰ تا ۷ تغییر بده و مقدار (1+b/8)2^e را ببین. e را یک واحد زیاد کن؛ فاصله مقادیر دو برابر می‌شود. خطوط افقی فقط سطح مقادیرند."
+alt: "مدل آموزشی با سه بیت کسر: b را از ۰ تا ۷ تغییر بده و مقدار (1+b/8)2^e را ببین. e را یک واحد زیاد کن؛ فاصله مقادیر دو برابر می‌شود. خطوط افقی فقط سطح مقادیرند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+کسر دودویی با $m$ بیت کسری مجموع $\sum_{j=1}^m b_j2^{-j}$ با $b_j\in\{0,1\}$ است. کسر گویای کاهش‌یافته در مبنای ۲ دقیقاً زمانی نمایش متناهی دارد که مخرج آن توانی از ۲ باشد؛ در یک قالب محدود، تعداد بیت و دامنه نما نیز باید کافی باشد. عدد نرمال غیرصفر به شکل $(-1)^s(1+f)2^e$ است، که $f$ بخش کسری دودویی و $e$ نمای صحیح است. در binary64 معمول IEEE 754، ۱ بیت علامت، ۱۱ بیت میدان نما و ۵۲ بیت کسر وجود دارد؛ دقت اعداد نرمال ۵۳ بیت معنی‌دار است. صفر، زیرنرمال و مقادیر ویژه قواعد دیگری دارند. این نمایش با ممیز ثابت متفاوت است. $1/10$ مخرج دارای عامل ۵ دارد، پس نمایش دودویی متناهی ندارد.
+:::
+
+## مثال حل‌شده
+
+::::example
+عدد دودویی 10.011 را به ده‌دهی تبدیل کن.
+
+:::solution
+1. بخش صحیح ۲ است.
+2. بخش کسری ۰/۲+۱/۴+۱/۸=۳/۸.
+3. نتیجه ۲٫۳۷۵ = 1.0011₂×2¹ است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+۵۲ بیت ذخیره‌شده را با ۵۳ بیت دقت اعداد نرمال اشتباه نگیر. چاپ ۰٫۱ تضمین نمی‌کند مقدار ذخیره‌شده دقیقاً یک‌دهم باشد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch1-l01-q1"
+type: "mcq"
+answer: 1
+prompt: "کدام کسر دقیقاً نمایش دودویی متناهی دارد؟"
+choices: ["۱/۵","۳/۸","۱/۳"]
+explain: "۸ توان دو است."
+```
+
+```quiz
+id: "ch1-l01-q2"
+type: "numeric"
+answer: 2.75
+tol: 0.000001
+prompt: "مقدار 10.11₂؟"
+explain: "۲+۱/۲+۱/۴=۲٫۷۵."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch1-l01-q3"
+type: "numeric"
+answer: 3.5
+tol: 0.000001
+prompt: "در مدل سه بیت کسری، b=6 و e=1؛ مقدار؟"
+explain: "(۱+۶/۸)×۲=۳٫۵."
+```
+
+:::hint
+ابتدا ۶/۸ را حساب کن.
+:::
+
+:::hint
+۱ اضافه و در ۲ ضرب کن.
+:::
+:::solution
+(۱+۶/۸)×۲=۳٫۵.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- شرط کسر دودویی متناهی؟ مخرج کاهش‌یافته توان دو.
+- دقت نرمال binary64؟ ۵۳ بیت معنی‌دار.
+- نمایش نرمال؟ علامت × معنی‌دار × توان دو.
+:::
+
+```cards
+- id: ch1-l01-c1
+  kind: why
+  q: "شرط کسر دودویی متناهی؟"
+  a: "مخرج کاهش‌یافته توان دو."
+- id: ch1-l01-c2
+  kind: apply
+  q: "دقت نرمال binary64؟"
+  a: "۵۳ بیت معنی‌دار."
+- id: ch1-l01-c3
+  kind: apply
+  q: "نمایش نرمال؟"
+  a: "علامت × معنی‌دار × توان دو."
+```
+
+## منابع و ادامه
+
+- [Driscoll & Braun, FNC §1.1](https://fncbook.com/floating-point/)
+- [Python tutorial §15](https://docs.python.org/3/tutorial/floatingpoint.html)
+- درس بعد: گردکردن، ULP و دقت ماشین.
+
+@@@ en
+title: "Binary and floating-point representation"
+summary: "Why might 0.1+0.2 differ from 0.3 in a program? A finite bit representation cannot store every real number."
+objectives: ["Convert a binary fraction to a real value.","Read a normalized number from significand and exponent.","Explain why 0.1 is not exactly stored."]
+@@@
+Why might 0.1+0.2 differ from 0.3 in a program? A finite bit representation cannot store every real number.
+
+## Predict
+
+:::predict[Every decimal fraction terminates in binary.]
+```quiz
+id: "ch1-l01-p1"
+prompt: "Every decimal fraction terminates in binary."
+explain: "1/10 has denominator factor five."
+```
+
+:::reveal
+1/10 has denominator factor five.
+:::
+:::
+
+## Intuition and exploration
+
+Toy model with three fraction bits: vary b from 0 to 7 to see (1+b/8)2^e. Increase e by one; spacing doubles. Horizontal lines represent value levels.
+
+:::stage
+```widget plot
+id: "ch1-l01-s1"
+caption: "Toy model with three fraction bits: vary b from 0 to 7 to see (1+b/8)2^e. Increase e by one; spacing doubles. Horizontal lines represent value levels."
+alt: "Toy model with three fraction bits: vary b from 0 to 7 to see (1+b/8)2^e. Increase e by one; spacing doubles. Horizontal lines represent value levels."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+A binary fraction with $m$ fractional bits equals $\sum_{j=1}^m b_j2^{-j}$ with $b_j\in\{0,1\}$. A reduced rational has a finite base-two expansion exactly when its denominator is a power of two; a bounded format additionally needs sufficient precision and exponent range. A nonzero normal number has form $(-1)^s(1+f)2^e$, with binary fractional part $f$ and integer exponent $e$. Common IEEE 754 binary64 has one sign bit, 11 exponent-field bits and 52 fraction bits; normal precision is 53 significant bits. Zero, subnormals and special values follow other rules. This differs from fixed-point representation. The denominator of $1/10$ contains a factor five, so its binary expansion does not terminate.
+:::
+
+## Worked example
+
+::::example
+Convert binary 10.011 to decimal.
+
+:::solution
+1. Integer part is 2.
+2. Fractional part is 0/2+1/4+1/8=3/8.
+3. Result: 2.375 = 1.0011₂×2¹.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not confuse 52 stored fraction bits with 53 significant bits for normals. Printing 0.1 does not prove that the stored value is exactly one tenth.
+:::
+
+## Checks
+
+```quiz
+id: "ch1-l01-q1"
+prompt: "Which fraction has a finite binary expansion?"
+choices: ["1/5","3/8","1/3"]
+explain: "Eight is a power of two."
+```
+
+```quiz
+id: "ch1-l01-q2"
+prompt: "Value of 10.11₂?"
+explain: "2+1/2+1/4=2.75."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch1-l01-q3"
+prompt: "In the three-fraction-bit model, b=6 and e=1; value?"
+explain: "(1+6/8)×2=3.5."
+```
+
+:::hint
+Compute 6/8 first.
+:::
+
+:::hint
+Add one and multiply by two.
+:::
+:::solution
+(1+6/8)×2=3.5.
+:::
+::::
+
+## Active review
+
+:::summary
+- Finite binary fraction condition? Reduced denominator a power of two.
+- Normal binary64 precision? 53 significant bits.
+- Normal representation? Sign × significand × power of two.
+:::
+
+```cards
+- id: ch1-l01-c1
+  q: "Finite binary fraction condition?"
+  a: "Reduced denominator a power of two."
+- id: ch1-l01-c2
+  q: "Normal binary64 precision?"
+  a: "53 significant bits."
+- id: ch1-l01-c3
+  q: "Normal representation?"
+  a: "Sign × significand × power of two."
+```
+
+## References and next steps
+
+- [Driscoll & Braun, FNC §1.1](https://fncbook.com/floating-point/)
+- [Python tutorial §15](https://docs.python.org/3/tutorial/floatingpoint.html)
+- Next: Rounding, ULP and unit roundoff.
+
+@@@ lesson
+slug: "rounding-ulp-and-unit-roundoff"
+chapter: "ch1"
+minutes: 45
+source_ref: "Driscoll & Braun, FNC §1.1; Python tutorial §15; Python math reference"
+concepts: ["rounding","machine-epsilon","unit-roundoff","ulp"]
+requires: ["binary-floating-point-representation"]
+@@@
+@@@ fa
+title: "گردکردن، ULP و دقت ماشین"
+summary: "افزودن یک مقدار کوچک به عدد بزرگ همیشه آن را تغییر نمی‌دهد. فاصله اعداد قابل نمایش ثابت نیست."
+objectives: ["فاصله اعداد مجاور را در یک بازه حساب کن.","اپسیلون ماشین را از کران گردکردن جدا کن.","گردکردن به نزدیک‌ترین و گره زوج را توضیح بده."]
+@@@
+افزودن یک مقدار کوچک به عدد بزرگ همیشه آن را تغییر نمی‌دهد. فاصله اعداد قابل نمایش ثابت نیست.
+
+## پیش‌بینی
+
+:::predict[فاصله اعداد ممیز شناور در همه مقیاس‌ها ثابت است.]
+```quiz
+id: "ch1-l02-p1"
+type: "tf"
+answer: false
+prompt: "فاصله اعداد ممیز شناور در همه مقیاس‌ها ثابت است."
+explain: "با افزایش نمای دودویی فاصله بزرگ‌تر می‌شود."
+```
+
+:::reveal
+با افزایش نمای دودویی فاصله بزرگ‌تر می‌شود.
+:::
+:::
+
+## شهود و بررسی
+
+در مدل p=4، خط اول فاصله و خط دوم نیم‌فاصله است. نما را یک واحد افزایش بده؛ هر دو دو برابر می‌شوند.
+
+:::stage
+```widget plot
+id: "ch1-l02-s1"
+fns: ["2^(e-3)","2^(e-4)"]
+params: {"e":[-4,4,1,0]}
+x: [0,1]
+y: [0,2.1]
+caption: "در مدل p=4، خط اول فاصله و خط دوم نیم‌فاصله است. نما را یک واحد افزایش بده؛ هر دو دو برابر می‌شوند."
+alt: "در مدل p=4، خط اول فاصله و خط دوم نیم‌فاصله است. نما را یک واحد افزایش بده؛ هر دو دو برابر می‌شوند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای دقت $p$ بیت معنی‌دار، فاصله نرمال‌ها در بازه $[2^e,2^{e+1})$ برابر $2^{e-(p-1)}$ است. در این درس $\epsilon=2^{1-p}$ فاصله ۱ تا عدد بعدی، و $u=\epsilon/2=2^{-p}$ کران نسبی واحد گردکردن در حالت نزدیک‌ترین است. بعضی منابع نام epsilon را برای u به کار می‌برند؛ قرارداد را اعلام کن. ULP در اینجا فاصله رو به بالا برای عدد مثبت نرمال درون بازه است؛ نزدیک مرزها فاصله جهت پایین می‌تواند متفاوت باشد. در مدل استاندارد، اگر نتیجه دقیق غیرصفر در دامنه نرمال و بدون overflow باشد، $fl(z)=z(1+\delta)$ با $|\delta|\le u$. در حالت نیمه دقیق، ties-to-even گزینه‌ای را انتخاب می‌کند که کم‌ارزش‌ترین بیت معنی‌دارش زوج (صفر) است.
+:::
+
+## مثال حل‌شده
+
+::::example
+در مدل p=4 و e=3، فاصله و گردکردن ۹٫۵ را بیاب.
+
+:::solution
+1. فاصله ۲^(۳−۳)=۱؛ اعداد ۸ تا ۱۵ صحیح‌اند.
+2. ۹٫۵ میان ۹ و ۱۰ است.
+3. ۱۰ معنی‌دار 1010₂ دارد و بیت آخر صفر است؛ پس ۱۰ انتخاب می‌شود.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+کران نسبی u برای زیرنرمال‌ها یا سرریز بدون بررسی معتبر نیست. افزایش دقت همیشه به معنای افزایش دامنه نما نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch1-l02-q1"
+type: "mcq"
+answer: 1
+prompt: "در قرارداد این درس u چند برابر ε است؟"
+choices: ["۲","۱/۲","۱"]
+explain: "گردکردن به نزدیک‌ترین حداکثر نیم‌فاصله است."
+```
+
+```quiz
+id: "ch1-l02-q2"
+type: "numeric"
+answer: 0.125
+tol: 0.000001
+prompt: "ε برای p=4؟"
+explain: "۲^(۱−۴)=۱/۸."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch1-l02-q3"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "فاصله برای p=4,e=4؟"
+explain: "۲^(۴−۳)=۲."
+```
+
+:::hint
+از ۲^(e−p+1) استفاده کن.
+:::
+
+:::hint
+توان برابر یک است.
+:::
+:::solution
+۲^(۴−۳)=۲.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- ε در این درس؟ فاصله ۱ تا عدد بعدی.
+- u؟ نصف ε در گردکردن نزدیک‌ترین.
+- شرط کران نسبی؟ نتیجه غیرصفر نرمال و بدون سرریز.
+:::
+
+```cards
+- id: ch1-l02-c1
+  kind: why
+  q: "ε در این درس؟"
+  a: "فاصله ۱ تا عدد بعدی."
+- id: ch1-l02-c2
+  kind: apply
+  q: "u؟"
+  a: "نصف ε در گردکردن نزدیک‌ترین."
+- id: ch1-l02-c3
+  kind: apply
+  q: "شرط کران نسبی؟"
+  a: "نتیجه غیرصفر نرمال و بدون سرریز."
+```
+
+## منابع و ادامه
+
+- [Driscoll & Braun, FNC §1.1](https://fncbook.com/floating-point/)
+- [Python tutorial §15](https://docs.python.org/3/tutorial/floatingpoint.html)
+- [Python math reference](https://docs.python.org/3/library/math.html)
+- درس بعد: خطای مطلق، نسبی و قطع تقریب.
+
+@@@ en
+title: "Rounding, ULP and unit roundoff"
+summary: "Adding a small number to a large one need not change it. Representable spacing is not constant."
+objectives: ["Compute adjacent spacing within a binade.","Distinguish machine epsilon from the rounding bound.","Explain round-to-nearest and ties-to-even."]
+@@@
+Adding a small number to a large one need not change it. Representable spacing is not constant.
+
+## Predict
+
+:::predict[Floating-point spacing is constant at all scales.]
+```quiz
+id: "ch1-l02-p1"
+prompt: "Floating-point spacing is constant at all scales."
+explain: "Spacing grows with binary exponent."
+```
+
+:::reveal
+Spacing grows with binary exponent.
+:::
+:::
+
+## Intuition and exploration
+
+In the p=4 toy model, the first level is spacing, the second half-spacing. Increase exponent by one; both double.
+
+:::stage
+```widget plot
+id: "ch1-l02-s1"
+caption: "In the p=4 toy model, the first level is spacing, the second half-spacing. Increase exponent by one; both double."
+alt: "In the p=4 toy model, the first level is spacing, the second half-spacing. Increase exponent by one; both double."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+With $p$ significant bits, normal spacing in $[2^e,2^{e+1})$ is $2^{e-(p-1)}$. Here $\epsilon=2^{1-p}$ denotes the gap above one, and $u=\epsilon/2=2^{-p}$ is the unit-roundoff relative bound for nearest rounding. Some sources use epsilon for u; state the convention. ULP here means upward spacing for a positive normal within a binade; downward spacing can differ at boundaries. Under the standard model, for a nonzero exact result in the normal range without overflow, $fl(z)=z(1+\delta)$ with $|\delta|\le u$. At an exact midpoint, ties-to-even chooses the option whose least significant significand bit is zero.
+:::
+
+## Worked example
+
+::::example
+In a p=4, e=3 model, find spacing and round 9.5.
+
+:::solution
+1. Spacing is 2^(3−3)=1; values 8 through 15 are integers.
+2. 9.5 lies midway between 9 and 10.
+3. 10 has significand 1010₂ with trailing zero; select 10.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+The relative bound u cannot be assumed for subnormals or overflow. Increased precision does not automatically increase exponent range.
+:::
+
+## Checks
+
+```quiz
+id: "ch1-l02-q1"
+prompt: "In this lesson's convention, u is what fraction of ε?"
+choices: ["2","1/2","1"]
+explain: "Nearest rounding has at most half-gap error."
+```
+
+```quiz
+id: "ch1-l02-q2"
+prompt: "ε for p=4?"
+explain: "2^(1−4)=1/8."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch1-l02-q3"
+prompt: "Spacing for p=4,e=4?"
+explain: "2^(4−3)=2."
+```
+
+:::hint
+Use 2^(e−p+1).
+:::
+
+:::hint
+The exponent is one.
+:::
+:::solution
+2^(4−3)=2.
+:::
+::::
+
+## Active review
+
+:::summary
+- ε here? Gap from one to the next value.
+- u? Half ε under nearest rounding.
+- Relative bound conditions? Nonzero normal-range result without overflow.
+:::
+
+```cards
+- id: ch1-l02-c1
+  q: "ε here?"
+  a: "Gap from one to the next value."
+- id: ch1-l02-c2
+  q: "u?"
+  a: "Half ε under nearest rounding."
+- id: ch1-l02-c3
+  q: "Relative bound conditions?"
+  a: "Nonzero normal-range result without overflow."
+```
+
+## References and next steps
+
+- [Driscoll & Braun, FNC §1.1](https://fncbook.com/floating-point/)
+- [Python tutorial §15](https://docs.python.org/3/tutorial/floatingpoint.html)
+- [Python math reference](https://docs.python.org/3/library/math.html)
+- Next: Absolute, relative and truncation errors.
+
+@@@ lesson
+slug: "absolute-relative-and-truncation-errors"
+chapter: "ch1"
+minutes: 45
+source_ref: "Driscoll & Braun, FNC §1.1; Driscoll & Braun, FNC §1.2; Python math reference"
+concepts: ["absolute-error","relative-error","truncation-error","roundoff-error"]
+requires: ["rounding-ulp-and-unit-roundoff"]
+@@@
+@@@ fa
+title: "خطای مطلق، نسبی و قطع تقریب"
+summary: "خطای ۰٫۰۱ برای یک اندازه‌گیری نزدیک ۱۰۰۰ با همان خطا برای مقدار ۰٫۰۲ یکسان تفسیر نمی‌شود."
+objectives: ["خطاهای مطلق و نسبی را حساب کن.","برای مرجع صفر معیار معتبر انتخاب کن.","خطای قطع تقریب و گردکردن را جدا کن."]
+@@@
+خطای ۰٫۰۱ برای یک اندازه‌گیری نزدیک ۱۰۰۰ با همان خطا برای مقدار ۰٫۰۲ یکسان تفسیر نمی‌شود.
+
+## پیش‌بینی
+
+:::predict[خطای نسبی در مرجع صفر همیشه صفر است.]
+```quiz
+id: "ch1-l03-p1"
+type: "tf"
+answer: false
+prompt: "خطای نسبی در مرجع صفر همیشه صفر است."
+explain: "تقسیم بر صفر تعریف نشده است."
+```
+
+:::reveal
+تقسیم بر صفر تعریف نشده است.
+:::
+:::
+
+## شهود و بررسی
+
+خطای مطلق را ۰٫۰۱ ثابت بگیر. k را کم کن و افزایش خطای نسبی را ببین. دو منحنی واحد متفاوت دارند و فقط مقدار عددی مقایسه می‌شود.
+
+:::stage
+```widget plot
+id: "ch1-l03-s1"
+fns: ["0.01","0.01/x"]
+x: [0.02,2]
+y: [0,0.6]
+params: {"k":[0.1,2,0.1,1]}
+points: [["k","0.01/k","P"]]
+caption: "خطای مطلق را ۰٫۰۱ ثابت بگیر. k را کم کن و افزایش خطای نسبی را ببین. دو منحنی واحد متفاوت دارند و فقط مقدار عددی مقایسه می‌شود."
+alt: "خطای مطلق را ۰٫۰۱ ثابت بگیر. k را کم کن و افزایش خطای نسبی را ببین. دو منحنی واحد متفاوت دارند و فقط مقدار عددی مقایسه می‌شود."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+با مرجع $x$ و تقریب $\hat x$، خطای مطلق $|\hat x-x|$ و برای $x\ne0$ خطای نسبی $|\hat x-x|/|x|$ است. درصد خطا صد برابر خطای نسبی است. اگر مرجع صفر باشد، خطای نسبی تعریف نمی‌شود؛ از معیار مطلق با واحد یا مقیاس مرجع مستقل استفاده کن. خطای گردکردن از نمایش و عملیات محدود می‌آید؛ خطای قطع تقریب از جایگزینی یک فرایند دقیق با تقریب متناهی، مثلاً حذف جمله‌های سری. خطای داده و مدل نیز جداگانه‌اند. برای مقایسه اعداد محدود، معیار ترکیبی $|a-b|\le\max(\tau_a,\tau_r\max(|a|,|b|))$ مفید است؛ آستانه‌ها باید متناسب با مسئله انتخاب شوند. این معیار در Python با isclose سازگار است و تضمین دقت واقعی نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+مرجع ۰٫۰۴ و تقریب ۰٫۰۳۸ است.
+
+:::solution
+1. خطای مطلق ۰٫۰۰۲ است.
+2. خطای نسبی ۰٫۰۰۲/۰٫۰۴=۰٫۰۵.
+3. درصد خطا ۵٪ است؛ دقت مطلق به واحد بستگی دارد.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+خطای نسبی کوچک وقتی مرجع معتبر نیست، مدرک درستی مدل نیست. نزدیک صفر نباید بی‌دلیل مخرج را با عدد دلخواه جایگزین کرد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch1-l03-q1"
+type: "mcq"
+answer: 0
+prompt: "حذف جمله‌های یک سری موجب چه نوع خطایی می‌شود؟"
+choices: ["قطع تقریب","فقط گردکردن","هیچ خطا"]
+explain: "تقریب متناهی، خطای قطع دارد."
+```
+
+```quiz
+id: "ch1-l03-q2"
+type: "numeric"
+answer: 0.2
+tol: 0.000001
+prompt: "مرجع ۵ و تقریب ۴؛ خطای نسبی؟"
+explain: "۱/۵=۰٫۲."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch1-l03-q3"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "مرجع ۵۰ و تقریب ۴۹؛ درصد خطا؟"
+explain: "۱/۵۰×۱۰۰=۲."
+```
+
+:::hint
+اختلاف مطلق را حساب کن.
+:::
+
+:::hint
+بر ۵۰ تقسیم و در ۱۰۰ ضرب کن.
+:::
+:::solution
+۱/۵۰×۱۰۰=۲.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- خطای مطلق؟ قدر مطلق اختلاف.
+- خطای نسبی؟ خطای مطلق بر قدر مطلق مرجع ناصفر.
+- قطع تقریب؟ خطا از محدود کردن روش دقیق.
+:::
+
+```cards
+- id: ch1-l03-c1
+  kind: why
+  q: "خطای مطلق؟"
+  a: "قدر مطلق اختلاف."
+- id: ch1-l03-c2
+  kind: apply
+  q: "خطای نسبی؟"
+  a: "خطای مطلق بر قدر مطلق مرجع ناصفر."
+- id: ch1-l03-c3
+  kind: apply
+  q: "قطع تقریب؟"
+  a: "خطا از محدود کردن روش دقیق."
+```
+
+## منابع و ادامه
+
+- [Driscoll & Braun, FNC §1.1](https://fncbook.com/floating-point/)
+- [Driscoll & Braun, FNC §1.2](https://fncbook.com/conditioning/)
+- [Python math reference](https://docs.python.org/3/library/math.html)
+- درس بعد: دامنه نمایش، سرریز و زیرریز.
+
+@@@ en
+title: "Absolute, relative and truncation errors"
+summary: "An error of 0.01 has different implications near 1000 and near 0.02."
+objectives: ["Compute absolute and relative errors.","Choose valid metrics for zero references.","Distinguish truncation and rounding errors."]
+@@@
+An error of 0.01 has different implications near 1000 and near 0.02.
+
+## Predict
+
+:::predict[Relative error at zero reference is always zero.]
+```quiz
+id: "ch1-l03-p1"
+prompt: "Relative error at zero reference is always zero."
+explain: "Division by zero is undefined."
+```
+
+:::reveal
+Division by zero is undefined.
+:::
+:::
+
+## Intuition and exploration
+
+Hold absolute error at 0.01. Decrease k and observe the relative error rise. The curves have different units; only numeric magnitudes are compared.
+
+:::stage
+```widget plot
+id: "ch1-l03-s1"
+caption: "Hold absolute error at 0.01. Decrease k and observe the relative error rise. The curves have different units; only numeric magnitudes are compared."
+alt: "Hold absolute error at 0.01. Decrease k and observe the relative error rise. The curves have different units; only numeric magnitudes are compared."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For reference $x$ and approximation $\hat x$, absolute error is $|\hat x-x|$, and for $x\ne0$, relative error is $|\hat x-x|/|x|$. Percentage error is relative error times 100. At zero reference relative error is undefined; use a unit-aware absolute criterion or independent reference scale. Roundoff comes from finite representation and arithmetic; truncation error comes from replacing an exact process with a finite approximation, e.g. dropping series terms. Data and model errors are separate. A useful finite-number comparison is $|a-b|\le\max(\tau_a,\tau_r\max(|a|,|b|))$; choose tolerances to suit the problem. This matches Python isclose and does not guarantee true accuracy.
+:::
+
+## Worked example
+
+::::example
+Reference is 0.04 and approximation 0.038.
+
+:::solution
+1. Absolute error is 0.002.
+2. Relative error is 0.002/0.04=0.05.
+3. Percentage error is 5%; absolute accuracy depends on units.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A small relative error against an unreliable reference is not proof of model correctness. Near zero, do not silently replace the denominator with an arbitrary constant.
+:::
+
+## Checks
+
+```quiz
+id: "ch1-l03-q1"
+prompt: "Dropping terms of a series causes which error?"
+choices: ["Truncation","Only roundoff","No error"]
+explain: "Finite approximation introduces truncation error."
+```
+
+```quiz
+id: "ch1-l03-q2"
+prompt: "Reference 5, approximation 4; relative error?"
+explain: "1/5=0.2."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch1-l03-q3"
+prompt: "Reference 50, approximation 49; percentage error?"
+explain: "1/50×100=2."
+```
+
+:::hint
+Compute absolute difference.
+:::
+
+:::hint
+Divide by 50 and multiply by 100.
+:::
+:::solution
+1/50×100=2.
+:::
+::::
+
+## Active review
+
+:::summary
+- Absolute error? Magnitude of difference.
+- Relative error? Absolute error divided by nonzero reference magnitude.
+- Truncation? Error from a finite approximation of an exact process.
+:::
+
+```cards
+- id: ch1-l03-c1
+  q: "Absolute error?"
+  a: "Magnitude of difference."
+- id: ch1-l03-c2
+  q: "Relative error?"
+  a: "Absolute error divided by nonzero reference magnitude."
+- id: ch1-l03-c3
+  q: "Truncation?"
+  a: "Error from a finite approximation of an exact process."
+```
+
+## References and next steps
+
+- [Driscoll & Braun, FNC §1.1](https://fncbook.com/floating-point/)
+- [Driscoll & Braun, FNC §1.2](https://fncbook.com/conditioning/)
+- [Python math reference](https://docs.python.org/3/library/math.html)
+- Next: Representable range, overflow and underflow.
+
+@@@ lesson
+slug: "range-overflow-underflow-and-special-values"
+chapter: "ch1"
+minutes: 40
+source_ref: "Driscoll & Braun, FNC §1.1; Python tutorial §15; Python math reference"
+concepts: ["overflow","underflow","subnormal","nan"]
+requires: ["rounding-ulp-and-unit-roundoff"]
+@@@
+@@@ fa
+title: "دامنه نمایش، سرریز و زیرریز"
+summary: "یک محاسبه می‌تواند به بی‌نهایت یا صفر برسد حتی وقتی نتیجه ریاضی متناهی و ناصفر است."
+objectives: ["دقت و دامنه نما را جدا کن.","زیرنرمال، صفر و بی‌نهایت را متمایز کن.","مقادیر نامعتبر را پیش از ادامه محاسبه تشخیص بده."]
+@@@
+یک محاسبه می‌تواند به بی‌نهایت یا صفر برسد حتی وقتی نتیجه ریاضی متناهی و ناصفر است.
+
+## پیش‌بینی
+
+:::predict[هر زیرریز لزوماً خروجی صفر دارد.]
+```quiz
+id: "ch1-l04-p1"
+type: "tf"
+answer: false
+prompt: "هر زیرریز لزوماً خروجی صفر دارد."
+explain: "زیرنرمال‌ها می‌توانند ناصفر باشند."
+```
+
+:::reveal
+زیرنرمال‌ها می‌توانند ناصفر باشند.
+:::
+:::
+
+## شهود و بررسی
+
+این نمودار مقدار حقیقی توان دو را نمایش می‌دهد، نه شبیه‌ساز IEEE. k را کم کن و نزدیک شدن به صفر را ببین؛ قالب محدود ممکن است نهایتاً مقدار را صفر گرد کند.
+
+:::stage
+```widget plot
+id: "ch1-l04-s1"
+fns: ["2^x"]
+x: [-8,4]
+y: [0,16]
+params: {"k":[-8,4,1,-2]}
+points: [["k","2^k","P"]]
+caption: "این نمودار مقدار حقیقی توان دو را نمایش می‌دهد، نه شبیه‌ساز IEEE. k را کم کن و نزدیک شدن به صفر را ببین؛ قالب محدود ممکن است نهایتاً مقدار را صفر گرد کند."
+alt: "این نمودار مقدار حقیقی توان دو را نمایش می‌دهد، نه شبیه‌ساز IEEE. k را کم کن و نزدیک شدن به صفر را ببین؛ قالب محدود ممکن است نهایتاً مقدار را صفر گرد کند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+در binary64 معمول، بیشترین متناهی $(2-2^{-52})2^{1023}$، کمترین مثبت نرمال $2^{-1022}$ و کمترین مثبت زیرنرمال $2^{-1074}$ است. زیرنرمال‌ها امکان کاهش تدریجی تا صفر را می‌دهند اما کران نسبی یکنواخت نرمال‌ها را ندارند. زیرریز به معنی صفر شدن الزامی نیست. سرریز یعنی نتیجه از محدوده قابل نمایش فراتر می‌رود؛ پاسخ دقیق به محیط و حالت گردکردن وابسته است. IEEE 754 مقادیر ویژه ±∞ و NaN دارد؛ NaN با خودش برابر نیست. در Python بعضی عملیات استثنا می‌دهند (مثلاً تقسیم float بر صفر یا math.exp(1000))، نه صرفاً infinity. math.isfinite و math.isnan را برای بررسی استفاده کن. در محیط‌هایی با flush-to-zero رفتار زیرنرمال ممکن است متفاوت باشد.
+:::
+
+## مثال حل‌شده
+
+::::example
+یک قالب آموزشی فقط اعداد مثبت نرمال حداقل ۱/۴ دارد و زیرنرمال‌ها با فاصله ۱/۱۶ هستند.
+
+:::solution
+1. ۱/۱۶ کوچک‌ترین زیرنرمال مثبت است.
+2. ۱/۸ نیز زیرنرمال است؛ صفر نیست.
+3. در گردکردن نزدیک‌ترین، ۱/۱۰۰ به صفر نزدیک‌تر از ۱/۱۶ است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+NaN را با x==NaN پیدا نکن. یک عملیات معتبر در ریاضی ممکن است در قالب عددی خاص قابل نمایش نباشد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch1-l04-q1"
+type: "mcq"
+answer: 2
+prompt: "برای تشخیص NaN در Python کدام مناسب است؟"
+choices: ["x==0","x==float('nan')","math.isnan(x)"]
+explain: "math.isnan(x) آزمون مستقیم است."
+```
+
+```quiz
+id: "ch1-l04-q2"
+type: "numeric"
+answer: 0.0625
+tol: 0.000001
+prompt: "کوچک‌ترین زیرنرمال مدل مثال؟"
+explain: "۱/۱۶=۰٫۰۶۲۵."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch1-l04-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "در مدل مثال، ۰٫۰۱ به نزدیک‌ترین مقدار چه می‌شود؟"
+explain: "به صفر نزدیک‌تر است."
+```
+
+:::hint
+فاصله تا صفر را حساب کن.
+:::
+
+:::hint
+فاصله تا ۱/۱۶ را مقایسه کن.
+:::
+:::solution
+به صفر نزدیک‌تر است.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- زیرنرمال؟ عدد غیرصفر نزدیک صفر با دقت نسبی کمتر.
+- NaN با خودش برابر است؟ خیر.
+- کنترل مقدار متناهی؟ math.isfinite.
+:::
+
+```cards
+- id: ch1-l04-c1
+  kind: why
+  q: "زیرنرمال؟"
+  a: "عدد غیرصفر نزدیک صفر با دقت نسبی کمتر."
+- id: ch1-l04-c2
+  kind: apply
+  q: "NaN با خودش برابر است؟"
+  a: "خیر."
+- id: ch1-l04-c3
+  kind: apply
+  q: "کنترل مقدار متناهی؟"
+  a: "math.isfinite."
+```
+
+## منابع و ادامه
+
+- [Driscoll & Braun, FNC §1.1](https://fncbook.com/floating-point/)
+- [Python tutorial §15](https://docs.python.org/3/tutorial/floatingpoint.html)
+- [Python math reference](https://docs.python.org/3/library/math.html)
+- درس بعد: حذف کاهشی و بازنویسی پایدار.
+
+@@@ en
+title: "Representable range, overflow and underflow"
+summary: "A computation can reach infinity or zero although the mathematical result is finite and nonzero."
+objectives: ["Separate precision and exponent range.","Distinguish subnormal, zero and infinity.","Detect invalid values before continuing."]
+@@@
+A computation can reach infinity or zero although the mathematical result is finite and nonzero.
+
+## Predict
+
+:::predict[Every underflow necessarily yields zero.]
+```quiz
+id: "ch1-l04-p1"
+prompt: "Every underflow necessarily yields zero."
+explain: "Subnormals can be nonzero."
+```
+
+:::reveal
+Subnormals can be nonzero.
+:::
+:::
+
+## Intuition and exploration
+
+This plot shows real powers of two, not an IEEE simulator. Lower k to approach zero; a finite format may eventually round the value to zero.
+
+:::stage
+```widget plot
+id: "ch1-l04-s1"
+caption: "This plot shows real powers of two, not an IEEE simulator. Lower k to approach zero; a finite format may eventually round the value to zero."
+alt: "This plot shows real powers of two, not an IEEE simulator. Lower k to approach zero; a finite format may eventually round the value to zero."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Common binary64 has largest finite value $(2-2^{-52})2^{1023}$, smallest positive normal $2^{-1022}$ and smallest positive subnormal $2^{-1074}$. Subnormals allow gradual approach to zero but lack the uniform normal relative bound. Underflow need not produce zero. Overflow means a result exceeds representable range; exact behavior depends on environment and rounding mode. IEEE 754 includes ±∞ and NaN; NaN does not equal itself. Some Python operations raise exceptions (e.g. float division by zero or math.exp(1000)), rather than simply returning infinity. Use math.isfinite and math.isnan for checks. Flush-to-zero environments may handle subnormals differently.
+:::
+
+## Worked example
+
+::::example
+A toy format has minimum positive normal 1/4 and subnormals spaced 1/16.
+
+:::solution
+1. 1/16 is the smallest positive subnormal.
+2. 1/8 is also subnormal, not zero.
+3. With nearest rounding, 1/100 is closer to zero than to 1/16.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not detect NaN with x==NaN. A mathematically valid operation may exceed a particular format.
+:::
+
+## Checks
+
+```quiz
+id: "ch1-l04-q1"
+prompt: "How should NaN be detected in Python?"
+choices: ["x==0","x==float('nan')","math.isnan(x)"]
+explain: "math.isnan(x) is the direct test."
+```
+
+```quiz
+id: "ch1-l04-q2"
+prompt: "Smallest subnormal in the toy example?"
+explain: "1/16=0.0625."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch1-l04-q3"
+prompt: "In the toy example, what is 0.01 rounded to nearest?"
+explain: "It is closer to zero."
+```
+
+:::hint
+Find distance to zero.
+:::
+
+:::hint
+Compare distance to 1/16.
+:::
+:::solution
+It is closer to zero.
+:::
+::::
+
+## Active review
+
+:::summary
+- Subnormal? Nonzero near-zero value with reduced relative precision.
+- NaN equals itself? No.
+- Finite check? math.isfinite.
+:::
+
+```cards
+- id: ch1-l04-c1
+  q: "Subnormal?"
+  a: "Nonzero near-zero value with reduced relative precision."
+- id: ch1-l04-c2
+  q: "NaN equals itself?"
+  a: "No."
+- id: ch1-l04-c3
+  q: "Finite check?"
+  a: "math.isfinite."
+```
+
+## References and next steps
+
+- [Driscoll & Braun, FNC §1.1](https://fncbook.com/floating-point/)
+- [Python tutorial §15](https://docs.python.org/3/tutorial/floatingpoint.html)
+- [Python math reference](https://docs.python.org/3/library/math.html)
+- Next: Cancellation and stable reformulation.
+
+@@@ lesson
+slug: "cancellation-and-stable-reformulation"
+chapter: "ch1"
+minutes: 50
+source_ref: "Driscoll & Braun, FNC §1.1; Driscoll & Braun, FNC §1.2; Python math reference"
+concepts: ["cancellation","stable-reformulation","relative-error","roundoff-error"]
+requires: ["absolute-relative-and-truncation-errors","range-overflow-underflow-and-special-values"]
+@@@
+@@@ fa
+title: "حذف کاهشی و بازنویسی پایدار"
+summary: "دو فرمول کاملاً برابر در جبر ممکن است در رایانه جواب‌های متفاوت بدهند."
+objectives: ["اثر تفریق اعداد نزدیک را تحلیل کن.","فرمول هم‌ارز با حذف تفریق بیاب.","حدود بازنویسی را مشخص کن."]
+@@@
+دو فرمول کاملاً برابر در جبر ممکن است در رایانه جواب‌های متفاوت بدهند.
+
+## پیش‌بینی
+
+:::predict[تفریق دو عدد نزدیک همیشه خودش به‌طور نادقیق گرد می‌شود.]
+```quiz
+id: "ch1-l05-p1"
+type: "tf"
+answer: false
+prompt: "تفریق دو عدد نزدیک همیشه خودش به‌طور نادقیق گرد می‌شود."
+explain: "تفریق ممکن است دقیق باشد اما خطاهای قبلی برجسته شوند."
+```
+
+:::reveal
+تفریق ممکن است دقیق باشد اما خطاهای قبلی برجسته شوند.
+:::
+:::
+
+## شهود و بررسی
+
+در مقیاس حقیقی منحنی‌ها روی هم‌اند. سپس در آزمایشگاه x=10⁻¹⁸ را بررسی کن؛ نمودار به‌تنهایی تفاوت عددی را نشان نمی‌دهد.
+
+:::stage
+```widget plot
+id: "ch1-l05-s1"
+fns: ["sqrt(1+x)-1","x/(sqrt(1+x)+1)"]
+x: [0,2]
+y: [0,0.8]
+params: {"k":[0,2,0.1,1]}
+points: [["k","k/(sqrt(1+k)+1)","P"]]
+caption: "در مقیاس حقیقی منحنی‌ها روی هم‌اند. سپس در آزمایشگاه x=10⁻¹⁸ را بررسی کن؛ نمودار به‌تنهایی تفاوت عددی را نشان نمی‌دهد."
+alt: "در مقیاس حقیقی منحنی‌ها روی هم‌اند. سپس در آزمایشگاه x=10⁻¹⁸ را بررسی کن؛ نمودار به‌تنهایی تفاوت عددی را نشان نمی‌دهد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+اگر $a,b$ نزدیک باشند، خطاهای قبلی در a و b در تفاضل کوچک نسبتاً بزرگ می‌شوند. اگر $|\Delta a|,|\Delta b|\le\eta$، خطای مطلق تفاضل حداکثر $2\eta$ است، ولی خطای نسبی می‌تواند تا $2\eta/|a-b|$ برسد. خود تفریق دو عدد قابل نمایش ممکن است دقیق باشد؛ مشکل از عدم قطعیت عملوندها و کوچک بودن نتیجه است. برای $x>-1$، $\sqrt{1+x}-1=x/(\sqrt{1+x}+1)$؛ در x=0 هر دو صفرند و فرم دوم برای x کوچک از تفریق نزدیک جلوگیری می‌کند. در Python، expm1(x) و log1p(x) برای اختلاف نمایی و لگاریتم نزدیک صفر طراحی شده‌اند؛ دامنه log1p حقیقی x>-1 است. بازنویسی بهبود عددی را در محدوده مورد نظر آزمون کن؛ تضمین عمومی برای هر مقیاس نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+x=10⁻¹⁸ را روی binary64 با گردکردن نزدیک‌ترین در نظر بگیر.
+
+:::solution
+1. ۱+x به ۱ گرد می‌شود؛ فرم مستقیم صفر می‌دهد.
+2. فرم بازنویسی شده تقریباً x/2=۵×۱۰⁻¹⁹ است.
+3. مرجع دقیق مثبت است. برای اعتبارسنجی از دقت بالاتر استفاده کن؛ نتیجه صفر فرم مستقیم نشانه حذف اطلاعات است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+نمودار توابع حقیقی برابر نمی‌تواند خطای گردکردن ماشین را اثبات کند. آزمایش واقعی با قالب مشخص لازم است.
+:::
+
+## سنجش
+
+```quiz
+id: "ch1-l05-q1"
+type: "mcq"
+answer: 1
+prompt: "برای exp(x)−1 نزدیک صفر کدام مناسب‌تر است؟"
+choices: ["exp(x)+1","expm1(x)","log(x)"]
+explain: "expm1 برای این مورد طراحی شده است."
+```
+
+```quiz
+id: "ch1-l05-q2"
+type: "numeric"
+answer: 0.5
+tol: 0.000001
+prompt: "اگر خطای هر عملوند ≤۰٫۰۱ و تفاضل مرجع ۰٫۰۴ باشد، کران نسبی تفاضل؟"
+explain: "۰٫۰۲/۰٫۰۴=۰٫۵."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch1-l05-q3"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "برای x=3، مقدار x/(√(1+x)+1)؟"
+explain: "۳/(۲+۱)=۱."
+```
+
+:::hint
+ریشه ۴ را حساب کن.
+:::
+
+:::hint
+مخرج ۳ می‌شود.
+:::
+:::solution
+۳/(۲+۱)=۱.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- حذف کاهشی؟ تقویت خطای نسبی در تفاضل کوچک.
+- بازنویسی √(1+x)−1؟ x/(√(1+x)+1).
+- log(1+x) نزدیک صفر؟ log1p(x) در دامنه معتبر.
+:::
+
+```cards
+- id: ch1-l05-c1
+  kind: why
+  q: "حذف کاهشی؟"
+  a: "تقویت خطای نسبی در تفاضل کوچک."
+- id: ch1-l05-c2
+  kind: apply
+  q: "بازنویسی √(1+x)−1؟"
+  a: "x/(√(1+x)+1)."
+- id: ch1-l05-c3
+  kind: apply
+  q: "log(1+x) نزدیک صفر؟"
+  a: "log1p(x) در دامنه معتبر."
+```
+
+## منابع و ادامه
+
+- [Driscoll & Braun, FNC §1.1](https://fncbook.com/floating-point/)
+- [Driscoll & Braun, FNC §1.2](https://fncbook.com/conditioning/)
+- [Python math reference](https://docs.python.org/3/library/math.html)
+- درس بعد: ترتیب جمع و آزمایشگاه خطای عددی.
+
+@@@ en
+title: "Cancellation and stable reformulation"
+summary: "Two algebraically equivalent expressions may produce different computer results."
+objectives: ["Analyze subtraction of nearby quantities.","Find an equivalent expression avoiding subtraction.","State limitations of reformulation."]
+@@@
+Two algebraically equivalent expressions may produce different computer results.
+
+## Predict
+
+:::predict[Subtracting two close values always itself rounds inaccurately.]
+```quiz
+id: "ch1-l05-p1"
+prompt: "Subtracting two close values always itself rounds inaccurately."
+explain: "Subtraction may be exact while prior errors become amplified."
+```
+
+:::reveal
+Subtraction may be exact while prior errors become amplified.
+:::
+:::
+
+## Intuition and exploration
+
+At real scale the curves overlap. Next test x=10⁻¹⁸ in the lab; the plot alone does not demonstrate numerical error.
+
+:::stage
+```widget plot
+id: "ch1-l05-s1"
+caption: "At real scale the curves overlap. Next test x=10⁻¹⁸ in the lab; the plot alone does not demonstrate numerical error."
+alt: "At real scale the curves overlap. Next test x=10⁻¹⁸ in the lab; the plot alone does not demonstrate numerical error."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+When a and b are close, preexisting errors in them can become large relative to their small difference. If $|\Delta a|,|\Delta b|\le\eta$, difference absolute error is at most $2\eta$, but relative error can reach $2\eta/|a-b|$. Subtraction of representable operands itself may be exact; the issue is uncertain operands and a small result. For $x>-1$, $\sqrt{1+x}-1=x/(\sqrt{1+x}+1)$; both equal zero at x=0 and the second avoids subtraction near small x. Python expm1(x) and log1p(x) target exponential differences and logarithms near zero; real log1p requires x>-1. Test numerical improvement within the intended range; it is not a universal guarantee.
+:::
+
+## Worked example
+
+::::example
+Consider x=10⁻¹⁸ in binary64 with nearest rounding.
+
+:::solution
+1. 1+x rounds to 1; the direct expression returns zero.
+2. The reformulated expression gives approximately x/2=5×10⁻¹⁹.
+3. The exact reference is positive. Use higher precision to validate; direct zero indicates lost information.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A real-function plot of equal expressions cannot establish machine-rounding error. An actual experiment in a specified format is needed.
+:::
+
+## Checks
+
+```quiz
+id: "ch1-l05-q1"
+prompt: "Which is preferable for exp(x)−1 near zero?"
+choices: ["exp(x)+1","expm1(x)","log(x)"]
+explain: "expm1 is designed for this case."
+```
+
+```quiz
+id: "ch1-l05-q2"
+prompt: "If each operand error ≤0.01 and reference difference is 0.04, relative error bound?"
+explain: "0.02/0.04=0.5."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch1-l05-q3"
+prompt: "For x=3, value of x/(√(1+x)+1)?"
+explain: "3/(2+1)=1."
+```
+
+:::hint
+Evaluate sqrt(4).
+:::
+
+:::hint
+The denominator is 3.
+:::
+:::solution
+3/(2+1)=1.
+:::
+::::
+
+## Active review
+
+:::summary
+- Cancellation? Amplification of relative error in a small difference.
+- Reformulate √(1+x)−1? x/(√(1+x)+1).
+- log(1+x) near zero? log1p(x) on its valid domain.
+:::
+
+```cards
+- id: ch1-l05-c1
+  q: "Cancellation?"
+  a: "Amplification of relative error in a small difference."
+- id: ch1-l05-c2
+  q: "Reformulate √(1+x)−1?"
+  a: "x/(√(1+x)+1)."
+- id: ch1-l05-c3
+  q: "log(1+x) near zero?"
+  a: "log1p(x) on its valid domain."
+```
+
+## References and next steps
+
+- [Driscoll & Braun, FNC §1.1](https://fncbook.com/floating-point/)
+- [Driscoll & Braun, FNC §1.2](https://fncbook.com/conditioning/)
+- [Python math reference](https://docs.python.org/3/library/math.html)
+- Next: Summation order and numerical error lab.
+
+@@@ lesson
+slug: "summation-order-and-reproducible-lab"
+chapter: "ch1"
+kind: "lab"
+minutes: 50
+source_ref: "Driscoll & Braun, FNC §1.1; Python tutorial §15; Python math reference"
+concepts: ["summation-order","compensated-summation","roundoff-error","relative-error"]
+requires: ["cancellation-and-stable-reformulation"]
+@@@
+@@@ fa
+title: "ترتیب جمع و آزمایشگاه خطای عددی"
+summary: "ترتیب جمع در جبر حقیقی اهمیتی ندارد، اما جمع ترتیبی رایانه می‌تواند متفاوت باشد."
+objectives: ["جمع ترتیبی را با جمع دقیق مقایسه کن.","اثر ترتیب را با داده مصنوعی نشان بده.","خطا را با مرجع گویا و دقت بالا اندازه بگیر."]
+@@@
+ترتیب جمع در جبر حقیقی اهمیتی ندارد، اما جمع ترتیبی رایانه می‌تواند متفاوت باشد.
+
+## پیش‌بینی
+
+:::predict[جمع ترتیبی float همواره مستقل از ترتیب است.]
+```quiz
+id: "ch1-l06-p1"
+type: "tf"
+answer: false
+prompt: "جمع ترتیبی float همواره مستقل از ترتیب است."
+explain: "گردکردن میان‌مرحله‌ای می‌تواند نتیجه را تغییر دهد."
+```
+
+:::reveal
+گردکردن میان‌مرحله‌ای می‌تواند نتیجه را تغییر دهد.
+:::
+:::
+
+## شهود و بررسی
+
+این نمایش آموزشی دو خروجی ممکن صفر و یک را با k نشان می‌دهد، نه اجرای جمع ممیز شناور. مقدارها را در آزمایشگاه بازتولید کن.
+
+:::stage
+```widget plot
+id: "ch1-l06-s1"
+fns: ["x","1"]
+x: [0,1]
+y: [0,1.5]
+params: {"k":[0,1,1,0]}
+points: [["k","k","S"]]
+caption: "این نمایش آموزشی دو خروجی ممکن صفر و یک را با k نشان می‌دهد، نه اجرای جمع ممیز شناور. مقدارها را در آزمایشگاه بازتولید کن."
+alt: "این نمایش آموزشی دو خروجی ممکن صفر و یک را با k نشان می‌دهد، نه اجرای جمع ممیز شناور. مقدارها را در آزمایشگاه بازتولید کن."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+جمع ترتیبی $s_{k+1}=fl(s_k+x_{k+1})$ در هر گام گرد می‌شود. برای داده‌های با مقیاس متفاوت، تغییر ترتیب می‌تواند مقدار نهایی را تغییر دهد. جمع جفتی و جمع جبران‌شده راهبردهایی برای کاهش خطا هستند؛ هیچ‌کدام را بدون مفروضات، همیشه دقیق نخوان. math.fsum در Python جمع دقیق‌تر را با نگهداری چند مجموع جزئی هدف می‌گیرد و در برخی محیط‌ها اختلاف آخرین بیت ممکن است رخ دهد. از حلقه صریح استفاده کن، زیرا پیاده‌سازی sum ممکن است بین نسخه‌ها متفاوت باشد. برای اعداد صحیح کوچک مرجع دقیق int، برای کسور Fraction و برای مقایسه توابع Decimal با دقت و دامنه مشخص به کار ببر. اگر مرجع صفر باشد فقط خطای مطلق گزارش کن.
+:::
+
+## مثال حل‌شده
+
+::::example
+داده [2^53,1,−2^53] را با binary64 و نزدیک‌ترین-زوج جمع کن.
+
+:::solution
+1. پس از 2^53+1، عدد به 2^53 گرد می‌شود.
+2. با کم کردن 2^53 خروجی صفر است؛ مجموع دقیق ۱ است.
+3. در ترتیب [2^53,−2^53,1] نتیجه ۱ است. این یک نمونه خاص، نه تضمین ترتیب بهینه است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+جمع جبران‌شده نیز در موارد خاص ممکن است خطا داشته باشد. خروجی ظاهراً منطقی را با مرجع و خطای کمی کنترل کن.
+:::
+
+## سنجش
+
+```quiz
+id: "ch1-l06-q1"
+type: "mcq"
+answer: 2
+prompt: "برای مرجع دقیق مجموع کسرهای گویا چه نوع مناسب است؟"
+choices: ["float","str","Fraction"]
+explain: "Fraction کسر گویا را دقیق نگه می‌دارد."
+```
+
+```quiz
+id: "ch1-l06-q2"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "مجموع دقیق 2^53+1−2^53؟"
+explain: "دو جمله بزرگ حذف می‌شوند؛ ۱ باقی می‌ماند."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch1-l06-q3"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "اگر خروجی ماشین صفر و مرجع یک باشد، خطای مطلق؟"
+explain: "|0−1|=1."
+```
+
+:::hint
+از تعریف خطای مطلق استفاده کن.
+:::
+
+:::hint
+قدر مطلق −۱ را بیاب.
+:::
+:::solution
+|0−1|=1.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- چرا ترتیب مهم است؟ گردکردن میان‌مرحله‌ای.
+- مرجع دقیق کسر؟ Fraction.
+- هدف fsum؟ جمع دقیق‌تر، نه تضمین جهان‌شمول.
+:::
+
+```cards
+- id: ch1-l06-c1
+  kind: why
+  q: "چرا ترتیب مهم است؟"
+  a: "گردکردن میان‌مرحله‌ای."
+- id: ch1-l06-c2
+  kind: apply
+  q: "مرجع دقیق کسر؟"
+  a: "Fraction."
+- id: ch1-l06-c3
+  kind: apply
+  q: "هدف fsum؟"
+  a: "جمع دقیق‌تر، نه تضمین جهان‌شمول."
+```
+
+## منابع و ادامه
+
+- [Driscoll & Braun, FNC §1.1](https://fncbook.com/floating-point/)
+- [Python tutorial §15](https://docs.python.org/3/tutorial/floatingpoint.html)
+- [Python math reference](https://docs.python.org/3/library/math.html)
+- آزمایشگاه مستقل در `labs/CH01-FLOAT.py`؛ راهنما `labs/CH01-FLOAT.md`.
+- درس بعد: فصل ۲: شرط‌پذیری و پایداری.
+
+@@@ en
+title: "Summation order and numerical error lab"
+summary: "Order does not matter for exact real addition, but sequential machine addition can differ."
+objectives: ["Compare sequential and exact sums.","Demonstrate order effects on synthetic data.","Measure error against rational and high-precision references."]
+@@@
+Order does not matter for exact real addition, but sequential machine addition can differ.
+
+## Predict
+
+:::predict[Sequential float addition is always order independent.]
+```quiz
+id: "ch1-l06-p1"
+prompt: "Sequential float addition is always order independent."
+explain: "Intermediate rounding can change the result."
+```
+
+:::reveal
+Intermediate rounding can change the result.
+:::
+:::
+
+## Intuition and exploration
+
+This educational display uses k to show possible outputs zero and one, not a floating-point summation execution. Reproduce the values in the lab.
+
+:::stage
+```widget plot
+id: "ch1-l06-s1"
+caption: "This educational display uses k to show possible outputs zero and one, not a floating-point summation execution. Reproduce the values in the lab."
+alt: "This educational display uses k to show possible outputs zero and one, not a floating-point summation execution. Reproduce the values in the lab."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Sequential summation $s_{k+1}=fl(s_k+x_{k+1})$ rounds at each step. For mixed-scale data, order can change the final value. Pairwise and compensated summation aim to reduce error; neither should be called universally exact without assumptions. Python math.fsum aims at greater accuracy using multiple partial sums and can differ in the last bit on some platforms. Use an explicit loop because built-in sum implementations can vary by version. For small integer data use exact int, for rational data Fraction, and for function comparisons Decimal with specified precision and range. If the reference is zero, report absolute error only.
+:::
+
+## Worked example
+
+::::example
+Sum [2^53,1,−2^53] using binary64 and nearest-even.
+
+:::solution
+1. After 2^53+1 the value rounds to 2^53.
+2. Subtracting 2^53 gives zero; exact sum is one.
+3. Order [2^53,−2^53,1] gives one. This is a specific example, not a guarantee of optimal order.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Compensated summation can still err in some cases. Check plausible-looking output against a reference and quantitative error.
+:::
+
+## Checks
+
+```quiz
+id: "ch1-l06-q1"
+prompt: "Which type is appropriate for an exact rational sum reference?"
+choices: ["float","str","Fraction"]
+explain: "Fraction represents rationals exactly."
+```
+
+```quiz
+id: "ch1-l06-q2"
+prompt: "Exact sum of 2^53+1−2^53?"
+explain: "The large terms cancel; one remains."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch1-l06-q3"
+prompt: "If machine result is zero and reference one, absolute error?"
+explain: "|0−1|=1."
+```
+
+:::hint
+Use absolute error definition.
+:::
+
+:::hint
+Take magnitude of −1.
+:::
+:::solution
+|0−1|=1.
+:::
+::::
+
+## Active review
+
+:::summary
+- Why does order matter? Intermediate rounding.
+- Exact rational reference? Fraction.
+- Aim of fsum? More accurate sum, not a universal guarantee.
+:::
+
+```cards
+- id: ch1-l06-c1
+  q: "Why does order matter?"
+  a: "Intermediate rounding."
+- id: ch1-l06-c2
+  q: "Exact rational reference?"
+  a: "Fraction."
+- id: ch1-l06-c3
+  q: "Aim of fsum?"
+  a: "More accurate sum, not a universal guarantee."
+```
+
+## References and next steps
+
+- [Driscoll & Braun, FNC §1.1](https://fncbook.com/floating-point/)
+- [Python tutorial §15](https://docs.python.org/3/tutorial/floatingpoint.html)
+- [Python math reference](https://docs.python.org/3/library/math.html)
+- Standalone lab: `labs/CH01-FLOAT.py`; guide: `labs/CH01-FLOAT.md`.
+- Next: Chapter 2: Conditioning and stability.
+

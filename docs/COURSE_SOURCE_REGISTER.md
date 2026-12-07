@@ -142,3 +142,10 @@ Exact lesson mapping: [CH02](../curriculum/drafts/mathematical-prerequisites/rev
 - [College Algebra 2e §9.4](https://openstax.org/books/college-algebra-2e/pages/9-4-series-and-their-notations): public HTML reopened and relevant scope inspected.
 
 Original formative assessment and rubric, not a standardized instrument. [Review](../curriculum/drafts/mathematical-prerequisites/review/CH06.md).
+
+## Numerical Methods source update (2026-12-07)
+- [Driscoll & Braun, FNC §1.1](https://fncbook.com/floating-point/): public HTML directly opened and relevant scope inspected.
+- [Driscoll & Braun, FNC §1.2](https://fncbook.com/conditioning/): public HTML directly opened and relevant scope inspected.
+- [Python tutorial §15](https://docs.python.org/3/tutorial/floatingpoint.html): public HTML directly opened and relevant scope inspected.
+- [Python math reference](https://docs.python.org/3/library/math.html): public HTML directly opened and relevant scope inspected.
+[Chapter review](../curriculum/drafts/numerical-methods/review/CH01.md). Original examples and lab; no copied figures. FNC reuse license not verified.

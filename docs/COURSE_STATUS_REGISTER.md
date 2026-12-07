@@ -116,3 +116,6 @@ Parent PR #45 commit `9adcebb1d9604ac4c19422f32d01174a30b9d4d1`. Eight new draft
 ## Continuation update — 2026-12-07 (Mathematics for AI, chapter 6)
 
 Parent PR #45 commit `1e47d2b23c385c9b501403852b43cd362e686cb6`. Four new bilingual assessment lessons; cumulative 38 lessons in all six chapters, 76 locale bodies. 15 diagnostic + 15 exam questions, five targeted review and five capstone checks, plus two prediction checks per locale. Assessment map and project rubric; standalone capstone Python file. All authored draft; prior latest CI startup_failure (47900361938), new head verification required. No merge or CMS change. Next full-draft QA, then numerical methods. [CH06 review](../curriculum/drafts/mathematical-prerequisites/review/CH06.md).
+
+## Continuation — Numerical methods chapter 1 (2026-12-07)
+Parent 5d0f61de0e05c6aeeca2503e29815018bf48efd0; 6 bilingual draft lessons, 24 quizzes, 18 cards, 6 plots per locale, 20 glossary terms, standalone lab. Bridge structural audit: 38 lessons, 108 terms, no missing prerequisites/concepts/duplicate slugs. Release gates remain open. No promotion or CMS changes. Next numerical-methods chapter 2.
