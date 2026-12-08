@@ -156,3 +156,16 @@ Original formative assessment and rubric, not a standardized instrument. [Review
 - [FNC §2.7](https://fncbook.com/norms/): public HTML opened and topic scope inspected.
 - [FNC §2.8](https://fncbook.com/condition-number/): public HTML opened and topic scope inspected.
 [Review](../curriculum/drafts/numerical-methods/review/CH02.md).
+
+## Numerical Methods chapter 3 source update (2026-12-07)
+- [FNC §2.4 LU](https://fncbook.com/lu/): public HTML opened and topic scope/selected definitions inspected.
+- [FNC §2.5 efficiency](https://fncbook.com/efficiency/): public HTML opened and topic scope/selected definitions inspected.
+- [FNC §2.6 pivoting](https://fncbook.com/pivoting/): public HTML opened and topic scope/selected definitions inspected.
+- [FNC §2.9 structure](https://fncbook.com/structure/): public HTML opened and topic scope/selected definitions inspected.
+- [FNC §3.2 normal equations](https://fncbook.com/normaleqns/): public HTML opened and topic scope/selected definitions inspected.
+- [FNC §3.3 QR](https://fncbook.com/qr/): public HTML opened and topic scope/selected definitions inspected.
+- [Ohio State Ximera: iterative linear systems](https://ximera.osu.edu/oerlinalg/LinearAlgebra/SYS-0040/main): public HTML opened and topic scope/selected definitions inspected.
+- [FNC §8.6 CG](https://fncbook.com/minrescg/): public HTML opened and topic scope/selected definitions inspected.
+- [FNC §8.7 matrix-free](https://fncbook.com/matrixfree/): public HTML opened and topic scope/selected definitions inspected.
+- [FNC §8.8 preconditioning](https://fncbook.com/precond/): public HTML opened and topic scope/selected definitions inspected.
+[Review](../curriculum/drafts/numerical-methods/review/CH03.md).

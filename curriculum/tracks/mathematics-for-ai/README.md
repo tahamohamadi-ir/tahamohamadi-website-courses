@@ -11,7 +11,7 @@ Canonical course order: [learning path](../../learning-paths/mathematics-for-ai.
 | 3 | elementary-linear-algebra | None (diagnostic entry recommended) | authored |
 | 4 | calculus | None (diagnostic entry recommended) | authored |
 | 5 | statistics-and-probability | None (diagnostic entry recommended) | authored |
-| 6 | numerical-methods | elementary-linear-algebra, calculus | chapters 1–2 drafted |
+| 6 | numerical-methods | elementary-linear-algebra, calculus | chapters 1–3 drafted |
 | 7 | mathematical-optimization | elementary-linear-algebra, calculus | planned |
 | 8 | information-theory | statistics-and-probability | planned |
 | 9 | stochastic-processes | statistics-and-probability, elementary-linear-algebra | planned |
@@ -50,3 +50,5 @@ No operational settings, CMS data, catalog status or published course source mod
 Six original bilingual lessons in chapter 1; [draft](../../drafts/numerical-methods/README.md). Bridge [structural audit](../../drafts/mathematical-prerequisites/review/FULL-DRAFT-STRUCTURAL-AUDIT.md) complete at parent, release gates open. Next chapter 2 problem-conditioning-and-sensitivity.
 
 Numerical Methods ch2 authored: six lessons (12 cumulative); next ch3 linear-systems-elimination-and-lu.
+
+Numerical Methods ch3 authored: eight lessons (20 cumulative); next ch4 root-finding-brackets-and-bisection.
