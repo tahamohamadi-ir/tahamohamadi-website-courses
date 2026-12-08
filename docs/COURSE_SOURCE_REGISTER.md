@@ -194,3 +194,14 @@ Original formative assessment and rubric, not a standardized instrument. [Review
 - [SciPy roots_legendre](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.roots_legendre.html): public HTML opened; relevant scope inspected.
 - [SciPy quad](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.quad.html): public HTML opened; relevant scope inspected.
 [Review](../curriculum/drafts/numerical-methods/review/CH05.md). Standard Runge benchmark acknowledged; independent implementation.
+
+## Numerical Methods chapter 6 source update (2026-12-08)
+- [FNC §6.1](https://fncbook.com/basics/): retrieved public page; relevant scope inspected.
+- [FNC §6.2](https://fncbook.com/euler/): retrieved public page; relevant scope inspected.
+- [FNC §6.3](https://fncbook.com/systems/): retrieved public page; relevant scope inspected.
+- [FNC §6.4](https://fncbook.com/rk/): retrieved public page; relevant scope inspected.
+- [FNC §6.5](https://fncbook.com/adaptive-rk/): retrieved public page; relevant scope inspected.
+- [FNC §11.3](https://fncbook.com/absstab-diffusion/): retrieved public page; relevant scope inspected.
+- [FNC §11.4](https://fncbook.com/stiffness/): retrieved public page; relevant scope inspected.
+- [SciPy solve_ivp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html): retrieved public page; relevant scope inspected.
+[Review](../curriculum/drafts/numerical-methods/review/CH06.md).

@@ -10,4 +10,6 @@ Chapter 3: eight bilingual lessons. [Content](chapters/03-linear-solves-and-larg
 
 Chapter 4: eight bilingual lessons. [Content](chapters/04-root-finding-and-approximation.lmd) · [Review](review/CH04.md) · [Lab](labs/CH04-ROOTS.py) · [Guide](labs/CH04-ROOTS.md). 
 
-Chapter 5: eight bilingual lessons. [Content](chapters/05-interpolation-and-quadrature.lmd) · [Review](review/CH05.md) · [Lab](labs/CH05-APPROX.py) · [Guide](labs/CH05-APPROX.md). 36 lessons total. Next: ch6 `initial-value-problems-and-one-step-methods`. Chapters 6–7 planned. Independent review, browser QA and release pending.
+Chapter 5: eight bilingual lessons. [Content](chapters/05-interpolation-and-quadrature.lmd) · [Review](review/CH05.md) · [Lab](labs/CH05-APPROX.py) · [Guide](labs/CH05-APPROX.md). 
+
+Chapter 6: eight bilingual lessons. [Content](chapters/06-numerical-differential-equations.lmd) · [Review](review/CH06.md) · [Lab](labs/CH06-ODE.py) · [Guide](labs/CH06-ODE.md). 44 lessons total. Next: ch7 `stable-softmax-and-logsumexp`. Chapter 7 planned. Independent review, browser QA and release pending.
