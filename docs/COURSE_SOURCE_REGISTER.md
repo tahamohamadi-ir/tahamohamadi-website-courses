@@ -205,3 +205,18 @@ Original formative assessment and rubric, not a standardized instrument. [Review
 - [FNC §11.4](https://fncbook.com/stiffness/): retrieved public page; relevant scope inspected.
 - [SciPy solve_ivp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html): retrieved public page; relevant scope inspected.
 [Review](../curriculum/drafts/numerical-methods/review/CH06.md).
+
+## Numerical Methods chapter 7 source update (2026-12-08)
+- [Blanchard, D. Higham & N. Higham (2021), IMA JNA 41:2311–2330, §§1,4](https://academic.oup.com/imajna/article/41/4/2311/5893596): HTML inspected.
+- [SciPy logsumexp and softmax (logsumexp)](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.logsumexp.html): HTML inspected.
+- [SciPy softmax](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.softmax.html): HTML inspected.
+- [PyTorch 2.15 CrossEntropyLoss](https://docs.pytorch.org/docs/2.15/generated/torch.nn.CrossEntropyLoss.html): HTML inspected.
+- [FNC §5.5 finite differences](https://fncbook.com/fd-converge/): HTML inspected.
+- [JAX automatic differentiation, §5 gradient checks](https://docs.jax.dev/en/latest/automatic-differentiation.html): HTML inspected.
+- [NumPy finfo](https://numpy.org/doc/stable/reference/generated/numpy.finfo.html): HTML inspected.
+- [PyTorch mixed precision](https://docs.pytorch.org/docs/2.15/amp.html): indexed API excerpt inspected; full page inaccessible.
+- [Google Cloud BF16 format](https://docs.cloud.google.com/tpu/docs/bfloat16): indexed documentation excerpt and Google Cloud format article inspected.
+- [D2L §5.4 numerical stability and initialization](https://d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html): HTML inspected.
+- [scikit-learn StandardScaler](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html): HTML inspected.
+- [PyTorch numerical accuracy](https://docs.pytorch.org/docs/2.15/notes/numerical_accuracy.html): HTML inspected.
+[Review](../curriculum/drafts/numerical-methods/review/CH07.md).

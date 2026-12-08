@@ -12,4 +12,6 @@ Chapter 4: eight bilingual lessons. [Content](chapters/04-root-finding-and-appro
 
 Chapter 5: eight bilingual lessons. [Content](chapters/05-interpolation-and-quadrature.lmd) · [Review](review/CH05.md) · [Lab](labs/CH05-APPROX.py) · [Guide](labs/CH05-APPROX.md). 
 
-Chapter 6: eight bilingual lessons. [Content](chapters/06-numerical-differential-equations.lmd) · [Review](review/CH06.md) · [Lab](labs/CH06-ODE.py) · [Guide](labs/CH06-ODE.md). 44 lessons total. Next: ch7 `stable-softmax-and-logsumexp`. Chapter 7 planned. Independent review, browser QA and release pending.
+Chapter 6: eight bilingual lessons. [Content](chapters/06-numerical-differential-equations.lmd) · [Review](review/CH06.md) · [Lab](labs/CH06-ODE.py) · [Guide](labs/CH06-ODE.md). 
+
+Chapter 7: eight bilingual learning lessons and one cumulative exam. [Content](chapters/07-ml-stability-laboratory.lmd) · [Review](review/CH07.md) · [Lab](labs/CH07-ML.py) · [Guide](labs/CH07-ML.md) · [Final assessment](assessments/FINAL.md). 53 lessons total, all seven chapters authored as draft. [Structural audit](review/FULL-DRAFT-STRUCTURAL-AUDIT.md). Independent review, browser QA and release pending.
