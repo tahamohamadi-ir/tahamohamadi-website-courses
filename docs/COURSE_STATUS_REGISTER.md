@@ -125,3 +125,6 @@ Parent 7bc5aab7fc74c809aaeb2c392659e2b632c8905f. Six new bilingual lessons, cumu
 
 ## Continuation — Numerical methods chapter 3 (2026-12-07)
 Parent cb279267e8f6aaac667f175efbf826efcd7bd486. Eight new bilingual lessons, cumulative 20 in 3/7 chapters; 32 quizzes, 24 cards, seven widgets per locale, 23 new terms, standalone tested Python lab with pinned NumPy/SciPy. Next ch4. No publication or settings changes. Independent review and browser QA pending.
+
+## Continuation — Numerical methods chapter 4 (2026-12-07)
+Parent f524b2e5154f1cd1817c0268d8684f8305f2ac6b. Eight new bilingual lessons, cumulative 28 in 4/7 chapters; 32 quizzes, 24 cards, seven widgets per locale, 18 new terms, standalone tested Python lab with pinned NumPy/SciPy. Next ch5. No publication or settings changes. Independent review and browser QA pending.

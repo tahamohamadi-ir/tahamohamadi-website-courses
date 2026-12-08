@@ -169,3 +169,14 @@ Original formative assessment and rubric, not a standardized instrument. [Review
 - [FNC §8.7 matrix-free](https://fncbook.com/matrixfree/): public HTML opened and topic scope/selected definitions inspected.
 - [FNC §8.8 preconditioning](https://fncbook.com/precond/): public HTML opened and topic scope/selected definitions inspected.
 [Review](../curriculum/drafts/numerical-methods/review/CH03.md).
+
+## Numerical Methods chapter 4 source update (2026-12-07)
+- [FNC §4.1](https://fncbook.com/rootproblem/): public HTML opened and topic scope/selected definitions inspected.
+- [FNC §4.2](https://fncbook.com/fixed-point/): public HTML opened and topic scope/selected definitions inspected.
+- [FNC §4.3](https://fncbook.com/newton/): public HTML opened and topic scope/selected definitions inspected.
+- [FNC §4.4](https://fncbook.com/secant/): public HTML opened and topic scope/selected definitions inspected.
+- [FNC §4.5](https://fncbook.com/newtonsys/): public HTML opened and topic scope/selected definitions inspected.
+- [SciPy bisect](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.bisect.html): public HTML opened and topic scope/selected definitions inspected.
+- [SciPy brentq](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.brentq.html): public HTML opened and topic scope/selected definitions inspected.
+- [SciPy root_scalar](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.root_scalar.html): indexed API scope inspected.
+[Review](../curriculum/drafts/numerical-methods/review/CH04.md).
