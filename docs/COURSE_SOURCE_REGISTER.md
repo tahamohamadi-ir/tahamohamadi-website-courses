@@ -149,3 +149,10 @@ Original formative assessment and rubric, not a standardized instrument. [Review
 - [Python tutorial §15](https://docs.python.org/3/tutorial/floatingpoint.html): public HTML directly opened and relevant scope inspected.
 - [Python math reference](https://docs.python.org/3/library/math.html): public HTML directly opened and relevant scope inspected.
 [Chapter review](../curriculum/drafts/numerical-methods/review/CH01.md). Original examples and lab; no copied figures. FNC reuse license not verified.
+
+## Numerical Methods chapter 2 source update (2026-12-07)
+- [FNC §1.2](https://fncbook.com/conditioning/): public HTML opened and topic scope inspected.
+- [FNC §1.4](https://fncbook.com/stability/): public HTML opened and topic scope inspected.
+- [FNC §2.7](https://fncbook.com/norms/): public HTML opened and topic scope inspected.
+- [FNC §2.8](https://fncbook.com/condition-number/): public HTML opened and topic scope inspected.
+[Review](../curriculum/drafts/numerical-methods/review/CH02.md).

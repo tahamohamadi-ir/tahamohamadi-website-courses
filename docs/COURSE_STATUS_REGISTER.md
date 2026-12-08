@@ -119,3 +119,6 @@ Parent PR #45 commit `1e47d2b23c385c9b501403852b43cd362e686cb6`. Four new biling
 
 ## Continuation — Numerical methods chapter 1 (2026-12-07)
 Parent 5d0f61de0e05c6aeeca2503e29815018bf48efd0; 6 bilingual draft lessons, 24 quizzes, 18 cards, 6 plots per locale, 20 glossary terms, standalone lab. Bridge structural audit: 38 lessons, 108 terms, no missing prerequisites/concepts/duplicate slugs. Release gates remain open. No promotion or CMS changes. Next numerical-methods chapter 2.
+
+## Continuation — Numerical methods chapter 2 (2026-12-07)
+Parent 7bc5aab7fc74c809aaeb2c392659e2b632c8905f. Six new bilingual lessons, cumulative 12 in 2/7 chapters; 24 quizzes, 18 cards, six plots per locale, 14 new terms, standalone lab. Next ch3. No publication or settings changes. Independent review and browser QA pending.
