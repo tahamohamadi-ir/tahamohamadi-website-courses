@@ -11,7 +11,7 @@ Canonical course order: [learning path](../../learning-paths/mathematics-for-ai.
 | 3 | elementary-linear-algebra | None (diagnostic entry recommended) | authored |
 | 4 | calculus | None (diagnostic entry recommended) | authored |
 | 5 | statistics-and-probability | None (diagnostic entry recommended) | authored |
-| 6 | numerical-methods | elementary-linear-algebra, calculus | chapters 1–4 drafted |
+| 6 | numerical-methods | elementary-linear-algebra, calculus | chapters 1–5 drafted |
 | 7 | mathematical-optimization | elementary-linear-algebra, calculus | planned |
 | 8 | information-theory | statistics-and-probability | planned |
 | 9 | stochastic-processes | statistics-and-probability, elementary-linear-algebra | planned |
@@ -54,3 +54,5 @@ Numerical Methods ch2 authored: six lessons (12 cumulative); next ch3 linear-sys
 Numerical Methods ch3 authored: eight lessons (20 cumulative); next ch4 root-finding-brackets-and-bisection.
 
 Numerical Methods ch4 authored: eight lessons (28 cumulative); next ch5 interpolation-nodes-and-lagrange-polynomials.
+
+Numerical Methods ch5 authored: eight lessons (36 cumulative); next ch6 initial-value-problems-and-one-step-methods.

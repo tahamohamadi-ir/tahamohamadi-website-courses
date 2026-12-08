@@ -180,3 +180,17 @@ Original formative assessment and rubric, not a standardized instrument. [Review
 - [SciPy brentq](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.brentq.html): public HTML opened and topic scope/selected definitions inspected.
 - [SciPy root_scalar](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.root_scalar.html): indexed API scope inspected.
 [Review](../curriculum/drafts/numerical-methods/review/CH04.md).
+
+## Numerical Methods chapter 5 source update (2026-12-07)
+- [NIST DLMF §3.3](https://dlmf.nist.gov/3.3): public HTML opened; relevant scope inspected.
+- [FNC §2.1 polynomial interpolation](https://fncbook.com/polyinterp/): public HTML opened; relevant scope inspected.
+- [FNC §5.2 piecewise linear](https://fncbook.com/pwlin/): public HTML opened; relevant scope inspected.
+- [FNC §5.3 cubic splines](https://fncbook.com/splines/): public HTML opened; relevant scope inspected.
+- [FNC §9.3 interpolation stability](https://fncbook.com/stability-1/): public HTML opened; relevant scope inspected.
+- [FNC §5.6 integration](https://fncbook.com/integration/): public HTML opened; relevant scope inspected.
+- [FNC §5.7 adaptive integration](https://fncbook.com/adaptive/): public HTML opened; relevant scope inspected.
+- [SciPy BarycentricInterpolator](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.BarycentricInterpolator.html): public HTML opened; relevant scope inspected.
+- [SciPy CubicSpline](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.CubicSpline.html): public HTML opened; relevant scope inspected.
+- [SciPy roots_legendre](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.roots_legendre.html): public HTML opened; relevant scope inspected.
+- [SciPy quad](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.quad.html): public HTML opened; relevant scope inspected.
+[Review](../curriculum/drafts/numerical-methods/review/CH05.md). Standard Runge benchmark acknowledged; independent implementation.

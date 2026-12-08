@@ -8,4 +8,6 @@ Chapter 2: six bilingual lessons. [Content](chapters/02-conditioning-and-stabili
 
 Chapter 3: eight bilingual lessons. [Content](chapters/03-linear-solves-and-large-systems.lmd) · [Review](review/CH03.md) · [Lab](labs/CH03-LINEAR.py) · [Guide](labs/CH03-LINEAR.md). 
 
-Chapter 4: eight bilingual lessons. [Content](chapters/04-root-finding-and-approximation.lmd) · [Review](review/CH04.md) · [Lab](labs/CH04-ROOTS.py) · [Guide](labs/CH04-ROOTS.md). 28 lessons total. Next: ch5 `interpolation-nodes-and-lagrange-polynomials`. Chapters 5–7 planned. Independent review, browser QA and release pending.
+Chapter 4: eight bilingual lessons. [Content](chapters/04-root-finding-and-approximation.lmd) · [Review](review/CH04.md) · [Lab](labs/CH04-ROOTS.py) · [Guide](labs/CH04-ROOTS.md). 
+
+Chapter 5: eight bilingual lessons. [Content](chapters/05-interpolation-and-quadrature.lmd) · [Review](review/CH05.md) · [Lab](labs/CH05-APPROX.py) · [Guide](labs/CH05-APPROX.md). 36 lessons total. Next: ch6 `initial-value-problems-and-one-step-methods`. Chapters 6–7 planned. Independent review, browser QA and release pending.
