@@ -1,0 +1,2134 @@
+@@@ bundle
+version: 2
+course: "information-theory"
+@@@
+@@@ chapter
+slug: "ch4"
+position: 4
+source_ref: "Stanford EE276 Lecture 2 and Lecture 10; Strimmer dependence and divergence; MIT 6.883 Lecture 10"
+@@@
+@@@ fa
+title: "اطلاعات متقابل و نامساوی‌ها"
+summary: "MI، CMI، قانون زنجیره، پردازش داده، تغییرات کل، فانو و پینسکر."
+@@@
+@@@ en
+title: "Mutual information and inequalities"
+summary: "MI, CMI, chain rule, data processing, total variation, Fano and Pinsker."
+@@@
+@@@ lesson
+slug: "mutual-information-and-equivalent-identities"
+chapter: "ch4"
+minutes: 55
+source_ref: "Stanford EE276 Lecture 2, §§3–4 (2024); Strimmer, Multivariate Statistics and Machine Learning, chapter 6, mutual information"
+concepts: ["mutual-information","pointwise-mutual-information","product-distribution"]
+requires: ["kl-divergence-and-gibbs-inequality","conditioning-reduces-entropy-and-independence"]
+@@@
+@@@ fa
+title: "اطلاعات متقابل و روابط معادل"
+summary: "یک مشاهده به‌طور متوسط چقدر درباره متغیر دیگر اطلاعات دارد؟"
+objectives: ["روابط معادل را استخراج کن.","کران و شرط استقلال را اثبات کن.","اطلاعات نقطه‌ای را از میانگین جدا کن."]
+@@@
+یک مشاهده به‌طور متوسط چقدر درباره متغیر دیگر اطلاعات دارد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch4-l01-p1"
+type: "tf"
+answer: false
+prompt: "هر PMI نامنفی است."
+explain: "خارج قطر مثال منفی است."
+```
+
+:::reveal
+خارج قطر مثال منفی است.
+:::
+::::
+
+## شهود و بررسی
+
+احتمال تغییر r؛ کمینه در .5 و بیشینه حدی در 0 و1 است.
+
+:::stage
+```widget plot
+id: "it-ch4-l01-s1"
+fns: ["1+x*log(x)/log(2)+(1-x)*log(1-x)/log(2)"]
+x: [0.001,0.999]
+y: [0,1.05]
+params: {"r":[0.01,0.99,0.01,0.1]}
+points: [["r","1+r*log(r)/log(2)+(1-r)*log(1-r)/log(2)","MI"]]
+caption: "احتمال تغییر r؛ کمینه در .5 و بیشینه حدی در 0 و1 است."
+alt: "احتمال تغییر r؛ کمینه در .5 و بیشینه حدی در 0 و1 است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای الفباهای متناهی، $I(X;Y)=D_{\rm KL}(p_{XY}\|p_Xp_Y)=\sum_{p_{xy}>0}p_{xy}\log_2[p_{xy}/(p_xp_y)]$. هر خانه مثبت هر دو حاشیه مثبت دارد، پس این KL همیشه متناهی است. با بازکردن لگاریتم نسبت و جمع روی حاشیه‌ها، $I=H(X)+H(Y)-H(X,Y)=H(X)-H(X|Y)=H(Y)-H(Y|X)$. از گیبس، I≥0 با برابری فقط در استقلال؛ از نامنفی بودن شرطی، I≤min(H(X),H(Y)). اطلاعات نقطه‌ای PMI=log₂(p_xy/(p_x p_y)) می‌تواند منفی باشد، زیرا هم‌وقوعی از پیش‌بینی مدل مستقل کمتر است؛ PMI میانگین نیست. اگر p_xy=0، PMI روی آن خانه مشاهده نمی‌شود و سهم در امید صفر است. تساوی I=H(X) iff X تابع Y روی حمایت است. تبدیل یک‌به‌یک برچسب‌ها I را تغییر نمی‌دهد.
+:::
+
+## مثال حل‌شده
+
+::::example
+X منصفانه، Y کپی X با احتمال تغییر .1؛ جدول [[.45,.05],[.05,.45]].
+
+:::solution
+1. حاشیه‌ها .5؛ PMI قطر log₂1.8≈.848، خارج قطر log₂.2≈−2.322.
+2. I=.9 log₂1.8+.1 log₂.2≈.531004 بیت؛ یا 1−h₂(.1).
+3. در تغییر .5، همه خانه‌ها .25 و I=0.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+MI رابطه علّی یا جهت انتقال زمانی را اثبات نمی‌کند؛ تقارن دارد.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch4-l01-q1"
+type: "numeric"
+answer: 0.5310044064
+tol: 0.000001
+prompt: "MI در r=.1؟"
+explain: "1−h₂(.1)."
+```
+
+```quiz
+id: "it-ch4-l01-q2"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "MI در استقلال؟"
+explain: "KL به خودش صفر."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch4-l01-q3"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "MI کپی بیت منصفانه؟"
+explain: "H(X)=1."
+```
+
+:::hint
+Y=X است.
+:::
+
+:::hint
+H(X|Y)=0.
+:::
+
+:::solution
+H(X)=1.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- هر PMI نامنفی است. خارج قطر مثال منفی است.
+- MI در r=.1؟ 1−h₂(.1).
+- MI کپی بیت منصفانه؟ H(X)=1.
+:::
+
+```cards
+- id: it-ch4-l01-c1
+  kind: why
+  q: "هر PMI نامنفی است."
+  a: "خارج قطر مثال منفی است."
+- id: it-ch4-l01-c2
+  kind: apply
+  q: "MI در r=.1؟"
+  a: "1−h₂(.1)."
+- id: it-ch4-l01-c3
+  kind: apply
+  q: "MI کپی بیت منصفانه؟"
+  a: "H(X)=1."
+```
+
+## منابع و ادامه
+
+- [Stanford EE276 Lecture 2, §§3–4 (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- [Strimmer, Multivariate Statistics and Machine Learning, chapter 6, mutual information](https://strimmerlab.github.io/publications/lecture-notes/MATH38161/06-dependence.html)
+- درس بعد: اطلاعات متقابل شرطی و XOR.
+
+@@@ en
+title: "Mutual information and equivalent identities"
+summary: "How much does one observation reveal about another on average?"
+objectives: ["Derive equivalent identities.","Prove bounds and independence criterion.","Separate pointwise information from its mean."]
+@@@
+How much does one observation reveal about another on average?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch4-l01-p1"
+prompt: "Every PMI is nonnegative."
+explain: "Off-diagonal example is negative."
+```
+
+:::reveal
+Off-diagonal example is negative.
+:::
+::::
+
+## Intuition and exploration
+
+Flip probability r; minimum at .5, limiting maxima at 0 and1.
+
+:::stage
+```widget plot
+id: "it-ch4-l01-s1"
+caption: "Flip probability r; minimum at .5, limiting maxima at 0 and1."
+alt: "Flip probability r; minimum at .5, limiting maxima at 0 and1."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For finite alphabets, $I(X;Y)=D_{\rm KL}(p_{XY}\|p_Xp_Y)=\sum_{p_{xy}>0}p_{xy}\log_2[p_{xy}/(p_xp_y)]$. Positive joint cells have positive marginals, so KL is finite. Expand log ratio and sum over marginals: $I=H(X)+H(Y)-H(X,Y)=H(X)-H(X|Y)=H(Y)-H(Y|X)$. Gibbs gives I≥0, equality iff independence; nonnegative conditional entropy gives I≤min(H(X),H(Y)). Pointwise PMI=log₂(p_xy/(p_xp_y)) may be negative when co-occurrence is less likely than under independence; PMI is not its mean. Zero joint cells are unobserved, with zero expectation contribution. I=H(X) iff X is a function of Y on support. Bijective relabeling preserves I.
+:::
+
+## Worked example
+
+::::example
+Fair X, Y flipped with probability .1; table [[.45,.05],[.05,.45]].
+
+:::solution
+1. Marginals .5; diagonal PMI log₂1.8≈.848, off-diagonal log₂.2≈−2.322.
+2. I=.9 log₂1.8+.1 log₂.2≈.531004 bits, or 1−h₂(.1).
+3. At flip .5, all cells .25 and I=0.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+MI is symmetric, not a proof of causality or temporal direction.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch4-l01-q1"
+prompt: "MI at r=.1?"
+explain: "1−h₂(.1)."
+```
+
+```quiz
+id: "it-ch4-l01-q2"
+prompt: "MI under independence?"
+explain: "KL to itself zero."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch4-l01-q3"
+prompt: "MI of copied fair bit?"
+explain: "H(X)=1."
+```
+
+:::hint
+Y=X.
+:::
+
+:::hint
+H(X|Y)=0.
+:::
+
+:::solution
+H(X)=1.
+:::
+::::
+
+## Active review
+
+:::summary
+- Every PMI is nonnegative. Off-diagonal example is negative.
+- MI at r=.1? 1−h₂(.1).
+- MI of copied fair bit? H(X)=1.
+:::
+
+```cards
+- id: it-ch4-l01-c1
+  q: "Every PMI is nonnegative."
+  a: "Off-diagonal example is negative."
+- id: it-ch4-l01-c2
+  q: "MI at r=.1?"
+  a: "1−h₂(.1)."
+- id: it-ch4-l01-c3
+  q: "MI of copied fair bit?"
+  a: "H(X)=1."
+```
+
+## References and next steps
+
+- [Stanford EE276 Lecture 2, §§3–4 (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- [Strimmer, Multivariate Statistics and Machine Learning, chapter 6, mutual information](https://strimmerlab.github.io/publications/lecture-notes/MATH38161/06-dependence.html)
+- Next: Conditional mutual information and XOR.
+
+@@@ lesson
+slug: "conditional-mutual-information-and-xor"
+chapter: "ch4"
+minutes: 55
+source_ref: "Stanford EE276 Lecture 2, §§3–4 (2024); Strimmer, Multivariate Statistics and Machine Learning, chapter 6, mutual information"
+concepts: ["conditional-mutual-information","conditional-independence","xor-dependence"]
+requires: ["mutual-information-and-equivalent-identities"]
+@@@
+@@@ fa
+title: "اطلاعات متقابل شرطی و XOR"
+summary: "چرا شرط‌گذاری می‌تواند وابستگی پنهان را آشکار کند؟"
+objectives: ["CMI را به صورت میانگین KL بنویس.","استقلال شرطی را مشخص کن.","XOR و متغیر زمینه مشترک را تحلیل کن."]
+@@@
+چرا شرط‌گذاری می‌تواند وابستگی پنهان را آشکار کند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch4-l02-p1"
+type: "tf"
+answer: false
+prompt: "CMI همیشه از MI کوچک‌تر است."
+explain: "XOR مثال نقض است."
+```
+
+:::reveal
+XOR مثال نقض است.
+:::
+::::
+
+## شهود و بررسی
+
+X منصفانه، B مستقل با احتمال یک p، Y=X⊕B. شرطی بر B اطلاعات یک بیت ثابت است؛ MI بدون شرط 1−h₂(p).
+
+:::stage
+```widget plot
+id: "it-ch4-l02-s1"
+fns: ["1","1+x*log(x)/log(2)+(1-x)*log(1-x)/log(2)"]
+x: [0.001,0.999]
+y: [0,1.05]
+params: {"p":[0.01,0.99,0.01,0.5]}
+points: [["p","1+p*log(p)/log(2)+(1-p)*log(1-p)/log(2)","Unconditional"]]
+caption: "X منصفانه، B مستقل با احتمال یک p، Y=X⊕B. شرطی بر B اطلاعات یک بیت ثابت است؛ MI بدون شرط 1−h₂(p)."
+alt: "X منصفانه، B مستقل با احتمال یک p، Y=X⊕B. شرطی بر B اطلاعات یک بیت ثابت است؛ MI بدون شرط 1−h₂(p)."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+$I(X;Y|Z)=\sum_{p_z>0}p_zD(p_{XY|z}\|p_{X|z}p_{Y|z})=H(X|Z)-H(X|Y,Z)$. رابطه دوم با بسط KL در هر زمینه و وزن‌دهی حاصل می‌شود. از گیبس، CMI≥0 و صفر iff در هر z مثبت استقلال شرطی برقرار باشد. برخلاف خود آنتروپی شرطی، CMI ممکن است از MI بزرگ‌تر یا کوچک‌تر باشد. مثال A,B مستقل منصفانه و C=A⊕B؛ زوج A,C مستقل، اما در B=0، C=A و در B=1، C=1−A، پس I(A;C|B)=1. مثال مقابل X=Y=Z بیت منصفانه: I(X;Y)=1، اما با دانستن Z هر دو قطعی‌اند و I(X;Y|Z)=0. هیچ‌یک به تنهایی مدل علّی را اثبات نمی‌کند. شرط بر یک متغیر می‌تواند ارتباط ایجاد کند یا آن را حذف کند؛ ساختار مولد باید روشن باشد.
+:::
+
+## مثال حل‌شده
+
+::::example
+B منصفانه، A منصفانه مستقل؛ چهار زوج A,B هر کدام .25.
+
+:::solution
+1. C با XOR تعیین می‌شود؛ A,C چهار ترکیب هم‌احتمال دارند.
+2. با دانستن B، فقط دو ترکیب ممکن و C تابع یک‌به‌یک A است.
+3. I(A;C)=0، I(A;C|B)=1.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+از I(X;Y)=0 نتیجه نگیر I(X;Y|Z)=0.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch4-l02-q1"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "I(A;C|B) در XOR منصفانه؟"
+explain: "دانستن B رابطه را قطعی می‌کند."
+```
+
+```quiz
+id: "it-ch4-l02-q2"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "I(A;C)؟"
+explain: "زوج مستقل."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch4-l02-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "I(X;Y|Z) اگر X=Y=Z؟"
+explain: "هر دو قطعی در زمینه."
+```
+
+:::hint
+پس از دانستن Z هر دو معلوم‌اند.
+:::
+
+:::hint
+اختلاف دو آنتروپی شرطی صفر است.
+:::
+
+:::solution
+هر دو قطعی در زمینه.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- CMI همیشه از MI کوچک‌تر است. XOR مثال نقض است.
+- I(A;C|B) در XOR منصفانه؟ دانستن B رابطه را قطعی می‌کند.
+- I(X;Y|Z) اگر X=Y=Z؟ هر دو قطعی در زمینه.
+:::
+
+```cards
+- id: it-ch4-l02-c1
+  kind: why
+  q: "CMI همیشه از MI کوچک‌تر است."
+  a: "XOR مثال نقض است."
+- id: it-ch4-l02-c2
+  kind: apply
+  q: "I(A;C|B) در XOR منصفانه؟"
+  a: "دانستن B رابطه را قطعی می‌کند."
+- id: it-ch4-l02-c3
+  kind: apply
+  q: "I(X;Y|Z) اگر X=Y=Z؟"
+  a: "هر دو قطعی در زمینه."
+```
+
+## منابع و ادامه
+
+- [Stanford EE276 Lecture 2, §§3–4 (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- [Strimmer, Multivariate Statistics and Machine Learning, chapter 6, mutual information](https://strimmerlab.github.io/publications/lecture-notes/MATH38161/06-dependence.html)
+- درس بعد: قانون زنجیره‌ای اطلاعات و مجموعه ویژگی‌ها.
+
+@@@ en
+title: "Conditional mutual information and XOR"
+summary: "Why can conditioning reveal hidden dependence?"
+objectives: ["Express CMI as average KL.","Identify conditional independence.","Analyze XOR and shared context."]
+@@@
+Why can conditioning reveal hidden dependence?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch4-l02-p1"
+prompt: "CMI always less than MI."
+explain: "XOR counterexample."
+```
+
+:::reveal
+XOR counterexample.
+:::
+::::
+
+## Intuition and exploration
+
+Fair X, independent B with probability p of one, Y=X⊕B. Given B information stays one bit; unconditional MI is 1−h₂(p).
+
+:::stage
+```widget plot
+id: "it-ch4-l02-s1"
+caption: "Fair X, independent B with probability p of one, Y=X⊕B. Given B information stays one bit; unconditional MI is 1−h₂(p)."
+alt: "Fair X, independent B with probability p of one, Y=X⊕B. Given B information stays one bit; unconditional MI is 1−h₂(p)."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+$I(X;Y|Z)=\sum_{p_z>0}p_zD(p_{XY|z}\|p_{X|z}p_{Y|z})=H(X|Z)-H(X|Y,Z)$. Expand KL per context and average to obtain second identity. Gibbs gives nonnegative CMI, zero iff conditional independence in every positive z context. Unlike conditional entropy, CMI can be larger or smaller than MI. Example A,B independent fair and C=A⊕B; A,C independent, but B=0 gives C=A, B=1 gives C=1−A, hence I(A;C|B)=1. Opposite example X=Y=Z fair: I(X;Y)=1, but conditioned on Z both are deterministic and CMI=0. Neither proves a causal model. Conditioning can introduce or remove association; specify generating structure.
+:::
+
+## Worked example
+
+::::example
+B fair, A independently fair; four A,B pairs each .25.
+
+:::solution
+1. C determined by XOR; A,C have four equally likely combinations.
+2. Given B only two combinations possible, C bijective in A.
+3. I(A;C)=0, I(A;C|B)=1.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+I(X;Y)=0 does not imply I(X;Y|Z)=0.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch4-l02-q1"
+prompt: "I(A;C|B) fair XOR?"
+explain: "B fixes the relation."
+```
+
+```quiz
+id: "it-ch4-l02-q2"
+prompt: "I(A;C)?"
+explain: "Independent pair."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch4-l02-q3"
+prompt: "I(X;Y|Z) if X=Y=Z?"
+explain: "Both fixed in context."
+```
+
+:::hint
+Z fixes both variables.
+:::
+
+:::hint
+Difference of conditional entropies zero.
+:::
+
+:::solution
+Both fixed in context.
+:::
+::::
+
+## Active review
+
+:::summary
+- CMI always less than MI. XOR counterexample.
+- I(A;C|B) fair XOR? B fixes the relation.
+- I(X;Y|Z) if X=Y=Z? Both fixed in context.
+:::
+
+```cards
+- id: it-ch4-l02-c1
+  q: "CMI always less than MI."
+  a: "XOR counterexample."
+- id: it-ch4-l02-c2
+  q: "I(A;C|B) fair XOR?"
+  a: "B fixes the relation."
+- id: it-ch4-l02-c3
+  q: "I(X;Y|Z) if X=Y=Z?"
+  a: "Both fixed in context."
+```
+
+## References and next steps
+
+- [Stanford EE276 Lecture 2, §§3–4 (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- [Strimmer, Multivariate Statistics and Machine Learning, chapter 6, mutual information](https://strimmerlab.github.io/publications/lecture-notes/MATH38161/06-dependence.html)
+- Next: Mutual information chain rule and feature sets.
+
+@@@ lesson
+slug: "mutual-information-chain-rule-and-feature-sets"
+chapter: "ch4"
+minutes: 50
+source_ref: "Stanford EE276 Lecture 2, §§3–4 (2024); Strimmer, Multivariate Statistics and Machine Learning, chapter 6, mutual information"
+concepts: ["mutual-information-chain-rule","incremental-information","feature-redundancy"]
+requires: ["conditional-mutual-information-and-xor"]
+@@@
+@@@ fa
+title: "قانون زنجیره‌ای اطلاعات و مجموعه ویژگی‌ها"
+summary: "آیا جمع امتیاز اطلاعاتی ویژگی‌ها، اطلاعات کل آن‌هاست؟"
+objectives: ["قانون زنجیره را با تلسکوپی اثبات کن.","اطلاعات افزایشی را محاسبه کن.","افزونگی و تعامل ویژگی‌ها را جدا کن."]
+@@@
+آیا جمع امتیاز اطلاعاتی ویژگی‌ها، اطلاعات کل آن‌هاست؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch4-l03-p1"
+type: "tf"
+answer: false
+prompt: "افزودن یک ویژگی به مجموعه اطلاعات متقابل واقعی را کاهش می‌دهد."
+explain: "افزایش CMI نامنفی است."
+```
+
+:::reveal
+افزایش CMI نامنفی است.
+:::
+::::
+
+## شهود و بررسی
+
+نقاط سهم تجمعی واقعی برای مثال؛ خط x جمع ساده، خط 2 کران H(T). فقط نقاط صحیح برای تعداد ویژگی معنی دارند.
+
+:::stage
+```widget plot
+id: "it-ch4-l03-s1"
+fns: ["x","1","2"]
+x: [0,3]
+y: [0,3.2]
+params: {"n":[1,3,1,2]}
+points: [[1,1,"F1"],[2,1,"F1,F2"],[3,2,"All"]]
+caption: "نقاط سهم تجمعی واقعی برای مثال؛ خط x جمع ساده، خط 2 کران H(T). فقط نقاط صحیح برای تعداد ویژگی معنی دارند."
+alt: "نقاط سهم تجمعی واقعی برای مثال؛ خط x جمع ساده، خط 2 کران H(T). فقط نقاط صحیح برای تعداد ویژگی معنی دارند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+با افزودن و کم کردن $H(T|A)$ داریم $I(T;A,B)=H(T)-H(T|A,B)=I(T;A)+I(T;B|A)$. تکرار همین کار برای n ویژگی، $I(T;X_{1:n})=\sum_{j=1}^n I(T;X_j|X_{1:j-1})$. مجموع نسبت به ترتیب ثابت است، سهم‌ها نه؛ هر سهم نامنفی است و مجموع از H(T) بیشتر نمی‌شود. اگر B تابع A باشد، سهم شرطی B صفر است. اگر ویژگی‌ها برای هدف XOR باشند، امتیاز هر کدام صفر و امتیاز زوج یک بیت است؛ پس رتبه‌بندی تک‌متغیره می‌تواند تعامل را نبیند. اگر دو ویژگی کپی هدف باشند، هر کدام یک بیت و مجموع واقعی یک بیت است؛ جمع ساده دوباره‌شماری است. به‌کارگیری CMI تجربی نیازمند داده کافی، تعریف مناسب الفبا و ارزیابی خارج از نمونه است؛ تخمین مثبت به تنهایی گواه وابستگی جمعیت نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+T=(A,B)، A,B مستقل منصفانه؛ ویژگی F1=A، F2=A، F3=B.
+
+:::solution
+1. I(T;F1)=1؛ I(T;F2|F1)=0.
+2. I(T;F3|F1,F2)=1؛ کل 2 بیت.
+3. جمع امتیاز تک‌ویژگی‌ها 3 بیت است و نادرست.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+امتیاز MI تک‌ویژگی را به عنوان امتیاز مجموعه ویژگی جمع نزن.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch4-l03-q1"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "سهم F2 پس از F1؟"
+explain: "کپی است."
+```
+
+```quiz
+id: "it-ch4-l03-q2"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "اطلاعات کل سه ویژگی؟"
+explain: "دو بیت مستقل."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch4-l03-q3"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "اطلاعات زوج ویژگی XOR با هدف؟"
+explain: "هدف قطعی است."
+```
+
+:::hint
+هدف XOR تابع دو ورودی است.
+:::
+
+:::hint
+H(T)=1.
+:::
+
+:::solution
+هدف قطعی است.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- افزودن یک ویژگی به مجموعه اطلاعات متقابل واقعی را کاهش می‌دهد. افزایش CMI نامنفی است.
+- سهم F2 پس از F1؟ کپی است.
+- اطلاعات زوج ویژگی XOR با هدف؟ هدف قطعی است.
+:::
+
+```cards
+- id: it-ch4-l03-c1
+  kind: why
+  q: "افزودن یک ویژگی به مجموعه اطلاعات متقابل واقعی را کاهش می‌دهد."
+  a: "افزایش CMI نامنفی است."
+- id: it-ch4-l03-c2
+  kind: apply
+  q: "سهم F2 پس از F1؟"
+  a: "کپی است."
+- id: it-ch4-l03-c3
+  kind: apply
+  q: "اطلاعات زوج ویژگی XOR با هدف؟"
+  a: "هدف قطعی است."
+```
+
+## منابع و ادامه
+
+- [Stanford EE276 Lecture 2, §§3–4 (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- [Strimmer, Multivariate Statistics and Machine Learning, chapter 6, mutual information](https://strimmerlab.github.io/publications/lecture-notes/MATH38161/06-dependence.html)
+- درس بعد: رابطه مارکوف و نامساوی پردازش داده.
+
+@@@ en
+title: "Mutual information chain rule and feature sets"
+summary: "Does summing individual feature scores give their total information?"
+objectives: ["Prove chain rule by telescoping.","Calculate incremental information.","Distinguish redundancy and feature interaction."]
+@@@
+Does summing individual feature scores give their total information?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch4-l03-p1"
+prompt: "Adding a feature can reduce true joint mutual information."
+explain: "Increment CMI nonnegative."
+```
+
+:::reveal
+Increment CMI nonnegative.
+:::
+::::
+
+## Intuition and exploration
+
+Points are true cumulative scores; line x naive sum and line 2 target-entropy bound. Only integer feature counts meaningful.
+
+:::stage
+```widget plot
+id: "it-ch4-l03-s1"
+caption: "Points are true cumulative scores; line x naive sum and line 2 target-entropy bound. Only integer feature counts meaningful."
+alt: "Points are true cumulative scores; line x naive sum and line 2 target-entropy bound. Only integer feature counts meaningful."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Add and subtract $H(T|A)$: $I(T;A,B)=H(T)-H(T|A,B)=I(T;A)+I(T;B|A)$. Iterate for n features: $I(T;X_{1:n})=\sum_{j=1}^n I(T;X_j|X_{1:j-1})$. Total order-invariant, contributions order-dependent; each nonnegative, total at most H(T). If B is a function of A its conditional increment is zero. For XOR target, each feature scores zero but the pair one bit; univariate ranking can miss interaction. If two features copy the target each scores one bit but total one bit; naive sum double-counts. Empirical CMI requires adequate data, appropriate alphabets and out-of-sample evaluation; positive estimate alone does not establish population dependence.
+:::
+
+## Worked example
+
+::::example
+T=(A,B), A,B independent fair; features F1=A,F2=A,F3=B.
+
+:::solution
+1. I(T;F1)=1; I(T;F2|F1)=0.
+2. I(T;F3|F1,F2)=1; total 2 bits.
+3. Sum of individual scores 3 bits is incorrect.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not sum univariate MI as joint feature-set score.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch4-l03-q1"
+prompt: "Increment F2 after F1?"
+explain: "It is a copy."
+```
+
+```quiz
+id: "it-ch4-l03-q2"
+prompt: "Total information of three features?"
+explain: "Two independent bits."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch4-l03-q3"
+prompt: "Information of XOR feature pair about target?"
+explain: "Target determined."
+```
+
+:::hint
+XOR target determined by two inputs.
+:::
+
+:::hint
+H(T)=1.
+:::
+
+:::solution
+Target determined.
+:::
+::::
+
+## Active review
+
+:::summary
+- Adding a feature can reduce true joint mutual information. Increment CMI nonnegative.
+- Increment F2 after F1? It is a copy.
+- Information of XOR feature pair about target? Target determined.
+:::
+
+```cards
+- id: it-ch4-l03-c1
+  q: "Adding a feature can reduce true joint mutual information."
+  a: "Increment CMI nonnegative."
+- id: it-ch4-l03-c2
+  q: "Increment F2 after F1?"
+  a: "It is a copy."
+- id: it-ch4-l03-c3
+  q: "Information of XOR feature pair about target?"
+  a: "Target determined."
+```
+
+## References and next steps
+
+- [Stanford EE276 Lecture 2, §§3–4 (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- [Strimmer, Multivariate Statistics and Machine Learning, chapter 6, mutual information](https://strimmerlab.github.io/publications/lecture-notes/MATH38161/06-dependence.html)
+- Next: Markov relations and data processing inequality.
+
+@@@ lesson
+slug: "markov-relations-and-data-processing"
+chapter: "ch4"
+minutes: 60
+source_ref: "Stanford EE276 Lecture 2, §§3–4 (2024); Strimmer, Statistical Learning with Likelihood and Bayes, chapter 4, data processing"
+concepts: ["markov-relation","data-processing-inequality","information-preservation"]
+requires: ["mutual-information-chain-rule-and-feature-sets"]
+@@@
+@@@ fa
+title: "رابطه مارکوف و نامساوی پردازش داده"
+summary: "آیا یک پردازشگر می‌تواند اطلاعات واقعی درباره ورودی را از هیچ ایجاد کند؟"
+objectives: ["شرط مارکوف را بنویس.","DPI را با قانون زنجیره اثبات کن.","حالت برابری و محدودیت‌ها را تحلیل کن."]
+@@@
+آیا یک پردازشگر می‌تواند اطلاعات واقعی درباره ورودی را از هیچ ایجاد کند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch4-l04-p1"
+type: "tf"
+answer: false
+prompt: "DPI برای هر سه متغیر بدون فرض مارکوف برقرار است."
+explain: "Z ممکن است اطلاعات جانبی داشته باشد."
+```
+
+:::reveal
+Z ممکن است اطلاعات جانبی داشته باشد.
+:::
+::::
+
+## شهود و بررسی
+
+a=.1 ثابت و b متغیر؛ اطلاعات ورودی درباره خروجی با نویز دوم کاهش می‌یابد.
+
+:::stage
+```widget plot
+id: "it-ch4-l04-s1"
+fns: ["0.531004406410719","1+(0.1+0.8*x)*log(0.1+0.8*x)/log(2)+(0.9-0.8*x)*log(0.9-0.8*x)/log(2)"]
+x: [0,0.5]
+y: [0,0.6]
+params: {"b":[0,0.5,0.01,0.2]}
+points: [["b","1+(0.1+0.8*b)*log(0.1+0.8*b)/log(2)+(0.9-0.8*b)*log(0.9-0.8*b)/log(2)","After second channel"]]
+caption: "a=.1 ثابت و b متغیر؛ اطلاعات ورودی درباره خروجی با نویز دوم کاهش می‌یابد."
+alt: "a=.1 ثابت و b متغیر؛ اطلاعات ورودی درباره خروجی با نویز دوم کاهش می‌یابد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+X−Y−Z یعنی $p(x,y,z)=p(x,y)p(z|y)$ در حمایت، یا I(X;Z|Y)=0. دو تجزیه $I(X;Y,Z)=I(X;Y)+I(X;Z|Y)=I(X;Z)+I(X;Y|Z)$ می‌دهند $I(X;Z)\le I(X;Y)$؛ برابری iff I(X;Y|Z)=0. با تقارن و تجزیه دیگر I(X;Z)≤I(Y;Z) نیز برقرار است. اگر Z=f(Y) یا پردازش با نویز مستقل از X به شرط Y باشد، فرض مارکوف برقرار است؛ اگر اطلاعات جانبی وابسته به X افزوده شود، ممکن است برقرار نباشد. در مثال دو کانال تغییر بیت مستقل با احتمال a,b، احتمال تغییر نهایی $r=a(1-b)+(1-a)b=a+b-2ab$. برای X منصفانه، I(X;Y)=1−h₂(a)، I(X;Z)=1−h₂(r). افزایش آنتروپی خروجی در پردازش تصادفی با کاهش MI تناقض ندارد. رابطه مارکوف در این فصل ساختار سه‌متغیره است، نه الزاماً زنجیره زمانی ایستا.
+:::
+
+## مثال حل‌شده
+
+::::example
+a=.1، b=.2؛ r=.1+.2−.04=.26.
+
+:::solution
+1. I(X;Y)≈.531004 و I(Y;Z)≈.278072.
+2. I(X;Z)=1−h₂(.26)≈.173254؛ کمتر از هر دو.
+3. اگر b=0، Z=Y و I(X;Z)=I(X;Y).
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+DPI فقط در ساختار پردازش درست معتبر است؛ اطلاعات جانبی را پنهان فرض نکن.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch4-l04-q1"
+type: "numeric"
+answer: 0.26
+tol: 0.000001
+prompt: "احتمال تغییر نهایی؟"
+explain: "a+b−2ab."
+```
+
+```quiz
+id: "it-ch4-l04-q2"
+type: "numeric"
+answer: 0.1732536275
+tol: 0.000001
+prompt: "I(X;Z)؟"
+explain: "1−h₂(.26)."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch4-l04-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "I(X;Z) اگر b=.5؟"
+explain: "r=.5."
+```
+
+:::hint
+r=a+b−2ab.
+:::
+
+:::hint
+با b=.5، r=.5.
+:::
+
+:::solution
+r=.5.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- DPI برای هر سه متغیر بدون فرض مارکوف برقرار است. Z ممکن است اطلاعات جانبی داشته باشد.
+- احتمال تغییر نهایی؟ a+b−2ab.
+- I(X;Z) اگر b=.5؟ r=.5.
+:::
+
+```cards
+- id: it-ch4-l04-c1
+  kind: why
+  q: "DPI برای هر سه متغیر بدون فرض مارکوف برقرار است."
+  a: "Z ممکن است اطلاعات جانبی داشته باشد."
+- id: it-ch4-l04-c2
+  kind: apply
+  q: "احتمال تغییر نهایی؟"
+  a: "a+b−2ab."
+- id: it-ch4-l04-c3
+  kind: apply
+  q: "I(X;Z) اگر b=.5؟"
+  a: "r=.5."
+```
+
+## منابع و ادامه
+
+- [Stanford EE276 Lecture 2, §§3–4 (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- [Strimmer, Statistical Learning with Likelihood and Bayes, chapter 4, data processing](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- درس بعد: انقباض KL و فاصله تغییرات کل.
+
+@@@ en
+title: "Markov relations and data processing inequality"
+summary: "Can a processor create information about its input from nothing?"
+objectives: ["State Markov condition.","Prove DPI using chain rule.","Analyze equality and limitations."]
+@@@
+Can a processor create information about its input from nothing?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch4-l04-p1"
+prompt: "DPI holds for any triple without Markov condition."
+explain: "Z may have side information."
+```
+
+:::reveal
+Z may have side information.
+:::
+::::
+
+## Intuition and exploration
+
+Fixed a=.1 and variable b; input-output information declines with second noise.
+
+:::stage
+```widget plot
+id: "it-ch4-l04-s1"
+caption: "Fixed a=.1 and variable b; input-output information declines with second noise."
+alt: "Fixed a=.1 and variable b; input-output information declines with second noise."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+X−Y−Z means $p(x,y,z)=p(x,y)p(z|y)$ on support, equivalently I(X;Z|Y)=0. Two expansions $I(X;Y,Z)=I(X;Y)+I(X;Z|Y)=I(X;Z)+I(X;Y|Z)$ yield $I(X;Z)\le I(X;Y)$; equality iff I(X;Y|Z)=0. Symmetry and another expansion also give I(X;Z)≤I(Y;Z). If Z=f(Y) or uses noise independent of X given Y, Markov holds; adding side information dependent on X can violate it. Two independent bit-flip channels with a,b yield final flip $r=a(1-b)+(1-a)b=a+b-2ab$. For fair X, I(X;Y)=1−h₂(a), I(X;Z)=1−h₂(r). Random processing may increase output entropy without increasing MI. Here Markov relation is a three-variable structure, not necessarily a stationary time chain.
+:::
+
+## Worked example
+
+::::example
+a=.1,b=.2; r=.1+.2−.04=.26.
+
+:::solution
+1. I(X;Y)≈.531004, I(Y;Z)≈.278072.
+2. I(X;Z)=1−h₂(.26)≈.173254, below both.
+3. If b=0, Z=Y and I(X;Z)=I(X;Y).
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+DPI requires the actual processing structure; do not hide side information.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch4-l04-q1"
+prompt: "Final flip probability?"
+explain: "a+b−2ab."
+```
+
+```quiz
+id: "it-ch4-l04-q2"
+prompt: "I(X;Z)?"
+explain: "1−h₂(.26)."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch4-l04-q3"
+prompt: "I(X;Z) at b=.5?"
+explain: "r=.5."
+```
+
+:::hint
+r=a+b−2ab.
+:::
+
+:::hint
+At b=.5, r=.5.
+:::
+
+:::solution
+r=.5.
+:::
+::::
+
+## Active review
+
+:::summary
+- DPI holds for any triple without Markov condition. Z may have side information.
+- Final flip probability? a+b−2ab.
+- I(X;Z) at b=.5? r=.5.
+:::
+
+```cards
+- id: it-ch4-l04-c1
+  q: "DPI holds for any triple without Markov condition."
+  a: "Z may have side information."
+- id: it-ch4-l04-c2
+  q: "Final flip probability?"
+  a: "a+b−2ab."
+- id: it-ch4-l04-c3
+  q: "I(X;Z) at b=.5?"
+  a: "r=.5."
+```
+
+## References and next steps
+
+- [Stanford EE276 Lecture 2, §§3–4 (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- [Strimmer, Statistical Learning with Likelihood and Bayes, chapter 4, data processing](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- Next: KL contraction and total variation.
+
+@@@ lesson
+slug: "kl-data-processing-and-total-variation"
+chapter: "ch4"
+minutes: 55
+source_ref: "Strimmer, Statistical Learning with Likelihood and Bayes, chapter 4, data processing; MIT 6.883 Lecture 10, Theorem 1 (2018)"
+concepts: ["kl-contraction","total-variation","stochastic-kernel"]
+requires: ["markov-relations-and-data-processing"]
+@@@
+@@@ fa
+title: "انقباض KL و فاصله تغییرات کل"
+summary: "اگر دو توزیع را با یک قاعده پردازش کنیم، تمایز آن‌ها چه می‌شود؟"
+objectives: ["انقباض KL را برای کرنل مشترک اثبات کن.","TV را با بیشینه اختلاف رویداد مرتبط کن.","درشت‌سازی را محاسبه کن."]
+@@@
+اگر دو توزیع را با یک قاعده پردازش کنیم، تمایز آن‌ها چه می‌شود؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch4-l05-p1"
+type: "tf"
+answer: false
+prompt: "TV برابر مجموع قدرمطلق اختلاف‌ها بدون ضریب نصف است."
+explain: "تعریف نصف L1 است."
+```
+
+:::reveal
+تعریف نصف L1 است.
+:::
+::::
+
+## شهود و بررسی
+
+TV برنولی p در برابر .5؛ دو فرمول معادل روی هم‌اند. کرنل فراموش‌کننده ورودی TV را به صفر می‌رساند.
+
+:::stage
+```widget plot
+0: "TV برنولی p در برابر .5؛ خط صفر خروجی کرنلی است که ورودی را فراموش می‌کند."
+1: "Bernoulli TV versus .5; zero line is output of input-forgetting kernel."
+id: "it-ch4-l05-s1"
+caption: "TV برنولی p در برابر .5؛ دو فرمول معادل روی هم‌اند. کرنل فراموش‌کننده ورودی TV را به صفر می‌رساند."
+alt: "TV برنولی p در برابر .5؛ دو فرمول معادل روی هم‌اند. کرنل فراموش‌کننده ورودی TV را به صفر می‌رساند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای کرنل متناهی K(y|x) با جمع سطر یک، P'=PK و Q'=QK. قوانین مشترک R(x,y)=P(x)K(y|x) و S(x,y)=Q(x)K(y|x). اگر D(P||Q) متناهی باشد، جمع KL مشترک با حذف K در نسبت و جمع روی y برابر D(P||Q) است. تجزیه نسبت به حاشیه y می‌دهد $D(R\|S)=D(P'\|Q')+\sum_{p'_y>0}p'_yD(R_{X|y}\|S_{X|y})$. جمله دوم نامنفی، پس D(P'||Q')≤D(P||Q). حالت D نامتناهی کران بدیهی است. $TV(P,Q)=\frac12\sum_i|p_i-q_i|=\max_A|P(A)-Q(A)|$. برای اثبات، d_i=p_i−q_i با جمع صفر؛ مجموعه A={i:d_i>0} جمع همه اختلاف‌های مثبت و برابر نصف مجموع قدرمطلق است؛ هیچ مجموعه‌ای قدر اختلاف بزرگ‌تری ندارد. TV تحت کرنل مشترک منقبض می‌شود: $\sum_y|\sum_x d_xK(y|x)|\le\sum_x |d_x|\sum_yK(y|x)=\sum_x|d_x|$. این دو معیار یکسان نیستند.
+:::
+
+## مثال حل‌شده
+
+::::example
+P=(.75,.15,.1)، Q=(.5,.3,.2).
+
+:::solution
+1. TV=(.25+.15+.1)/2=.25؛ A={نماد اول}.
+2. ادغام نماد دوم و سوم: P'=(.75,.25)، Q'=(.5,.5).
+3. TV حفظ می‌شود، KL نیز .188722 بیت حفظ می‌شود چون نسبت‌های دو نماد ادغام‌شده برابر .5 هستند.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+انقباض الزاماً اکید نیست؛ کرنل یکسان برای هر دو توزیع لازم است.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch4-l05-q1"
+type: "numeric"
+answer: 0.25
+tol: 0.000001
+prompt: "TV مثال سه نماد؟"
+explain: "نصف .5."
+```
+
+```quiz
+id: "it-ch4-l05-q2"
+type: "numeric"
+answer: 0.188721876
+tol: 0.000001
+prompt: "KL پس از ادغام؟"
+explain: "D(.75||.5)."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch4-l05-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "TV بعد از نگاشت هر نماد به یک خروجی ثابت؟"
+explain: "دو خروجی قطعی یکسان."
+```
+
+:::hint
+همه ورودی‌ها یک خروجی دارند.
+:::
+
+:::hint
+دو قانون خروجی یکی‌اند.
+:::
+
+:::solution
+دو خروجی قطعی یکسان.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- TV برابر مجموع قدرمطلق اختلاف‌ها بدون ضریب نصف است. تعریف نصف L1 است.
+- TV مثال سه نماد؟ نصف .5.
+- TV بعد از نگاشت هر نماد به یک خروجی ثابت؟ دو خروجی قطعی یکسان.
+:::
+
+```cards
+- id: it-ch4-l05-c1
+  kind: why
+  q: "TV برابر مجموع قدرمطلق اختلاف‌ها بدون ضریب نصف است."
+  a: "تعریف نصف L1 است."
+- id: it-ch4-l05-c2
+  kind: apply
+  q: "TV مثال سه نماد؟"
+  a: "نصف .5."
+- id: it-ch4-l05-c3
+  kind: apply
+  q: "TV بعد از نگاشت هر نماد به یک خروجی ثابت؟"
+  a: "دو خروجی قطعی یکسان."
+```
+
+## منابع و ادامه
+
+- [Strimmer, Statistical Learning with Likelihood and Bayes, chapter 4, data processing](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- [MIT 6.883 Lecture 10, Theorem 1 (2018)](https://people.csail.mit.edu/madry/6.883-Spring18/files/lecture_10.pdf)
+- درس بعد: نامساوی فانو و کران خطای طبقه‌بندی.
+
+@@@ en
+title: "KL contraction and total variation"
+summary: "What happens to distinguishability under a common processing rule?"
+objectives: ["Prove KL contraction for shared kernel.","Relate TV to maximum event difference.","Calculate coarse-graining."]
+@@@
+What happens to distinguishability under a common processing rule?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch4-l05-p1"
+prompt: "TV equals L1 without factor one half."
+explain: "Defined as half L1."
+```
+
+:::reveal
+Defined as half L1.
+:::
+::::
+
+## Intuition and exploration
+
+Bernoulli TV versus .5; equivalent formulas overlap. Input-forgetting kernel reduces TV to zero.
+
+:::stage
+```widget plot
+id: "it-ch4-l05-s1"
+caption: "Bernoulli TV versus .5; equivalent formulas overlap. Input-forgetting kernel reduces TV to zero."
+alt: "Bernoulli TV versus .5; equivalent formulas overlap. Input-forgetting kernel reduces TV to zero."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For finite kernel K(y|x) with unit row sums, P'=PK,Q'=QK. Joint laws R(x,y)=P(x)K(y|x),S(x,y)=Q(x)K(y|x). If D(P||Q) finite, joint KL cancels K in ratio and sums over y, yielding D(P||Q). Factor by y marginal to get $D(R\|S)=D(P'\|Q')+\sum_{p'_y>0}p'_yD(R_{X|y}\|S_{X|y})$. Second term nonnegative gives D(P'||Q')≤D(P||Q); infinite original KL gives trivial bound. $TV(P,Q)=\frac12\sum_i|p_i-q_i|=\max_A|P(A)-Q(A)|$. Proof: d_i=p_i−q_i sums zero, A={i:d_i>0} sums positive differences equal half L1; no event has larger absolute difference. TV contracts under shared kernel: $\sum_y|\sum_x d_xK(y|x)|\le\sum_x |d_x|\sum_yK(y|x)=\sum_x|d_x|$. Measures not identical.
+:::
+
+## Worked example
+
+::::example
+P=(.75,.15,.1),Q=(.5,.3,.2).
+
+:::solution
+1. TV=(.25+.15+.1)/2=.25; A={first symbol}.
+2. Merge second and third: P'=(.75,.25),Q'=(.5,.5).
+3. TV preserved, KL also .188722 bits because merged symbols have equal ratio .5.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Contraction need not be strict; same kernel is required for both laws.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch4-l05-q1"
+prompt: "TV of three-symbol example?"
+explain: "Half .5."
+```
+
+```quiz
+id: "it-ch4-l05-q2"
+prompt: "KL after merging?"
+explain: "D(.75||.5)."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch4-l05-q3"
+prompt: "TV after mapping all symbols to one fixed output?"
+explain: "Identical deterministic outputs."
+```
+
+:::hint
+All inputs have same output.
+:::
+
+:::hint
+Both output laws identical.
+:::
+
+:::solution
+Identical deterministic outputs.
+:::
+::::
+
+## Active review
+
+:::summary
+- TV equals L1 without factor one half. Defined as half L1.
+- TV of three-symbol example? Half .5.
+- TV after mapping all symbols to one fixed output? Identical deterministic outputs.
+:::
+
+```cards
+- id: it-ch4-l05-c1
+  q: "TV equals L1 without factor one half."
+  a: "Defined as half L1."
+- id: it-ch4-l05-c2
+  q: "TV of three-symbol example?"
+  a: "Half .5."
+- id: it-ch4-l05-c3
+  q: "TV after mapping all symbols to one fixed output?"
+  a: "Identical deterministic outputs."
+```
+
+## References and next steps
+
+- [Strimmer, Statistical Learning with Likelihood and Bayes, chapter 4, data processing](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- [MIT 6.883 Lecture 10, Theorem 1 (2018)](https://people.csail.mit.edu/madry/6.883-Spring18/files/lecture_10.pdf)
+- Next: Fano inequality and classification error.
+
+@@@ lesson
+slug: "fano-inequality-and-classification-error"
+chapter: "ch4"
+minutes: 60
+source_ref: "Stanford EE276 Lecture 10, §2 Fano (2024)"
+concepts: ["fano-inequality","error-indicator","bayes-error"]
+requires: ["markov-relations-and-data-processing"]
+@@@
+@@@ fa
+title: "نامساوی فانو و کران خطای طبقه‌بندی"
+summary: "آیا عدم قطعیت باقی‌مانده درباره کلاس، محدودیتی بر خطای پیش‌بینی می‌گذارد؟"
+objectives: ["نامساوی فانو را با نشانگر خطا اثبات کن.","کران خطا را تفسیر کن.","مثال برابری را بساز."]
+@@@
+آیا عدم قطعیت باقی‌مانده درباره کلاس، محدودیتی بر خطای پیش‌بینی می‌گذارد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch4-l06-p1"
+type: "tf"
+answer: false
+prompt: "Fano همیشه خطای دقیق طبقه‌بند را به دست می‌دهد."
+explain: "کران است، نه برابری عمومی."
+```
+
+:::reveal
+کران است، نه برابری عمومی.
+:::
+::::
+
+## شهود و بررسی
+
+کران چهارکلاسه بر شاخه MAP تا .75؛ برای کانال متقارن یکنواخت مقدار واقعی برابر همین منحنی است.
+
+:::stage
+```widget plot
+id: "it-ch4-l06-s1"
+fns: ["-x*log(x)/log(2)-(1-x)*log(1-x)/log(2)+x*log(3)/log(2)","2"]
+x: [0.001,0.75]
+y: [0,2.1]
+params: {"e":[0.01,0.75,0.01,0.3]}
+points: [["e","-e*log(e)/log(2)-(1-e)*log(1-e)/log(2)+e*log(3)/log(2)","Fano RHS"]]
+caption: "کران چهارکلاسه بر شاخه MAP تا .75؛ برای کانال متقارن یکنواخت مقدار واقعی برابر همین منحنی است."
+alt: "کران چهارکلاسه بر شاخه MAP تا .75؛ برای کانال متقارن یکنواخت مقدار واقعی برابر همین منحنی است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+X در K≥2 کلاس، Y مشاهده و $\hat X=g(Y)$ در همان الفبا؛ $E=1_{\{\hat X\ne X\}}$ و e=P(E=1). چون E تابع X,Y است، H(E|X,Y)=0. قانون زنجیره در دو ترتیب می‌دهد $H(X|Y)=H(E|Y)+H(X|E,Y)$. اولی ≤h₂(e). وقتی E=0، X=g(Y) قطعی؛ وقتی E=1 حداکثر K−1 کلاس باقی است، پس $H(X|Y)\le h_2(e)+e\log_2(K-1)$. برای K=2 جمله دوم صفر. کران ضعیف $e\ge\max(0,(H(X|Y)-1)/\log_2 K)$ از h₂≤1 و log(K−1)≤log K حاصل می‌شود. با H(X|Y)=H(X)−I(X;Y)، اطلاعات محدود می‌تواند خطای ناگزیر ایجاد کند. برای معکوس کردن کران قوی، در بازه e∈[0,1−1/K] تابع راست صعودی است (مشتق log₂((1−e)(K−1)/e)). طبقه‌بند MAP در این بازه است؛ پیش‌بینی دلخواه ممکن است خطای بزرگ‌تر داشته باشد. Fano کران است نه فرمول دقیق خطای همه مدل‌ها.
+:::
+
+## مثال حل‌شده
+
+::::example
+چهار کلاس یکنواخت و کانال متقارن: Y=X با احتمال .7؛ هر کلاس دیگر .1.
+
+:::solution
+1. حاشیه Y یکنواخت و posterior هر ستون (.7,.1,.1,.1) تا جایگشت.
+2. خطای MAP=.3؛ H(X|Y)=h₂(.3)+.3log₂3≈1.356780.
+3. در این مثال Fano با برابری برقرار؛ کران ضعیف ≈.178390.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+نامساوی Fano به تنهایی خطای دقیق مدل یا عملکرد بالینی را تعیین نمی‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch4-l06-q1"
+type: "numeric"
+answer: 0.3
+tol: 0.000001
+prompt: "خطای MAP مثال؟"
+explain: "1−.7."
+```
+
+```quiz
+id: "it-ch4-l06-q2"
+type: "numeric"
+answer: 1.356779649
+tol: 0.000001
+prompt: "H(X|Y) مثال؟"
+explain: "h₂(.3)+.3log₂3."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch4-l06-q3"
+type: "numeric"
+answer: 0.178389825
+tol: 0.000001
+prompt: "کران ضعیف خطا؟"
+explain: "(1.356779649−1)/2."
+```
+
+:::hint
+از کران ضعیف استفاده کن.
+:::
+
+:::hint
+(H−1)/log₂4.
+:::
+
+:::solution
+(1.356779649−1)/2.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- Fano همیشه خطای دقیق طبقه‌بند را به دست می‌دهد. کران است، نه برابری عمومی.
+- خطای MAP مثال؟ 1−.7.
+- کران ضعیف خطا؟ (1.356779649−1)/2.
+:::
+
+```cards
+- id: it-ch4-l06-c1
+  kind: why
+  q: "Fano همیشه خطای دقیق طبقه‌بند را به دست می‌دهد."
+  a: "کران است، نه برابری عمومی."
+- id: it-ch4-l06-c2
+  kind: apply
+  q: "خطای MAP مثال؟"
+  a: "1−.7."
+- id: it-ch4-l06-c3
+  kind: apply
+  q: "کران ضعیف خطا؟"
+  a: "(1.356779649−1)/2."
+```
+
+## منابع و ادامه
+
+- [Stanford EE276 Lecture 10, §2 Fano (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_10.pdf)
+- درس بعد: نامساوی پینسکر و کران اختلاف احتمال.
+
+@@@ en
+title: "Fano inequality and classification error"
+summary: "Does remaining class uncertainty constrain prediction error?"
+objectives: ["Prove Fano via error indicator.","Interpret error lower bound.","Construct equality example."]
+@@@
+Does remaining class uncertainty constrain prediction error?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch4-l06-p1"
+prompt: "Fano always gives exact classifier error."
+explain: "Bound, not general equality."
+```
+
+:::reveal
+Bound, not general equality.
+:::
+::::
+
+## Intuition and exploration
+
+Four-class bound on MAP branch up to .75; uniform symmetric channel attains this curve.
+
+:::stage
+```widget plot
+id: "it-ch4-l06-s1"
+caption: "Four-class bound on MAP branch up to .75; uniform symmetric channel attains this curve."
+alt: "Four-class bound on MAP branch up to .75; uniform symmetric channel attains this curve."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+X has K≥2 classes, Y observation and $\hat X=g(Y)$ in same alphabet; $E=1_{\{\hat X\ne X\}}$, e=P(E=1). E determined by X,Y, so H(E|X,Y)=0. Two chain orders yield $H(X|Y)=H(E|Y)+H(X|E,Y)$. First ≤h₂(e). E=0 fixes X=g(Y); E=1 leaves at most K−1 classes, so $H(X|Y)\le h_2(e)+e\log_2(K-1)$. For K=2 second term vanishes. Weaker bound $e\ge\max(0,(H(X|Y)-1)/\log_2 K)$ follows from h₂≤1 and log(K−1)≤log K. With H(X|Y)=H(X)−I(X;Y), limited information may force error. For inversion of strong bound, RHS increasing on e∈[0,1−1/K] (derivative log₂((1−e)(K−1)/e)). MAP error lies there; arbitrary classifier can have greater error. Fano is a bound, not exact error formula for all models.
+:::
+
+## Worked example
+
+::::example
+Four uniform classes and symmetric channel: Y=X with .7; each other class .1.
+
+:::solution
+1. Y marginal uniform, posterior each column (.7,.1,.1,.1) up to permutation.
+2. MAP error=.3; H(X|Y)=h₂(.3)+.3log₂3≈1.356780.
+3. Fano equality here; weak bound ≈.178390.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Fano alone does not determine exact model error or clinical performance.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch4-l06-q1"
+prompt: "MAP error of example?"
+explain: "1−.7."
+```
+
+```quiz
+id: "it-ch4-l06-q2"
+prompt: "H(X|Y) of example?"
+explain: "h₂(.3)+.3log₂3."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch4-l06-q3"
+prompt: "Weak error lower bound?"
+explain: "(1.356779649−1)/2."
+```
+
+:::hint
+Use weak bound.
+:::
+
+:::hint
+(H−1)/log₂4.
+:::
+
+:::solution
+(1.356779649−1)/2.
+:::
+::::
+
+## Active review
+
+:::summary
+- Fano always gives exact classifier error. Bound, not general equality.
+- MAP error of example? 1−.7.
+- Weak error lower bound? (1.356779649−1)/2.
+:::
+
+```cards
+- id: it-ch4-l06-c1
+  q: "Fano always gives exact classifier error."
+  a: "Bound, not general equality."
+- id: it-ch4-l06-c2
+  q: "MAP error of example?"
+  a: "1−.7."
+- id: it-ch4-l06-c3
+  q: "Weak error lower bound?"
+  a: "(1.356779649−1)/2."
+```
+
+## References and next steps
+
+- [Stanford EE276 Lecture 10, §2 Fano (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_10.pdf)
+- Next: Pinsker inequality and probability bounds.
+
+@@@ lesson
+slug: "pinsker-inequality-and-probability-bounds"
+chapter: "ch4"
+minutes: 60
+source_ref: "MIT 6.883 Lecture 10, Theorem 1 (2018); Strimmer, Statistical Learning with Likelihood and Bayes, chapter 4, data processing"
+concepts: ["pinsker-inequality","total-variation","kl-contraction"]
+requires: ["kl-data-processing-and-total-variation"]
+@@@
+@@@ fa
+title: "نامساوی پینسکر و کران اختلاف احتمال"
+summary: "آیا KL کوچک تضمین می‌کند احتمال هر رویداد در دو مدل نزدیک باشد؟"
+objectives: ["ثابت وابسته به مبنای لگاریتم را استخراج کن.","اثبات متناهی را با ادغام و مشتق انجام بده.","کران احتمال رویداد را محاسبه کن."]
+@@@
+آیا KL کوچک تضمین می‌کند احتمال هر رویداد در دو مدل نزدیک باشد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch4-l07-p1"
+type: "tf"
+answer: false
+prompt: "TV کوچک همیشه KL متناهی را تضمین می‌کند."
+explain: "حمایت ناسازگار مثال نقض است."
+```
+
+:::reveal
+حمایت ناسازگار مثال نقض است.
+:::
+::::
+
+## شهود و بررسی
+
+TV و کران پینسکر برای Bernoulli(p) در برابر .5؛ KL در منحنی کران با لگاریتم طبیعی است.
+
+:::stage
+```widget plot
+id: "it-ch4-l07-s1"
+fns: ["abs(x-0.5)","sqrt((x*log(2*x)+(1-x)*log(2*(1-x)))/2)"]
+x: [0.01,0.99]
+y: [0,0.65]
+params: {"p":[0.01,0.99,0.01,0.75]}
+points: [["p","abs(p-0.5)","TV"]]
+caption: "TV و کران پینسکر برای Bernoulli(p) در برابر .5؛ KL در منحنی کران با لگاریتم طبیعی است."
+alt: "TV و کران پینسکر برای Bernoulli(p) در برابر .5؛ KL در منحنی کران با لگاریتم طبیعی است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+هدف در nat: $D_e(P\|Q)\ge2TV(P,Q)^2$. اگر KL نامتناهی بدیهی؛ در حالت متناهی و TV>0، A={p_i>q_i} و a=P(A)، b=Q(A)؛ a−b=TV>0 و 0<b<1. از انقباض KL تحت نگاشت نشانگر A، $D_e(P\|Q)\ge d(a,b)=a\ln(a/b)+(1-a)\ln((1-a)/(1-b))$. برای b ثابت و a∈(0,1)، مشتق در a=b صفر، d(b,b)=0 و $d''(a)=1/[a(1-a)]\ge4$. انتگرال دوباره از b تا a می‌دهد d(a,b)≥2(a−b)²؛ مرز a=1 با پیوستگی، TV=0 بدیهی. چون $D_e=(\ln2)D_2$، $TV\le\sqrt{(\ln2)D_2/2}$. بنابراین هر اختلاف احتمال رویداد همین کران را دارد (حداکثر 1). این رابطه یک‌طرفه است؛ TV کوچک لزوماً KL کوچک نیست، مثلاً P=(1−ε,ε)، Q=(1,0) برای ε>0، TV=ε و KL=∞.
+:::
+
+## مثال حل‌شده
+
+::::example
+P=(.75,.25)، Q=(.5,.5).
+
+:::solution
+1. TV=.25، KL بیت≈.188722.
+2. کران sqrt(ln2×.188722/2)≈.255746، بالاتر از TV.
+3. اگر KL=0.02 nat باشد، TV≤.1 و اختلاف احتمال هر رویداد حداکثر .1.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+ضریب ln2 را برای KL برحسب بیت حذف نکن؛ کران معکوس بدون فرض اضافه نداریم.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch4-l07-q1"
+type: "numeric"
+answer: 0.255746003
+tol: 0.000001
+prompt: "کران مثال .75 و .5؟"
+explain: "sqrt(ln2×KLbits/2)."
+```
+
+```quiz
+id: "it-ch4-l07-q2"
+type: "numeric"
+answer: 0.1
+tol: 0.000001
+prompt: "کران TV برای KL=.02 nat؟"
+explain: "sqrt(.01)."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch4-l07-q3"
+type: "numeric"
+answer: 0.25
+tol: 0.000001
+prompt: "TV واقعی مثال؟"
+explain: "|.75−.5|."
+```
+
+:::hint
+برای برنولی TV اختلاف احتمال موفقیت است.
+:::
+
+:::hint
+|.75−.5|.
+:::
+
+:::solution
+|.75−.5|.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- TV کوچک همیشه KL متناهی را تضمین می‌کند. حمایت ناسازگار مثال نقض است.
+- کران مثال .75 و .5؟ sqrt(ln2×KLbits/2).
+- TV واقعی مثال؟ |.75−.5|.
+:::
+
+```cards
+- id: it-ch4-l07-c1
+  kind: why
+  q: "TV کوچک همیشه KL متناهی را تضمین می‌کند."
+  a: "حمایت ناسازگار مثال نقض است."
+- id: it-ch4-l07-c2
+  kind: apply
+  q: "کران مثال .75 و .5؟"
+  a: "sqrt(ln2×KLbits/2)."
+- id: it-ch4-l07-c3
+  kind: apply
+  q: "TV واقعی مثال؟"
+  a: "|.75−.5|."
+```
+
+## منابع و ادامه
+
+- [MIT 6.883 Lecture 10, Theorem 1 (2018)](https://people.csail.mit.edu/madry/6.883-Spring18/files/lecture_10.pdf)
+- [Strimmer, Statistical Learning with Likelihood and Bayes, chapter 4, data processing](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- درس بعد: آزمایشگاه اطلاعات متقابل و وابستگی غیرخطی.
+
+@@@ en
+title: "Pinsker inequality and probability bounds"
+summary: "Does small KL guarantee close probabilities for every event?"
+objectives: ["Derive log-base dependent constant.","Prove finite case by coarsening and differentiation.","Calculate event-probability bound."]
+@@@
+Does small KL guarantee close probabilities for every event?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch4-l07-p1"
+prompt: "Small TV always ensures finite KL."
+explain: "Support mismatch counterexample."
+```
+
+:::reveal
+Support mismatch counterexample.
+:::
+::::
+
+## Intuition and exploration
+
+TV and Pinsker bound for Bernoulli(p) versus .5; bound uses natural logs.
+
+:::stage
+```widget plot
+id: "it-ch4-l07-s1"
+caption: "TV and Pinsker bound for Bernoulli(p) versus .5; bound uses natural logs."
+alt: "TV and Pinsker bound for Bernoulli(p) versus .5; bound uses natural logs."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Goal in nats: $D_e(P\|Q)\ge2TV(P,Q)^2$. Infinite KL trivial; finite KL and TV>0 take A={p_i>q_i}, a=P(A), b=Q(A); a−b=TV>0 and 0<b<1. KL contraction under indicator map gives $D_e(P\|Q)\ge d(a,b)=a\ln(a/b)+(1-a)\ln((1-a)/(1-b))$. For fixed b and a∈(0,1), derivative at a=b zero, d(b,b)=0 and $d''(a)=1/[a(1-a)]\ge4$. Integrate twice from b to a to obtain d(a,b)≥2(a−b)²; endpoint a=1 by continuity, TV=0 trivial. Since $D_e=(\ln2)D_2$, $TV\le\sqrt{(\ln2)D_2/2}$. Thus every event-probability difference obeys this bound (at most one). One-way relation: small TV need not imply small KL, e.g. P=(1−ε,ε),Q=(1,0) for ε>0, TV=ε and KL=∞.
+:::
+
+## Worked example
+
+::::example
+P=(.75,.25),Q=(.5,.5).
+
+:::solution
+1. TV=.25, KL bits≈.188722.
+2. Bound sqrt(ln2×.188722/2)≈.255746, above TV.
+3. If KL=.02 nat, TV≤.1 and every event difference at most .1.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not omit ln2 for KL in bits; reverse bound needs additional assumptions.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch4-l07-q1"
+prompt: "Bound for .75 versus .5?"
+explain: "sqrt(ln2×KLbits/2)."
+```
+
+```quiz
+id: "it-ch4-l07-q2"
+prompt: "TV bound for KL=.02 nats?"
+explain: "sqrt(.01)."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch4-l07-q3"
+prompt: "Actual TV in example?"
+explain: "|.75−.5|."
+```
+
+:::hint
+Bernoulli TV is absolute probability difference.
+:::
+
+:::hint
+|.75−.5|.
+:::
+
+:::solution
+|.75−.5|.
+:::
+::::
+
+## Active review
+
+:::summary
+- Small TV always ensures finite KL. Support mismatch counterexample.
+- Bound for .75 versus .5? sqrt(ln2×KLbits/2).
+- Actual TV in example? |.75−.5|.
+:::
+
+```cards
+- id: it-ch4-l07-c1
+  q: "Small TV always ensures finite KL."
+  a: "Support mismatch counterexample."
+- id: it-ch4-l07-c2
+  q: "Bound for .75 versus .5?"
+  a: "sqrt(ln2×KLbits/2)."
+- id: it-ch4-l07-c3
+  q: "Actual TV in example?"
+  a: "|.75−.5|."
+```
+
+## References and next steps
+
+- [MIT 6.883 Lecture 10, Theorem 1 (2018)](https://people.csail.mit.edu/madry/6.883-Spring18/files/lecture_10.pdf)
+- [Strimmer, Statistical Learning with Likelihood and Bayes, chapter 4, data processing](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- Next: Mutual information and nonlinear dependence laboratory.
+
+@@@ lesson
+slug: "mutual-information-and-nonlinear-dependence-laboratory"
+chapter: "ch4"
+kind: "lab"
+minutes: 70
+source_ref: "Stanford EE276 Lecture 2, §§3–4 (2024); Strimmer, Multivariate Statistics and Machine Learning, chapter 6, mutual information; Stanford EE276 Lecture 10, §2 Fano (2024); MIT 6.883 Lecture 10, Theorem 1 (2018)"
+concepts: ["mutual-information","conditional-mutual-information","data-processing-inequality","fano-inequality","pinsker-inequality"]
+requires: ["fano-inequality-and-classification-error","pinsker-inequality-and-probability-bounds"]
+@@@
+@@@ fa
+title: "آزمایشگاه اطلاعات متقابل و وابستگی غیرخطی"
+summary: "آیا کوواریانس صفر یعنی هیچ اطلاعاتی برای پیش‌بینی وجود ندارد؟"
+objectives: ["وابستگی غیرخطی را با کوواریانس مقایسه کن.","گواه‌های DPI و Fano و Pinsker را اجرا کن.","توزیع واقعی و تخمین داده‌ای را جدا کن."]
+@@@
+آیا کوواریانس صفر یعنی هیچ اطلاعاتی برای پیش‌بینی وجود ندارد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch4-l08-p1"
+type: "tf"
+answer: false
+prompt: "کوواریانس صفر همیشه استقلال را تضمین می‌کند."
+explain: "X² مثال نقض است."
+```
+
+:::reveal
+X² مثال نقض است.
+:::
+::::
+
+## شهود و بررسی
+
+جدول اجرا را با کد و اثبات‌های درس تطبیق بده.
+
+| آزمایش | نتیجه |
+|---|---:|
+| XOR: MI / CMI | 0 / 1 bit |
+| X²: covariance / MI | 0 / .918295834 bit |
+| کانال: MI اول / دوم / کل | .531004406 / .278071905 / .173253628 bit |
+| Fano: e / H شرطی | .3 / 1.356779649 bit |
+| TV / کران Pinsker | .25 / .255746003 |
+
+## تعریف و استدلال
+
+:::definition
+آزمایشگاه از توزیع‌های متناهی معلوم، نه نمونه‌گیری، استفاده می‌کند. X یکنواخت روی −1,0,1 و Y=X²: E[X]=0 و E[XY]=E[X³]=0، هر دو واریانس مثبت و همبستگی صفر. با این حال Y تابع X و $I(X;Y)=H(Y)=h_2(1/3)\approx.918296$. در مثال مصنوعی سیگنال، X دامنه کوانتیزه علامت‌دار و Y نشانگر توان غیرصفر است؛ قدرمطلق دامنه برای این هدف کافی است ولی علامت به تنهایی کافی نیست اگر علامت شامل صفر به صورت کلاس مجزا نباشد. این صرفاً مدل نمادین برای فهم ویژگی توان EEG است، نه تحلیل EEG واقعی یا نتیجه بالینی. کد marginal از جمع جرم خانه‌ها و MI/CMI از چهار آنتروپی می‌سازد. روی XOR، کانال دومرحله‌ای، مدل خطای متقارن و TV آزمون‌های مستقل اجرا شده‌اند. ورودی‌ها قانون‌های ثابت معتبرند؛ توابع عمومی برآورد یا اعتبارسنجی PMF نیستند. در داده واقعی با باین‌کردن، تخمین plug-in به تعداد bin و نمونه حساس است؛ انتخاب bin فقط روی آموزش و ارزیابی جدا، و برای EEG تقسیم آزمودنی‌محور متناسب با هدف ضروری است.
+:::
+
+## مثال حل‌شده
+
+::::example
+XOR: I(A;C)=0 و I(A;C|B)=1 بیت.
+
+:::solution
+1. مدل X²: کوواریانس صفر و MI≈.918296 بیت.
+2. کانال: I(X;Y)=.531004، I(Y;Z)=.278072، I(X;Z)=.173254.
+3. Fano e=.3 و H شرطی≈1.356780؛ TV=.25 و کران Pinsker≈.255746. تمام assertionها موفق.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+این آزمایشگاه برتری بالینی یا کیفیت یک ویژگی EEG واقعی را اثبات نمی‌کند؛ ورودی‌ها توزیع مصنوعی معلوم‌اند.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch4-l08-q1"
+type: "numeric"
+answer: 0.918295834
+tol: 0.000001
+prompt: "MI مدل X²؟"
+explain: "h₂(1/3)."
+```
+
+```quiz
+id: "it-ch4-l08-q2"
+type: "numeric"
+answer: 0.173253628
+tol: 0.000001
+prompt: "اطلاعات پس از دو کانال؟"
+explain: "1−h₂(.26)."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch4-l08-q3"
+type: "numeric"
+answer: 0.25
+tol: 0.000001
+prompt: "TV آزمایش؟"
+explain: "نصف مجموع اختلاف مطلق."
+```
+
+:::hint
+اختلاف جرم‌ها .25،−.15،−.1 است.
+:::
+
+:::hint
+نصف مجموع قدرمطلق‌ها.
+:::
+
+:::solution
+نصف مجموع اختلاف مطلق.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- کوواریانس صفر همیشه استقلال را تضمین می‌کند. X² مثال نقض است.
+- MI مدل X²؟ h₂(1/3).
+- TV آزمایش؟ نصف مجموع اختلاف مطلق.
+:::
+
+```cards
+- id: it-ch4-l08-c1
+  kind: why
+  q: "کوواریانس صفر همیشه استقلال را تضمین می‌کند."
+  a: "X² مثال نقض است."
+- id: it-ch4-l08-c2
+  kind: apply
+  q: "MI مدل X²؟"
+  a: "h₂(1/3)."
+- id: it-ch4-l08-c3
+  kind: apply
+  q: "TV آزمایش؟"
+  a: "نصف مجموع اختلاف مطلق."
+```
+
+## منابع و ادامه
+
+- [Stanford EE276 Lecture 2, §§3–4 (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- [Strimmer, Multivariate Statistics and Machine Learning, chapter 6, mutual information](https://strimmerlab.github.io/publications/lecture-notes/MATH38161/06-dependence.html)
+- [Stanford EE276 Lecture 10, §2 Fano (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_10.pdf)
+- [MIT 6.883 Lecture 10, Theorem 1 (2018)](https://people.csail.mit.edu/madry/6.883-Spring18/files/lecture_10.pdf)
+- آزمایشگاه: `labs/CH04-MI.py` و راهنمای `labs/CH04-MI.md`.
+- درس بعد: فصل ۵: کدگذاری و کانال‌ها.
+
+@@@ en
+title: "Mutual information and nonlinear dependence laboratory"
+summary: "Does zero covariance mean no predictive information?"
+objectives: ["Compare nonlinear dependence and covariance.","Run DPI, Fano and Pinsker certificates.","Distinguish known laws from data estimates."]
+@@@
+Does zero covariance mean no predictive information?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch4-l08-p1"
+prompt: "Zero covariance always guarantees independence."
+explain: "X² counterexample."
+```
+
+:::reveal
+X² counterexample.
+:::
+::::
+
+## Intuition and exploration
+
+Compare recorded results with code and proofs.
+
+| Experiment | Result |
+|---|---:|
+| XOR: MI / CMI | 0 / 1 bit |
+| X²: covariance / MI | 0 / .918295834 bit |
+| Channel: first / second / total MI | .531004406 / .278071905 / .173253628 bit |
+| Fano: e / conditional H | .3 / 1.356779649 bit |
+| TV / Pinsker bound | .25 / .255746003 |
+
+## Definition and reasoning
+
+:::definition
+Lab uses known finite laws, not sampling. X uniform on −1,0,1 and Y=X²: E[X]=0,E[XY]=E[X³]=0, both variances positive and correlation zero. Yet Y determined by X, $I(X;Y)=H(Y)=h_2(1/3)\approx.918296$. Synthetic signal analogy: X signed quantized amplitude, Y indicator of nonzero power; absolute amplitude suffices for this target. A sign-only encoding that does not retain zero as distinct class need not suffice. This is a symbolic illustration of EEG power features, not real EEG analysis or clinical result. Code builds marginals by summing cells and MI/CMI from four entropies. Independent checks on XOR, two-stage channel, symmetric error model and TV. Inputs fixed valid laws; helpers are not general estimators or PMF validators. With real binned data, plug-in estimates depend on bins and sample count; choose bins on training only and evaluate separately, with subject-aware EEG split as appropriate to target.
+:::
+
+## Worked example
+
+::::example
+XOR: I(A;C)=0 and I(A;C|B)=1 bit.
+
+:::solution
+1. X² model: covariance zero and MI≈.918296 bits.
+2. Channel: I(X;Y)=.531004,I(Y;Z)=.278072,I(X;Z)=.173254.
+3. Fano e=.3 and conditional H≈1.356780; TV=.25, Pinsker bound≈.255746. All assertions passed.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+This lab does not establish clinical superiority or quality of real EEG features; inputs are known synthetic laws.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch4-l08-q1"
+prompt: "MI of X² model?"
+explain: "h₂(1/3)."
+```
+
+```quiz
+id: "it-ch4-l08-q2"
+prompt: "Information after two channels?"
+explain: "1−h₂(.26)."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch4-l08-q3"
+prompt: "Lab TV?"
+explain: "Half sum absolute differences."
+```
+
+:::hint
+Mass differences .25,−.15,−.1.
+:::
+
+:::hint
+Half absolute sum.
+:::
+
+:::solution
+Half sum absolute differences.
+:::
+::::
+
+## Active review
+
+:::summary
+- Zero covariance always guarantees independence. X² counterexample.
+- MI of X² model? h₂(1/3).
+- Lab TV? Half sum absolute differences.
+:::
+
+```cards
+- id: it-ch4-l08-c1
+  q: "Zero covariance always guarantees independence."
+  a: "X² counterexample."
+- id: it-ch4-l08-c2
+  q: "MI of X² model?"
+  a: "h₂(1/3)."
+- id: it-ch4-l08-c3
+  q: "Lab TV?"
+  a: "Half sum absolute differences."
+```
+
+## References and next steps
+
+- [Stanford EE276 Lecture 2, §§3–4 (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- [Strimmer, Multivariate Statistics and Machine Learning, chapter 6, mutual information](https://strimmerlab.github.io/publications/lecture-notes/MATH38161/06-dependence.html)
+- [Stanford EE276 Lecture 10, §2 Fano (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_10.pdf)
+- [MIT 6.883 Lecture 10, Theorem 1 (2018)](https://people.csail.mit.edu/madry/6.883-Spring18/files/lecture_10.pdf)
+- Lab: `labs/CH04-MI.py` and guide `labs/CH04-MI.md`.
+- Next: Chapter 5: Coding and channels.
+

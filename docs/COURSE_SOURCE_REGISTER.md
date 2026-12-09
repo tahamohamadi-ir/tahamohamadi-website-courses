@@ -298,3 +298,11 @@ Original derivations and examples; no copied media. [CH02 review](../curriculum/
 - [PyTorch 2.14 CrossEntropyLoss](https://docs.pytorch.org/docs/2.14/generated/torch.nn.CrossEntropyLoss.html): relevant HTML inspected.
 - [SciPy jensenshannon reference](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.jensenshannon.html): relevant HTML inspected.
 Original derivations and examples. Versioned PyTorch URLs verified; no runtime claim. [CH03 review](../curriculum/drafts/information-theory/review/CH03.md).
+
+## Information Theory ch4 sources (2026-12-09)
+- [Stanford EE276 Lecture 2, §§3–4 (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf): PDF text inspected; page index 4 screenshot unavailable.
+- [Strimmer, Multivariate Statistics and Machine Learning, chapter 6, mutual information](https://strimmerlab.github.io/publications/lecture-notes/MATH38161/06-dependence.html): HTML inspected: MI and nonlinear dependence.
+- [Strimmer, Statistical Learning with Likelihood and Bayes, chapter 4, data processing](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html): HTML inspected: KL contraction.
+- [Stanford EE276 Lecture 10, §2 Fano (2024)](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_10.pdf): PDF text and page index 0 screenshot inspected.
+- [MIT 6.883 Lecture 10, Theorem 1 (2018)](https://people.csail.mit.edu/madry/6.883-Spring18/files/lecture_10.pdf): PDF text inspected; page index 2 screenshot unavailable; theorem statement only.
+Original derivations and examples. [CH04 review](../curriculum/drafts/information-theory/review/CH04.md).

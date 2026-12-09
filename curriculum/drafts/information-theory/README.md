@@ -14,4 +14,8 @@ Prerequisite: [Statistics and Probability](../../../courses/statistics-and-proba
 
 - Chapter 3: eight bilingual lessons. [LMD](chapters/03-cross-entropy-and-kl-divergence.lmd) · [Review](review/CH03.md) · [Lab](labs/CH03-DIVERGENCE.py) · [Guide](labs/CH03-DIVERGENCE.md).
 
-21 lessons in 3/6 planned chapters, draft authored. Next: mutual-information-and-equivalent-identities. Independent review, browser QA, native lab integration and publication pending.
+
+
+- Chapter 4: eight bilingual lessons. [LMD](chapters/04-mutual-information-and-inequalities.lmd) · [Review](review/CH04.md) · [Lab](labs/CH04-MI.py) · [Guide](labs/CH04-MI.md).
+
+29 lessons in 4/6 planned chapters, draft authored. Next: source-codes-and-unique-decodability. Independent review, browser QA, native lab integration and publication pending.
