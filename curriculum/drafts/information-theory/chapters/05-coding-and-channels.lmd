@@ -3186,3 +3186,776 @@ AEP establishes concentration of mean information around H. Typical sets have ma
 Glossary: asymptotic equipartition property (AEP); weak typical set; fixed-rate source coding; block error probability.
 Sources inspected: [Stanford EE276, Tsachy Weissman, lecture 3, 16 January 2024, sections 1.1–1.3, printed pp. 1–3](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_3.pdf) (extracted text; page images unavailable); [Stanford EE274, Asymptotic Equipartition Property](https://stanforddatacompressionclass.github.io/notes/lossless_iid/aep.html), typical-set definition and compression. The Chebyshev proof, separate ε and δ, example, chart, exercise and lab are independently authored.
 Next: Communication Channels.
+
+@@@ lesson
+slug: communication-channels
+chapter: coding-and-channels
+minutes: 55
+source_ref: "Stanford EE376A (2016), sections 5.1–5.2.1"
+concepts: [discrete-memoryless-channel, transition-matrix, binary-symmetric-channel, binary-erasure-channel, channel-use]
+requires: [aep-and-typicality]
+@@@
+@@@ fa
+title: کانال‌های ارتباطی گسسته و اطلاعات متقابل
+summary: "مدل DMC، ماتریس انتقال، BSC، BEC و اطلاعات متقابل"
+objectives:
+  - "کانال بدون حافظه و ماتریس انتقال را تعریف کنید."
+  - "توزیع مشترک، خروجی و پسین را محاسبه کنید."
+  - "اطلاعات متقابل BSC و BEC را استنتاج کنید."
+  - "وارونگی، حذف و خطای تصمیم را تفکیک کنید."
+@@@
+## ۱. از فشرده‌سازی به انتقال
+یک پیام M به بلوک X^n کدگذاری می‌شود، کانال Y^n تولید می‌کند و رمزگشا پیام را تخمین می‌زند. حتی نمایش دقیق منبع تضمین نمی‌کند که انتقال بی‌خطاست. دامنه این درس کانال گسسته متناهی، بدون حافظه، با قانون ثابت و بدون بازخورد است. ظرفیت و قضیه قابلیت اطمینان در درس‌های بعد می‌آیند. پیش‌نیاز: احتمال شرطی، احتمال کل، بیز، آنتروپی و اطلاعات متقابل.
+:::predict[آیا وارونگی قطعی اطلاعات را از بین می‌برد؟]
+```quiz
+{
+  "id": "ch5-l06-q1",
+  "type": "mcq",
+  "answer": 1,
+  "prompt": "در BSC با احتمال وارونگی ۱ و ورودی یکنواخت، اطلاعات متقابل چند بیت است؟",
+  "choices": [
+    "صفر",
+    "یک",
+    "نیم"
+  ],
+  "explain": "وارونگی معلوم یک نگاشت یک‌به‌یک است."
+}
+```
+
+:::reveal
+وارونگی قطعی و معلوم برگشت‌پذیر است؛ نرخ خطای خام به تنهایی معیار اطلاعات نیست.
+:::
+:::
+
+## ۲. مدل ریاضی و ماتریس انتقال
+:::definition[کانال DMC]
+الفباهای ورودی و خروجی $\mathcal X,\mathcal Y$ متناهی و ناتهی هستند. $W(y|x)=P(Y=y|X=x)\ge0$ و برای هر x، $\sum_y W(y|x)=1$. سطرها ورودی و ستون‌ها خروجی هستند؛ توزیع ورودی جداگانه تعیین می‌شود. در مدل بدون بازخورد، برای بلوک ورودی معلوم:
+$$W^n(y^n|x^n)=\prod_{i=1}^{n}W(y_i|x_i).$$
+بدون حافظه بودن یعنی قانون شرطی انتقال به گذشته وابسته نیست. ثابت بودن W در زمان فرض مدل حاضر است.
+:::
+:::intuition
+کانال همانی بدون حافظه است، ولی اگر X₁=X₂ همیشه باشد، Y₁=Y₂ نیز برقرار است؛ خروجی‌ها لزوماً مستقل نیستند. استقلال ورودی جزئی از تعریف کانال نیست.
+:::
+```quiz
+{
+  "id": "ch5-l06-q2",
+  "type": "tf",
+  "answer": false,
+  "prompt": "کانال بدون حافظه الزاماً خروجی‌های مستقل دارد.",
+  "explain": "ورودی همبسته می‌تواند خروجی همبسته ایجاد کند."
+}
+```
+
+
+## ۳. توزیع مشترک، خروجی و پسین
+:::definition[محاسبه اطلاعات]
+با $p_x=P_X(x)$ داریم $P_{XY}(x,y)=p_xW(y|x)$، $P_Y(y)=\sum_x p_xW(y|x)$ و برای $P_Y(y)>0$، $P_{X|Y}(x|y)=p_xW(y|x)/P_Y(y)$.
+$$H(Y|X)=\sum_x p_xH(W(\cdot|x)),\qquad I(X;Y)=H(Y)-H(Y|X).$$
+صورت‌های معادل $I=H(X)-H(X|Y)=D_{KL}(P_{XY}\Vert P_XP_Y)$ هستند؛ جمله‌های با جرم صفر حذف می‌شوند.
+:::
+::::example[کانال نامتقارن]
+فرض کنید $P_X=(0.6,0.4)$ و $W=\begin{bmatrix}0.9&0.1\\0.2&0.8\end{bmatrix}$.
+:::solution
+1. ضرب هر سطر در احتمال ورودی متناظر، توزیع مشترک با سطرهای (0.54,0.06) و (0.08,0.32) می‌دهد.
+2. جمع ستون‌ها $P_Y=(0.62,0.38)$ را می‌دهد.
+3. از بیز، $P(X=1|Y=1)=16/19$.
+4. با $h_2(t)=-t\log_2t-(1-t)\log_2(1-t)$ و قرارداد $h_2(0)=h_2(1)=0$، اطلاعات متقابل $h_2(0.38)-0.6h_2(0.1)-0.4h_2(0.2)\approx0.38787$ بیت بر استفاده است.
+:::
+::::
+اگر همه سطرها یکسان باشند، مشترک به حاصل‌ضرب حاشیه‌ای‌ها تبدیل شده و I=0 است؛ حتی اگر خروجی آنتروپی زیادی داشته باشد.
+```quiz
+{
+  "id": "ch5-l06-q3",
+  "type": "mcq",
+  "answer": 0,
+  "prompt": "اگر همه سطرهای W یکسان باشند، چه نتیجه‌ای داریم؟",
+  "choices": [
+    "I=0 برای هر ورودی",
+    "H(Y)=0 همیشه",
+    "X=Y"
+  ],
+  "explain": "خروجی مستقل از ورودی است."
+}
+```
+
+
+## ۴. کانال متقارن دودویی BSC
+:::definition[وارونگی تصادفی]
+برای $X,Y\in\{0,1\}$ و $p\in[0,1]$:
+$$W=\begin{bmatrix}1-p&p\\p&1-p\end{bmatrix},\quad Y=X\oplus N.$$
+$N\sim\mathrm{Bernoulli}(p)$ مستقل از ورودی است؛ نویزهای استفاده‌های مختلف مستقل‌اند. اگر $q=P(X=1)$، آنگاه $P(Y=1)=p+(1-2p)q$.
+:::
+```diagram
+{
+  "id": "ch5-l06-g1",
+  "view": [
+    -1,
+    6,
+    0,
+    4
+  ],
+  "items": [
+    {
+      "point": [
+        0,
+        3
+      ],
+      "label": "X=0",
+      "color": 1
+    },
+    {
+      "point": [
+        0,
+        1
+      ],
+      "label": "X=1",
+      "color": 1
+    },
+    {
+      "point": [
+        5,
+        3
+      ],
+      "label": "Y=0",
+      "color": 2
+    },
+    {
+      "point": [
+        5,
+        1
+      ],
+      "label": "Y=1",
+      "color": 2
+    },
+    {
+      "segment": [
+        [
+          0,
+          3
+        ],
+        [
+          5,
+          3
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          0,
+          1
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          0,
+          3
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          0,
+          1
+        ],
+        [
+          5,
+          3
+        ]
+      ]
+    },
+    {
+      "text": "1−p",
+      "at": [
+        2.5,
+        3.3
+      ]
+    },
+    {
+      "text": "1−p",
+      "at": [
+        2.5,
+        0.7
+      ]
+    },
+    {
+      "text": "p",
+      "at": [
+        1.6,
+        2.1
+      ]
+    },
+    {
+      "text": "p",
+      "at": [
+        3.4,
+        2.1
+      ]
+    }
+  ],
+  "caption": "BSC با احتمال 1−p بیت را حفظ و با احتمال p وارونه می‌کند.",
+  "alt": "دو ورودی و دو خروجی با مسیرهای افقی و متقاطع."
+}
+```
+
+:::proof[اطلاعات متقابل]
+آنتروپی هر سطر $h_2(p)$ است. با محاسبه آنتروپی خروجی نتیجه می‌گیریم:
+$$I(X;Y)=h_2(p+(1-2p)q)-h_2(p).$$
+برای q=1/2، I برابر $1-h_2(p)$ است. در p=1/2 خروجی مستقل از ورودی است؛ در p=0 یا p=1 خروجی ورودی یا مکمل قطعی آن است و I=H(X). برای p>1/2، وارونگی معلوم خروجی احتمال وارونگی مؤثر را به 1−p تبدیل می‌کند.
+:::
+```quiz
+{
+  "id": "ch5-l06-q4",
+  "type": "numeric",
+  "answer": 0.26,
+  "tol": 0.000001,
+  "prompt": "در BSC با p=0.1 و q=0.2 احتمال خروجی یک چیست؟",
+  "explain": "0.1+0.8×0.2=0.26"
+}
+```
+
+```quiz
+{
+  "id": "ch5-l06-q5",
+  "type": "mcq",
+  "answer": 2,
+  "prompt": "برای BSC با p=0.1 و ورودی یکنواخت، I تقریباً چقدر است؟",
+  "choices": [
+    "0.1",
+    "0.9",
+    "0.531"
+  ],
+  "explain": "I=1−h₂(0.1)≈0.531"
+}
+```
+
+
+فعالیت: دو مقدار زیر به ترتیب درصد ورودی یک و درصد وارونگی‌اند و خروجی درصد احتمال Y=1 است: :num[20]{#qx min=0 max=100 step=5} / :num[10]{#px min=0 max=100 step=5} → :out{e="px+(1-2*px/100)*qx" digits=2}. ابتدا حالت p=50 و سپس p=100 را پیش‌بینی کنید؛ برای بازنشانی q=20 و p=10 را وارد کنید. فرمول بالا جایگزین غیرتعاملی است.
+
+## ۵. کانال حذف دودویی BEC
+:::definition[حذف علامت‌دار]
+خروجی $\mathcal Y=\{0,1,e\}$ است؛ e علامت حذف و نه صفر است. احتمال حذف $\alpha$ مستقل از ورودی است.
+$$W=\begin{bmatrix}1-\alpha&0&\alpha\\0&1-\alpha&\alpha\end{bmatrix}.$$
+با q احتمال ورودی یک، توزیع خروجی $((1-q)(1-\alpha),q(1-\alpha),\alpha)$ است.
+:::
+:::proof[اطلاعات باقی‌مانده]
+با خروجی ۰ یا ۱ ورودی معلوم است. با خروجی e، اگر احتمال آن مثبت باشد، پسین برابر پیشین است، زیرا حذف از ورودی مستقل است. بنابراین $H(X|Y)=\alpha h_2(q)$ و $I(X;Y)=(1-\alpha)h_2(q)$. در دو انتهای α رویدادهای احتمال صفر حذف می‌شوند.
+:::
+```quiz
+{
+  "id": "ch5-l06-q6",
+  "type": "numeric",
+  "answer": 0.7,
+  "tol": 0.000001,
+  "prompt": "برای BEC با احتمال حذف 0.3 و ورودی یکنواخت، I چیست؟",
+  "explain": "I=(1−0.3)×1=0.7"
+}
+```
+
+```chart
+{
+  "id": "ch5-l06-ch1",
+  "kind": "line",
+  "x": [
+    "0",
+    "0.1",
+    "0.2",
+    "0.3",
+    "0.4",
+    "0.5",
+    "0.6",
+    "0.7",
+    "0.8",
+    "0.9",
+    "1"
+  ],
+  "series": [
+    {
+      "name": "BSC ورودی یکنواخت",
+      "values": [
+        1,
+        0.53100441,
+        0.27807191,
+        0.1187091,
+        0.02904941,
+        0,
+        0.02904941,
+        0.1187091,
+        0.27807191,
+        0.53100441,
+        1
+      ]
+    },
+    {
+      "name": "BEC ورودی یکنواخت",
+      "values": [
+        1,
+        0.9,
+        0.8,
+        0.7,
+        0.6,
+        0.5,
+        0.4,
+        0.3,
+        0.2,
+        0.1,
+        0
+      ]
+    }
+  ],
+  "y": {
+    "min": 0,
+    "max": 1,
+    "unit": "bit/use"
+  },
+  "caption": "اطلاعات متقابل برحسب احتمال وارونگی BSC یا حذف BEC.",
+  "alt": "BSC در ۰٫۵ کمینه صفر دارد؛ BEC خطی کاهش می‌یابد."
+}
+```
+
+
+در p=α=0.1 و ورودی یکنواخت، BSC حدود 0.531 و BEC برابر 0.9 بیت بر استفاده دارد. پارامتر یکسان به معنی مدل خطای یکسان نیست.
+## ۶. تمرین، کاربرد و محدودیت
+:::pitfall[نرخ خطای خام با خطای تصمیم یکی نیست]
+برای ورودی یکنواخت و p>0.5، وارونه کردن خروجی به جای پذیرش مستقیم آن خطای تصمیم را به 1−p می‌رساند. در ورودی نامتوازن، تصمیم MAP از پسین استفاده می‌کند. حذف قابل تشخیص است ولی بدون اطلاعات اضافه لزوماً قابل بازیابی نیست. شبکه واقعی ممکن است خطاهای خوشه‌ای و حافظه داشته باشد؛ مدل این درس مصنوعی است.
+:::
+::::exercise[محاسبه کانال نامتقارن]
+برای W بخش سوم و q=0.4، احتمال خروجی یک و اطلاعات متقابل را حساب کنید.
+```quiz
+{
+  "id": "ch5-l06-q7",
+  "type": "numeric",
+  "answer": 0.38,
+  "tol": 0.000001,
+  "prompt": "برای W با سطرهای (0.9,0.1)، (0.2,0.8) و q=0.4، P(Y=1) چیست؟",
+  "explain": "0.6×0.1+0.4×0.8=0.38"
+}
+```
+
+:::hint
+ابتدا توزیع مشترک را با ضرب سطرها بسازید.
+:::
+:::hint
+از H(Y)−H(Y|X) استفاده کنید؛ آنتروپی سطرها یکسان نیست.
+:::
+:::solution
+1. احتمال خروجی یک 0.38 است.
+2. آنتروپی شرطی $0.6h_2(0.1)+0.4h_2(0.2)$ است.
+3. اطلاعات متقابل تقریباً 0.38787 بیت بر استفاده است.
+:::
+::::
+آزمایشگاه بیرونی communication_channels.py سه صورت اطلاعات متقابل را برای ماتریس مستطیلی دلخواه مقایسه می‌کند و فراوانی مشترک را با شبیه‌سازی مصنوعی محاسبه می‌کند. خطای نمونه‌گیری و سوگیری برآورد افزونه‌ای در داده محدود ممکن است. آزمایشگاه هنوز بومی CMS نیست.
+## ۷. جمع‌بندی، مرور و منابع
+:::summary
+کانال با قانون شرطی انتقال تعریف می‌شود؛ توزیع ورودی و کانال مشترک را می‌سازند. اطلاعات متقابل عدم قطعیت رفع‌شده را می‌سنجد. BSC بیت را وارونه می‌کند و BEC حذف را مشخص می‌کند. اطلاعات متقابل برای ورودی معلوم با ظرفیت بیشینه یکسان نیست.
+:::
+```cards
+[
+  {
+    "id": "ch5-l06-c1",
+    "kind": "why",
+    "q": "ماتریس انتقال چیست؟",
+    "a": "هر سطر توزیع خروجی مشروط به یک ورودی است."
+  },
+  {
+    "id": "ch5-l06-c2",
+    "kind": "why",
+    "q": "بدون حافظه بودن چیست؟",
+    "a": "قانون انتقال بلوک به حاصل‌ضرب قوانین تک‌استفاده تجزیه می‌شود."
+  },
+  {
+    "id": "ch5-l06-c3",
+    "kind": "why",
+    "q": "چرا H(Y) الزاماً I نیست؟",
+    "a": "نویز نیز به آنتروپی خروجی کمک می‌کند."
+  },
+  {
+    "id": "ch5-l06-c4",
+    "kind": "why",
+    "q": "فرمول BSC چیست؟",
+    "a": "I=h₂(p+(1−2p)q)−h₂(p)."
+  },
+  {
+    "id": "ch5-l06-c5",
+    "kind": "apply",
+    "q": "فرمول BEC چیست؟",
+    "a": "I=(1−α)h₂(q)."
+  },
+  {
+    "id": "ch5-l06-c6",
+    "kind": "why",
+    "q": "فرق حذف با وارونگی؟",
+    "a": "حذف علامت دارد؛ وارونگی لزوماً علامت ندارد."
+  }
+]
+```
+
+
+منبع بررسی‌شده: [Stanford EE376A، Tsachy Weissman، Lecture Notes، ۶ ژانویه ۲۰۱۶، بخش‌های 5.1–5.2.1](https://web.stanford.edu/class/ee376a/files/scribes/lecture_notes.pdf)، متن استخراج‌شده؛ تصاویر صفحات در دسترس نبودند. مثال نامتقارن، اثبات ورودی دلخواه، شکل، نمودار و تمرین‌ها تألیف مستقل‌اند.
+درس بعد: Channel Capacity.
+
+@@@ en
+title: Discrete communication channels and mutual information
+summary: "DMC model, transition matrix, BSC, BEC and mutual information"
+objectives:
+  - "Define DMC and transition matrices."
+  - "Compute joint, output and posterior distributions."
+  - "Derive BSC and BEC mutual information."
+  - "Distinguish flips, erasures and decision errors."
+@@@
+## 1. From compression to communication
+A message M is encoded into X^n, a channel produces Y^n, and a decoder estimates the message. Exact source representation does not guarantee error-free transmission. Scope: finite discrete, memoryless, time-invariant channels without feedback. Capacity and the reliability theorem follow in subsequent lessons. Prerequisites: conditional probability, total probability, Bayes, entropy and mutual information.
+:::predict[Does deterministic inversion destroy information?]
+```quiz
+{
+  "id": "ch5-l06-q1",
+  "prompt": "For a BSC with flip probability 1 and uniform input, how many bits of mutual information?",
+  "choices": [
+    "Zero",
+    "One",
+    "Half"
+  ],
+  "explain": "Known inversion is bijective."
+}
+```
+
+:::reveal
+Known deterministic inversion is reversible; raw error rate alone is not an information measure.
+:::
+:::
+
+## 2. Mathematical model and transition matrix
+:::definition[DMC]
+Input and output alphabets $\mathcal X,\mathcal Y$ are finite and nonempty. $W(y|x)=P(Y=y|X=x)\ge0$ and for every x, $\sum_y W(y|x)=1$. Rows index inputs and columns index outputs; the input distribution is specified separately. Without feedback, for a given input block:
+$$W^n(y^n|x^n)=\prod_{i=1}^{n}W(y_i|x_i).$$
+Memorylessness means the conditional transition law does not depend on the past. Time invariance of W is an assumption of our model.
+:::
+:::intuition
+The identity channel is memoryless, but if X₁=X₂ always, then Y₁=Y₂; outputs need not be independent. Independent inputs are not part of the channel definition.
+:::
+```quiz
+{
+  "id": "ch5-l06-q2",
+  "prompt": "A memoryless channel necessarily has independent outputs.",
+  "explain": "Correlated inputs may produce correlated outputs."
+}
+```
+
+
+## 3. Joint, output and posterior distributions
+:::definition[Information calculations]
+With $p_x=P_X(x)$, $P_{XY}(x,y)=p_xW(y|x)$, $P_Y(y)=\sum_x p_xW(y|x)$ and for $P_Y(y)>0$, $P_{X|Y}(x|y)=p_xW(y|x)/P_Y(y)$.
+$$H(Y|X)=\sum_x p_xH(W(\cdot|x)),\qquad I(X;Y)=H(Y)-H(Y|X).$$
+Equivalent forms are $I=H(X)-H(X|Y)=D_{KL}(P_{XY}\Vert P_XP_Y)$; omit zero-mass terms.
+:::
+::::example[Asymmetric channel]
+Let $P_X=(0.6,0.4)$ and $W=\begin{bmatrix}0.9&0.1\\0.2&0.8\end{bmatrix}$.
+:::solution
+1. Scaling each row by the corresponding input probability gives joint rows (0.54,0.06) and (0.08,0.32).
+2. Column sums give $P_Y=(0.62,0.38)$.
+3. Bayes gives $P(X=1|Y=1)=16/19$.
+4. With $h_2(t)=-t\log_2t-(1-t)\log_2(1-t)$ and $h_2(0)=h_2(1)=0$, mutual information is $h_2(0.38)-0.6h_2(0.1)-0.4h_2(0.2)\approx0.38787$ bits per use.
+:::
+::::
+Identical rows imply the joint law factors into its marginals and I=0, even when output entropy is large.
+```quiz
+{
+  "id": "ch5-l06-q3",
+  "prompt": "If all rows of W coincide, what follows?",
+  "choices": [
+    "I=0 for every input",
+    "H(Y)=0 always",
+    "X=Y"
+  ],
+  "explain": "Output is independent of input."
+}
+```
+
+
+## 4. Binary symmetric channel (BSC)
+:::definition[Random flips]
+For $X,Y\in\{0,1\}$ and $p\in[0,1]$:
+$$W=\begin{bmatrix}1-p&p\\p&1-p\end{bmatrix},\quad Y=X\oplus N.$$
+$N\sim\mathrm{Bernoulli}(p)$ is independent of the input; noises are independent across uses. With $q=P(X=1)$, $P(Y=1)=p+(1-2p)q$.
+:::
+```diagram
+{
+  "id": "ch5-l06-g1",
+  "view": [
+    -1,
+    6,
+    0,
+    4
+  ],
+  "items": [
+    {
+      "point": [
+        0,
+        3
+      ],
+      "label": "X=0",
+      "color": 1
+    },
+    {
+      "point": [
+        0,
+        1
+      ],
+      "label": "X=1",
+      "color": 1
+    },
+    {
+      "point": [
+        5,
+        3
+      ],
+      "label": "Y=0",
+      "color": 2
+    },
+    {
+      "point": [
+        5,
+        1
+      ],
+      "label": "Y=1",
+      "color": 2
+    },
+    {
+      "segment": [
+        [
+          0,
+          3
+        ],
+        [
+          5,
+          3
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          0,
+          1
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          0,
+          3
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          0,
+          1
+        ],
+        [
+          5,
+          3
+        ]
+      ]
+    },
+    {
+      "text": "1−p",
+      "at": [
+        2.5,
+        3.3
+      ]
+    },
+    {
+      "text": "1−p",
+      "at": [
+        2.5,
+        0.7
+      ]
+    },
+    {
+      "text": "p",
+      "at": [
+        1.6,
+        2.1
+      ]
+    },
+    {
+      "text": "p",
+      "at": [
+        3.4,
+        2.1
+      ]
+    }
+  ],
+  "caption": "BSC preserves bits with probability 1−p and flips with probability p.",
+  "alt": "Two inputs and two outputs with horizontal and crossing transitions."
+}
+```
+
+:::proof[Mutual information]
+Each row has entropy $h_2(p)$. Computing output entropy gives
+$$I(X;Y)=h_2(p+(1-2p)q)-h_2(p).$$
+For q=1/2, I is $1-h_2(p)$. At p=1/2 the output is independent of input; at p=0 or p=1, output is the input or its deterministic complement and I=H(X). For p>1/2 known inversion reduces the effective crossover probability to 1−p.
+:::
+```quiz
+{
+  "id": "ch5-l06-q4",
+  "prompt": "For BSC p=0.1, q=0.2, what is the probability of output one?",
+  "explain": "0.1+0.8×0.2=0.26"
+}
+```
+
+```quiz
+{
+  "id": "ch5-l06-q5",
+  "prompt": "For BSC p=0.1 and uniform input, approximately what is I?",
+  "choices": [
+    "0.1",
+    "0.9",
+    "0.531"
+  ],
+  "explain": "I=1−h₂(0.1)≈0.531"
+}
+```
+
+
+Activity: the first two numbers are input-one and flip probabilities in percent; the output is percent probability of Y=1: :num[20]{#qx min=0 max=100 step=5} / :num[10]{#px min=0 max=100 step=5} → :out{e="px+(1-2*px/100)*qx" digits=2}. Predict p=50 and p=100; enter q=20 and p=10 to reset. The formula above is the static fallback.
+
+## 5. Binary erasure channel (BEC)
+:::definition[Marked erasure]
+Output alphabet $\mathcal Y=\{0,1,e\}$ has a distinct erasure marker e, not zero. Erasure probability $\alpha$ is independent of input.
+$$W=\begin{bmatrix}1-\alpha&0&\alpha\\0&1-\alpha&\alpha\end{bmatrix}.$$
+With input-one probability q, the output distribution is $((1-q)(1-\alpha),q(1-\alpha),\alpha)$.
+:::
+:::proof[Remaining information]
+Given 0 or 1, input is known. Given e, when it has positive probability, the posterior equals the prior because erasure is independent of input. Thus $H(X|Y)=\alpha h_2(q)$ and $I(X;Y)=(1-\alpha)h_2(q)$. At the endpoints omit zero-probability events.
+:::
+```quiz
+{
+  "id": "ch5-l06-q6",
+  "prompt": "For BEC erasure 0.3 and uniform input, what is I?",
+  "explain": "I=(1−0.3)×1=0.7"
+}
+```
+
+```chart
+{
+  "id": "ch5-l06-ch1",
+  "x": [
+    "0",
+    "0.1",
+    "0.2",
+    "0.3",
+    "0.4",
+    "0.5",
+    "0.6",
+    "0.7",
+    "0.8",
+    "0.9",
+    "1"
+  ],
+  "series": [
+    {
+      "name": "Uniform-input BSC"
+    },
+    {
+      "name": "Uniform-input BEC"
+    }
+  ],
+  "caption": "Mutual information versus crossover (BSC) or erasure (BEC) probability.",
+  "alt": "BSC has minimum zero at 0.5; BEC decreases linearly."
+}
+```
+
+
+At p=α=0.1 and uniform input, BSC conveys about 0.531 and BEC 0.9 bits per use. Equal parameters do not imply equal error models.
+## 6. Practice, application and limitations
+:::pitfall[Raw error is not decision error]
+For uniform input and p>0.5, inverting rather than directly accepting output reduces decision error to 1−p. With biased input, MAP uses the posterior. Erasure is detectable but not necessarily recoverable without additional information. Real networks may exhibit burst errors and memory; our model is synthetic.
+:::
+::::exercise[Calculate an asymmetric channel]
+For W from section three and q=0.4, calculate output-one probability and mutual information.
+```quiz
+{
+  "id": "ch5-l06-q7",
+  "prompt": "For W rows (0.9,0.1), (0.2,0.8), and q=0.4, what is P(Y=1)?",
+  "explain": "0.6×0.1+0.4×0.8=0.38"
+}
+```
+
+:::hint
+First form the joint distribution by scaling rows.
+:::
+:::hint
+Use H(Y)−H(Y|X); the row entropies differ.
+:::
+:::solution
+1. Output-one probability is 0.38.
+2. Conditional entropy is $0.6h_2(0.1)+0.4h_2(0.2)$.
+3. Mutual information is approximately 0.38787 bits per use.
+:::
+::::
+External lab communication_channels.py compares three mutual information forms for arbitrary rectangular matrices and calculates empirical joint frequencies through synthetic simulation. Finite samples have sampling error and plug-in estimation bias. The lab is not yet a native CMS component.
+## 7. Summary, retrieval and references
+:::summary
+A channel is specified by its conditional law; the input and channel determine the joint law. Mutual information quantifies resolved uncertainty. BSC flips bits and BEC marks erasures. Mutual information at a specified input is not the optimized capacity.
+:::
+```cards
+[
+  {
+    "id": "ch5-l06-c1",
+    "q": "What is a transition matrix?",
+    "a": "Each row is an output distribution conditional on one input."
+  },
+  {
+    "id": "ch5-l06-c2",
+    "q": "What is memorylessness?",
+    "a": "The block transition law factors into single-use laws."
+  },
+  {
+    "id": "ch5-l06-c3",
+    "q": "Why is H(Y) not necessarily I?",
+    "a": "Noise contributes to output entropy."
+  },
+  {
+    "id": "ch5-l06-c4",
+    "q": "What is BSC mutual information?",
+    "a": "I=h₂(p+(1−2p)q)−h₂(p)."
+  },
+  {
+    "id": "ch5-l06-c5",
+    "q": "What is BEC mutual information?",
+    "a": "I=(1−α)h₂(q)."
+  },
+  {
+    "id": "ch5-l06-c6",
+    "q": "How do erasures differ from flips?",
+    "a": "Erasures are marked; flips need not be."
+  }
+]
+```
+
+
+Source inspected: [Stanford EE376A, Tsachy Weissman, Lecture Notes, 6 January 2016, sections 5.1–5.2.1](https://web.stanford.edu/class/ee376a/files/scribes/lecture_notes.pdf), extracted text; page images unavailable. The asymmetric example, arbitrary-input derivations, figure, chart and exercises are independently authored.
+Next: Channel Capacity.
