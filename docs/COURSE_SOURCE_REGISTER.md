@@ -228,3 +228,10 @@ Original formative assessment and rubric, not a standardized instrument. [Review
 - [SciPy linprog](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html): HTML 1.18.0 retrieved; tested runtime 1.17.0.
 - [Optimization for Decision Science](https://ndcbe.github.io/optimization/notebooks/6/optimality/) and [IITM EE5121](https://ee.iitm.ac.in/~uday/notes/opt/uo.html): indexed excerpts only, full pages inaccessible. Independently derived arguments.
 [CH01 review](../curriculum/drafts/mathematical-optimization/review/CH01.md).
+
+## Mathematical Optimization ch2 sources (2026-12-09)
+- [Stanford Convex sets](https://web.stanford.edu/class/ee364a/lectures/sets.pdf): PDF text 2.2–2.15; slide 2.3 screenshot inspected.
+- [Stanford Convex functions](https://web.stanford.edu/class/ee364a/lectures/functions.pdf): PDF text 3.2–3.14, 3.18–3.21; slide 3.2 screenshot inspected.
+- [Cornell CS4787 lecture 6](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture6.html): HTML, smoothness/strong convexity and curvature bounds.
+- Stanford SEE lecture 3 retrieved, lecture 4 unavailable. Neither asserted as necessary source of lesson proofs. No copied source figures; independent derivations.
+[CH02 review](../curriculum/drafts/mathematical-optimization/review/CH02.md).
