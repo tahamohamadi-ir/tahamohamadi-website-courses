@@ -64,3 +64,5 @@ Numerical Methods all seven chapters authored (53 lessons); structural audit and
 Mathematical Optimization ch1 authored: [draft](../../drafts/mathematical-optimization/README.md), seven bilingual lessons. Next ch2 convex-sets-and-convex-combinations. Prior drafts' release gates remain open.
 
 Mathematical Optimization ch2 authored: eight lessons (15 cumulative). Next ch3 gradient-descent-and-descent-lemma. Draft release gates remain open.
+
+Mathematical Optimization ch3 authored: eight lessons (23 cumulative). Next ch4 equality-constraints-and-lagrange-multipliers. Prior release gates remain open.

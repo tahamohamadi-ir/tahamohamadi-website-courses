@@ -235,3 +235,12 @@ Original formative assessment and rubric, not a standardized instrument. [Review
 - [Cornell CS4787 lecture 6](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture6.html): HTML, smoothness/strong convexity and curvature bounds.
 - Stanford SEE lecture 3 retrieved, lecture 4 unavailable. Neither asserted as necessary source of lesson proofs. No copied source figures; independent derivations.
 [CH02 review](../curriculum/drafts/mathematical-optimization/review/CH02.md).
+
+## Mathematical Optimization ch3 source update (2026-12-09)
+- [Boyd and Vandenberghe, EE364A ch.10, slides 10–4 to 10–9](https://see.stanford.edu/materials/lsocoee364a/10UnconstrainedMin.pdf): relevant text inspected.
+- [Boyd and Vandenberghe, EE364A ch.10, slides 10–14 to 10–20](https://see.stanford.edu/materials/lsocoee364a/10UnconstrainedMin.pdf): relevant text inspected.
+- [Cornell CS4787/5777 lecture 6, descent and conditioning](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture6.html): relevant text inspected.
+- [CMU 10-725 lecture 17 §§17.1.3,17.4–17.5 (scribe notes)](https://www.stat.cmu.edu/~ryantibs/convexopt-F18/scribes/Lecture_17.pdf): relevant text inspected.
+- [SciPy line_search API](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.line_search.html): relevant text inspected.
+- [SciPy BFGS minimize API](https://docs.scipy.org/doc/scipy/reference/optimize.minimize-bfgs.html): relevant text inspected.
+PDF screenshots failed for Stanford and CMU; no figures copied. CMU notes not formally reviewed and redistribution restricted. Michigan HTML unavailable. [Review](../curriculum/drafts/mathematical-optimization/review/CH03.md).
