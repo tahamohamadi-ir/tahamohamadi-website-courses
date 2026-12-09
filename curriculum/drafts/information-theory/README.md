@@ -7,8 +7,11 @@ Prerequisite: [Statistics and Probability](../../../courses/statistics-and-proba
 - Chapter 1: six bilingual lessons. [LMD](chapters/01-information-and-discrete-entropy.lmd) · [Review/source map](review/CH01.md) · [Lab](labs/CH01-ENTROPY.py) · [Guide](labs/CH01-ENTROPY.md).
 - [Manifest](course.json) · [Glossary](glossary.lmd).
 
- Independent review, browser QA, native lab integration and publication pending.
 
 - Chapter 2: seven bilingual lessons. [LMD](chapters/02-joint-and-conditional-entropy.lmd) · [Review](review/CH02.md) · [Lab](labs/CH02-JOINT.py) · [Guide](labs/CH02-JOINT.md).
 
-13 lessons in 2/6 planned chapters, draft authored. Next: cross-entropy-and-model-mismatch. Independent review, browser QA, native lab integration and publication pending.
+
+
+- Chapter 3: eight bilingual lessons. [LMD](chapters/03-cross-entropy-and-kl-divergence.lmd) · [Review](review/CH03.md) · [Lab](labs/CH03-DIVERGENCE.py) · [Guide](labs/CH03-DIVERGENCE.md).
+
+21 lessons in 3/6 planned chapters, draft authored. Next: mutual-information-and-equivalent-identities. Independent review, browser QA, native lab integration and publication pending.

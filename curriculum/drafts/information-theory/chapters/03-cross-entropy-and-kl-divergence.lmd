@@ -1,0 +1,2136 @@
+@@@ bundle
+version: 2
+course: "information-theory"
+@@@
+@@@ chapter
+slug: "ch3"
+position: 3
+source_ref: "Strimmer Statistics 2 §§4.1–4.2; Strimmer Multivariate Statistics ch4; PyTorch 2.14 losses; SciPy Jensen-Shannon"
+@@@
+@@@ fa
+title: "آنتروپی متقاطع و واگرایی KL"
+summary: "زیان لگاریتمی، گیبس، جهت KL، MLE، زیان پایدار و Jensen–Shannon."
+@@@
+@@@ en
+title: "Cross entropy and KL divergence"
+summary: "Log-loss, Gibbs, directional KL, MLE, stable losses and Jensen–Shannon."
+@@@
+@@@ lesson
+slug: "cross-entropy-and-model-mismatch"
+chapter: "ch3"
+minutes: 50
+source_ref: "Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2"
+concepts: ["cross-entropy","log-loss","model-distribution"]
+requires: ["shannon-entropy-as-expected-surprise"]
+@@@
+@@@ fa
+title: "آنتروپی متقاطع و عدم تطابق مدل"
+summary: "اگر مدل احتمال رویدادها را اشتباه تخمین بزند، متوسط هزینه اطلاعاتی چه می‌شود؟"
+objectives: ["آنتروپی متقاطع را از امید زیان استخراج کن.","نقش توزیع واقعی و مدل را جدا کن.","حالت احتمال صفر را تحلیل کن."]
+@@@
+اگر مدل احتمال رویدادها را اشتباه تخمین بزند، متوسط هزینه اطلاعاتی چه می‌شود؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch3-l01-p1"
+type: "tf"
+answer: false
+prompt: "H(P,Q) همیشه با H(Q,P) برابر است."
+explain: "وزن و لگاریتم نقش متفاوت دارند."
+```
+
+:::reveal
+وزن و لگاریتم نقش متفاوت دارند.
+:::
+::::
+
+## شهود و بررسی
+
+P ثابت است؛ q احتمال نماد اول. کمینه در q=.75 و خط افقی H(P) است. مرزهای نامتناهی رسم نشده‌اند.
+
+:::stage
+```widget plot
+id: "it-ch3-l01-s1"
+fns: ["-0.75*log(x)/log(2)-0.25*log(1-x)/log(2)","0.8112781244591328"]
+x: [0.01,0.99]
+y: [0,5.2]
+params: {"q":[0.01,0.99,0.01,0.5]}
+points: [["q","-0.75*log(q)/log(2)-0.25*log(1-q)/log(2)","Model cost"]]
+caption: "P ثابت است؛ q احتمال نماد اول. کمینه در q=.75 و خط افقی H(P) است. مرزهای نامتناهی رسم نشده‌اند."
+alt: "P ثابت است؛ q احتمال نماد اول. کمینه در q=.75 و خط افقی H(P) است. مرزهای نامتناهی رسم نشده‌اند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+در این فصل P توزیع مرجع با جرم p و Q مدل با جرم q روی همان الفبای متناهی است؛ مبنا 2 مگر خلاف آن ذکر شود. $H(P,Q)=E_P[-\log_2q(X)]=-\sum_{p_i>0}p_i\log_2 q_i$. اگر p_i>0 ولی q_i=0، هزینه +∞ است؛ اگر p_i=0 سهم حذف می‌شود حتی اگر q_i=0. $H(P,P)=H(P)$. وزن‌ها از P و لگاریتم‌ها از Q می‌آیند؛ جابه‌جایی دو نقش معمولاً مقدار را عوض می‌کند. برای Q مثبت، H(P,Q) نسبت به p خطی و نسبت به q محدب است، چون −log محدب است. این مقدار طول ایده‌آل اطلاعاتی است، نه الزاماً طول یک کد صحیح‌طول واقعی. در یادگیری ماشین معمولاً ln و واحد nat استفاده می‌شود؛ ضرب مقدار بیت در ln2 آن را به nat تبدیل می‌کند.
+:::
+
+## مثال حل‌شده
+
+::::example
+منبع دودویی p=(.75,.25)، مدل q=(.5,.5).
+
+:::solution
+1. هر نتیجه تحت مدل یک بیت هزینه دارد، پس H(P,Q)=1.
+2. H(P)≈.811278 بیت؛ هزینه اضافی ≈.188722.
+3. اگر مدل q=(1,0) بدهد، نتیجه دوم با احتمال واقعی .25 هزینه بی‌نهایت دارد.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+آنتروپی متقاطع را با آنتروپی خود مدل H(Q) یا نرخ خطای طبقه‌بندی یکی نگیر.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch3-l01-q1"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "H(P,Q) در مثال مدل منصفانه؟"
+explain: "همه هزینه‌ها 1."
+```
+
+```quiz
+id: "it-ch3-l01-q2"
+type: "numeric"
+answer: 0.811278124
+tol: 0.000001
+prompt: "H(P)؟"
+explain: "h₂(.75)."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch3-l01-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "H(P,P) برای منبع قطعی؟"
+explain: "−log₂1=0."
+```
+
+:::hint
+منبع قطعی فقط یک جرم مثبت دارد.
+:::
+
+:::hint
+log₂1 را حساب کن.
+:::
+
+:::solution
+−log₂1=0.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- H(P,Q) همیشه با H(Q,P) برابر است. وزن و لگاریتم نقش متفاوت دارند.
+- H(P,Q) در مثال مدل منصفانه؟ همه هزینه‌ها 1.
+- H(P,P) برای منبع قطعی؟ −log₂1=0.
+:::
+
+```cards
+- id: it-ch3-l01-c1
+  kind: why
+  q: "H(P,Q) همیشه با H(Q,P) برابر است."
+  a: "وزن و لگاریتم نقش متفاوت دارند."
+- id: it-ch3-l01-c2
+  kind: apply
+  q: "H(P,Q) در مثال مدل منصفانه؟"
+  a: "همه هزینه‌ها 1."
+- id: it-ch3-l01-c3
+  kind: apply
+  q: "H(P,P) برای منبع قطعی؟"
+  a: "−log₂1=0."
+```
+
+## منابع و ادامه
+
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- درس بعد: واگرایی KL و اثبات نامساوی گیبس.
+
+@@@ en
+title: "Cross-entropy and model mismatch"
+summary: "What is the average information cost of a mismatched model?"
+objectives: ["Derive cross-entropy as expected loss.","Distinguish true and model distributions.","Analyze zero-probability cases."]
+@@@
+What is the average information cost of a mismatched model?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch3-l01-p1"
+prompt: "H(P,Q) always equals H(Q,P)."
+explain: "Weights and logs play different roles."
+```
+
+:::reveal
+Weights and logs play different roles.
+:::
+::::
+
+## Intuition and exploration
+
+P fixed, q is first-symbol probability. Minimum at q=.75, horizontal H(P). Infinite endpoints omitted.
+
+:::stage
+```widget plot
+id: "it-ch3-l01-s1"
+caption: "P fixed, q is first-symbol probability. Minimum at q=.75, horizontal H(P). Infinite endpoints omitted."
+alt: "P fixed, q is first-symbol probability. Minimum at q=.75, horizontal H(P). Infinite endpoints omitted."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Throughout this chapter P is reference mass p and Q model mass q on the same finite alphabet; base 2 unless stated otherwise. $H(P,Q)=E_P[-\log_2q(X)]=-\sum_{p_i>0}p_i\log_2 q_i$. If p_i>0 and q_i=0 the loss is +∞; p_i=0 terms are omitted even if q_i=0. $H(P,P)=H(P)$. Weights come from P and logarithms from Q; swapping roles generally changes the value. For positive Q, H(P,Q) is linear in p and convex in q since −log is convex. It is an ideal information cost, not necessarily actual integer code length. ML commonly uses ln and nats; multiply bits by ln2 to convert.
+:::
+
+## Worked example
+
+::::example
+Binary source p=(.75,.25), model q=(.5,.5).
+
+:::solution
+1. Each result costs one bit under model, H(P,Q)=1.
+2. H(P)≈.811278 bits; excess ≈.188722.
+3. If q=(1,0), second outcome with true probability .25 has infinite cost.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Cross-entropy is neither model entropy H(Q) nor classification error rate.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch3-l01-q1"
+prompt: "H(P,Q) for fair model?"
+explain: "All costs one."
+```
+
+```quiz
+id: "it-ch3-l01-q2"
+prompt: "H(P)?"
+explain: "h₂(.75)."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch3-l01-q3"
+prompt: "H(P,P) for deterministic source?"
+explain: "−log₂1=0."
+```
+
+:::hint
+Deterministic source has one positive mass.
+:::
+
+:::hint
+Evaluate log₂1.
+:::
+
+:::solution
+−log₂1=0.
+:::
+::::
+
+## Active review
+
+:::summary
+- H(P,Q) always equals H(Q,P). Weights and logs play different roles.
+- H(P,Q) for fair model? All costs one.
+- H(P,P) for deterministic source? −log₂1=0.
+:::
+
+```cards
+- id: it-ch3-l01-c1
+  q: "H(P,Q) always equals H(Q,P)."
+  a: "Weights and logs play different roles."
+- id: it-ch3-l01-c2
+  q: "H(P,Q) for fair model?"
+  a: "All costs one."
+- id: it-ch3-l01-c3
+  q: "H(P,P) for deterministic source?"
+  a: "−log₂1=0."
+```
+
+## References and next steps
+
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- Next: KL divergence and Gibbs inequality.
+
+@@@ lesson
+slug: "kl-divergence-and-gibbs-inequality"
+chapter: "ch3"
+minutes: 60
+source_ref: "Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2"
+concepts: ["kl-divergence","gibbs-inequality","absolute-continuity"]
+requires: ["cross-entropy-and-model-mismatch","entropy-bounds-and-strict-concavity"]
+@@@
+@@@ fa
+title: "واگرایی KL و اثبات نامساوی گیبس"
+summary: "آیا خطای اطلاعاتی استفاده از یک مدل نادرست می‌تواند منفی باشد؟"
+objectives: ["واگرایی را از اختلاف هزینه استخراج کن.","نامنفی بودن و شرط برابری را اثبات کن.","حمایت ناسازگار را تشخیص بده."]
+@@@
+آیا خطای اطلاعاتی استفاده از یک مدل نادرست می‌تواند منفی باشد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch3-l02-p1"
+type: "tf"
+answer: false
+prompt: "هر جمله KL نامنفی است."
+explain: "سهم دوم مثال −.25 است."
+```
+
+:::reveal
+سهم دوم مثال −.25 است.
+:::
+::::
+
+## شهود و بررسی
+
+دو جمله KL و مجموع آن‌ها؛ جمله‌ها ممکن است زیر صفر باشند، مجموع نه.
+
+:::stage
+```widget plot
+id: "it-ch3-l02-s1"
+fns: ["0.75*log(0.75/x)/log(2)","0.25*log(0.25/(1-x))/log(2)","0.75*log(0.75/x)/log(2)+0.25*log(0.25/(1-x))/log(2)"]
+x: [0.05,0.95]
+y: [-1,4]
+params: {"q":[0.05,0.95,0.05,0.5]}
+points: [["q","0.75*log(0.75/q)/log(2)+0.25*log(0.25/(1-q))/log(2)","Sum"]]
+caption: "دو جمله KL و مجموع آن‌ها؛ جمله‌ها ممکن است زیر صفر باشند، مجموع نه."
+alt: "دو جمله KL و مجموع آن‌ها؛ جمله‌ها ممکن است زیر صفر باشند، مجموع نه."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+$D(P\|Q)=\sum_{p_i>0}p_i\log_2(p_i/q_i)=H(P,Q)-H(P)$؛ اگر حمایت P زیرمجموعه حمایت Q نباشد D=+∞. در حالت متناهی از $\ln u\le u-1$ برای u>0 استفاده کن؛ اثبات: u−1−ln u مشتق 1−1/u و کمینه صفر در u=1 دارد. با S={i:p_i>0}، $D(P\|Q)\ln2=-\sum_{i\in S}p_i\ln(q_i/p_i)\ge\sum_{i\in S}(p_i-q_i)=1-\sum_{i\in S}q_i\ge0$. برابری مستلزم q_i=p_i روی S و جرم صفر بیرون S است؛ پس P=Q. عکس مستقیم است. جمله منفرد ممکن است منفی باشد، مجموع نامنفی است. بنابراین H(P,Q)≥H(P) و زیان لگاریتمی در سطح توزیع واقعی strictly proper است: اگر همه مدل‌ها مجاز باشند تنها Q=P کمینه می‌دهد. در خانواده محدود ممکن است P قابل نمایش نباشد یا کمینه حاصل نشود.
+:::
+
+## مثال حل‌شده
+
+::::example
+p=(.75,.25)، q=(.5,.5).
+
+:::solution
+1. D=.75 log₂1.5+.25 log₂.5؛ سهم دوم −.25.
+2. جمع ≈.188722 بیت و برابر 1−.811278.
+3. p=(1,0), q=(.5,.5): D=1؛ برابری شرطی با P≠Q ممکن نیست.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+منفی بودن یک جمله را دلیل منفی بودن KL ندان؛ clipping احتمال مدل، مسئله را عوض می‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch3-l02-q1"
+type: "numeric"
+answer: 0.188721876
+tol: 0.000001
+prompt: "D(P||Q) مثال؟"
+explain: "1−h₂(.75)."
+```
+
+```quiz
+id: "it-ch3-l02-q2"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "D(P||P)؟"
+explain: "نسبت یک."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch3-l02-q3"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "D((1,0)||(.5,.5))؟"
+explain: "log₂2=1."
+```
+
+:::hint
+فقط جرم مثبت P در جمع باقی می‌ماند.
+:::
+
+:::hint
+نسبت 1/.5 را بگیر.
+:::
+
+:::solution
+log₂2=1.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- هر جمله KL نامنفی است. سهم دوم مثال −.25 است.
+- D(P||Q) مثال؟ 1−h₂(.75).
+- D((1,0)||(.5,.5))؟ log₂2=1.
+:::
+
+```cards
+- id: it-ch3-l02-c1
+  kind: why
+  q: "هر جمله KL نامنفی است."
+  a: "سهم دوم مثال −.25 است."
+- id: it-ch3-l02-c2
+  kind: apply
+  q: "D(P||Q) مثال؟"
+  a: "1−h₂(.75)."
+- id: it-ch3-l02-c3
+  kind: apply
+  q: "D((1,0)||(.5,.5))؟"
+  a: "log₂2=1."
+```
+
+## منابع و ادامه
+
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- درس بعد: جهت واگرایی و حمایت توزیع.
+
+@@@ en
+title: "KL divergence and Gibbs inequality"
+summary: "Can the informational penalty of using a wrong model be negative?"
+objectives: ["Derive divergence as excess cost.","Prove nonnegativity and equality.","Identify support mismatch."]
+@@@
+Can the informational penalty of using a wrong model be negative?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch3-l02-p1"
+prompt: "Every KL term is nonnegative."
+explain: "Second example term −.25."
+```
+
+:::reveal
+Second example term −.25.
+:::
+::::
+
+## Intuition and exploration
+
+Two KL terms and their sum; individual terms may be below zero, sum never is.
+
+:::stage
+```widget plot
+id: "it-ch3-l02-s1"
+caption: "Two KL terms and their sum; individual terms may be below zero, sum never is."
+alt: "Two KL terms and their sum; individual terms may be below zero, sum never is."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+$D(P\|Q)=\sum_{p_i>0}p_i\log_2(p_i/q_i)=H(P,Q)-H(P)$; if support P is not contained in support Q, D=+∞. For finite D use $\ln u\le u-1$ for u>0: u−1−ln u has derivative 1−1/u and minimum zero at u=1. With S={i:p_i>0}, $D(P\|Q)\ln2=-\sum_{i\in S}p_i\ln(q_i/p_i)\ge\sum_{i\in S}(p_i-q_i)=1-\sum_{i\in S}q_i\ge0$. Equality requires q_i=p_i on S and zero mass outside S, hence P=Q; converse immediate. Individual terms may be negative but total nonnegative. Thus H(P,Q)≥H(P), log-loss is strictly proper at distribution level: if all distributions are allowed, only Q=P minimizes it. Restricted families may exclude P or have unattained minima.
+:::
+
+## Worked example
+
+::::example
+p=(.75,.25),q=(.5,.5).
+
+:::solution
+1. D=.75 log₂1.5+.25 log₂.5; second contribution −.25.
+2. Total ≈.188722 bits, equals 1−.811278.
+3. p=(1,0),q=(.5,.5): D=1; zero divergence with P≠Q impossible.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A negative term does not make KL negative; clipping model probabilities changes the problem.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch3-l02-q1"
+prompt: "D(P||Q) in example?"
+explain: "1−h₂(.75)."
+```
+
+```quiz
+id: "it-ch3-l02-q2"
+prompt: "D(P||P)?"
+explain: "Ratio one."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch3-l02-q3"
+prompt: "D((1,0)||(.5,.5))?"
+explain: "log₂2=1."
+```
+
+:::hint
+Only positive P mass remains.
+:::
+
+:::hint
+Take ratio 1/.5.
+:::
+
+:::solution
+log₂2=1.
+:::
+::::
+
+## Active review
+
+:::summary
+- Every KL term is nonnegative. Second example term −.25.
+- D(P||Q) in example? 1−h₂(.75).
+- D((1,0)||(.5,.5))? log₂2=1.
+:::
+
+```cards
+- id: it-ch3-l02-c1
+  q: "Every KL term is nonnegative."
+  a: "Second example term −.25."
+- id: it-ch3-l02-c2
+  q: "D(P||Q) in example?"
+  a: "1−h₂(.75)."
+- id: it-ch3-l02-c3
+  q: "D((1,0)||(.5,.5))?"
+  a: "log₂2=1."
+```
+
+## References and next steps
+
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- Next: Forward and reverse KL and support.
+
+@@@ lesson
+slug: "forward-reverse-kl-and-support"
+chapter: "ch3"
+minutes: 55
+source_ref: "Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2"
+concepts: ["forward-kl","reverse-kl","support-mismatch"]
+requires: ["kl-divergence-and-gibbs-inequality"]
+@@@
+@@@ fa
+title: "جهت واگرایی و حمایت توزیع"
+summary: "چرا جابه‌جایی توزیع مرجع و مدل نتیجه متفاوتی می‌دهد؟"
+objectives: ["دو جهت را مستقل حساب کن.","حمایت لازم را تشخیص بده.","عدم تقارن و نبود نامساوی مثلثی را توضیح بده."]
+@@@
+چرا جابه‌جایی توزیع مرجع و مدل نتیجه متفاوتی می‌دهد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch3-l03-p1"
+type: "tf"
+answer: false
+prompt: "KL یک فاصله متریک است."
+explain: "تقارن و نامساوی مثلثی ندارد."
+```
+
+:::reveal
+تقارن و نامساوی مثلثی ندارد.
+:::
+::::
+
+## شهود و بررسی
+
+جهت‌ها برای P ثابت .75 رسم شده‌اند؛ نزدیک مرزها forward واگرا اما reverse محدود می‌ماند.
+
+:::stage
+```widget plot
+id: "it-ch3-l03-s1"
+fns: ["0.75*log(0.75/x)/log(2)+0.25*log(0.25/(1-x))/log(2)","x*log(x/0.75)/log(2)+(1-x)*log((1-x)/0.25)/log(2)"]
+x: [0.01,0.99]
+y: [0,4]
+params: {"q":[0.01,0.99,0.01,0.5]}
+points: [["q","q*log(q/0.75)/log(2)+(1-q)*log((1-q)/0.25)/log(2)","Reverse"]]
+caption: "جهت‌ها برای P ثابت .75 رسم شده‌اند؛ نزدیک مرزها forward واگرا اما reverse محدود می‌ماند."
+alt: "جهت‌ها برای P ثابت .75 رسم شده‌اند؛ نزدیک مرزها forward واگرا اما reverse محدود می‌ماند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+با قرارداد P واقعی و Q مدل، forward برابر D(P||Q) و reverse برابر D(Q||P) است؛ در منابع نام‌گذاری گاه متفاوت است، همیشه ترتیب را بنویس. اولی جرم مثبت P را پوشش می‌دهد و دومی در نواحی q مثبت و p صفر بی‌نهایت است. این دلیل شهود پوشش جرم و اجتناب از جرم ناموجود است، نه قضیه جهانی mode covering/seeking برای همه خانواده‌ها. مثال خانواده محدود Q∈{(.5,.5),(1,0)}، P=(.75,.25). forward مدل قطعی را به علت حمایت رد می‌کند؛ reverse مقایسه هزینه‌های .207519 و log₂(4/3)≈.415037 است و در همین خانواده هم مدل یکنواخت بهتر است. KL متریک نیست: نامتقارن است و حتی نامساوی مثلثی ندارد. برای Bernoulli با احتمال اول .1,.5,.9، D(.1||.9)=.8 log₂9≈2.53594، درحالی‌که D(.1||.5)+D(.5||.9)≈.531004+.736966=1.26797. در کاربردهای پیوسته شرایط مطلقاً پیوسته بودن و چگالی‌ها لازم است؛ فصل حاضر متناهی است.
+:::
+
+## مثال حل‌شده
+
+::::example
+p=(.75,.25)، q=(.5,.5).
+
+:::solution
+1. forward≈.188722، reverse=.5 log₂(2/3)+.5 log₂2≈.207519.
+2. اگر p=(1,0)، q=(.5,.5)، forward=1 ولی reverse=+∞.
+3. حمایت جهت‌دار است؛ هیچ ترتیب ثابتی برای بزرگ‌تر بودن یکی وجود ندارد.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+از اصطلاح forward/reverse بدون نوشتن ترتیب P,Q استفاده نکن.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch3-l03-q1"
+type: "numeric"
+answer: 0.20751875
+tol: 0.000001
+prompt: "D(Q||P) مدل منصفانه در مثال؟"
+explain: " .5 log₂(2/3)+.5."
+```
+
+```quiz
+id: "it-ch3-l03-q2"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "D((1,0)||(.5,.5))؟"
+explain: "یک بیت."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch3-l03-q3"
+type: "numeric"
+answer: 0.415037499
+tol: 0.000001
+prompt: "D((1,0)||(.75,.25))؟"
+explain: "log₂(4/3)."
+```
+
+:::hint
+در P نقطه‌ای فقط نماد اول وزن دارد.
+:::
+
+:::hint
+log₂(1/.75) را حساب کن.
+:::
+
+:::solution
+log₂(4/3).
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- KL یک فاصله متریک است. تقارن و نامساوی مثلثی ندارد.
+- D(Q||P) مدل منصفانه در مثال؟  .5 log₂(2/3)+.5.
+- D((1,0)||(.75,.25))؟ log₂(4/3).
+:::
+
+```cards
+- id: it-ch3-l03-c1
+  kind: why
+  q: "KL یک فاصله متریک است."
+  a: "تقارن و نامساوی مثلثی ندارد."
+- id: it-ch3-l03-c2
+  kind: apply
+  q: "D(Q||P) مدل منصفانه در مثال؟"
+  a: " .5 log₂(2/3)+.5."
+- id: it-ch3-l03-c3
+  kind: apply
+  q: "D((1,0)||(.75,.25))؟"
+  a: "log₂(4/3)."
+```
+
+## منابع و ادامه
+
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- درس بعد: درست‌نمایی بیشینه و آنتروپی متقاطع تجربی.
+
+@@@ en
+title: "Forward and reverse KL and support"
+summary: "Why does swapping reference and model change the result?"
+objectives: ["Compute both directions independently.","Identify required support.","Explain asymmetry and triangle failure."]
+@@@
+Why does swapping reference and model change the result?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch3-l03-p1"
+prompt: "KL is a metric."
+explain: "Lacks symmetry and triangle inequality."
+```
+
+:::reveal
+Lacks symmetry and triangle inequality.
+:::
+::::
+
+## Intuition and exploration
+
+Directions for fixed P=.75; near endpoints forward diverges but reverse remains finite.
+
+:::stage
+```widget plot
+id: "it-ch3-l03-s1"
+caption: "Directions for fixed P=.75; near endpoints forward diverges but reverse remains finite."
+alt: "Directions for fixed P=.75; near endpoints forward diverges but reverse remains finite."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+With P true and Q model, forward means D(P||Q) and reverse D(Q||P); labels vary, so always write order. First requires covering positive P mass; second is infinite where q positive and p zero. This motivates mass-covering versus avoiding unsupported mass, not a universal mode-covering/seeking theorem for every family. For restricted Q∈{(.5,.5),(1,0)}, P=(.75,.25), forward rejects point mass by support; reverse compares .207519 and log₂(4/3)≈.415037 and still prefers uniform here. KL is not a metric: asymmetric and lacks triangle inequality. For Bernoulli first-symbol probabilities .1,.5,.9, D(.1||.9)=.8 log₂9≈2.53594, whereas D(.1||.5)+D(.5||.9)≈.531004+.736966=1.26797. Continuous cases require absolute continuity and densities; here finite alphabets.
+:::
+
+## Worked example
+
+::::example
+p=(.75,.25),q=(.5,.5).
+
+:::solution
+1. Forward≈.188722, reverse=.5 log₂(2/3)+.5 log₂2≈.207519.
+2. If p=(1,0),q=(.5,.5), forward=1 but reverse=+∞.
+3. Support condition is directional; neither direction always larger.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not use forward/reverse without specifying P,Q order.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch3-l03-q1"
+prompt: "D(Q||P) for uniform model?"
+explain: " .5 log₂(2/3)+.5."
+```
+
+```quiz
+id: "it-ch3-l03-q2"
+prompt: "D((1,0)||(.5,.5))?"
+explain: "One bit."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch3-l03-q3"
+prompt: "D((1,0)||(.75,.25))?"
+explain: "log₂(4/3)."
+```
+
+:::hint
+Point mass weights first symbol only.
+:::
+
+:::hint
+Evaluate log₂(1/.75).
+:::
+
+:::solution
+log₂(4/3).
+:::
+::::
+
+## Active review
+
+:::summary
+- KL is a metric. Lacks symmetry and triangle inequality.
+- D(Q||P) for uniform model?  .5 log₂(2/3)+.5.
+- D((1,0)||(.75,.25))? log₂(4/3).
+:::
+
+```cards
+- id: it-ch3-l03-c1
+  q: "KL is a metric."
+  a: "Lacks symmetry and triangle inequality."
+- id: it-ch3-l03-c2
+  q: "D(Q||P) for uniform model?"
+  a: " .5 log₂(2/3)+.5."
+- id: it-ch3-l03-c3
+  q: "D((1,0)||(.75,.25))?"
+  a: "log₂(4/3)."
+```
+
+## References and next steps
+
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- Next: Maximum likelihood and empirical cross-entropy.
+
+@@@ lesson
+slug: "maximum-likelihood-and-empirical-cross-entropy"
+chapter: "ch3"
+minutes: 55
+source_ref: "Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2; Strimmer, Multivariate Statistics and Machine Learning, ch.4, maximum likelihood and KL"
+concepts: ["maximum-likelihood","negative-log-likelihood","empirical-cross-entropy"]
+requires: ["kl-divergence-and-gibbs-inequality","empirical-entropy-and-finite-sample-bias"]
+@@@
+@@@ fa
+title: "درست‌نمایی بیشینه و آنتروپی متقاطع تجربی"
+summary: "چرا آموزش بیشینه درست‌نمایی همان کمینه کردن log-loss تجربی است؟"
+objectives: ["رابطه NLL و CE را استخراج کن.","MLE برنولی را با مشتق یا گیبس به دست آور.","ریسک جمعیت و تجربی را جدا کن."]
+@@@
+چرا آموزش بیشینه درست‌نمایی همان کمینه کردن log-loss تجربی است؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch3-l04-p1"
+type: "tf"
+answer: false
+prompt: "MLE تجربی همیشه توزیع جمعیت را دقیق بازیابی می‌کند."
+explain: "نمونه متناهی تصادفی است."
+```
+
+:::reveal
+نمونه متناهی تصادفی است.
+:::
+::::
+
+## شهود و بررسی
+
+درست‌نمایی دنباله چهار مشاهده؛ رأس در q=.75 است. NLL در مرزها نامتناهی است.
+
+:::stage
+```widget plot
+id: "it-ch3-l04-s1"
+fns: ["x^3*(1-x)","0.10546875"]
+x: [0,1]
+y: [0,0.12]
+params: {"q":[0,1,0.05,0.75]}
+points: [["q","q^3*(1-q)","Likelihood"]]
+caption: "درست‌نمایی دنباله چهار مشاهده؛ رأس در q=.75 است. NLL در مرزها نامتناهی است."
+alt: "درست‌نمایی دنباله چهار مشاهده؛ رأس در q=.75 است. NLL در مرزها نامتناهی است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای n مشاهده iid روی الفبای متناهی، شمار n_i و p̂_i=n_i/n. درست‌نمایی دنباله $L(\theta)=\prod_j q_\theta(x_j)=\prod_i q_{\theta,i}^{n_i}$ (برای مدل شمارش، ضریب چندجمله‌ای مستقل از θ است). با ln، $-\ell(\theta)/n=H_e(\hat P,Q_\theta)=H_e(\hat P)+D_e(\hat P\|Q_\theta)$. چون H_e(p̂) ثابت است، آرگ‌مین‌ها یکی‌اند؛ اگر صفر مدل روی مشاهده باشد NLL بی‌نهایت. برای Bernoulli با k موفقیت، مشتق NLL نسبت به q برابر −k/q+(n−k)/(1−q)، در حالت 0<k<n صفر در k/n و مشتق دوم مثبت است. اگر k=0 یا n، MLE در مرز روی [0,1]؛ اگر فضای پارامتر باز باشد inf حاصل نمی‌شود. کمینه CE تجربی برآورد ریسک جمعیت نیست بدون داده ارزیابی مستقل. این هویت KL برای PMF متناهی است؛ برای توزیع پیوسته، توزیع تجربی اتمی نسبت به چگالی پیوسته عموماً مطلقاً پیوسته نیست، و نباید KL تجربی متناهی را همان NLL دانست.
+:::
+
+## مثال حل‌شده
+
+::::example
+داده 1,1,0,1؛ p̂=(.75,.25) با ترتیب موفقیت، شکست.
+
+:::solution
+1. در q=.75، L=.75³×.25=.10546875.
+2. NLL مبنای دو ≈3.245112 بیت؛ متوسط ≈.811278.
+3. در q=.5، NLL=4 بیت؛ تفاوت 4D(p̂||q)≈.754888.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+بیشینه‌سازی درست‌نمایی بدون جریمه با هدف جریمه‌دار یا MAP یکسان نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch3-l04-q1"
+type: "numeric"
+answer: 0.75
+tol: 0.000001
+prompt: "MLE سه موفقیت از چهار؟"
+explain: "3/4."
+```
+
+```quiz
+id: "it-ch3-l04-q2"
+type: "numeric"
+answer: 0.10546875
+tol: 0.000001
+prompt: "درست‌نمایی دنباله در MLE؟"
+explain: " .75³×.25."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch3-l04-q3"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "NLL بیت برای q=.5؟"
+explain: "4×1."
+```
+
+:::hint
+چهار نمونه مستقل داریم.
+:::
+
+:::hint
+هر نمونه با q=.5 یک بیت هزینه دارد.
+:::
+
+:::solution
+4×1.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- MLE تجربی همیشه توزیع جمعیت را دقیق بازیابی می‌کند. نمونه متناهی تصادفی است.
+- MLE سه موفقیت از چهار؟ 3/4.
+- NLL بیت برای q=.5؟ 4×1.
+:::
+
+```cards
+- id: it-ch3-l04-c1
+  kind: why
+  q: "MLE تجربی همیشه توزیع جمعیت را دقیق بازیابی می‌کند."
+  a: "نمونه متناهی تصادفی است."
+- id: it-ch3-l04-c2
+  kind: apply
+  q: "MLE سه موفقیت از چهار؟"
+  a: "3/4."
+- id: it-ch3-l04-c3
+  kind: apply
+  q: "NLL بیت برای q=.5؟"
+  a: "4×1."
+```
+
+## منابع و ادامه
+
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- [Strimmer, Multivariate Statistics and Machine Learning, ch.4, maximum likelihood and KL](https://strimmerlab.github.io/publications/lecture-notes/MATH38161/04-clustering.html)
+- درس بعد: زیان دودویی و محاسبه پایدار Logit.
+
+@@@ en
+title: "Maximum likelihood and empirical cross-entropy"
+summary: "Why is maximizing likelihood equivalent to minimizing empirical log-loss?"
+objectives: ["Derive NLL–CE identity.","Find Bernoulli MLE via derivative or Gibbs.","Distinguish empirical and population risks."]
+@@@
+Why is maximizing likelihood equivalent to minimizing empirical log-loss?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch3-l04-p1"
+prompt: "Empirical MLE always exactly recovers population distribution."
+explain: "Finite sample is random."
+```
+
+:::reveal
+Finite sample is random.
+:::
+::::
+
+## Intuition and exploration
+
+Ordered likelihood for four observations; peak q=.75. NLL infinite at endpoints.
+
+:::stage
+```widget plot
+id: "it-ch3-l04-s1"
+caption: "Ordered likelihood for four observations; peak q=.75. NLL infinite at endpoints."
+alt: "Ordered likelihood for four observations; peak q=.75. NLL infinite at endpoints."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For n iid finite-alphabet observations, counts n_i and p̂_i=n_i/n. Ordered-sequence likelihood $L(\theta)=\prod_j q_\theta(x_j)=\prod_i q_{\theta,i}^{n_i}$ (count likelihood includes a θ-independent multinomial factor). With ln, $-\ell(\theta)/n=H_e(\hat P,Q_\theta)=H_e(\hat P)+D_e(\hat P\|Q_\theta)$. H_e(p̂) constant gives identical argmins; zero model probability on observation yields infinite NLL. Bernoulli k successes: NLL derivative −k/q+(n−k)/(1−q), zero at k/n and second derivative positive for 0<k<n. If k=0 or n, MLE on boundary of [0,1]; open parameter space has unattained infimum. Minimum empirical CE is not an independent population-risk estimate. This KL identity uses finite PMFs; continuous-density likelihood with atomic empirical measure generally does not admit finite empirical KL in this sense.
+:::
+
+## Worked example
+
+::::example
+Data 1,1,0,1; p̂=(.75,.25), success then failure.
+
+:::solution
+1. At q=.75,L=.75³×.25=.10546875.
+2. Base-two NLL≈3.245112 bits; mean≈.811278.
+3. At q=.5,NLL=4 bits; difference 4D(p̂||q)≈.754888.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Unpenalized maximum likelihood differs from penalized objectives or MAP.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch3-l04-q1"
+prompt: "MLE for three successes out of four?"
+explain: "3/4."
+```
+
+```quiz
+id: "it-ch3-l04-q2"
+prompt: "Ordered likelihood at MLE?"
+explain: " .75³×.25."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch3-l04-q3"
+prompt: "NLL bits at q=.5?"
+explain: "4×1."
+```
+
+:::hint
+Four independent observations.
+:::
+
+:::hint
+Each costs one bit at q=.5.
+:::
+
+:::solution
+4×1.
+:::
+::::
+
+## Active review
+
+:::summary
+- Empirical MLE always exactly recovers population distribution. Finite sample is random.
+- MLE for three successes out of four? 3/4.
+- NLL bits at q=.5? 4×1.
+:::
+
+```cards
+- id: it-ch3-l04-c1
+  q: "Empirical MLE always exactly recovers population distribution."
+  a: "Finite sample is random."
+- id: it-ch3-l04-c2
+  q: "MLE for three successes out of four?"
+  a: "3/4."
+- id: it-ch3-l04-c3
+  q: "NLL bits at q=.5?"
+  a: "4×1."
+```
+
+## References and next steps
+
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- [Strimmer, Multivariate Statistics and Machine Learning, ch.4, maximum likelihood and KL](https://strimmerlab.github.io/publications/lecture-notes/MATH38161/04-clustering.html)
+- Next: Binary cross-entropy and stable logits.
+
+@@@ lesson
+slug: "binary-cross-entropy-and-stable-logits"
+chapter: "ch3"
+minutes: 55
+source_ref: "PyTorch 2.14 BCEWithLogitsLoss; Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2"
+concepts: ["binary-cross-entropy","logit","sigmoid","softplus"]
+requires: ["maximum-likelihood-and-empirical-cross-entropy"]
+@@@
+@@@ fa
+title: "زیان دودویی و محاسبه پایدار Logit"
+summary: "چرا محاسبه مستقیم log(sigmoid(z)) ممکن است شکست بخورد؟"
+objectives: ["BCE را از مدل برنولی بساز.","فرمول پایدار را استخراج کن.","مشتق و انحنای زیان را تحلیل کن."]
+@@@
+چرا محاسبه مستقیم log(sigmoid(z)) ممکن است شکست بخورد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch3-l05-p1"
+type: "tf"
+answer: false
+prompt: "برای BCEWithLogitsLoss باید ابتدا sigmoid را اعمال کنیم."
+explain: "ورودی logit خام است."
+```
+
+:::reveal
+ورودی logit خام است.
+:::
+::::
+
+## شهود و بررسی
+
+زیان y=1 و y=0 و مشتق y=1. بازه رسم محدود است؛ کد برای اعداد بزرگ از فرمول پایدار استفاده می‌کند.
+
+:::stage
+```widget plot
+id: "it-ch3-l05-s1"
+fns: ["log(1+exp(-x))","log(1+exp(x))","1/(1+exp(-x))-1"]
+x: [-6,6]
+y: [-1.1,6.2]
+params: {"z":[-6,6,0.25,0]}
+points: [["z","log(1+exp(-z))","y=1"]]
+caption: "زیان y=1 و y=0 و مشتق y=1. بازه رسم محدود است؛ کد برای اعداد بزرگ از فرمول پایدار استفاده می‌کند."
+alt: "زیان y=1 و y=0 و مشتق y=1. بازه رسم محدود است؛ کد برای اعداد بزرگ از فرمول پایدار استفاده می‌کند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+از این درس واحد nat است. برای y∈[0,1] و q=σ(z)=1/(1+e^{-z})، $\ell(z,y)=-y\ln q-(1-y)\ln(1-q)=\ln(1+e^z)-yz$. با تفکیک z≥0 و z<0 به فرمول پایدار $\max(z,0)-yz+\log1p(e^{-|z|})$ می‌رسیم؛ exp ورودی مثبت بزرگ ندارد. مشتق نسبت به z برابر σ(z)−y و دوم σ(z)(1−σ(z))≤1/4 است. برای y در (0,1)، کمینه در z=ln(y/(1−y))؛ برای y=0 یا1 و z متناهی inf صفر حاصل نمی‌شود. logits متناهی ممکن است احتمال گرد‌شده صفر یا یک بدهند، پس اول sigmoid و سپس log نزن. در PyTorch، BCEWithLogitsLoss ورودی logit خام و هدف بین صفر و یک دارد. وزن‌دهی pos_weight و reduction قرارداد هدف را تغییر می‌دهند؛ روابط این درس بدون وزن و تک نمونه‌اند. چندبرچسبی معمولاً BCE مؤلفه‌ای است و با softmax کلاس‌های انحصاری فرق دارد.
+:::
+
+## مثال حل‌شده
+
+::::example
+z=0، y=1: q=.5 و زیان ln2≈.693147 nat.
+
+:::solution
+1. گرادیان −.5 و هسین .25.
+2. z=1000، y=0: زیان پایدار ≈1000؛ exp(1000) مستقیم overflow.
+3. z=1000، y=1: زیان ریاضی مثبت بسیار کوچک، در float ممکن است صفر شود.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+به BCEWithLogitsLoss احتمال sigmoid شده نده؛ خود عملگر تبدیل را انجام می‌دهد.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch3-l05-q1"
+type: "numeric"
+answer: 0.693147181
+tol: 0.000001
+prompt: "زیان z=0,y=1 برحسب nat؟"
+explain: "ln2."
+```
+
+```quiz
+id: "it-ch3-l05-q2"
+type: "numeric"
+answer: -0.5
+tol: 0.000001
+prompt: "مشتق در همان نقطه؟"
+explain: " .5−1."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch3-l05-q3"
+type: "numeric"
+answer: 1000
+tol: 0.000001
+prompt: "زیان پایدار z=1000,y=0 تا دقت float؟"
+explain: "1000+log1p(exp(−1000))."
+```
+
+:::hint
+z مثبت بزرگ و y=0 است.
+:::
+
+:::hint
+exp(−1000) تقریباً صفر است.
+:::
+
+:::solution
+1000+log1p(exp(−1000)).
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- برای BCEWithLogitsLoss باید ابتدا sigmoid را اعمال کنیم. ورودی logit خام است.
+- زیان z=0,y=1 برحسب nat؟ ln2.
+- زیان پایدار z=1000,y=0 تا دقت float؟ 1000+log1p(exp(−1000)).
+:::
+
+```cards
+- id: it-ch3-l05-c1
+  kind: why
+  q: "برای BCEWithLogitsLoss باید ابتدا sigmoid را اعمال کنیم."
+  a: "ورودی logit خام است."
+- id: it-ch3-l05-c2
+  kind: apply
+  q: "زیان z=0,y=1 برحسب nat؟"
+  a: "ln2."
+- id: it-ch3-l05-c3
+  kind: apply
+  q: "زیان پایدار z=1000,y=0 تا دقت float؟"
+  a: "1000+log1p(exp(−1000))."
+```
+
+## منابع و ادامه
+
+- [PyTorch 2.14 BCEWithLogitsLoss](https://docs.pytorch.org/docs/2.14/generated/torch.nn.BCEWithLogitsLoss.html)
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- درس بعد: زیان چندکلاسه، Softmax و LogSumExp.
+
+@@@ en
+title: "Binary cross-entropy and stable logits"
+summary: "Why can direct log(sigmoid(z)) fail numerically?"
+objectives: ["Derive BCE from Bernoulli model.","Derive stable evaluation.","Analyze gradient and curvature."]
+@@@
+Why can direct log(sigmoid(z)) fail numerically?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch3-l05-p1"
+prompt: "Apply sigmoid before BCEWithLogitsLoss."
+explain: "Input is raw logit."
+```
+
+:::reveal
+Input is raw logit.
+:::
+::::
+
+## Intuition and exploration
+
+Losses y=1,y=0 and derivative for y=1. Plot bounded range; code uses stable expression at extremes.
+
+:::stage
+```widget plot
+id: "it-ch3-l05-s1"
+caption: "Losses y=1,y=0 and derivative for y=1. Plot bounded range; code uses stable expression at extremes."
+alt: "Losses y=1,y=0 and derivative for y=1. Plot bounded range; code uses stable expression at extremes."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+This lesson uses nats. For y∈[0,1] and q=σ(z)=1/(1+e^{-z}), $\ell(z,y)=-y\ln q-(1-y)\ln(1-q)=\ln(1+e^z)-yz$. Split z≥0 and z<0 to obtain stable $\max(z,0)-yz+\log1p(e^{-|z|})$; exponential never takes large positive input. Derivative wrt z is σ(z)−y, second derivative σ(z)(1−σ(z))≤1/4. For y in (0,1), minimum z=ln(y/(1−y)); for y=0 or1 infimum zero unattained at finite z. Finite logits may produce rounded zero or one probabilities, so avoid sigmoid then log. PyTorch BCEWithLogitsLoss accepts raw logits and targets between zero and one. pos_weight and reduction change objective conventions; formulas here unweighted single sample. Multilabel problems commonly use coordinatewise BCE, unlike exclusive-class softmax.
+:::
+
+## Worked example
+
+::::example
+z=0,y=1: q=.5 and loss ln2≈.693147 nat.
+
+:::solution
+1. Gradient −.5, Hessian .25.
+2. z=1000,y=0: stable loss≈1000; direct exp(1000) overflows.
+3. z=1000,y=1: mathematically tiny positive loss, may round to zero in float.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not pass sigmoid probabilities into BCEWithLogitsLoss; it includes the transform.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch3-l05-q1"
+prompt: "Loss z=0,y=1 in nats?"
+explain: "ln2."
+```
+
+```quiz
+id: "it-ch3-l05-q2"
+prompt: "Derivative there?"
+explain: " .5−1."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch3-l05-q3"
+prompt: "Stable loss z=1000,y=0 in float?"
+explain: "1000+log1p(exp(−1000))."
+```
+
+:::hint
+Large positive z and y=0.
+:::
+
+:::hint
+exp(−1000) nearly zero.
+:::
+
+:::solution
+1000+log1p(exp(−1000)).
+:::
+::::
+
+## Active review
+
+:::summary
+- Apply sigmoid before BCEWithLogitsLoss. Input is raw logit.
+- Loss z=0,y=1 in nats? ln2.
+- Stable loss z=1000,y=0 in float? 1000+log1p(exp(−1000)).
+:::
+
+```cards
+- id: it-ch3-l05-c1
+  q: "Apply sigmoid before BCEWithLogitsLoss."
+  a: "Input is raw logit."
+- id: it-ch3-l05-c2
+  q: "Loss z=0,y=1 in nats?"
+  a: "ln2."
+- id: it-ch3-l05-c3
+  q: "Stable loss z=1000,y=0 in float?"
+  a: "1000+log1p(exp(−1000))."
+```
+
+## References and next steps
+
+- [PyTorch 2.14 BCEWithLogitsLoss](https://docs.pytorch.org/docs/2.14/generated/torch.nn.BCEWithLogitsLoss.html)
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- Next: Categorical cross-entropy, softmax and logsumexp.
+
+@@@ lesson
+slug: "categorical-cross-entropy-softmax-logsumexp"
+chapter: "ch3"
+minutes: 60
+source_ref: "PyTorch 2.14 CrossEntropyLoss; Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2"
+concepts: ["categorical-cross-entropy","softmax","logsumexp","soft-target"]
+requires: ["binary-cross-entropy-and-stable-logits"]
+@@@
+@@@ fa
+title: "زیان چندکلاسه، Softmax و LogSumExp"
+summary: "چگونه نرمال‌سازی چند logit را بدون سرریز محاسبه کنیم؟"
+objectives: ["زیان چندکلاسه را از logit استخراج کن.","پایداری را با انتقال ماکزیمم توضیح بده.","گرادیان و Hessian را اثبات کن."]
+@@@
+چگونه نرمال‌سازی چند logit را بدون سرریز محاسبه کنیم؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch3-l06-p1"
+type: "tf"
+answer: false
+prompt: "زیان softmax نسبت به تمام logits اکیداً محدب است."
+explain: "انتقال ثابت مقدار را حفظ می‌کند."
+```
+
+:::reveal
+انتقال ثابت مقدار را حفظ می‌کند.
+:::
+::::
+
+## شهود و بررسی
+
+logits=(x,0,0)، کلاس هدف اول؛ دو منحنی احتمال و زیان با واحدهای متفاوت‌اند، صرفاً جهت تغییر را مقایسه کن.
+
+:::stage
+```widget plot
+id: "it-ch3-l06-s1"
+fns: ["exp(x)/(exp(x)+2)","1/(exp(x)+2)","log(1+2*exp(-x))"]
+x: [-4,4]
+y: [0,5.2]
+params: {"z":[-4,4,0.25,0]}
+points: [["z","exp(z)/(exp(z)+2)","q1"],["z","log(1+2*exp(-z))","Class 1 loss"]]
+caption: "logits=(x,0,0)، کلاس هدف اول؛ دو منحنی احتمال و زیان با واحدهای متفاوت‌اند، صرفاً جهت تغییر را مقایسه کن."
+alt: "logits=(x,0,0)، کلاس هدف اول؛ دو منحنی احتمال و زیان با واحدهای متفاوت‌اند، صرفاً جهت تغییر را مقایسه کن."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+با هدف p روی K کلاس انحصاری و logits z، $q_i=e^{z_i}/\sum_j e^{z_j}$. زیان nat $-\sum_i p_i\ln q_i=\operatorname{LSE}(z)-p^Tz$. با m=max z و d_i=z_i−m، زیان را مستقیماً $\ln\sum_j e^{d_j}-p^Td$ محاسبه کن؛ انتقال ثابت به همه logits اثر ندارد. این از تفریق دو عدد بزرگ پس از افزودن m نیز جلوگیری می‌کند. مشتق $\nabla_z\ell=q-p$ و Hessian $\mathrm{diag}(q)-qq^T$ است؛ برای v، $v^THv=\sum_i q_iv_i^2-(\sum_i q_iv_i)^2=\operatorname{Var}_q(v_i)\ge0$. پس نسبت به logits محدب، اما به دلیل جهت بردار یک‌ها اکیداً محدب نیست؛ نسبت به پارامترهای شبکه عموماً نامحدب. هدف one-hot زیان −ln q_y؛ هدف soft نیز باید نامنفی و مجموع یک باشد. PyTorch CrossEntropyLoss ورودی logits، هدف شاخص کلاس یا توزیع احتمال می‌پذیرد؛ نسخه وزن‌دار و ignore_index قرارداد متفاوت دارند. softmax را دوبار اعمال نکن.
+:::
+
+## مثال حل‌شده
+
+::::example
+z=(0,0,0)، هدف کلاس دوم: q=(1/3,1/3,1/3).
+
+:::solution
+1. زیان ln3≈1.098612؛ گرادیان (1/3,−2/3,1/3).
+2. z=(1000,0,−1000)، هدف کلاس دوم: d=(0,−1000,−2000)، زیان float=1000.
+3. با افزودن 100 به همه logits، زیان و احتمال‌ها ثابت می‌مانند.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+اگر کلاس‌ها هم‌زمان می‌توانند درست باشند، softmax انحصاری را بی‌دلیل جایگزین BCE چندبرچسبی نکن.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch3-l06-q1"
+type: "numeric"
+answer: 1.098612289
+tol: 0.000001
+prompt: "زیان سه کلاس با logits صفر و one-hot؟"
+explain: "ln3."
+```
+
+```quiz
+id: "it-ch3-l06-q2"
+type: "numeric"
+answer: -0.6666666666666666
+tol: 0.000001
+prompt: "گرادیان مؤلفه کلاس درست در همان حالت؟"
+explain: "1/3−1."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch3-l06-q3"
+type: "numeric"
+answer: 1000
+tol: 0.000001
+prompt: "زیان مثال logit بزرگ و کلاس دوم؟"
+explain: "1000 در float."
+```
+
+:::hint
+بزرگ‌ترین logit را کم کن.
+:::
+
+:::hint
+هدف کلاس دوم d=−1000 دارد.
+:::
+
+:::solution
+1000 در float.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- زیان softmax نسبت به تمام logits اکیداً محدب است. انتقال ثابت مقدار را حفظ می‌کند.
+- زیان سه کلاس با logits صفر و one-hot؟ ln3.
+- زیان مثال logit بزرگ و کلاس دوم؟ 1000 در float.
+:::
+
+```cards
+- id: it-ch3-l06-c1
+  kind: why
+  q: "زیان softmax نسبت به تمام logits اکیداً محدب است."
+  a: "انتقال ثابت مقدار را حفظ می‌کند."
+- id: it-ch3-l06-c2
+  kind: apply
+  q: "زیان سه کلاس با logits صفر و one-hot؟"
+  a: "ln3."
+- id: it-ch3-l06-c3
+  kind: apply
+  q: "زیان مثال logit بزرگ و کلاس دوم؟"
+  a: "1000 در float."
+```
+
+## منابع و ادامه
+
+- [PyTorch 2.14 CrossEntropyLoss](https://docs.pytorch.org/docs/2.14/generated/torch.nn.CrossEntropyLoss.html)
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- درس بعد: واگرایی Jensen–Shannon و کرانداری.
+
+@@@ en
+title: "Categorical cross-entropy, softmax and logsumexp"
+summary: "How can multiple logits be normalized without overflow?"
+objectives: ["Derive categorical loss from logits.","Explain max-shift stability.","Prove gradient and Hessian."]
+@@@
+How can multiple logits be normalized without overflow?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch3-l06-p1"
+prompt: "Softmax loss strictly convex in all logits."
+explain: "Constant shift preserves loss."
+```
+
+:::reveal
+Constant shift preserves loss.
+:::
+::::
+
+## Intuition and exploration
+
+Logits=(x,0,0), class 1 target; probabilities and loss have different units, compare directional trends only.
+
+:::stage
+```widget plot
+id: "it-ch3-l06-s1"
+caption: "Logits=(x,0,0), class 1 target; probabilities and loss have different units, compare directional trends only."
+alt: "Logits=(x,0,0), class 1 target; probabilities and loss have different units, compare directional trends only."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For target p on K exclusive classes and logits z, $q_i=e^{z_i}/\sum_j e^{z_j}$. Loss in nats $-\sum_i p_i\ln q_i=\operatorname{LSE}(z)-p^Tz$. Let m=max z,d_i=z_i−m; directly evaluate $\ln\sum_j e^{d_j}-p^Td$; shifting logits by a constant leaves loss invariant and avoids subtracting two large values after adding m. Gradient $\nabla_z\ell=q-p$; Hessian $\mathrm{diag}(q)-qq^T$ satisfies $v^THv=\sum_i q_iv_i^2-(\sum_i q_iv_i)^2=\operatorname{Var}_q(v_i)\ge0$. Convex in logits, not strictly convex due to all-ones null direction; network parameters generally nonconvex. One-hot target gives −ln q_y; soft target must be nonnegative and sum to one. PyTorch CrossEntropyLoss accepts logits and class indices or probabilities; weights and ignore_index alter conventions. Do not apply softmax twice.
+:::
+
+## Worked example
+
+::::example
+z=(0,0,0), second class target: q=(1/3,1/3,1/3).
+
+:::solution
+1. Loss ln3≈1.098612; gradient (1/3,−2/3,1/3).
+2. z=(1000,0,−1000), second class target: d=(0,−1000,−2000), float loss=1000.
+3. Adding 100 to all logits preserves probabilities and loss.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+If classes can co-occur, do not blindly replace multilabel BCE with exclusive-class softmax.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch3-l06-q1"
+prompt: "Three-class zero logits one-hot loss?"
+explain: "ln3."
+```
+
+```quiz
+id: "it-ch3-l06-q2"
+prompt: "Correct-class gradient there?"
+explain: "1/3−1."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch3-l06-q3"
+prompt: "Extreme logits example, class two loss?"
+explain: "1000 in float."
+```
+
+:::hint
+Subtract maximum logit.
+:::
+
+:::hint
+Second class d=−1000.
+:::
+
+:::solution
+1000 in float.
+:::
+::::
+
+## Active review
+
+:::summary
+- Softmax loss strictly convex in all logits. Constant shift preserves loss.
+- Three-class zero logits one-hot loss? ln3.
+- Extreme logits example, class two loss? 1000 in float.
+:::
+
+```cards
+- id: it-ch3-l06-c1
+  q: "Softmax loss strictly convex in all logits."
+  a: "Constant shift preserves loss."
+- id: it-ch3-l06-c2
+  q: "Three-class zero logits one-hot loss?"
+  a: "ln3."
+- id: it-ch3-l06-c3
+  q: "Extreme logits example, class two loss?"
+  a: "1000 in float."
+```
+
+## References and next steps
+
+- [PyTorch 2.14 CrossEntropyLoss](https://docs.pytorch.org/docs/2.14/generated/torch.nn.CrossEntropyLoss.html)
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- Next: Jensen–Shannon divergence and boundedness.
+
+@@@ lesson
+slug: "jensen-shannon-divergence-and-boundedness"
+chapter: "ch3"
+minutes: 55
+source_ref: "Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2; SciPy jensenshannon reference"
+concepts: ["jensen-shannon-divergence","jensen-shannon-distance","mixture-distribution"]
+requires: ["forward-reverse-kl-and-support","conditional-entropy-and-weighted-contexts"]
+@@@
+@@@ fa
+title: "واگرایی Jensen–Shannon و کرانداری"
+summary: "آیا می‌توان عدم تطابق را حتی برای حمایت‌های کاملاً جدا با عدد متناهی سنجید؟"
+objectives: ["JS را از مخلوط دو توزیع بساز.","تقارن و کران را اثبات کن.","واگرایی را از فاصله کتابخانه جدا کن."]
+@@@
+آیا می‌توان عدم تطابق را حتی برای حمایت‌های کاملاً جدا با عدد متناهی سنجید؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch3-l07-p1"
+type: "tf"
+answer: false
+prompt: "خروجی SciPy jensenshannon همیشه خود JS است."
+explain: "جذر واگرایی است."
+```
+
+:::reveal
+جذر واگرایی است.
+:::
+::::
+
+## شهود و بررسی
+
+P ثابت .75 و مدل q متغیر؛ JS متقارن و کراندار، خط 1 کران عمومی است نه بیشینه همین خانواده.
+
+:::stage
+```widget plot
+id: "it-ch3-l07-s1"
+fns: ["-((0.75+x)/2)*log((0.75+x)/2)/log(2)-(1-(0.75+x)/2)*log(1-(0.75+x)/2)/log(2)-0.8112781244591328/2+(x*log(x)+(1-x)*log(1-x))/(2*log(2))","1"]
+x: [0.01,0.99]
+y: [0,1.05]
+params: {"q":[0.01,0.99,0.01,0.5]}
+caption: "P ثابت .75 و مدل q متغیر؛ JS متقارن و کراندار، خط 1 کران عمومی است نه بیشینه همین خانواده."
+alt: "P ثابت .75 و مدل q متغیر؛ JS متقارن و کراندار، خط 1 کران عمومی است نه بیشینه همین خانواده."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای M=(P+Q)/2، $JS(P,Q)=\tfrac12D(P\|M)+\tfrac12D(Q\|M)$. M در هر نقطه حمایت P یا Q مثبت است؛ پس KLهای درونی متناهی. از گیبس JS≥0 و برابری iff P=Q؛ تقارن از تعویض دو جمله. چون p_i/m_i≤2، برای p مثبت log₂(p_i/m_i)≤1 و D(P||M)≤1؛ مشابه Q، پس JS≤1 بیت. برابری بالا iff در حمایت P جرم Q صفر و برعکس، یعنی حمایت‌ها جدا باشند. با بسط جمع‌ها $JS=H(M)-[H(P)+H(Q)]/2$، شکاف تقعر آنتروپی. اگر متغیر Z منصفانه انتخاب کند از P یا Q نمونه بگیریم، H(X)=H(M) و H(X|Z) میانگین دو آنتروپی است؛ JS کاهش عدم قطعیت X پس از دانستن Z است (فصل ۴ آن را I(X;Z) می‌نامد). خود JS را متریک فرض نکن؛ sqrt(JS) متریک است (قضیه، اثبات در این درس نیست). SciPy jensenshannon جذر را برمی‌گرداند و ورودی را در صورت نیاز نرمال می‌کند؛ برای بیت base=2 و مربع خروجی لازم است.
+:::
+
+## مثال حل‌شده
+
+::::example
+P=(1,0)، Q=(0,1)، M=(.5,.5).
+
+:::solution
+1. هر KL به مخلوط برابر 1 و JS=1 بیت؛ KL مستقیم دوطرف بی‌نهایت.
+2. P=(.75,.25)، Q=(.5,.5)، M=(.625,.375).
+3. JS≈.048794941 بیت و از جذر آن متمایز است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+تابع jensenshannon در SciPy واگرایی خام نمی‌دهد؛ مبنا و مربع خروجی را کنترل کن.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch3-l07-q1"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "JS بیت برای دو توزیع نقطه‌ای جدا؟"
+explain: "هر KL به مخلوط یک."
+```
+
+```quiz
+id: "it-ch3-l07-q2"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "JS(P,P)؟"
+explain: "مخلوط خود P."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch3-l07-q3"
+type: "numeric"
+answer: 0.048794941
+tol: 0.000001
+prompt: "JS مثال .75 و .5؟"
+explain: "H(.625)−[H(.75)+1]/2."
+```
+
+:::hint
+مخلوط .625,.375 است.
+:::
+
+:::hint
+هویت شکاف تقعر را استفاده کن.
+:::
+
+:::solution
+H(.625)−[H(.75)+1]/2.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- خروجی SciPy jensenshannon همیشه خود JS است. جذر واگرایی است.
+- JS بیت برای دو توزیع نقطه‌ای جدا؟ هر KL به مخلوط یک.
+- JS مثال .75 و .5؟ H(.625)−[H(.75)+1]/2.
+:::
+
+```cards
+- id: it-ch3-l07-c1
+  kind: why
+  q: "خروجی SciPy jensenshannon همیشه خود JS است."
+  a: "جذر واگرایی است."
+- id: it-ch3-l07-c2
+  kind: apply
+  q: "JS بیت برای دو توزیع نقطه‌ای جدا؟"
+  a: "هر KL به مخلوط یک."
+- id: it-ch3-l07-c3
+  kind: apply
+  q: "JS مثال .75 و .5؟"
+  a: "H(.625)−[H(.75)+1]/2."
+```
+
+## منابع و ادامه
+
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- [SciPy jensenshannon reference](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.jensenshannon.html)
+- درس بعد: آزمایشگاه واگرایی و زیان پایدار.
+
+@@@ en
+title: "Jensen–Shannon divergence and boundedness"
+summary: "Can mismatch remain finite even for disjoint supports?"
+objectives: ["Construct JS from mixture.","Prove symmetry and bound.","Distinguish divergence from library distance."]
+@@@
+Can mismatch remain finite even for disjoint supports?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch3-l07-p1"
+prompt: "SciPy jensenshannon returns raw JS."
+explain: "Square root of divergence."
+```
+
+:::reveal
+Square root of divergence.
+:::
+::::
+
+## Intuition and exploration
+
+P fixed .75 and varying q; JS bounded and symmetric; line 1 is universal bound, not maximum of this family.
+
+:::stage
+```widget plot
+id: "it-ch3-l07-s1"
+caption: "P fixed .75 and varying q; JS bounded and symmetric; line 1 is universal bound, not maximum of this family."
+alt: "P fixed .75 and varying q; JS bounded and symmetric; line 1 is universal bound, not maximum of this family."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For M=(P+Q)/2, $JS(P,Q)=\tfrac12D(P\|M)+\tfrac12D(Q\|M)$. M positive wherever either has support, so inner KLs finite. Gibbs gives JS≥0 with equality iff P=Q; symmetry from swapping terms. Since p_i/m_i≤2, positive p terms have log₂(p_i/m_i)≤1 and D(P||M)≤1; similarly Q, hence JS≤1 bit. Upper equality iff Q mass is zero on P support and conversely, disjoint supports. Expanding sums $JS=H(M)-[H(P)+H(Q)]/2$, the entropy concavity gap. If fair selector Z chooses P or Q then H(X)=H(M), H(X|Z) average entropy; JS is uncertainty reduction about X given Z (chapter 4 calls it I(X;Z)). Do not treat JS itself as metric; sqrt(JS) is a metric (theorem, not proved here). SciPy jensenshannon returns square root and normalizes inputs if needed; for bits use base=2 and square output.
+:::
+
+## Worked example
+
+::::example
+P=(1,0),Q=(0,1),M=(.5,.5).
+
+:::solution
+1. Each KL to mixture is one, JS=1 bit; direct KL infinite both ways.
+2. P=(.75,.25),Q=(.5,.5),M=(.625,.375).
+3. JS≈.048794941 bits, distinct from its square root.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+SciPy jensenshannon does not return raw divergence; check base and square output.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch3-l07-q1"
+prompt: "JS bits for disjoint point masses?"
+explain: "Each mixture KL one."
+```
+
+```quiz
+id: "it-ch3-l07-q2"
+prompt: "JS(P,P)?"
+explain: "Mixture equals P."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch3-l07-q3"
+prompt: "JS of .75 and .5 example?"
+explain: "H(.625)−[H(.75)+1]/2."
+```
+
+:::hint
+Mixture .625,.375.
+:::
+
+:::hint
+Use concavity-gap identity.
+:::
+
+:::solution
+H(.625)−[H(.75)+1]/2.
+:::
+::::
+
+## Active review
+
+:::summary
+- SciPy jensenshannon returns raw JS. Square root of divergence.
+- JS bits for disjoint point masses? Each mixture KL one.
+- JS of .75 and .5 example? H(.625)−[H(.75)+1]/2.
+:::
+
+```cards
+- id: it-ch3-l07-c1
+  q: "SciPy jensenshannon returns raw JS."
+  a: "Square root of divergence."
+- id: it-ch3-l07-c2
+  q: "JS bits for disjoint point masses?"
+  a: "Each mixture KL one."
+- id: it-ch3-l07-c3
+  q: "JS of .75 and .5 example?"
+  a: "H(.625)−[H(.75)+1]/2."
+```
+
+## References and next steps
+
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- [SciPy jensenshannon reference](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.jensenshannon.html)
+- Next: Divergence and stable-loss laboratory.
+
+@@@ lesson
+slug: "divergence-and-stable-loss-laboratory"
+chapter: "ch3"
+kind: "lab"
+minutes: 65
+source_ref: "Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2; PyTorch 2.14 BCEWithLogitsLoss; PyTorch 2.14 CrossEntropyLoss; SciPy jensenshannon reference"
+concepts: ["kl-divergence","jensen-shannon-divergence","negative-log-likelihood","logsumexp"]
+requires: ["jensen-shannon-divergence-and-boundedness","categorical-cross-entropy-softmax-logsumexp"]
+@@@
+@@@ fa
+title: "آزمایشگاه واگرایی و زیان پایدار"
+summary: "آیا می‌توان بین صفر واقعی، بی‌نهایت نظری و صفر ناشی از گردکردن تمایز گذاشت؟"
+objectives: ["محاسبه CE/KL/JS را بازتولید کن.","حمایت و ورودی نامعتبر را بررسی کن.","زیان logit بزرگ و هویت NLL را اعتبارسنجی کن."]
+@@@
+آیا می‌توان بین صفر واقعی، بی‌نهایت نظری و صفر ناشی از گردکردن تمایز گذاشت؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch3-l08-p1"
+type: "tf"
+answer: false
+prompt: "برای KL نامتناهی همیشه باید q را بی‌صدا clip کنیم."
+explain: "clipping مدل را تغییر می‌دهد."
+```
+
+:::reveal
+clipping مدل را تغییر می‌دهد.
+:::
+::::
+
+## شهود و بررسی
+
+جدول اجرا و فرمول‌ها را با اسکریپت مستقل مقایسه کن.
+
+| معیار | نتیجه | واحد |
+|---|---:|---|
+| H(P) | .8112781245 | bit |
+| CE | 1 | bit |
+| KL مستقیم | .1887218755 | bit |
+| KL معکوس | .2075187496 | bit |
+| JS | .0487949407 | bit |
+| NLL | 3.2451124978 | bit |
+| BCE و categorical بزرگ | 1000 | nat |
+
+## تعریف و استدلال
+
+:::definition
+آزمایش مستقل با کتابخانه استاندارد Python است. تابع pmf بردار ناتهی، مقادیر متناهی در [0,1] و مجموع یک با تلرانس مطلق 10⁻¹² را کنترل می‌کند؛ q با حمایت ناسازگار بی‌نهایت می‌دهد و 0log0 حذف می‌شود. هیچ نرمال‌سازی یا clipping پنهان نیست. KL از اختلاف logها محاسبه می‌شود تا تقسیم p/q بزرگ لازم نباشد؛ نزدیک برابری خطای گردکردن ممکن است علامت بسیار کوچک منفی ایجاد کند، اثبات نامنفی بودن در حساب حقیقی است. JS هم با مخلوط و هم با هویت آنتروپی کنترل می‌شود. NLL دنباله چهار نمونه با 4CE تطبیق داده می‌شود. برای BCE و categorical، واحد nat است؛ با z=1000، استفاده از فرمول پایدار به جای exp خام کنترل می‌شود. آزمایش categorical انتقال ثابت logits را نیز بررسی می‌کند. کد BCE فقط ورودی نمونه‌های معتبر درس را می‌پذیرد و یک API عمومی اعتبارسنجی هدف نیست؛ برای توسعه بررسی بازه y و finiteness را اضافه کن. هیچ آموزش PyTorch یا آزمون GPU انجام نشده است.
+:::
+
+## مثال حل‌شده
+
+::::example
+اجرای واقعی: H(P)=.8112781245 و CE=1 بیت.
+
+:::solution
+1. KL forward=.1887218755 و reverse=.2075187496؛ JS=.0487949407.
+2. NLL چهار نمونه=3.2451124978 بیت؛ زیان‌های اشتباه مطمئن دودویی و چندکلاسه در logit 1000 برابر 1000 nat.
+3. چهار ورودی نامعتبر رد شدند؛ همه assertionها موفق. تمرین مستقل: مثال نقض مثلث را با کد و محاسبه دستی بازتولید کن.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+زیان بسیار کوچک صفرشده در float به معنای احتمال واقعی یک نیست؛ واحدها و تلرانس را ثبت کن.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch3-l08-q1"
+type: "numeric"
+answer: 0.188721876
+tol: 0.000001
+prompt: "KL forward ثبت‌شده؟"
+explain: "CE−H."
+```
+
+```quiz
+id: "it-ch3-l08-q2"
+type: "numeric"
+answer: 0.048794941
+tol: 0.000001
+prompt: "JS ثبت‌شده؟"
+explain: "میانگین دو KL به مخلوط."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch3-l08-q3"
+type: "numeric"
+answer: 1000
+tol: 0.000001
+prompt: "زیان categorical مثال logit بزرگ؟"
+explain: "1000 nat."
+```
+
+:::hint
+ماکزیمم logits برابر 1000 است.
+:::
+
+:::hint
+فرمول انتقال‌یافته را به کار ببر.
+:::
+
+:::solution
+1000 nat.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- برای KL نامتناهی همیشه باید q را بی‌صدا clip کنیم. clipping مدل را تغییر می‌دهد.
+- KL forward ثبت‌شده؟ CE−H.
+- زیان categorical مثال logit بزرگ؟ 1000 nat.
+:::
+
+```cards
+- id: it-ch3-l08-c1
+  kind: why
+  q: "برای KL نامتناهی همیشه باید q را بی‌صدا clip کنیم."
+  a: "clipping مدل را تغییر می‌دهد."
+- id: it-ch3-l08-c2
+  kind: apply
+  q: "KL forward ثبت‌شده؟"
+  a: "CE−H."
+- id: it-ch3-l08-c3
+  kind: apply
+  q: "زیان categorical مثال logit بزرگ؟"
+  a: "1000 nat."
+```
+
+## منابع و ادامه
+
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- [PyTorch 2.14 BCEWithLogitsLoss](https://docs.pytorch.org/docs/2.14/generated/torch.nn.BCEWithLogitsLoss.html)
+- [PyTorch 2.14 CrossEntropyLoss](https://docs.pytorch.org/docs/2.14/generated/torch.nn.CrossEntropyLoss.html)
+- [SciPy jensenshannon reference](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.jensenshannon.html)
+- آزمایشگاه: `labs/CH03-DIVERGENCE.py` و راهنمای `labs/CH03-DIVERGENCE.md`.
+- درس بعد: فصل ۴: اطلاعات متقابل و نامساوی‌ها.
+
+@@@ en
+title: "Divergence and stable-loss laboratory"
+summary: "Can we distinguish exact zero, theoretical infinity and floating-point zero?"
+objectives: ["Reproduce CE/KL/JS calculations.","Check support and invalid inputs.","Validate extreme logit loss and NLL identity."]
+@@@
+Can we distinguish exact zero, theoretical infinity and floating-point zero?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch3-l08-p1"
+prompt: "Infinite KL should always be silently clipped."
+explain: "Clipping changes model."
+```
+
+:::reveal
+Clipping changes model.
+:::
+::::
+
+## Intuition and exploration
+
+Compare recorded results and formulas with standalone script.
+
+| Measure | Result | Unit |
+|---|---:|---|
+| H(P) | .8112781245 | bit |
+| CE | 1 | bit |
+| Forward KL | .1887218755 | bit |
+| Reverse KL | .2075187496 | bit |
+| JS | .0487949407 | bit |
+| NLL | 3.2451124978 | bit |
+| Extreme BCE/categorical | 1000 | nat |
+
+## Definition and reasoning
+
+:::definition
+Standalone Python standard-library experiment. pmf checks nonempty, finite values in [0,1], sum one with absolute tolerance 10⁻¹²; unsupported q yields infinity, 0log0 terms omitted. No hidden normalization or clipping. KL computed as difference of logs avoiding large p/q; near equality rounding may yield tiny negative values, nonnegativity theorem is exact arithmetic. JS checked via mixture and entropy identity. Ordered four-sample NLL matched to 4CE. BCE and categorical losses use nats; z=1000 stable formulas avoid raw exponentiation overflow. Categorical also checks shift invariance. BCE helper assumes valid lesson inputs, not a general validation API; add target-range and finiteness checks in extension. No PyTorch training or GPU test.
+:::
+
+## Worked example
+
+::::example
+Actual run: H(P)=.8112781245 and CE=1 bit.
+
+:::solution
+1. KL forward=.1887218755, reverse=.2075187496; JS=.0487949407.
+2. Four-sample NLL=3.2451124978 bits; confident wrong binary and categorical losses at logit 1000 equal 1000 nats.
+3. Four invalid inputs rejected; all assertions passed. Independent exercise reproduce triangle counterexample by hand and code.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Tiny loss rounded to zero does not mean true probability one; record units and tolerances.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch3-l08-q1"
+prompt: "Recorded forward KL?"
+explain: "CE−H."
+```
+
+```quiz
+id: "it-ch3-l08-q2"
+prompt: "Recorded JS?"
+explain: "Mean KL to mixture."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch3-l08-q3"
+prompt: "Extreme categorical example loss?"
+explain: "1000 nats."
+```
+
+:::hint
+Maximum logit is 1000.
+:::
+
+:::hint
+Use shifted formula.
+:::
+
+:::solution
+1000 nats.
+:::
+::::
+
+## Active review
+
+:::summary
+- Infinite KL should always be silently clipped. Clipping changes model.
+- Recorded forward KL? CE−H.
+- Extreme categorical example loss? 1000 nats.
+:::
+
+```cards
+- id: it-ch3-l08-c1
+  q: "Infinite KL should always be silently clipped."
+  a: "Clipping changes model."
+- id: it-ch3-l08-c2
+  q: "Recorded forward KL?"
+  a: "CE−H."
+- id: it-ch3-l08-c3
+  q: "Extreme categorical example loss?"
+  a: "1000 nats."
+```
+
+## References and next steps
+
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html)
+- [PyTorch 2.14 BCEWithLogitsLoss](https://docs.pytorch.org/docs/2.14/generated/torch.nn.BCEWithLogitsLoss.html)
+- [PyTorch 2.14 CrossEntropyLoss](https://docs.pytorch.org/docs/2.14/generated/torch.nn.CrossEntropyLoss.html)
+- [SciPy jensenshannon reference](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.jensenshannon.html)
+- Lab: `labs/CH03-DIVERGENCE.py` and guide `labs/CH03-DIVERGENCE.md`.
+- Next: Chapter 4: Mutual information and inequalities.
+

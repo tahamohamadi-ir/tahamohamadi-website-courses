@@ -290,3 +290,11 @@ MacKay direct book page inaccessible; candidate only. Empirical estimation artic
 - [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf): PDF text inspected; requested screenshots inaccessible.
 - [CMU Cosma Shalizi, Stochastic Processes, §29.1, Lemma 378, Theorem 380 and Example 382](https://www.stat.cmu.edu/~cshalizi/754/2006/notes/lecture-29.pdf): PDF text inspected; requested screenshots inaccessible.
 Original derivations and examples; no copied media. [CH02 review](../curriculum/drafts/information-theory/review/CH02.md).
+
+## Information Theory ch3 sources (2026-12-09)
+- [Strimmer, Statistics 2: Statistical Learning with Likelihood and Bayes, §§4.1–4.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/04-entropy2.html): relevant HTML inspected.
+- [Strimmer, Multivariate Statistics and Machine Learning, ch.4, maximum likelihood and KL](https://strimmerlab.github.io/publications/lecture-notes/MATH38161/04-clustering.html): relevant HTML inspected.
+- [PyTorch 2.14 BCEWithLogitsLoss](https://docs.pytorch.org/docs/2.14/generated/torch.nn.BCEWithLogitsLoss.html): relevant HTML inspected.
+- [PyTorch 2.14 CrossEntropyLoss](https://docs.pytorch.org/docs/2.14/generated/torch.nn.CrossEntropyLoss.html): relevant HTML inspected.
+- [SciPy jensenshannon reference](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.jensenshannon.html): relevant HTML inspected.
+Original derivations and examples. Versioned PyTorch URLs verified; no runtime claim. [CH03 review](../curriculum/drafts/information-theory/review/CH03.md).

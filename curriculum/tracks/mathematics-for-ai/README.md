@@ -78,3 +78,5 @@ Mathematical Optimization ch6 authored: nine lessons, 52 cumulative across all s
 Information Theory ch1 authored: six bilingual lessons, 325 minutes. Next ch2 joint-distributions-and-joint-entropy. Draft release gates open.
 
 Information Theory ch2 authored: seven lessons, 375 min (13 cumulative). Next ch3 cross-entropy-and-model-mismatch. Draft release gates open.
+
+Information Theory ch3 authored: eight lessons, 455 min (21 cumulative). Next ch4 mutual-information-and-equivalent-identities. Draft release gates open.
