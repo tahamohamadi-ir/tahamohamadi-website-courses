@@ -74,3 +74,5 @@ Mathematical Optimization ch4 authored: nine lessons (33 cumulative). Next ch5 s
 Mathematical Optimization ch5 authored: ten lessons (43 cumulative). Next ch6 empirical-risk-minimization-and-regularization. Draft release gates remain open.
 
 Mathematical Optimization ch6 authored: nine lessons, 52 cumulative across all six chapters. Structural audit recorded. Next planned course Information Theory. All release gates remain open.
+
+Information Theory ch1 authored: six bilingual lessons, 325 minutes. Next ch2 joint-distributions-and-joint-entropy. Draft release gates open.

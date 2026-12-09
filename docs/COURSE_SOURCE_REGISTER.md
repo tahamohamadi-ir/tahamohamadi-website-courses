@@ -276,3 +276,11 @@ Original instructional materials. [CH05 review](../curriculum/drafts/mathematica
 - [scikit-learn Common pitfalls, preprocessing and leakage](https://scikit-learn.org/stable/common_pitfalls.html): relevant HTML inspected.
 - [scikit-learn Nested versus non-nested cross-validation](https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html): relevant HTML inspected.
 Original derivations and code; no copied media. [CH06 review](../curriculum/drafts/mathematical-optimization/review/CH06.md).
+
+## Information Theory ch1 sources (2026-12-09)
+- [University of Amsterdam, Machine Learning notes §1.7.1, self-information and entropy](https://staff.fnwi.uva.nl/r.vandenboomgaard/MachineLearning/LectureNotes/Math/InformationTheory.html): HTML inspected.
+- [IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation)](https://www.itsoc.org/people/committees/online/info-theory/entropy): HTML proof inspected; bound headline omits log, correct log bound independently derived.
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/03-entropy1.html): HTML inspected.
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, §6.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/06-entropy4.html): HTML inspected.
+- [Stanford EE276 2025–26, course outline, lecture 2 (scope only)](https://web.stanford.edu/class/ee276/outline.html): outline only.
+MacKay direct book page inaccessible; candidate only. Empirical estimation article access challenged; independent derivation instead. Original instructional materials. [CH01 review](../curriculum/drafts/information-theory/review/CH01.md).
