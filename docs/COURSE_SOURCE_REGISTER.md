@@ -267,3 +267,12 @@ PDF screenshots failed for Stanford and CMU; no figures copied. CMU notes not fo
 - [Boyd, Xiao & Mutapcic, Subgradient Methods §§1–2](https://web.stanford.edu/class/ee392o/subgrad_method.pdf): PDF text; screenshot failed.
 - [Parikh & Boyd, Proximal Algorithms §§4.2,6.5.2](https://web.stanford.edu/~boyd/papers/pdf/prox_algs.pdf): PDF text and screenshot index 31.
 Original instructional materials. [CH05 review](../curriculum/drafts/mathematical-optimization/review/CH05.md).
+
+## Mathematical Optimization ch6 sources (2026-12-09)
+- [scikit-learn User Guide §1.1.1–1.1.5, linear models](https://scikit-learn.org/stable/modules/linear_model.html): relevant HTML inspected.
+- [scikit-learn User Guide §1.1.11, logistic regression](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression): relevant HTML inspected.
+- [scikit-learn User Guide §1.4.7, SVM mathematical formulation](https://sklearn.org/stable/modules/svm.html#mathematical-formulation): relevant HTML inspected.
+- [Goodfellow, Bengio, Courville, Deep Learning ch8](https://www.deeplearningbook.org/contents/optimization.html): relevant HTML inspected.
+- [scikit-learn Common pitfalls, preprocessing and leakage](https://scikit-learn.org/stable/common_pitfalls.html): relevant HTML inspected.
+- [scikit-learn Nested versus non-nested cross-validation](https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html): relevant HTML inspected.
+Original derivations and code; no copied media. [CH06 review](../curriculum/drafts/mathematical-optimization/review/CH06.md).

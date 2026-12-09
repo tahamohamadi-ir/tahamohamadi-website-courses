@@ -72,3 +72,5 @@ Chapter 3 acceleration supplement added after existing ch3 commit: 24 cumulative
 Mathematical Optimization ch4 authored: nine lessons (33 cumulative). Next ch5 stochastic-gradient-and-minibatch-estimation. Draft release gates remain open.
 
 Mathematical Optimization ch5 authored: ten lessons (43 cumulative). Next ch6 empirical-risk-minimization-and-regularization. Draft release gates remain open.
+
+Mathematical Optimization ch6 authored: nine lessons, 52 cumulative across all six chapters. Structural audit recorded. Next planned course Information Theory. All release gates remain open.

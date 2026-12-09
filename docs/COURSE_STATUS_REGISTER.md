@@ -155,3 +155,6 @@ Parent 66228eabe5138a442f3f707d2b09a50af88798be. Nine original bilingual lessons
 
 ## Continuation — Mathematical Optimization ch5 (2026-12-09)
 Parent 8af0a54488ef9c62a6076d788274175fc6bb3d4e. Ten original bilingual lessons (580 minutes), 40 quizzes, 9 plots, 30 cards per locale, 28 glossary additions. 43 total lessons in 5/6 chapters. CPU multiseed lab executed. Next ch6. No promotion or settings changes.
+
+## Continuation — Mathematical Optimization ch6 (2026-12-09)
+Parent 9b1adf85c3fc1ef8966ad07afae6a99259e14835. Nine original bilingual lessons (565 minutes), 50 quizzes, 6 plots, 24 cards per locale, 23 glossary additions. All six chapters draft-authored: 52 lessons, 3025 minutes, 222 quizzes, 44 plots, 153 cards per locale, 162 terms. CPU capstone executed; assessment map and structural audit recorded. Next Information Theory. No promotion or settings changes.

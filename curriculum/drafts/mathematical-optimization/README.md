@@ -10,4 +10,6 @@ Chapter 3: nine bilingual lessons. [Content](chapters/03-gradient-and-newton-met
 
 Chapter 4: nine bilingual lessons. [Content](chapters/04-constrained-optimization-and-kkt.lmd) · [Review](review/CH04.md) · [Lab](labs/CH04-KKT.py) · [Guide](labs/CH04-KKT.md). 
 
-Chapter 5: ten bilingual lessons. [Content](chapters/05-stochastic-and-numerical-methods.lmd) · [Review](review/CH05.md) · [Lab](labs/CH05-STOCHASTIC.py) · [Guide](labs/CH05-STOCHASTIC.md). 43 lessons total. Chapter 6 planned. Next: `empirical-risk-minimization-and-regularization`.
+Chapter 5: ten bilingual lessons. [Content](chapters/05-stochastic-and-numerical-methods.lmd) · [Review](review/CH05.md) · [Lab](labs/CH05-STOCHASTIC.py) · [Guide](labs/CH05-STOCHASTIC.md). 
+
+Chapter 6: nine bilingual lessons including cumulative exam. [Content](chapters/06-ml-applications.lmd) · [Review](review/CH06.md) · [Lab](labs/CH06-ML.py) · [Guide](labs/CH06-ML.md) · [Assessment](assessments/CUMULATIVE.md). 52 total lessons, all six chapters draft authored. [Structural audit](review/FULL-DRAFT-STRUCTURAL-AUDIT.md). Independent review, browser QA and release pending. Next course: Information Theory.
