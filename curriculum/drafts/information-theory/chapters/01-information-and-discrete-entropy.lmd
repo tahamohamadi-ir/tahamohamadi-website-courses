@@ -1,0 +1,1614 @@
+@@@ bundle
+version: 2
+course: "information-theory"
+@@@
+@@@ chapter
+slug: "ch1"
+position: 1
+source_ref: "UvA §1.7.1; IEEE Information Theory Society Entropy; Strimmer chapters 3 and 6; original proofs and finite-sample lab"
+@@@
+@@@ fa
+title: "اطلاعات و آنتروپی گسسته"
+summary: "خوداطلاعات، آنتروپی شانون، آنتروپی دودویی، کران‌ها و سوگیری برآورد."
+@@@
+@@@ en
+title: "Information and discrete entropy"
+summary: "Self-information, Shannon entropy, binary entropy, bounds and estimation bias."
+@@@
+@@@ lesson
+slug: "self-information-and-logarithmic-units"
+chapter: "ch1"
+minutes: 45
+source_ref: "University of Amsterdam, Machine Learning notes §1.7.1, self-information and entropy; IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation)"
+concepts: ["alphabet","probability-mass","self-information","bit","nat"]
+requires: []
+@@@
+@@@ fa
+title: "خوداطلاعات و واحدهای لگاریتمی"
+summary: "چرا مشاهده یک رویداد نادر، نسبت به یک رویداد قطعی اطلاعات بیشتری دارد؟"
+objectives: ["خوداطلاعات را از احتمال به دست آور.","جمع‌پذیری را در استقلال توضیح بده.","بیت و نَت را تبدیل کن."]
+@@@
+چرا مشاهده یک رویداد نادر، نسبت به یک رویداد قطعی اطلاعات بیشتری دارد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch1-l01-p1"
+type: "tf"
+answer: false
+prompt: "رویداد قطعی یک بیت خوداطلاعات دارد."
+explain: "−log₂1=0."
+```
+
+:::reveal
+−log₂1=0.
+:::
+::::
+
+## شهود و بررسی
+
+احتمال p را تغییر بده؛ شیب دو منحنی متفاوت است اما هر دو یک مشاهده را با واحد متفاوت اندازه می‌گیرند.
+
+:::stage
+```widget plot
+id: "it-ch1-l01-s1"
+fns: ["-log(x)/log(2)","-log(x)"]
+x: [0.015,1]
+y: [0,6.2]
+params: {"p":[0.025,1,0.025,0.125]}
+points: [["p","-log(p)/log(2)","bit"],["p","-log(p)","nat"]]
+caption: "احتمال p را تغییر بده؛ شیب دو منحنی متفاوت است اما هر دو یک مشاهده را با واحد متفاوت اندازه می‌گیرند."
+alt: "احتمال p را تغییر بده؛ شیب دو منحنی متفاوت است اما هر دو یک مشاهده را با واحد متفاوت اندازه می‌گیرند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+الفبای متناهی A مجموعه برچسب‌های ممکن است؛ p(x)=P(X=x)، p≥0 و Σp=1. خوداطلاعات رویداد با احتمال 0<p≤1 در مبنای b>1 برابر $I_b(p)=-\log_b p$ است. برای p=1 مقدار صفر و برای p→0⁺ نامحدود است؛ رویداد با احتمال صفر در مدل رخ نمی‌دهد و مقدار +∞ یک قرارداد حدی است، نه مشاهده عادی. از $P(A\cap B)=P(A)P(B)$ برای رویداد مستقل، $I_b(P(A\cap B))=I_b(P(A))+I_b(P(B))$ به دست می‌آید. انگیزه لگاریتم: اگر I پیوسته، نزولی و I(pq)=I(p)+I(q)، با تعریف g(t)=I(e^{-t}) برای t≥0، رابطه جمعی g(s+t)=g(s)+g(t) به دست می‌آید. برای t گویا از تقسیم و ضرب صحیح، g(t)=tg(1)؛ با پیوستگی برای همه t≥0. پس I(p)=−c ln p با c>0 در حالت غیرثابت. این یک استدلال برای خوداطلاعات است، نه اثبات یکتایی تمام اصول آنتروپی. واحد bit با مبنای 2 و nat با مبنای e؛ $I_{\rm nat}=(\ln 2)I_{\rm bit}$. خوداطلاعات، اهمیت معنایی، صدق یا ارزش اخلاقی خبر را اندازه نمی‌گیرد.
+:::
+
+## مثال حل‌شده
+
+::::example
+سامانه فرضی ثبت وضعیت حسگر سه رویداد دارد: عادی با احتمال 3/4، هشدار 1/8، کالیبراسیون 1/8.
+
+:::solution
+1. هشدار: −log₂(1/8)=3 بیت؛ عادی log₂(4/3)≈.415 بیت.
+2. دو هشدار در برداشت مستقل: احتمال 1/64، خوداطلاعات 6 بیت.
+3. اگر هشدارها وابسته باشند، احتمال مشترک را باید مستقیماً محاسبه کرد.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+۳ بیت خوداطلاعات یک رویداد لزوماً طول پیام واقعی آن نیست؛ طراحی کد در فصل ۵ بررسی می‌شود.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch1-l01-q1"
+type: "numeric"
+answer: 3
+tol: 0.000001
+prompt: "I₂(1/8)؟"
+explain: "2⁻³=1/8."
+```
+
+```quiz
+id: "it-ch1-l01-q2"
+type: "numeric"
+answer: 6
+tol: 0.000001
+prompt: "خوداطلاعات دو رویداد مستقل هر یک با احتمال 1/8؟"
+explain: "−log₂(1/64)=6."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch1-l01-q3"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "I₂(1/4)؟"
+explain: "2⁻²=1/4."
+```
+
+:::hint
+احتمال را به توان منفی 2 بنویس.
+:::
+
+:::hint
+توان را با علامت مخالف بخوان.
+:::
+
+:::solution
+2⁻²=1/4.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- رویداد قطعی یک بیت خوداطلاعات دارد. −log₂1=0.
+- I₂(1/8)؟ 2⁻³=1/8.
+- I₂(1/4)؟ 2⁻²=1/4.
+:::
+
+```cards
+- id: it-ch1-l01-c1
+  kind: why
+  q: "رویداد قطعی یک بیت خوداطلاعات دارد."
+  a: "−log₂1=0."
+- id: it-ch1-l01-c2
+  kind: apply
+  q: "I₂(1/8)؟"
+  a: "2⁻³=1/8."
+- id: it-ch1-l01-c3
+  kind: apply
+  q: "I₂(1/4)؟"
+  a: "2⁻²=1/4."
+```
+
+## منابع و ادامه
+
+- [University of Amsterdam, Machine Learning notes §1.7.1, self-information and entropy](https://staff.fnwi.uva.nl/r.vandenboomgaard/MachineLearning/LectureNotes/Math/InformationTheory.html)
+- [IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation)](https://www.itsoc.org/people/committees/online/info-theory/entropy)
+- درس بعد: آنتروپی شانون به‌عنوان امید خوداطلاعات.
+
+@@@ en
+title: "Self-information and logarithmic units"
+summary: "Why does observing a rare event convey more information than observing a certain event?"
+objectives: ["Compute surprise from probability.","Explain additivity under independence.","Convert bits and nats."]
+@@@
+Why does observing a rare event convey more information than observing a certain event?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch1-l01-p1"
+prompt: "A certain event has one bit of self-information."
+explain: "−log₂1=0."
+```
+
+:::reveal
+−log₂1=0.
+:::
+::::
+
+## Intuition and exploration
+
+Vary p; the curves have different scales but measure the same event in different units.
+
+:::stage
+```widget plot
+id: "it-ch1-l01-s1"
+caption: "Vary p; the curves have different scales but measure the same event in different units."
+alt: "Vary p; the curves have different scales but measure the same event in different units."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+A finite alphabet A contains possible labels; p(x)=P(X=x), p≥0 and Σp=1. Self-information of an event with 0<p≤1 in base b>1 is $I_b(p)=-\log_b p$. It vanishes at p=1 and diverges as p→0⁺; a zero-probability event does not occur under the model and +∞ is a limiting convention, not a regular observation. Independent events obey $P(A\cap B)=P(A)P(B)$, hence $I_b(P(A\cap B))=I_b(P(A))+I_b(P(B))$. Why logarithms? If continuous decreasing I satisfies I(pq)=I(p)+I(q), define g(t)=I(e^{-t}) for t≥0. Then g(s+t)=g(s)+g(t); integer multiplication and division yield g(t)=tg(1) for nonnegative rational t, and continuity extends this to all t≥0. Thus I(p)=−c ln p with c>0 for nonconstant I. This motivates self-information, not a uniqueness proof of every entropy axiom. Base 2 gives bits, base e nats; $I_{\rm nat}=(\ln 2)I_{\rm bit}$. Self-information does not measure semantic significance, truth or moral value.
+:::
+
+## Worked example
+
+::::example
+Synthetic sensor status system: normal probability 3/4, alert 1/8, calibration 1/8.
+
+:::solution
+1. Alert: −log₂(1/8)=3 bits; normal log₂(4/3)≈.415 bits.
+2. Two independent alerts: probability 1/64, self-information 6 bits.
+3. With dependent alerts compute joint probability directly.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Three bits of self-information need not be actual message length; code design is chapter 5.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch1-l01-q1"
+prompt: "I₂(1/8)?"
+explain: "2⁻³=1/8."
+```
+
+```quiz
+id: "it-ch1-l01-q2"
+prompt: "Self-information of two independent events each with probability 1/8?"
+explain: "−log₂(1/64)=6."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch1-l01-q3"
+prompt: "I₂(1/4)?"
+explain: "2⁻²=1/4."
+```
+
+:::hint
+Express probability as a negative power of 2.
+:::
+
+:::hint
+Read opposite exponent.
+:::
+
+:::solution
+2⁻²=1/4.
+:::
+::::
+
+## Active review
+
+:::summary
+- A certain event has one bit of self-information. −log₂1=0.
+- I₂(1/8)? 2⁻³=1/8.
+- I₂(1/4)? 2⁻²=1/4.
+:::
+
+```cards
+- id: it-ch1-l01-c1
+  q: "A certain event has one bit of self-information."
+  a: "−log₂1=0."
+- id: it-ch1-l01-c2
+  q: "I₂(1/8)?"
+  a: "2⁻³=1/8."
+- id: it-ch1-l01-c3
+  q: "I₂(1/4)?"
+  a: "2⁻²=1/4."
+```
+
+## References and next steps
+
+- [University of Amsterdam, Machine Learning notes §1.7.1, self-information and entropy](https://staff.fnwi.uva.nl/r.vandenboomgaard/MachineLearning/LectureNotes/Math/InformationTheory.html)
+- [IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation)](https://www.itsoc.org/people/committees/online/info-theory/entropy)
+- Next: Shannon entropy as expected surprise.
+
+@@@ lesson
+slug: "shannon-entropy-as-expected-surprise"
+chapter: "ch1"
+minutes: 50
+source_ref: "University of Amsterdam, Machine Learning notes §1.7.1, self-information and entropy; IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation); Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3"
+concepts: ["shannon-entropy","self-information","support","deterministic-distribution"]
+requires: ["self-information-and-logarithmic-units"]
+@@@
+@@@ fa
+title: "آنتروپی شانون به‌عنوان امید خوداطلاعات"
+summary: "آیا بیشترین خوداطلاعات یک نتیجه، همان آنتروپی منبع است؟"
+objectives: ["آنتروپی را از امید ریاضی استخراج کن.","سهم صفر و حالت قطعی را توضیح بده.","جمع‌پذیری مستقل را بررسی کن."]
+@@@
+آیا بیشترین خوداطلاعات یک نتیجه، همان آنتروپی منبع است؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch1-l02-p1"
+type: "tf"
+answer: false
+prompt: "تغییر عدد برچسب از 1 به 100 بدون تغییر احتمال، آنتروپی را تغییر می‌دهد."
+explain: "فقط احتمال‌ها در فرمول‌اند."
+```
+
+:::reveal
+فقط احتمال‌ها در فرمول‌اند.
+:::
+::::
+
+## شهود و بررسی
+
+سهم در امید در احتمال نزدیک صفر به صفر میل می‌کند، با وجود افزایش خوداطلاعات؛ دو مقدار را اشتباه نگیر.
+
+:::stage
+```widget plot
+id: "it-ch1-l02-s1"
+fns: ["-x*log(x)/log(2)","-log(x)/log(2)"]
+x: [0.01,1]
+y: [0,7]
+params: {"p":[0.025,1,0.025,0.125]}
+points: [["p","-p*log(p)/log(2)","Contribution"],["p","-log(p)/log(2)","Surprise"]]
+caption: "سهم در امید در احتمال نزدیک صفر به صفر میل می‌کند، با وجود افزایش خوداطلاعات؛ دو مقدار را اشتباه نگیر."
+alt: "سهم در امید در احتمال نزدیک صفر به صفر میل می‌کند، با وجود افزایش خوداطلاعات؛ دو مقدار را اشتباه نگیر."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای متغیر گسسته X روی الفبای متناهی، آنتروپی $H_b(X)=E[I_b(p(X))]=-\sum_{x:p(x)>0}p(x)\log_b p(x)$ است. با تعریف φ(t)=−t log_b t و φ(0)=0 (از حد t ln t→0 در صفر)، می‌توان همه خانه‌ها را جمع کرد. خوداطلاعات تابعی از نتیجه است؛ آنتروپی عددی وابسته به توزیع و مبنای لگاریتم است. برای p∈(0,1] هر سهم نامنفی؛ H=0 iff هر احتمال مثبت برابر 1 باشد، یعنی دقیقاً یک نتیجه ممکن با احتمال 1. تغییر نام نتیجه‌ها H را تغییر نمی‌دهد، چون فقط ترتیب جمع عوض می‌شود. H به فاصله عددی برچسب‌ها وابسته نیست: دو توزیع یکسان احتمال روی {0,1} و {0,100} آنتروپی یکسان و واریانس متفاوت دارند. اگر X و Y مستقل‌اند، با p(x,y)=p(x)p(y)، خوداطلاعات جمع و امید خطی است؛ بنابراین آنتروپی زوج H(X,Y)=H(X)+H(Y). این حالت مستقل پیش‌نمایش فصل ۲ است. برای توزیع پیوسته، آنتروپی دیفرانسیلی تعریف متفاوت دارد و می‌تواند منفی شود؛ این فصل فقط الفبای متناهی است.
+:::
+
+## مثال حل‌شده
+
+::::example
+پیام دستگاه چهار نوع دارد با p=(1/2,1/4,1/8,1/8).
+
+:::solution
+1. خوداطلاعات‌ها (1,2,3,3) بیت‌اند.
+2. سهم‌ها (.5,.5,.375,.375)، جمع H=1.75 بیت.
+3. برای دو پیام مستقل هم‌توزیع، آنتروپی زوج 3.5 بیت است؛ این نتیجه در وابستگی الزامی نیست.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+p=0 را داخل log مستقیماً قرار نده؛ سهم 0log0 صفر است، نه اینکه log0=0 باشد.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch1-l02-q1"
+type: "numeric"
+answer: 1.75
+tol: 0.000001
+prompt: "H توزیع چهار پیام؟"
+explain: "جمع سهم‌ها 1.75."
+```
+
+```quiz
+id: "it-ch1-l02-q2"
+type: "numeric"
+answer: 3.5
+tol: 0.000001
+prompt: "H زوج مستقل همان منبع؟"
+explain: "2×1.75=3.5."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch1-l02-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "H توزیع (1,0,0)؟"
+explain: "منبع قطعی."
+```
+
+:::hint
+فقط یک احتمال مثبت است.
+:::
+
+:::hint
+log₂1=0.
+:::
+
+:::solution
+منبع قطعی.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- تغییر عدد برچسب از 1 به 100 بدون تغییر احتمال، آنتروپی را تغییر می‌دهد. فقط احتمال‌ها در فرمول‌اند.
+- H توزیع چهار پیام؟ جمع سهم‌ها 1.75.
+- H توزیع (1,0,0)؟ منبع قطعی.
+:::
+
+```cards
+- id: it-ch1-l02-c1
+  kind: why
+  q: "تغییر عدد برچسب از 1 به 100 بدون تغییر احتمال، آنتروپی را تغییر می‌دهد."
+  a: "فقط احتمال‌ها در فرمول‌اند."
+- id: it-ch1-l02-c2
+  kind: apply
+  q: "H توزیع چهار پیام؟"
+  a: "جمع سهم‌ها 1.75."
+- id: it-ch1-l02-c3
+  kind: apply
+  q: "H توزیع (1,0,0)؟"
+  a: "منبع قطعی."
+```
+
+## منابع و ادامه
+
+- [University of Amsterdam, Machine Learning notes §1.7.1, self-information and entropy](https://staff.fnwi.uva.nl/r.vandenboomgaard/MachineLearning/LectureNotes/Math/InformationTheory.html)
+- [IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation)](https://www.itsoc.org/people/committees/online/info-theory/entropy)
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/03-entropy1.html)
+- درس بعد: آنتروپی دودویی و تحلیل انحنا.
+
+@@@ en
+title: "Shannon entropy as expected surprise"
+summary: "Is the largest self-information of an outcome the source entropy?"
+objectives: ["Derive entropy as expectation.","Explain zero term and deterministic case.","Check independent additivity."]
+@@@
+Is the largest self-information of an outcome the source entropy?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch1-l02-p1"
+prompt: "Changing label 1 to 100 without changing probabilities changes entropy."
+explain: "Only probabilities enter formula."
+```
+
+:::reveal
+Only probabilities enter formula.
+:::
+::::
+
+## Intuition and exploration
+
+Near zero probability, expected contribution vanishes while surprise rises; distinguish the two.
+
+:::stage
+```widget plot
+id: "it-ch1-l02-s1"
+caption: "Near zero probability, expected contribution vanishes while surprise rises; distinguish the two."
+alt: "Near zero probability, expected contribution vanishes while surprise rises; distinguish the two."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For discrete X on a finite alphabet, entropy $H_b(X)=E[I_b(p(X))]=-\sum_{x:p(x)>0}p(x)\log_b p(x)$. Set φ(t)=−t log_b t and φ(0)=0 by limit t ln t→0, allowing summation over all cells. Self-information depends on the realized outcome; entropy is a number depending on the distribution and logarithm base. Each contribution is nonnegative for p∈(0,1]; H=0 iff each positive probability equals 1, exactly one outcome with probability 1. Relabeling outcomes only reorders the sum. Entropy is insensitive to numerical distances between labels: identical probabilities on {0,1} and {0,100} have identical entropy but different variance. For independent X,Y, p(x,y)=p(x)p(y) gives additive self-information, and linearity of expectation yields pair entropy H(X,Y)=H(X)+H(Y). Independent case previews chapter 2. Differential entropy of continuous variables has a different definition and may be negative; this chapter is finite-alphabet only.
+:::
+
+## Worked example
+
+::::example
+Device messages have four types with p=(1/2,1/4,1/8,1/8).
+
+:::solution
+1. Self-information (1,2,3,3) bits.
+2. Contributions (.5,.5,.375,.375), sum H=1.75 bits.
+3. Two independent identically distributed messages have pair entropy 3.5 bits; dependence changes this conclusion.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not evaluate log at p=0; 0log0 is assigned zero, not log0=0.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch1-l02-q1"
+prompt: "Entropy of four-message distribution?"
+explain: "Contributions sum to 1.75."
+```
+
+```quiz
+id: "it-ch1-l02-q2"
+prompt: "Entropy of independent pair from same source?"
+explain: "2×1.75=3.5."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch1-l02-q3"
+prompt: "Entropy of (1,0,0)?"
+explain: "Deterministic source."
+```
+
+:::hint
+Only one positive probability.
+:::
+
+:::hint
+log₂1=0.
+:::
+
+:::solution
+Deterministic source.
+:::
+::::
+
+## Active review
+
+:::summary
+- Changing label 1 to 100 without changing probabilities changes entropy. Only probabilities enter formula.
+- Entropy of four-message distribution? Contributions sum to 1.75.
+- Entropy of (1,0,0)? Deterministic source.
+:::
+
+```cards
+- id: it-ch1-l02-c1
+  q: "Changing label 1 to 100 without changing probabilities changes entropy."
+  a: "Only probabilities enter formula."
+- id: it-ch1-l02-c2
+  q: "Entropy of four-message distribution?"
+  a: "Contributions sum to 1.75."
+- id: it-ch1-l02-c3
+  q: "Entropy of (1,0,0)?"
+  a: "Deterministic source."
+```
+
+## References and next steps
+
+- [University of Amsterdam, Machine Learning notes §1.7.1, self-information and entropy](https://staff.fnwi.uva.nl/r.vandenboomgaard/MachineLearning/LectureNotes/Math/InformationTheory.html)
+- [IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation)](https://www.itsoc.org/people/committees/online/info-theory/entropy)
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/03-entropy1.html)
+- Next: Binary entropy and curvature.
+
+@@@ lesson
+slug: "binary-entropy-and-curvature"
+chapter: "ch1"
+minutes: 50
+source_ref: "IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation); Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3"
+concepts: ["binary-entropy","bernoulli-source","entropy-concavity"]
+requires: ["shannon-entropy-as-expected-surprise"]
+@@@
+@@@ fa
+title: "آنتروپی دودویی و تحلیل انحنا"
+summary: "آیا منبعی با احتمال موفقیت ۹۰٪ از منبع منصفانه اطلاعات متوسط بیشتری دارد؟"
+objectives: ["فرمول برنولی را استخراج کن.","مشتق و تقعر را تحلیل کن.","آنتروپی دنباله مستقل را حساب کن."]
+@@@
+آیا منبعی با احتمال موفقیت ۹۰٪ از منبع منصفانه اطلاعات متوسط بیشتری دارد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch1-l03-p1"
+type: "tf"
+answer: false
+prompt: "h₂(p) در p=.9 بیشتر از p=.5 است."
+explain: "بیشینه در .5."
+```
+
+:::reveal
+بیشینه در .5.
+:::
+::::
+
+## شهود و بررسی
+
+p را جابه‌جا کن؛ رأس در .5 و مقادیر دو طرف متقارن‌اند. نقاط مرزی دقیق در متن تعریف شده‌اند.
+
+:::stage
+```widget plot
+id: "it-ch1-l03-s1"
+fns: ["-x*log(x)/log(2)-(1-x)*log(1-x)/log(2)","1"]
+x: [0.001,0.999]
+y: [0,1.08]
+params: {"p":[0.01,0.99,0.01,0.9]}
+points: [["p","-p*log(p)/log(2)-(1-p)*log(1-p)/log(2)","h(p)"]]
+caption: "p را جابه‌جا کن؛ رأس در .5 و مقادیر دو طرف متقارن‌اند. نقاط مرزی دقیق در متن تعریف شده‌اند."
+alt: "p را جابه‌جا کن؛ رأس در .5 و مقادیر دو طرف متقارن‌اند. نقاط مرزی دقیق در متن تعریف شده‌اند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای X∼Bernoulli(p)، $h_2(p)=-p\log_2p-(1-p)\log_2(1-p)$، با h₂(0)=h₂(1)=0. تقارن h₂(p)=h₂(1−p) از جابه‌جایی برچسب‌ها. برای 0<p<1، مشتق $h_2'(p)=\log_2((1-p)/p)$ و $h_2''(p)=-1/[p(1-p)\ln 2]<0$. بنابراین تابع اکیداً مقعر، در (0,.5) صعودی و در (.5,1) نزولی است؛ بیشینه یکتا p=.5 با مقدار 1 بیت. h₂(p) در مرزها پیوسته است ولی مشتق یک‌طرفه متناهی ندارد. اگر n برداشت مستقل از منبع برنولی هم‌توزیع باشند، با جمع خوداطلاعات و امید، H(X₁,…,Xₙ)=nh₂(p). این آنتروپی دنباله است نه آنتروپی شمار موفقیت‌ها K؛ K خلاصه‌ای از دنباله است. حالت وابسته به توزیع مشترک نیاز دارد. مقایسه بین آزمایش‌های دودویی، تحت مدل احتمال یکسان و تعریف نتیجه انجام می‌شود.
+:::
+
+## مثال حل‌شده
+
+::::example
+برای منبع A با p=.9، خوداطلاعات موفقیت ≈.152003 و شکست ≈3.321928 بیت است.
+
+:::solution
+1. میانگین .9×.152003+.1×3.321928≈.468996 بیت.
+2. منبع B با p=.5، هر نتیجه 1 بیت و H=1 بیت.
+3. برای 10 برداشت مستقل از A، آنتروپی دنباله ≈4.689956 بیت است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+آنتروپی منبع دودویی را با احتمال خطای طبقه‌بندی یکسان ندان؛ احتمال خطا به قاعده تصمیم و برچسب واقعی وابسته است.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch1-l03-q1"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "h₂(.5)؟"
+explain: "دو سهم .5."
+```
+
+```quiz
+id: "it-ch1-l03-q2"
+type: "numeric"
+answer: 0.4689955936
+tol: 0.000001
+prompt: "h₂(.9)؟"
+explain: "جمع وزن‌دار خوداطلاعات."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch1-l03-q3"
+type: "numeric"
+answer: 10
+tol: 0.000001
+prompt: "H دنباله ۱۰ بیت منصفانه مستقل؟"
+explain: "10×1."
+```
+
+:::hint
+هر برداشت یک بیت دارد.
+:::
+
+:::hint
+از استقلال استفاده کن.
+:::
+
+:::solution
+10×1.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- h₂(p) در p=.9 بیشتر از p=.5 است. بیشینه در .5.
+- h₂(.5)؟ دو سهم .5.
+- H دنباله ۱۰ بیت منصفانه مستقل؟ 10×1.
+:::
+
+```cards
+- id: it-ch1-l03-c1
+  kind: why
+  q: "h₂(p) در p=.9 بیشتر از p=.5 است."
+  a: "بیشینه در .5."
+- id: it-ch1-l03-c2
+  kind: apply
+  q: "h₂(.5)؟"
+  a: "دو سهم .5."
+- id: it-ch1-l03-c3
+  kind: apply
+  q: "H دنباله ۱۰ بیت منصفانه مستقل؟"
+  a: "10×1."
+```
+
+## منابع و ادامه
+
+- [IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation)](https://www.itsoc.org/people/committees/online/info-theory/entropy)
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/03-entropy1.html)
+- درس بعد: کران آنتروپی، تقعر اکید و بیشینه یکنواخت.
+
+@@@ en
+title: "Binary entropy and curvature"
+summary: "Does a source with 90% success probability carry more average information than a fair source?"
+objectives: ["Derive Bernoulli entropy.","Analyze derivatives and concavity.","Compute independent sequence entropy."]
+@@@
+Does a source with 90% success probability carry more average information than a fair source?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch1-l03-p1"
+prompt: "h₂(.9) exceeds h₂(.5)."
+explain: "Maximum at .5."
+```
+
+:::reveal
+Maximum at .5.
+:::
+::::
+
+## Intuition and exploration
+
+Move p; maximum at .5 and symmetric values on either side. Exact endpoints are defined in text.
+
+:::stage
+```widget plot
+id: "it-ch1-l03-s1"
+caption: "Move p; maximum at .5 and symmetric values on either side. Exact endpoints are defined in text."
+alt: "Move p; maximum at .5 and symmetric values on either side. Exact endpoints are defined in text."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For X∼Bernoulli(p), $h_2(p)=-p\log_2p-(1-p)\log_2(1-p)$ with h₂(0)=h₂(1)=0. Relabeling gives symmetry h₂(p)=h₂(1−p). For 0<p<1, $h_2'(p)=\log_2((1-p)/p)$ and $h_2''(p)=-1/[p(1-p)\ln 2]<0$. Thus strictly concave, increasing on (0,.5) and decreasing on (.5,1); unique maximum p=.5 is 1 bit. h₂ is continuous at endpoints but one-sided derivatives are not finite. For n iid Bernoulli draws, additive self-information and expectation yield H(X₁,…,Xₙ)=nh₂(p). This is sequence entropy, not entropy of success count K, a summary of the sequence. Dependent draws need their joint distribution. Comparisons among binary experiments depend on the probability model and outcome definition.
+:::
+
+## Worked example
+
+::::example
+Source A with p=.9: success surprise ≈.152003, failure ≈3.321928 bits.
+
+:::solution
+1. Mean .9×.152003+.1×3.321928≈.468996 bits.
+2. Source B with p=.5: each result 1 bit and H=1 bit.
+3. Ten independent draws from A have sequence entropy ≈4.689956 bits.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Binary source entropy is not classification error probability; error also depends on decision rule and actual label.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch1-l03-q1"
+prompt: "h₂(.5)?"
+explain: "Two .5 contributions."
+```
+
+```quiz
+id: "it-ch1-l03-q2"
+prompt: "h₂(.9)?"
+explain: "Weighted sum of surprises."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch1-l03-q3"
+prompt: "Entropy of 10 independent fair bits?"
+explain: "10×1."
+```
+
+:::hint
+Each draw has one bit.
+:::
+
+:::hint
+Use independence.
+:::
+
+:::solution
+10×1.
+:::
+::::
+
+## Active review
+
+:::summary
+- h₂(.9) exceeds h₂(.5). Maximum at .5.
+- h₂(.5)? Two .5 contributions.
+- Entropy of 10 independent fair bits? 10×1.
+:::
+
+```cards
+- id: it-ch1-l03-c1
+  q: "h₂(.9) exceeds h₂(.5)."
+  a: "Maximum at .5."
+- id: it-ch1-l03-c2
+  q: "h₂(.5)?"
+  a: "Two .5 contributions."
+- id: it-ch1-l03-c3
+  q: "Entropy of 10 independent fair bits?"
+  a: "10×1."
+```
+
+## References and next steps
+
+- [IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation)](https://www.itsoc.org/people/committees/online/info-theory/entropy)
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/03-entropy1.html)
+- Next: Entropy bounds, strict concavity and uniform maximum.
+
+@@@ lesson
+slug: "entropy-bounds-and-strict-concavity"
+chapter: "ch1"
+minutes: 60
+source_ref: "IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation); Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3; Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, §6.2"
+concepts: ["entropy-bound","uniform-distribution","entropy-concavity","support"]
+requires: ["binary-entropy-and-curvature"]
+@@@
+@@@ fa
+title: "کران آنتروپی، تقعر اکید و بیشینه یکنواخت"
+summary: "آیا وجود تعداد زیادی برچسب به تنهایی به معنای آنتروپی زیاد است؟"
+objectives: ["کران حمایت و الفبا را اثبات کن.","شرط برابری را مشخص کن.","تقعر اختلاط را تحلیل کن."]
+@@@
+آیا وجود تعداد زیادی برچسب به تنهایی به معنای آنتروپی زیاد است؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch1-l04-p1"
+type: "tf"
+answer: false
+prompt: "اختلاط دو توزیع همیشه آنتروپی بیشتر از هر دو تولید می‌کند."
+explain: "تقعر درباره میانگین وزنی است."
+```
+
+:::reveal
+تقعر درباره میانگین وزنی است.
+:::
+::::
+
+## شهود و بررسی
+
+خانواده چهارحالته (p,(1−p)/3,(1−p)/3,(1−p)/3)؛ بیشینه در p=.25 و مقدار 2 بیت است.
+
+:::stage
+```widget plot
+id: "it-ch1-l04-s1"
+fns: ["-x*log(x)/log(2)-(1-x)*log((1-x)/3)/log(2)","2"]
+x: [0.001,0.999]
+y: [0,2.1]
+params: {"p":[0.01,0.99,0.01,0.25]}
+points: [["p","-p*log(p)/log(2)-(1-p)*log((1-p)/3)/log(2)","H"]]
+caption: "خانواده چهارحالته (p,(1−p)/3,(1−p)/3,(1−p)/3)؛ بیشینه در p=.25 و مقدار 2 بیت است."
+alt: "خانواده چهارحالته (p,(1−p)/3,(1−p)/3,(1−p)/3)؛ بیشینه در p=.25 و مقدار 2 بیت است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+اگر حمایت S={x:p(x)>0} اندازه m و الفبا اندازه K داشته باشد، $0\le H_b(p)\le\log_b m\le\log_b K$. اثبات مستقل بدون استفاده از KL: با وزن‌های p و تقعر اکید log، $H_b=\sum_{x\in S}p(x)\log_b(1/p(x))\le\log_b(\sum_{x\in S}p(x)/p(x))=\log_b m$. برابری iff 1/p روی حمایت ثابت است، یعنی p=1/m. کران K فقط با توزیع یکنواخت روی کل K حاصل می‌شود. برای تقعر آنتروپی نسبت به بردار احتمال: φ''(t)=−1/(t ln b)<0 در t>0 و امتداد پیوسته در صفر؛ برای اختلاط دو بردار متمایز با θ∈(0,1)، حداقل یک مؤلفه متفاوت است، نامساوی تقعر آن مؤلفه اکید و بقیه غیر اکید؛ پس $H((1-\theta)p+\theta q)>(1-\theta)H(p)+\theta H(q)$. برای مؤلفه صفر و مثبت، اکید بودن از φ(θt)−θφ(t)=−θt log θ>0 نیز مشخص است. این به معنی افزایش آنتروپی نسبت به هر دو مؤلفه نیست؛ فقط از میانگین وزنی بالاتر است. تعریف H نرمال‌شده H/log K برای K>1 در [0,1] است، ولی مقایسه به تعریف الفبا وابسته است.
+:::
+
+## مثال حل‌شده
+
+::::example
+الفبای ۸ برچسبی، فقط چهار برچسب با احتمال (1/2,1/4,1/8,1/8) مثبت.
+
+:::solution
+1. H=1.75، کران حمایت log₂4=2 و کران الفبا log₂8=3.
+2. اختلاط p=(1,0,0,0) و q=(0,1,0,0) با θ=.5، آنتروپی یک بیت می‌دهد.
+3. اما اگر p یکنواخت چهارنتیجه‌ای و q قطعی باشد، اختلاط آنتروپی کمتر از 2 دارد، هرچند از میانگین وزنی دو مقدار بزرگ‌تر است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+در کاربرد Jensen روی حمایت مثبت جمع بزن؛ عبارت 0×(1/0) تعریف نشده است.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch1-l04-q1"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "کران حمایت چهارحالته؟"
+explain: "log₂4=2."
+```
+
+```quiz
+id: "it-ch1-l04-q2"
+type: "numeric"
+answer: 3
+tol: 0.000001
+prompt: "کران الفبای هشت‌حالته؟"
+explain: "log₂8=3."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch1-l04-q3"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "H اختلاط مساوی دو توزیع قطعی متفاوت؟"
+explain: "دو احتمال .5."
+```
+
+:::hint
+احتمال دو نتیجه .5 است.
+:::
+
+:::hint
+سهم‌ها را جمع کن.
+:::
+
+:::solution
+دو احتمال .5.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- اختلاط دو توزیع همیشه آنتروپی بیشتر از هر دو تولید می‌کند. تقعر درباره میانگین وزنی است.
+- کران حمایت چهارحالته؟ log₂4=2.
+- H اختلاط مساوی دو توزیع قطعی متفاوت؟ دو احتمال .5.
+:::
+
+```cards
+- id: it-ch1-l04-c1
+  kind: why
+  q: "اختلاط دو توزیع همیشه آنتروپی بیشتر از هر دو تولید می‌کند."
+  a: "تقعر درباره میانگین وزنی است."
+- id: it-ch1-l04-c2
+  kind: apply
+  q: "کران حمایت چهارحالته؟"
+  a: "log₂4=2."
+- id: it-ch1-l04-c3
+  kind: apply
+  q: "H اختلاط مساوی دو توزیع قطعی متفاوت؟"
+  a: "دو احتمال .5."
+```
+
+## منابع و ادامه
+
+- [IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation)](https://www.itsoc.org/people/committees/online/info-theory/entropy)
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/03-entropy1.html)
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, §6.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/06-entropy4.html)
+- درس بعد: آنتروپی تجربی و سوگیری نمونه متناهی.
+
+@@@ en
+title: "Entropy bounds, strict concavity and uniform maximum"
+summary: "Does a large number of labels alone imply high entropy?"
+objectives: ["Prove support and alphabet bounds.","Identify equality condition.","Analyze mixture concavity."]
+@@@
+Does a large number of labels alone imply high entropy?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch1-l04-p1"
+prompt: "Mixing distributions always produces entropy greater than both."
+explain: "Concavity concerns weighted average."
+```
+
+:::reveal
+Concavity concerns weighted average.
+:::
+::::
+
+## Intuition and exploration
+
+Four-outcome family (p,(1−p)/3,(1−p)/3,(1−p)/3); maximum 2 bits at p=.25.
+
+:::stage
+```widget plot
+id: "it-ch1-l04-s1"
+caption: "Four-outcome family (p,(1−p)/3,(1−p)/3,(1−p)/3); maximum 2 bits at p=.25."
+alt: "Four-outcome family (p,(1−p)/3,(1−p)/3,(1−p)/3); maximum 2 bits at p=.25."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For support S={x:p(x)>0} of size m and alphabet size K, $0\le H_b(p)\le\log_b m\le\log_b K$. Independent proof without KL: by strict concavity of log with weights p, $H_b=\sum_{x\in S}p(x)\log_b(1/p(x))\le\log_b(\sum_{x\in S}p(x)/p(x))=\log_b m$. Equality iff 1/p constant on support, i.e. p=1/m. The K bound is attained only by uniformity over all K. Concavity in probability vector: φ''(t)=−1/(t ln b)<0 for t>0 and continuous extension at zero; for a mixture of distinct vectors with θ∈(0,1), at least one coordinate differs, yielding strict concavity there and non-strict inequalities elsewhere; thus $H((1-\theta)p+\theta q)>(1-\theta)H(p)+\theta H(q)$. Between zero and positive coordinate, strictness follows directly from φ(θt)−θφ(t)=−θt log θ>0. This need not exceed both individual entropies, only their weighted average. Normalized H/log K for K>1 lies in [0,1], but comparison depends on alphabet definition.
+:::
+
+## Worked example
+
+::::example
+Eight-label alphabet with only four positive probabilities (1/2,1/4,1/8,1/8).
+
+:::solution
+1. H=1.75, support bound log₂4=2, alphabet bound log₂8=3.
+2. Mix p=(1,0,0,0) and q=(0,1,0,0) equally: entropy one bit.
+3. But mixing a four-outcome uniform p and deterministic q yields entropy below 2 although above weighted average.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Apply Jensen over positive support; 0×(1/0) is undefined.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch1-l04-q1"
+prompt: "Bound for support size four?"
+explain: "log₂4=2."
+```
+
+```quiz
+id: "it-ch1-l04-q2"
+prompt: "Bound for eight-symbol alphabet?"
+explain: "log₂8=3."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch1-l04-q3"
+prompt: "Entropy of equal mixture of distinct point masses?"
+explain: "Two probabilities .5."
+```
+
+:::hint
+Two outcomes have probability .5.
+:::
+
+:::hint
+Sum contributions.
+:::
+
+:::solution
+Two probabilities .5.
+:::
+::::
+
+## Active review
+
+:::summary
+- Mixing distributions always produces entropy greater than both. Concavity concerns weighted average.
+- Bound for support size four? log₂4=2.
+- Entropy of equal mixture of distinct point masses? Two probabilities .5.
+:::
+
+```cards
+- id: it-ch1-l04-c1
+  q: "Mixing distributions always produces entropy greater than both."
+  a: "Concavity concerns weighted average."
+- id: it-ch1-l04-c2
+  q: "Bound for support size four?"
+  a: "log₂4=2."
+- id: it-ch1-l04-c3
+  q: "Entropy of equal mixture of distinct point masses?"
+  a: "Two probabilities .5."
+```
+
+## References and next steps
+
+- [IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation)](https://www.itsoc.org/people/committees/online/info-theory/entropy)
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/03-entropy1.html)
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, §6.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/06-entropy4.html)
+- Next: Empirical entropy and finite-sample bias.
+
+@@@ lesson
+slug: "empirical-entropy-and-finite-sample-bias"
+chapter: "ch1"
+minutes: 55
+source_ref: "Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3; Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, §6.2"
+concepts: ["empirical-distribution","plugin-entropy","estimation-bias"]
+requires: ["entropy-bounds-and-strict-concavity"]
+@@@
+@@@ fa
+title: "آنتروپی تجربی و سوگیری نمونه متناهی"
+summary: "اگر از یک منبع منصفانه تنها یک نمونه داشته باشیم، آنتروپی تجربی چه می‌شود؟"
+objectives: ["تخمین تجربی را تعریف کن.","سوگیری را با Jensen اثبات کن.","امید دقیق نمونه کوچک را حساب کن."]
+@@@
+اگر از یک منبع منصفانه تنها یک نمونه داشته باشیم، آنتروپی تجربی چه می‌شود؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch1-l05-p1"
+type: "tf"
+answer: false
+prompt: "آنتروپی تجربی هر نمونه لزوماً کوچک‌تر از آنتروپی واقعی است."
+explain: "فقط امید تخمین کران دارد."
+```
+
+:::reveal
+فقط امید تخمین کران دارد.
+:::
+::::
+
+## شهود و بررسی
+
+نقاط، امید دقیق از جمع دوجمله‌ای‌اند؛ خط افقی مقدار واقعی. منحنی دیگر تقریب مرتبه اول 1−1/(2N ln2) است، نه کران؛ از Taylor حول .5 با Var(p̂)=1/(4N) به دست می‌آید و در N کوچک خطا دارد.
+
+:::stage
+```widget plot
+id: "it-ch1-l05-s1"
+fns: ["1","1-1/(2*x*log(2))"]
+x: [2,64]
+y: [0,1.06]
+points: [[2,0.5,"N=2"],[4,0.780639062,"N=4"],[8,0.902442244,"N=8"],[16,0.953361607,"N=16"],[32,0.977089604,"N=32"],[64,0.988638975,"N=64"]]
+caption: "نقاط، امید دقیق از جمع دوجمله‌ای‌اند؛ خط افقی مقدار واقعی. منحنی دیگر تقریب مرتبه اول 1−1/(2N ln2) است، نه کران؛ از Taylor حول .5 با Var(p̂)=1/(4N) به دست می‌آید و در N کوچک خطا دارد."
+alt: "نقاط، امید دقیق از جمع دوجمله‌ای‌اند؛ خط افقی مقدار واقعی. منحنی دیگر تقریب مرتبه اول 1−1/(2N ln2) است، نه کران؛ از Taylor حول .5 با Var(p̂)=1/(4N) به دست می‌آید و در N کوچک خطا دارد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+با N≥1 مشاهده iid از توزیع متناهی p، شمار N_i و $\hat p_i=N_i/N$ را بگیر. $E[\hat p_i]=p_i$ از خطی بودن امید شمار نشانگرها؛ اما $\hat H=H(\hat p)$ تخمین نااریب نیست. با تقعر H و Jensen، $E[\hat H]\le H(E[\hat p])=H(p)$. اگر p غیرقطعی و N متناهی باشد، توزیع بردار تجربی غیرثابت است؛ مثلاً همه N نتیجه از دو نماد مختلف هر دو احتمال مثبت دارند. با تقعر اکید نامساوی اکید است. این سوگیری میانگین است و هر نمونه لزوماً کمتر از مقدار واقعی نیست. از قانون قوی اعداد بزرگ برای هر نماد و متناهی بودن K، $\hat p\to p$ تقریباً حتمی؛ با پیوستگی H روی سیمپلکس، $\hat H\to H(p)$ تقریباً حتمی. چون 0≤H≤log₂K، همگرایی امید نیز از همگرایی کراندار حاصل می‌شود. برای برنولی منصفانه و K_N∼Binomial(N,.5)، $E[\hat H]=\sum_{k=0}^N {N\choose k}2^{-N}h_2(k/N)$. این فرمول دقیق است و به شبیه‌سازی نیاز ندارد. آنتروپی تجربی سری زمانی هم‌بسته را با نرخ آنتروپی اشتباه نگیر؛ وابستگی در فصل‌های بعد.
+:::
+
+## مثال حل‌شده
+
+::::example
+N=2، منبع منصفانه؛ k=0,1,2 با احتمال 1/4,1/2,1/4.
+
+:::solution
+1. h₂ مقادیر 0,1,0؛ امید تجربی .5 و سوگیری −.5 بیت.
+2. N=1 همیشه آنتروپی تجربی صفر، مستقل از توزیع واقعی.
+3. اگر p=.9 و دو مشاهده متفاوت باشند، آنتروپی تجربی 1 > .469؛ این نقض کران امید نیست.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+ندیدن یک نماد در نمونه، احتمال واقعی صفر را ثابت نمی‌کند؛ مخصوصاً در داده کم و الفبای بزرگ.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch1-l05-q1"
+type: "numeric"
+answer: 0.5
+tol: 0.000001
+prompt: "E[Ĥ] برای N=2 و منبع منصفانه؟"
+explain: " .25×0+.5×1+.25×0."
+```
+
+```quiz
+id: "it-ch1-l05-q2"
+type: "numeric"
+answer: -0.5
+tol: 0.000001
+prompt: "سوگیری همان تخمین؟"
+explain: " .5−1."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch1-l05-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "Ĥ برای یک مشاهده؟"
+explain: "توزیع تجربی قطعی است."
+```
+
+:::hint
+فقط یک مشاهده داریم.
+:::
+
+:::hint
+توزیع تجربی یک جرم نقطه‌ای است.
+:::
+
+:::solution
+توزیع تجربی قطعی است.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- آنتروپی تجربی هر نمونه لزوماً کوچک‌تر از آنتروپی واقعی است. فقط امید تخمین کران دارد.
+- E[Ĥ] برای N=2 و منبع منصفانه؟  .25×0+.5×1+.25×0.
+- Ĥ برای یک مشاهده؟ توزیع تجربی قطعی است.
+:::
+
+```cards
+- id: it-ch1-l05-c1
+  kind: why
+  q: "آنتروپی تجربی هر نمونه لزوماً کوچک‌تر از آنتروپی واقعی است."
+  a: "فقط امید تخمین کران دارد."
+- id: it-ch1-l05-c2
+  kind: apply
+  q: "E[Ĥ] برای N=2 و منبع منصفانه؟"
+  a: " .25×0+.5×1+.25×0."
+- id: it-ch1-l05-c3
+  kind: apply
+  q: "Ĥ برای یک مشاهده؟"
+  a: "توزیع تجربی قطعی است."
+```
+
+## منابع و ادامه
+
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/03-entropy1.html)
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, §6.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/06-entropy4.html)
+- درس بعد: آزمایشگاه محاسبه و اعتبارسنجی آنتروپی.
+
+@@@ en
+title: "Empirical entropy and finite-sample bias"
+summary: "If we observe only one draw from a fair source, what is empirical entropy?"
+objectives: ["Define empirical estimate.","Prove bias using Jensen.","Compute exact small-sample expectation."]
+@@@
+If we observe only one draw from a fair source, what is empirical entropy?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch1-l05-p1"
+prompt: "Every empirical entropy estimate is necessarily below true entropy."
+explain: "Only the expected estimate is bounded."
+```
+
+:::reveal
+Only the expected estimate is bounded.
+:::
+::::
+
+## Intuition and exploration
+
+Points are exact binomial-sum expectations; horizontal line true value. Other curve is first-order approximation 1−1/(2N ln2), not a bound; Taylor about .5 with Var(p̂)=1/(4N), inaccurate at small N.
+
+:::stage
+```widget plot
+id: "it-ch1-l05-s1"
+caption: "Points are exact binomial-sum expectations; horizontal line true value. Other curve is first-order approximation 1−1/(2N ln2), not a bound; Taylor about .5 with Var(p̂)=1/(4N), inaccurate at small N."
+alt: "Points are exact binomial-sum expectations; horizontal line true value. Other curve is first-order approximation 1−1/(2N ln2), not a bound; Taylor about .5 with Var(p̂)=1/(4N), inaccurate at small N."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For N≥1 iid draws from finite p, counts N_i and $\hat p_i=N_i/N$. Linearity of indicator counts gives $E[\hat p_i]=p_i$, but $\hat H=H(\hat p)$ is not generally unbiased. Concavity and Jensen yield $E[\hat H]\le H(E[\hat p])=H(p)$. For nondeterministic p and finite N, empirical vector is nonconstant: e.g., all N draws equal either of two positive-probability symbols, each with positive probability. Strict concavity gives strict inequality. This is mean bias, not a guarantee each sample underestimates. Strong law for each symbol and finite K give $\hat p\to p$ almost surely; continuity on simplex implies $\hat H\to H(p)$ almost surely. Because 0≤H≤log₂K, bounded convergence also gives expectation convergence. For fair Bernoulli, K_N∼Binomial(N,.5), $E[\hat H]=\sum_{k=0}^N {N\choose k}2^{-N}h_2(k/N)$. Exact formula, no simulation required. Empirical marginal entropy of a dependent time series is not entropy rate; later chapters address dependence.
+:::
+
+## Worked example
+
+::::example
+N=2 fair source: k=0,1,2 probabilities 1/4,1/2,1/4.
+
+:::solution
+1. h₂ values 0,1,0; expectation .5, bias −.5 bit.
+2. N=1 always yields empirical entropy zero regardless of true distribution.
+3. If p=.9 and two draws differ, empirical entropy 1 > .469; no contradiction to expectation bound.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Unobserved symbol does not prove true probability zero, especially with few observations and large alphabet.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch1-l05-q1"
+prompt: "E[Ĥ] for N=2 fair source?"
+explain: " .25×0+.5×1+.25×0."
+```
+
+```quiz
+id: "it-ch1-l05-q2"
+prompt: "Bias of that estimate?"
+explain: " .5−1."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch1-l05-q3"
+prompt: "Ĥ for one observation?"
+explain: "Empirical distribution is deterministic."
+```
+
+:::hint
+Only one observation.
+:::
+
+:::hint
+Empirical distribution is a point mass.
+:::
+
+:::solution
+Empirical distribution is deterministic.
+:::
+::::
+
+## Active review
+
+:::summary
+- Every empirical entropy estimate is necessarily below true entropy. Only the expected estimate is bounded.
+- E[Ĥ] for N=2 fair source?  .25×0+.5×1+.25×0.
+- Ĥ for one observation? Empirical distribution is deterministic.
+:::
+
+```cards
+- id: it-ch1-l05-c1
+  q: "Every empirical entropy estimate is necessarily below true entropy."
+  a: "Only the expected estimate is bounded."
+- id: it-ch1-l05-c2
+  q: "E[Ĥ] for N=2 fair source?"
+  a: " .25×0+.5×1+.25×0."
+- id: it-ch1-l05-c3
+  q: "Ĥ for one observation?"
+  a: "Empirical distribution is deterministic."
+```
+
+## References and next steps
+
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/03-entropy1.html)
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, §6.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/06-entropy4.html)
+- Next: Discrete entropy computation laboratory.
+
+@@@ lesson
+slug: "discrete-entropy-computation-laboratory"
+chapter: "ch1"
+kind: "lab"
+minutes: 65
+source_ref: "University of Amsterdam, Machine Learning notes §1.7.1, self-information and entropy; IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation); Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3"
+concepts: ["plugin-entropy","shannon-entropy","entropy-bound","estimation-bias"]
+requires: ["empirical-entropy-and-finite-sample-bias"]
+@@@
+@@@ fa
+title: "آزمایشگاه محاسبه و اعتبارسنجی آنتروپی"
+summary: "چگونه تابع آنتروپی را در حضور صفر و داده نامعتبر قابل اعتماد کنیم؟"
+objectives: ["تابع محاسباتی را بازتولید کن.","حالت مرزی و داده نامعتبر را بررسی کن.","سوگیری و جمع‌پذیری را مستقل کنترل کن."]
+@@@
+چگونه تابع آنتروپی را در حضور صفر و داده نامعتبر قابل اعتماد کنیم؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch1-l06-p1"
+type: "tf"
+answer: false
+prompt: "برای محاسبه H، log₂(0) را صفر قرار می‌دهیم."
+explain: "سهم صفر است نه لگاریتم."
+```
+
+:::reveal
+سهم صفر است نه لگاریتم.
+:::
+::::
+
+## شهود و بررسی
+
+جدول اجرا را با کد و استدلال فصل تطبیق بده.
+
+| N | امید Ĥ (بیت) | سوگیری |
+|---:|---:|---:|
+| 1 | 0 | −1 |
+| 2 | .5 | −.5 |
+| 4 | .780639062 | −.219360938 |
+| 8 | .902442244 | −.097557756 |
+| 16 | .953361607 | −.046638393 |
+| 32 | .977089604 | −.022910396 |
+| 64 | .988638975 | −.011361025 |
+
+## تعریف و استدلال
+
+:::definition
+پیاده‌سازی Python در `labs/CH01-ENTROPY.py` یک بردار احتمال متناهی می‌پذیرد. قبل از log، ناتهی بودن، finiteness، نامنفی بودن و جمع نزدیک به 1 با تلرانس مطلق 10⁻¹² را کنترل کن؛ ورودی را بی‌صدا نرمال نکن. سهم p=0 حذف می‌شود، زیرا حد صفر است. از math.log2 و math.fsum استفاده می‌شود؛ خطای float همچنان ممکن است. تست‌ها: توزیع قطعی، چهار پیام با H=1.75، یکنواخت چهارحالته با H=2، تقارن دودویی و رد چهار ورودی نامعتبر. آزمایش اصلی برای N=1,2,4,8,16,32,64 امید Ĥ را با جمع روی شمار موفقیت محاسبه می‌کند؛ برای N≤4، شمارش مستقل تمام 2^N دنباله هم کنترل می‌شود. از شمارش دنباله برای N بزرگ استفاده نکن؛ هزینه نمایی است و جمع دوجمله‌ای فقط N+1 جمله دارد. محصول مستقل توزیع چهارحالته را بساز و جمع‌پذیری را عددی بررسی کن. اعتبار این کد فقط الفبای متناهی و دقت/دامنه مشخص است، نه تخمین‌گر نرخ آنتروپی یا مدل پیوسته.
+:::
+
+## مثال حل‌شده
+
+::::example
+اجرای واقعی: N=1,2,4 → امید 0،.5،.780639062 بیت.
+
+:::solution
+1. N=8,16,32,64 → .902442244،.953361607،.977089604،.988638975.
+2. سوگیری N=64 برابر −.011361025 بیت است؛ این امید دقیق تا خطای گردکردن است، نه نمونه تصادفی.
+3. تمام assertionها موفق. تمرین مستقل: برای p=.25 از وزن‌های دوجمله‌ای p^k(1−p)^(N−k) استفاده و سوگیری را نسبت به h₂(.25) بسنج.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+تست عددی مثال‌ها جای اثبات را نمی‌گیرد؛ اعتبار ورودی‌ها، منبع احتمال و روش تخمین را در گزارش مشخص کن.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch1-l06-q1"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "H بردار قطعی؟"
+explain: "یک احتمال برابر یک."
+```
+
+```quiz
+id: "it-ch1-l06-q2"
+type: "numeric"
+answer: 0.780639062
+tol: 0.000001
+prompt: "میانگین تخمین N=4 در آزمایش؟"
+explain: "از جمع دوجمله‌ای."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch1-l06-q3"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "H بردار یکنواخت چهارحالته؟"
+explain: "log₂4."
+```
+
+:::hint
+همه احتمال‌ها 1/4 هستند.
+:::
+
+:::hint
+log₂4 را حساب کن.
+:::
+
+:::solution
+log₂4.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- برای محاسبه H، log₂(0) را صفر قرار می‌دهیم. سهم صفر است نه لگاریتم.
+- H بردار قطعی؟ یک احتمال برابر یک.
+- H بردار یکنواخت چهارحالته؟ log₂4.
+:::
+
+```cards
+- id: it-ch1-l06-c1
+  kind: why
+  q: "برای محاسبه H، log₂(0) را صفر قرار می‌دهیم."
+  a: "سهم صفر است نه لگاریتم."
+- id: it-ch1-l06-c2
+  kind: apply
+  q: "H بردار قطعی؟"
+  a: "یک احتمال برابر یک."
+- id: it-ch1-l06-c3
+  kind: apply
+  q: "H بردار یکنواخت چهارحالته؟"
+  a: "log₂4."
+```
+
+## منابع و ادامه
+
+- [University of Amsterdam, Machine Learning notes §1.7.1, self-information and entropy](https://staff.fnwi.uva.nl/r.vandenboomgaard/MachineLearning/LectureNotes/Math/InformationTheory.html)
+- [IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation)](https://www.itsoc.org/people/committees/online/info-theory/entropy)
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/03-entropy1.html)
+- آزمایشگاه: `labs/CH01-ENTROPY.py` و راهنمای `labs/CH01-ENTROPY.md`.
+- درس بعد: فصل ۲: آنتروپی مشترک و شرطی.
+
+@@@ en
+title: "Discrete entropy computation laboratory"
+summary: "How can we make an entropy routine reliable with zeros and invalid input?"
+objectives: ["Reproduce computation.","Check boundaries and invalid inputs.","Independently verify bias and additivity."]
+@@@
+How can we make an entropy routine reliable with zeros and invalid input?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch1-l06-p1"
+prompt: "To compute H we set log₂(0) to zero."
+explain: "Contribution is zero, not logarithm."
+```
+
+:::reveal
+Contribution is zero, not logarithm.
+:::
+::::
+
+## Intuition and exploration
+
+Compare recorded table with script and chapter reasoning.
+
+| N | Expected Ĥ (bits) | Bias |
+|---:|---:|---:|
+| 1 | 0 | −1 |
+| 2 | .5 | −.5 |
+| 4 | .780639062 | −.219360938 |
+| 8 | .902442244 | −.097557756 |
+| 16 | .953361607 | −.046638393 |
+| 32 | .977089604 | −.022910396 |
+| 64 | .988638975 | −.011361025 |
+
+## Definition and reasoning
+
+:::definition
+Python implementation in `labs/CH01-ENTROPY.py` accepts a finite probability vector. Before log validate nonempty, finite, nonnegative entries and sum near 1 with absolute tolerance 10⁻¹²; never silently normalize. Skip p=0 by limiting convention. Use math.log2 and math.fsum; floating error remains possible. Tests cover deterministic source, four-message H=1.75, uniform four H=2, binary symmetry and four invalid inputs. Main experiment evaluates expected Ĥ by summing success counts for N=1,2,4,8,16,32,64; for N≤4 independently enumerate all 2^N sequences. Avoid sequence enumeration for large N: exponential cost versus N+1 binomial terms. Construct independent product of four-symbol distribution and check additivity numerically. Validity is limited to finite alphabet and stated precision/domain, not an entropy-rate estimator or continuous model.
+:::
+
+## Worked example
+
+::::example
+Actual run: N=1,2,4 → expected 0,.5,.780639062 bits.
+
+:::solution
+1. N=8,16,32,64 → .902442244,.953361607,.977089604,.988638975.
+2. N=64 bias −.011361025 bit; exact expectation up to rounding, not a random sample.
+3. All assertions pass. Independent exercise: for p=.25 use binomial weights p^k(1−p)^(N−k) and compare bias to h₂(.25).
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Numeric examples do not replace proof; report input validity, probability source and estimation method.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch1-l06-q1"
+prompt: "Entropy of deterministic vector?"
+explain: "One probability equals one."
+```
+
+```quiz
+id: "it-ch1-l06-q2"
+prompt: "Expected estimate N=4 in lab?"
+explain: "From binomial sum."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch1-l06-q3"
+prompt: "Entropy of uniform four-vector?"
+explain: "log₂4."
+```
+
+:::hint
+All masses 1/4.
+:::
+
+:::hint
+Compute log₂4.
+:::
+
+:::solution
+log₂4.
+:::
+::::
+
+## Active review
+
+:::summary
+- To compute H we set log₂(0) to zero. Contribution is zero, not logarithm.
+- Entropy of deterministic vector? One probability equals one.
+- Entropy of uniform four-vector? log₂4.
+:::
+
+```cards
+- id: it-ch1-l06-c1
+  q: "To compute H we set log₂(0) to zero."
+  a: "Contribution is zero, not logarithm."
+- id: it-ch1-l06-c2
+  q: "Entropy of deterministic vector?"
+  a: "One probability equals one."
+- id: it-ch1-l06-c3
+  q: "Entropy of uniform four-vector?"
+  a: "log₂4."
+```
+
+## References and next steps
+
+- [University of Amsterdam, Machine Learning notes §1.7.1, self-information and entropy](https://staff.fnwi.uva.nl/r.vandenboomgaard/MachineLearning/LectureNotes/Math/InformationTheory.html)
+- [IEEE Information Theory Society, Entropy (definition, binary entropy and Jensen derivation)](https://www.itsoc.org/people/committees/online/info-theory/entropy)
+- [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, ch. 3](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/03-entropy1.html)
+- Lab: `labs/CH01-ENTROPY.py` and guide `labs/CH01-ENTROPY.md`.
+- Next: Chapter 2: Joint and conditional entropy.
+

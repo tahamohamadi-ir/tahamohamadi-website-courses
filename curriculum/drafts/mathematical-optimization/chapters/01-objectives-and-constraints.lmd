@@ -1,0 +1,1880 @@
+@@@ bundle
+version: 2
+course: "mathematical-optimization"
+@@@
+@@@ chapter
+slug: "ch1"
+position: 1
+source_ref: "Stanford EE364A revised slides 4.2–4.18; SEE lecture 5; SciPy linprog; indexed optimality notes"
+@@@
+@@@ fa
+title: "تابع هدف و قیود"
+summary: "مدل‌سازی، شدنی بودن، وجود جواب، بهینگی، بازنویسی و گواه."
+@@@
+@@@ en
+title: "Objectives and constraints"
+summary: "Modeling, feasibility, existence, optimality, reformulation and certificates."
+@@@
+@@@ lesson
+slug: "optimization-problems-objectives-and-variables"
+chapter: "ch1"
+minutes: 45
+source_ref: "Stanford EE364A revised slides, 4.2–4.7; Stanford SEE lecture 5, optimization problems"
+concepts: ["decision-variable","parameter","objective-function","optimization-problem"]
+requires: []
+@@@
+@@@ fa
+title: "صورت‌بندی مسئله، متغیر تصمیم و تابع هدف"
+summary: "فرض کن برای تحلیل یک سیگنال باید بین میزان خطا و هزینه پردازش تصمیم بگیری؛ دقیقاً چه چیزی را انتخاب و چه چیزی را اندازه‌گیری می‌کنی؟"
+objectives: ["متغیر تصمیم را از داده ثابت جدا کن.","هدف کمینه یا بیشینه را با واحد مشخص تعریف کن.","صورت مسئله را به فرم استاندارد بنویس."]
+@@@
+فرض کن برای تحلیل یک سیگنال باید بین میزان خطا و هزینه پردازش تصمیم بگیری؛ دقیقاً چه چیزی را انتخاب و چه چیزی را اندازه‌گیری می‌کنی؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch1-l01-p1"
+type: "tf"
+answer: false
+prompt: "بودجه داده‌شده در مدل ثابت، متغیر تصمیم است."
+explain: "بودجه پارامتر است؛ x,y انتخاب می‌شوند."
+```
+
+:::reveal
+بودجه پارامتر است؛ x,y انتخاب می‌شوند.
+:::
+::::
+
+## شهود و بررسی
+
+y=k را ثابت کن و سود و هزینه قرینه را بخوان. این برش تابع هدف است؛ همه نقاط آن الزاماً مجاز نیستند.
+
+:::stage
+```widget plot
+id: "opt-ch1-l01-s1"
+fns: ["3*x+2*k","-3*x-2*k"]
+x: [0,4]
+y: [-20,20]
+params: {"k":[0,4,0.5,2]}
+points: [[1,"3+2*k","Reward"]]
+caption: "y=k را ثابت کن و سود و هزینه قرینه را بخوان. این برش تابع هدف است؛ همه نقاط آن الزاماً مجاز نیستند."
+alt: "y=k را ثابت کن و سود و هزینه قرینه را بخوان. این برش تابع هدف است؛ همه نقاط آن الزاماً مجاز نیستند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+در یک مدل تصمیم، x متغیر قابل انتخاب، θ داده یا پارامتر ثابت و $f(x;\theta)$ معیار عددی کیفیت است. فرم کمینه‌سازی پیوسته را چنین می‌نویسیم: $\min_{x\in D}f(x;\theta)$، مشروط به $g_i(x;\theta)\le0$ و $h_j(x;\theta)=0$. D دامنه مشترک تمام توابع و محدودیت نوع متغیر است؛ برای تصمیم صحیح، x ممکن است در $\mathbb Z^n$ باشد. هدف و قیود نقش متفاوت دارند؛ قید سخت باید برقرار باشد و هزینه چیزی است که میان جواب‌های مجاز مقایسه می‌کنیم. بیشینه‌سازی سود r معادل کمینه‌سازی −r از نظر مجموعه جواب‌هاست، نه مقدار عددی هدف؛ اگر بیشینه وجود دارد، مقدار کمینه قرینه آن است. پارامترهای مسئله را در هنگام حل ثابت نگه دار. پاسخ را با واحد و قرارداد علامت گزارش کن. مسئله بهینه‌سازی مدل است، نه نام یک الگوریتم؛ الگوریتم روشی برای یافتن جواب است.
+:::
+
+## مثال حل‌شده
+
+::::example
+دو روش پردازش A و B؛ x و y حجم داده برحسب واحد پیوسته‌اند. ارزش هر واحد به‌ترتیب ۳ و ۲ امتیاز، بودجه‌ها ۶ و ۸.
+
+:::solution
+1. هدف بیشینه 3x+2y؛ در فرم کمینه −3x−2y.
+2. قیود x+y≤6، 2x+y≤8 و x,y≥0. ضرایب مصرف منابع و بودجه داده‌اند، نه تصمیم.
+3. در (1,4)، مصرف 5 و 6 و سود 11 است. آیا جواب بهینه است؟ هنوز باید با همه تصمیم‌های مجاز مقایسه شود.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+اگر واحد داده تقسیم‌پذیر نیست، مدل صحیح‌عدد لازم است. گردکردن جواب پیوسته ممکن است قید را نقض کند.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch1-l01-q1"
+type: "mcq"
+answer: 1
+prompt: "برای بیشینه‌سازی r در حل‌کننده کمینه‌سازی چه هدفی می‌دهیم؟"
+choices: ["r","−r","|r|"]
+explain: "قرینه ترتیب مقایسه را معکوس می‌کند."
+```
+
+```quiz
+id: "opt-ch1-l01-q2"
+type: "numeric"
+answer: 11
+tol: 0.000001
+prompt: "سود در (1,4)؟"
+explain: "3+8=11."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch1-l01-q3"
+type: "numeric"
+answer: -10
+tol: 0.000001
+prompt: "هزینه در فرم کمینه برای (2,2)؟"
+explain: "−6−4=−10."
+```
+
+:::hint
+ابتدا 3x+2y را بساز.
+:::
+
+:::hint
+علامت آن را عوض کن.
+:::
+
+:::solution
+−6−4=−10.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- تصمیم؟ مقدار قابل انتخاب.
+- پارامتر؟ داده ثابت یک بار حل.
+- بیشینه به کمینه؟ هدف را منفی کن.
+:::
+
+```cards
+- id: opt-ch1-l01-c1
+  kind: why
+  q: "تصمیم؟"
+  a: "مقدار قابل انتخاب."
+- id: opt-ch1-l01-c2
+  kind: apply
+  q: "پارامتر؟"
+  a: "داده ثابت یک بار حل."
+- id: opt-ch1-l01-c3
+  kind: apply
+  q: "بیشینه به کمینه؟"
+  a: "هدف را منفی کن."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A revised slides, 4.2–4.7](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [Stanford SEE lecture 5, optimization problems](https://see.stanford.edu/materials/lsocoee364a/transcripts/ConvexOptimizationI-Lecture05.html)
+- درس بعد: مجموعه شدنی، قیود و متغیر مازاد.
+
+@@@ en
+title: "Optimization problems, objectives and decision variables"
+summary: "Suppose signal analysis requires a choice between error and processing cost. What is chosen, and what is measured?"
+objectives: ["Separate decision variables from fixed data.","Define minimization or maximization with units.","Write a problem in standard form."]
+@@@
+Suppose signal analysis requires a choice between error and processing cost. What is chosen, and what is measured?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch1-l01-p1"
+prompt: "A fixed supplied budget is a decision variable."
+explain: "Budget is a parameter; x,y are chosen."
+```
+
+:::reveal
+Budget is a parameter; x,y are chosen.
+:::
+::::
+
+## Intuition and exploration
+
+Fix y=k and inspect reward and its negative cost. This is an objective slice; not every point is feasible.
+
+:::stage
+```widget plot
+id: "opt-ch1-l01-s1"
+caption: "Fix y=k and inspect reward and its negative cost. This is an objective slice; not every point is feasible."
+alt: "Fix y=k and inspect reward and its negative cost. This is an objective slice; not every point is feasible."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+A decision model has selectable x, fixed data or parameter θ, and numerical quality criterion $f(x;\theta)$. Continuous minimization is written $\min_{x\in D}f(x;\theta)$ subject to $g_i(x;\theta)\le0$ and $h_j(x;\theta)=0$. D is the common domain and variable-type restriction; integer decisions may require x in $\mathbb Z^n$. Objective and constraints have distinct roles: a hard constraint must hold, while cost compares admissible decisions. Maximizing reward r is equivalent in solution set to minimizing −r, not in numerical objective value; if the maximum exists, the minimum is its negative. Keep problem parameters fixed during a solve. Report the answer with units and sign convention. An optimization problem is a model, not an algorithm; an algorithm is a means of finding a solution.
+:::
+
+## Worked example
+
+::::example
+Two processing options A and B; x,y are divisible data units. Unit values 3 and 2, resource budgets 6 and 8.
+
+:::solution
+1. Maximize 3x+2y; minimization form −3x−2y.
+2. Constraints x+y≤6, 2x+y≤8 and x,y≥0. Resource coefficients and budgets are data, not decisions.
+3. At (1,4), resource usage is 5 and 6, reward 11. Is it optimal? It must still be compared with all admissible decisions.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+If data units are indivisible, an integer model is needed. Rounding a continuous solution may violate constraints.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch1-l01-q1"
+prompt: "To maximize r using a minimization solver, what objective?"
+choices: ["r","−r","|r|"]
+explain: "Negation reverses ordering."
+```
+
+```quiz
+id: "opt-ch1-l01-q2"
+prompt: "Reward at (1,4)?"
+explain: "3+8=11."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch1-l01-q3"
+prompt: "Minimization cost at (2,2)?"
+explain: "−6−4=−10."
+```
+
+:::hint
+Compute 3x+2y first.
+:::
+
+:::hint
+Negate it.
+:::
+
+:::solution
+−6−4=−10.
+:::
+::::
+
+## Active review
+
+:::summary
+- Decision? Selectable quantity.
+- Parameter? Fixed data during a solve.
+- Max to min? Negate objective.
+:::
+
+```cards
+- id: opt-ch1-l01-c1
+  q: "Decision?"
+  a: "Selectable quantity."
+- id: opt-ch1-l01-c2
+  q: "Parameter?"
+  a: "Fixed data during a solve."
+- id: opt-ch1-l01-c3
+  q: "Max to min?"
+  a: "Negate objective."
+```
+
+## References and next steps
+
+- [Stanford EE364A revised slides, 4.2–4.7](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [Stanford SEE lecture 5, optimization problems](https://see.stanford.edu/materials/lsocoee364a/transcripts/ConvexOptimizationI-Lecture05.html)
+- Next: Feasible sets, constraints and slack.
+
+@@@ lesson
+slug: "feasible-sets-constraints-and-slack"
+chapter: "ch1"
+minutes: 50
+source_ref: "Stanford EE364A revised slides, 4.2–4.7; Stanford SEE lecture 5, optimization problems"
+concepts: ["feasible-set","inequality-constraint","equality-constraint","active-constraint","slack"]
+requires: ["optimization-problems-objectives-and-variables"]
+@@@
+@@@ fa
+title: "مجموعه شدنی، قیود و متغیر مازاد"
+summary: "چرا بهتر شدن تابع هدف در یک نقطه نامجاز هیچ تضمینی برای حل مسئله اصلی ندارد؟"
+objectives: ["مجموعه شدنی را از اشتراک قیود بساز.","فعال بودن قید را از مانده تشخیص بده.","قیود ضمنی دامنه را کنترل کن."]
+@@@
+چرا بهتر شدن تابع هدف در یک نقطه نامجاز هیچ تضمینی برای حل مسئله اصلی ندارد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch1-l02-p1"
+type: "tf"
+answer: false
+prompt: "اگر یکی از دو قید برقرار باشد، نقطه شدنی است."
+explain: "همه قیود لازم‌اند."
+```
+
+:::reveal
+همه قیود لازم‌اند.
+:::
+::::
+
+## شهود و بررسی
+
+برای هر x=k، y باید نامنفی و زیر هر دو خط باشد. در x=2 خطوط قطع می‌شوند؛ این نمودار مرزهاست، نه ناحیه رنگ‌شده.
+
+:::stage
+```widget plot
+id: "opt-ch1-l02-s1"
+fns: ["6-x","8-2*x","0"]
+x: [0,6]
+y: [0,8]
+params: {"k":[0,4,0.25,2]}
+points: [["k","6-k","C1"],["k","8-2*k","C2"],[2,4,"Intersection"]]
+caption: "برای هر x=k، y باید نامنفی و زیر هر دو خط باشد. در x=2 خطوط قطع می‌شوند؛ این نمودار مرزهاست، نه ناحیه رنگ‌شده."
+alt: "برای هر x=k، y باید نامنفی و زیر هر دو خط باشد. در x=2 خطوط قطع می‌شوند؛ این نمودار مرزهاست، نه ناحیه رنگ‌شده."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+مجموعه شدنی $C=\{x\in D:g_i(x)\le0,\ h_j(x)=0\}$ است. باید همه قیود هم‌زمان برقرار باشند؛ اجتماع کافی نیست. برای قید aᵀx≤b، مانده یا slack برابر $s=b-a^Tx$ است. در نقطه شدنی، s≥0؛ قید فعال s=0 و غیرفعال s>0 دارد. در نقطه نامجاز، مانده منفی به اندازه نقض با همان واحد قید اشاره دارد. در float، قید را با تلرانس مناسب مقیاس بررسی کن: برای هر قید $v_i=\max(0,g_i)$ و برای برابری $|h_j|$؛ گزارش تلرانس و مانده ضروری است. دامنه ضمنی مثال $\log(x+1)$ برابر x>−1 است؛ نبود قید صریح به معنای مجاز بودن همه حقیقی‌ها نیست. قید فعال الزاماً تعیین‌کننده یکتای جواب نیست و تغییر بودجه فعال لزوماً همان مقدار تغییر هزینه را نمی‌دهد؛ دوگانگی بعداً بررسی می‌شود.
+:::
+
+## مثال حل‌شده
+
+::::example
+برای مدل قبلی در (1,4) و (2,4) بررسی کن.
+
+:::solution
+1. (1,4): s₁=6−5=1، s₂=8−6=2؛ هر دو بودجه غیرفعال.
+2. (2,4): s₁=0، s₂=0؛ هر دو فعال و نقطه شدنی.
+3. (3,4): s₁=−1، s₂=−2؛ نامجاز، حتی اگر سود 17 بیشتر باشد.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+قیود را با واحدهای متفاوت بدون نرمال‌سازی جمع نکن؛ مانده کوچک مطلق ممکن است در مقیاس قید بزرگ باشد.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch1-l02-q1"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "مانده بودجه اول در (1,4)؟"
+explain: "6−1−4=1."
+```
+
+```quiz
+id: "opt-ch1-l02-q2"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "نقض بودجه دوم در (3,4)؟"
+explain: "2×3+4−8=2."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch1-l02-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "مانده دوم در (2,4)؟"
+explain: "8−4−4=0."
+```
+
+:::hint
+مصرف دوم 2x+y است.
+:::
+
+:::hint
+از ۸ کم کن.
+:::
+
+:::solution
+8−4−4=0.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- شدنی؟ اشتراک همه قیود و دامنه.
+- فعال؟ مانده صفر در نقطه شدنی.
+- دامنه ضمنی؟ تمام توابع باید تعریف شده باشند.
+:::
+
+```cards
+- id: opt-ch1-l02-c1
+  kind: why
+  q: "شدنی؟"
+  a: "اشتراک همه قیود و دامنه."
+- id: opt-ch1-l02-c2
+  kind: apply
+  q: "فعال؟"
+  a: "مانده صفر در نقطه شدنی."
+- id: opt-ch1-l02-c3
+  kind: apply
+  q: "دامنه ضمنی؟"
+  a: "تمام توابع باید تعریف شده باشند."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A revised slides, 4.2–4.7](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [Stanford SEE lecture 5, optimization problems](https://see.stanford.edu/materials/lsocoee364a/transcripts/ConvexOptimizationI-Lecture05.html)
+- درس بعد: مقدار بهینه، وجود جواب و دستیابی.
+
+@@@ en
+title: "Feasible sets, constraints and slack"
+summary: "Why does a better objective at an infeasible point not solve the original problem?"
+objectives: ["Construct feasible set by intersection.","Identify active constraints from slack.","Check implicit domain restrictions."]
+@@@
+Why does a better objective at an infeasible point not solve the original problem?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch1-l02-p1"
+prompt: "If one of two constraints holds, the point is feasible."
+explain: "All constraints must hold."
+```
+
+:::reveal
+All constraints must hold.
+:::
+::::
+
+## Intuition and exploration
+
+For each x=k, y must be nonnegative and below both lines. Lines intersect at x=2; graph shows boundaries, not shaded region.
+
+:::stage
+```widget plot
+id: "opt-ch1-l02-s1"
+caption: "For each x=k, y must be nonnegative and below both lines. Lines intersect at x=2; graph shows boundaries, not shaded region."
+alt: "For each x=k, y must be nonnegative and below both lines. Lines intersect at x=2; graph shows boundaries, not shaded region."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+The feasible set is $C=\{x\in D:g_i(x)\le0,\ h_j(x)=0\}$. Every constraint must hold simultaneously; a union is insufficient. For aᵀx≤b, slack is $s=b-a^Tx$. At a feasible point s≥0; active means s=0, inactive s>0. At an infeasible point negative slack indicates violation in the constraint's units. In float use scale-appropriate tolerances: inequality violation $v_i=\max(0,g_i)$ and equality violation $|h_j|$; report tolerance and residuals. The implicit domain of $\log(x+1)$ is x>−1; absence of explicit constraints does not imply all reals are allowed. An active constraint need not uniquely determine the optimum, nor does changing an active budget necessarily yield equal objective change; duality comes later.
+:::
+
+## Worked example
+
+::::example
+Check (1,4) and (2,4) for the previous model.
+
+:::solution
+1. (1,4): s₁=6−5=1, s₂=8−6=2; both budgets inactive.
+2. (2,4): s₁=0, s₂=0; both active and feasible.
+3. (3,4): s₁=−1, s₂=−2; infeasible even with higher reward 17.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not sum constraints with different units without normalization; small absolute residual may be large relative to its constraint scale.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch1-l02-q1"
+prompt: "First slack at (1,4)?"
+explain: "6−1−4=1."
+```
+
+```quiz
+id: "opt-ch1-l02-q2"
+prompt: "Second constraint violation at (3,4)?"
+explain: "2×3+4−8=2."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch1-l02-q3"
+prompt: "Second slack at (2,4)?"
+explain: "8−4−4=0."
+```
+
+:::hint
+Second usage is 2x+y.
+:::
+
+:::hint
+Subtract from 8.
+:::
+
+:::solution
+8−4−4=0.
+:::
+::::
+
+## Active review
+
+:::summary
+- Feasible? Intersection of constraints and domain.
+- Active? Zero slack at feasible point.
+- Implicit domain? All functions must be defined.
+:::
+
+```cards
+- id: opt-ch1-l02-c1
+  q: "Feasible?"
+  a: "Intersection of constraints and domain."
+- id: opt-ch1-l02-c2
+  q: "Active?"
+  a: "Zero slack at feasible point."
+- id: opt-ch1-l02-c3
+  q: "Implicit domain?"
+  a: "All functions must be defined."
+```
+
+## References and next steps
+
+- [Stanford EE364A revised slides, 4.2–4.7](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [Stanford SEE lecture 5, optimization problems](https://see.stanford.edu/materials/lsocoee364a/transcripts/ConvexOptimizationI-Lecture05.html)
+- Next: Optimal value, attainment and existence.
+
+@@@ lesson
+slug: "optimal-value-attainment-and-existence"
+chapter: "ch1"
+minutes: 55
+source_ref: "Stanford EE364A revised slides, 4.2–4.7; Stanford SEE lecture 5, optimization problems; Optimization for Decision Science, unconstrained optimality (indexed excerpt)"
+concepts: ["optimal-value","argmin","infimum","attainment","coercivity"]
+requires: ["feasible-sets-constraints-and-slack"]
+@@@
+@@@ fa
+title: "مقدار بهینه، وجود جواب و دستیابی"
+summary: "ممکن است بدانیم بهترین مقدار ممکن صفر است ولی هیچ نقطه‌ای آن را تولید نکند؟"
+objectives: ["infimum و argmin را جدا کن.","عدم شدنی بودن و نامحدودی را تشخیص بده.","شرایط فشردگی و coercivity را به کار ببر."]
+@@@
+ممکن است بدانیم بهترین مقدار ممکن صفر است ولی هیچ نقطه‌ای آن را تولید نکند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch1-l03-p1"
+type: "tf"
+answer: false
+prompt: "infimum متناهی همیشه حاصل می‌شود."
+explain: "دامنه باز می‌تواند مانع شود."
+```
+
+:::reveal
+دامنه باز می‌تواند مانع شود.
+:::
+::::
+
+## شهود و بررسی
+
+k را به صفر نزدیک کن؛ در مدل اول صفر خارج دامنه است، حتی اگر منحنی در صفر رسم شود. نقطه (3,0) در مدل دوم حاصل می‌شود.
+
+:::stage
+```widget plot
+id: "opt-ch1-l03-s1"
+fns: ["x^2","(x-3)^2"]
+x: [0,4]
+y: [0,10]
+params: {"k":[0.1,2,0.1,0.5]}
+points: [["k","k^2","Open-domain sample"],[3,0,"Attained"]]
+caption: "k را به صفر نزدیک کن؛ در مدل اول صفر خارج دامنه است، حتی اگر منحنی در صفر رسم شود. نقطه (3,0) در مدل دوم حاصل می‌شود."
+alt: "k را به صفر نزدیک کن؛ در مدل اول صفر خارج دامنه است، حتی اگر منحنی در صفر رسم شود. نقطه (3,0) در مدل دوم حاصل می‌شود."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+مقدار بهینه کمینه‌سازی $p^*=\inf_{x\in C} f(x)$ و مجموعه جواب $X^*=\{x\in C:f(x)=p^*\}$ است. با قرارداد اعداد حقیقی گسترده inf∅=+∞؛ اگر C ناتهی و هدف از پایین نامحدود باشد p*=−∞. برای هدف حقیقی، هیچ نقطه‌ای −∞ را نمی‌گیرد. p* متناهی لزوماً به معنای X* ناتهی نیست. قضیه مقدار اکسترمم: اگر C ناتهی و فشرده (در R^n بسته و کراندار) و f پیوسته روی C باشد، کمینه و بیشینه حاصل می‌شوند. همچنین اگر C بسته و ناتهی و f پیوسته و روی C coercive باشد، یعنی f(x)→+∞ وقتی ||x||→∞ در C، کمینه حاصل می‌شود: یک x₀ شدنی بگیر؛ زیرمجموعه سطح f≤f(x₀) بسته، ناتهی و کراندار است و قضیه اکسترمم روی آن اعمال می‌شود؛ بیرون آن هدف بزرگ‌تر است. این شروط کافی‌اند، نه لازم.
+:::
+
+## مثال حل‌شده
+
+::::example
+سه مدل مستقل: f(x)=x² روی (0,2]، f(x)=−2x روی [0,∞)، و f(x)=(x−3)² روی R.
+
+:::solution
+1. مدل اول inf=0 ولی x=0 مجاز نیست؛ argmin تهی.
+2. مدل دوم از پایین نامحدود؛ inf=−∞؛ مثال دنباله x=n.
+3. مدل سوم coercive و پیوسته است؛ x=3، مقدار 0. مجموعه تهی مانند x≤0 و x≥1 نیز با نامحدودی فرق دارد.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+کراندار بودن مجموعه شدنی به‌تنهایی کافی نیست؛ باید بسته بودن و پیوستگی مناسب را نیز کنترل کرد.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch1-l03-q1"
+type: "mcq"
+answer: 2
+prompt: "x≤0 و x≥1 هم‌زمان چه وضعیتی دارند؟"
+choices: ["نامحدود از پایین","جواب یکتا","ناممکن"]
+explain: "اشتراک تهی است."
+```
+
+```quiz
+id: "opt-ch1-l03-q2"
+type: "numeric"
+answer: 3
+tol: 0.000001
+prompt: "argmin تابع (x−3)² روی R؟"
+explain: "مربع در 3 صفر است."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch1-l03-q3"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "کمینه x² روی [2,5]؟"
+explain: "نقطه 2، مقدار 4."
+```
+
+:::hint
+دامنه فقط x مثبت دارد.
+:::
+
+:::hint
+کوچک‌ترین x=2 است.
+:::
+
+:::solution
+نقطه 2، مقدار 4.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- inf و min؟ inf حد پایین بهینه؛ min نیازمند دستیابی.
+- فشرده در R^n؟ بسته و کراندار.
+- coercivity؟ هدف در امتداد نقاط نامحدود به +∞ می‌رود.
+:::
+
+```cards
+- id: opt-ch1-l03-c1
+  kind: why
+  q: "inf و min؟"
+  a: "inf حد پایین بهینه؛ min نیازمند دستیابی."
+- id: opt-ch1-l03-c2
+  kind: apply
+  q: "فشرده در R^n؟"
+  a: "بسته و کراندار."
+- id: opt-ch1-l03-c3
+  kind: apply
+  q: "coercivity؟"
+  a: "هدف در امتداد نقاط نامحدود به +∞ می‌رود."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A revised slides, 4.2–4.7](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [Stanford SEE lecture 5, optimization problems](https://see.stanford.edu/materials/lsocoee364a/transcripts/ConvexOptimizationI-Lecture05.html)
+- [Optimization for Decision Science, unconstrained optimality (indexed excerpt)](https://ndcbe.github.io/optimization/notebooks/6/optimality/)
+- درس بعد: بهینه محلی و سراسری، ایستایی و مرز.
+
+@@@ en
+title: "Optimal value, attainment and existence"
+summary: "Can the best possible limiting value be zero without any point attaining it?"
+objectives: ["Distinguish infimum from argmin.","Distinguish infeasibility and unboundedness.","Apply compactness and coercivity conditions."]
+@@@
+Can the best possible limiting value be zero without any point attaining it?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch1-l03-p1"
+prompt: "Finite infimum is always attained."
+explain: "An open domain can prevent attainment."
+```
+
+:::reveal
+An open domain can prevent attainment.
+:::
+::::
+
+## Intuition and exploration
+
+Move k toward zero; in the first model zero is excluded even though the curve is drawn there. The second model attains (3,0).
+
+:::stage
+```widget plot
+id: "opt-ch1-l03-s1"
+caption: "Move k toward zero; in the first model zero is excluded even though the curve is drawn there. The second model attains (3,0)."
+alt: "Move k toward zero; in the first model zero is excluded even though the curve is drawn there. The second model attains (3,0)."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+The minimization value is $p^*=\inf_{x\in C} f(x)$ and solution set $X^*=\{x\in C:f(x)=p^*\}$. In extended reals inf∅=+∞; for nonempty C and objective unbounded below, p*=−∞. A real-valued objective cannot attain −∞. Finite p* does not imply nonempty X*. Extreme value theorem: for nonempty compact C (closed and bounded in R^n) and f continuous on C, both extrema are attained. Also, for nonempty closed C and continuous f coercive on C, meaning f(x)→+∞ as ||x||→∞ along C, the minimum is attained: choose feasible x₀; its sublevel set f≤f(x₀) is nonempty, closed and bounded, so the extreme value theorem applies; outside it the cost is higher. These are sufficient, not necessary, conditions.
+:::
+
+## Worked example
+
+::::example
+Three independent models: f(x)=x² on (0,2], f(x)=−2x on [0,∞), and f(x)=(x−3)² on R.
+
+:::solution
+1. First inf=0 but x=0 inadmissible; argmin empty.
+2. Second unbounded below, inf=−∞, e.g. x=n.
+3. Third continuous and coercive, x=3 with value 0. An empty set such as x≤0 and x≥1 is different from unboundedness.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Boundedness of the feasible set alone is insufficient; check closedness and continuity too.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch1-l03-q1"
+prompt: "What is the status of x≤0 and x≥1 together?"
+choices: ["Unbounded below","Unique solution","Infeasible"]
+explain: "Intersection is empty."
+```
+
+```quiz
+id: "opt-ch1-l03-q2"
+prompt: "argmin of (x−3)² on R?"
+explain: "Square vanishes at 3."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch1-l03-q3"
+prompt: "Minimum x² on [2,5]?"
+explain: "At 2, value 4."
+```
+
+:::hint
+Domain contains positive x only.
+:::
+
+:::hint
+Smallest x=2.
+:::
+
+:::solution
+At 2, value 4.
+:::
+::::
+
+## Active review
+
+:::summary
+- inf vs min? Infimum need not be attained; minimum must be.
+- Compact in R^n? Closed and bounded.
+- Coercivity? Cost tends to +∞ along unbounded sequences.
+:::
+
+```cards
+- id: opt-ch1-l03-c1
+  q: "inf vs min?"
+  a: "Infimum need not be attained; minimum must be."
+- id: opt-ch1-l03-c2
+  q: "Compact in R^n?"
+  a: "Closed and bounded."
+- id: opt-ch1-l03-c3
+  q: "Coercivity?"
+  a: "Cost tends to +∞ along unbounded sequences."
+```
+
+## References and next steps
+
+- [Stanford EE364A revised slides, 4.2–4.7](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [Stanford SEE lecture 5, optimization problems](https://see.stanford.edu/materials/lsocoee364a/transcripts/ConvexOptimizationI-Lecture05.html)
+- [Optimization for Decision Science, unconstrained optimality (indexed excerpt)](https://ndcbe.github.io/optimization/notebooks/6/optimality/)
+- Next: Local and global optima, stationarity and boundaries.
+
+@@@ lesson
+slug: "local-global-optima-and-stationarity"
+chapter: "ch1"
+minutes: 55
+source_ref: "Stanford EE364A revised slides, 4.2–4.7; Stanford EE364A revised slides, 4.8–4.12; IIT Madras EE5121, unconstrained optimization (indexed excerpt)"
+concepts: ["local-minimizer","global-minimizer","stationary-point","first-order-condition","boundary"]
+requires: ["optimal-value-attainment-and-existence"]
+@@@
+@@@ fa
+title: "بهینه محلی و سراسری، ایستایی و مرز"
+summary: "چرا یک حل‌کننده ممکن است متوقف شود اما بهترین جواب سراسری را پیدا نکرده باشد؟"
+objectives: ["بهینه محلی و سراسری را تعریف کن.","شرط گرادیان صفر را با فرض درست اثبات کن.","نقطه مرزی و غیرهموار را جدا تحلیل کن."]
+@@@
+چرا یک حل‌کننده ممکن است متوقف شود اما بهترین جواب سراسری را پیدا نکرده باشد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch1-l04-p1"
+type: "tf"
+answer: false
+prompt: "گرادیان صفر برای هر کمینه مرزی لازم است."
+explain: "جهت کاهش ممکن است خارج مجموعه شدنی باشد."
+```
+
+:::reveal
+جهت کاهش ممکن است خارج مجموعه شدنی باشد.
+:::
+::::
+
+## شهود و بررسی
+
+نقاط کمینه محلی را مقایسه کن؛ با حرکت k، مقدار هدف را بخوان. بهینه سراسری به مجموعه شدنی وابسته است.
+
+:::stage
+```widget plot
+id: "opt-ch1-l04-s1"
+fns: ["x^4/4-4*x^3/3+3*x^2/2"]
+x: [-1,4]
+y: [-2.6,3.5]
+params: {"k":[-1,4,0.1,1]}
+points: [[0,0,"Local"],[1,0.4166666667,"Max"],[3,-2.25,"Global"],["k","k^4/4-4*k^3/3+3*k^2/2","Trial"]]
+caption: "نقاط کمینه محلی را مقایسه کن؛ با حرکت k، مقدار هدف را بخوان. بهینه سراسری به مجموعه شدنی وابسته است."
+alt: "نقاط کمینه محلی را مقایسه کن؛ با حرکت k، مقدار هدف را بخوان. بهینه سراسری به مجموعه شدنی وابسته است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+x* شدنی، کمینه محلی است اگر شعاع r>0 باشد که برای هر x∈C با ||x−x*||<r، f(x*)≤f(x). کمینه سراسری همین نامساوی را برای همه C دارد. برای نقطه داخلی C و f مشتق‌پذیر، کمینه محلی مستلزم ∇f(x*)=0 است: اگر g≠0، جهت d=−g و t>0 کوچک در دامنه است و از خطی‌سازی $f(x^*+td)=f(x^*)-t\|g\|^2+o(t)$، کاهش حاصل و تناقض ایجاد می‌شود. گرادیان صفر کافی نیست؛ بیشینه، زینی یا نقطه تخت ممکن است. روی مرز، فقط جهت‌های شدنی را بررسی کن؛ مثلاً شرط گرادیان صفر لازم نیست. در غیرهموار مانند |x| در صفر، مشتق کلاسیک وجود ندارد. برای تشخیص کلاس نقطه ایستا از رفتار همسایگی و در حالت هموار آزمون مرتبه دوم با شروط آن استفاده کن؛ فصل محدب بودن شرایط کافی سراسری را اثبات خواهد کرد.
+:::
+
+## مثال حل‌شده
+
+::::example
+f(x)=x⁴/4−4x³/3+3x²/2 روی [−1,4].
+
+:::solution
+1. f'=x(x−1)(x−3)؛ نقاط ایستا 0،1،3. علامت مشتق از منفی به مثبت در 0 و3؛ در 1 برعکس.
+2. f(0)=0 و f(3)=−2.25؛ پس صفر محلی اما سراسری نیست. f(1)=5/12، f(−1)=37/12 و f(4)=8/3.
+3. از مقایسه نقاط ایستا و انتهاها، x=3 کمینه سراسری است. برای (x−4)² روی [0,2] جواب x=2 با مشتق −4 است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+توقف گرادیان یا یک اجرای موفق حل‌کننده، گواه جهانی بودن جواب غیرمحدب نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch1-l04-q1"
+type: "numeric"
+answer: -2.25
+tol: 0.000001
+prompt: "مقدار f(3) در مثال؟"
+explain: "81/4−36+13.5=−2.25."
+```
+
+```quiz
+id: "opt-ch1-l04-q2"
+type: "numeric"
+answer: 3
+tol: 0.000001
+prompt: "کمینه سراسری روی بازه مثال؟"
+explain: "با مقایسه نقاط، 3."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch1-l04-q3"
+type: "numeric"
+answer: -4
+tol: 0.000001
+prompt: "مشتق (x−4)² در کمینه مرزی x=2؟"
+explain: "2(2−4)=−4."
+```
+
+:::hint
+مشتق تابع مربع را بگیر.
+:::
+
+:::hint
+x=2 را جایگذاری کن.
+:::
+
+:::solution
+2(2−4)=−4.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- محلی؟ بهترین در همسایگی شدنی.
+- سراسری؟ بهترین روی کل مجموعه شدنی.
+- ایستایی؟ شرط لازم داخلی هموار، نه کافی عمومی.
+:::
+
+```cards
+- id: opt-ch1-l04-c1
+  kind: why
+  q: "محلی؟"
+  a: "بهترین در همسایگی شدنی."
+- id: opt-ch1-l04-c2
+  kind: apply
+  q: "سراسری؟"
+  a: "بهترین روی کل مجموعه شدنی."
+- id: opt-ch1-l04-c3
+  kind: apply
+  q: "ایستایی؟"
+  a: "شرط لازم داخلی هموار، نه کافی عمومی."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A revised slides, 4.2–4.7](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [Stanford EE364A revised slides, 4.8–4.12](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [IIT Madras EE5121, unconstrained optimization (indexed excerpt)](https://ee.iitm.ac.in/~uday/notes/opt/uo.html)
+- درس بعد: بازنویسی معادل، اپی‌گراف و جریمه.
+
+@@@ en
+title: "Local and global optima, stationarity and boundaries"
+summary: "Why may a solver stop without finding the global best solution?"
+objectives: ["Define local and global optima.","Prove zero-gradient necessity under correct assumptions.","Analyze boundary and nonsmooth points separately."]
+@@@
+Why may a solver stop without finding the global best solution?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch1-l04-p1"
+prompt: "Zero gradient is necessary for every boundary minimum."
+explain: "Descent direction may be infeasible."
+```
+
+:::reveal
+Descent direction may be infeasible.
+:::
+::::
+
+## Intuition and exploration
+
+Compare local minima and inspect cost as k moves. The global optimum depends on the feasible set.
+
+:::stage
+```widget plot
+id: "opt-ch1-l04-s1"
+caption: "Compare local minima and inspect cost as k moves. The global optimum depends on the feasible set."
+alt: "Compare local minima and inspect cost as k moves. The global optimum depends on the feasible set."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Feasible x* is a local minimizer if some r>0 gives f(x*)≤f(x) for all x∈C with ||x−x*||<r. A global minimizer satisfies the inequality over all C. At an interior point of C with differentiable f, local minimality requires ∇f(x*)=0: if g≠0, direction d=−g and small t>0 are admissible and linearization $f(x^*+td)=f(x^*)-t\|g\|^2+o(t)$ yields a decrease, contradiction. Zero gradient is insufficient; maxima, saddles or flat points are possible. At a boundary examine only feasible directions; zero gradient need not hold. At a nonsmooth minimum such as |x| at zero, classical derivative is absent. Classify stationary points via neighborhood behavior and, when smooth, second-order tests under their hypotheses; convexity chapter proves global sufficient conditions.
+:::
+
+## Worked example
+
+::::example
+f(x)=x⁴/4−4x³/3+3x²/2 on [−1,4].
+
+:::solution
+1. f'=x(x−1)(x−3); stationary points 0,1,3. Sign changes − to + at 0 and 3, opposite at 1.
+2. f(0)=0 and f(3)=−2.25; zero is local but not global. f(1)=5/12, f(−1)=37/12, f(4)=8/3.
+3. Comparing stationary points and endpoints gives global x=3. For (x−4)² on [0,2], optimum x=2 with derivative −4.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Gradient stopping or one successful solver run does not certify global optimality in nonconvex problems.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch1-l04-q1"
+prompt: "f(3) in example?"
+explain: "81/4−36+13.5=−2.25."
+```
+
+```quiz
+id: "opt-ch1-l04-q2"
+prompt: "Global minimizing x on example interval?"
+explain: "Compare candidates: 3."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch1-l04-q3"
+prompt: "Derivative of (x−4)² at boundary minimizer x=2?"
+explain: "2(2−4)=−4."
+```
+
+:::hint
+Differentiate the square.
+:::
+
+:::hint
+Substitute x=2.
+:::
+
+:::solution
+2(2−4)=−4.
+:::
+::::
+
+## Active review
+
+:::summary
+- Local? Best in a feasible neighborhood.
+- Global? Best over entire feasible set.
+- Stationarity? Necessary for smooth interior minima, not generally sufficient.
+:::
+
+```cards
+- id: opt-ch1-l04-c1
+  q: "Local?"
+  a: "Best in a feasible neighborhood."
+- id: opt-ch1-l04-c2
+  q: "Global?"
+  a: "Best over entire feasible set."
+- id: opt-ch1-l04-c3
+  q: "Stationarity?"
+  a: "Necessary for smooth interior minima, not generally sufficient."
+```
+
+## References and next steps
+
+- [Stanford EE364A revised slides, 4.2–4.7](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [Stanford EE364A revised slides, 4.8–4.12](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [IIT Madras EE5121, unconstrained optimization (indexed excerpt)](https://ee.iitm.ac.in/~uday/notes/opt/uo.html)
+- Next: Equivalent reformulations, epigraphs and penalties.
+
+@@@ lesson
+slug: "equivalent-reformulations-and-epigraphs"
+chapter: "ch1"
+minutes: 55
+source_ref: "Stanford EE364A revised slides, 4.2–4.7; Stanford EE364A revised slides, 4.14–4.18; Stanford SEE lecture 5, optimization problems"
+concepts: ["equivalent-problem","epigraph","minimax","penalty-function"]
+requires: ["local-global-optima-and-stationarity"]
+@@@
+@@@ fa
+title: "بازنویسی معادل، اپی‌گراف و جریمه"
+summary: "چگونه می‌توان خطای بدترین حالت را بدون استفاده مستقیم از max مدل کرد؟"
+objectives: ["تبدیل معادل را با نگاشت جواب اثبات کن.","minimax را با متغیر کمکی مدل کن.","جریمه نرم را از قید سخت متمایز کن."]
+@@@
+چگونه می‌توان خطای بدترین حالت را بدون استفاده مستقیم از max مدل کرد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch1-l05-p1"
+type: "tf"
+answer: false
+prompt: "هر جریمه مربعی با ضریب مثبت دقیقاً قید سخت را اعمال می‌کند."
+explain: "برای مثال نقض 2/(1+ρ) مثبت است."
+```
+
+:::reveal
+برای مثال نقض 2/(1+ρ) مثبت است.
+:::
+::::
+
+## شهود و بررسی
+
+خط t=k را بالا و پایین ببر؛ نخستین تماس با پوش بالایی دو خطا در t=3 است. نمودار شکل اپی‌گراف را القا می‌کند.
+
+:::stage
+```widget plot
+id: "opt-ch1-l05-s1"
+fns: ["abs(x-2)","abs(x-8)","max(abs(x-2),abs(x-8))","k"]
+x: [0,10]
+y: [0,10]
+params: {"k":[1,8,0.5,3]}
+points: [[5,3,"Optimum"]]
+caption: "خط t=k را بالا و پایین ببر؛ نخستین تماس با پوش بالایی دو خطا در t=3 است. نمودار شکل اپی‌گراف را القا می‌کند."
+alt: "خط t=k را بالا و پایین ببر؛ نخستین تماس با پوش بالایی دو خطا در t=3 است. نمودار شکل اپی‌گراف را القا می‌کند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+بازنویسی باید نگاشت جواب‌ها و رابطه مقدار هدف را روشن کند. افزودن ثابت یا ضرب هدف در عدد مثبت مجموعه کمینه‌ها را حفظ می‌کند اما مقدار را تغییر می‌دهد. حذف برابری x+y=b با y=b−x فقط وقتی معادل است که تمام قیود و هدف جایگذاری شوند. برای $\min_{x\in C}\max_i r_i(x)$، متغیر t و قیود r_i(x)≤t را اضافه کن. برای هر x مجاز کمترین t دقیقاً max_i r_i(x) است؛ پس inf هر دو یکسان و هر جواب بهینه x با t=max r_i قابل انتقال است. شکل عمومی $\min t$ مشروط به f(x)≤t اپی‌گراف است. جریمه مربعی $\min f(x)+\rho\max(0,g(x))^2$ در حالت کلی برای ρ متناهی معادل قید g≤0 نیست. برای f=(x−4)² و g=x−2، جواب سخت x=2؛ در x>2 مشتق جریمه صفر می‌شود در $x=(4+2\rho)/(1+\rho)>2$ برای ρ>0. روی x≤2 بهترین x=2 است اما مشتق راست در 2 منفی است؛ کمینه جریمه در نقطه نامجاز است.
+:::
+
+## مثال حل‌شده
+
+::::example
+دو هدف کالیبراسیون 2 و8؛ انتخاب x برای کمینه کردن max(|x−2|,|x−8|).
+
+:::solution
+1. قیدهای t≥x−2، t≥2−x، t≥x−8، t≥8−x.
+2. از 6=|8−2|≤|x−2|+|x−8|≤2t، t≥3.
+3. x=5، t=3 هر چهار قید را ارضا می‌کند؛ بنابراین گواه بهینگی سراسری داریم.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+اگر t فقط از یکی از خطاها بزرگ‌تر باشد، مدل بدترین حالت درست نیست. جریمه کم یا بزرگ نیز تضمین شدنی بودن نمی‌دهد.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch1-l05-q1"
+type: "numeric"
+answer: 5
+tol: 0.000001
+prompt: "x بهینه minimax مثال؟"
+explain: "وسط 2 و8."
+```
+
+```quiz
+id: "opt-ch1-l05-q2"
+type: "numeric"
+answer: 3
+tol: 0.000001
+prompt: "مقدار هدف بهینه minimax؟"
+explain: "حد پایین 3 و جواب شدنی 3."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch1-l05-q3"
+type: "numeric"
+answer: 0.2
+tol: 0.000001
+prompt: "برای جریمه مثال و ρ=9 نقض قید؟"
+explain: "2/(1+9)=.2."
+```
+
+:::hint
+x جریمه را از فرمول بخوان.
+:::
+
+:::hint
+از آن 2 کم کن.
+:::
+
+:::solution
+2/(1+9)=.2.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- اپی‌گراف؟ t≥f(x) و کمینه‌سازی t.
+- معادل؟ نگاشت جواب و رابطه مقدار هدف معلوم.
+- جریمه نرم؟ ممکن است قید سخت را نقض کند.
+:::
+
+```cards
+- id: opt-ch1-l05-c1
+  kind: why
+  q: "اپی‌گراف؟"
+  a: "t≥f(x) و کمینه‌سازی t."
+- id: opt-ch1-l05-c2
+  kind: apply
+  q: "معادل؟"
+  a: "نگاشت جواب و رابطه مقدار هدف معلوم."
+- id: opt-ch1-l05-c3
+  kind: apply
+  q: "جریمه نرم؟"
+  a: "ممکن است قید سخت را نقض کند."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A revised slides, 4.2–4.7](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [Stanford EE364A revised slides, 4.14–4.18](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [Stanford SEE lecture 5, optimization problems](https://see.stanford.edu/materials/lsocoee364a/transcripts/ConvexOptimizationI-Lecture05.html)
+- درس بعد: تشخیص مدل خطی، درجه دوم و گسسته.
+
+@@@ en
+title: "Equivalent reformulations, epigraphs and penalties"
+summary: "How can we model worst-case error without directly optimizing max?"
+objectives: ["Prove equivalence by mapping solutions.","Model minimax with an auxiliary variable.","Distinguish soft penalties from hard constraints."]
+@@@
+How can we model worst-case error without directly optimizing max?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch1-l05-p1"
+prompt: "Any squared penalty with positive coefficient exactly enforces a hard constraint."
+explain: "Example violation 2/(1+ρ) is positive."
+```
+
+:::reveal
+Example violation 2/(1+ρ) is positive.
+:::
+::::
+
+## Intuition and exploration
+
+Move t=k up and down; first contact with upper envelope is t=3. Graph illustrates the epigraph boundary.
+
+:::stage
+```widget plot
+id: "opt-ch1-l05-s1"
+caption: "Move t=k up and down; first contact with upper envelope is t=3. Graph illustrates the epigraph boundary."
+alt: "Move t=k up and down; first contact with upper envelope is t=3. Graph illustrates the epigraph boundary."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+A reformulation must state the solution mapping and relation of objective values. Adding a constant or multiplying by a positive constant preserves minimizers but changes the value. Eliminate x+y=b via y=b−x only after substitution into all constraints and objective. For $\min_{x\in C}\max_i r_i(x)$ introduce t with r_i(x)≤t. For every feasible x the least t is exactly max_i r_i(x), so infima agree and optimal x maps with t=max r_i. The general $\min t$ subject to f(x)≤t is epigraph form. Squared penalty $\min f(x)+\rho\max(0,g(x))^2$ is generally not equivalent to g≤0 for finite ρ. For f=(x−4)² and g=x−2, hard optimum x=2; in x>2 the penalized derivative vanishes at $x=(4+2\rho)/(1+\rho)>2$ for ρ>0. On x≤2 best x=2, but right derivative there is negative; penalty minimizer is infeasible.
+:::
+
+## Worked example
+
+::::example
+Two calibration targets 2 and 8; choose x minimizing max(|x−2|,|x−8|).
+
+:::solution
+1. Constraints t≥x−2, t≥2−x, t≥x−8, t≥8−x.
+2. By 6=|8−2|≤|x−2|+|x−8|≤2t, t≥3.
+3. x=5,t=3 meets all four inequalities; this certifies global optimality.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+If t bounds only one error, the worst-case model is incorrect. Small or large penalties do not guarantee feasibility.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch1-l05-q1"
+prompt: "Optimal minimax x?"
+explain: "Midpoint of 2 and 8."
+```
+
+```quiz
+id: "opt-ch1-l05-q2"
+prompt: "Optimal minimax value?"
+explain: "Lower bound 3 attained."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch1-l05-q3"
+prompt: "For penalty example with ρ=9, constraint violation?"
+explain: "2/(1+9)=.2."
+```
+
+:::hint
+Use formula for penalized x.
+:::
+
+:::hint
+Subtract 2.
+:::
+
+:::solution
+2/(1+9)=.2.
+:::
+::::
+
+## Active review
+
+:::summary
+- Epigraph? t≥f(x), minimize t.
+- Equivalent? Known solution mapping and objective relation.
+- Soft penalty? May violate a hard constraint.
+:::
+
+```cards
+- id: opt-ch1-l05-c1
+  q: "Epigraph?"
+  a: "t≥f(x), minimize t."
+- id: opt-ch1-l05-c2
+  q: "Equivalent?"
+  a: "Known solution mapping and objective relation."
+- id: opt-ch1-l05-c3
+  q: "Soft penalty?"
+  a: "May violate a hard constraint."
+```
+
+## References and next steps
+
+- [Stanford EE364A revised slides, 4.2–4.7](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [Stanford EE364A revised slides, 4.14–4.18](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [Stanford SEE lecture 5, optimization problems](https://see.stanford.edu/materials/lsocoee364a/transcripts/ConvexOptimizationI-Lecture05.html)
+- Next: Recognizing linear, quadratic and discrete models.
+
+@@@ lesson
+slug: "linear-quadratic-and-discrete-models"
+chapter: "ch1"
+minutes: 50
+source_ref: "Stanford EE364A revised slides, 4.8–4.12; Stanford EE364A revised slides, 4.14–4.18; SciPy linprog API"
+concepts: ["linear-program","quadratic-program","integer-program","optimality-certificate"]
+requires: ["equivalent-reformulations-and-epigraphs"]
+@@@
+@@@ fa
+title: "تشخیص مدل خطی، درجه دوم و گسسته"
+summary: "آیا نام LP یا QP را از ظاهر یک معادله انتخاب می‌کنیم یا از کل مدل؟"
+objectives: ["نوع مدل را از توابع و دامنه تشخیص بده.","گواه بهینگی خطی مستقل بساز.","تفاوت حل پیوسته و تصمیم گسسته را توضیح بده."]
+@@@
+آیا نام LP یا QP را از ظاهر یک معادله انتخاب می‌کنیم یا از کل مدل؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch1-l06-p1"
+type: "tf"
+answer: false
+prompt: "هر QP مستقل از Q محدب است."
+explain: "برای هدف کمینه محدب، Q متقارن PSD شرط سراسری است."
+```
+
+:::reveal
+برای هدف کمینه محدب، Q متقارن PSD شرط سراسری است.
+:::
+::::
+
+## شهود و بررسی
+
+بودجه b را بین 6 و12 تغییر بده؛ تقاطع شدنی است و خط هم‌سود به کران 6+b می‌رسد. خارج این دامنه این فرمول تضمین ندارد.
+
+:::stage
+```widget plot
+id: "opt-ch1-l06-s1"
+fns: ["6-x","b-2*x","(6+b-3*x)/2","0"]
+x: [0,6]
+y: [0,8]
+params: {"b":[6,12,0.5,8]}
+points: [["b-6","12-b","Optimum"]]
+caption: "بودجه b را بین 6 و12 تغییر بده؛ تقاطع شدنی است و خط هم‌سود به کران 6+b می‌رسد. خارج این دامنه این فرمول تضمین ندارد."
+alt: "بودجه b را بین 6 و12 تغییر بده؛ تقاطع شدنی است و خط هم‌سود به کران 6+b می‌رسد. خارج این دامنه این فرمول تضمین ندارد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+LP با هدف خطی (یا affine) و قیود خطی/affine و متغیرهای پیوسته تعریف می‌شود. در QP، هدف $\frac12x^TQx+c^Tx+d$ و قیود affine هستند؛ Q را می‌توان با بخش متقارن جایگزین کرد، زیرا بخش پادمتقارن در فرم درجه دوم صفر است. اگر Q متقارن مثبت نیمه‌معین باشد، QP کمینه‌سازی محدب است؛ Q نامعین لزوماً محدب نیست و روی دامنه محدود باید با دقت تحلیل شود. قیود غیرخطی یا دامنه صحیح مدل را از LP پیوسته خارج می‌کند. در مدل منابع، از دو قید می‌گیریم $3x+2y=(x+y)+(2x+y)\le6+8=14$. نقطه (2,4) مقدار 14 دارد، پس بدون تکیه بر حل‌کننده سراسری بهینه است. چون برای رسیدن به حد 14 هر دو قید باید برابر شوند و دستگاه دو برابری جواب یکتا دارد، جواب یکتا است. این یک گواه خاصِ کران و دستیابی است، مقدمه دوگانگی؛ اثبات همه مسائل LP نیست. اگر قید صحیح بودن اضافه شود، بررسی گسسته جدا لازم است.
+:::
+
+## مثال حل‌شده
+
+::::example
+بودجه دوم از 8 به10 افزایش یابد؛ بودجه اول همان 6.
+
+:::solution
+1. کران 3x+2y≤16 با جمع دو قید.
+2. x+y=6 و2x+y=10؛ x=4، y=2؛ هر دو نامنفی‌اند.
+3. سود 16، افزایش 2 در این تغییر خاص. اگر بودجه دوم 13 شود این گواه لزوماً قابل دستیابی نیست، چون تقاطع y منفی دارد.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+LP نام الگوریتم نیست؛ Simplex و interior point روش‌های حل‌اند. گردکردن ریلکسیشن صحیح‌عدد ممکن است نامجاز یا زیر‌بهینه باشد.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch1-l06-q1"
+type: "numeric"
+answer: 14
+tol: 0.000001
+prompt: "کران سود مدل اولیه؟"
+explain: "6+8=14."
+```
+
+```quiz
+id: "opt-ch1-l06-q2"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "x بهینه وقتی بودجه دوم 10؟"
+explain: "10−6=4."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch1-l06-q3"
+type: "numeric"
+answer: 15
+tol: 0.000001
+prompt: "کران و مقدار قابل دستیابی برای بودجه دوم 9؟"
+explain: "تقاطع (3,3) و مقدار 15."
+```
+
+:::hint
+دو قید را جمع کن.
+:::
+
+:::hint
+تقاطع x+y=6 و2x+y=9 را بررسی کن.
+:::
+
+:::solution
+تقاطع (3,3) و مقدار 15.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- LP؟ هدف و قیود affine، دامنه پیوسته.
+- QP محدب؟ Q متقارن PSD، قیود affine.
+- گواه؟ کران معتبر همراه نقطه‌ای که آن را می‌گیرد.
+:::
+
+```cards
+- id: opt-ch1-l06-c1
+  kind: why
+  q: "LP؟"
+  a: "هدف و قیود affine، دامنه پیوسته."
+- id: opt-ch1-l06-c2
+  kind: apply
+  q: "QP محدب؟"
+  a: "Q متقارن PSD، قیود affine."
+- id: opt-ch1-l06-c3
+  kind: apply
+  q: "گواه؟"
+  a: "کران معتبر همراه نقطه‌ای که آن را می‌گیرد."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A revised slides, 4.8–4.12](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [Stanford EE364A revised slides, 4.14–4.18](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [SciPy linprog API](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html)
+- درس بعد: آزمایشگاه مدل‌سازی و اعتبارسنجی حل‌کننده.
+
+@@@ en
+title: "Recognizing linear, quadratic and discrete models"
+summary: "Do we classify LP or QP from a single equation or the entire model?"
+objectives: ["Classify models from functions and domains.","Construct an independent LP optimality certificate.","Distinguish continuous and discrete decisions."]
+@@@
+Do we classify LP or QP from a single equation or the entire model?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch1-l06-p1"
+prompt: "Every QP is convex regardless of Q."
+explain: "Symmetric PSD Q is the global convexity condition."
+```
+
+:::reveal
+Symmetric PSD Q is the global convexity condition.
+:::
+::::
+
+## Intuition and exploration
+
+Vary budget b from 6 to 12; intersection is feasible and objective line reaches bound 6+b. Formula is not guaranteed outside this range.
+
+:::stage
+```widget plot
+id: "opt-ch1-l06-s1"
+caption: "Vary budget b from 6 to 12; intersection is feasible and objective line reaches bound 6+b. Formula is not guaranteed outside this range."
+alt: "Vary budget b from 6 to 12; intersection is feasible and objective line reaches bound 6+b. Formula is not guaranteed outside this range."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+An LP has linear (or affine) objective and affine constraints with continuous variables. A QP has objective $\frac12x^TQx+c^Tx+d$ and affine constraints; Q may be replaced by its symmetric part since the skew part vanishes in a quadratic form. If symmetric Q is positive semidefinite, the minimization QP is convex; indefinite Q is not globally convex and restricted domains require care. Nonlinear constraints or integer domains take a model outside continuous LP. In the resource model, adding constraints yields $3x+2y=(x+y)+(2x+y)\le6+8=14$. Point (2,4) attains 14, hence is globally optimal independently of the solver. To attain 14 both inequalities must be equalities; the two-equation system has a unique solution, so the optimum is unique. This is a particular bound-and-attainment certificate, a preview of duality, not a proof for every LP. Adding integrality requires separate discrete reasoning.
+:::
+
+## Worked example
+
+::::example
+Second budget increases from 8 to 10; first remains 6.
+
+:::solution
+1. Adding constraints gives 3x+2y≤16.
+2. x+y=6 and 2x+y=10; x=4,y=2; nonnegative.
+3. Reward 16, increase 2 for this change. If budget becomes 13 the bound need not be attainable because the intersection has negative y.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+LP is not an algorithm; simplex and interior-point are solvers. Rounding an integer relaxation can be infeasible or suboptimal.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch1-l06-q1"
+prompt: "Reward bound for original model?"
+explain: "6+8=14."
+```
+
+```quiz
+id: "opt-ch1-l06-q2"
+prompt: "Optimal x when second budget is 10?"
+explain: "10−6=4."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch1-l06-q3"
+prompt: "Bound and attained value at second budget 9?"
+explain: "Intersection (3,3) gives 15."
+```
+
+:::hint
+Add both constraints.
+:::
+
+:::hint
+Check intersection x+y=6 and 2x+y=9.
+:::
+
+:::solution
+Intersection (3,3) gives 15.
+:::
+::::
+
+## Active review
+
+:::summary
+- LP? Affine objective and constraints, continuous variables.
+- Convex QP? Symmetric PSD Q and affine constraints.
+- Certificate? Valid bound plus a point attaining it.
+:::
+
+```cards
+- id: opt-ch1-l06-c1
+  q: "LP?"
+  a: "Affine objective and constraints, continuous variables."
+- id: opt-ch1-l06-c2
+  q: "Convex QP?"
+  a: "Symmetric PSD Q and affine constraints."
+- id: opt-ch1-l06-c3
+  q: "Certificate?"
+  a: "Valid bound plus a point attaining it."
+```
+
+## References and next steps
+
+- [Stanford EE364A revised slides, 4.8–4.12](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [Stanford EE364A revised slides, 4.14–4.18](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [SciPy linprog API](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html)
+- Next: Optimization modeling and solver validation lab.
+
+@@@ lesson
+slug: "optimization-modeling-and-solver-laboratory"
+chapter: "ch1"
+kind: "lab"
+minutes: 65
+source_ref: "Stanford EE364A revised slides, 4.14–4.18; SciPy linprog API"
+concepts: ["optimality-certificate","feasible-set","minimax","penalty-function"]
+requires: ["linear-quadratic-and-discrete-models"]
+@@@
+@@@ fa
+title: "آزمایشگاه مدل‌سازی و اعتبارسنجی حل‌کننده"
+summary: "اگر کتابخانه یک جواب بازگرداند، چگونه مستقل از پیام موفقیت آن را بررسی کنیم؟"
+objectives: ["صورت مسئله را به linprog منتقل کن.","وضعیت و مانده و کران را مستقل بررسی کن.","آزمون ناممکن و نامحدود و جریمه را بازتولید کن."]
+@@@
+اگر کتابخانه یک جواب بازگرداند، چگونه مستقل از پیام موفقیت آن را بررسی کنیم؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch1-l07-p1"
+type: "tf"
+answer: false
+prompt: "status ناممکن و نامحدود یک معنی دارند."
+explain: "یکی مجموعه تهی و دیگری هدف نامحدود در مجموعه شدنی است."
+```
+
+:::reveal
+یکی مجموعه تهی و دیگری هدف نامحدود در مجموعه شدنی است.
+:::
+::::
+
+## شهود و بررسی
+
+جدول اجرا را با کد و گواه‌های تحلیلی مقایسه کن.
+
+| آزمایش | نتیجه |
+|---|---|
+| B=8 | (2,4)، سود 14 |
+| B=10 | (4,2)، سود 16 |
+| minimax | (5,3) |
+| ناممکن / نامحدود | status 2 / 3 |
+| ρ=1,9,99 | نقض 1 / .2 / .02 |
+
+## تعریف و استدلال
+
+:::definition
+برای مدل منابع c=(3,2)، A=[[1,1],[2,1]] و b=(6,B)، ورودی SciPy linprog هدف −c و A_ub=A، b_ub=b، bounds=[(0,None),(0,None)] است. جهت کمینه‌سازی و حدود پیش‌فرض را صریح ثبت کن. قبل از استفاده x و fun، success/status را بررسی کن. سپس A@x≤b و x≥0 با تلرانس متناسب، سود c@x و مانده b−A@x را مستقل محاسبه کن؛ مقایسه با کران 6+B در B=8 و10 گواه است. برای minimax دو متغیر x آزاد و t≥0، هدف [0,1] و چهار سطر قید اپی‌گراف درس قبل را وارد کن؛ x نباید ناخواسته به مثبت محدود شود. دو مسئله مستقل x≤1 و x≥2 (ناممکن) و min −x با x≥0 (نامحدود) را اجرا کن؛ status 2 و3 را از هم جدا کن. برای جریمه ρ=1,9,99، نقض را تحلیلی بررسی کن؛ کاهش نقض برابر حل دقیق قید نیست. مثال‌ها مصنوعی‌اند و زمان اجرا یا کیفیت مدل واقعی آزموده نشده است.
+:::
+
+## مثال حل‌شده
+
+::::example
+نتایج ثبت‌شده:
+
+:::solution
+1. B=8، (2,4)، سود 14 و هر دو مانده صفر؛ B=10، (4,2)، سود 16 و مانده صفر.
+2. minimax: (x,t)=(5,3)، وضعیت‌های ناممکن 2 و نامحدود 3.
+3. ρ=1,9,99 به ترتیب نقض 1،.2،.02؛ همه assertionها موفق. برای تمرین مستقل B=5 و13 را حل و کران مناسب جدید اثبات کن.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+پیام موفقیت به‌تنهایی گواه سراسری برای مدل دلخواه نیست. خروجی عددی باید با فرض‌های مدل و مانده‌ها سازگار باشد.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch1-l07-q1"
+type: "numeric"
+answer: 16
+tol: 0.000001
+prompt: "سود ثبت‌شده برای B=10؟"
+explain: "16."
+```
+
+```quiz
+id: "opt-ch1-l07-q2"
+type: "numeric"
+answer: 3
+tol: 0.000001
+prompt: "مقدار minimax ثبت‌شده؟"
+explain: "3."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch1-l07-q3"
+type: "numeric"
+answer: 0.02
+tol: 0.000001
+prompt: "نقض برای ρ=99؟"
+explain: "2/100=.02."
+```
+
+:::hint
+از فرمول نقض 2/(1+ρ) استفاده کن.
+:::
+
+:::hint
+کاهش نقض به معنای صفر نیست.
+:::
+
+:::solution
+2/100=.02.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- اولین کنترل solver؟ success و status.
+- گواه مستقل؟ مانده، مقدار هدف و کران معتبر.
+- مقایسه؟ ثبت ورودی، نسخه، تلرانس و محدودیت.
+:::
+
+```cards
+- id: opt-ch1-l07-c1
+  kind: why
+  q: "اولین کنترل solver؟"
+  a: "success و status."
+- id: opt-ch1-l07-c2
+  kind: apply
+  q: "گواه مستقل؟"
+  a: "مانده، مقدار هدف و کران معتبر."
+- id: opt-ch1-l07-c3
+  kind: apply
+  q: "مقایسه؟"
+  a: "ثبت ورودی، نسخه، تلرانس و محدودیت."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A revised slides, 4.14–4.18](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [SciPy linprog API](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html)
+- کد آزمایشگاه: `labs/CH01-MODEL.py` و راهنمای `labs/CH01-MODEL.md`.
+- درس بعد: فصل ۲: محدب بودن.
+
+@@@ en
+title: "Optimization modeling and solver validation lab"
+summary: "If a library returns a solution, how can we validate it independently of the success message?"
+objectives: ["Translate model to linprog.","Independently verify status, slack and bound.","Reproduce infeasible, unbounded and penalty tests."]
+@@@
+If a library returns a solution, how can we validate it independently of the success message?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch1-l07-p1"
+prompt: "Infeasible and unbounded statuses mean the same thing."
+explain: "One is empty feasible set, the other unbounded objective on a feasible set."
+```
+
+:::reveal
+One is empty feasible set, the other unbounded objective on a feasible set.
+:::
+::::
+
+## Intuition and exploration
+
+Compare the recorded table against code and analytic certificates.
+
+| Experiment | Result |
+|---|---|
+| B=8 | (2,4), reward 14 |
+| B=10 | (4,2), reward 16 |
+| minimax | (5,3) |
+| infeasible / unbounded | status 2 / 3 |
+| ρ=1,9,99 | violation 1 / .2 / .02 |
+
+## Definition and reasoning
+
+:::definition
+For resource model c=(3,2), A=[[1,1],[2,1]], b=(6,B), SciPy linprog receives objective −c, A_ub=A, b_ub=b, bounds=[(0,None),(0,None)]. Explicitly record minimization sign and bounds. Check success/status before using x and fun. Then verify A@x≤b and x≥0 with appropriate tolerance, compute reward c@x and slack b−A@x independently; compare with bound 6+B for B=8 and 10. For minimax use free x, t≥0, objective [0,1] and four epigraph rows from prior lesson; x must not be accidentally restricted to positive values. Execute separate x≤1 and x≥2 (infeasible) and min −x with x≥0 (unbounded); distinguish statuses 2 and 3. For penalty ρ=1,9,99 check violation analytically; decreasing violation is not exact feasibility. Examples are synthetic, with no runtime or real model-quality test.
+:::
+
+## Worked example
+
+::::example
+Recorded results:
+
+:::solution
+1. B=8, (2,4), reward 14 and both slacks zero; B=10, (4,2), reward 16 and zero slacks.
+2. Minimax: (x,t)=(5,3); infeasible status 2 and unbounded status 3.
+3. ρ=1,9,99 violations 1,.2,.02; all assertions passed. Independently solve B=5 and 13 and prove appropriate new bounds.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A success message alone is not a global certificate for arbitrary models. Numerical results must match model assumptions and residuals.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch1-l07-q1"
+prompt: "Recorded reward for B=10?"
+explain: "16."
+```
+
+```quiz
+id: "opt-ch1-l07-q2"
+prompt: "Recorded minimax value?"
+explain: "3."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch1-l07-q3"
+prompt: "Violation for ρ=99?"
+explain: "2/100=.02."
+```
+
+:::hint
+Use violation formula 2/(1+ρ).
+:::
+
+:::hint
+Decreasing violation is not zero.
+:::
+
+:::solution
+2/100=.02.
+:::
+::::
+
+## Active review
+
+:::summary
+- First solver check? success and status.
+- Independent certificate? Residual, objective and valid bound.
+- Comparison? Record input, versions, tolerance and limitations.
+:::
+
+```cards
+- id: opt-ch1-l07-c1
+  q: "First solver check?"
+  a: "success and status."
+- id: opt-ch1-l07-c2
+  q: "Independent certificate?"
+  a: "Residual, objective and valid bound."
+- id: opt-ch1-l07-c3
+  q: "Comparison?"
+  a: "Record input, versions, tolerance and limitations."
+```
+
+## References and next steps
+
+- [Stanford EE364A revised slides, 4.14–4.18](https://web.stanford.edu/class/ee364a/lectures/problems.pdf)
+- [SciPy linprog API](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html)
+- Lab: `labs/CH01-MODEL.py` and guide `labs/CH01-MODEL.md`.
+- Next: Chapter 2: Convexity.
+

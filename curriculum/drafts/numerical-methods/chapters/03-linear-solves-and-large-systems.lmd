@@ -1,0 +1,2135 @@
+@@@ bundle
+version: 2
+course: "numerical-methods"
+@@@
+@@@ chapter
+slug: "ch3"
+position: 3
+source_ref: "FNC §§2.4–2.6, 2.9, 3.2–3.3, 8.6–8.8; Ohio State Ximera iterative systems"
+@@@
+@@@ fa
+title: "حل دستگاه خطی و دستگاه‌های بزرگ"
+summary: "عامل‌گیری مستقیم، روش تکراری، تنکی و پیش‌شرط‌گذاری با آزمایش مقایسه‌ای."
+@@@
+@@@ en
+title: "Linear solves and large systems"
+summary: "Direct factorization, iterations, sparsity and preconditioning with comparative lab."
+@@@
+@@@ lesson
+slug: "linear-systems-elimination-and-lu"
+chapter: "ch3"
+minutes: 55
+source_ref: "FNC §2.4 LU; FNC §2.5 efficiency"
+concepts: ["lu-factorization","triangular-solve","flop"]
+requires: ["matrix-norms-and-condition-number"]
+@@@
+@@@ fa
+title: "حذف گاوسی، تجزیه LU و هزینه محاسباتی"
+summary: "اگر یک ماتریس ثابت و صد بردار سمت راست داشته باشیم، آیا باید صد بار حذف گاوسی انجام دهیم؟"
+objectives: ["ضرایب حذف را در L ذخیره کن.","دستگاه مثلثی را با جایگذاری حل کن.","هزینه تجزیه را از هزینه حل مجدد جدا کن."]
+@@@
+اگر یک ماتریس ثابت و صد بردار سمت راست داشته باشیم، آیا باید صد بار حذف گاوسی انجام دهیم؟
+
+## پیش‌بینی
+
+:::predict[برای هر b جدید باید A را دوباره تجزیه کرد.]
+```quiz
+id: "ch3-l01-p1"
+type: "tf"
+answer: false
+prompt: "برای هر b جدید باید A را دوباره تجزیه کرد."
+explain: "اگر A ثابت باشد عامل‌ها قابل استفاده مجددند."
+```
+
+:::reveal
+اگر A ثابت باشد عامل‌ها قابل استفاده مجددند.
+:::
+:::
+
+## شهود و بررسی
+
+عمل سطر دوم منهای دو برابر سطر اول را انجام بده. محور دوم ۳ و سمت راست دوم ۶ می‌شود.
+
+:::stage
+```widget rowops
+id: "ch3-l01-s1"
+matrix: [[3,1,5],[6,5,16]]
+augment: true
+goal: "ref"
+script: ["add 2 1 -2"]
+caption: "عمل سطر دوم منهای دو برابر سطر اول را انجام بده. محور دوم ۳ و سمت راست دوم ۶ می‌شود."
+alt: "عمل سطر دوم منهای دو برابر سطر اول را انجام بده. محور دوم ۳ و سمت راست دوم ۶ می‌شود."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای ماتریس مربعی با محورهای ناصفر در حذف بدون جابه‌جایی، $A=LU$، L پایین‌مثلثی با قطر واحد و U بالامثلثی است. در گام k، $m_{ik}=a^{(k)}_{ik}/a^{(k)}_{kk}$ و برای i,j>k، $a^{(k+1)}_{ij}=a^{(k)}_{ij}-m_{ik}a^{(k)}_{kj}$. m در L ذخیره می‌شود. از $LUx=b$ ابتدا $Ly=b$ و سپس $Ux=y$ را حل می‌کنیم. جایگذاری پیشرو از سطر اول و پسرو از سطر آخر شروع می‌شود. هزینه اصلی حذف چگال تقریباً $2n^3/3$ عمل ممیز شناور و هر حل با دو عامل از مرتبه $O(n^2)$ است؛ قرارداد شمارش، ضرب و جمع را جدا می‌شمارد. برای چند b، عامل‌ها را بازاستفاده کن. تشکیل صریح معکوس برای یک حل لازم نیست. وجود وارون به تنهایی وجود LU بدون محورگیری را تضمین نمی‌کند.
+:::
+
+## مثال حل‌شده
+
+::::example
+A=[[3,1],[6,5]] و b=(5,16) را حل کن.
+
+:::solution
+1. m₂₁=6/3=2؛ U=[[3,1],[0,3]] و L=[[1,0],[2,1]].
+2. از Ly=b، y=(5,6).
+3. از Ux=y، x₂=2 و x₁=1. با A(1,2)=(5,16) کنترل کن.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+L و U را عنصر به عنصر ضرب نکن؛ ترتیب ضرب ماتریسی و قرارداد قطر واحد L مهم است.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l01-q1"
+type: "mcq"
+answer: 1
+prompt: "پس از A=LU، ابتدا چه دستگاهی حل می‌شود؟"
+choices: ["Ux=b","Ly=b","Lx=0"]
+explain: "Ly=b پیش از Ux=y حل می‌شود."
+```
+
+```quiz
+id: "ch3-l01-q2"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "ضریب حذف 6 زیر محور 3؟"
+explain: "۶÷۳=۲."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch3-l01-q3"
+type: "numeric"
+answer: 3
+tol: 0.000001
+prompt: "محور دوم ماتریس مثال پس از حذف؟"
+explain: "۵−۲×۱=۳."
+```
+
+:::hint
+ضریب حذف را حساب کن.
+:::
+:::hint
+از درایه دوم سطر دوم، دو برابر درایه متناظر سطر اول کم کن.
+:::
+
+:::solution
+۵−۲×۱=۳.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- فاکتور LU؟ A=LU با L پایین‌مثلثی واحد و U بالامثلثی.
+- حل بعد از تجزیه؟ Ly=b و سپس Ux=y.
+- هزینه چگال تجزیه؟ حدود 2n³/3 flop.
+:::
+
+```cards
+- id: ch3-l01-c1
+  kind: why
+  q: "فاکتور LU؟"
+  a: "A=LU با L پایین‌مثلثی واحد و U بالامثلثی."
+- id: ch3-l01-c2
+  kind: apply
+  q: "حل بعد از تجزیه؟"
+  a: "Ly=b و سپس Ux=y."
+- id: ch3-l01-c3
+  kind: apply
+  q: "هزینه چگال تجزیه؟"
+  a: "حدود 2n³/3 flop."
+```
+
+## منابع و ادامه
+
+- [FNC §2.4 LU](https://fncbook.com/lu/)
+- [FNC §2.5 efficiency](https://fncbook.com/efficiency/)
+- درس بعد: محورگیری جزئی و ضریب رشد.
+
+@@@ en
+title: "Gaussian elimination, LU and computational cost"
+summary: "With one matrix and a hundred right-hand sides, must we eliminate a hundred times?"
+objectives: ["Store elimination multipliers in L.","Solve triangular systems by substitution.","Separate factorization cost from repeated solves."]
+@@@
+With one matrix and a hundred right-hand sides, must we eliminate a hundred times?
+
+## Predict
+
+:::predict[Every new b requires refactorizing A.]
+```quiz
+id: "ch3-l01-p1"
+prompt: "Every new b requires refactorizing A."
+explain: "If A is fixed, reuse the factors."
+```
+
+:::reveal
+If A is fixed, reuse the factors.
+:::
+:::
+
+## Intuition and exploration
+
+Subtract twice the first row from the second. The second pivot becomes 3 and the second right-hand side 6.
+
+:::stage
+```widget rowops
+id: "ch3-l01-s1"
+caption: "Subtract twice the first row from the second. The second pivot becomes 3 and the second right-hand side 6."
+alt: "Subtract twice the first row from the second. The second pivot becomes 3 and the second right-hand side 6."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For a square matrix with nonzero pivots in elimination without row exchanges, $A=LU$, with unit lower triangular L and upper triangular U. At step k, $m_{ik}=a^{(k)}_{ik}/a^{(k)}_{kk}$ and for i,j>k, $a^{(k+1)}_{ij}=a^{(k)}_{ij}-m_{ik}a^{(k)}_{kj}$. Store m in L. From $LUx=b$, solve $Ly=b$ then $Ux=y$. Forward substitution starts at the first row, back substitution at the last. Dense elimination costs approximately $2n^3/3$ floating-point operations and each solve with the two factors is $O(n^2)$; multiplication and addition count separately. Reuse factors for multiple b. Explicit inversion is unnecessary for a solve. Invertibility alone does not guarantee unpivoted LU.
+:::
+
+## Worked example
+
+::::example
+Solve A=[[3,1],[6,5]] and b=(5,16).
+
+:::solution
+1. m₂₁=6/3=2; U=[[3,1],[0,3]] and L=[[1,0],[2,1]].
+2. Ly=b gives y=(5,6).
+3. Ux=y gives x₂=2 and x₁=1. Check A(1,2)=(5,16).
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not multiply L and U elementwise; matrix multiplication order and the unit-diagonal convention matter.
+:::
+
+## Checks
+
+```quiz
+id: "ch3-l01-q1"
+prompt: "After A=LU, which system is solved first?"
+choices: ["Ux=b","Ly=b","Lx=0"]
+explain: "Solve Ly=b before Ux=y."
+```
+
+```quiz
+id: "ch3-l01-q2"
+prompt: "Multiplier for eliminating 6 below pivot 3?"
+explain: "6/3=2."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch3-l01-q3"
+prompt: "Second pivot of the worked matrix after elimination?"
+explain: "5−2×1=3."
+```
+
+:::hint
+Compute the multiplier.
+:::
+:::hint
+Subtract twice the first-row entry from the corresponding second-row entry.
+:::
+
+:::solution
+5−2×1=3.
+:::
+::::
+
+## Active review
+
+:::summary
+- LU factorization? A=LU with unit lower L and upper U.
+- Solve after factorization? Ly=b, then Ux=y.
+- Dense factorization cost? About 2n³/3 flops.
+:::
+
+```cards
+- id: ch3-l01-c1
+  q: "LU factorization?"
+  a: "A=LU with unit lower L and upper U."
+- id: ch3-l01-c2
+  q: "Solve after factorization?"
+  a: "Ly=b, then Ux=y."
+- id: ch3-l01-c3
+  q: "Dense factorization cost?"
+  a: "About 2n³/3 flops."
+```
+
+## References and next steps
+
+- [FNC §2.4 LU](https://fncbook.com/lu/)
+- [FNC §2.5 efficiency](https://fncbook.com/efficiency/)
+- Next: Partial pivoting and growth factor.
+
+@@@ lesson
+slug: "pivoting-and-growth-factor"
+chapter: "ch3"
+minutes: 50
+source_ref: "FNC §2.4 LU; FNC §2.6 pivoting"
+concepts: ["partial-pivoting","permutation-matrix","growth-factor"]
+requires: ["linear-systems-elimination-and-lu","algorithm-stability-and-equivalent-formulas"]
+@@@
+@@@ fa
+title: "محورگیری جزئی و ضریب رشد"
+summary: "محور بسیار کوچک ممکن است حتی در دستگاه خوش‌شرط باعث از دست رفتن جواب شود."
+objectives: ["محور را با بیشترین قدر مطلق ستون فعال انتخاب کن.","قرارداد PA=LU را حفظ کن.","ضریب رشد را از عدد شرط تفکیک کن."]
+@@@
+محور بسیار کوچک ممکن است حتی در دستگاه خوش‌شرط باعث از دست رفتن جواب شود.
+
+## پیش‌بینی
+
+:::predict[محورگیری جزئی همیشه عدد شرط مسئله را کوچک می‌کند.]
+```quiz
+id: "ch3-l02-p1"
+type: "tf"
+answer: false
+prompt: "محورگیری جزئی همیشه عدد شرط مسئله را کوچک می‌کند."
+explain: "جابه‌جایی سطر متعامد عدد شرط ۲ را تغییر نمی‌دهد."
+```
+
+:::reveal
+جابه‌جایی سطر متعامد عدد شرط ۲ را تغییر نمی‌دهد.
+:::
+:::
+
+## شهود و بررسی
+
+ε را در مدل حقیقی کوچک کن؛ ضرایب حذف ۱/ε و ε را مقایسه کن. این نمودار شبیه‌ساز گردکردن نیست.
+
+:::stage
+```widget plot
+id: "ch3-l02-s1"
+fns: ["1/x","x"]
+x: [0.05,1]
+y: [0,21]
+params: {"e":[0.05,1,0.05,0.1]}
+points: [["e","1/e","No swap"],["e","e","Swap"]]
+caption: "ε را در مدل حقیقی کوچک کن؛ ضرایب حذف ۱/ε و ε را مقایسه کن. این نمودار شبیه‌ساز گردکردن نیست."
+alt: "ε را در مدل حقیقی کوچک کن؛ ضرایب حذف ۱/ε و ε را مقایسه کن. این نمودار شبیه‌ساز گردکردن نیست."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+در محورگیری جزئی، در مرحله k سطر p با بیشترین $|a^{(k)}_{pk}|$ برای p≥k انتخاب و با سطر k عوض می‌شود؛ اگر همه صفر باشند، محور معتبر نیست. با قرارداد $PA=LU$، سمت راست نیز به Pb تبدیل می‌شود. در پیاده‌سازی عامل L، ضرایب مراحل قبلی سطرهای تعویض‌شده نیز باید عوض شوند. در حساب دقیق، ضرایب حذف پس از انتخاب محور حداکثر قدرمطلق ۱ دارند. ضریب رشد $\rho=\max_{i,j,k}|a^{(k)}_{ij}|/\max_{i,j}|a_{ij}|$ روی درایه‌های فعال حذف (شامل ورودی و U) تعریف می‌شود، نه ضرایب ذخیره‌شده L. رشد بزرگ می‌تواند خطای پسرو را تشدید کند؛ pivoting جزئی معمولاً مؤثر است ولی تضمین رشد کوچک در همه ماتریس‌ها ندارد. محور صفر با آستانه مطلق دلخواه برای تشخیص عددی تکینی یکی نیست؛ مقیاس و شرط مسئله مهم‌اند.
+:::
+
+## مثال حل‌شده
+
+::::example
+A=[[ε,1],[1,1]] و b=(1,2)، ε=10⁻²⁰ را در نظر بگیر.
+
+:::solution
+1. بدون تعویض، m=1/ε=10²⁰ و تفریق‌های بزرگ ایجاد می‌شود.
+2. با تعویض دو سطر، محور ۱ و ضریب حذف ε است.
+3. در آزمایش binary64، فرم بدون محورگیری [0,1] و فرم محورگیری‌شده [1,1] می‌دهد؛ مرجع حقیقی x₁=1/(1−ε)، x₂=2−x₁ است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+محورگیری جایگزین تحلیل عدد شرط نیست. یک مسئله بدشرط حتی با عامل‌گیری پایدار می‌تواند خطای پیشرو بزرگ داشته باشد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l02-q1"
+type: "mcq"
+answer: 2
+prompt: "در ستون فعال (−2,5,−8) کدام محور؟"
+choices: ["−۲","۵","−۸"]
+explain: "بیشترین قدرمطلق ۸ است."
+```
+
+```quiz
+id: "ch3-l02-q2"
+type: "numeric"
+answer: 0.1
+tol: 0.000001
+prompt: "برای ε=0.1، ضریب حذف بعد از تعویض مثال؟"
+explain: "ε/1=0.1."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch3-l02-q3"
+type: "numeric"
+answer: 20
+tol: 0.000001
+prompt: "برای ε=0.05، ضریب حذف بدون تعویض؟"
+explain: "1/0.05=20."
+```
+
+:::hint
+محور اول ε است.
+:::
+:::hint
+درایه زیر محور ۱ را بر ε تقسیم کن.
+:::
+
+:::solution
+1/0.05=20.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- محورگیری جزئی؟ بیشترین قدرمطلق ستون فعال.
+- قرارداد؟ PA=LU و حل با Pb.
+- ضریب رشد؟ بیشترین درایه طی حذف تقسیم بر بیشترین درایه ورودی.
+:::
+
+```cards
+- id: ch3-l02-c1
+  kind: why
+  q: "محورگیری جزئی؟"
+  a: "بیشترین قدرمطلق ستون فعال."
+- id: ch3-l02-c2
+  kind: apply
+  q: "قرارداد؟"
+  a: "PA=LU و حل با Pb."
+- id: ch3-l02-c3
+  kind: apply
+  q: "ضریب رشد؟"
+  a: "بیشترین درایه طی حذف تقسیم بر بیشترین درایه ورودی."
+```
+
+## منابع و ادامه
+
+- [FNC §2.4 LU](https://fncbook.com/lu/)
+- [FNC §2.6 pivoting](https://fncbook.com/pivoting/)
+- درس بعد: تجزیه Cholesky و دستگاه مثبت معین.
+
+@@@ en
+title: "Partial pivoting and growth factor"
+summary: "A tiny pivot can destroy accuracy even for a well-conditioned system."
+objectives: ["Select the largest-magnitude pivot in the active column.","Maintain the PA=LU convention.","Distinguish growth factor from condition number."]
+@@@
+A tiny pivot can destroy accuracy even for a well-conditioned system.
+
+## Predict
+
+:::predict[Partial pivoting always reduces problem conditioning.]
+```quiz
+id: "ch3-l02-p1"
+prompt: "Partial pivoting always reduces problem conditioning."
+explain: "Orthogonal row permutation preserves the 2-norm condition number."
+```
+
+:::reveal
+Orthogonal row permutation preserves the 2-norm condition number.
+:::
+:::
+
+## Intuition and exploration
+
+Reduce ε in the real model; compare multipliers 1/ε and ε. This graph is not a rounding simulator.
+
+:::stage
+```widget plot
+id: "ch3-l02-s1"
+caption: "Reduce ε in the real model; compare multipliers 1/ε and ε. This graph is not a rounding simulator."
+alt: "Reduce ε in the real model; compare multipliers 1/ε and ε. This graph is not a rounding simulator."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Partial pivoting at step k swaps row k with a row p≥k maximizing $|a^{(k)}_{pk}|$; an all-zero active column has no valid pivot. With convention $PA=LU$, transform b to Pb. When storing L, also swap previously computed multipliers in the exchanged rows. In exact arithmetic the new elimination multipliers have magnitude at most one. Define growth $\rho=\max_{i,j,k}|a^{(k)}_{ij}|/\max_{i,j}|a_{ij}|$ over active elimination entries including input and U, not stored L multipliers. Large growth may worsen backward error. Partial pivoting is usually effective but does not guarantee small growth for every matrix. An exactly zero pivot and an arbitrary absolute threshold for numerical singularity are different; scale and conditioning matter.
+:::
+
+## Worked example
+
+::::example
+Consider A=[[ε,1],[1,1]], b=(1,2), ε=10⁻²⁰.
+
+:::solution
+1. Without swapping, m=1/ε=10²⁰ and large subtractions arise.
+2. Swap the rows: pivot is 1 and multiplier ε.
+3. In the binary64 experiment, unpivoted gives [0,1] and pivoted [1,1]; real reference is x₁=1/(1−ε), x₂=2−x₁.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Pivoting does not replace conditioning analysis. An ill-conditioned problem may have large forward error even with a stable factorization.
+:::
+
+## Checks
+
+```quiz
+id: "ch3-l02-q1"
+prompt: "Which pivot in active column (−2,5,−8)?"
+choices: ["−2","5","−8"]
+explain: "Largest magnitude is 8."
+```
+
+```quiz
+id: "ch3-l02-q2"
+prompt: "For ε=0.1, multiplier after swapping in the example?"
+explain: "ε/1=0.1."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch3-l02-q3"
+prompt: "For ε=0.05, multiplier without swap?"
+explain: "1/0.05=20."
+```
+
+:::hint
+The first pivot is ε.
+:::
+:::hint
+Divide the entry one below it by ε.
+:::
+
+:::solution
+1/0.05=20.
+:::
+::::
+
+## Active review
+
+:::summary
+- Partial pivoting? Largest magnitude in active column.
+- Convention? PA=LU and solve with Pb.
+- Growth factor? Largest elimination entry over largest input entry.
+:::
+
+```cards
+- id: ch3-l02-c1
+  q: "Partial pivoting?"
+  a: "Largest magnitude in active column."
+- id: ch3-l02-c2
+  q: "Convention?"
+  a: "PA=LU and solve with Pb."
+- id: ch3-l02-c3
+  q: "Growth factor?"
+  a: "Largest elimination entry over largest input entry."
+```
+
+## References and next steps
+
+- [FNC §2.4 LU](https://fncbook.com/lu/)
+- [FNC §2.6 pivoting](https://fncbook.com/pivoting/)
+- Next: Cholesky and positive definite systems.
+
+@@@ lesson
+slug: "cholesky-and-positive-definite-systems"
+chapter: "ch3"
+minutes: 50
+source_ref: "FNC §2.9 structure"
+concepts: ["spd-matrix","cholesky-factorization","triangular-solve"]
+requires: ["linear-systems-elimination-and-lu"]
+@@@
+@@@ fa
+title: "تجزیه Cholesky و دستگاه مثبت معین"
+summary: "ساختار متقارن مثبت معین چگونه هزینه حل را کاهش می‌دهد؟"
+objectives: ["شرط SPD را تشخیص بده.","عامل Cholesky دوبعدی را محاسبه کن.","شکست عامل‌گیری و محدودیت آن را توضیح بده."]
+@@@
+ساختار متقارن مثبت معین چگونه هزینه حل را کاهش می‌دهد؟
+
+## پیش‌بینی
+
+:::predict[هر ماتریس متقارن دارای Cholesky حقیقی با قطر مثبت است.]
+```quiz
+id: "ch3-l03-p1"
+type: "tf"
+answer: false
+prompt: "هر ماتریس متقارن دارای Cholesky حقیقی با قطر مثبت است."
+explain: "شرط مثبت معین نیز لازم است."
+```
+
+:::reveal
+شرط مثبت معین نیز لازم است.
+:::
+:::
+
+## شهود و بررسی
+
+فرم درجه دوم مثال روی بردار (x,1) را با کامل کردن مربع مقایسه کن؛ مقدار همیشه حداقل ۴ است. بردارهای با مؤلفه دوم صفر را جدا بررسی کن.
+
+:::stage
+```widget plot
+id: "ch3-l03-s1"
+fns: ["9*x^2+6*x+5","9*(x+1/3)^2+4"]
+x: [-2,2]
+y: [0,55]
+params: {"k":[-2,2,0.25,0]}
+points: [["k","9*k^2+6*k+5","P"]]
+caption: "فرم درجه دوم مثال روی بردار (x,1) را با کامل کردن مربع مقایسه کن؛ مقدار همیشه حداقل ۴ است. بردارهای با مؤلفه دوم صفر را جدا بررسی کن."
+alt: "فرم درجه دوم مثال روی بردار (x,1) را با کامل کردن مربع مقایسه کن؛ مقدار همیشه حداقل ۴ است. بردارهای با مؤلفه دوم صفر را جدا بررسی کن."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای ماتریس حقیقی متقارن مثبت معین، $x^TAx>0$ برای هر x ناصفر. در حساب دقیق عامل یکتای پایین‌مثلثی با قطر مثبت $A=LL^T$ وجود دارد. از مقایسه درایه‌ها، $l_{jj}=\sqrt{a_{jj}-\sum_{k<j}l_{jk}^2}$ و برای i>j، $l_{ij}=(a_{ij}-\sum_{k<j}l_{ik}l_{jk})/l_{jj}$. حل با Ly=b و Lᵀx=y انجام می‌شود. هزینه چگال حدود n³/3 flop است؛ تقریباً نصف LU عمومی. در حساب دقیق ماتریس متقارن نامثبت‌معین در گام رادیکال یا تقسیم شکست می‌خورد؛ در float، گردکردن نزدیک مرز مثبت‌معین بودن اثر دارد و کتابخانه ممکن است فقط یک نیمه ماتریس را بخواند، پس تقارن را نیز کنترل کن. برای A= XᵀX، مثبت‌معین بودن نیاز به رتبه ستونی کامل X دارد.
+:::
+
+## مثال حل‌شده
+
+::::example
+A=[[9,3],[3,5]] را تجزیه کن.
+
+:::solution
+1. l₁₁=√9=3.
+2. l₂₁=3/3=1؛ l₂₂=√(5−1)=2.
+3. L=[[3,0],[1,2]]؛ ضرب LLᵀ دقیقاً A است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+متقارن بودن کافی نیست: [[1,2],[2,1]] برای بردار (1,−1) فرم درجه دوم منفی دارد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l03-q1"
+type: "mcq"
+answer: 1
+prompt: "هزینه اصلی Cholesky چگال نسبت به LU چگال؟"
+choices: ["دو برابر","تقریباً نصف","یکسان"]
+explain: "n³/3 در برابر 2n³/3."
+```
+
+```quiz
+id: "ch3-l03-q2"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "l₂₂ در مثال؟"
+explain: "√(5−1)=2."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch3-l03-q3"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "برای A=[[4,2],[2,17]]، l₂₂؟"
+explain: "l₁₁=2، l₂₁=1؛ √16=4."
+```
+
+:::hint
+l₁₁ و l₂₁ را به‌ترتیب حساب کن.
+:::
+:::hint
+از ۱۷ مربع l₂₁ را کم و ریشه بگیر.
+:::
+
+:::solution
+l₁₁=2، l₂₁=1؛ √16=4.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- SPD؟ متقارن و xᵀAx>0 برای x ناصفر.
+- فرم Cholesky؟ A=LLᵀ با قطر مثبت.
+- هزینه اصلی؟ n³/3 flop.
+:::
+
+```cards
+- id: ch3-l03-c1
+  kind: why
+  q: "SPD؟"
+  a: "متقارن و xᵀAx>0 برای x ناصفر."
+- id: ch3-l03-c2
+  kind: apply
+  q: "فرم Cholesky؟"
+  a: "A=LLᵀ با قطر مثبت."
+- id: ch3-l03-c3
+  kind: apply
+  q: "هزینه اصلی؟"
+  a: "n³/3 flop."
+```
+
+## منابع و ادامه
+
+- [FNC §2.9 structure](https://fncbook.com/structure/)
+- درس بعد: QR، کمترین مربعات و بدشرطی.
+
+@@@ en
+title: "Cholesky and positive definite systems"
+summary: "How does symmetric positive definiteness reduce solve cost?"
+objectives: ["Recognize the SPD requirement.","Compute a 2D Cholesky factor.","Explain failure and its limitations."]
+@@@
+How does symmetric positive definiteness reduce solve cost?
+
+## Predict
+
+:::predict[Every symmetric matrix has a real positive-diagonal Cholesky factor.]
+```quiz
+id: "ch3-l03-p1"
+prompt: "Every symmetric matrix has a real positive-diagonal Cholesky factor."
+explain: "Positive definiteness is also required."
+```
+
+:::reveal
+Positive definiteness is also required.
+:::
+:::
+
+## Intuition and exploration
+
+Compare the quadratic form on (x,1) with its completed square; its minimum is 4. Check vectors with second coordinate zero separately.
+
+:::stage
+```widget plot
+id: "ch3-l03-s1"
+caption: "Compare the quadratic form on (x,1) with its completed square; its minimum is 4. Check vectors with second coordinate zero separately."
+alt: "Compare the quadratic form on (x,1) with its completed square; its minimum is 4. Check vectors with second coordinate zero separately."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+A real symmetric positive definite matrix satisfies $x^TAx>0$ for every nonzero x. In exact arithmetic it has a unique lower triangular factor with positive diagonal, $A=LL^T$. Comparing entries gives $l_{jj}=\sqrt{a_{jj}-\sum_{k<j}l_{jk}^2}$ and for i>j, $l_{ij}=(a_{ij}-\sum_{k<j}l_{ik}l_{jk})/l_{jj}$. Solve Ly=b then Lᵀx=y. Dense cost is about n³/3 flops, roughly half general LU. In exact arithmetic a symmetric non-SPD input fails at a root or division; in float, rounding near the definiteness boundary matters and a library may read only one triangle, so check symmetry too. A=XᵀX is positive definite only if X has full column rank.
+:::
+
+## Worked example
+
+::::example
+Factor A=[[9,3],[3,5]].
+
+:::solution
+1. l₁₁=√9=3.
+2. l₂₁=3/3=1; l₂₂=√(5−1)=2.
+3. L=[[3,0],[1,2]]; LLᵀ reconstructs A exactly.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Symmetry alone is insufficient: [[1,2],[2,1]] has negative quadratic form for (1,−1).
+:::
+
+## Checks
+
+```quiz
+id: "ch3-l03-q1"
+prompt: "Leading dense Cholesky cost relative to dense LU?"
+choices: ["Twice","About half","Equal"]
+explain: "n³/3 versus 2n³/3."
+```
+
+```quiz
+id: "ch3-l03-q2"
+prompt: "l₂₂ in the example?"
+explain: "√(5−1)=2."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch3-l03-q3"
+prompt: "For A=[[4,2],[2,17]], find l₂₂."
+explain: "l₁₁=2, l₂₁=1; √16=4."
+```
+
+:::hint
+Compute l₁₁ then l₂₁.
+:::
+:::hint
+Subtract l₂₁ squared from 17 and take the root.
+:::
+
+:::solution
+l₁₁=2, l₂₁=1; √16=4.
+:::
+::::
+
+## Active review
+
+:::summary
+- SPD? Symmetric and xᵀAx>0 for nonzero x.
+- Cholesky form? A=LLᵀ with positive diagonal.
+- Leading cost? n³/3 flops.
+:::
+
+```cards
+- id: ch3-l03-c1
+  q: "SPD?"
+  a: "Symmetric and xᵀAx>0 for nonzero x."
+- id: ch3-l03-c2
+  q: "Cholesky form?"
+  a: "A=LLᵀ with positive diagonal."
+- id: ch3-l03-c3
+  q: "Leading cost?"
+  a: "n³/3 flops."
+```
+
+## References and next steps
+
+- [FNC §2.9 structure](https://fncbook.com/structure/)
+- Next: QR, least squares and conditioning.
+
+@@@ lesson
+slug: "qr-least-squares-and-conditioning"
+chapter: "ch3"
+minutes: 55
+source_ref: "FNC §3.2 normal equations; FNC §3.3 QR"
+concepts: ["qr-factorization","least-squares","normal-equations","orthonormal-columns"]
+requires: ["matrix-norms-and-condition-number","cholesky-and-positive-definite-systems"]
+@@@
+@@@ fa
+title: "QR، کمترین مربعات و بدشرطی"
+summary: "در رگرسیون، تشکیل XᵀX ممکن است عدد شرط را مربع کند؛ چگونه بدون این کار برازش انجام دهیم؟"
+objectives: ["کمترین مربعات با رتبه ستونی کامل را از QR استخراج کن.","مربع شدن عدد شرط را با مقادیر منفرد توضیح بده.","رتبه ناقص را از مسئله تمام‌رتبه جدا کن."]
+@@@
+در رگرسیون، تشکیل XᵀX ممکن است عدد شرط را مربع کند؛ چگونه بدون این کار برازش انجام دهیم؟
+
+## پیش‌بینی
+
+:::predict[تشکیل معادلات نرمال عدد شرط ۲ را همیشه بدون تغییر نگه می‌دارد.]
+```quiz
+id: "ch3-l04-p1"
+type: "tf"
+answer: false
+prompt: "تشکیل معادلات نرمال عدد شرط ۲ را همیشه بدون تغییر نگه می‌دارد."
+explain: "در رتبه کامل آن را مربع می‌کند."
+```
+
+:::reveal
+در رتبه کامل آن را مربع می‌کند.
+:::
+:::
+
+## شهود و بررسی
+
+k را عدد شرط X بگیر. رشد k و k² را مقایسه کن؛ فرض رتبه ستونی کامل برقرار است.
+
+:::stage
+```widget plot
+id: "ch3-l04-s1"
+fns: ["x","x^2"]
+x: [1,20]
+y: [0,400]
+params: {"k":[1,20,1,10]}
+points: [["k","k","X"],["k","k^2","Gram"]]
+caption: "k را عدد شرط X بگیر. رشد k و k² را مقایسه کن؛ فرض رتبه ستونی کامل برقرار است."
+alt: "k را عدد شرط X بگیر. رشد k و k² را مقایسه کن؛ فرض رتبه ستونی کامل برقرار است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای X∈R^{m×n} با m≥n و رتبه ستونی کامل، QR نازک $X=QR$ با $Q^TQ=I_n$ و R مربعی مثلثی وارون‌پذیر است. تجزیه متعامد $b=QQ^Tb+(I-QQ^T)b$ نتیجه می‌دهد $\|X\beta-b\|_2^2=\|R\beta-Q^Tb\|_2^2+\|(I-QQ^T)b\|_2^2$. پس $R\beta=Q^Tb$ و باقیمانده بر ستون‌های X عمود است. معادلات نرمال $X^TX\beta=X^Tb$ همان جواب دقیق را دارند، اما مقادیر ویژه XᵀX مربع مقادیر منفرد X هستند؛ $\kappa_2(X^TX)=\kappa_2(X)^2$ برای رتبه کامل. QR با بازتاب‌های Householder معمولاً انتخاب پایدارتری از تشکیل صریح معادلات نرمال است. در رتبه ناقص R وارون‌پذیر نیست؛ QR با محورگیری ستونی یا SVD با آستانه رتبه و هدف کمینه‌نرم بررسی می‌شود. عدد شرط X تمام حساسیت کمترین مربعات با باقیمانده غیرصفر را به تنهایی توصیف نمی‌کند.
+:::
+
+## مثال حل‌شده
+
+::::example
+X دارای ستون‌های (1,1,1) و (−1,0,1)، b=(0,2,4).
+
+:::solution
+1. ستون‌ها عمودند؛ طول‌ها √3 و √2، پس R=diag(√3,√2) با Q نرمال‌شده.
+2. Qᵀb=(6/√3,4/√2).
+3. β=(2,2)، باقیمانده صفر؛ خط y=2+2t.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+QR رتبه از دست رفته را جادو نمی‌کند و تشکیل XᵀX در همه موارد نامعتبر نیست؛ انتخاب روش به دقت و ساختار بستگی دارد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l04-q1"
+type: "mcq"
+answer: 2
+prompt: "دستگاه QR نازک برای کمترین مربعات تمام‌رتبه؟"
+choices: ["Qβ=b","Rβ=b","Rβ=Qᵀb"]
+explain: "Rβ=Qᵀb."
+```
+
+```quiz
+id: "ch3-l04-q2"
+type: "numeric"
+answer: 10000
+tol: 0.000001
+prompt: "اگر κ₂(X)=100، κ₂(XᵀX)؟"
+explain: "100²=10000."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch3-l04-q3"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "شیب خط برازش در مثال؟"
+explain: "مولفه دوم β برابر ۲ است."
+```
+
+:::hint
+ستون دوم داده t را نمایش می‌دهد.
+:::
+:::hint
+ضریب ستون دوم را از β بخوان.
+:::
+
+:::solution
+مولفه دوم β برابر ۲ است.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- QR نازک؟ X=QR با QᵀQ=I.
+- حل تمام‌رتبه؟ Rβ=Qᵀb.
+- شرط معادلات نرمال؟ κ₂(X)² در رتبه کامل.
+:::
+
+```cards
+- id: ch3-l04-c1
+  kind: why
+  q: "QR نازک؟"
+  a: "X=QR با QᵀQ=I."
+- id: ch3-l04-c2
+  kind: apply
+  q: "حل تمام‌رتبه؟"
+  a: "Rβ=Qᵀb."
+- id: ch3-l04-c3
+  kind: apply
+  q: "شرط معادلات نرمال؟"
+  a: "κ₂(X)² در رتبه کامل."
+```
+
+## منابع و ادامه
+
+- [FNC §3.2 normal equations](https://fncbook.com/normaleqns/)
+- [FNC §3.3 QR](https://fncbook.com/qr/)
+- درس بعد: ژاکوبی، گاوس–سایدل و همگرایی.
+
+@@@ en
+title: "QR, least squares and conditioning"
+summary: "In regression, forming XᵀX can square the condition number. How can we fit without forming it?"
+objectives: ["Derive full-column-rank least squares via QR.","Explain squared conditioning with singular values.","Distinguish rank-deficient from full-rank problems."]
+@@@
+In regression, forming XᵀX can square the condition number. How can we fit without forming it?
+
+## Predict
+
+:::predict[Forming normal equations always preserves the 2-norm condition number.]
+```quiz
+id: "ch3-l04-p1"
+prompt: "Forming normal equations always preserves the 2-norm condition number."
+explain: "At full rank it squares it."
+```
+
+:::reveal
+At full rank it squares it.
+:::
+:::
+
+## Intuition and exploration
+
+Treat k as the condition number of X. Compare k and k² under full column rank.
+
+:::stage
+```widget plot
+id: "ch3-l04-s1"
+caption: "Treat k as the condition number of X. Compare k and k² under full column rank."
+alt: "Treat k as the condition number of X. Compare k and k² under full column rank."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For X∈R^{m×n} with m≥n and full column rank, thin QR $X=QR$ has $Q^TQ=I_n$ and square invertible triangular R. Orthogonal decomposition $b=QQ^Tb+(I-QQ^T)b$ gives $\|X\beta-b\|_2^2=\|R\beta-Q^Tb\|_2^2+\|(I-QQ^T)b\|_2^2$. Thus $R\beta=Q^Tb$ and residual is orthogonal to the columns of X. Normal equations $X^TX\beta=X^Tb$ give the same exact solution, but eigenvalues of XᵀX are squared singular values of X; $\kappa_2(X^TX)=\kappa_2(X)^2$ at full rank. Householder QR is usually numerically preferable to explicitly forming normal equations. With rank deficiency, R is not invertible; consider column-pivoted QR or SVD, a rank threshold and a minimum-norm objective. Conditioning of X alone does not describe all sensitivity of least squares with nonzero residual.
+:::
+
+## Worked example
+
+::::example
+X columns (1,1,1) and (−1,0,1), b=(0,2,4).
+
+:::solution
+1. Columns are orthogonal; lengths √3 and √2, so R=diag(√3,√2) with normalized Q.
+2. Qᵀb=(6/√3,4/√2).
+3. β=(2,2), zero residual; line y=2+2t.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+QR cannot magically restore lost rank, and forming XᵀX is not universally invalid; method choice depends on accuracy and structure.
+:::
+
+## Checks
+
+```quiz
+id: "ch3-l04-q1"
+prompt: "Thin QR system for full-rank least squares?"
+choices: ["Qβ=b","Rβ=b","Rβ=Qᵀb"]
+explain: "Rβ=Qᵀb."
+```
+
+```quiz
+id: "ch3-l04-q2"
+prompt: "If κ₂(X)=100, κ₂(XᵀX)?"
+explain: "100²=10000."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch3-l04-q3"
+prompt: "Slope of the fitted line in the example?"
+explain: "Second component of β is 2."
+```
+
+:::hint
+The second column represents t.
+:::
+:::hint
+Read its coefficient from β.
+:::
+
+:::solution
+Second component of β is 2.
+:::
+::::
+
+## Active review
+
+:::summary
+- Thin QR? X=QR with QᵀQ=I.
+- Full-rank solve? Rβ=Qᵀb.
+- Normal equation conditioning? κ₂(X)² at full rank.
+:::
+
+```cards
+- id: ch3-l04-c1
+  q: "Thin QR?"
+  a: "X=QR with QᵀQ=I."
+- id: ch3-l04-c2
+  q: "Full-rank solve?"
+  a: "Rβ=Qᵀb."
+- id: ch3-l04-c3
+  q: "Normal equation conditioning?"
+  a: "κ₂(X)² at full rank."
+```
+
+## References and next steps
+
+- [FNC §3.2 normal equations](https://fncbook.com/normaleqns/)
+- [FNC §3.3 QR](https://fncbook.com/qr/)
+- Next: Jacobi, Gauss–Seidel and convergence.
+
+@@@ lesson
+slug: "jacobi-gauss-seidel-and-convergence"
+chapter: "ch3"
+minutes: 55
+source_ref: "Ohio State Ximera: iterative linear systems; FNC §2.9 structure"
+concepts: ["jacobi-iteration","gauss-seidel","spectral-radius","diagonal-dominance"]
+requires: ["linear-systems-elimination-and-lu","forward-and-backward-error"]
+@@@
+@@@ fa
+title: "ژاکوبی، گاوس–سایدل و همگرایی"
+summary: "آیا باید تمام مولفه‌های جواب را هم‌زمان اصلاح کنیم یا از تازه‌ترین مقادیر استفاده کنیم؟"
+objectives: ["فرمول دو تکرار را بنویس.","شعاع طیفی را به همگرایی ربط بده.","شرط توقف باقیمانده را از خطای جواب جدا کن."]
+@@@
+آیا باید تمام مولفه‌های جواب را هم‌زمان اصلاح کنیم یا از تازه‌ترین مقادیر استفاده کنیم؟
+
+## پیش‌بینی
+
+:::predict[SPD به تنهایی همگرایی ژاکوبی معمول را تضمین می‌کند.]
+```quiz
+id: "ch3-l05-p1"
+type: "tf"
+answer: false
+prompt: "SPD به تنهایی همگرایی ژاکوبی معمول را تضمین می‌کند."
+explain: "شرط شعاع طیفی تکرار لازم است؛ SPD برای GS کافی است نه Jacobi معمول."
+```
+
+:::reveal
+شرط شعاع طیفی تکرار لازم است؛ SPD برای GS کافی است نه Jacobi معمول.
+:::
+:::
+
+## شهود و بررسی
+
+مدل اسکالر خطا eₖ=qᵏ با e₀=1 است؛ q کمتر، برابر یا بیشتر از ۱ را امتحان کن. این مدل، تاریخچه اندازه‌گیری‌شده حل‌کننده نیست.
+
+:::stage
+```widget plot
+id: "ch3-l05-s1"
+fns: ["q^x","1"]
+x: [0,20]
+y: [0,3]
+params: {"q":[0.1,1.2,0.1,0.5]}
+points: [[10,"q^10","P"]]
+caption: "مدل اسکالر خطا eₖ=qᵏ با e₀=1 است؛ q کمتر، برابر یا بیشتر از ۱ را امتحان کن. این مدل، تاریخچه اندازه‌گیری‌شده حل‌کننده نیست."
+alt: "مدل اسکالر خطا eₖ=qᵏ با e₀=1 است؛ q کمتر، برابر یا بیشتر از ۱ را امتحان کن. این مدل، تاریخچه اندازه‌گیری‌شده حل‌کننده نیست."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+A=D+L+U با L و U قسمت اکیداً مثلثی و D قطر ناصفر. ژاکوبی $x^{k+1}=D^{-1}(b-(L+U)x^k)$ تمام مؤلفه‌ها را از تکرار قبلی می‌گیرد. گاوس–سایدل $(D+L)x^{k+1}=b-Ux^k$ از مقادیر تازه استفاده می‌کند. در پیاده‌سازی وارون صریح نساز. برای تکرار خطی $x^{k+1}=Bx^k+c$، خطا $e^{k+1}=Be^k$؛ همگرایی از هر نقطه آغاز معادل $\rho(B)<1$ است. اثبات: توان‌های B به صفر می‌روند اگر و تنها اگر تمام مقادیر ویژه قدرمطلق کمتر از یک داشته باشند (از فرم ژوردن یا قضیه معادل). غالبیت قطری سطری اکید، یعنی $|a_{ii}|>\sum_{j\ne i}|a_{ij}|$، شرط کافی برای هر دو است نه لازم. SPD به تنهایی برای Jacobi معمول کافی نیست. برای b ناصفر باقیمانده نسبی و سقف تکرار را کنترل کن؛ با b صفر آستانه مطلق لازم است.
+:::
+
+## مثال حل‌شده
+
+::::example
+A=[[5,1],[2,4]]، b=(6,6)، x⁰=(0,0).
+
+:::solution
+1. ژاکوبی: x¹=(6/5,6/4)=(1.2,1.5).
+2. گاوس–سایدل: x₁¹=1.2، x₂¹=(6−2×1.2)/4=0.9.
+3. جواب دقیق (1,1) است. هر دو سطر غالبیت اکید دارند؛ روش‌ها همگرا هستند.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+تغییر کم بین دو تکرار به‌تنهایی تضمین جواب دقیق نیست. گاوس–سایدل هم همیشه سریع‌تر از ژاکوبی نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l05-q1"
+type: "mcq"
+answer: 1
+prompt: "شرط همگرایی از هر نقطه آغاز؟"
+choices: ["ρ(B)>1","ρ(B)<1","ρ(B)=1"]
+explain: "ρ(B)<1."
+```
+
+```quiz
+id: "ch3-l05-q2"
+type: "numeric"
+answer: 1.5
+tol: 0.000001
+prompt: "مولفه دوم اولین ژاکوبی در مثال؟"
+explain: "۶/۴=۱٫۵."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch3-l05-q3"
+type: "numeric"
+answer: 0.9
+tol: 0.000001
+prompt: "مولفه دوم اولین گاوس–سایدل در مثال؟"
+explain: "(۶−۲×۱٫۲)/۴=۰٫۹."
+```
+
+:::hint
+مولفه اول تازه را به دست آور.
+:::
+:::hint
+در معادله دوم از همان مقدار تازه استفاده کن.
+:::
+
+:::solution
+(۶−۲×۱٫۲)/۴=۰٫۹.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- ژاکوبی؟ تمام مولفه‌ها از تکرار قبلی.
+- گاوس–سایدل؟ استفاده از مولفه‌های تازه.
+- همگرایی خطی از هر شروع؟ ρ(B)<1.
+:::
+
+```cards
+- id: ch3-l05-c1
+  kind: why
+  q: "ژاکوبی؟"
+  a: "تمام مولفه‌ها از تکرار قبلی."
+- id: ch3-l05-c2
+  kind: apply
+  q: "گاوس–سایدل؟"
+  a: "استفاده از مولفه‌های تازه."
+- id: ch3-l05-c3
+  kind: apply
+  q: "همگرایی خطی از هر شروع؟"
+  a: "ρ(B)<1."
+```
+
+## منابع و ادامه
+
+- [Ohio State Ximera: iterative linear systems](https://ximera.osu.edu/oerlinalg/LinearAlgebra/SYS-0040/main)
+- [FNC §2.9 structure](https://fncbook.com/structure/)
+- درس بعد: گرادیان مزدوج و نرم انرژی.
+
+@@@ en
+title: "Jacobi, Gauss–Seidel and convergence"
+summary: "Should we update all components simultaneously or use newly available values?"
+objectives: ["Write both iteration formulas.","Relate spectral radius to convergence.","Separate residual stopping from solution error."]
+@@@
+Should we update all components simultaneously or use newly available values?
+
+## Predict
+
+:::predict[SPD alone guarantees ordinary Jacobi convergence.]
+```quiz
+id: "ch3-l05-p1"
+prompt: "SPD alone guarantees ordinary Jacobi convergence."
+explain: "The iteration spectral-radius criterion is needed; SPD suffices for GS but not ordinary Jacobi."
+```
+
+:::reveal
+The iteration spectral-radius criterion is needed; SPD suffices for GS but not ordinary Jacobi.
+:::
+:::
+
+## Intuition and exploration
+
+Scalar error model eₖ=qᵏ with e₀=1; try q below, equal to and above one. This is not a measured solver history.
+
+:::stage
+```widget plot
+id: "ch3-l05-s1"
+caption: "Scalar error model eₖ=qᵏ with e₀=1; try q below, equal to and above one. This is not a measured solver history."
+alt: "Scalar error model eₖ=qᵏ with e₀=1; try q below, equal to and above one. This is not a measured solver history."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Write A=D+L+U, with strictly triangular L,U and nonzero diagonal D. Jacobi $x^{k+1}=D^{-1}(b-(L+U)x^k)$ uses old components. Gauss–Seidel $(D+L)x^{k+1}=b-Ux^k$ uses freshly updated values. Do not explicitly invert in implementation. For a linear iteration $x^{k+1}=Bx^k+c$, error satisfies $e^{k+1}=Be^k$; convergence from every starting point is equivalent to $\rho(B)<1$. Proof: powers of B approach zero exactly when all eigenvalues have magnitude below one (Jordan form or equivalent theorem). Strict row diagonal dominance, $|a_{ii}|>\sum_{j\ne i}|a_{ij}|$, is sufficient for both, not necessary. SPD alone does not guarantee ordinary Jacobi convergence. Monitor relative residual for nonzero b and an iteration cap; for zero b use an absolute threshold.
+:::
+
+## Worked example
+
+::::example
+A=[[5,1],[2,4]], b=(6,6), x⁰=(0,0).
+
+:::solution
+1. Jacobi: x¹=(6/5,6/4)=(1.2,1.5).
+2. Gauss–Seidel: x₁¹=1.2, x₂¹=(6−2×1.2)/4=0.9.
+3. Exact solution is (1,1). Both rows are strictly dominant; both methods converge.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Small successive changes alone do not guarantee accuracy. Gauss–Seidel is not universally faster than Jacobi.
+:::
+
+## Checks
+
+```quiz
+id: "ch3-l05-q1"
+prompt: "Condition for convergence from every starting point?"
+choices: ["ρ(B)>1","ρ(B)<1","ρ(B)=1"]
+explain: "ρ(B)<1."
+```
+
+```quiz
+id: "ch3-l05-q2"
+prompt: "Second component of first Jacobi step in example?"
+explain: "6/4=1.5."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch3-l05-q3"
+prompt: "Second component of first Gauss–Seidel step in example?"
+explain: "(6−2×1.2)/4=0.9."
+```
+
+:::hint
+Compute the new first component.
+:::
+:::hint
+Use that new value in the second equation.
+:::
+
+:::solution
+(6−2×1.2)/4=0.9.
+:::
+::::
+
+## Active review
+
+:::summary
+- Jacobi? All components use old iterate.
+- Gauss–Seidel? Uses newly updated components.
+- Linear iteration convergence from any start? ρ(B)<1.
+:::
+
+```cards
+- id: ch3-l05-c1
+  q: "Jacobi?"
+  a: "All components use old iterate."
+- id: ch3-l05-c2
+  q: "Gauss–Seidel?"
+  a: "Uses newly updated components."
+- id: ch3-l05-c3
+  q: "Linear iteration convergence from any start?"
+  a: "ρ(B)<1."
+```
+
+## References and next steps
+
+- [Ohio State Ximera: iterative linear systems](https://ximera.osu.edu/oerlinalg/LinearAlgebra/SYS-0040/main)
+- [FNC §2.9 structure](https://fncbook.com/structure/)
+- Next: Conjugate gradients and energy norm.
+
+@@@ lesson
+slug: "conjugate-gradient-and-energy-norm"
+chapter: "ch3"
+minutes: 60
+source_ref: "FNC §8.6 CG; FNC §8.7 matrix-free"
+concepts: ["conjugate-gradient","energy-norm","krylov-subspace","spd-matrix"]
+requires: ["cholesky-and-positive-definite-systems","jacobi-gauss-seidel-and-convergence"]
+@@@
+@@@ fa
+title: "گرادیان مزدوج و نرم انرژی"
+summary: "چگونه حل Ax=b برای A مثبت معین به کمینه‌سازی یک تابع درجه دوم تبدیل می‌شود؟"
+objectives: ["تابع انرژی و شرط SPD را تفسیر کن.","یک گام CG را محاسبه کن.","کران نظری همگرایی را از زمان واقعی جدا کن."]
+@@@
+چگونه حل Ax=b برای A مثبت معین به کمینه‌سازی یک تابع درجه دوم تبدیل می‌شود؟
+
+## پیش‌بینی
+
+:::predict[CG استاندارد برای هر ماتریس وارون‌پذیر تضمین دارد.]
+```quiz
+id: "ch3-l06-p1"
+type: "tf"
+answer: false
+prompt: "CG استاندارد برای هر ماتریس وارون‌پذیر تضمین دارد."
+explain: "فرض SPD ضروری است."
+```
+
+:::reveal
+فرض SPD ضروری است.
+:::
+:::
+
+## شهود و بررسی
+
+κ را تغییر بده و کران انرژی نرمال‌شده را ببین؛ این کران، تاریخچه واقعی باقیمانده نیست.
+
+:::stage
+```widget plot
+id: "ch3-l06-s1"
+fns: ["2*((sqrt(k)-1)/(sqrt(k)+1))^x"]
+x: [1,30]
+y: [0,2]
+params: {"k":[4,100,4,36]}
+caption: "κ را تغییر بده و کران انرژی نرمال‌شده را ببین؛ این کران، تاریخچه واقعی باقیمانده نیست."
+alt: "κ را تغییر بده و کران انرژی نرمال‌شده را ببین؛ این کران، تاریخچه واقعی باقیمانده نیست."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای A حقیقی SPD، تابع $\phi(x)=\tfrac12x^TAx-b^Tx$ گرادیان Ax−b دارد و کمینه یکتای آن حل دستگاه است. نرم انرژی $\|e\|_A=\sqrt{e^TAe}$. CG از $r_0=b-Ax_0,\ p_0=r_0$ شروع می‌کند؛ اگر r صفر است توقف. $\alpha_k=(r_k^Tr_k)/(p_k^TAp_k)$، $x_{k+1}=x_k+\alpha_kp_k$، $r_{k+1}=r_k-\alpha_kAp_k$؛ اگر حل نشده، $\beta_k=(r_{k+1}^Tr_{k+1})/(r_k^Tr_k)$ و $p_{k+1}=r_{k+1}+\beta_kp_k$. در حساب دقیق جهت‌ها A-مزدوج‌اند و xₖ کمینه‌کننده خطای انرژی در فضای آفین x₀+Kₖ(A,r₀) است، با $K_k=\mathrm{span}(r_0,Ar_0,\ldots,A^{k-1}r_0)$. خاتمه حداکثر n گام در حساب دقیق؛ در float تضمین نیست. کران استاندارد $\|e_k\|_A\le2((\sqrt\kappa-1)/(\sqrt\kappa+1))^k\|e_0\|_A$ برای κ=κ₂(A)، k≥1 است؛ خوشه‌بندی مقادیر ویژه هم بر رفتار واقعی اثر دارد.
+:::
+
+## مثال حل‌شده
+
+::::example
+A=diag(2,6)، b=(2,6)، x₀=0.
+
+:::solution
+1. r₀=p₀=(2,6)، r₀ᵀr₀=40 و p₀ᵀAp₀=224.
+2. α₀=40/224=5/28؛ x₁=(5/14,15/14).
+3. r₁=(9/7,−3/7)؛ ضرب داخلی r₁ و r₀ صفر است. جواب دقیق (1,1) است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+CG استاندارد برای ماتریس نامتقارن یا نامعین مناسب نیست؛ MINRES برای حالت متقارن نامعین و GMRES برای حالت عمومی گزینه‌های تخصصی‌اند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l06-q1"
+type: "mcq"
+answer: 0
+prompt: "تابع هدف برای SPD؟"
+choices: ["½xᵀAx−bᵀx","xᵀx","bᵀb"]
+explain: "گرادیان ½xᵀAx−bᵀx برابر Ax−b است."
+```
+
+```quiz
+id: "ch3-l06-q2"
+type: "numeric"
+answer: 0.5
+tol: 0.000001
+prompt: "برای κ=9، عامل (√κ−1)/(√κ+1)؟"
+explain: "(۳−۱)/(۳+۱)=۰٫۵."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch3-l06-q3"
+type: "numeric"
+answer: 40
+tol: 0.000001
+prompt: "در مثال، r₀ᵀr₀؟"
+explain: "۲²+۶²=۴۰."
+```
+
+:::hint
+r₀=b چون x₀=0.
+:::
+:::hint
+مجموع مربع دو مولفه را بگیر.
+:::
+
+:::solution
+۲²+۶²=۴۰.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- شرط CG؟ A متقارن مثبت معین.
+- نرم انرژی؟ √(eᵀAe).
+- خاتمه n گام؟ در حساب دقیق، نه تضمین float.
+:::
+
+```cards
+- id: ch3-l06-c1
+  kind: why
+  q: "شرط CG؟"
+  a: "A متقارن مثبت معین."
+- id: ch3-l06-c2
+  kind: apply
+  q: "نرم انرژی؟"
+  a: "√(eᵀAe)."
+- id: ch3-l06-c3
+  kind: apply
+  q: "خاتمه n گام؟"
+  a: "در حساب دقیق، نه تضمین float."
+```
+
+## منابع و ادامه
+
+- [FNC §8.6 CG](https://fncbook.com/minrescg/)
+- [FNC §8.7 matrix-free](https://fncbook.com/matrixfree/)
+- درس بعد: تنکی، روش بدون ماتریس و پیش‌شرط‌گذاری.
+
+@@@ en
+title: "Conjugate gradients and energy norm"
+summary: "How does solving Ax=b for SPD A become minimizing a quadratic?"
+objectives: ["Interpret the energy objective and SPD requirement.","Compute one CG step.","Separate theoretical convergence bound from actual runtime."]
+@@@
+How does solving Ax=b for SPD A become minimizing a quadratic?
+
+## Predict
+
+:::predict[Standard CG has a guarantee for every invertible matrix.]
+```quiz
+id: "ch3-l06-p1"
+prompt: "Standard CG has a guarantee for every invertible matrix."
+explain: "SPD is required."
+```
+
+:::reveal
+SPD is required.
+:::
+:::
+
+## Intuition and exploration
+
+Vary κ and inspect the normalized energy-error bound; it is not the actual residual history.
+
+:::stage
+```widget plot
+id: "ch3-l06-s1"
+caption: "Vary κ and inspect the normalized energy-error bound; it is not the actual residual history."
+alt: "Vary κ and inspect the normalized energy-error bound; it is not the actual residual history."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For real SPD A, $\phi(x)=\tfrac12x^TAx-b^Tx$ has gradient Ax−b and unique minimizer solving the system. Energy norm $\|e\|_A=\sqrt{e^TAe}$. CG starts with $r_0=b-Ax_0,\ p_0=r_0$; stop if residual is zero. $\alpha_k=(r_k^Tr_k)/(p_k^TAp_k)$, $x_{k+1}=x_k+\alpha_kp_k$, $r_{k+1}=r_k-\alpha_kAp_k$; if not solved, $\beta_k=(r_{k+1}^Tr_{k+1})/(r_k^Tr_k)$ and $p_{k+1}=r_{k+1}+\beta_kp_k$. In exact arithmetic directions are A-conjugate and xₖ minimizes energy-norm error over affine x₀+Kₖ(A,r₀), with $K_k=\mathrm{span}(r_0,Ar_0,\ldots,A^{k-1}r_0)$. Termination within n steps holds in exact arithmetic, not generally in float. Standard bound $\|e_k\|_A\le2((\sqrt\kappa-1)/(\sqrt\kappa+1))^k\|e_0\|_A$ for κ=κ₂(A), k≥1; eigenvalue clustering also affects actual behavior.
+:::
+
+## Worked example
+
+::::example
+A=diag(2,6), b=(2,6), x₀=0.
+
+:::solution
+1. r₀=p₀=(2,6), r₀ᵀr₀=40 and p₀ᵀAp₀=224.
+2. α₀=40/224=5/28; x₁=(5/14,15/14).
+3. r₁=(9/7,−3/7); its inner product with r₀ is zero. Exact answer is (1,1).
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Standard CG is not appropriate for nonsymmetric or indefinite matrices; MINRES for symmetric indefinite and GMRES for general systems are specialized alternatives.
+:::
+
+## Checks
+
+```quiz
+id: "ch3-l06-q1"
+prompt: "Objective for SPD system?"
+choices: ["½xᵀAx−bᵀx","xᵀx","bᵀb"]
+explain: "Gradient of ½xᵀAx−bᵀx is Ax−b."
+```
+
+```quiz
+id: "ch3-l06-q2"
+prompt: "For κ=9, factor (√κ−1)/(√κ+1)?"
+explain: "(3−1)/(3+1)=0.5."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch3-l06-q3"
+prompt: "In the example, r₀ᵀr₀?"
+explain: "2²+6²=40."
+```
+
+:::hint
+r₀=b since x₀=0.
+:::
+:::hint
+Sum the squares of the two components.
+:::
+
+:::solution
+2²+6²=40.
+:::
+::::
+
+## Active review
+
+:::summary
+- CG requirement? A symmetric positive definite.
+- Energy norm? √(eᵀAe).
+- Termination in n steps? Exact arithmetic only, not a float guarantee.
+:::
+
+```cards
+- id: ch3-l06-c1
+  q: "CG requirement?"
+  a: "A symmetric positive definite."
+- id: ch3-l06-c2
+  q: "Energy norm?"
+  a: "√(eᵀAe)."
+- id: ch3-l06-c3
+  q: "Termination in n steps?"
+  a: "Exact arithmetic only, not a float guarantee."
+```
+
+## References and next steps
+
+- [FNC §8.6 CG](https://fncbook.com/minrescg/)
+- [FNC §8.7 matrix-free](https://fncbook.com/matrixfree/)
+- Next: Sparsity, matrix-free methods and preconditioning.
+
+@@@ lesson
+slug: "sparsity-matrix-free-and-preconditioning"
+chapter: "ch3"
+minutes: 55
+source_ref: "FNC §2.9 structure; FNC §8.7 matrix-free; FNC §8.8 preconditioning"
+concepts: ["sparse-matrix","matrix-free","preconditioner","fill-in"]
+requires: ["conjugate-gradient-and-energy-norm"]
+@@@
+@@@ fa
+title: "تنکی، روش بدون ماتریس و پیش‌شرط‌گذاری"
+summary: "یک دستگاه یک‌میلیون مجهولی را چگونه بدون ذخیره یک تریلیون درایه حل کنیم؟"
+objectives: ["تعداد درایه‌های غیرصفر و هزینه ضرب را حساب کن.","عملگر بدون ماتریس را از ذخیره ماتریس جدا کن.","پیش‌شرط SPD و تبدیل متقارن را توضیح بده."]
+@@@
+یک دستگاه یک‌میلیون مجهولی را چگونه بدون ذخیره یک تریلیون درایه حل کنیم؟
+
+## پیش‌بینی
+
+:::predict[تنک بودن A تضمین می‌کند LU نیز به همان اندازه تنک باشد.]
+```quiz
+id: "ch3-l07-p1"
+type: "tf"
+answer: false
+prompt: "تنک بودن A تضمین می‌کند LU نیز به همان اندازه تنک باشد."
+explain: "fill-in ممکن است رخ دهد."
+```
+
+:::reveal
+fill-in ممکن است رخ دهد.
+:::
+:::
+
+## شهود و بررسی
+
+n را افزایش بده و تعداد درایه چگال و غیرصفر را مقایسه کن. محور عمودی تعداد درایه است، نه حافظه بر حسب بایت.
+
+:::stage
+```widget plot
+id: "ch3-l07-s1"
+fns: ["x^2","3*x-2"]
+x: [2,30]
+y: [0,900]
+params: {"n":[2,30,1,20]}
+points: [["n","n^2","Dense"],["n","3*n-2","Nonzero"]]
+caption: "n را افزایش بده و تعداد درایه چگال و غیرصفر را مقایسه کن. محور عمودی تعداد درایه است، نه حافظه بر حسب بایت."
+alt: "n را افزایش بده و تعداد درایه چگال و غیرصفر را مقایسه کن. محور عمودی تعداد درایه است، نه حافظه بر حسب بایت."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+اگر nnz تعداد درایه‌های غیرصفر باشد، ذخیره CSR تقریباً O(nnz+n) و ضرب ماتریس-بردار O(nnz+n) است؛ هزینه واقعی به نوع داده و اندیس بستگی دارد. ماتریس سه‌قطری با قطرهای کامل 3n−2 درایه غیرصفر دارد. در تجزیه تنک، درایه‌های غیرصفر جدید (fill-in) ممکن است ایجاد شوند؛ تنکی A تضمین تنکی عامل‌ها نیست. روش matrix-free فقط عمل v↦Av را فراهم می‌کند، مثلا stencil. برای PCG، P را تقریب SPD از A بگیر و z=P⁻¹r را با حل ارزان محاسبه کن. دستگاه متناظر متقارن $P^{-1/2}AP^{-1/2}y=P^{-1/2}b$ با $x=P^{-1/2}y$ SPD است. P⁻¹A لزوماً در ضرب داخلی اقلیدسی متقارن نیست؛ CG استاندارد را کورکورانه روی آن اجرا نکن. پیش‌شرط قطری P=diag(A) ارزان است، ولی بهبود همگرایی تضمین عمومی ندارد. در SciPy cg پارامتر M عمل تقریبی وارون P را اعمال می‌کند؛ قرارداد کتابخانه را بخوان. هزینه ساخت و اعمال پیش‌شرط و معیار توقف را نیز مقایسه کن.
+:::
+
+## مثال حل‌شده
+
+::::example
+A سه‌قطری ۱۰۰۰×۱۰۰۰ با قطرهای کامل.
+
+:::solution
+1. ذخیره چگال ۱٬۰۰۰٬۰۰۰ درایه؛ nnz=2998.
+2. برای A=diag(1,100)، پیش‌شرط P=A دستگاه متقارن را به I تبدیل می‌کند.
+3. عدد شرط از ۱۰۰ به ۱ می‌رسد؛ این مثال قطری ایدئال است، نه پیش‌شرط رایگان برای دستگاه عمومی.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+nnz شمار درایه‌هاست، نه تعداد بایت واقعی CSR. یک تکرار کمتر نیز لزوماً زمان کمتر نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l07-q1"
+type: "mcq"
+answer: 1
+prompt: "در PCG، z=P⁻¹r چگونه به دست می‌آید؟"
+choices: ["ساخت وارون همیشه لازم است","حل Pz=r","نادیده گرفتن P"]
+explain: "حل ارزان Pz=r، بدون ساخت وارون صریح."
+```
+
+```quiz
+id: "ch3-l07-q2"
+type: "numeric"
+answer: 28
+tol: 0.000001
+prompt: "nnz سه‌قطری کامل با n=10؟"
+explain: "۳×۱۰−۲=۲۸."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch3-l07-q3"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "عدد شرط دستگاه متقارن پیش‌شرط‌شده اگر P=A و A SPD باشد؟"
+explain: "ماتریس I و عدد شرط ۱."
+```
+
+:::hint
+P⁻¹/²AP⁻¹/² را جایگذاری کن.
+:::
+:::hint
+نتیجه I است.
+:::
+
+:::solution
+ماتریس I و عدد شرط ۱.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- nnz سه‌قطری؟ 3n−2 برای قطرهای کامل.
+- Fill-in؟ ایجاد درایه غیرصفر در عامل‌ها.
+- پیش‌شرط CG؟ P مثبت معین و اعمال ارزان P⁻¹.
+:::
+
+```cards
+- id: ch3-l07-c1
+  kind: why
+  q: "nnz سه‌قطری؟"
+  a: "3n−2 برای قطرهای کامل."
+- id: ch3-l07-c2
+  kind: apply
+  q: "Fill-in؟"
+  a: "ایجاد درایه غیرصفر در عامل‌ها."
+- id: ch3-l07-c3
+  kind: apply
+  q: "پیش‌شرط CG؟"
+  a: "P مثبت معین و اعمال ارزان P⁻¹."
+```
+
+## منابع و ادامه
+
+- [FNC §2.9 structure](https://fncbook.com/structure/)
+- [FNC §8.7 matrix-free](https://fncbook.com/matrixfree/)
+- [FNC §8.8 preconditioning](https://fncbook.com/precond/)
+- درس بعد: آزمایشگاه مقایسه حل‌کننده‌های خطی.
+
+@@@ en
+title: "Sparsity, matrix-free methods and preconditioning"
+summary: "How can we solve a million-unknown system without storing a trillion entries?"
+objectives: ["Compute nonzero counts and matvec cost.","Distinguish matrix-free action from matrix storage.","Explain SPD preconditioning and symmetric transformation."]
+@@@
+How can we solve a million-unknown system without storing a trillion entries?
+
+## Predict
+
+:::predict[Sparse A guarantees equally sparse LU factors.]
+```quiz
+id: "ch3-l07-p1"
+prompt: "Sparse A guarantees equally sparse LU factors."
+explain: "Fill-in can occur."
+```
+
+:::reveal
+Fill-in can occur.
+:::
+:::
+
+## Intuition and exploration
+
+Increase n and compare dense entries with nonzeros. The vertical axis counts entries, not memory bytes.
+
+:::stage
+```widget plot
+id: "ch3-l07-s1"
+caption: "Increase n and compare dense entries with nonzeros. The vertical axis counts entries, not memory bytes."
+alt: "Increase n and compare dense entries with nonzeros. The vertical axis counts entries, not memory bytes."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+With nnz nonzero entries, CSR storage and matrix-vector multiplication are O(nnz+n); actual bytes depend on index and value types. A tridiagonal matrix with full diagonals has 3n−2 nonzeros. Sparse factorization can introduce fill-in; sparse A does not guarantee sparse factors. Matrix-free methods supply only v↦Av, e.g. a stencil. For PCG choose SPD P approximating A and compute z=P⁻¹r through a cheap solve. The equivalent symmetric system $P^{-1/2}AP^{-1/2}y=P^{-1/2}b$ with $x=P^{-1/2}y$ is SPD. P⁻¹A need not be Euclidean-symmetric, so do not blindly use ordinary CG on it. Diagonal P=diag(A) is inexpensive but does not universally improve convergence. In SciPy cg, M applies an approximate inverse of P; check library conventions. Compare setup/application costs and stopping criteria too.
+:::
+
+## Worked example
+
+::::example
+Tridiagonal A of size 1000×1000 with full diagonals.
+
+:::solution
+1. Dense storage has 1,000,000 entries; nnz=2998.
+2. For A=diag(1,100), P=A transforms the symmetric system to I.
+3. Condition number falls from 100 to 1; this ideal diagonal case is not a free preconditioner for general systems.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+nnz counts entries, not actual CSR bytes. Fewer iterations do not necessarily imply less runtime.
+:::
+
+## Checks
+
+```quiz
+id: "ch3-l07-q1"
+prompt: "In PCG, how is z=P⁻¹r obtained?"
+choices: ["Always form inverse","Solve Pz=r","Ignore P"]
+explain: "Cheap solve Pz=r, without explicit inverse."
+```
+
+```quiz
+id: "ch3-l07-q2"
+prompt: "Nonzeros of full tridiagonal matrix with n=10?"
+explain: "3×10−2=28."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch3-l07-q3"
+prompt: "Condition of symmetric preconditioned system if P=A and A SPD?"
+explain: "Identity matrix, condition one."
+```
+
+:::hint
+Substitute in P⁻¹/²AP⁻¹/².
+:::
+:::hint
+The result is I.
+:::
+
+:::solution
+Identity matrix, condition one.
+:::
+::::
+
+## Active review
+
+:::summary
+- Tridiagonal nnz? 3n−2 for full diagonals.
+- Fill-in? New nonzeros in factors.
+- CG preconditioner? SPD P with cheap application of P⁻¹.
+:::
+
+```cards
+- id: ch3-l07-c1
+  q: "Tridiagonal nnz?"
+  a: "3n−2 for full diagonals."
+- id: ch3-l07-c2
+  q: "Fill-in?"
+  a: "New nonzeros in factors."
+- id: ch3-l07-c3
+  q: "CG preconditioner?"
+  a: "SPD P with cheap application of P⁻¹."
+```
+
+## References and next steps
+
+- [FNC §2.9 structure](https://fncbook.com/structure/)
+- [FNC §8.7 matrix-free](https://fncbook.com/matrixfree/)
+- [FNC §8.8 preconditioning](https://fncbook.com/precond/)
+- Next: Linear solver comparison laboratory.
+
+@@@ lesson
+slug: "linear-solver-comparison-laboratory"
+chapter: "ch3"
+kind: "lab"
+minutes: 60
+source_ref: "FNC §2.5 efficiency; FNC §2.6 pivoting; FNC §2.9 structure; FNC §3.3 QR; Ohio State Ximera: iterative linear systems; FNC §8.6 CG; FNC §8.8 preconditioning"
+concepts: ["residual","forward-error","conjugate-gradient","preconditioner"]
+requires: ["pivoting-and-growth-factor","qr-least-squares-and-conditioning","sparsity-matrix-free-and-preconditioning"]
+@@@
+@@@ fa
+title: "آزمایشگاه مقایسه حل‌کننده‌های خطی"
+summary: "چگونه مقایسه‌ای عادلانه طراحی کنیم که باقیمانده، دقت جواب و تعداد تکرار را با هم نشان دهد؟"
+objectives: ["مرجع مصنوعی با جواب معلوم بساز.","روش‌ها را با آستانه مشترک باقیمانده مقایسه کن.","شکست ساختاری و محدودیت تعمیم را گزارش کن."]
+@@@
+چگونه مقایسه‌ای عادلانه طراحی کنیم که باقیمانده، دقت جواب و تعداد تکرار را با هم نشان دهد؟
+
+## پیش‌بینی
+
+:::predict[۱۷ تکرار CG در این آزمون ثابت می‌کند CG همیشه سریع‌ترین حل‌کننده است.]
+```quiz
+id: "ch3-l08-p1"
+type: "tf"
+answer: false
+prompt: "۱۷ تکرار CG در این آزمون ثابت می‌کند CG همیشه سریع‌ترین حل‌کننده است."
+explain: "هزینه هر تکرار و ساختار مسئله متفاوت است."
+```
+
+:::reveal
+هزینه هر تکرار و ساختار مسئله متفاوت است.
+:::
+:::
+
+## شهود و بررسی
+
+جدول مقایسه از اجرای محلی به دست آمده؛ آزمایش مستقل را در راهنمای Python تکرار کن.
+
+| روش | تکرار | باقیمانده نسبی |
+|---|---:|---:|
+| LU | — | 1.502e-16 |
+| Cholesky | — | 2.031e-16 |
+| Jacobi | 33 | 8.565e-11 |
+| Gauss–Seidel | 21 | 7.032e-11 |
+| CG | 17 | 7.661e-11 |
+
+## تعریف و استدلال
+
+:::definition
+برای آزمون اصلی، A سه‌قطری n=30 با قطر ۴ و زیر/بالای قطر −۱، و x* با مقادیر خطی از ۱ تا ۲ بساز؛ b=Ax*. تقارن و غالبیت قطری اکید با قطر مثبت SPD را تضمین می‌کند. برای هر جواب $\hat x$، $r_{\mathrm{rel}}=\|b-A\hat x\|_2/\|b\|_2$ و $e_{\mathrm{rel}}=\|\hat x-x^*\|_2/\|x^*\|_2$ را گزارش کن. تکرارها از صفر و آستانه 10⁻¹⁰ با سقف 10000 اجرا می‌شوند. مستقیم‌ها شمار تکرار ندارند. برای QR از داده برازش مستقل تمام‌رتبه استفاده کن؛ نتیجه را با حل دستگاه مربعی مخلوط نکن. PCG روی دستگاه قطری جدا با ۲۰ مقدار قطری از ۱ تا ۱۰⁴ و P=A آزمون می‌شود. Cholesky روی ماتریس نامعین و تکرار با قطر صفر باید خطا دهند. مرجع x* در آزمون float ساخته شده، نه اثبات جواب دقیق ریاضیِ داده ذخیره‌شده؛ تلرانس مناسب لازم است.
+:::
+
+## مثال حل‌شده
+
+::::example
+نتیجه ثبت‌شده اجرای آزمون n=30 را تفسیر کن.
+
+:::solution
+1. ژاکوبی ۳۳، گاوس–سایدل ۲۱ و CG ۱۷ تکرار؛ باقیمانده‌ها زیر آستانه مشترک.
+2. خطای نسبی جواب‌ها حدود 8.89e−11، 7.20e−11 و 4.70e−11؛ LU و Cholesky در حد 10⁻¹⁶.
+3. دستگاه سه‌قطری ۸۸ درایه غیرصفر از ۹۰۰ درایه دارد. مقایسه زمان اجرا انجام نشده؛ تعداد تکرار به تنهایی معیار سرعت نیست.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+نتایج روی داده مصنوعی و محیط مشخص‌اند. سرعت، دقت و مصرف حافظه در ابعاد و پیاده‌سازی دیگر نیاز به آزمایش مستقل دارد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch3-l08-q1"
+type: "mcq"
+answer: 1
+prompt: "برای سنجش خطای جواب به چه چیزی نیاز داریم؟"
+choices: ["فقط زمان","جواب مرجع","فقط تعداد مجهول"]
+explain: "مرجع معتبر جواب، نه فقط باقیمانده."
+```
+
+```quiz
+id: "ch3-l08-q2"
+type: "numeric"
+answer: 88
+tol: 0.000001
+prompt: "nnz دستگاه ۳۰×۳۰ سه‌قطری کامل؟"
+explain: "3×30−2=88."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch3-l08-q3"
+type: "numeric"
+answer: 21
+tol: 0.000001
+prompt: "تعداد تکرار ثبت‌شده گاوس–سایدل در اجرای مشخص؟"
+explain: "۲۱؛ این مقدار وابسته به داده و محیط است."
+```
+
+:::hint
+جدول اجرای آزمون اصلی را بخوان.
+:::
+:::hint
+تعداد گام گاوس–سایدل را با CG اشتباه نگیر.
+:::
+
+:::solution
+۲۱؛ این مقدار وابسته به داده و محیط است.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- باقیمانده نسبی؟ ||b−Ax̂||₂/||b||₂ برای b ناصفر.
+- خطای جواب؟ ||x̂−x*||₂/||x*||₂.
+- مقایسه عادلانه؟ داده، نقطه آغاز، تلرانس، محیط و هزینه مشخص.
+:::
+
+```cards
+- id: ch3-l08-c1
+  kind: why
+  q: "باقیمانده نسبی؟"
+  a: "||b−Ax̂||₂/||b||₂ برای b ناصفر."
+- id: ch3-l08-c2
+  kind: apply
+  q: "خطای جواب؟"
+  a: "||x̂−x*||₂/||x*||₂."
+- id: ch3-l08-c3
+  kind: apply
+  q: "مقایسه عادلانه؟"
+  a: "داده، نقطه آغاز، تلرانس، محیط و هزینه مشخص."
+```
+
+## منابع و ادامه
+
+- [FNC §2.5 efficiency](https://fncbook.com/efficiency/)
+- [FNC §2.6 pivoting](https://fncbook.com/pivoting/)
+- [FNC §2.9 structure](https://fncbook.com/structure/)
+- [FNC §3.3 QR](https://fncbook.com/qr/)
+- [Ohio State Ximera: iterative linear systems](https://ximera.osu.edu/oerlinalg/LinearAlgebra/SYS-0040/main)
+- [FNC §8.6 CG](https://fncbook.com/minrescg/)
+- [FNC §8.8 preconditioning](https://fncbook.com/precond/)
+- کد آزمایشگاه `labs/CH03-LINEAR.py`، راهنما `labs/CH03-LINEAR.md`، وابستگی‌های نسخه‌دار `labs/CH03-requirements.txt`.
+- درس بعد: فصل ۴: ریشه‌یابی و تقریب.
+
+@@@ en
+title: "Linear solver comparison laboratory"
+summary: "How do we design a fair comparison reporting residual, answer accuracy and iteration count together?"
+objectives: ["Build synthetic systems with known answers.","Compare methods under a common residual tolerance.","Report structural failure and limits of generalization."]
+@@@
+How do we design a fair comparison reporting residual, answer accuracy and iteration count together?
+
+## Predict
+
+:::predict[17 CG iterations in this test prove CG is always fastest.]
+```quiz
+id: "ch3-l08-p1"
+prompt: "17 CG iterations in this test prove CG is always fastest."
+explain: "Per-iteration cost and problem structure differ."
+```
+
+:::reveal
+Per-iteration cost and problem structure differ.
+:::
+:::
+
+## Intuition and exploration
+
+Comparison table comes from the local run; reproduce it independently using the Python guide.
+
+| Method | Iterations | Relative residual |
+|---|---:|---:|
+| LU | — | 1.502e-16 |
+| Cholesky | — | 2.031e-16 |
+| Jacobi | 33 | 8.565e-11 |
+| Gauss–Seidel | 21 | 7.032e-11 |
+| CG | 17 | 7.661e-11 |
+
+## Definition and reasoning
+
+:::definition
+For the main test construct tridiagonal A of size n=30 with diagonal 4 and off-diagonals −1; x* is linearly spaced from 1 to 2 and b=Ax*. Symmetry and strict diagonal dominance with positive diagonal guarantee SPD. Report $r_{\mathrm{rel}}=\|b-A\hat x\|_2/\|b\|_2$ and $e_{\mathrm{rel}}=\|\hat x-x^*\|_2/\|x^*\|_2$. Iterations start from zero with tolerance 10⁻¹⁰ and cap 10000. Direct methods have no iteration count. QR uses a separate full-rank regression example; do not mix it with the square solve. PCG is tested on a separate diagonal system of 20 entries from 1 to 10⁴ with P=A. Cholesky on an indefinite matrix and stationary iteration with zero diagonal must fail. x* is a constructed float reference, not proof of the exact mathematical solution of stored data; use appropriate tolerances.
+:::
+
+## Worked example
+
+::::example
+Interpret the recorded n=30 test.
+
+:::solution
+1. Jacobi 33, Gauss–Seidel 21 and CG 17 iterations; residuals below the common threshold.
+2. Relative solution errors approximately 8.89e−11, 7.20e−11 and 4.70e−11; LU and Cholesky near 10⁻¹⁶.
+3. The tridiagonal system has 88 nonzeros of 900 entries. No runtime comparison was performed; iterations alone do not measure speed.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Results concern synthetic data and a specified environment. Speed, accuracy and memory at other sizes or implementations need independent testing.
+:::
+
+## Checks
+
+```quiz
+id: "ch3-l08-q1"
+prompt: "What is needed to measure solution error?"
+choices: ["Time only","Reference solution","Unknown count only"]
+explain: "A reliable solution reference, not residual alone."
+```
+
+```quiz
+id: "ch3-l08-q2"
+prompt: "Nonzeros of full 30×30 tridiagonal system?"
+explain: "3×30−2=88."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch3-l08-q3"
+prompt: "Recorded Gauss–Seidel steps in this run?"
+explain: "21; this is data- and environment-dependent."
+```
+
+:::hint
+Read the main-run table.
+:::
+:::hint
+Do not confuse Gauss–Seidel steps with CG.
+:::
+
+:::solution
+21; this is data- and environment-dependent.
+:::
+::::
+
+## Active review
+
+:::summary
+- Relative residual? ||b−Ax̂||₂/||b||₂ for nonzero b.
+- Solution error? ||x̂−x*||₂/||x*||₂.
+- Fair comparison? State data, initial point, tolerance, environment and cost.
+:::
+
+```cards
+- id: ch3-l08-c1
+  q: "Relative residual?"
+  a: "||b−Ax̂||₂/||b||₂ for nonzero b."
+- id: ch3-l08-c2
+  q: "Solution error?"
+  a: "||x̂−x*||₂/||x*||₂."
+- id: ch3-l08-c3
+  q: "Fair comparison?"
+  a: "State data, initial point, tolerance, environment and cost."
+```
+
+## References and next steps
+
+- [FNC §2.5 efficiency](https://fncbook.com/efficiency/)
+- [FNC §2.6 pivoting](https://fncbook.com/pivoting/)
+- [FNC §2.9 structure](https://fncbook.com/structure/)
+- [FNC §3.3 QR](https://fncbook.com/qr/)
+- [Ohio State Ximera: iterative linear systems](https://ximera.osu.edu/oerlinalg/LinearAlgebra/SYS-0040/main)
+- [FNC §8.6 CG](https://fncbook.com/minrescg/)
+- [FNC §8.8 preconditioning](https://fncbook.com/precond/)
+- Lab code `labs/CH03-LINEAR.py`, guide `labs/CH03-LINEAR.md`, pinned dependencies `labs/CH03-requirements.txt`.
+- Next: Chapter 4: Root finding and approximation.
+

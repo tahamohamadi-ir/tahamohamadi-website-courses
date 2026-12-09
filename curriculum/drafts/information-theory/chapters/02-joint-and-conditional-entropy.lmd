@@ -1,0 +1,1864 @@
+@@@ bundle
+version: 2
+course: "information-theory"
+@@@
+@@@ chapter
+slug: "ch2"
+position: 2
+source_ref: "UvA Joint Distributions §2.7.1; Stanford EE276 Lecture 2; CMU Stochastic Processes §29.1"
+@@@
+@@@ fa
+title: "آنتروپی مشترک و شرطی"
+summary: "توزیع مشترک، شرطی، قانون زنجیره، نگاشت قطعی و نرخ آنتروپی."
+@@@
+@@@ en
+title: "Joint and conditional entropy"
+summary: "Joint laws, conditional entropy, chain rule, deterministic mappings and entropy rate."
+@@@
+@@@ lesson
+slug: "joint-distributions-and-joint-entropy"
+chapter: "ch2"
+minutes: 45
+source_ref: "UvA Machine Learning §2.7.1, Joint Distributions; Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4"
+concepts: ["joint-pmf","marginal-pmf","joint-entropy"]
+requires: ["shannon-entropy-as-expected-surprise"]
+@@@
+@@@ fa
+title: "توزیع مشترک و آنتروپی مشترک"
+summary: "آیا دانستن توزیع هر حسگر، توزیع زوج حسگر را مشخص می‌کند؟"
+objectives: ["جدول مشترک را اعتبارسنجی کن.","حاشیه‌ها و آنتروپی زوج را محاسبه کن.","تفاوت حاشیه و وابستگی را توضیح بده."]
+@@@
+آیا دانستن توزیع هر حسگر، توزیع زوج حسگر را مشخص می‌کند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch2-l01-p1"
+type: "tf"
+answer: false
+prompt: "توزیع‌های حاشیه‌ای همیشه جدول مشترک را یکتا می‌کنند."
+explain: "دو جدول مستقل و کپی مثال نقض‌اند."
+```
+
+:::reveal
+دو جدول مستقل و کپی مثال نقض‌اند.
+:::
+::::
+
+## شهود و بررسی
+
+r احتمال اختلاف است؛ آنتروپی حاشیه‌ها همواره یک بیت، ولی آنتروپی مشترک متغیر است.
+
+:::stage
+```widget plot
+id: "it-ch2-l01-s1"
+fns: ["1-x*log(x)/log(2)-(1-x)*log(1-x)/log(2)","2"]
+x: [0.001,0.999]
+y: [0,2.1]
+params: {"r":[0.01,0.99,0.01,0.1]}
+points: [["r","1-r*log(r)/log(2)-(1-r)*log(1-r)/log(2)","Joint entropy"]]
+caption: "r احتمال اختلاف است؛ آنتروپی حاشیه‌ها همواره یک بیت، ولی آنتروپی مشترک متغیر است."
+alt: "r احتمال اختلاف است؛ آنتروپی حاشیه‌ها همواره یک بیت، ولی آنتروپی مشترک متغیر است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای X,Y با الفباهای متناهی، $p_{xy}=P(X=x,Y=y)$ با $p_{xy}\ge0$ و $\sum_{x,y}p_{xy}=1$. جمع سطری $p_X(x)=\sum_y p_{xy}$ و جمع ستونی $p_Y(y)=\sum_x p_{xy}$ است. استقلال iff همه خانه‌ها $p_{xy}=p_X(x)p_Y(y)$، نه صرفاً مشابه بودن حاشیه‌ها. زوج (X,Y) خود یک متغیر گسسته است؛ $H(X,Y)=-\sum_{p_{xy}>0}p_{xy}\log_2p_{xy}$. آنتروپی تحت جابه‌جایی سطر و ستون یا تعویض X,Y تغییر نمی‌کند. اگر حمایت زوج m خانه مثبت داشته باشد، $H(X,Y)\le\log_2 m\le\log_2(|A||B|)$ از فصل اول. هر خانه احتمال است نه مقدار اندازه‌گیری. برای خانواده متقارن، X منصفانه و Y با احتمال r از X متفاوت: قطر اصلی (1−r)/2 و قطر فرعی r/2؛ حاشیه‌ها همیشه منصفانه‌اند، استقلال فقط r=.5. از جمع چهار جمله مستقیم H=1+h₂(r).
+:::
+
+## مثال حل‌شده
+
+::::example
+جدول حسگرهای مستقل: هر چهار خانه .25؛ حاشیه‌ها .5,.5.
+
+:::solution
+1. H(X,Y)=4×.25×2=2 بیت.
+2. اگر Y=X، جدول [[.5,0],[0,.5]]، همان حاشیه‌ها ولی H=1 بیت.
+3. برای r=.1، جدول [[.45,.05],[.05,.45]] و H≈1.468996 بیت.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+حاشیه‌های یکسان به معنی استقلال نیستند؛ احتمال تک‌تک خانه‌ها را مقایسه کن.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch2-l01-q1"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "آنتروپی چهار خانه .25؟"
+explain: "log₂4=2."
+```
+
+```quiz
+id: "it-ch2-l01-q2"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "آنتروپی زوج کپی منصفانه؟"
+explain: "دو خانه مثبت .5."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch2-l01-q3"
+type: "numeric"
+answer: 1.468995594
+tol: 0.000001
+prompt: "آنتروپی زوج در r=.1؟"
+explain: "1+h₂(.1)."
+```
+
+:::hint
+از فرمول 1+h₂(r) استفاده کن.
+:::
+
+:::hint
+h₂(.1)≈.468996.
+:::
+
+:::solution
+1+h₂(.1).
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- توزیع‌های حاشیه‌ای همیشه جدول مشترک را یکتا می‌کنند. دو جدول مستقل و کپی مثال نقض‌اند.
+- آنتروپی چهار خانه .25؟ log₂4=2.
+- آنتروپی زوج در r=.1؟ 1+h₂(.1).
+:::
+
+```cards
+- id: it-ch2-l01-c1
+  kind: why
+  q: "توزیع‌های حاشیه‌ای همیشه جدول مشترک را یکتا می‌کنند."
+  a: "دو جدول مستقل و کپی مثال نقض‌اند."
+- id: it-ch2-l01-c2
+  kind: apply
+  q: "آنتروپی چهار خانه .25؟"
+  a: "log₂4=2."
+- id: it-ch2-l01-c3
+  kind: apply
+  q: "آنتروپی زوج در r=.1؟"
+  a: "1+h₂(.1)."
+```
+
+## منابع و ادامه
+
+- [UvA Machine Learning §2.7.1, Joint Distributions](https://staff.fnwi.uva.nl/r.vandenboomgaard/MachineLearning/LectureNotes/ProbabilityStatistics/probJointDistributions.html)
+- [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- درس بعد: آنتروپی شرطی و وزن‌دهی زمینه‌ها.
+
+@@@ en
+title: "Joint distributions and joint entropy"
+summary: "Do individual sensor distributions determine their pair distribution?"
+objectives: ["Validate a joint table.","Compute marginals and pair entropy.","Distinguish marginals from dependence."]
+@@@
+Do individual sensor distributions determine their pair distribution?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch2-l01-p1"
+prompt: "Marginals always uniquely determine the joint table."
+explain: "Independent and copy tables are counterexamples."
+```
+
+:::reveal
+Independent and copy tables are counterexamples.
+:::
+::::
+
+## Intuition and exploration
+
+r is disagreement probability; marginal entropies stay one bit but joint entropy varies.
+
+:::stage
+```widget plot
+id: "it-ch2-l01-s1"
+caption: "r is disagreement probability; marginal entropies stay one bit but joint entropy varies."
+alt: "r is disagreement probability; marginal entropies stay one bit but joint entropy varies."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For finite X,Y, $p_{xy}=P(X=x,Y=y)$ with $p_{xy}\ge0$ and $\sum_{x,y}p_{xy}=1$. Row sums $p_X(x)=\sum_y p_{xy}$ and column sums $p_Y(y)=\sum_x p_{xy}$. Independence iff every cell satisfies $p_{xy}=p_X(x)p_Y(y)$, not merely equal marginals. Pair (X,Y) is itself a discrete variable; $H(X,Y)=-\sum_{p_{xy}>0}p_{xy}\log_2p_{xy}$. Relabeling rows/columns or exchanging X,Y leaves entropy unchanged. With m positive cells, $H(X,Y)\le\log_2 m\le\log_2(|A||B|)$ from chapter 1. Cells are probabilities, not measurements. Symmetric family: fair X and Y differs from X with probability r; diagonal cells (1−r)/2 and off-diagonal r/2; both marginals always fair, independence only at r=.5. Direct four-term sum gives H=1+h₂(r).
+:::
+
+## Worked example
+
+::::example
+Independent sensors: four cells .25; marginals .5,.5.
+
+:::solution
+1. H(X,Y)=4×.25×2=2 bits.
+2. If Y=X, table [[.5,0],[0,.5]], same marginals but H=1 bit.
+3. At r=.1, table [[.45,.05],[.05,.45]], H≈1.468996 bits.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Identical marginals do not imply independence; compare each cell.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch2-l01-q1"
+prompt: "Entropy of four .25 cells?"
+explain: "log₂4=2."
+```
+
+```quiz
+id: "it-ch2-l01-q2"
+prompt: "Entropy of fair copied pair?"
+explain: "Two positive .5 cells."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch2-l01-q3"
+prompt: "Pair entropy at r=.1?"
+explain: "1+h₂(.1)."
+```
+
+:::hint
+Use 1+h₂(r).
+:::
+
+:::hint
+h₂(.1)≈.468996.
+:::
+
+:::solution
+1+h₂(.1).
+:::
+::::
+
+## Active review
+
+:::summary
+- Marginals always uniquely determine the joint table. Independent and copy tables are counterexamples.
+- Entropy of four .25 cells? log₂4=2.
+- Pair entropy at r=.1? 1+h₂(.1).
+:::
+
+```cards
+- id: it-ch2-l01-c1
+  q: "Marginals always uniquely determine the joint table."
+  a: "Independent and copy tables are counterexamples."
+- id: it-ch2-l01-c2
+  q: "Entropy of four .25 cells?"
+  a: "log₂4=2."
+- id: it-ch2-l01-c3
+  q: "Pair entropy at r=.1?"
+  a: "1+h₂(.1)."
+```
+
+## References and next steps
+
+- [UvA Machine Learning §2.7.1, Joint Distributions](https://staff.fnwi.uva.nl/r.vandenboomgaard/MachineLearning/LectureNotes/ProbabilityStatistics/probJointDistributions.html)
+- [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- Next: Conditional entropy and weighted contexts.
+
+@@@ lesson
+slug: "conditional-entropy-and-weighted-contexts"
+chapter: "ch2"
+minutes: 50
+source_ref: "UvA Machine Learning §2.7.1, Joint Distributions; Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4"
+concepts: ["conditional-pmf","conditional-entropy","context-entropy"]
+requires: ["joint-distributions-and-joint-entropy"]
+@@@
+@@@ fa
+title: "آنتروپی شرطی و وزن‌دهی زمینه‌ها"
+summary: "پس از مشاهده X، عدم قطعیت Y چگونه تغییر می‌کند؟"
+objectives: ["توزیع شرطی را از جدول بساز.","آنتروپی هر زمینه را از میانگین شرطی جدا کن.","زمینه با احتمال صفر را درست مدیریت کن."]
+@@@
+پس از مشاهده X، عدم قطعیت Y چگونه تغییر می‌کند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch2-l02-p1"
+type: "tf"
+answer: false
+prompt: "آنتروپی شرطی برابر میانگین ساده آنتروپی همه سطرهاست."
+explain: "وزن احتمال هر سطر لازم است."
+```
+
+:::reveal
+وزن احتمال هر سطر لازم است.
+:::
+::::
+
+## شهود و بررسی
+
+احتمال زمینه منصفانه p و زمینه دیگر قطعی صفر؛ H(Y|X)=p و H(Y)=h₂(p/2). خط 1 آنتروپی زمینه منصفانه است.
+
+:::stage
+```widget plot
+id: "it-ch2-l02-s1"
+fns: ["x","-(x/2)*log(x/2)/log(2)-(1-x/2)*log(1-x/2)/log(2)","1"]
+x: [0.001,1]
+y: [0,1.05]
+params: {"p":[0.05,1,0.05,0.2]}
+points: [["p","p","Conditional average"],["p","-(p/2)*log(p/2)/log(2)-(1-p/2)*log(1-p/2)/log(2)","Marginal"]]
+caption: "احتمال زمینه منصفانه p و زمینه دیگر قطعی صفر؛ H(Y|X)=p و H(Y)=h₂(p/2). خط 1 آنتروپی زمینه منصفانه است."
+alt: "احتمال زمینه منصفانه p و زمینه دیگر قطعی صفر؛ H(Y|X)=p و H(Y)=h₂(p/2). خط 1 آنتروپی زمینه منصفانه است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای $p_X(x)>0$، $p(y|x)=p_{xy}/p_X(x)$. آنتروپی زمینه $H(Y|X=x)=-\sum_y p(y|x)\log_2p(y|x)$ با حذف صفرها. آنتروپی شرطی $H(Y|X)=\sum_{x:p_X(x)>0}p_X(x)H(Y|X=x)=-\sum_{p_{xy}>0}p_{xy}\log_2p(y|x)$. این میانگین بر حسب توزیع واقعی X است نه میانگین ساده سطرها. اگر p_X(x)=0، توزیع شرطی آن زمینه از جدول تعیین نمی‌شود؛ سهم آن در امید صفر است و نباید تقسیم بر صفر کرد. H(Y|X)≥0 و برابر صفر iff در هر سطر مثبت فقط یک خروجی ممکن باشد؛ یعنی Y تابع X تقریباً حتمی. اگر X,Y مستقل‌اند، همه سطرهای مثبت همان p_Y هستند و H(Y|X)=H(Y). جهت شرط مهم است: Y ممکن است از X کاملاً تعیین شود ولی عکس آن درست نباشد.
+:::
+
+## مثال حل‌شده
+
+::::example
+جدول [[.8,0],[.1,.1]]، X=0 با احتمال .8، X=1 با .2.
+
+:::solution
+1. سطر اول (1,0) با H=0؛ سطر دوم (.5,.5) با H=1.
+2. H(Y|X)=.8×0+.2×1=.2 بیت؛ نه .5.
+3. حاشیه Y=(.9,.1) و H(Y)≈.469؛ مشاهده خاص X=1 عدم قطعیت را به 1 افزایش می‌دهد.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+آنتروپی شرطی یک عدد متوسط است؛ H(Y|X=x) به زمینه بستگی دارد.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch2-l02-q1"
+type: "numeric"
+answer: 0.2
+tol: 0.000001
+prompt: "H(Y|X) جدول مثال؟"
+explain: " .8×0+.2×1."
+```
+
+```quiz
+id: "it-ch2-l02-q2"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "H(Y|X=1)؟"
+explain: "سطر منصفانه."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch2-l02-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "H(Y|X) اگر Y تابع X باشد؟"
+explain: "همه زمینه‌ها قطعی‌اند."
+```
+
+:::hint
+برای هر ورودی خروجی یکتا است.
+:::
+
+:::hint
+هر آنتروپی زمینه صفر است.
+:::
+
+:::solution
+همه زمینه‌ها قطعی‌اند.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- آنتروپی شرطی برابر میانگین ساده آنتروپی همه سطرهاست. وزن احتمال هر سطر لازم است.
+- H(Y|X) جدول مثال؟  .8×0+.2×1.
+- H(Y|X) اگر Y تابع X باشد؟ همه زمینه‌ها قطعی‌اند.
+:::
+
+```cards
+- id: it-ch2-l02-c1
+  kind: why
+  q: "آنتروپی شرطی برابر میانگین ساده آنتروپی همه سطرهاست."
+  a: "وزن احتمال هر سطر لازم است."
+- id: it-ch2-l02-c2
+  kind: apply
+  q: "H(Y|X) جدول مثال؟"
+  a: " .8×0+.2×1."
+- id: it-ch2-l02-c3
+  kind: apply
+  q: "H(Y|X) اگر Y تابع X باشد؟"
+  a: "همه زمینه‌ها قطعی‌اند."
+```
+
+## منابع و ادامه
+
+- [UvA Machine Learning §2.7.1, Joint Distributions](https://staff.fnwi.uva.nl/r.vandenboomgaard/MachineLearning/LectureNotes/ProbabilityStatistics/probJointDistributions.html)
+- [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- درس بعد: قانون زنجیره‌ای و تجزیه چندمتغیره.
+
+@@@ en
+title: "Conditional entropy and weighted contexts"
+summary: "How does uncertainty about Y change after observing X?"
+objectives: ["Build conditional laws from table.","Separate per-context entropy from conditional average.","Handle zero-probability contexts correctly."]
+@@@
+How does uncertainty about Y change after observing X?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch2-l02-p1"
+prompt: "Conditional entropy is always the simple mean of row entropies."
+explain: "Row probability weights are required."
+```
+
+:::reveal
+Row probability weights are required.
+:::
+::::
+
+## Intuition and exploration
+
+Fair context has probability p, other context always zero; H(Y|X)=p and H(Y)=h₂(p/2). Line 1 is fair-context entropy.
+
+:::stage
+```widget plot
+id: "it-ch2-l02-s1"
+caption: "Fair context has probability p, other context always zero; H(Y|X)=p and H(Y)=h₂(p/2). Line 1 is fair-context entropy."
+alt: "Fair context has probability p, other context always zero; H(Y|X)=p and H(Y)=h₂(p/2). Line 1 is fair-context entropy."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For $p_X(x)>0$, $p(y|x)=p_{xy}/p_X(x)$. Context entropy $H(Y|X=x)=-\sum_y p(y|x)\log_2p(y|x)$ skips zeros. Conditional entropy $H(Y|X)=\sum_{x:p_X(x)>0}p_X(x)H(Y|X=x)=-\sum_{p_{xy}>0}p_{xy}\log_2p(y|x)$. This averages under the actual X distribution, not an unweighted row average. At p_X(x)=0, conditional law is not determined by the table; its expectation contribution is zero and division is invalid. H(Y|X)≥0, zero iff every positive row has only one possible output, i.e. Y is a function of X almost surely. Under independence all positive rows equal p_Y and H(Y|X)=H(Y). Conditioning direction matters: Y may be completely determined by X but not conversely.
+:::
+
+## Worked example
+
+::::example
+Table [[.8,0],[.1,.1]], X=0 with .8 and X=1 with .2.
+
+:::solution
+1. First row (1,0) has H=0; second (.5,.5) H=1.
+2. H(Y|X)=.8×0+.2×1=.2 bits, not .5.
+3. Y marginal (.9,.1) has H≈.469; specific observation X=1 raises uncertainty to 1.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Conditional entropy is an average; H(Y|X=x) depends on context.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch2-l02-q1"
+prompt: "H(Y|X) for example table?"
+explain: " .8×0+.2×1."
+```
+
+```quiz
+id: "it-ch2-l02-q2"
+prompt: "H(Y|X=1)?"
+explain: "Fair row."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch2-l02-q3"
+prompt: "H(Y|X) if Y is a function of X?"
+explain: "All positive contexts deterministic."
+```
+
+:::hint
+Each input has a unique output.
+:::
+
+:::hint
+Each context entropy is zero.
+:::
+
+:::solution
+All positive contexts deterministic.
+:::
+::::
+
+## Active review
+
+:::summary
+- Conditional entropy is always the simple mean of row entropies. Row probability weights are required.
+- H(Y|X) for example table?  .8×0+.2×1.
+- H(Y|X) if Y is a function of X? All positive contexts deterministic.
+:::
+
+```cards
+- id: it-ch2-l02-c1
+  q: "Conditional entropy is always the simple mean of row entropies."
+  a: "Row probability weights are required."
+- id: it-ch2-l02-c2
+  q: "H(Y|X) for example table?"
+  a: " .8×0+.2×1."
+- id: it-ch2-l02-c3
+  q: "H(Y|X) if Y is a function of X?"
+  a: "All positive contexts deterministic."
+```
+
+## References and next steps
+
+- [UvA Machine Learning §2.7.1, Joint Distributions](https://staff.fnwi.uva.nl/r.vandenboomgaard/MachineLearning/LectureNotes/ProbabilityStatistics/probJointDistributions.html)
+- [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- Next: Entropy chain rule and multivariable factorization.
+
+@@@ lesson
+slug: "entropy-chain-rule-and-multivariable-factorization"
+chapter: "ch2"
+minutes: 55
+source_ref: "Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4"
+concepts: ["entropy-chain-rule","block-entropy","conditional-entropy"]
+requires: ["conditional-entropy-and-weighted-contexts"]
+@@@
+@@@ fa
+title: "قانون زنجیره‌ای و تجزیه چندمتغیره"
+summary: "چگونه عدم قطعیت یک دنباله را به سهم هر مرحله بشکنیم؟"
+objectives: ["قانون زنجیره‌ای را اثبات کن.","آن را به n متغیر تعمیم بده.","استقلال دوتایی و جمعی را متمایز کن."]
+@@@
+چگونه عدم قطعیت یک دنباله را به سهم هر مرحله بشکنیم؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch2-l03-p1"
+type: "tf"
+answer: false
+prompt: "استقلال دوتایی سه متغیر الزاماً استقلال جمعی است."
+explain: "XOR مثال نقض است."
+```
+
+:::reveal
+XOR مثال نقض است.
+:::
+::::
+
+## شهود و بررسی
+
+پیش‌نمایش سه دنباله منصفانه: مستقل، مارکوف با احتمال تغییر .1، و کپی بیت اول. فرمول مارکوف در درس ۶ اثبات می‌شود؛ فقط n صحیح طول بلوک است.
+
+:::stage
+```widget plot
+id: "it-ch2-l03-s1"
+fns: ["x","1+(x-1)*0.4689955935892812","1"]
+x: [1,10]
+y: [0,10.5]
+params: {"n":[1,10,1,4]}
+points: [["n","n","Independent"],["n","1+(n-1)*0.4689955935892812","Markov"],["n",1,"Copy"]]
+caption: "پیش‌نمایش سه دنباله منصفانه: مستقل، مارکوف با احتمال تغییر .1، و کپی بیت اول. فرمول مارکوف در درس ۶ اثبات می‌شود؛ فقط n صحیح طول بلوک است."
+alt: "پیش‌نمایش سه دنباله منصفانه: مستقل، مارکوف با احتمال تغییر .1، و کپی بیت اول. فرمول مارکوف در درس ۶ اثبات می‌شود؛ فقط n صحیح طول بلوک است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+روی خانه‌های مثبت $p(x,y)=p_X(x)p(y|x)$. منفی لگاریتم ضرب جمع می‌شود؛ با وزن p(x,y) و جمع روی خانه‌ها، $H(X,Y)=H(X)+H(Y|X)$؛ با ترتیب معکوس نیز $H(Y)+H(X|Y)$. برای n متغیر از قاعده ضرب احتمال روی دنباله مثبت استفاده کن: $H(X_1,\ldots,X_n)=\sum_{i=1}^n H(X_i|X_1,\ldots,X_{i-1})$ که جمله اول بدون شرط است. ترتیب مجموع کل را عوض نمی‌کند اما سهم‌های شرطی عوض می‌شوند. اگر استقلال جمعی برقرار باشد، همه شرطی‌ها به حاشیه تبدیل می‌شوند؛ استقلال دوتایی کافی نیست. مثال XOR: A,B بیت منصفانه مستقل، C=A⊕B. هر زوج مستقل است (برای هر زوج چهار ترکیب احتمال .25)، ولی فقط چهار سه‌تایی مثبت داریم، هر کدام .25؛ H(A,B,C)=2 نه 3، و H(C|A,B)=0. این مثال پیش‌نیاز اطلاعات متقابل شرطی در فصل ۴ است.
+:::
+
+## مثال حل‌شده
+
+::::example
+جدول [[.8,0],[.1,.1]]: H(X)=h₂(.2)≈.721928 و H(Y|X)=.2.
+
+:::solution
+1. پس H(X,Y)≈.921928.
+2. H(Y)=h₂(.1)≈.468996؛ H(X|Y)=.452932.
+3. هر دو ترتیب به همان مقدار مشترک می‌رسند.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+جمع آنتروپی‌های حاشیه‌ای فقط برای استقلال جمعی با آنتروپی مشترک برابر است.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch2-l03-q1"
+type: "numeric"
+answer: 0.9219280949
+tol: 0.000001
+prompt: "H(X,Y) جدول مثال؟"
+explain: "h₂(.2)+.2."
+```
+
+```quiz
+id: "it-ch2-l03-q2"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "H(A,B,C) در XOR؟"
+explain: "چهار سه‌تایی .25."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch2-l03-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "H(C|A,B) در XOR؟"
+explain: "C از A,B تعیین می‌شود."
+```
+
+:::hint
+C=A⊕B.
+:::
+
+:::hint
+با دانستن A و B، C قطعی است.
+:::
+
+:::solution
+C از A,B تعیین می‌شود.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- استقلال دوتایی سه متغیر الزاماً استقلال جمعی است. XOR مثال نقض است.
+- H(X,Y) جدول مثال؟ h₂(.2)+.2.
+- H(C|A,B) در XOR؟ C از A,B تعیین می‌شود.
+:::
+
+```cards
+- id: it-ch2-l03-c1
+  kind: why
+  q: "استقلال دوتایی سه متغیر الزاماً استقلال جمعی است."
+  a: "XOR مثال نقض است."
+- id: it-ch2-l03-c2
+  kind: apply
+  q: "H(X,Y) جدول مثال؟"
+  a: "h₂(.2)+.2."
+- id: it-ch2-l03-c3
+  kind: apply
+  q: "H(C|A,B) در XOR؟"
+  a: "C از A,B تعیین می‌شود."
+```
+
+## منابع و ادامه
+
+- [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- درس بعد: کاهش آنتروپی با شرط و حالت برابری.
+
+@@@ en
+title: "Entropy chain rule and multivariable factorization"
+summary: "How can sequence uncertainty be decomposed into each step's contribution?"
+objectives: ["Prove the chain rule.","Extend to n variables.","Distinguish pairwise and mutual independence."]
+@@@
+How can sequence uncertainty be decomposed into each step's contribution?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch2-l03-p1"
+prompt: "Pairwise independence of three variables guarantees mutual independence."
+explain: "XOR counterexample."
+```
+
+:::reveal
+XOR counterexample.
+:::
+::::
+
+## Intuition and exploration
+
+Preview fair iid, Markov flip .1 and repeated first bit. Markov formula proved in lesson 6; only integer n is block length.
+
+:::stage
+```widget plot
+id: "it-ch2-l03-s1"
+caption: "Preview fair iid, Markov flip .1 and repeated first bit. Markov formula proved in lesson 6; only integer n is block length."
+alt: "Preview fair iid, Markov flip .1 and repeated first bit. Markov formula proved in lesson 6; only integer n is block length."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+On positive cells $p(x,y)=p_X(x)p(y|x)$. Negative log of product splits; weight by p(x,y) and sum to obtain $H(X,Y)=H(X)+H(Y|X)$, and reversing order gives $H(Y)+H(X|Y)$. For n variables factor positive sequence probability: $H(X_1,\ldots,X_n)=\sum_{i=1}^n H(X_i|X_1,\ldots,X_{i-1})$, first term unconditional. Order leaves total unchanged but changes contributions. Mutual independence makes each conditional marginal; pairwise independence is insufficient. XOR example: independent fair bits A,B, C=A⊕B. Every pair is independent (four combinations each .25), yet only four triples have positive mass .25; H(A,B,C)=2 not 3, H(C|A,B)=0. This previews conditional mutual information in chapter 4.
+:::
+
+## Worked example
+
+::::example
+Table [[.8,0],[.1,.1]]: H(X)=h₂(.2)≈.721928, H(Y|X)=.2.
+
+:::solution
+1. Hence H(X,Y)≈.921928.
+2. H(Y)=h₂(.1)≈.468996; H(X|Y)=.452932.
+3. Both orders yield same joint total.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Sum of marginal entropies equals joint entropy only under mutual independence.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch2-l03-q1"
+prompt: "Joint entropy of example?"
+explain: "h₂(.2)+.2."
+```
+
+```quiz
+id: "it-ch2-l03-q2"
+prompt: "H(A,B,C) for XOR?"
+explain: "Four .25 triples."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch2-l03-q3"
+prompt: "H(C|A,B) for XOR?"
+explain: "C determined by A,B."
+```
+
+:::hint
+C=A⊕B.
+:::
+
+:::hint
+Knowing A and B fixes C.
+:::
+
+:::solution
+C determined by A,B.
+:::
+::::
+
+## Active review
+
+:::summary
+- Pairwise independence of three variables guarantees mutual independence. XOR counterexample.
+- Joint entropy of example? h₂(.2)+.2.
+- H(C|A,B) for XOR? C determined by A,B.
+:::
+
+```cards
+- id: it-ch2-l03-c1
+  q: "Pairwise independence of three variables guarantees mutual independence."
+  a: "XOR counterexample."
+- id: it-ch2-l03-c2
+  q: "Joint entropy of example?"
+  a: "h₂(.2)+.2."
+- id: it-ch2-l03-c3
+  q: "H(C|A,B) for XOR?"
+  a: "C determined by A,B."
+```
+
+## References and next steps
+
+- [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- Next: Conditioning reduces entropy and equality.
+
+@@@ lesson
+slug: "conditioning-reduces-entropy-and-independence"
+chapter: "ch2"
+minutes: 55
+source_ref: "Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4"
+concepts: ["conditioning-reduces-entropy","entropy-concavity","independence","conditional-independence"]
+requires: ["entropy-chain-rule-and-multivariable-factorization","entropy-bounds-and-strict-concavity"]
+@@@
+@@@ fa
+title: "کاهش آنتروپی با شرط و حالت برابری"
+summary: "چرا دریافت اطلاعات نمی‌تواند به‌طور متوسط عدم قطعیت را زیاد کند؟"
+objectives: ["کاهش متوسط را بدون KL اثبات کن.","حالت برابری استقلال را استخراج کن.","کاهش متوسط را از مشاهده خاص جدا کن."]
+@@@
+چرا دریافت اطلاعات نمی‌تواند به‌طور متوسط عدم قطعیت را زیاد کند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch2-l04-p1"
+type: "tf"
+answer: false
+prompt: "هر مشاهده مشخص الزاماً آنتروپی را کاهش می‌دهد."
+explain: "کاهش فقط در میانگین تضمین است."
+```
+
+:::reveal
+کاهش فقط در میانگین تضمین است.
+:::
+::::
+
+## شهود و بررسی
+
+خط 1 آنتروپی حاشیه، منحنی مقعر شرطی و منحنی دیگر کاهش متوسط است؛ r=.5 استقلال.
+
+:::stage
+```widget plot
+id: "it-ch2-l04-s1"
+fns: ["1","-x*log(x)/log(2)-(1-x)*log(1-x)/log(2)","1+x*log(x)/log(2)+(1-x)*log(1-x)/log(2)"]
+x: [0.001,0.999]
+y: [0,1.05]
+params: {"r":[0.01,0.99,0.01,0.1]}
+points: [["r","1+r*log(r)/log(2)+(1-r)*log(1-r)/log(2)","Reduction"]]
+caption: "خط 1 آنتروپی حاشیه، منحنی مقعر شرطی و منحنی دیگر کاهش متوسط است؛ r=.5 استقلال."
+alt: "خط 1 آنتروپی حاشیه، منحنی مقعر شرطی و منحنی دیگر کاهش متوسط است؛ r=.5 استقلال."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+قانون احتمال کل $p_Y=\sum_x p_X(x)p_{Y|X=x}$ است. از تقعر اکید آنتروپی (فصل ۱)، $H(Y)\ge\sum_xp_X(x)H(Y|X=x)=H(Y|X)$. برابری iff تمام توزیع‌های شرطی با وزن مثبت یکسان‌اند؛ چون میانگین آن‌ها p_Y است، این دقیقاً استقلال است. برای متغیر Z، در هر z مثبت همان استدلال را برای توزیع شرطی اجرا کن، سپس با p(z) میانگین بگیر: $H(Y|Z)\ge H(Y|X,Z)$. برابری iff برای هر z مثبت، $p(y|x,z)=p(y|z)$ در هر (x,z) مثبت، یعنی استقلال شرطی. این اثبات به KL نیاز ندارد. با قانون زنجیره‌ای نتیجه می‌شود $\max(H(X),H(Y))\le H(X,Y)\le H(X)+H(Y)$؛ کران پایین از نامنفی بودن شرطی، کران بالا از کاهش شرطی. هیچ‌یک به معنی کاهش در هر زمینه نیست. در مدل حسگر، دیدن X=1 ممکن است ابهام Y را بیشتر کند (درس ۲)، ولی متوسط کاهش می‌یابد.
+:::
+
+## مثال حل‌شده
+
+::::example
+در جدول متقارن r=.1، H(Y)=1 و H(Y|X)=h₂(.1)≈.468996.
+
+:::solution
+1. کاهش متوسط ≈.531004 بیت؛ فصل ۴ این مقدار را اطلاعات متقابل می‌نامد.
+2. در r=.5، کاهش صفر و استقلال. در r=0 یا1، Y تابع X و کاهش یک بیت.
+3. در جدول نامتقارن درس ۲، H(Y|X=1)=1>H(Y)، اما H(Y|X)=.2.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+کاهش آنتروپی، رابطه علّی میان متغیرها را اثبات نمی‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch2-l04-q1"
+type: "numeric"
+answer: 0.5310044064
+tol: 0.000001
+prompt: "کاهش متوسط برای r=.1؟"
+explain: "1−h₂(.1)."
+```
+
+```quiz
+id: "it-ch2-l04-q2"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "کاهش متوسط در استقلال؟"
+explain: "شرطی و حاشیه برابر."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch2-l04-q3"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "کران بالای H(X,Y) اگر H(X)=H(Y)=1؟"
+explain: "1+1=2."
+```
+
+:::hint
+قانون زنجیره و کاهش شرطی را ترکیب کن.
+:::
+
+:::hint
+دو آنتروپی حاشیه‌ای را جمع کن.
+:::
+
+:::solution
+1+1=2.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- هر مشاهده مشخص الزاماً آنتروپی را کاهش می‌دهد. کاهش فقط در میانگین تضمین است.
+- کاهش متوسط برای r=.1؟ 1−h₂(.1).
+- کران بالای H(X,Y) اگر H(X)=H(Y)=1؟ 1+1=2.
+:::
+
+```cards
+- id: it-ch2-l04-c1
+  kind: why
+  q: "هر مشاهده مشخص الزاماً آنتروپی را کاهش می‌دهد."
+  a: "کاهش فقط در میانگین تضمین است."
+- id: it-ch2-l04-c2
+  kind: apply
+  q: "کاهش متوسط برای r=.1؟"
+  a: "1−h₂(.1)."
+- id: it-ch2-l04-c3
+  kind: apply
+  q: "کران بالای H(X,Y) اگر H(X)=H(Y)=1؟"
+  a: "1+1=2."
+```
+
+## منابع و ادامه
+
+- [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- درس بعد: نگاشت قطعی و اتلاف عدم قطعیت.
+
+@@@ en
+title: "Conditioning reduces entropy and equality"
+summary: "Why cannot additional information increase uncertainty on average?"
+objectives: ["Prove average reduction without KL.","Derive independence equality condition.","Separate average reduction from specific observations."]
+@@@
+Why cannot additional information increase uncertainty on average?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch2-l04-p1"
+prompt: "Every specific observation necessarily reduces entropy."
+explain: "Reduction guaranteed only on average."
+```
+
+:::reveal
+Reduction guaranteed only on average.
+:::
+::::
+
+## Intuition and exploration
+
+Line 1 marginal entropy, concave curve conditional, other curve average reduction; r=.5 independence.
+
+:::stage
+```widget plot
+id: "it-ch2-l04-s1"
+caption: "Line 1 marginal entropy, concave curve conditional, other curve average reduction; r=.5 independence."
+alt: "Line 1 marginal entropy, concave curve conditional, other curve average reduction; r=.5 independence."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Total probability gives $p_Y=\sum_x p_X(x)p_{Y|X=x}$. Strict concavity of entropy (chapter 1) gives $H(Y)\ge\sum_xp_X(x)H(Y|X=x)=H(Y|X)$. Equality iff all positively weighted conditional laws coincide; their mean is p_Y, precisely independence. For Z apply same argument in every positive z context then weight by p(z): $H(Y|Z)\ge H(Y|X,Z)$. Equality iff at each positive z, $p(y|x,z)=p(y|z)$ for positive (x,z), conditional independence. This proof needs no KL. Chain rule then gives $\max(H(X),H(Y))\le H(X,Y)\le H(X)+H(Y)$; lower bound from nonnegative conditional entropy, upper from reduction. None asserts reduction in every context. In sensor model X=1 may raise Y uncertainty (lesson 2), but average falls.
+:::
+
+## Worked example
+
+::::example
+Symmetric table r=.1: H(Y)=1, H(Y|X)=h₂(.1)≈.468996.
+
+:::solution
+1. Average reduction ≈.531004 bit; chapter 4 names it mutual information.
+2. At r=.5 reduction zero and independence; at r=0 or1 Y is a function of X and reduction one bit.
+3. In asymmetric lesson 2 table H(Y|X=1)=1>H(Y), yet H(Y|X)=.2.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Entropy reduction does not prove a causal relationship.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch2-l04-q1"
+prompt: "Average reduction at r=.1?"
+explain: "1−h₂(.1)."
+```
+
+```quiz
+id: "it-ch2-l04-q2"
+prompt: "Average reduction under independence?"
+explain: "Conditional equals marginal."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch2-l04-q3"
+prompt: "Upper bound on joint entropy if both marginal entropies are 1?"
+explain: "1+1=2."
+```
+
+:::hint
+Combine chain rule and conditioning reduction.
+:::
+
+:::hint
+Add the two marginal entropies.
+:::
+
+:::solution
+1+1=2.
+:::
+::::
+
+## Active review
+
+:::summary
+- Every specific observation necessarily reduces entropy. Reduction guaranteed only on average.
+- Average reduction at r=.1? 1−h₂(.1).
+- Upper bound on joint entropy if both marginal entropies are 1? 1+1=2.
+:::
+
+```cards
+- id: it-ch2-l04-c1
+  q: "Every specific observation necessarily reduces entropy."
+  a: "Reduction guaranteed only on average."
+- id: it-ch2-l04-c2
+  q: "Average reduction at r=.1?"
+  a: "1−h₂(.1)."
+- id: it-ch2-l04-c3
+  q: "Upper bound on joint entropy if both marginal entropies are 1?"
+  a: "1+1=2."
+```
+
+## References and next steps
+
+- [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- Next: Deterministic mappings and uncertainty loss.
+
+@@@ lesson
+slug: "deterministic-mappings-and-information-loss"
+chapter: "ch2"
+minutes: 45
+source_ref: "Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4"
+concepts: ["deterministic-mapping","information-loss","conditional-entropy"]
+requires: ["conditioning-reduces-entropy-and-independence"]
+@@@
+@@@ fa
+title: "نگاشت قطعی و اتلاف عدم قطعیت"
+summary: "اگر از داده فقط یک ویژگی استخراج کنیم، چه اطلاعاتی ممکن است از دست برود؟"
+objectives: ["آنتروپی تابع قطعی را کران بزن.","شرط حفظ آنتروپی را اثبات کن.","ویژگی‌سازی و کفایت را از علیت جدا کن."]
+@@@
+اگر از داده فقط یک ویژگی استخراج کنیم، چه اطلاعاتی ممکن است از دست برود؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch2-l05-p1"
+type: "tf"
+answer: false
+prompt: "هر ویژگی قطعی الزاماً اطلاعات مربوط به هدف را از دست می‌دهد."
+explain: "مثال Z=Y حفظ کامل دارد."
+```
+
+:::reveal
+مثال Z=Y حفظ کامل دارد.
+:::
+::::
+
+## شهود و بررسی
+
+سه نگاشت روی چهار نماد یکنواخت: ثابت، دو گروه هم‌اندازه، هویت. k فقط 0،1،2 بیت آنتروپی خروجی است؛ خطوط پیوند نمایشی‌اند.
+
+:::stage
+```widget plot
+id: "it-ch2-l05-s1"
+fns: ["2","x","2-x"]
+x: [0,2]
+y: [0,2.1]
+params: {"k":[0,2,1,1]}
+points: [["k","k","Retained"],["k","2-k","Lost"]]
+caption: "سه نگاشت روی چهار نماد یکنواخت: ثابت، دو گروه هم‌اندازه، هویت. k فقط 0،1،2 بیت آنتروپی خروجی است؛ خطوط پیوند نمایشی‌اند."
+alt: "سه نگاشت روی چهار نماد یکنواخت: ثابت، دو گروه هم‌اندازه، هویت. k فقط 0،1،2 بیت آنتروپی خروجی است؛ خطوط پیوند نمایشی‌اند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+فرض Y=f(X) روی حمایت X. چون H(Y|X)=0، $H(X,Y)=H(X)=H(Y)+H(X|Y)$ و $H(Y)\le H(X)$. برابری iff H(X|Y)=0، یعنی در هر کلاس پیش‌تصویر دارای جرم مثبت فقط یک x حمایت باشد؛ پس f روی حمایت یک‌به‌یک است (نه لزوماً روی کل الفبا). اگر Z هدف پیش‌بینی باشد، $H(Z|X,Y)=H(Z|X)$ چون Y تابع X است، و از درس ۴ $H(Z|Y)\ge H(Z|X,Y)=H(Z|X)$. پس ویژگی قطعی نمی‌تواند عدم قطعیت متوسط هدف را در مدل دقیق بیش از مشاهده کامل کاهش دهد؛ برابری iff توزیع هدف در xهایی که ویژگی مشترک دارند یکی باشد. در داده متناهی، ویژگی‌سازی ممکن است تعمیم یا کارایی مدل تخمینی را بهتر کند؛ این قضیه درباره توزیع واقعی است نه عملکرد هر مدل آموزش‌دیده. نگاشت تصادفی با نویز خارجی می‌تواند آنتروپی خروجی را افزایش دهد؛ فرض قطعی مهم است.
+:::
+
+## مثال حل‌شده
+
+::::example
+X چهار نماد هم‌احتمال؛ Y زوج یا فرد بودن نماد 0,1,2,3.
+
+:::solution
+1. H(X)=2، H(Y)=1، H(Y|X)=0.
+2. در هر زمینه Y دو نماد X منصفانه ممکن است؛ H(X|Y)=1.
+3. اگر Z=Y، این ویژگی تمام عدم قطعیت قابل رفع درباره Z را حفظ می‌کند، با اینکه یک بیت از X حذف شده است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+آنتروپی کمتر ویژگی الزاماً کیفیت پیش‌بینی کمتر نیست؛ اطلاعات مربوط به هدف مهم است.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch2-l05-q1"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "H(Y) برای parity؟"
+explain: "دو گروه هم‌احتمال."
+```
+
+```quiz
+id: "it-ch2-l05-q2"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "H(X|Y)؟"
+explain: "2−1=1."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch2-l05-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "H(Y|X) برای نگاشت قطعی؟"
+explain: "خروجی از ورودی تعیین می‌شود."
+```
+
+:::hint
+هر ورودی خروجی مشخصی دارد.
+:::
+
+:::hint
+آنتروپی شرطی هر زمینه صفر است.
+:::
+
+:::solution
+خروجی از ورودی تعیین می‌شود.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- هر ویژگی قطعی الزاماً اطلاعات مربوط به هدف را از دست می‌دهد. مثال Z=Y حفظ کامل دارد.
+- H(Y) برای parity؟ دو گروه هم‌احتمال.
+- H(Y|X) برای نگاشت قطعی؟ خروجی از ورودی تعیین می‌شود.
+:::
+
+```cards
+- id: it-ch2-l05-c1
+  kind: why
+  q: "هر ویژگی قطعی الزاماً اطلاعات مربوط به هدف را از دست می‌دهد."
+  a: "مثال Z=Y حفظ کامل دارد."
+- id: it-ch2-l05-c2
+  kind: apply
+  q: "H(Y) برای parity؟"
+  a: "دو گروه هم‌احتمال."
+- id: it-ch2-l05-c3
+  kind: apply
+  q: "H(Y|X) برای نگاشت قطعی؟"
+  a: "خروجی از ورودی تعیین می‌شود."
+```
+
+## منابع و ادامه
+
+- [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- درس بعد: نرخ آنتروپی و منابع ایستا.
+
+@@@ en
+title: "Deterministic mappings and uncertainty loss"
+summary: "If only a feature is retained, what uncertainty may be lost?"
+objectives: ["Bound entropy of deterministic transforms.","Prove preservation condition.","Distinguish feature processing from causality."]
+@@@
+If only a feature is retained, what uncertainty may be lost?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch2-l05-p1"
+prompt: "Every deterministic feature necessarily loses target-relevant information."
+explain: "Z=Y preserves target information."
+```
+
+:::reveal
+Z=Y preserves target information.
+:::
+::::
+
+## Intuition and exploration
+
+Three maps on four uniform symbols: constant, two equal groups, identity. k only 0,1,2 output bits; lines are visual guides.
+
+:::stage
+```widget plot
+id: "it-ch2-l05-s1"
+caption: "Three maps on four uniform symbols: constant, two equal groups, identity. k only 0,1,2 output bits; lines are visual guides."
+alt: "Three maps on four uniform symbols: constant, two equal groups, identity. k only 0,1,2 output bits; lines are visual guides."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Let Y=f(X) on X's support. Since H(Y|X)=0, $H(X,Y)=H(X)=H(Y)+H(X|Y)$, so $H(Y)\le H(X)$. Equality iff H(X|Y)=0, i.e. every positive-mass preimage contains one supported x; f is injective on support, not necessarily whole alphabet. For prediction target Z, $H(Z|X,Y)=H(Z|X)$ since Y is determined by X, and lesson 4 gives $H(Z|Y)\ge H(Z|X,Y)=H(Z|X)$. Thus deterministic features cannot reduce true average target uncertainty beyond full observation; equality iff target conditional laws coincide among x sharing a feature. With finite data, features may improve generalization or efficiency of an estimated model; theorem concerns true distribution, not every trained model. A randomized mapping with external noise can increase output entropy; determinism matters.
+:::
+
+## Worked example
+
+::::example
+X four equiprobable symbols; Y parity of symbol 0,1,2,3.
+
+:::solution
+1. H(X)=2,H(Y)=1,H(Y|X)=0.
+2. Each Y context allows two fair X symbols; H(X|Y)=1.
+3. If Z=Y, feature preserves all resolvable uncertainty about Z despite losing one bit about X.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Lower feature entropy need not mean worse prediction; target-relevant information matters.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch2-l05-q1"
+prompt: "H(Y) for parity?"
+explain: "Two equiprobable groups."
+```
+
+```quiz
+id: "it-ch2-l05-q2"
+prompt: "H(X|Y)?"
+explain: "2−1=1."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch2-l05-q3"
+prompt: "H(Y|X) for deterministic map?"
+explain: "Output determined by input."
+```
+
+:::hint
+Each input fixes output.
+:::
+
+:::hint
+Every context entropy is zero.
+:::
+
+:::solution
+Output determined by input.
+:::
+::::
+
+## Active review
+
+:::summary
+- Every deterministic feature necessarily loses target-relevant information. Z=Y preserves target information.
+- H(Y) for parity? Two equiprobable groups.
+- H(Y|X) for deterministic map? Output determined by input.
+:::
+
+```cards
+- id: it-ch2-l05-c1
+  q: "Every deterministic feature necessarily loses target-relevant information."
+  a: "Z=Y preserves target information."
+- id: it-ch2-l05-c2
+  q: "H(Y) for parity?"
+  a: "Two equiprobable groups."
+- id: it-ch2-l05-c3
+  q: "H(Y|X) for deterministic map?"
+  a: "Output determined by input."
+```
+
+## References and next steps
+
+- [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- Next: Entropy rate and stationary sources.
+
+@@@ lesson
+slug: "entropy-rate-and-stationary-sources"
+chapter: "ch2"
+minutes: 60
+source_ref: "CMU Cosma Shalizi, Stochastic Processes, §29.1, Lemma 378, Theorem 380 and Example 382; Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4"
+concepts: ["entropy-rate","stationary-source","markov-source","block-entropy"]
+requires: ["entropy-chain-rule-and-multivariable-factorization","conditioning-reduces-entropy-and-independence"]
+@@@
+@@@ fa
+title: "نرخ آنتروپی و منابع ایستا"
+summary: "چرا یک دنباله با حاشیه منصفانه می‌تواند نرخ آنتروپی کمتر از یک بیت داشته باشد؟"
+objectives: ["نرخ آنتروپی را از آنتروپی بلوک جدا کن.","وجود حد برای منبع ایستای متناهی را اثبات کن.","مثال مارکوف و تکرار را مقایسه کن."]
+@@@
+چرا یک دنباله با حاشیه منصفانه می‌تواند نرخ آنتروپی کمتر از یک بیت داشته باشد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch2-l06-p1"
+type: "tf"
+answer: false
+prompt: "یکسانی حاشیه همه زمان‌ها به تنهایی ایستایی را تضمین می‌کند."
+explain: "قانون مشترک همه بلوک‌ها لازم است."
+```
+
+:::reveal
+قانون مشترک همه بلوک‌ها لازم است.
+:::
+::::
+
+## شهود و بررسی
+
+میانگین آنتروپی بلوک برای iid، کپی و مارکوف r=.1؛ خط افقی پایین نرخ مارکوف است. فقط n صحیح معتبر است.
+
+:::stage
+```widget plot
+id: "it-ch2-l06-s1"
+fns: ["1","1/x","0.4689955935892812+(1-0.4689955935892812)/x","0.4689955935892812"]
+x: [1,32]
+y: [0,1.05]
+params: {"n":[1,32,1,8]}
+points: [["n","0.4689955935892812+(1-0.4689955935892812)/n","Markov average"]]
+caption: "میانگین آنتروپی بلوک برای iid، کپی و مارکوف r=.1؛ خط افقی پایین نرخ مارکوف است. فقط n صحیح معتبر است."
+alt: "میانگین آنتروپی بلوک برای iid، کپی و مارکوف r=.1؛ خط افقی پایین نرخ مارکوف است. فقط n صحیح معتبر است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای فرایند متناهی‌الفبا، $a_n=H(X_n|X_1,\ldots,X_{n-1})$ و $H_n=H(X_1,\ldots,X_n)$. نرخ $h=\lim_{n\to\infty}H_n/n$ در صورت وجود. ایستایی یعنی قانون همه بلوک‌های متناهی تحت انتقال زمانی ثابت باشد؛ یکسانی حاشیه‌ها کافی نیست. با کاهش شرطی $a_{n+1}\le H(X_{n+1}|X_2,\ldots,X_n)=a_n$ از ایستایی؛ چون $0\le a_n\le\log_2K$، حد a وجود دارد. قانون زنجیره‌ای $H_n/n=(a_1+\cdots+a_n)/n$ و میانگین سزارو به همان حد می‌رسد: برای ε>0 دنباله پس از N در فاصله ε از حد است، سهم متناهی اولین N جمله تقسیم بر n به صفر می‌رود. بنابراین h=a≤H(X_1). برای iid، a_n=H(X_1). برای زنجیره مارکوف مرتبه اول ایستا، شرط گذشته فقط به آخرین نماد وابسته است؛ با توزیع ایستا π و ماتریس گذار P، $h=\sum_i\pi_i H(P_{i,:})$. مثال دودویی متقارن: X₁ منصفانه، تغییر مستقل در هر گام با r؛ π=(.5,.5) ایستا و h=h₂(r)، H_n=1+(n−1)h₂(r). در r=0 بیت اول تکرار می‌شود، ایستا ولی نه ارگودیک؛ نرخ صفر. وجود نرخ در اینجا به ارگودیک بودن نیاز ندارد؛ ادعای رفتار تقریباً حتمی خوداطلاعات دنباله قضیه دیگری است.
+:::
+
+## مثال حل‌شده
+
+::::example
+r=.1، h≈.468995594 بیت بر نماد؛ H(X_t)=1 بیت.
+
+:::solution
+1. n=4: H₄=1+3h≈2.406986781؛ H₄/4≈.601746695.
+2. n=8: H₈≈4.282969155؛ H₈/8≈.535371144.
+3. برای منبع کپی، H_n=1 و H_n/n=1/n→0؛ iid منصفانه H_n/n=1.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+آنتروپی تجربی هیستوگرام یک سری زمانی نرخ آنتروپی آن نیست؛ مدل وابستگی لازم است.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch2-l06-q1"
+type: "numeric"
+answer: 0.468995594
+tol: 0.000001
+prompt: "نرخ مارکوف r=.1؟"
+explain: "h₂(.1)."
+```
+
+```quiz
+id: "it-ch2-l06-q2"
+type: "numeric"
+answer: 0.601746695
+tol: 0.000001
+prompt: "H₄/4 در همین مدل؟"
+explain: "(1+3h)/4."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch2-l06-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "نرخ منبع کپی بیت اول؟"
+explain: "1/n→0."
+```
+
+:::hint
+فقط بیت اول تصادفی است.
+:::
+
+:::hint
+1 را بر n تقسیم کن و حد بگیر.
+:::
+
+:::solution
+1/n→0.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- یکسانی حاشیه همه زمان‌ها به تنهایی ایستایی را تضمین می‌کند. قانون مشترک همه بلوک‌ها لازم است.
+- نرخ مارکوف r=.1؟ h₂(.1).
+- نرخ منبع کپی بیت اول؟ 1/n→0.
+:::
+
+```cards
+- id: it-ch2-l06-c1
+  kind: why
+  q: "یکسانی حاشیه همه زمان‌ها به تنهایی ایستایی را تضمین می‌کند."
+  a: "قانون مشترک همه بلوک‌ها لازم است."
+- id: it-ch2-l06-c2
+  kind: apply
+  q: "نرخ مارکوف r=.1؟"
+  a: "h₂(.1)."
+- id: it-ch2-l06-c3
+  kind: apply
+  q: "نرخ منبع کپی بیت اول؟"
+  a: "1/n→0."
+```
+
+## منابع و ادامه
+
+- [CMU Cosma Shalizi, Stochastic Processes, §29.1, Lemma 378, Theorem 380 and Example 382](https://www.stat.cmu.edu/~cshalizi/754/2006/notes/lecture-29.pdf)
+- [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- درس بعد: آزمایشگاه آنتروپی مشترک، شرطی و نرخ.
+
+@@@ en
+title: "Entropy rate and stationary sources"
+summary: "Why can a sequence with fair marginals have entropy rate below one bit?"
+objectives: ["Distinguish entropy rate from block entropy.","Prove limit existence for finite stationary sources.","Compare Markov and repeated-bit examples."]
+@@@
+Why can a sequence with fair marginals have entropy rate below one bit?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch2-l06-p1"
+prompt: "Identical time marginals alone guarantee stationarity."
+explain: "All joint block laws must be shift-invariant."
+```
+
+:::reveal
+All joint block laws must be shift-invariant.
+:::
+::::
+
+## Intuition and exploration
+
+Block entropy averages for iid, copy and Markov r=.1; lower horizontal line is Markov rate. Only integer n is actual block length.
+
+:::stage
+```widget plot
+id: "it-ch2-l06-s1"
+caption: "Block entropy averages for iid, copy and Markov r=.1; lower horizontal line is Markov rate. Only integer n is actual block length."
+alt: "Block entropy averages for iid, copy and Markov r=.1; lower horizontal line is Markov rate. Only integer n is actual block length."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For a finite-alphabet process define $a_n=H(X_n|X_1,\ldots,X_{n-1})$ and $H_n=H(X_1,\ldots,X_n)$. Rate $h=\lim_{n\to\infty}H_n/n$ when it exists. Stationarity means every finite block law is invariant under time shift; equal marginals alone are insufficient. Conditioning gives $a_{n+1}\le H(X_{n+1}|X_2,\ldots,X_n)=a_n$ by stationarity; since $0\le a_n\le\log_2K$, a limit a exists. Chain rule gives $H_n/n=(a_1+\cdots+a_n)/n$ and Cesàro means tend to same limit: for ε>0 tail terms after N differ by at most ε, while finite initial sum divided by n vanishes. Thus h=a≤H(X_1). For iid, a_n=H(X_1). For stationary first-order Markov chain, past conditioning reduces to last symbol; with stationary law π and transition P, $h=\sum_i\pi_i H(P_{i,:})$. Symmetric binary example: fair X₁, independent flip probability r each step; π=(.5,.5) stationary, h=h₂(r), H_n=1+(n−1)h₂(r). At r=0 first bit repeats, stationary but not ergodic; rate zero. Rate existence here does not require ergodicity; almost-sure behavior of sequence surprise is a separate theorem.
+:::
+
+## Worked example
+
+::::example
+r=.1,h≈.468995594 bits/symbol; H(X_t)=1 bit.
+
+:::solution
+1. n=4: H₄=1+3h≈2.406986781; H₄/4≈.601746695.
+2. n=8: H₈≈4.282969155; H₈/8≈.535371144.
+3. Copied source H_n=1 and H_n/n=1/n→0; fair iid H_n/n=1.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Histogram entropy of a time series is not its entropy rate; dependence model matters.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch2-l06-q1"
+prompt: "Markov rate r=.1?"
+explain: "h₂(.1)."
+```
+
+```quiz
+id: "it-ch2-l06-q2"
+prompt: "H₄/4 in same model?"
+explain: "(1+3h)/4."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch2-l06-q3"
+prompt: "Rate of repeated first bit?"
+explain: "1/n→0."
+```
+
+:::hint
+Only first bit random.
+:::
+
+:::hint
+Divide one by n and take limit.
+:::
+
+:::solution
+1/n→0.
+:::
+::::
+
+## Active review
+
+:::summary
+- Identical time marginals alone guarantee stationarity. All joint block laws must be shift-invariant.
+- Markov rate r=.1? h₂(.1).
+- Rate of repeated first bit? 1/n→0.
+:::
+
+```cards
+- id: it-ch2-l06-c1
+  q: "Identical time marginals alone guarantee stationarity."
+  a: "All joint block laws must be shift-invariant."
+- id: it-ch2-l06-c2
+  q: "Markov rate r=.1?"
+  a: "h₂(.1)."
+- id: it-ch2-l06-c3
+  q: "Rate of repeated first bit?"
+  a: "1/n→0."
+```
+
+## References and next steps
+
+- [CMU Cosma Shalizi, Stochastic Processes, §29.1, Lemma 378, Theorem 380 and Example 382](https://www.stat.cmu.edu/~cshalizi/754/2006/notes/lecture-29.pdf)
+- [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- Next: Joint, conditional entropy and rate laboratory.
+
+@@@ lesson
+slug: "joint-conditional-entropy-laboratory"
+chapter: "ch2"
+kind: "lab"
+minutes: 65
+source_ref: "UvA Machine Learning §2.7.1, Joint Distributions; Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4; CMU Cosma Shalizi, Stochastic Processes, §29.1, Lemma 378, Theorem 380 and Example 382"
+concepts: ["joint-entropy","conditional-entropy","entropy-chain-rule","entropy-rate"]
+requires: ["deterministic-mappings-and-information-loss","entropy-rate-and-stationary-sources"]
+@@@
+@@@ fa
+title: "آزمایشگاه آنتروپی مشترک، شرطی و نرخ"
+summary: "چگونه از یک جدول احتمال، محاسبه قابل آزمون بسازیم؟"
+objectives: ["جدول مشترک را با ورودی معتبر محاسبه کن.","قانون زنجیره و نامساوی شرطی را مستقل کنترل کن.","فرمول بلوک مارکوف را با شمارش دنباله‌ها تطبیق بده."]
+@@@
+چگونه از یک جدول احتمال، محاسبه قابل آزمون بسازیم؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "it-ch2-l07-p1"
+type: "tf"
+answer: false
+prompt: "برای سطر با مجموع صفر باید توزیع شرطی را با تقسیم بر صفر حساب کرد."
+explain: "وزن آن صفر است و حذف می‌شود."
+```
+
+:::reveal
+وزن آن صفر است و حذف می‌شود.
+:::
+::::
+
+## شهود و بررسی
+
+جدول اجرا را با کد و گواه‌های تحلیلی تطبیق بده.
+
+| مدل | H(X) | H(Y) | H(X,Y) | H(Y\|X) |
+|---|---:|---:|---:|---:|
+| مستقل | 1 | 1 | 2 | 1 |
+| کپی | 1 | 1 | 1 | 0 |
+| نویز | 1 | 1 | 1.468996 | .468996 |
+| سطر صفر | 0 | .811278 | .811278 | .811278 |
+
+## تعریف و استدلال
+
+:::definition
+کد مستقل Python ابتدا شکل مستطیلی، finiteness، نامنفی بودن و مجموع یک با تلرانس مطلق 10⁻¹² را کنترل می‌کند. آنتروپی مشترک از خانه‌ها، حاشیه‌ها از جمع سطر و ستون و شرطی‌ها مستقیماً از توزیع هر سطر و ستون مثبت حساب می‌شوند؛ سپس دو جهت قانون زنجیره‌ای و نامساوی کاهش شرطی کنترل می‌شوند. سطر صفر حذف می‌شود، نه نرمال‌سازی. مدل مستقل، کپی، نویزی متقارن و سطر صفر آزموده شده‌اند؛ جدول نامتقارن [[.8,0],[.1,.1]] افزایش عدم قطعیت در زمینه خاص را نشان می‌دهد. برای منبع مارکوف متقارن r=.1، تمام 2^n دنباله دودویی برای n=1,2,4,8 تولید می‌شوند و جرم هر دنباله .5 ضرب احتمال‌های گذار است. H_n عددی با 1+(n−1)h₂(.1) مقایسه می‌شود. شمارش برای n بزرگ نمایی است و جای مدل تحلیلی یا تخمین نرخ از داده واقعی را نمی‌گیرد. خطای ممیز شناور و تلرانس را جدا گزارش کن.
+:::
+
+## مثال حل‌شده
+
+::::example
+اجرای ثبت‌شده: مستقل H(X,Y)=2 و H(Y|X)=1؛ کپی 1 و0.
+
+:::solution
+1. نویز r=.1: H(X,Y)=1.468995594 و H(Y|X)=.468995594.
+2. سطر صفر [[.75,.25],[0,0]]: H(X)=0، H(Y|X)=.811278124؛ چهار ورودی نامعتبر رد شدند.
+3. بلوک مارکوف n=1,2,4,8 میانگین 1،.734497797،.601746695،.535371144؛ همه assertionها موفق.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+این آزمون‌ها اثبات کلی قوانین نیستند؛ اثبات‌ها در درس‌ها آمده و کد فقط مثال‌های معین را کنترل می‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "it-ch2-l07-q1"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "H(Y|X) مستقل منصفانه؟"
+explain: "برابر H(Y)=1."
+```
+
+```quiz
+id: "it-ch2-l07-q2"
+type: "numeric"
+answer: 0.2
+tol: 0.000001
+prompt: "H(Y|X) جدول نامتقارن؟"
+explain: " .8×0+.2×1."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "it-ch2-l07-q3"
+type: "numeric"
+answer: 0.535371144
+tol: 0.000001
+prompt: "H₈/8 مارکوف در آزمایش؟"
+explain: "(1+7h₂(.1))/8."
+```
+
+:::hint
+H₈=1+7h₂(.1).
+:::
+
+:::hint
+بر 8 تقسیم کن.
+:::
+
+:::solution
+(1+7h₂(.1))/8.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- برای سطر با مجموع صفر باید توزیع شرطی را با تقسیم بر صفر حساب کرد. وزن آن صفر است و حذف می‌شود.
+- H(Y|X) مستقل منصفانه؟ برابر H(Y)=1.
+- H₈/8 مارکوف در آزمایش؟ (1+7h₂(.1))/8.
+:::
+
+```cards
+- id: it-ch2-l07-c1
+  kind: why
+  q: "برای سطر با مجموع صفر باید توزیع شرطی را با تقسیم بر صفر حساب کرد."
+  a: "وزن آن صفر است و حذف می‌شود."
+- id: it-ch2-l07-c2
+  kind: apply
+  q: "H(Y|X) مستقل منصفانه؟"
+  a: "برابر H(Y)=1."
+- id: it-ch2-l07-c3
+  kind: apply
+  q: "H₈/8 مارکوف در آزمایش؟"
+  a: "(1+7h₂(.1))/8."
+```
+
+## منابع و ادامه
+
+- [UvA Machine Learning §2.7.1, Joint Distributions](https://staff.fnwi.uva.nl/r.vandenboomgaard/MachineLearning/LectureNotes/ProbabilityStatistics/probJointDistributions.html)
+- [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- [CMU Cosma Shalizi, Stochastic Processes, §29.1, Lemma 378, Theorem 380 and Example 382](https://www.stat.cmu.edu/~cshalizi/754/2006/notes/lecture-29.pdf)
+- آزمایشگاه: `labs/CH02-JOINT.py` و راهنمای `labs/CH02-JOINT.md`.
+- درس بعد: فصل ۳: آنتروپی متقاطع و واگرایی KL.
+
+@@@ en
+title: "Joint, conditional entropy and rate laboratory"
+summary: "How can a probability table become a testable calculation?"
+objectives: ["Compute joint measures on validated input.","Independently check chain and conditioning inequalities.","Verify Markov block formula by sequence enumeration."]
+@@@
+How can a probability table become a testable calculation?
+
+## Predict
+
+::::predict
+```quiz
+id: "it-ch2-l07-p1"
+prompt: "A zero-mass row requires division by zero for conditional law."
+explain: "Zero weight; skip."
+```
+
+:::reveal
+Zero weight; skip.
+:::
+::::
+
+## Intuition and exploration
+
+Compare recorded results to code and analytic certificates.
+
+| Model | H(X) | H(Y) | H(X,Y) | H(Y\|X) |
+|---|---:|---:|---:|---:|
+| Independent | 1 | 1 | 2 | 1 |
+| Copy | 1 | 1 | 1 | 0 |
+| Noise | 1 | 1 | 1.468996 | .468996 |
+| Zero row | 0 | .811278 | .811278 | .811278 |
+
+## Definition and reasoning
+
+:::definition
+Standalone Python validates rectangular shape, finiteness, nonnegative entries and unit total with absolute tolerance 10⁻¹². Joint entropy computed from cells, marginals from row/column sums, conditional entropies directly from each positive row/column distribution; then independently check both chain-rule directions and conditioning inequalities. Skip zero row rather than normalize it. Test independence, copy, symmetric noise and zero row; asymmetric table [[.8,0],[.1,.1]] demonstrates increased uncertainty in a specific context. For symmetric Markov source r=.1 enumerate all 2^n bit sequences for n=1,2,4,8; mass is .5 times transition probabilities. Compare numerical H_n to 1+(n−1)h₂(.1). Enumeration is exponential, not a substitute for analytic models or real-data rate estimation. Report floating error and tolerance separately.
+:::
+
+## Worked example
+
+::::example
+Recorded: independent H(X,Y)=2,H(Y|X)=1; copy 1 and0.
+
+:::solution
+1. Noise r=.1: H(X,Y)=1.468995594,H(Y|X)=.468995594.
+2. Zero row [[.75,.25],[0,0]]: H(X)=0,H(Y|X)=.811278124; four invalid inputs rejected.
+3. Markov blocks n=1,2,4,8 averages 1,.734497797,.601746695,.535371144; all assertions passed.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Tests do not prove general laws; derivations are in lessons, code checks specified examples only.
+:::
+
+## Checks
+
+```quiz
+id: "it-ch2-l07-q1"
+prompt: "H(Y|X) for fair independent pair?"
+explain: "Equals H(Y)=1."
+```
+
+```quiz
+id: "it-ch2-l07-q2"
+prompt: "H(Y|X) for asymmetric table?"
+explain: " .8×0+.2×1."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "it-ch2-l07-q3"
+prompt: "H₈/8 in Markov lab?"
+explain: "(1+7h₂(.1))/8."
+```
+
+:::hint
+H₈=1+7h₂(.1).
+:::
+
+:::hint
+Divide by 8.
+:::
+
+:::solution
+(1+7h₂(.1))/8.
+:::
+::::
+
+## Active review
+
+:::summary
+- A zero-mass row requires division by zero for conditional law. Zero weight; skip.
+- H(Y|X) for fair independent pair? Equals H(Y)=1.
+- H₈/8 in Markov lab? (1+7h₂(.1))/8.
+:::
+
+```cards
+- id: it-ch2-l07-c1
+  q: "A zero-mass row requires division by zero for conditional law."
+  a: "Zero weight; skip."
+- id: it-ch2-l07-c2
+  q: "H(Y|X) for fair independent pair?"
+  a: "Equals H(Y)=1."
+- id: it-ch2-l07-c3
+  q: "H₈/8 in Markov lab?"
+  a: "(1+7h₂(.1))/8."
+```
+
+## References and next steps
+
+- [UvA Machine Learning §2.7.1, Joint Distributions](https://staff.fnwi.uva.nl/r.vandenboomgaard/MachineLearning/LectureNotes/ProbabilityStatistics/probJointDistributions.html)
+- [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf)
+- [CMU Cosma Shalizi, Stochastic Processes, §29.1, Lemma 378, Theorem 380 and Example 382](https://www.stat.cmu.edu/~cshalizi/754/2006/notes/lecture-29.pdf)
+- Lab: `labs/CH02-JOINT.py` and guide `labs/CH02-JOINT.md`.
+- Next: Chapter 3: Cross-entropy and KL divergence.
+

@@ -1,0 +1,2133 @@
+@@@ bundle
+version: 2
+course: "numerical-methods"
+@@@
+@@@ chapter
+slug: "ch6"
+position: 6
+source_ref: "FNC §§6.1–6.5,11.3–11.4; SciPy solve_ivp"
+@@@
+@@@ fa
+title: "معادلات دیفرانسیل عددی"
+summary: "روش یک‌گامی، همگرایی، پایداری، سختی و تطبیق گام."
+@@@
+@@@ en
+title: "Numerical differential equations"
+summary: "One-step methods, convergence, stability, stiffness and adaptivity."
+@@@
+@@@ lesson
+slug: "initial-value-problems-and-one-step-methods"
+chapter: "ch6"
+minutes: 50
+source_ref: "FNC §6.1; FNC §6.2; FNC §6.3"
+concepts: ["initial-value-problem","state-vector","one-step-method","step-size"]
+requires: ["absolute-relative-and-truncation-errors"]
+@@@
+@@@ fa
+title: "مسئله مقدار اولیه و روش‌های یک‌گامی"
+summary: "مدل یک سامانه دینامیکی چگونه به یک وضعیت و قانون تحول تبدیل می‌شود؟"
+objectives: ["توضیح بده: مسئله مقدار اولیه؟","توضیح بده: روش یک‌گامی؟","توضیح بده: نقص یک‌گام؟"]
+@@@
+مدل یک سامانه دینامیکی چگونه به یک وضعیت و قانون تحول تبدیل می‌شود؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch6-l01-p1"
+type: "tf"
+answer: false
+prompt: "وجود موضعی، وجود تا هر زمان را تضمین می‌کند."
+explain: "ادامه‌پذیری لازم است."
+```
+
+:::reveal
+ادامه‌پذیری لازم است.
+:::
+::::
+
+## شهود و بررسی
+
+زمان را تغییر بده و وضعیت دقیق را بخوان؛ نمودار حل تحلیلی است.
+
+:::stage
+```widget plot
+id: "ch6-l01-s1"
+fns: ["2*exp(-x)-exp(-2*x)","-2*exp(-x)+2*exp(-2*x)"]
+x: [0,4]
+y: [-0.6,1.1]
+params: {"t":[0,4,0.1,1]}
+points: [["t","2*exp(-t)-exp(-2*t)","u"],["t","-2*exp(-t)+2*exp(-2*t)","v"]]
+caption: "زمان را تغییر بده و وضعیت دقیق را بخوان؛ نمودار حل تحلیلی است."
+alt: "زمان را تغییر بده و وضعیت دقیق را بخوان؛ نمودار حل تحلیلی است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+مسئله مقدار اولیه $y'=f(t,y),\ y(t_0)=y_0$ می‌تواند برداری باشد. پیوستگی f و لیپشیتز موضعی نسبت به y در همسایگی داده آغاز، وجود و یکتایی موضعی را تضمین می‌کند؛ برای ادامه روی کل بازه فرض اضافی لازم است. برای $u''+3u'+2u=0$، وضعیت $y=(u,v)$ با v=u' و $f=(v,-3v-2u)$ است. شبکه $t_n=t_0+nh$ و روش یک‌گامی $y_{n+1}=y_n+h\Phi(t_n,y_n,h)$ فقط وضعیت فعلی و مراحل داخلی را مصرف می‌کند. قرارداد نقص یک گام $\delta_{n+1}=y(t_{n+1})-[y(t_n)+h\Phi(t_n,y(t_n),h)]$ با شروع دقیق، و خطای کلی $e_n=y(t_n)-y_n$ است. برخی منابع نقص را بر h تقسیم می‌کنند؛ قرارداد را پیش از مقایسه مرتبه بررسی کن. خطای مدل، داده آغاز و روش عددی جدا هستند.
+:::
+
+## مثال حل‌شده
+
+::::example
+u(0)=1، u'(0)=0 و h=0.1.
+
+:::solution
+1. وضعیت (1,0) و شیب (0,−2) است.
+2. گام ساده y₁=(1,−0.2).
+3. مرجع دقیق u=2e^(−t)−e^(−2t) و v=−2e^(−t)+2e^(−2t) است؛ با جایگذاری در معادله و شرایط آغاز کنترل کن.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+یک شرط آغاز برای معادله مرتبه دوم کافی نیست؛ وجود موضعی هم وجود سراسری را تضمین نمی‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch6-l01-q1"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "تعداد مؤلفه‌های وضعیت معادله اسکالر مرتبه دوم؟"
+explain: "u و u' دو مؤلفه‌اند."
+```
+
+```quiz
+id: "ch6-l01-q2"
+type: "numeric"
+answer: -2
+tol: 0.000001
+prompt: "مشتق دوم اولیه مثال؟"
+explain: "−3×0−2×1=−2."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch6-l01-q3"
+type: "numeric"
+answer: -0.4
+tol: 0.000001
+prompt: "با h=0.2، v₁ در گام ساده؟"
+explain: "0+0.2×(−2)=−0.4."
+```
+
+:::hint
+شیب v را از معادله بگیر.
+:::
+
+:::hint
+در h ضرب و به مقدار آغاز اضافه کن.
+:::
+
+:::solution
+0+0.2×(−2)=−0.4.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- مسئله مقدار اولیه؟ معادله و وضعیت آغاز.
+- روش یک‌گامی؟ وضعیت فعلی و مراحل داخلی.
+- نقص یک‌گام؟ اختلاف با شروع دقیق.
+:::
+
+```cards
+- id: ch6-l01-c1
+  kind: why
+  q: "مسئله مقدار اولیه؟"
+  a: "معادله و وضعیت آغاز."
+- id: ch6-l01-c2
+  kind: apply
+  q: "روش یک‌گامی؟"
+  a: "وضعیت فعلی و مراحل داخلی."
+- id: ch6-l01-c3
+  kind: apply
+  q: "نقص یک‌گام؟"
+  a: "اختلاف با شروع دقیق."
+```
+
+## منابع و ادامه
+
+- [FNC §6.1](https://fncbook.com/basics/)
+- [FNC §6.2](https://fncbook.com/euler/)
+- [FNC §6.3](https://fncbook.com/systems/)
+- درس بعد: اویلر صریح و انتشار خطا.
+
+@@@ en
+title: "Initial value problems and one-step methods"
+summary: "How does a dynamic model become a state and an evolution rule?"
+objectives: ["Explain: IVP?","Explain: One-step method?","Explain: One-step defect?"]
+@@@
+How does a dynamic model become a state and an evolution rule?
+
+## Predict
+
+::::predict
+```quiz
+id: "ch6-l01-p1"
+prompt: "Local existence guarantees existence for all time."
+explain: "Continuation is needed."
+```
+
+:::reveal
+Continuation is needed.
+:::
+::::
+
+## Intuition and exploration
+
+Vary time and read the exact state; this is the analytic solution.
+
+:::stage
+```widget plot
+id: "ch6-l01-s1"
+caption: "Vary time and read the exact state; this is the analytic solution."
+alt: "Vary time and read the exact state; this is the analytic solution."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+An IVP $y'=f(t,y),\ y(t_0)=y_0$ may be vector-valued. Continuity and local Lipschitz continuity in y near initial data imply local existence and uniqueness; continuation over the full interval requires additional conditions. For $u''+3u'+2u=0$, state $y=(u,v)$ with v=u' and $f=(v,-3v-2u)$. A grid $t_n=t_0+nh$ and one-step method $y_{n+1}=y_n+h\Phi(t_n,y_n,h)$ use current state and internal stages. Define one-step defect $\delta_{n+1}=y(t_{n+1})-[y(t_n)+h\Phi(t_n,y(t_n),h)]$ with exact start, and global error $e_n=y(t_n)-y_n$. Some texts divide defect by h; check convention before comparing orders. Model, initial-data and numerical errors are distinct.
+:::
+
+## Worked example
+
+::::example
+u(0)=1, u'(0)=0, h=0.1.
+
+:::solution
+1. State (1,0) and slope (0,−2).
+2. Simple step y₁=(1,−0.2).
+3. Exact reference u=2e^(−t)−e^(−2t), v=−2e^(−t)+2e^(−2t); verify equation and initial conditions.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+One initial condition is insufficient for a second-order equation; local existence is not global existence.
+:::
+
+## Checks
+
+```quiz
+id: "ch6-l01-q1"
+prompt: "State dimension of a scalar second-order equation?"
+explain: "u and u' are two components."
+```
+
+```quiz
+id: "ch6-l01-q2"
+prompt: "Initial second derivative?"
+explain: "−3×0−2×1=−2."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch6-l01-q3"
+prompt: "With h=0.2, v₁ in simple step?"
+explain: "0+0.2×(−2)=−0.4."
+```
+
+:::hint
+Read the slope of v.
+:::
+
+:::hint
+Multiply by h and add initial value.
+:::
+
+:::solution
+0+0.2×(−2)=−0.4.
+:::
+::::
+
+## Active review
+
+:::summary
+- IVP? Equation and initial state.
+- One-step method? Current state and internal stages.
+- One-step defect? Difference from exact starting data.
+:::
+
+```cards
+- id: ch6-l01-c1
+  q: "IVP?"
+  a: "Equation and initial state."
+- id: ch6-l01-c2
+  q: "One-step method?"
+  a: "Current state and internal stages."
+- id: ch6-l01-c3
+  q: "One-step defect?"
+  a: "Difference from exact starting data."
+```
+
+## References and next steps
+
+- [FNC §6.1](https://fncbook.com/basics/)
+- [FNC §6.2](https://fncbook.com/euler/)
+- [FNC §6.3](https://fncbook.com/systems/)
+- Next: Explicit Euler and error propagation.
+
+@@@ lesson
+slug: "explicit-euler-local-and-global-error"
+chapter: "ch6"
+minutes: 55
+source_ref: "FNC §6.2"
+concepts: ["explicit-euler","local-defect","global-error","discrete-gronwall"]
+requires: ["initial-value-problems-and-one-step-methods","ill-conditioning-and-error-propagation"]
+@@@
+@@@ fa
+title: "اویلر صریح و انتشار خطا"
+summary: "چرا نقص O(h²) به خطای کلی O(h) منجر می‌شود؟"
+objectives: ["توضیح بده: نقص اویلر؟","توضیح بده: خطای کلی؟","توضیح بده: گرونوال گسسته؟"]
+@@@
+چرا نقص O(h²) به خطای کلی O(h) منجر می‌شود؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch6-l02-p1"
+type: "tf"
+answer: false
+prompt: "نقص O(h²) به تنهایی خطای کلی O(h²) را تضمین می‌کند."
+explain: "خطا در O(1/h) گام منتشر می‌شود."
+```
+
+:::reveal
+خطا در O(1/h) گام منتشر می‌شود.
+:::
+::::
+
+## شهود و بررسی
+
+گام را تغییر بده؛ تنها نقاط شبکه تکرار واقعی‌اند، منحنی دوم امتداد مثبت دنباله است.
+
+:::stage
+```widget plot
+id: "ch6-l02-s1"
+fns: ["exp(-2*x)","(1-2*h)^(x/h)"]
+x: [0,2]
+y: [0,1.05]
+params: {"h":[0.05,0.45,0.05,0.25]}
+points: [["h","1-2*h","1"],["2*h","(1-2*h)^2","2"]]
+caption: "گام را تغییر بده؛ تنها نقاط شبکه تکرار واقعی‌اند، منحنی دوم امتداد مثبت دنباله است."
+alt: "گام را تغییر بده؛ تنها نقاط شبکه تکرار واقعی‌اند، منحنی دوم امتداد مثبت دنباله است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+اویلر $y_{n+1}=y_n+hf(t_n,y_n)$ از تیلور درجه یک حاصل می‌شود. اگر $\|y''(t)\|\le M$ و f نسبت به y با ثابت L≥0 روی ناحیه شامل مسیرها لیپشیتز باشد، $\|\delta_{n+1}\|\le Mh^2/2$. با تفریق رابطه دقیق و عددی، $\|e_{n+1}\|\le(1+hL)\|e_n\|+Mh^2/2$. برای e₀=0 جمع هندسی و $(1+hL)^n\le e^{Lnh}$ نتیجه می‌دهد $\|e_n\|\le Mh(e^{L(t_n-t_0)}-1)/(2L)$ وقتی L>0؛ برای L=0 کران $Mh(t_n-t_0)/2$. اگر e₀ ناصفر باشد جمله $(1+hL)^n\|e_0\|$ اضافه می‌شود. این برهان روی بازه ثابت و با ماندن همه نقاط در ناحیه معتبر است، نه افت در زمان نامحدود با h ثابت.
+:::
+
+## مثال حل‌شده
+
+::::example
+y'=−2y، y₀=1 و h=.25.
+
+:::solution
+1. عامل 0.5 و y₁=.5.
+2. y₂=.25 در t=.5؛ دقیق e^(−1)≈.367879.
+3. قدر خطای کلی .117879 است؛ نقص گام اول .106531 است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+نسبت خطا در گام درشت یا ناحیه غالب گردکردن الزاماً برابر نسبت مجانبی نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch6-l02-q1"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "مرتبه کلی اویلر تحت شروط درس؟"
+explain: "مرتبه یک."
+```
+
+```quiz
+id: "ch6-l02-q2"
+type: "numeric"
+answer: 0.25
+tol: 0.000001
+prompt: "y₂ در مثال؟"
+explain: "0.5²=.25."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch6-l02-q3"
+type: "numeric"
+answer: 0.512
+tol: 0.000001
+prompt: "h=.1، سه گام از 1؟"
+explain: "0.8³=.512."
+```
+
+:::hint
+عامل 1−2h را حساب کن.
+:::
+
+:::hint
+سه بار ضرب کن.
+:::
+
+:::solution
+0.8³=.512.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- نقص اویلر؟ O(h²).
+- خطای کلی؟ O(h) تحت فرض‌های مناسب.
+- گرونوال گسسته؟ کران انباشت با رابطه بازگشتی.
+:::
+
+```cards
+- id: ch6-l02-c1
+  kind: why
+  q: "نقص اویلر؟"
+  a: "O(h²)."
+- id: ch6-l02-c2
+  kind: apply
+  q: "خطای کلی؟"
+  a: "O(h) تحت فرض‌های مناسب."
+- id: ch6-l02-c3
+  kind: apply
+  q: "گرونوال گسسته؟"
+  a: "کران انباشت با رابطه بازگشتی."
+```
+
+## منابع و ادامه
+
+- [FNC §6.2](https://fncbook.com/euler/)
+- درس بعد: روش Heun و نقطه میانی صریح.
+
+@@@ en
+title: "Explicit Euler and error propagation"
+summary: "Why does O(h²) defect yield O(h) global error?"
+objectives: ["Explain: Euler defect?","Explain: Global error?","Explain: Discrete Grönwall?"]
+@@@
+Why does O(h²) defect yield O(h) global error?
+
+## Predict
+
+::::predict
+```quiz
+id: "ch6-l02-p1"
+prompt: "O(h²) defect alone guarantees O(h²) global error."
+explain: "Errors propagate over O(1/h) steps."
+```
+
+:::reveal
+Errors propagate over O(1/h) steps.
+:::
+::::
+
+## Intuition and exploration
+
+Vary h; only grid points are actual iterates, the second curve is a positive sequence extension.
+
+:::stage
+```widget plot
+id: "ch6-l02-s1"
+caption: "Vary h; only grid points are actual iterates, the second curve is a positive sequence extension."
+alt: "Vary h; only grid points are actual iterates, the second curve is a positive sequence extension."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Euler $y_{n+1}=y_n+hf(t_n,y_n)$ follows from first-order Taylor expansion. If $\|y''(t)\|\le M$ and f is Lipschitz in y with L≥0 on a region containing the trajectories, $\|\delta_{n+1}\|\le Mh^2/2$. Subtracting exact and numerical updates yields $\|e_{n+1}\|\le(1+hL)\|e_n\|+Mh^2/2$. For e₀=0 geometric summation and $(1+hL)^n\le e^{Lnh}$ give $\|e_n\|\le Mh(e^{L(t_n-t_0)}-1)/(2L)$ for L>0; for L=0 the bound is $Mh(t_n-t_0)/2$. Nonzero e₀ adds $(1+hL)^n\|e_0\|$. The proof assumes a fixed interval and all points remaining in the valid region, not decay for infinite time at fixed h.
+:::
+
+## Worked example
+
+::::example
+y'=−2y, y₀=1, h=.25.
+
+:::solution
+1. Factor 0.5 and y₁=.5.
+2. y₂=.25 at t=.5; exact e^(−1)≈.367879.
+3. Absolute global error .117879; first-step defect .106531.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Coarse-step or roundoff-dominated ratios need not match asymptotic ratios.
+:::
+
+## Checks
+
+```quiz
+id: "ch6-l02-q1"
+prompt: "Global Euler order under assumptions?"
+explain: "First order."
+```
+
+```quiz
+id: "ch6-l02-q2"
+prompt: "y₂ in example?"
+explain: "0.5²=.25."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch6-l02-q3"
+prompt: "h=.1, three steps from 1?"
+explain: "0.8³=.512."
+```
+
+:::hint
+Compute 1−2h.
+:::
+
+:::hint
+Multiply three times.
+:::
+
+:::solution
+0.8³=.512.
+:::
+::::
+
+## Active review
+
+:::summary
+- Euler defect? O(h²).
+- Global error? O(h) under assumptions.
+- Discrete Grönwall? Bound accumulation through recurrence.
+:::
+
+```cards
+- id: ch6-l02-c1
+  q: "Euler defect?"
+  a: "O(h²)."
+- id: ch6-l02-c2
+  q: "Global error?"
+  a: "O(h) under assumptions."
+- id: ch6-l02-c3
+  q: "Discrete Grönwall?"
+  a: "Bound accumulation through recurrence."
+```
+
+## References and next steps
+
+- [FNC §6.2](https://fncbook.com/euler/)
+- Next: Heun and explicit midpoint RK2.
+
+@@@ lesson
+slug: "heun-midpoint-and-rk2"
+chapter: "ch6"
+minutes: 50
+source_ref: "FNC §6.4"
+concepts: ["heun-method","explicit-midpoint","runge-kutta","local-defect"]
+requires: ["explicit-euler-local-and-global-error","composite-quadrature-and-richardson"]
+@@@
+@@@ fa
+title: "روش Heun و نقطه میانی صریح"
+summary: "آیا سنجش شیب داخل گام دقت را افزایش می‌دهد؟"
+objectives: ["توضیح بده: Heun؟","توضیح بده: نقطه میانی؟","توضیح بده: نقص RK2؟"]
+@@@
+آیا سنجش شیب داخل گام دقت را افزایش می‌دهد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch6-l03-p1"
+type: "tf"
+answer: false
+prompt: "Heun و نقطه میانی همیشه یکسان‌اند."
+explain: "مثال غیرخطی اختلاف دارد."
+```
+
+:::reveal
+مثال غیرخطی اختلاف دارد.
+:::
+::::
+
+## شهود و بررسی
+
+x طول یک گام است، نه مسیر چندگامی؛ تقریب‌ها را با جواب دقیق مقایسه کن.
+
+:::stage
+```widget plot
+id: "ch6-l03-s1"
+fns: ["1/(1-x)","1+x","1+x*(1+(1+x)^2)/2","1+x*(1+x/2)^2"]
+x: [0,0.6]
+y: [0.95,2.6]
+params: {"h":[0.1,0.6,0.05,0.2]}
+points: [["h","1/(1-h)","Exact"],["h","1+h*(1+(1+h)^2)/2","Heun"]]
+caption: "x طول یک گام است، نه مسیر چندگامی؛ تقریب‌ها را با جواب دقیق مقایسه کن."
+alt: "x طول یک گام است، نه مسیر چندگامی؛ تقریب‌ها را با جواب دقیق مقایسه کن."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+Heun: $k_1=f(t,y),k_2=f(t+h,y+hk_1),y^+=y+h(k_1+k_2)/2$. نقطه میانی: $k_1=f(t,y),k_2=f(t+h/2,y+hk_1/2),y^+=y+hk_2$. با بسط $f(t+ch,y+ch f)=f+ch(f_t+f_y f)+O(h^2)$ هر دو $y^+=y+hf+h^2(f_t+f_y f)/2+O(h^3)$ می‌دهند. این تطبیق تیلور جواب تا درجه دو است؛ نقص O(h³) و خطای کلی O(h²) با همواری و کنترل انتشار. f_y در دستگاه ژاکوبین است. برای آزمون y'=λy هر دو R(z)=1+z+z²/2 دارند، ولی در غیرخطی عموماً متفاوت‌اند.
+:::
+
+## مثال حل‌شده
+
+::::example
+y'=y²، y₀=1، h=.2.
+
+:::solution
+1. Heun: k₁=1، k₂=1.44؛ y₁=1.244.
+2. نقطه میانی: k₂=1.21؛ y₁=1.242.
+3. حل دقیق 1/(1−t)، در t=.2 برابر 1.25.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+Heun از انتهای پیش‌بینی‌شده استفاده می‌کند، نه مجهول واقعی انتها مانند ذوزنقه ضمنی.
+:::
+
+## سنجش
+
+```quiz
+id: "ch6-l03-q1"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "مرتبه کلی RK2؟"
+explain: "دو."
+```
+
+```quiz
+id: "ch6-l03-q2"
+type: "numeric"
+answer: 1.244
+tol: 0.000001
+prompt: "Heun در مثال؟"
+explain: "1+.2×2.44/2."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch6-l03-q3"
+type: "numeric"
+answer: 1.242
+tol: 0.000001
+prompt: "نقطه میانی در مثال؟"
+explain: "1+.2×1.21."
+```
+
+:::hint
+وسط پیش‌بینی‌شده 1.1 است.
+:::
+
+:::hint
+مربع آن را در h ضرب کن.
+:::
+
+:::solution
+1+.2×1.21.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- Heun؟ میانگین شیب آغاز و انتهای پیش‌بینی.
+- نقطه میانی؟ شیب در وسط پیش‌بینی‌شده.
+- نقص RK2؟ O(h³).
+:::
+
+```cards
+- id: ch6-l03-c1
+  kind: why
+  q: "Heun؟"
+  a: "میانگین شیب آغاز و انتهای پیش‌بینی."
+- id: ch6-l03-c2
+  kind: apply
+  q: "نقطه میانی؟"
+  a: "شیب در وسط پیش‌بینی‌شده."
+- id: ch6-l03-c3
+  kind: apply
+  q: "نقص RK2؟"
+  a: "O(h³)."
+```
+
+## منابع و ادامه
+
+- [FNC §6.4](https://fncbook.com/rk/)
+- درس بعد: RK4 و سنجش مرتبه همگرایی.
+
+@@@ en
+title: "Heun and explicit midpoint RK2"
+summary: "Can evaluating slopes inside a step improve accuracy?"
+objectives: ["Explain: Heun?","Explain: Midpoint?","Explain: RK2 defect?"]
+@@@
+Can evaluating slopes inside a step improve accuracy?
+
+## Predict
+
+::::predict
+```quiz
+id: "ch6-l03-p1"
+prompt: "Heun and midpoint are always identical."
+explain: "Nonlinear example differs."
+```
+
+:::reveal
+Nonlinear example differs.
+:::
+::::
+
+## Intuition and exploration
+
+x is one step length, not a multi-step trajectory; compare with exact solution.
+
+:::stage
+```widget plot
+id: "ch6-l03-s1"
+caption: "x is one step length, not a multi-step trajectory; compare with exact solution."
+alt: "x is one step length, not a multi-step trajectory; compare with exact solution."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Heun: $k_1=f(t,y),k_2=f(t+h,y+hk_1),y^+=y+h(k_1+k_2)/2$. Midpoint: $k_1=f(t,y),k_2=f(t+h/2,y+hk_1/2),y^+=y+hk_2$. Expanding $f(t+ch,y+ch f)=f+ch(f_t+f_y f)+O(h^2)$ yields $y^+=y+hf+h^2(f_t+f_y f)/2+O(h^3)$ for both. This matches solution Taylor terms through degree two; defect O(h³), global O(h²) with smoothness and propagation control. For systems f_y is the Jacobian. Both have R(z)=1+z+z²/2 on y'=λy, but generally differ nonlinearly.
+:::
+
+## Worked example
+
+::::example
+y'=y², y₀=1, h=.2.
+
+:::solution
+1. Heun: k₁=1, k₂=1.44; y₁=1.244.
+2. Midpoint: k₂=1.21; y₁=1.242.
+3. Exact 1/(1−t) is 1.25 at t=.2.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Heun uses the predicted endpoint, not the unknown endpoint as implicit trapezoid does.
+:::
+
+## Checks
+
+```quiz
+id: "ch6-l03-q1"
+prompt: "Global RK2 order?"
+explain: "Two."
+```
+
+```quiz
+id: "ch6-l03-q2"
+prompt: "Heun in example?"
+explain: "1+.2×2.44/2."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch6-l03-q3"
+prompt: "Midpoint in example?"
+explain: "1+.2×1.21."
+```
+
+:::hint
+Predicted midpoint is 1.1.
+:::
+
+:::hint
+Multiply its square by h.
+:::
+
+:::solution
+1+.2×1.21.
+:::
+::::
+
+## Active review
+
+:::summary
+- Heun? Average start and predicted endpoint slopes.
+- Midpoint? Slope at predicted midpoint.
+- RK2 defect? O(h³).
+:::
+
+```cards
+- id: ch6-l03-c1
+  q: "Heun?"
+  a: "Average start and predicted endpoint slopes."
+- id: ch6-l03-c2
+  q: "Midpoint?"
+  a: "Slope at predicted midpoint."
+- id: ch6-l03-c3
+  q: "RK2 defect?"
+  a: "O(h³)."
+```
+
+## References and next steps
+
+- [FNC §6.4](https://fncbook.com/rk/)
+- Next: Classical RK4 and order verification.
+
+@@@ lesson
+slug: "runge-kutta-four-and-order-verification"
+chapter: "ch6"
+minutes: 55
+source_ref: "FNC §6.2; FNC §6.4"
+concepts: ["runge-kutta","rk4","observed-order"]
+requires: ["heun-midpoint-and-rk2"]
+@@@
+@@@ fa
+title: "RK4 و سنجش مرتبه همگرایی"
+summary: "چهار ارزیابی تابع چه زمانی ارزش هزینه بیشتر را دارد؟"
+objectives: ["توضیح بده: وزن‌های RK4؟","توضیح بده: مرتبه کلی؟","توضیح بده: مرتبه مشاهده‌شده؟"]
+@@@
+چهار ارزیابی تابع چه زمانی ارزش هزینه بیشتر را دارد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch6-l04-p1"
+type: "tf"
+answer: false
+prompt: "تطبیق R با نمایی، اثبات کامل مرتبه غیرخطی است."
+explain: "فقط آزمون خطی است."
+```
+
+:::reveal
+فقط آزمون خطی است.
+:::
+::::
+
+## شهود و بررسی
+
+تقریب یک گام را با نمایی دقیق مقایسه کن.
+
+:::stage
+```widget plot
+id: "ch6-l04-s1"
+fns: ["exp(-2*x)","1-2*x","1-2*x+2*x^2","1-2*x+2*x^2-4*x^3/3+2*x^4/3"]
+x: [0,0.8]
+y: [-0.65,1.1]
+params: {"h":[0.05,0.8,0.05,0.25]}
+points: [["h","1-2*h+2*h^2-4*h^3/3+2*h^4/3","RK4"]]
+caption: "تقریب یک گام را با نمایی دقیق مقایسه کن."
+alt: "تقریب یک گام را با نمایی دقیق مقایسه کن."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+RK4 کلاسیک: $k_1=f(t,y)$، $k_2=f(t+h/2,y+hk_1/2)$، $k_3=f(t+h/2,y+hk_2/2)$، $k_4=f(t+h,y+hk_3)$، $y^+=y+h(k_1+2k_2+2k_3+k_4)/6$. در آزمون خطی z=hλ، شیب‌های تقسیم‌شده بر λy عبارت‌اند از 1، 1+z/2، 1+z/2+z²/4 و 1+z+z²/2+z³/4. ترکیب آنها $R(z)=1+z+z^2/2+z^3/6+z^4/24$ می‌دهد. این فقط تطبیق مرتبه روی آزمون خطی است؛ قضیه شرایط مرتبه RK برای f عمومی هموار نقص O(h⁵) و کلی O(h⁴) می‌دهد؛ اثبات کامل شرایط درختی خارج از محدوده است. برای مرجع معلوم و خطای پایانی ناصفر $E_h$، $\hat p=\log_2(E_h/E_{h/2})$؛ در ناحیه مجانبی معتبر است. RK4 کلاسیک چهار ارزیابی در هر گام دارد.
+:::
+
+## مثال حل‌شده
+
+::::example
+y'=−2y، y₀=1، h=.25.
+
+:::solution
+1. k₁=−2، k₂=−1.5، k₃=−1.625، k₄=−1.1875.
+2. y₁=233/384≈.606771.
+3. دقیق e^(−.5)≈.606531؛ خطا تقریباً .000240.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+چندجمله‌ای پایداری به‌تنهایی تمام شرایط مرتبه غیرخطی را اثبات نمی‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch6-l04-q1"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "تعداد ارزیابی هر گام RK4؟"
+explain: "چهار."
+```
+
+```quiz
+id: "ch6-l04-q2"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "نسبت خطا 16؛ مرتبه مشاهده‌شده؟"
+explain: "log₂16=4."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch6-l04-q3"
+type: "numeric"
+answer: 0.6067708333
+tol: 0.000001
+prompt: "تقریب RK4 مثال؟"
+explain: "233/384≈.6067708333."
+```
+
+:::hint
+شیب‌ها را با وزن 1,2,2,1 جمع کن.
+:::
+
+:::hint
+در h/6 ضرب و به یک اضافه کن.
+:::
+
+:::solution
+233/384≈.6067708333.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- وزن‌های RK4؟ 1,2,2,1 تقسیم بر 6.
+- مرتبه کلی؟ چهار.
+- مرتبه مشاهده‌شده؟ log₂ نسبت خطا.
+:::
+
+```cards
+- id: ch6-l04-c1
+  kind: why
+  q: "وزن‌های RK4؟"
+  a: "1,2,2,1 تقسیم بر 6."
+- id: ch6-l04-c2
+  kind: apply
+  q: "مرتبه کلی؟"
+  a: "چهار."
+- id: ch6-l04-c3
+  kind: apply
+  q: "مرتبه مشاهده‌شده؟"
+  a: "log₂ نسبت خطا."
+```
+
+## منابع و ادامه
+
+- [FNC §6.2](https://fncbook.com/euler/)
+- [FNC §6.4](https://fncbook.com/rk/)
+- درس بعد: پایداری مطلق و ضریب تقویت.
+
+@@@ en
+title: "Classical RK4 and order verification"
+summary: "When are four evaluations worth their cost?"
+objectives: ["Explain: RK4 weights?","Explain: Global order?","Explain: Observed order?"]
+@@@
+When are four evaluations worth their cost?
+
+## Predict
+
+::::predict
+```quiz
+id: "ch6-l04-p1"
+prompt: "Matching R to exponential proves full nonlinear order."
+explain: "Only the linear test."
+```
+
+:::reveal
+Only the linear test.
+:::
+::::
+
+## Intuition and exploration
+
+Compare one-step approximations with exact exponential.
+
+:::stage
+```widget plot
+id: "ch6-l04-s1"
+caption: "Compare one-step approximations with exact exponential."
+alt: "Compare one-step approximations with exact exponential."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Classical RK4: $k_1=f(t,y)$, $k_2=f(t+h/2,y+hk_1/2)$, $k_3=f(t+h/2,y+hk_2/2)$, $k_4=f(t+h,y+hk_3)$, $y^+=y+h(k_1+2k_2+2k_3+k_4)/6$. For z=hλ, slopes divided by λy are 1, 1+z/2, 1+z/2+z²/4, 1+z+z²/2+z³/4. Combining gives $R(z)=1+z+z^2/2+z^3/6+z^4/24$. This proves matching only on the linear test; classical general RK order theory for smooth f gives O(h⁵) defect and O(h⁴) global error; full rooted-tree conditions are outside scope. Given a known reference and nonzero final-time error $E_h$, $\hat p=\log_2(E_h/E_{h/2})$ in the asymptotic regime. Classical RK4 uses four evaluations per step.
+:::
+
+## Worked example
+
+::::example
+y'=−2y, y₀=1, h=.25.
+
+:::solution
+1. k₁=−2, k₂=−1.5, k₃=−1.625, k₄=−1.1875.
+2. y₁=233/384≈.606771.
+3. Exact e^(−.5)≈.606531; error about .000240.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Stability polynomial alone does not establish all nonlinear order conditions.
+:::
+
+## Checks
+
+```quiz
+id: "ch6-l04-q1"
+prompt: "Evaluations per RK4 step?"
+explain: "Four."
+```
+
+```quiz
+id: "ch6-l04-q2"
+prompt: "Error ratio 16; observed order?"
+explain: "log₂16=4."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch6-l04-q3"
+prompt: "RK4 example value?"
+explain: "233/384≈.6067708333."
+```
+
+:::hint
+Sum slopes with weights 1,2,2,1.
+:::
+
+:::hint
+Multiply by h/6 and add one.
+:::
+
+:::solution
+233/384≈.6067708333.
+:::
+::::
+
+## Active review
+
+:::summary
+- RK4 weights? 1,2,2,1 divided by 6.
+- Global order? Four.
+- Observed order? log₂ error ratio.
+:::
+
+```cards
+- id: ch6-l04-c1
+  q: "RK4 weights?"
+  a: "1,2,2,1 divided by 6."
+- id: ch6-l04-c2
+  q: "Global order?"
+  a: "Four."
+- id: ch6-l04-c3
+  q: "Observed order?"
+  a: "log₂ error ratio."
+```
+
+## References and next steps
+
+- [FNC §6.2](https://fncbook.com/euler/)
+- [FNC §6.4](https://fncbook.com/rk/)
+- Next: Absolute stability and amplification.
+
+@@@ lesson
+slug: "absolute-stability-and-amplification"
+chapter: "ch6"
+minutes: 55
+source_ref: "FNC §11.3; FNC §11.4"
+concepts: ["absolute-stability","stability-function","stability-region"]
+requires: ["runge-kutta-four-and-order-verification","matrix-norms-and-condition-number"]
+@@@
+@@@ fa
+title: "پایداری مطلق و ضریب تقویت"
+summary: "چرا یک سامانه کاهشی با گام درشت واگرا می‌شود؟"
+objectives: ["توضیح بده: پایداری مطلق؟","توضیح بده: افت؟","توضیح بده: ناحیه اویلر؟"]
+@@@
+چرا یک سامانه کاهشی با گام درشت واگرا می‌شود؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch6-l05-p1"
+type: "tf"
+answer: false
+prompt: "پایداری مطلق تضمین دقت زیاد است."
+explain: "فقط رفتار تقویت آزمون است."
+```
+
+:::reveal
+فقط رفتار تقویت آزمون است.
+:::
+::::
+
+## شهود و بررسی
+
+z را روی محور منفی حرکت بده؛ زیر خط یک افت، روی خط محدود بدون افت و بالای آن رشد است.
+
+:::stage
+```widget plot
+id: "ch6-l05-s1"
+fns: ["abs(1+x)","abs(1+x+x^2/2)","abs(1+x+x^2/2+x^3/6+x^4/24)","1"]
+x: [-3.5,0]
+y: [0,4]
+params: {"z":[-3.5,0,0.1,-3]}
+points: [["z","abs(1+z)","Euler"],["z","abs(1+z+z^2/2+z^3/6+z^4/24)","RK4"]]
+caption: "z را روی محور منفی حرکت بده؛ زیر خط یک افت، روی خط محدود بدون افت و بالای آن رشد است."
+alt: "z را روی محور منفی حرکت بده؛ زیر خط یک افت، روی خط محدود بدون افت و بالای آن رشد است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای $y'=\lambda y$ و z=hλ، روش یک‌گامی $y_{n+1}=R(z)y_n$ می‌دهد. پایداری مطلق یعنی محدود ماندن تکرارها با n→∞، معادل |R(z)|≤1؛ افت مجانبی برای y₀ ناصفر نیازمند |R(z)|<1 است. اویلر R=1+z: دیسک بسته مرکز −1 و شعاع 1؛ λ منفی حقیقی به h<2/|λ| برای افت نیاز دارد. در z=−2 علامت متناوب و اندازه ثابت است. RK4 روی محور منفی تقریباً −2.785<z<0 افت دارد. برای A قطری‌شدنی، $A=V\Lambda V^{-1}$، هر مؤلفه مودال با R(hλᵢ) تحول می‌یابد. همه قدرمطلق‌ها کمتر از یک افت مجانبی می‌دهند؛ غیرنرمالی ممکن است رشد گذرا دهد و بلوک ژوردن در مرز نیازمند تحلیل جداست.
+:::
+
+## مثال حل‌شده
+
+::::example
+y'=−100y، h=.03، y₀=1.
+
+:::solution
+1. z=−3، R=−2.
+2. y₁=−2، y₂=4؛ دقیق e^(−6)≈.002479.
+3. برای افت h<.02؛ در مرز اندازه ثابت است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+پایداری تضمین دقت نیست؛ پاسخ گذرا ممکن است تحریف شود.
+:::
+
+## سنجش
+
+```quiz
+id: "ch6-l05-q1"
+type: "tf"
+answer: true
+prompt: "در z=−2 اویلر اندازه ثابت و علامت متناوب دارد."
+explain: "R=−1."
+```
+
+```quiz
+id: "ch6-l05-q2"
+type: "numeric"
+answer: 0.02
+tol: 0.000001
+prompt: "کران بالای باز h برای λ=−100؟"
+explain: "2/100=.02."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch6-l05-q3"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "y₂ در مثال؟"
+explain: "(−2)²=4."
+```
+
+:::hint
+R=−2 را به دست آور.
+:::
+
+:::hint
+دو گام اعمال کن.
+:::
+
+:::solution
+(−2)²=4.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- پایداری مطلق؟ |R|≤1.
+- افت؟ |R|<1.
+- ناحیه اویلر؟ دیسک مرکز −1 و شعاع 1.
+:::
+
+```cards
+- id: ch6-l05-c1
+  kind: why
+  q: "پایداری مطلق؟"
+  a: "|R|≤1."
+- id: ch6-l05-c2
+  kind: apply
+  q: "افت؟"
+  a: "|R|<1."
+- id: ch6-l05-c3
+  kind: apply
+  q: "ناحیه اویلر؟"
+  a: "دیسک مرکز −1 و شعاع 1."
+```
+
+## منابع و ادامه
+
+- [FNC §11.3](https://fncbook.com/absstab-diffusion/)
+- [FNC §11.4](https://fncbook.com/stiffness/)
+- درس بعد: مسائل سخت، اویلر ضمنی و پایداری A/L.
+
+@@@ en
+title: "Absolute stability and amplification"
+summary: "Why can a decaying system diverge numerically with a large step?"
+objectives: ["Explain: Absolute stability?","Explain: Decay?","Explain: Euler region?"]
+@@@
+Why can a decaying system diverge numerically with a large step?
+
+## Predict
+
+::::predict
+```quiz
+id: "ch6-l05-p1"
+prompt: "Absolute stability guarantees high accuracy."
+explain: "Only test amplification behavior."
+```
+
+:::reveal
+Only test amplification behavior.
+:::
+::::
+
+## Intuition and exploration
+
+Move z along negative axis: below one decay, on one bounded without decay, above one growth.
+
+:::stage
+```widget plot
+id: "ch6-l05-s1"
+caption: "Move z along negative axis: below one decay, on one bounded without decay, above one growth."
+alt: "Move z along negative axis: below one decay, on one bounded without decay, above one growth."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For $y'=\lambda y$ and z=hλ, one-step methods yield $y_{n+1}=R(z)y_n$. Absolute stability means bounded iterates as n→∞, equivalent to |R(z)|≤1; decay for nonzero y₀ requires |R(z)|<1. Euler R=1+z: closed disk centered at −1, radius 1; negative real λ requires h<2/|λ| for decay. At z=−2 signs alternate at constant magnitude. RK4 decays approximately on −2.785<z<0. For diagonalizable $A=V\Lambda V^{-1}$ each mode evolves via R(hλᵢ). All magnitudes below one imply asymptotic decay; nonnormality can cause transient growth and Jordan blocks on the boundary need separate analysis.
+:::
+
+## Worked example
+
+::::example
+y'=−100y, h=.03, y₀=1.
+
+:::solution
+1. z=−3, R=−2.
+2. y₁=−2, y₂=4; exact e^(−6)≈.002479.
+3. Decay requires h<.02; at boundary magnitude is constant.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Stability is not accuracy; transients may be distorted.
+:::
+
+## Checks
+
+```quiz
+id: "ch6-l05-q1"
+prompt: "At z=−2 Euler has constant magnitude and alternating sign."
+explain: "R=−1."
+```
+
+```quiz
+id: "ch6-l05-q2"
+prompt: "Open upper h bound for λ=−100?"
+explain: "2/100=.02."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch6-l05-q3"
+prompt: "y₂ in example?"
+explain: "(−2)²=4."
+```
+
+:::hint
+Find R=−2.
+:::
+
+:::hint
+Apply twice.
+:::
+
+:::solution
+(−2)²=4.
+:::
+::::
+
+## Active review
+
+:::summary
+- Absolute stability? |R|≤1.
+- Decay? |R|<1.
+- Euler region? Disk centered at −1, radius 1.
+:::
+
+```cards
+- id: ch6-l05-c1
+  q: "Absolute stability?"
+  a: "|R|≤1."
+- id: ch6-l05-c2
+  q: "Decay?"
+  a: "|R|<1."
+- id: ch6-l05-c3
+  q: "Euler region?"
+  a: "Disk centered at −1, radius 1."
+```
+
+## References and next steps
+
+- [FNC §11.3](https://fncbook.com/absstab-diffusion/)
+- [FNC §11.4](https://fncbook.com/stiffness/)
+- Next: Stiff ODEs, backward Euler and A/L-stability.
+
+@@@ lesson
+slug: "stiff-odes-and-implicit-methods"
+chapter: "ch6"
+minutes: 60
+source_ref: "FNC §11.3; FNC §11.4; SciPy solve_ivp"
+concepts: ["stiffness","backward-euler","a-stability","l-stability"]
+requires: ["absolute-stability-and-amplification","nonlinear-systems-jacobian-and-damping"]
+@@@
+@@@ fa
+title: "مسائل سخت، اویلر ضمنی و پایداری A/L"
+summary: "چرا حل‌کننده صریح برای جواب آرام گاهی به گام‌های بسیار کوچک نیاز دارد؟"
+objectives: ["توضیح بده: سختی؟","توضیح بده: A-stable؟","توضیح بده: L-stable؟"]
+@@@
+چرا حل‌کننده صریح برای جواب آرام گاهی به گام‌های بسیار کوچک نیاز دارد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch6-l06-p1"
+type: "tf"
+answer: false
+prompt: "هر روش A-stable، L-stable است."
+explain: "ذوزنقه ضمنی مثال نقض است."
+```
+
+:::reveal
+ذوزنقه ضمنی مثال نقض است.
+:::
+::::
+
+## شهود و بررسی
+
+برای z منفی بزرگ، اویلر ضمنی مود سریع را می‌میراند ولی قدرمطلق ذوزنقه به یک نزدیک می‌شود.
+
+:::stage
+```widget plot
+id: "ch6-l06-s1"
+fns: ["1/(1-x)","abs((1+x/2)/(1-x/2))","1"]
+x: [-20,0]
+y: [0,1.1]
+params: {"z":[-20,0,0.5,-10]}
+points: [["z","1/(1-z)","BE"],["z","abs((1+z/2)/(1-z/2))","Trap"]]
+caption: "برای z منفی بزرگ، اویلر ضمنی مود سریع را می‌میراند ولی قدرمطلق ذوزنقه به یک نزدیک می‌شود."
+alt: "برای z منفی بزرگ، اویلر ضمنی مود سریع را می‌میراند ولی قدرمطلق ذوزنقه به یک نزدیک می‌شود."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+سختی وابسته به مسئله و روش است: قید پایداری گام بسیار سخت‌تر از نیاز دقت. مثال $y'=-1000(y-\cos t)-\sin t$ با y(0)=1 جواب cos t دارد، اما اغتشاش e'=−1000e است. اویلر ضمنی $y^+=y+hf(t+h,y^+)$؛ حل $G(w)=w-y-hf(t+h,w)=0$ با ژاکوبین $I-hJ_f$. حل غیرخطی و تلرانس داخلی را کنترل کن. آزمون خطی $R(z)=1/(1-z)$؛ برای Re z≤0، |1−z|≥1، پس A-stable و چون R→0 در حد سخت، L-stable است. ذوزنقه ضمنی $R=(1+z/2)/(1-z/2)$ با مقایسه مربع قدرمطلق صورت و مخرج A-stable است اما در z→−∞ به −1 می‌رود و L-stable نیست. اویلر ضمنی مرتبه یک و ذوزنقه ضمنی مرتبه دو دارند. Radau و BDF متغیرمرتبه گزینه‌های حل مسائل سخت‌اند؛ BDF را با اویلر ضمنی یکسان ندان و همه مراتب آن را A-stable نخوان.
+:::
+
+## مثال حل‌شده
+
+::::example
+y'=−100y، h=.03، y₀=1.
+
+:::solution
+1. y₁=1−3y₁، پس y₁=1/4.
+2. y₂=1/16 در برابر y₂=4 صریح.
+3. ضمنی پایدار است ولی دقیق e^(−6)≈.002479؛ خطا هنوز قابل توجه است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+ضمنی بودن دقت نامحدود یا همگرایی حل غیرخطی داخلی را تضمین نمی‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch6-l06-q1"
+type: "tf"
+answer: true
+prompt: "ژاکوبین G(w) در اویلر ضمنی I−hJ_f است."
+explain: "مشتق G را بگیر."
+```
+
+```quiz
+id: "ch6-l06-q2"
+type: "numeric"
+answer: 0.25
+tol: 0.000001
+prompt: "R ضمنی در z=−3؟"
+explain: "1/4."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch6-l06-q3"
+type: "numeric"
+answer: 0.0625
+tol: 0.000001
+prompt: "دو گام در مثال؟"
+explain: "0.25²=.0625."
+```
+
+:::hint
+عامل 1/(1−z) است.
+:::
+
+:::hint
+مربع عامل را حساب کن.
+:::
+
+:::solution
+0.25²=.0625.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- سختی؟ قید پایداری سخت‌تر از نیاز دقت.
+- A-stable؟ تمام نیم‌صفحه چپ.
+- L-stable؟ A-stable و R→0 در حد سخت.
+:::
+
+```cards
+- id: ch6-l06-c1
+  kind: why
+  q: "سختی؟"
+  a: "قید پایداری سخت‌تر از نیاز دقت."
+- id: ch6-l06-c2
+  kind: apply
+  q: "A-stable؟"
+  a: "تمام نیم‌صفحه چپ."
+- id: ch6-l06-c3
+  kind: apply
+  q: "L-stable؟"
+  a: "A-stable و R→0 در حد سخت."
+```
+
+## منابع و ادامه
+
+- [FNC §11.3](https://fncbook.com/absstab-diffusion/)
+- [FNC §11.4](https://fncbook.com/stiffness/)
+- [SciPy solve_ivp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html)
+- درس بعد: گام تطبیقی، زوج تعبیه‌شده و رویداد.
+
+@@@ en
+title: "Stiff ODEs, backward Euler and A/L-stability"
+summary: "Why can explicit solvers require tiny steps for a slowly varying solution?"
+objectives: ["Explain: Stiffness?","Explain: A-stable?","Explain: L-stable?"]
+@@@
+Why can explicit solvers require tiny steps for a slowly varying solution?
+
+## Predict
+
+::::predict
+```quiz
+id: "ch6-l06-p1"
+prompt: "Every A-stable method is L-stable."
+explain: "Implicit trapezoid counterexample."
+```
+
+:::reveal
+Implicit trapezoid counterexample.
+:::
+::::
+
+## Intuition and exploration
+
+At large negative z, backward Euler damps fast modes while trapezoid magnitude approaches one.
+
+:::stage
+```widget plot
+id: "ch6-l06-s1"
+caption: "At large negative z, backward Euler damps fast modes while trapezoid magnitude approaches one."
+alt: "At large negative z, backward Euler damps fast modes while trapezoid magnitude approaches one."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Stiffness depends on problem and method: stability imposes much tighter steps than accuracy requires. Example $y'=-1000(y-\cos t)-\sin t$ with y(0)=1 has solution cos t but perturbations satisfy e'=−1000e. Backward Euler $y^+=y+hf(t+h,y^+)$; solve $G(w)=w-y-hf(t+h,w)=0$ with Jacobian $I-hJ_f$. Check nonlinear solve and tolerance. Linear-test $R(z)=1/(1-z)$; Re z≤0 implies |1−z|≥1, hence A-stable, and R→0 in stiff limit, hence L-stable. Implicit trapezoid $R=(1+z/2)/(1-z/2)$ is A-stable by comparing squared moduli, but tends to −1 as z→−∞ and is not L-stable. Backward Euler is first order, implicit trapezoid second order. Radau and variable-order BDF are stiff solver options; do not identify BDF with backward Euler or claim all its orders A-stable.
+:::
+
+## Worked example
+
+::::example
+y'=−100y, h=.03, y₀=1.
+
+:::solution
+1. y₁=1−3y₁, hence y₁=1/4.
+2. y₂=1/16 versus explicit y₂=4.
+3. Implicit is stable but exact e^(−6)≈.002479; error remains substantial.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Implicitness guarantees neither unlimited accuracy nor internal nonlinear convergence.
+:::
+
+## Checks
+
+```quiz
+id: "ch6-l06-q1"
+prompt: "Backward Euler G(w) Jacobian is I−hJ_f."
+explain: "Differentiate G."
+```
+
+```quiz
+id: "ch6-l06-q2"
+prompt: "Implicit R at z=−3?"
+explain: "1/4."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch6-l06-q3"
+prompt: "Two steps in example?"
+explain: "0.25²=.0625."
+```
+
+:::hint
+Factor 1/(1−z).
+:::
+
+:::hint
+Square the factor.
+:::
+
+:::solution
+0.25²=.0625.
+:::
+::::
+
+## Active review
+
+:::summary
+- Stiffness? Stability constraint tighter than accuracy.
+- A-stable? Entire left half-plane.
+- L-stable? A-stable and R→0 in stiff limit.
+:::
+
+```cards
+- id: ch6-l06-c1
+  q: "Stiffness?"
+  a: "Stability constraint tighter than accuracy."
+- id: ch6-l06-c2
+  q: "A-stable?"
+  a: "Entire left half-plane."
+- id: ch6-l06-c3
+  q: "L-stable?"
+  a: "A-stable and R→0 in stiff limit."
+```
+
+## References and next steps
+
+- [FNC §11.3](https://fncbook.com/absstab-diffusion/)
+- [FNC §11.4](https://fncbook.com/stiffness/)
+- [SciPy solve_ivp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html)
+- Next: Adaptive steps, embedded RK pairs and events.
+
+@@@ lesson
+slug: "adaptive-steps-embedded-rk-and-events"
+chapter: "ch6"
+minutes: 55
+source_ref: "FNC §6.5; SciPy solve_ivp"
+concepts: ["embedded-rk","adaptive-step","scaled-error","ode-event"]
+requires: ["stiff-odes-and-implicit-methods","brent-and-safeguarded-root-solvers"]
+@@@
+@@@ fa
+title: "گام تطبیقی، زوج تعبیه‌شده و رویداد"
+summary: "چگونه حل‌کننده هنگام تغییر سریع گام را کاهش می‌دهد؟"
+objectives: ["توضیح بده: زوج تعبیه‌شده؟","توضیح بده: رویداد؟","توضیح بده: تلرانس؟"]
+@@@
+چگونه حل‌کننده هنگام تغییر سریع گام را کاهش می‌دهد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch6-l07-p1"
+type: "tf"
+answer: false
+prompt: "t_eval شبکه داخلی را دقیق تعیین می‌کند."
+explain: "فقط نقاط گزارش."
+```
+
+:::reveal
+فقط نقاط گزارش.
+:::
+::::
+
+## شهود و بررسی
+
+E را تغییر بده؛ نسبت h_new/h بدون محدودکننده است. E=0 نیازمند حالت ویژه است.
+
+:::stage
+```widget plot
+id: "ch6-l07-s1"
+fns: ["0.9*x^(-1/5)","1"]
+x: [0.05,32]
+y: [0,1.8]
+params: {"e":[0.25,32,0.25,4]}
+points: [["e","0.9*e^(-1/5)","Factor"]]
+caption: "E را تغییر بده؛ نسبت h_new/h بدون محدودکننده است. E=0 نیازمند حالت ویژه است."
+alt: "E را تغییر بده؛ نسبت h_new/h بدون محدودکننده است. E=0 نیازمند حالت ویژه است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+زوج تعبیه‌شده دو تقریب مرتبه p و p+1 از مراحل مشترک می‌سازد. اختلاف d در ناحیه مجانبی O(h^{p+1}) است. برای بردار، $s_i=\mathrm{atol}_i+\mathrm{rtol}\max(|y_i|,|y_i^+|)>0$ و $E=\sqrt{\sum_i(d_i/s_i)^2/m}$ را در کنترل‌کننده آموزشی بگیر. اگر E≤1 بپذیر وگرنه از وضعیت قبلی دوباره تلاش کن. $h_{\rm new}=h\cdot\mathrm{safety}\cdot E^{-1/(p+1)}$ با محدودکننده رشد و کاهش و حالت ویژه E=0 است. این بازسازی دقیق SciPy نیست. RK45 زوج 5(4) دارد؛ کنترل با مرتبه چهار و جواب پذیرفته مرتبه پنج. تلرانس محلی تضمین خطای کلی نیست. t_eval نقاط گزارش و نه شبکه داخلی است. dense_output تقریب پیوسته داخلی است. رویداد $g(t,y(t))=0$ با ریشه‌یابی روی گام تشخیص داده می‌شود؛ عبور چندگانه یا تماس بدون تغییر علامت ممکن است از دست برود. max_step، جهت، success/status و پیام را بررسی کن.
+:::
+
+## مثال حل‌شده
+
+::::example
+زوج 5(4)، E=32، h=.1 و safety=.9.
+
+:::solution
+1. E>1؛ رد گام.
+2. توان −1/5، 32^(−1/5)=.5.
+3. گام جدید .045 قبل از محدودکننده؛ وضعیت قبلی ثابت.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+تلرانس محلی برابر خطای نهایی نیست؛ رویدادهای از دست‌رفته ممکن‌اند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch6-l07-q1"
+type: "tf"
+answer: true
+prompt: "اگر E>1 گام آموزشی رد می‌شود."
+explain: "از وضعیت قبلی تکرار کن."
+```
+
+```quiz
+id: "ch6-l07-q2"
+type: "numeric"
+answer: 0.045
+tol: 0.000001
+prompt: "گام جدید مثال؟"
+explain: "0.1×.9×.5=.045."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch6-l07-q3"
+type: "numeric"
+answer: 0.34657359
+tol: 0.000001
+prompt: "زمان نیم‌دامنه y'=−2y، y₀=1؟"
+explain: "ln(2)/2≈.34657359."
+```
+
+:::hint
+حل دقیق e^(−2t) است.
+:::
+
+:::hint
+آن را برابر .5 قرار بده و لگاریتم بگیر.
+:::
+
+:::solution
+ln(2)/2≈.34657359.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- زوج تعبیه‌شده؟ دو مرتبه با مراحل مشترک.
+- رویداد؟ صفر تابع روی مسیر.
+- تلرانس؟ تخمین خطای محلی، نه تضمین کلی.
+:::
+
+```cards
+- id: ch6-l07-c1
+  kind: why
+  q: "زوج تعبیه‌شده؟"
+  a: "دو مرتبه با مراحل مشترک."
+- id: ch6-l07-c2
+  kind: apply
+  q: "رویداد؟"
+  a: "صفر تابع روی مسیر."
+- id: ch6-l07-c3
+  kind: apply
+  q: "تلرانس؟"
+  a: "تخمین خطای محلی، نه تضمین کلی."
+```
+
+## منابع و ادامه
+
+- [FNC §6.5](https://fncbook.com/adaptive-rk/)
+- [SciPy solve_ivp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html)
+- درس بعد: آزمایشگاه همگرایی، سختی و رویداد.
+
+@@@ en
+title: "Adaptive steps, embedded RK pairs and events"
+summary: "How does a solver shrink steps during rapid changes?"
+objectives: ["Explain: Embedded pair?","Explain: Event?","Explain: Tolerance?"]
+@@@
+How does a solver shrink steps during rapid changes?
+
+## Predict
+
+::::predict
+```quiz
+id: "ch6-l07-p1"
+prompt: "t_eval exactly sets the internal grid."
+explain: "Report points only."
+```
+
+:::reveal
+Report points only.
+:::
+::::
+
+## Intuition and exploration
+
+Vary E; ratio h_new/h is unclipped. E=0 needs special handling.
+
+:::stage
+```widget plot
+id: "ch6-l07-s1"
+caption: "Vary E; ratio h_new/h is unclipped. E=0 needs special handling."
+alt: "Vary E; ratio h_new/h is unclipped. E=0 needs special handling."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+An embedded pair forms orders p and p+1 from shared stages; difference d is O(h^{p+1}) asymptotically. For vectors use $s_i=\mathrm{atol}_i+\mathrm{rtol}\max(|y_i|,|y_i^+|)>0$ and teaching measure $E=\sqrt{\sum_i(d_i/s_i)^2/m}$. Accept E≤1, otherwise retry from unchanged state. $h_{\rm new}=h\cdot\mathrm{safety}\cdot E^{-1/(p+1)}$ with clipping and special E=0 handling. This is not exact SciPy reconstruction. RK45 uses 5(4), controlling fourth-order error and accepting fifth-order solution. Local tolerance is not a global guarantee. t_eval specifies report points, not internal grid; dense_output uses a continuous internal approximation. Events $g(t,y(t))=0$ use rootfinding over a step; multiple crossings or tangencies without sign change can be missed. Inspect max_step, direction, success/status and message.
+:::
+
+## Worked example
+
+::::example
+5(4) pair, E=32, h=.1, safety=.9.
+
+:::solution
+1. E>1; reject.
+2. Exponent −1/5, 32^(−1/5)=.5.
+3. New step .045 before clipping; previous state unchanged.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Local tolerance is not final error; events may be missed.
+:::
+
+## Checks
+
+```quiz
+id: "ch6-l07-q1"
+prompt: "If E>1 the teaching step is rejected."
+explain: "Retry unchanged state."
+```
+
+```quiz
+id: "ch6-l07-q2"
+prompt: "New step in example?"
+explain: "0.1×.9×.5=.045."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch6-l07-q3"
+prompt: "Half-amplitude time for y'=−2y, y₀=1?"
+explain: "ln(2)/2≈.34657359."
+```
+
+:::hint
+Exact solution e^(−2t).
+:::
+
+:::hint
+Set equal to .5 and take logarithms.
+:::
+
+:::solution
+ln(2)/2≈.34657359.
+:::
+::::
+
+## Active review
+
+:::summary
+- Embedded pair? Two orders with shared stages.
+- Event? Zero of function along trajectory.
+- Tolerance? Local error estimate, not global guarantee.
+:::
+
+```cards
+- id: ch6-l07-c1
+  q: "Embedded pair?"
+  a: "Two orders with shared stages."
+- id: ch6-l07-c2
+  q: "Event?"
+  a: "Zero of function along trajectory."
+- id: ch6-l07-c3
+  q: "Tolerance?"
+  a: "Local error estimate, not global guarantee."
+```
+
+## References and next steps
+
+- [FNC §6.5](https://fncbook.com/adaptive-rk/)
+- [SciPy solve_ivp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html)
+- Next: ODE convergence, stiffness and event lab.
+
+@@@ lesson
+slug: "ode-solver-comparison-laboratory"
+chapter: "ch6"
+kind: "lab"
+minutes: 65
+source_ref: "FNC §6.2; FNC §6.4; FNC §11.3; FNC §11.4; SciPy solve_ivp"
+concepts: ["observed-order","stiffness","ode-event","global-error"]
+requires: ["adaptive-steps-embedded-rk-and-events"]
+@@@
+@@@ fa
+title: "آزمایشگاه همگرایی، سختی و رویداد"
+summary: "چگونه دقت، تعداد ارزیابی و هزینه حل داخلی را جدا مقایسه کنیم؟"
+objectives: ["توضیح بده: مرجع افت؟","توضیح بده: مرجع مسئله سخت؟","توضیح بده: رویداد موفق؟"]
+@@@
+چگونه دقت، تعداد ارزیابی و هزینه حل داخلی را جدا مقایسه کنیم؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch6-l08-p1"
+type: "tf"
+answer: false
+prompt: "Radau همیشه سریع‌تر و دقیق‌تر از RK45 است."
+explain: "وابسته به مسئله و هزینه داخلی."
+```
+
+:::reveal
+وابسته به مسئله و هزینه داخلی.
+:::
+::::
+
+## شهود و بررسی
+
+جدول اجرای واقعی روی مسئله ساختگی با مرجع معلوم است.
+
+| روش | گام | nfev | njev | nlu | خطای شبکه‌ای |
+|---|---:|---:|---:|---:|---:|
+| RK45 | 982 | 5900 | 0 | 0 | 8.265e−8 |
+| Radau | 15 | 113 | 0 | 14 | 8.230e−7 |
+| BDF | 55 | 120 | 0 | 16 | 4.333e−8 |
+
+## تعریف و استدلال
+
+:::definition
+آزمون اول y'=−2y، y₀=1، T=1، n=20,40,80,160؛ خطای پایانی نسبت به e^(−2) و نسبت خطا برای Euler، Heun و RK4. آزمون دوم $y'=-1000(y-\cos t)-\sin t$ روی [0,2] با y₀=1 و مرجع cos t؛ RK45، Radau، BDF با rtol=10⁻⁷، atol=10⁻⁹؛ برای دو ضمنی ژاکوبین دقیق −1000. خطای بیشینه روی شبکه مستقل 1001 نقطه با dense_output است، نه کران پیوسته. شمار گام‌های پذیرفته len(t)−1 بدون t_eval، nfev,njev,nlu گزارش می‌شوند. شمار nfev شامل همه هزینه داخلی نیست؛ زمان اندازه‌گیری نشده. آزمون سوم رویداد y−0.5=0 در افت نمایی، جهت −1، terminal=True و مرجع ln(2)/2. status=1 با رسیدن به انتها status=0 فرق دارد. نسخه‌ها و آزمون max_step=0 در راهنما ثبت شده‌اند.
+:::
+
+## مثال حل‌شده
+
+::::example
+اجرای ثبت‌شده را تفسیر کن.
+
+:::solution
+1. نسبت آخر Euler=2.0042، Heun=4.0380، RK4=16.1677.
+2. در مسئله سخت RK45=982، Radau=15 و BDF=55 گام؛ Radau خطای نمونه‌ای بیشتر از RK45 دارد.
+3. زمان رویداد .3465735903 و خطا 2.894e−11؛ همه assertionها موفق.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+کمترین شمار گام یا nfev به معنی سریع‌ترین یا دقیق‌ترین روش نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch6-l08-q1"
+type: "tf"
+answer: true
+prompt: "status=1 همراه success=True در آزمون یعنی رویداد پایانی."
+explain: "توقف عمدی، نه شکست."
+```
+
+```quiz
+id: "ch6-l08-q2"
+type: "numeric"
+answer: 15
+tol: 0.000001
+prompt: "تعداد گام Radau در این اجرا؟"
+explain: "15؛ وابسته به محیط."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch6-l08-q3"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "مرتبه مورد انتظار Heun؟"
+explain: "log₂4=2."
+```
+
+:::hint
+نسبت کاهش خطا نزدیک 4 است.
+:::
+
+:::hint
+log₂4 را حساب کن.
+:::
+
+:::solution
+log₂4=2.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- مرجع افت؟ e^(−2).
+- مرجع مسئله سخت؟ cos(t).
+- رویداد موفق؟ status=1 و رویداد ثبت‌شده.
+:::
+
+```cards
+- id: ch6-l08-c1
+  kind: why
+  q: "مرجع افت؟"
+  a: "e^(−2)."
+- id: ch6-l08-c2
+  kind: apply
+  q: "مرجع مسئله سخت؟"
+  a: "cos(t)."
+- id: ch6-l08-c3
+  kind: apply
+  q: "رویداد موفق؟"
+  a: "status=1 و رویداد ثبت‌شده."
+```
+
+## منابع و ادامه
+
+- [FNC §6.2](https://fncbook.com/euler/)
+- [FNC §6.4](https://fncbook.com/rk/)
+- [FNC §11.3](https://fncbook.com/absstab-diffusion/)
+- [FNC §11.4](https://fncbook.com/stiffness/)
+- [SciPy solve_ivp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html)
+- آزمایشگاه: `labs/CH06-ODE.py` و راهنمای `labs/CH06-ODE.md`.
+- درس بعد: فصل ۷: آزمایشگاه پایداری یادگیری ماشین.
+
+@@@ en
+title: "ODE convergence, stiffness and event lab"
+summary: "How can we compare accuracy, evaluations and internal solve costs separately?"
+objectives: ["Explain: Decay reference?","Explain: Stiff reference?","Explain: Successful event?"]
+@@@
+How can we compare accuracy, evaluations and internal solve costs separately?
+
+## Predict
+
+::::predict
+```quiz
+id: "ch6-l08-p1"
+prompt: "Radau is always faster and more accurate than RK45."
+explain: "Depends on problem and internal costs."
+```
+
+:::reveal
+Depends on problem and internal costs.
+:::
+::::
+
+## Intuition and exploration
+
+Recorded run on a constructed problem with known reference.
+
+| Method | Steps | nfev | njev | nlu | Sampled error |
+|---|---:|---:|---:|---:|---:|
+| RK45 | 982 | 5900 | 0 | 0 | 8.265e−8 |
+| Radau | 15 | 113 | 0 | 14 | 8.230e−7 |
+| BDF | 55 | 120 | 0 | 16 | 4.333e−8 |
+
+## Definition and reasoning
+
+:::definition
+First test y'=−2y, y₀=1, T=1, n=20,40,80,160; final error against e^(−2) and ratios for Euler, Heun, RK4. Second $y'=-1000(y-\cos t)-\sin t$ on [0,2] with y₀=1 and reference cos t; RK45, Radau, BDF with rtol=10⁻⁷, atol=10⁻⁹; exact Jacobian −1000 for both implicit methods. Maximum error is on an independent 1001-point dense-output grid, not a continuous bound. Report accepted steps len(t)−1 without t_eval, nfev,njev,nlu. nfev excludes some internal cost; no timing measured. Third event y−0.5=0 in exponential decay, direction −1, terminal=True and reference ln(2)/2. status=1 differs from endpoint status=0. Versions and max_step=0 test recorded in guide.
+:::
+
+## Worked example
+
+::::example
+Interpret recorded run.
+
+:::solution
+1. Last ratios Euler=2.0042, Heun=4.0380, RK4=16.1677.
+2. Stiff problem RK45=982, Radau=15, BDF=55 steps; Radau sampled error exceeds RK45.
+3. Event time .3465735903, error 2.894e−11; all assertions pass.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Fewest steps or nfev does not imply fastest or most accurate method.
+:::
+
+## Checks
+
+```quiz
+id: "ch6-l08-q1"
+prompt: "status=1 with success=True means terminal event in this test."
+explain: "Intentional termination, not failure."
+```
+
+```quiz
+id: "ch6-l08-q2"
+prompt: "Radau steps in this run?"
+explain: "15; environment-dependent."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch6-l08-q3"
+prompt: "Expected Heun order?"
+explain: "log₂4=2."
+```
+
+:::hint
+Ratio is close to 4.
+:::
+
+:::hint
+Compute log₂4.
+:::
+
+:::solution
+log₂4=2.
+:::
+::::
+
+## Active review
+
+:::summary
+- Decay reference? e^(−2).
+- Stiff reference? cos(t).
+- Successful event? status=1 and recorded event.
+:::
+
+```cards
+- id: ch6-l08-c1
+  q: "Decay reference?"
+  a: "e^(−2)."
+- id: ch6-l08-c2
+  q: "Stiff reference?"
+  a: "cos(t)."
+- id: ch6-l08-c3
+  q: "Successful event?"
+  a: "status=1 and recorded event."
+```
+
+## References and next steps
+
+- [FNC §6.2](https://fncbook.com/euler/)
+- [FNC §6.4](https://fncbook.com/rk/)
+- [FNC §11.3](https://fncbook.com/absstab-diffusion/)
+- [FNC §11.4](https://fncbook.com/stiffness/)
+- [SciPy solve_ivp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html)
+- Lab: `labs/CH06-ODE.py` and guide `labs/CH06-ODE.md`.
+- Next: Chapter 7: ML stability laboratory.
+
