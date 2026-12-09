@@ -70,3 +70,5 @@ Mathematical Optimization ch3 authored: eight lessons (23 cumulative). Next ch4 
 Chapter 3 acceleration supplement added after existing ch3 commit: 24 cumulative optimization lessons. Next remains equality-constraints-and-lagrange-multipliers.
 
 Mathematical Optimization ch4 authored: nine lessons (33 cumulative). Next ch5 stochastic-gradient-and-minibatch-estimation. Draft release gates remain open.
+
+Mathematical Optimization ch5 authored: ten lessons (43 cumulative). Next ch6 empirical-risk-minimization-and-regularization. Draft release gates remain open.

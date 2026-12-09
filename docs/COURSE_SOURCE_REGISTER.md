@@ -256,3 +256,14 @@ PDF screenshots failed for Stanford and CMU; no figures copied. CMU notes not fo
 - [Stanford Convex functions](https://web.stanford.edu/class/ee364a/lectures/functions.pdf): conjugate screenshot index 37.
 - [UW PGD](https://pages.cs.wisc.edu/~yudongchen/cs726_sp24/Lecture_15_projected_gradient.pdf): PDF text retrieved, screenshot unavailable.
 - [SciPy minimize](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html): HTML retrieved, runtime 1.17.0. Original teaching materials. [CH04 review](../curriculum/drafts/mathematical-optimization/review/CH04.md).
+
+## Mathematical Optimization ch5 sources (2026-12-09)
+- [Cornell CS4787 Lecture 8, Minibatching and Decreasing Step Sizes](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture8.html): HTML inspected.
+- [Dive into Deep Learning §9.6, adaptive optimizers](https://d2l.smola.org/chapter_optimization/adam.html): HTML inspected.
+- [PyTorch RMSprop API](https://docs.pytorch.org/docs/main/generated/torch.optim.RMSprop.html): HTML inspected.
+- [Loshchilov & Hutter, ICLR 2019, Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101): HTML inspected.
+- [PyTorch AdamW API](https://docs.pytorch.org/docs/main/generated/torch.optim.AdamW.html): HTML inspected.
+- [Reddi, Kale & Kumar, ICLR 2018, On the Convergence of Adam and Beyond (abstract)](https://research.google/pubs/on-the-convergence-of-adam-and-beyond/): HTML abstract only.
+- [Boyd, Xiao & Mutapcic, Subgradient Methods §§1–2](https://web.stanford.edu/class/ee392o/subgrad_method.pdf): PDF text; screenshot failed.
+- [Parikh & Boyd, Proximal Algorithms §§4.2,6.5.2](https://web.stanford.edu/~boyd/papers/pdf/prox_algs.pdf): PDF text and screenshot index 31.
+Original instructional materials. [CH05 review](../curriculum/drafts/mathematical-optimization/review/CH05.md).

@@ -152,3 +152,6 @@ Parent 002c3fc1ba9b9f6892d6a583c8662204364f6516. One bilingual supplement, 60 mi
 
 ## Continuation — Mathematical Optimization ch4 (2026-12-09)
 Parent 66228eabe5138a442f3f707d2b09a50af88798be. Nine original bilingual lessons (535 minutes), 36 quizzes, 8 plots, 27 cards per locale, 27 glossary additions. 33 total lessons in 4/6 chapters. CPU lab executed, KKT residuals checked. Next ch5. No publication or operational changes.
+
+## Continuation — Mathematical Optimization ch5 (2026-12-09)
+Parent 8af0a54488ef9c62a6076d788274175fc6bb3d4e. Ten original bilingual lessons (580 minutes), 40 quizzes, 9 plots, 30 cards per locale, 28 glossary additions. 43 total lessons in 5/6 chapters. CPU multiseed lab executed. Next ch6. No promotion or settings changes.

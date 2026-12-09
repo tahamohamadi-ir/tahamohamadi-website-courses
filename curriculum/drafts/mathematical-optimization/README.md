@@ -8,4 +8,6 @@ Chapter 2: eight bilingual lessons. [Content](chapters/02-convexity.lmd) · [Rev
 
 Chapter 3: nine bilingual lessons. [Content](chapters/03-gradient-and-newton-methods.lmd) · [Review](review/CH03.md) · [Lab](labs/CH03-DESCENT.py) · [Guide](labs/CH03-DESCENT.md). [Momentum lab](labs/CH03-MOMENTUM.py) · [Supplement guide](labs/CH03-MOMENTUM.md). 
 
-Chapter 4: nine bilingual lessons. [Content](chapters/04-constrained-optimization-and-kkt.lmd) · [Review](review/CH04.md) · [Lab](labs/CH04-KKT.py) · [Guide](labs/CH04-KKT.md). 33 lessons total. Chapters 5–6 planned. Next: `stochastic-gradient-and-minibatch-estimation`.
+Chapter 4: nine bilingual lessons. [Content](chapters/04-constrained-optimization-and-kkt.lmd) · [Review](review/CH04.md) · [Lab](labs/CH04-KKT.py) · [Guide](labs/CH04-KKT.md). 
+
+Chapter 5: ten bilingual lessons. [Content](chapters/05-stochastic-and-numerical-methods.lmd) · [Review](review/CH05.md) · [Lab](labs/CH05-STOCHASTIC.py) · [Guide](labs/CH05-STOCHASTIC.md). 43 lessons total. Chapter 6 planned. Next: `empirical-risk-minimization-and-regularization`.

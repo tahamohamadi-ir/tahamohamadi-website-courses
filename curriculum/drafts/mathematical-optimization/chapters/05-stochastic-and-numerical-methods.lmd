@@ -1,0 +1,2654 @@
+@@@ bundle
+version: 2
+course: "mathematical-optimization"
+@@@
+@@@ chapter
+slug: "ch5"
+position: 5
+source_ref: "Cornell CS4787 lecture 8; D2L §9.6; ICLR 2019 AdamW; ICLR 2018 Adam convergence; Stanford subgradient and proximal notes; PyTorch APIs"
+@@@
+@@@ fa
+title: "روش‌های تصادفی و عددی"
+summary: "گرادیان تصادفی، همگرایی، زمان‌بندی، بهینه‌ساز تطبیقی، زیرگرادیان و proximal."
+@@@
+@@@ en
+title: "Stochastic and numerical methods"
+summary: "Stochastic gradients, convergence, schedules, adaptive optimizers, subgradient and proximal methods."
+@@@
+@@@ lesson
+slug: "stochastic-gradient-and-minibatch-estimation"
+chapter: "ch5"
+minutes: 55
+source_ref: "Cornell CS4787 Lecture 8, Minibatching and Decreasing Step Sizes"
+concepts: ["stochastic-gradient","empirical-risk","minibatch","gradient-variance"]
+requires: ["gradient-descent-and-descent-lemma"]
+@@@
+@@@ fa
+title: "گرادیان تصادفی و تخمین Mini-Batch"
+summary: "چرا با محاسبه تنها چند نمونه می‌توان جهت آموزش را تخمین زد؟"
+objectives: ["تخمین نااریب و واریانس را استخراج کن.","برداشت با و بدون جایگذاری را متمایز کن.","بودجه و epoch را توضیح بده."]
+@@@
+چرا با محاسبه تنها چند نمونه می‌توان جهت آموزش را تخمین زد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch5-l01-p1"
+type: "tf"
+answer: false
+prompt: "هر دسته بدون جایگذاری به شرط تاریخچه آموزش الزاماً نااریب است."
+explain: "دسته‌های قبلی توزیع باقیمانده را تغییر می‌دهند."
+```
+
+:::reveal
+دسته‌های قبلی توزیع باقیمانده را تغییر می‌دهند.
+:::
+::::
+
+## شهود و بررسی
+
+B صحیح ۱ تا ۴، واریانس دو نوع نمونه‌گیری را مقایسه کن. منحنی‌ها صرفاً امتداد تحلیلی‌اند.
+
+:::stage
+```widget plot
+id: "opt-ch5-l01-s1"
+fns: ["5/x","5*(4-x)/(3*x)"]
+x: [1,4]
+y: [0,5.2]
+params: {"b":[1,4,1,2]}
+points: [["b","5/b","Replacement"],["b","5*(4-b)/(3*b)","No replacement"]]
+caption: "B صحیح ۱ تا ۴، واریانس دو نوع نمونه‌گیری را مقایسه کن. منحنی‌ها صرفاً امتداد تحلیلی‌اند."
+alt: "B صحیح ۱ تا ۴، واریانس دو نوع نمونه‌گیری را مقایسه کن. منحنی‌ها صرفاً امتداد تحلیلی‌اند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+هدف تجربی $F(w)=n^{-1}\sum_{i=1}^n f_i(w)$ است؛ برای I یکنواخت و مستقل از تاریخچه به شرط w، $g=\nabla f_I(w)$، پس $E[g|w]=\nabla F(w)$. اگر B شاخص مستقل با جایگذاری برداریم، $\bar g=B^{-1}\sum_jg_j$ نیز نااریب است. با δ_j=g_j−∇F و استقلال شرطی، $E\|\bar g-\nabla F\|^2=B^{-2}\sum_j E\|\delta_j\|^2=\sigma^2(w)/B$؛ جمله‌های ضرب متقابل صفرند. نمونه‌گیری یکنواخت بدون جایگذاری برای n>1 و B≤n ضریب $(n-B)/(B(n-1))$ به جای 1/B دارد (با تعریف واریانس جمعیت با مخرج n). زیرا کوواریانس دو برداشت متمایز برابر −Σ/(n−1) است. در reshuffling، دسته‌های متوالی شرطی بر تاریخچه لزوماً نااریب نیستند. اگر احتمال برداشت p_i>0 غیریکنواخت است، $\nabla f_i/(np_i)$ تخمین نااریب می‌دهد؛ وزن‌دهی ممکن است واریانس زیاد کند. یک epoch در روش بدون جایگذاری یک عبور از n نمونه است؛ با جایگذاری تعداد n برداشت لزوماً پوشش کامل نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+f_i(w)=.5(w−a_i)²، a=(0,2,4,6)، w=5.
+
+:::solution
+1. گرادیان نمونه‌ها (5,3,1,−1)، میانگین 2 و واریانس جمعیت 5.
+2. B=2 با جایگذاری: واریانس 2.5؛ بدون جایگذاری: 5/3.
+3. کمینه F در w=3 است، ولی گرادیان نمونه‌ها در آن نقطه صفر نیستند.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+یک دسته بزرگ الزاماً گرادیان بدون نویز یا سرعت بهتر نمی‌دهد؛ تعداد ارزیابی نمونه و حافظه را جدا بسنج.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch5-l01-q1"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "گرادیان کامل در w=5؟"
+explain: "5−3=2."
+```
+
+```quiz
+id: "opt-ch5-l01-q2"
+type: "numeric"
+answer: 2.5
+tol: 0.000001
+prompt: "واریانس B=2 با جایگذاری؟"
+explain: "5/2."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch5-l01-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "واریانس B=4 بدون جایگذاری؟"
+explain: "همه نمونه‌ها دیده می‌شوند."
+```
+
+:::hint
+بدون جایگذاری B=n است.
+:::
+
+:::hint
+ضریب تصحیح جمعیت را جایگذاری کن.
+:::
+
+:::solution
+همه نمونه‌ها دیده می‌شوند.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- هر دسته بدون جایگذاری به شرط تاریخچه آموزش الزاماً نااریب است. دسته‌های قبلی توزیع باقیمانده را تغییر می‌دهند.
+- گرادیان کامل در w=5؟ 5−3=2.
+- واریانس B=4 بدون جایگذاری؟ همه نمونه‌ها دیده می‌شوند.
+:::
+
+```cards
+- id: opt-ch5-l01-c1
+  kind: why
+  q: "هر دسته بدون جایگذاری به شرط تاریخچه آموزش الزاماً نااریب است."
+  a: "دسته‌های قبلی توزیع باقیمانده را تغییر می‌دهند."
+- id: opt-ch5-l01-c2
+  kind: apply
+  q: "گرادیان کامل در w=5؟"
+  a: "5−3=2."
+- id: opt-ch5-l01-c3
+  kind: apply
+  q: "واریانس B=4 بدون جایگذاری؟"
+  a: "همه نمونه‌ها دیده می‌شوند."
+```
+
+## منابع و ادامه
+
+- [Cornell CS4787 Lecture 8, Minibatching and Decreasing Step Sizes](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture8.html)
+- درس بعد: همگرایی SGD و کران نویز.
+
+@@@ en
+title: "Stochastic gradients and minibatch estimation"
+summary: "Why can a few examples estimate a training direction?"
+objectives: ["Derive unbiasedness and variance.","Distinguish replacement schemes.","Explain budget and epoch."]
+@@@
+Why can a few examples estimate a training direction?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch5-l01-p1"
+prompt: "Every without-replacement batch is conditionally unbiased given training history."
+explain: "Previous batches alter remaining distribution."
+```
+
+:::reveal
+Previous batches alter remaining distribution.
+:::
+::::
+
+## Intuition and exploration
+
+Compare variance for integer B=1–4 under two sampling schemes; curves interpolate analytic formulas.
+
+:::stage
+```widget plot
+id: "opt-ch5-l01-s1"
+caption: "Compare variance for integer B=1–4 under two sampling schemes; curves interpolate analytic formulas."
+alt: "Compare variance for integer B=1–4 under two sampling schemes; curves interpolate analytic formulas."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Empirical objective $F(w)=n^{-1}\sum_{i=1}^n f_i(w)$. For uniform I independently sampled conditional on history at w, $g=\nabla f_I(w)$ gives $E[g|w]=\nabla F(w)$. For B conditionally independent draws with replacement, $\bar g=B^{-1}\sum_jg_j$ is unbiased. Let δ_j=g_j−∇F; conditional cross terms vanish, so $E\|\bar g-\nabla F\|^2=B^{-2}\sum_j E\|\delta_j\|^2=\sigma^2(w)/B$. Uniform sampling without replacement for n>1 and B≤n instead gives factor $(n-B)/(B(n-1))$ with population variance denominator n, since distinct draws have covariance −Σ/(n−1). Sequential shuffled batches are not necessarily conditionally unbiased given history. Nonuniform p_i>0 admits unbiased $\nabla f_i/(np_i)$, potentially with large variance. An epoch without replacement visits all n examples; n draws with replacement need not cover them all.
+:::
+
+## Worked example
+
+::::example
+f_i(w)=.5(w−a_i)², a=(0,2,4,6), w=5.
+
+:::solution
+1. Sample gradients (5,3,1,−1), mean 2 and population variance 5.
+2. B=2 with replacement: variance 2.5; without replacement: 5/3.
+3. F minimizes at w=3, yet individual gradients there need not vanish.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Larger batches need not remove all noise or improve runtime; distinguish sample evaluations and memory.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch5-l01-q1"
+prompt: "Full gradient at w=5?"
+explain: "5−3=2."
+```
+
+```quiz
+id: "opt-ch5-l01-q2"
+prompt: "Variance for B=2 with replacement?"
+explain: "5/2."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch5-l01-q3"
+prompt: "Variance for B=4 without replacement?"
+explain: "All examples included."
+```
+
+:::hint
+Without replacement B=n.
+:::
+
+:::hint
+Substitute finite-population factor.
+:::
+
+:::solution
+All examples included.
+:::
+::::
+
+## Active review
+
+:::summary
+- Every without-replacement batch is conditionally unbiased given training history. Previous batches alter remaining distribution.
+- Full gradient at w=5? 5−3=2.
+- Variance for B=4 without replacement? All examples included.
+:::
+
+```cards
+- id: opt-ch5-l01-c1
+  q: "Every without-replacement batch is conditionally unbiased given training history."
+  a: "Previous batches alter remaining distribution."
+- id: opt-ch5-l01-c2
+  q: "Full gradient at w=5?"
+  a: "5−3=2."
+- id: opt-ch5-l01-c3
+  q: "Variance for B=4 without replacement?"
+  a: "All examples included."
+```
+
+## References and next steps
+
+- [Cornell CS4787 Lecture 8, Minibatching and Decreasing Step Sizes](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture8.html)
+- Next: SGD convergence and noise floor.
+
+@@@ lesson
+slug: "sgd-convergence-and-noise-floor"
+chapter: "ch5"
+minutes: 60
+source_ref: "Cornell CS4787 Lecture 8, Minibatching and Decreasing Step Sizes"
+concepts: ["stochastic-descent","noise-floor","objective-gap","gradient-variance"]
+requires: ["stochastic-gradient-and-minibatch-estimation"]
+@@@
+@@@ fa
+title: "همگرایی SGD و کران نویز"
+summary: "چرا هزینه SGD حتی نزدیک کمینه نوسان دارد؟"
+objectives: ["کران کاهش مورد انتظار را اثبات کن.","بازگشت و کران مجانب را حل کن.","کران را از حد دقیق مدل جدا کن."]
+@@@
+چرا هزینه SGD حتی نزدیک کمینه نوسان دارد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch5-l02-p1"
+type: "tf"
+answer: false
+prompt: "SGD نااریب در هر تکرار کاهش قطعی هزینه دارد."
+explain: "کاهش در امید ریاضی تحلیل می‌شود."
+```
+
+:::reveal
+کاهش در امید ریاضی تحلیل می‌شود.
+:::
+::::
+
+## شهود و بررسی
+
+کران عمومی و امید دقیق شکاف برای شروع w=10، B=4؛ فقط x صحیح نشان‌دهنده تکرار است.
+
+:::stage
+```widget plot
+id: "opt-ch5-l02-s1"
+fns: ["(1-k)^x*24.5+(1-(1-k)^x)*5*k/8","(1-k)^(2*x)*24.5+(1-(1-k)^(2*x))*5*k/(8*(2-k))"]
+x: [0,80]
+y: [0,25]
+params: {"k":[0.05,0.5,0.05,0.1]}
+caption: "کران عمومی و امید دقیق شکاف برای شروع w=10، B=4؛ فقط x صحیح نشان‌دهنده تکرار است."
+alt: "کران عمومی و امید دقیق شکاف برای شروع w=10، B=4؛ فقط x صحیح نشان‌دهنده تکرار است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+فرض F روی R^n هموار L و قویاً محدب μ، و گرادیان دسته شرطی نااریب با $E\|\bar g-\nabla F\|^2\le\sigma^2/B$. گام $w^+=w-\eta\bar g$. لم کاهش و $E\|\bar g\|^2=\|\nabla F\|^2+E\|\bar g-\nabla F\|^2$ می‌دهد $E[F(w^+)|w]\le F(w)-\eta(1-L\eta/2)\|\nabla F\|^2+L\eta^2\sigma^2/(2B)$. برای 0<η≤1/L، از کران گرادیان فصل ۳، $\rho_{t+1}\le(1-\mu\eta)\rho_t+L\eta^2\sigma^2/(2B)$، ρ=E[F−F*]. حل بازگشت: $\rho_t\le q^t\rho_0+(1-q^t)L\eta\sigma^2/(2B\mu)$ با q=1−μη. حد بالای مجانب به η/B وابسته است؛ این کران الزاماً خطای واقعی یا حد پایین نیست. اگر σ=0، تحلیل قطعی برمی‌گردد. برای مدل اسکالر درس قبل، e⁺=(1−η)e+η(a_I−3)، واریانس نویز 5/B. با 0<η<2، بازگشت دقیق $E[e_{t+1}^2]=(1-\eta)^2E[e_t^2]+5\eta^2/B$ و شکاف هدف حدی $5\eta/[2B(2-\eta)]$ است. این مقدار ویژه مدل است.
+:::
+
+## مثال حل‌شده
+
+::::example
+L=μ=1، σ²=5، B=4، η=.1.
+
+:::solution
+1. کران عمومی مجانب 5×.1/(2×4)=.0625.
+2. شکاف حدی دقیق مدل .5/(8×1.9)=.0328947368.
+3. نویز باعث می‌شود کاهش نمونه‌به‌نمونه لازم نباشد؛ میانگین روی اجراهای مستقل را گزارش کن.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+کران بالای مجانبی را به عنوان کف غیرقابل عبور گزارش نکن؛ و تحلیل امید ریاضی را تضمین هر اجرای منفرد ندان.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch5-l02-q1"
+type: "numeric"
+answer: 0.0625
+tol: 0.000001
+prompt: "کران مجانب مثال؟"
+explain: "ησ²/(2B)."
+```
+
+```quiz
+id: "opt-ch5-l02-q2"
+type: "numeric"
+answer: 0.0328947368
+tol: 0.000001
+prompt: "حد دقیق مثال؟"
+explain: "5η/[2B(2−η)]."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch5-l02-q3"
+type: "numeric"
+answer: 0.03125
+tol: 0.000001
+prompt: "کران عمومی با B=8 و η=.1؟"
+explain: " .5/16=.03125."
+```
+
+:::hint
+کران Lησ²/(2Bμ) را بنویس.
+:::
+
+:::hint
+B=8 بگذار.
+:::
+
+:::solution
+ .5/16=.03125.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- SGD نااریب در هر تکرار کاهش قطعی هزینه دارد. کاهش در امید ریاضی تحلیل می‌شود.
+- کران مجانب مثال؟ ησ²/(2B).
+- کران عمومی با B=8 و η=.1؟  .5/16=.03125.
+:::
+
+```cards
+- id: opt-ch5-l02-c1
+  kind: why
+  q: "SGD نااریب در هر تکرار کاهش قطعی هزینه دارد."
+  a: "کاهش در امید ریاضی تحلیل می‌شود."
+- id: opt-ch5-l02-c2
+  kind: apply
+  q: "کران مجانب مثال؟"
+  a: "ησ²/(2B)."
+- id: opt-ch5-l02-c3
+  kind: apply
+  q: "کران عمومی با B=8 و η=.1؟"
+  a: " .5/16=.03125."
+```
+
+## منابع و ادامه
+
+- [Cornell CS4787 Lecture 8, Minibatching and Decreasing Step Sizes](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture8.html)
+- درس بعد: زمان‌بندی نرخ یادگیری و بودجه محاسباتی.
+
+@@@ en
+title: "SGD convergence and noise floor"
+summary: "Why can SGD cost fluctuate near a minimizer?"
+objectives: ["Prove expected descent bound.","Solve recurrence and asymptotic bound.","Separate bound from exact model limit."]
+@@@
+Why can SGD cost fluctuate near a minimizer?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch5-l02-p1"
+prompt: "Unbiased SGD decreases objective at every iteration."
+explain: "Analysis is in expectation."
+```
+
+:::reveal
+Analysis is in expectation.
+:::
+::::
+
+## Intuition and exploration
+
+General upper bound and exact expected gap from w=10, B=4; integer x is iteration.
+
+:::stage
+```widget plot
+id: "opt-ch5-l02-s1"
+caption: "General upper bound and exact expected gap from w=10, B=4; integer x is iteration."
+alt: "General upper bound and exact expected gap from w=10, B=4; integer x is iteration."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Assume L-smooth μ-strongly convex F on R^n and conditionally unbiased batch gradients with $E\|\bar g-\nabla F\|^2\le\sigma^2/B$. Update $w^+=w-\eta\bar g$. Descent lemma and $E\|\bar g\|^2=\|\nabla F\|^2+E\|\bar g-\nabla F\|^2$ give $E[F(w^+)|w]\le F(w)-\eta(1-L\eta/2)\|\nabla F\|^2+L\eta^2\sigma^2/(2B)$. For 0<η≤1/L use chapter 3 gradient-gap inequality to get $\rho_{t+1}\le(1-\mu\eta)\rho_t+L\eta^2\sigma^2/(2B)$, ρ=E[F−F*]. Unroll: $\rho_t\le q^t\rho_0+(1-q^t)L\eta\sigma^2/(2B\mu)$, q=1−μη. The asymptotic upper bound depends on η/B; not necessarily actual error or a lower bound. σ=0 restores deterministic analysis. For previous scalar model e⁺=(1−η)e+η(a_I−3) with batch noise variance 5/B (use average a for B draws). For 0<η<2 exact recurrence $E[e_{t+1}^2]=(1-\eta)^2E[e_t^2]+5\eta^2/B$ yields limiting gap $5\eta/[2B(2-\eta)]$. Specific to this model.
+:::
+
+## Worked example
+
+::::example
+L=μ=1, σ²=5,B=4,η=.1.
+
+:::solution
+1. General asymptotic upper bound 5×.1/(2×4)=.0625.
+2. Exact model limiting gap .5/(8×1.9)=.0328947368.
+3. Noise means individual updates need not decrease; report averages over independent runs.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not call an asymptotic upper bound an unavoidable lower floor or an expectation guarantee for each run.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch5-l02-q1"
+prompt: "Asymptotic bound?"
+explain: "ησ²/(2B)."
+```
+
+```quiz
+id: "opt-ch5-l02-q2"
+prompt: "Exact limit?"
+explain: "5η/[2B(2−η)]."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch5-l02-q3"
+prompt: "General bound with B=8 and η=.1?"
+explain: " .5/16=.03125."
+```
+
+:::hint
+Write Lησ²/(2Bμ).
+:::
+
+:::hint
+Set B=8.
+:::
+
+:::solution
+ .5/16=.03125.
+:::
+::::
+
+## Active review
+
+:::summary
+- Unbiased SGD decreases objective at every iteration. Analysis is in expectation.
+- Asymptotic bound? ησ²/(2B).
+- General bound with B=8 and η=.1?  .5/16=.03125.
+:::
+
+```cards
+- id: opt-ch5-l02-c1
+  q: "Unbiased SGD decreases objective at every iteration."
+  a: "Analysis is in expectation."
+- id: opt-ch5-l02-c2
+  q: "Asymptotic bound?"
+  a: "ησ²/(2B)."
+- id: opt-ch5-l02-c3
+  q: "General bound with B=8 and η=.1?"
+  a: " .5/16=.03125."
+```
+
+## References and next steps
+
+- [Cornell CS4787 Lecture 8, Minibatching and Decreasing Step Sizes](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture8.html)
+- Next: Learning-rate schedules and computational budget.
+
+@@@ lesson
+slug: "learning-rate-schedules-and-budget"
+chapter: "ch5"
+minutes: 55
+source_ref: "Cornell CS4787 Lecture 8, Minibatching and Decreasing Step Sizes"
+concepts: ["learning-rate-schedule","sample-gradient-budget","warmup"]
+requires: ["sgd-convergence-and-noise-floor"]
+@@@
+@@@ fa
+title: "زمان‌بندی نرخ یادگیری و بودجه محاسباتی"
+summary: "آیا کاهش نرخ یادگیری در هر مرحله الزاماً همگرایی درست را تضمین می‌کند؟"
+objectives: ["شرط مجموع گام‌ها را تحلیل کن.","سه schedule را مقایسه کن.","بودجه ارزیابی نمونه را محاسبه کن."]
+@@@
+آیا کاهش نرخ یادگیری در هر مرحله الزاماً همگرایی درست را تضمین می‌کند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch5-l03-p1"
+type: "tf"
+answer: false
+prompt: "گام هندسی کاهنده بی‌نهایت همیشه مجموع نامتناهی دارد."
+explain: "مجموع هندسی متناهی است."
+```
+
+:::reveal
+مجموع هندسی متناهی است.
+:::
+::::
+
+## شهود و بررسی
+
+سه شکل گام کاهنده در افق ۱۰۰؛ نمودار cosine خارج افق تعریف نشده است.
+
+:::stage
+```widget plot
+id: "opt-ch5-l03-s1"
+fns: ["2/(x+10)","0.2*0.98^x","0.1*(1+cos(pi*x/100))"]
+x: [0,100]
+y: [0,0.21]
+params: {"k":[0,100,1,40]}
+points: [["k","2/(k+10)","Inverse time"]]
+caption: "سه شکل گام کاهنده در افق ۱۰۰؛ نمودار cosine خارج افق تعریف نشده است."
+alt: "سه شکل گام کاهنده در افق ۱۰۰؛ نمودار cosine خارج افق تعریف نشده است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای گام‌های η_t≤1/L، بازگشت درس قبل با q_t=1−μη_t و نویز مرتبه η_t² برقرار است. اگر $\sum_t\eta_t=\infty$ و $\sum_t\eta_t^2<\infty$، کران $\rho_t\to0$: برای هر ε>0 از جایی به بعد $L\sigma^2\eta_t/(2B\mu)\le\epsilon$؛ آنگاه $\rho_{t+1}-\epsilon\le q_t(\rho_t-\epsilon)$ و حاصل‌ضرب q_t→0 چون مجموع η نامتناهی است. در این فرض خاص، حتی η_t→0 و مجموع η_t نامتناهی کافی است. شرط مربع‌جمع‌پذیری در بسیاری نتایج قوی‌تر اهمیت دارد و این اثبات همگرایی در امید است نه تقریباً حتمی. η_t=c/(t+t₀)^p برای 1/2<p≤1 هر دو شرط کلاسیک را دارد. گام نماییِ بی‌نهایت جمع متناهی دارد؛ ممکن است پیش از جواب منجمد شود. Warmup افزایش اولیه، cosine کاهش نرم در افق متناهی و step decay کاهش پله‌ای است؛ هیچ‌کدام بدون فرض مدل تضمین عمومی ندارد. برای مقایسه n، B و تعداد update را ثبت کن: هزینه گرادیان نمونه‌ای T×B؛ در reshuffling یک epoch تقریباً n/B گام (بسته به دسته ناقص). زمان دیواری به بردارسازی و سخت‌افزار وابسته است.
+:::
+
+## مثال حل‌شده
+
+::::example
+η_t=2/(t+10)، t≥1، L=1.
+
+:::solution
+1. اولین گام 2/11≈.1818 و در t=90 برابر .02.
+2. اگر 1000 update با B=4، بودجه 4000 ارزیابی نمونه‌ای است.
+3. اگر B=16 و بودجه ثابت، فقط 250 update انجام بده؛ مقایسه برابر تکرار هزینه نابرابر می‌دهد.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+زمان‌بندی را بر حسب update یا epoch مشخص کن؛ تغییر B بدون تنظیم واحد schedule نتیجه را عوض می‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch5-l03-q1"
+type: "numeric"
+answer: 0.02
+tol: 0.000001
+prompt: "η_90؟"
+explain: "2/100."
+```
+
+```quiz
+id: "opt-ch5-l03-q2"
+type: "numeric"
+answer: 4000
+tol: 0.000001
+prompt: "بودجه B=4 و 1000 update؟"
+explain: "4×1000."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch5-l03-q3"
+type: "numeric"
+answer: 250
+tol: 0.000001
+prompt: "update برای B=16 با بودجه 4000؟"
+explain: "4000/16."
+```
+
+:::hint
+بودجه=T×B.
+:::
+
+:::hint
+بر 16 تقسیم کن.
+:::
+
+:::solution
+4000/16.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- گام هندسی کاهنده بی‌نهایت همیشه مجموع نامتناهی دارد. مجموع هندسی متناهی است.
+- η_90؟ 2/100.
+- update برای B=16 با بودجه 4000؟ 4000/16.
+:::
+
+```cards
+- id: opt-ch5-l03-c1
+  kind: why
+  q: "گام هندسی کاهنده بی‌نهایت همیشه مجموع نامتناهی دارد."
+  a: "مجموع هندسی متناهی است."
+- id: opt-ch5-l03-c2
+  kind: apply
+  q: "η_90؟"
+  a: "2/100."
+- id: opt-ch5-l03-c3
+  kind: apply
+  q: "update برای B=16 با بودجه 4000؟"
+  a: "4000/16."
+```
+
+## منابع و ادامه
+
+- [Cornell CS4787 Lecture 8, Minibatching and Decreasing Step Sizes](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture8.html)
+- درس بعد: AdaGrad و سازگاری مختصاتی.
+
+@@@ en
+title: "Learning-rate schedules and computational budget"
+summary: "Does decreasing learning rate automatically guarantee convergence?"
+objectives: ["Analyze step-sum conditions.","Compare three schedules.","Calculate sample-gradient budget."]
+@@@
+Does decreasing learning rate automatically guarantee convergence?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch5-l03-p1"
+prompt: "An infinite geometrically decreasing schedule always has divergent sum."
+explain: "Geometric sum is finite."
+```
+
+:::reveal
+Geometric sum is finite.
+:::
+::::
+
+## Intuition and exploration
+
+Three decreasing schedules over horizon 100; cosine schedule is intended only within this horizon.
+
+:::stage
+```widget plot
+id: "opt-ch5-l03-s1"
+caption: "Three decreasing schedules over horizon 100; cosine schedule is intended only within this horizon."
+alt: "Three decreasing schedules over horizon 100; cosine schedule is intended only within this horizon."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For η_t≤1/L, previous recurrence holds with q_t=1−μη_t and noise O(η_t²). If $\sum_t\eta_t=\infty$ and $\sum_t\eta_t^2<\infty$, bound $\rho_t\to0$: for ε>0 eventually $L\sigma^2\eta_t/(2B\mu)\le\epsilon$, so $\rho_{t+1}-\epsilon\le q_t(\rho_t-\epsilon)$ and product q_t→0 since sum η diverges. In this specific recurrence, η_t→0 and divergent sum alone suffice. Square summability matters in many stronger results; this proof is expectation convergence, not almost sure convergence. η_t=c/(t+t₀)^p with 1/2<p≤1 meets both classical conditions. Infinite exponential schedule has finite sum and can freeze before optimum. Warmup increases initially, cosine smoothly decreases over a finite horizon, step decay decreases in stages; none provides universal guarantees without model assumptions. Track n, B and update count: sample gradient cost T×B; a reshuffled epoch has roughly n/B updates, depending on last batch. Wall time depends on vectorization and hardware.
+:::
+
+## Worked example
+
+::::example
+η_t=2/(t+10), t≥1,L=1.
+
+:::solution
+1. First step 2/11≈.1818, at t=90 .02.
+2. 1000 updates at B=4 cost 4000 sample gradients.
+3. At B=16 with fixed budget only 250 updates; matching iterations mismatches work.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Specify schedule in updates or epochs; changing B without adjusting schedule units changes behavior.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch5-l03-q1"
+prompt: "η_90?"
+explain: "2/100."
+```
+
+```quiz
+id: "opt-ch5-l03-q2"
+prompt: "Budget B=4 and 1000 updates?"
+explain: "4×1000."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch5-l03-q3"
+prompt: "Updates at B=16, budget 4000?"
+explain: "4000/16."
+```
+
+:::hint
+Budget=T×B.
+:::
+
+:::hint
+Divide by 16.
+:::
+
+:::solution
+4000/16.
+:::
+::::
+
+## Active review
+
+:::summary
+- An infinite geometrically decreasing schedule always has divergent sum. Geometric sum is finite.
+- η_90? 2/100.
+- Updates at B=16, budget 4000? 4000/16.
+:::
+
+```cards
+- id: opt-ch5-l03-c1
+  q: "An infinite geometrically decreasing schedule always has divergent sum."
+  a: "Geometric sum is finite."
+- id: opt-ch5-l03-c2
+  q: "η_90?"
+  a: "2/100."
+- id: opt-ch5-l03-c3
+  q: "Updates at B=16, budget 4000?"
+  a: "4000/16."
+```
+
+## References and next steps
+
+- [Cornell CS4787 Lecture 8, Minibatching and Decreasing Step Sizes](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture8.html)
+- Next: AdaGrad and coordinate adaptation.
+
+@@@ lesson
+slug: "adagrad-coordinate-adaptation"
+chapter: "ch5"
+minutes: 50
+source_ref: "Dive into Deep Learning §9.6, adaptive optimizers"
+concepts: ["adagrad","adaptive-learning-rate","accumulated-square"]
+requires: ["learning-rate-schedules-and-budget"]
+@@@
+@@@ fa
+title: "AdaGrad و سازگاری مختصاتی"
+summary: "چرا مختصاتی که گرادیان بزرگ مکرر دارد به گام مؤثر کوچک‌تری نیاز دارد؟"
+objectives: ["انباشت مربع را محاسبه کن.","نرخ مؤثر را از حرکت جدا کن.","محدودیت حافظه تاریخی را بیان کن."]
+@@@
+چرا مختصاتی که گرادیان بزرگ مکرر دارد به گام مؤثر کوچک‌تری نیاز دارد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch5-l04-p1"
+type: "tf"
+answer: false
+prompt: "انباشت مربع گرادیان AdaGrad ممکن است در گام عادی کاهش یابد."
+explain: "افزودن مربع نامنفی است."
+```
+
+:::reveal
+افزودن مربع نامنفی است.
+:::
+::::
+
+## شهود و بررسی
+
+نرخ مؤثر در تاریخچه گرادیان ثابت 1 و4 با ε ناچیز؛ قدر حرکت هر دو تقریباً .5/√t است.
+
+:::stage
+```widget plot
+id: "opt-ch5-l04-s1"
+fns: ["0.5/sqrt(x)","0.5/(4*sqrt(x))"]
+x: [1,100]
+y: [0,0.55]
+params: {"k":[1,100,1,10]}
+caption: "نرخ مؤثر در تاریخچه گرادیان ثابت 1 و4 با ε ناچیز؛ قدر حرکت هر دو تقریباً .5/√t است."
+alt: "نرخ مؤثر در تاریخچه گرادیان ثابت 1 و4 با ε ناچیز؛ قدر حرکت هر دو تقریباً .5/√t است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای t≥1 و بردار g_t، $s_t=s_{t-1}+g_t\odot g_t$، $w_t=w_{t-1}-\eta g_t/(\sqrt{s_t}+\epsilon)$ با عملیات مؤلفه‌ای و s₀=0. این قرارداد ε بیرون ریشه است؛ برخی منابع داخل ریشه می‌گذارند، که برای s کوچک تفاوت دارد. ماتریس قطری مقیاس‌دهنده مثبت است، اما تاریخچه مربع گرادیان الزاماً هسین نیست. اگر گرادیان یک مختصات ثابت c≠0، s_t=tc² و قدر گام $\eta|c|/(|c|\sqrt t+\epsilon)$ تقریباً η/√t. مختصات نادر تاریخچه کوچک‌تری دارد و کمتر تضعیف می‌شود. از سوی دیگر s فقط افزایش می‌یابد، پس بعد از دوره گرادیان بزرگ، بازیابی گام مؤثر دشوار است. برای ε>0 و g=0، update صفر؛ با float کم‌دقت مربع ممکن است overflow کند. ذخیره s به اندازه n و گام O(n) کار اضافه دارد. قضیه‌های regret و همگرایی AdaGrad نیازمند فرض‌های جداگانه هستند؛ این درس فقط سازوکار را استخراج می‌کند.
+:::
+
+## مثال حل‌شده
+
+::::example
+g₁=(3,4)، g₂=(0,2)، η=.5.
+
+:::solution
+1. s₁=(9,16)، s₂=(9,20).
+2. با صرف‌نظر از ε کوچک، گام دوم مختصات اول صفر، مختصات دوم 1/√20≈.223607.
+3. نرخ مؤثر مختصات دوم .5/√20≈.111803 است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+نرخ مؤثر و اندازه جابه‌جایی یکی نیستند؛ جابه‌جایی حاصل ضرب نرخ و گرادیان است.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch5-l04-q1"
+type: "numeric"
+answer: 20
+tol: 0.000001
+prompt: "s₂ مختصات دوم؟"
+explain: "16+4."
+```
+
+```quiz
+id: "opt-ch5-l04-q2"
+type: "numeric"
+answer: 0.2236067977
+tol: 0.000001
+prompt: "قدر حرکت دوم مختصات دوم بدون ε؟"
+explain: "1/√20."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch5-l04-q3"
+type: "numeric"
+answer: 0.05
+tol: 0.000001
+prompt: "قدر گام برای گرادیان ثابت در t=100 و η=.5 بدون ε؟"
+explain: " .5/10."
+```
+
+:::hint
+s_t=t c².
+:::
+
+:::hint
+قدر حرکت η/√t است.
+:::
+
+:::solution
+ .5/10.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- انباشت مربع گرادیان AdaGrad ممکن است در گام عادی کاهش یابد. افزودن مربع نامنفی است.
+- s₂ مختصات دوم؟ 16+4.
+- قدر گام برای گرادیان ثابت در t=100 و η=.5 بدون ε؟  .5/10.
+:::
+
+```cards
+- id: opt-ch5-l04-c1
+  kind: why
+  q: "انباشت مربع گرادیان AdaGrad ممکن است در گام عادی کاهش یابد."
+  a: "افزودن مربع نامنفی است."
+- id: opt-ch5-l04-c2
+  kind: apply
+  q: "s₂ مختصات دوم؟"
+  a: "16+4."
+- id: opt-ch5-l04-c3
+  kind: apply
+  q: "قدر گام برای گرادیان ثابت در t=100 و η=.5 بدون ε؟"
+  a: " .5/10."
+```
+
+## منابع و ادامه
+
+- [Dive into Deep Learning §9.6, adaptive optimizers](https://d2l.smola.org/chapter_optimization/adam.html)
+- درس بعد: RMSProp و حافظه نمایی گرادیان.
+
+@@@ en
+title: "AdaGrad and coordinate adaptation"
+summary: "Why might frequently large-gradient coordinates need smaller effective steps?"
+objectives: ["Compute accumulated squares.","Distinguish effective rate and movement.","Explain historical-memory limitation."]
+@@@
+Why might frequently large-gradient coordinates need smaller effective steps?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch5-l04-p1"
+prompt: "AdaGrad squared-gradient accumulator can decrease in normal arithmetic."
+explain: "Adds nonnegative square."
+```
+
+:::reveal
+Adds nonnegative square.
+:::
+::::
+
+## Intuition and exploration
+
+Effective rates for constant gradients 1 and4 with negligible ε; both displacement magnitudes ≈.5/√t.
+
+:::stage
+```widget plot
+id: "opt-ch5-l04-s1"
+caption: "Effective rates for constant gradients 1 and4 with negligible ε; both displacement magnitudes ≈.5/√t."
+alt: "Effective rates for constant gradients 1 and4 with negligible ε; both displacement magnitudes ≈.5/√t."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For t≥1 and gradient vector g_t, $s_t=s_{t-1}+g_t\odot g_t$, $w_t=w_{t-1}-\eta g_t/(\sqrt{s_t}+\epsilon)$ elementwise, s₀=0. This uses epsilon outside square root; some references use inside, differing for tiny s. Positive diagonal scaling is not necessarily a Hessian estimate. For constant coordinate gradient c≠0, s_t=tc² and step magnitude $\eta|c|/(|c|\sqrt t+\epsilon)$ is approximately η/√t. Rarely active coordinates have smaller accumulated history. Conversely s never decreases, so recovering effective steps after large gradients is difficult. For ε>0 and g=0 update is zero; squaring in low precision may overflow. Storage n and O(n) additional work per update. Regret and convergence theorems require separate assumptions; here derive mechanism only.
+:::
+
+## Worked example
+
+::::example
+g₁=(3,4),g₂=(0,2),η=.5.
+
+:::solution
+1. s₁=(9,16),s₂=(9,20).
+2. Ignoring tiny ε, second update magnitude first coordinate zero, second 1/√20≈.223607.
+3. Second coordinate effective rate .5/√20≈.111803.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Effective rate and displacement differ; displacement multiplies rate by gradient.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch5-l04-q1"
+prompt: "Second coordinate of s₂?"
+explain: "16+4."
+```
+
+```quiz
+id: "opt-ch5-l04-q2"
+prompt: "Second displacement magnitude without ε?"
+explain: "1/√20."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch5-l04-q3"
+prompt: "Step magnitude for constant gradient at t=100, η=.5, ignoring ε?"
+explain: " .5/10."
+```
+
+:::hint
+s_t=t c².
+:::
+
+:::hint
+Displacement η/√t.
+:::
+
+:::solution
+ .5/10.
+:::
+::::
+
+## Active review
+
+:::summary
+- AdaGrad squared-gradient accumulator can decrease in normal arithmetic. Adds nonnegative square.
+- Second coordinate of s₂? 16+4.
+- Step magnitude for constant gradient at t=100, η=.5, ignoring ε?  .5/10.
+:::
+
+```cards
+- id: opt-ch5-l04-c1
+  q: "AdaGrad squared-gradient accumulator can decrease in normal arithmetic."
+  a: "Adds nonnegative square."
+- id: opt-ch5-l04-c2
+  q: "Second coordinate of s₂?"
+  a: "16+4."
+- id: opt-ch5-l04-c3
+  q: "Step magnitude for constant gradient at t=100, η=.5, ignoring ε?"
+  a: " .5/10."
+```
+
+## References and next steps
+
+- [Dive into Deep Learning §9.6, adaptive optimizers](https://d2l.smola.org/chapter_optimization/adam.html)
+- Next: RMSProp and exponential gradient history.
+
+@@@ lesson
+slug: "rmsprop-exponential-gradient-history"
+chapter: "ch5"
+minutes: 50
+source_ref: "Dive into Deep Learning §9.6, adaptive optimizers; PyTorch RMSprop API"
+concepts: ["rmsprop","exponential-moving-average","second-moment"]
+requires: ["adagrad-coordinate-adaptation"]
+@@@
+@@@ fa
+title: "RMSProp و حافظه نمایی گرادیان"
+summary: "چگونه می‌توان اثر گرادیان‌های خیلی قدیمی را به‌تدریج کم کرد؟"
+objectives: ["میانگین نمایی را باز کن.","لحظه خام را از واریانس جدا کن.","اثر β و ε را تحلیل کن."]
+@@@
+چگونه می‌توان اثر گرادیان‌های خیلی قدیمی را به‌تدریج کم کرد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch5-l05-p1"
+type: "tf"
+answer: false
+prompt: "RMSProp غیرمرکزشده واریانس مرکزی را مستقیماً تخمین می‌زند."
+explain: "میانگین مربع خام است."
+```
+
+:::reveal
+میانگین مربع خام است.
+:::
+::::
+
+## شهود و بررسی
+
+پس از یک ضربه گرادیانی، v اولیه 1.6 ثابت فرض می‌شود و اثر آن با β محو می‌شود؛ خط ثابت حافظه بدون فراموشی را مقایسه می‌کند.
+
+:::stage
+```widget plot
+id: "opt-ch5-l05-s1"
+fns: ["1.6*k^x","1.6"]
+x: [0,50]
+y: [0,1.8]
+params: {"k":[0.5,0.99,0.01,0.9]}
+caption: "پس از یک ضربه گرادیانی، v اولیه 1.6 ثابت فرض می‌شود و اثر آن با β محو می‌شود؛ خط ثابت حافظه بدون فراموشی را مقایسه می‌کند."
+alt: "پس از یک ضربه گرادیانی، v اولیه 1.6 ثابت فرض می‌شود و اثر آن با β محو می‌شود؛ خط ثابت حافظه بدون فراموشی را مقایسه می‌کند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+RMSProp غیرمرکزشده بدون تکانه: $v_t=\beta v_{t-1}+(1-\beta)g_t^2$ و $w_t=w_{t-1}-\eta g_t/(\sqrt{v_t}+\epsilon)$، 0≤β<1. بازکردن بازگشت با v₀=0، $v_t=(1-\beta)\sum_{j=1}^t\beta^{t-j}g_j^2$. مجموع وزن‌ها 1−β^t است؛ با گرادیان ثابت c، v_t=c²(1−β^t). برخلاف AdaGrad، اگر مربع‌های جدید کوچک باشند v کاهش می‌یابد. وزن نمونه‌ای با فاصله k متناسب β^k است؛ برای 0<β<1 نیمه‌عمر لگاریتمی log(.5)/log β. در مدل ساده ثابت، E[v_t]=(1−β^t)E[g²] اگر لحظه دوم ثابت باشد؛ v لحظه دوم خام است نه واریانس مرکزی. نسخه centered مربع میانگین نمایی گرادیان را کم می‌کند. قرارداد epsilon بیرون ریشه مطابق الگوریتم PyTorch انتخاب شده؛ نسخه‌های دیگر متفاوت‌اند. در این فصل RMSProp بدون centered و momentum است.
+:::
+
+## مثال حل‌شده
+
+::::example
+g₁=4، g₂=0، β=.9، v₀=0.
+
+:::solution
+1. v₁=.1×16=1.6؛ v₂=.9×1.6=1.44.
+2. بعد از k گام گرادیان صفر، v=1.6×.9^k.
+3. η=.05 و ε ناچیز: گام نخست .2/√1.6≈.158114.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+لحظه دوم گرادیان و واریانس گرادیان را یکسان فرض نکن؛ و مقدار β نزدیک یک را همیشه بهتر ندان.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch5-l05-q1"
+type: "numeric"
+answer: 1.6
+tol: 0.000001
+prompt: "v₁؟"
+explain: " .1×16."
+```
+
+```quiz
+id: "opt-ch5-l05-q2"
+type: "numeric"
+answer: 1.44
+tol: 0.000001
+prompt: "v₂؟"
+explain: " .9×1.6."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch5-l05-q3"
+type: "numeric"
+answer: 0.158113883
+tol: 0.000001
+prompt: "قدر حرکت اول بدون ε؟"
+explain: " .2/√1.6."
+```
+
+:::hint
+v₁=.1×16.
+:::
+
+:::hint
+نسبت .2/√v₁ را بگیر.
+:::
+
+:::solution
+ .2/√1.6.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- RMSProp غیرمرکزشده واریانس مرکزی را مستقیماً تخمین می‌زند. میانگین مربع خام است.
+- v₁؟  .1×16.
+- قدر حرکت اول بدون ε؟  .2/√1.6.
+:::
+
+```cards
+- id: opt-ch5-l05-c1
+  kind: why
+  q: "RMSProp غیرمرکزشده واریانس مرکزی را مستقیماً تخمین می‌زند."
+  a: "میانگین مربع خام است."
+- id: opt-ch5-l05-c2
+  kind: apply
+  q: "v₁؟"
+  a: " .1×16."
+- id: opt-ch5-l05-c3
+  kind: apply
+  q: "قدر حرکت اول بدون ε؟"
+  a: " .2/√1.6."
+```
+
+## منابع و ادامه
+
+- [Dive into Deep Learning §9.6, adaptive optimizers](https://d2l.smola.org/chapter_optimization/adam.html)
+- [PyTorch RMSprop API](https://docs.pytorch.org/docs/main/generated/torch.optim.RMSprop.html)
+- درس بعد: Adam، لحظه‌ها و تصحیح سوگیری.
+
+@@@ en
+title: "RMSProp and exponential gradient history"
+summary: "How can the effect of old gradients gradually fade?"
+objectives: ["Unroll exponential average.","Distinguish raw moment from variance.","Analyze β and ε."]
+@@@
+How can the effect of old gradients gradually fade?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch5-l05-p1"
+prompt: "Uncentered RMSProp directly estimates centered variance."
+explain: "Raw squared average."
+```
+
+:::reveal
+Raw squared average.
+:::
+::::
+
+## Intuition and exploration
+
+After an impulse assume initial v=1.6 and decay with β; constant line contrasts memory without forgetting.
+
+:::stage
+```widget plot
+id: "opt-ch5-l05-s1"
+caption: "After an impulse assume initial v=1.6 and decay with β; constant line contrasts memory without forgetting."
+alt: "After an impulse assume initial v=1.6 and decay with β; constant line contrasts memory without forgetting."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Uncentered RMSProp without momentum: $v_t=\beta v_{t-1}+(1-\beta)g_t^2$, $w_t=w_{t-1}-\eta g_t/(\sqrt{v_t}+\epsilon)$, 0≤β<1. Unroll v₀=0: $v_t=(1-\beta)\sum_{j=1}^t\beta^{t-j}g_j^2$. Weights sum to 1−β^t; constant gradient c gives v_t=c²(1−β^t). Unlike AdaGrad, small new squares can decrease v. Lag k weight proportional to β^k; for 0<β<1 half-life log(.5)/log β. With constant second moment E[v_t]=(1−β^t)E[g²]; v is raw second moment, not centered variance. Centered version subtracts squared moving gradient mean. Epsilon outside square root follows chosen PyTorch algorithm convention; other implementations differ. This chapter uses neither centered variant nor momentum.
+:::
+
+## Worked example
+
+::::example
+g₁=4,g₂=0,β=.9,v₀=0.
+
+:::solution
+1. v₁=.1×16=1.6; v₂=.9×1.6=1.44.
+2. After k zero-gradient steps v=1.6×.9^k.
+3. η=.05, negligible ε: first step .2/√1.6≈.158114.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not equate second moment and variance or assume larger β is always better.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch5-l05-q1"
+prompt: "v₁?"
+explain: " .1×16."
+```
+
+```quiz
+id: "opt-ch5-l05-q2"
+prompt: "v₂?"
+explain: " .9×1.6."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch5-l05-q3"
+prompt: "First displacement magnitude ignoring ε?"
+explain: " .2/√1.6."
+```
+
+:::hint
+v₁=.1×16.
+:::
+
+:::hint
+Compute .2/√v₁.
+:::
+
+:::solution
+ .2/√1.6.
+:::
+::::
+
+## Active review
+
+:::summary
+- Uncentered RMSProp directly estimates centered variance. Raw squared average.
+- v₁?  .1×16.
+- First displacement magnitude ignoring ε?  .2/√1.6.
+:::
+
+```cards
+- id: opt-ch5-l05-c1
+  q: "Uncentered RMSProp directly estimates centered variance."
+  a: "Raw squared average."
+- id: opt-ch5-l05-c2
+  q: "v₁?"
+  a: " .1×16."
+- id: opt-ch5-l05-c3
+  q: "First displacement magnitude ignoring ε?"
+  a: " .2/√1.6."
+```
+
+## References and next steps
+
+- [Dive into Deep Learning §9.6, adaptive optimizers](https://d2l.smola.org/chapter_optimization/adam.html)
+- [PyTorch RMSprop API](https://docs.pytorch.org/docs/main/generated/torch.optim.RMSprop.html)
+- Next: Adam, moments and bias correction.
+
+@@@ lesson
+slug: "adam-moments-and-bias-correction"
+chapter: "ch5"
+minutes: 60
+source_ref: "Dive into Deep Learning §9.6, adaptive optimizers; Reddi, Kale & Kumar, ICLR 2018, On the Convergence of Adam and Beyond (abstract)"
+concepts: ["adam","first-moment","bias-correction","second-moment"]
+requires: ["rmsprop-exponential-gradient-history"]
+@@@
+@@@ fa
+title: "Adam، لحظه‌ها و تصحیح سوگیری"
+summary: "چرا Adam میانگین گرادیان و میانگین مربع آن را جدا نگه می‌دارد؟"
+objectives: ["تصحیح سوگیری را استخراج کن.","update اول را حساب کن.","تضمین همگرایی را محدود به فرض‌ها کن."]
+@@@
+چرا Adam میانگین گرادیان و میانگین مربع آن را جدا نگه می‌دارد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch5-l06-p1"
+type: "tf"
+answer: false
+prompt: "تصحیح سوگیری Adam تضمین می‌کند نسبت تصحیح‌شده همیشه نااریب باشد."
+explain: "نسبت تخمین‌ها لزوماً نااریب نیست."
+```
+
+:::reveal
+نسبت تخمین‌ها لزوماً نااریب نیست.
+:::
+::::
+
+## شهود و بررسی
+
+عامل تجمع وزن دو میانگین را ببین؛ β₂=.999 مدت بیشتری از یک فاصله دارد.
+
+:::stage
+```widget plot
+id: "opt-ch5-l06-s1"
+fns: ["1-0.9^x","1-0.999^x","1"]
+x: [1,1000]
+y: [0,1.05]
+params: {"k":[1,1000,1,100]}
+points: [["k","1-0.999^k","Second moment"]]
+caption: "عامل تجمع وزن دو میانگین را ببین؛ β₂=.999 مدت بیشتری از یک فاصله دارد."
+alt: "عامل تجمع وزن دو میانگین را ببین؛ β₂=.999 مدت بیشتری از یک فاصله دارد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای t≥1، m₀=v₀=0، $m_t=\beta_1m_{t-1}+(1-\beta_1)g_t$، $v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2$. تصحیح $\hat m_t=m_t/(1-\beta_1^t)$ و $\hat v_t=v_t/(1-\beta_2^t)$، update $w_t=w_{t-1}-\eta_t\hat m_t/(\sqrt{\hat v_t}+\epsilon)$ مؤلفه‌ای. با لحظه اول ثابت m و دوم ثابت v، بازکردن وزن‌ها E[m_t]=(1−β₁^t)m و E[v_t]=(1−β₂^t)v می‌دهد؛ تصحیح سوگیری آغاز صفر را جبران می‌کند. در آموزش واقعی گرادیان‌ها وابسته و تغییرپذیرند؛ نسبت دو تخمین الزاماً نااریب نیست. t شمار update واقعی است و هنگام ادامه checkpoint همراه حالت‌ها باید حفظ شود. β₂ نزدیک یک، حافظه بلندتر و واکنش کندتر؛ ε مقیاس کوچک را محدود می‌کند. دو بافر طول n نیاز دارد. مقاله Reddi و همکاران (ICLR 2018) مثال‌های شکست همگرایی Adam در تنظیم محدب ارائه می‌کند؛ پس محبوبیت یا تصحیح سوگیری اثبات همگرایی همگانی نیست. AMSGrad با حافظه بیشینه لحظه دوم تحت شرایط مشخص تحلیل می‌شود، نه تضمین بدون قید.
+:::
+
+## مثال حل‌شده
+
+::::example
+g₁=4، β₁=.9، β₂=.999، η=.05.
+
+:::solution
+1. m₁=.4، v₁=.016.
+2. m̂₁=4، v̂₁=16؛ قدر حرکت تقریباً .05 بدون ε.
+3. بدون تصحیح، نسبت .4/√.016≈3.162؛ حرکت حدود .1581، پس رفتار آغاز متفاوت است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+تصحیح سوگیری لحظه‌ها با تضمین نااریبی update یا همگرایی یکسان نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch5-l06-q1"
+type: "numeric"
+answer: 0.4
+tol: 0.000001
+prompt: "m₁؟"
+explain: " .1×4."
+```
+
+```quiz
+id: "opt-ch5-l06-q2"
+type: "numeric"
+answer: 16
+tol: 0.000001
+prompt: "v̂₁؟"
+explain: " .016/.001=16."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch5-l06-q3"
+type: "numeric"
+answer: 0.05
+tol: 0.000001
+prompt: "قدر حرکت تصحیح‌شده بدون ε؟"
+explain: " .05×4/4."
+```
+
+:::hint
+لحظه تصحیح‌شده اول 4 و دوم 16 است.
+:::
+
+:::hint
+در فرمول گام بگذار.
+:::
+
+:::solution
+ .05×4/4.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- تصحیح سوگیری Adam تضمین می‌کند نسبت تصحیح‌شده همیشه نااریب باشد. نسبت تخمین‌ها لزوماً نااریب نیست.
+- m₁؟  .1×4.
+- قدر حرکت تصحیح‌شده بدون ε؟  .05×4/4.
+:::
+
+```cards
+- id: opt-ch5-l06-c1
+  kind: why
+  q: "تصحیح سوگیری Adam تضمین می‌کند نسبت تصحیح‌شده همیشه نااریب باشد."
+  a: "نسبت تخمین‌ها لزوماً نااریب نیست."
+- id: opt-ch5-l06-c2
+  kind: apply
+  q: "m₁؟"
+  a: " .1×4."
+- id: opt-ch5-l06-c3
+  kind: apply
+  q: "قدر حرکت تصحیح‌شده بدون ε؟"
+  a: " .05×4/4."
+```
+
+## منابع و ادامه
+
+- [Dive into Deep Learning §9.6, adaptive optimizers](https://d2l.smola.org/chapter_optimization/adam.html)
+- [Reddi, Kale & Kumar, ICLR 2018, On the Convergence of Adam and Beyond (abstract)](https://research.google/pubs/on-the-convergence-of-adam-and-beyond/)
+- درس بعد: AdamW و جداسازی Weight Decay.
+
+@@@ en
+title: "Adam, moments and bias correction"
+summary: "Why does Adam keep both gradient and squared-gradient averages?"
+objectives: ["Derive bias correction.","Compute first update.","Restrict convergence claims to assumptions."]
+@@@
+Why does Adam keep both gradient and squared-gradient averages?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch5-l06-p1"
+prompt: "Adam bias correction guarantees the corrected ratio is always unbiased."
+explain: "Ratio of estimators need not be unbiased."
+```
+
+:::reveal
+Ratio of estimators need not be unbiased.
+:::
+::::
+
+## Intuition and exploration
+
+Compare accumulated weight factors; β₂=.999 remains far from one for longer.
+
+:::stage
+```widget plot
+id: "opt-ch5-l06-s1"
+caption: "Compare accumulated weight factors; β₂=.999 remains far from one for longer."
+alt: "Compare accumulated weight factors; β₂=.999 remains far from one for longer."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For t≥1, m₀=v₀=0, $m_t=\beta_1m_{t-1}+(1-\beta_1)g_t$, $v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2$. Bias corrections $\hat m_t=m_t/(1-\beta_1^t)$ and $\hat v_t=v_t/(1-\beta_2^t)$; update $w_t=w_{t-1}-\eta_t\hat m_t/(\sqrt{\hat v_t}+\epsilon)$ elementwise. With constant first moment m and second v, unrolling gives E[m_t]=(1−β₁^t)m and E[v_t]=(1−β₂^t)v, correcting zero-initialization bias. Real training gradients are dependent and changing; ratio of estimators need not be unbiased. t counts actual updates and must be retained with state for checkpoint resume. Larger β₂ means longer memory and slower response; ε controls small denominators. Two n-length buffers. Reddi et al. (ICLR 2018) give examples of Adam failing to converge in a convex setting; popularity or correction is not a universal proof. AMSGrad uses a running maximum of second-moment state with assumption-dependent analysis, not unconditional guarantees.
+:::
+
+## Worked example
+
+::::example
+g₁=4,β₁=.9,β₂=.999,η=.05.
+
+:::solution
+1. m₁=.4,v₁=.016.
+2. m̂₁=4,v̂₁=16; displacement ≈.05 ignoring ε.
+3. Without correction ratio .4/√.016≈3.162, displacement ≈.1581; startup differs.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Moment bias correction is not a guarantee of unbiased update or convergence.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch5-l06-q1"
+prompt: "m₁?"
+explain: " .1×4."
+```
+
+```quiz
+id: "opt-ch5-l06-q2"
+prompt: "Corrected v₁?"
+explain: " .016/.001=16."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch5-l06-q3"
+prompt: "Corrected displacement magnitude ignoring ε?"
+explain: " .05×4/4."
+```
+
+:::hint
+Corrected moments 4 and16.
+:::
+
+:::hint
+Substitute update formula.
+:::
+
+:::solution
+ .05×4/4.
+:::
+::::
+
+## Active review
+
+:::summary
+- Adam bias correction guarantees the corrected ratio is always unbiased. Ratio of estimators need not be unbiased.
+- m₁?  .1×4.
+- Corrected displacement magnitude ignoring ε?  .05×4/4.
+:::
+
+```cards
+- id: opt-ch5-l06-c1
+  q: "Adam bias correction guarantees the corrected ratio is always unbiased."
+  a: "Ratio of estimators need not be unbiased."
+- id: opt-ch5-l06-c2
+  q: "m₁?"
+  a: " .1×4."
+- id: opt-ch5-l06-c3
+  q: "Corrected displacement magnitude ignoring ε?"
+  a: " .05×4/4."
+```
+
+## References and next steps
+
+- [Dive into Deep Learning §9.6, adaptive optimizers](https://d2l.smola.org/chapter_optimization/adam.html)
+- [Reddi, Kale & Kumar, ICLR 2018, On the Convergence of Adam and Beyond (abstract)](https://research.google/pubs/on-the-convergence-of-adam-and-beyond/)
+- Next: AdamW and decoupled weight decay.
+
+@@@ lesson
+slug: "adamw-and-decoupled-weight-decay"
+chapter: "ch5"
+minutes: 55
+source_ref: "Loshchilov & Hutter, ICLR 2019, Decoupled Weight Decay Regularization; PyTorch AdamW API"
+concepts: ["adamw","weight-decay","coupled-regularization"]
+requires: ["adam-moments-and-bias-correction"]
+@@@
+@@@ fa
+title: "AdamW و جداسازی Weight Decay"
+summary: "چرا افزودن L2 به زیان برای Adam با کاهش مستقیم وزن‌ها یکسان نیست؟"
+objectives: ["L2 و decay را مقایسه کن.","دو update مستقل بساز.","اثر نرخ و حالت را تحلیل کن."]
+@@@
+چرا افزودن L2 به زیان برای Adam با کاهش مستقیم وزن‌ها یکسان نیست؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch5-l07-p1"
+type: "tf"
+answer: false
+prompt: "Adam coupled و AdamW با λ یکسان همیشه update یکسان دارند."
+explain: "جریمه در بافرها متفاوت وارد می‌شود."
+```
+
+:::reveal
+جریمه در بافرها متفاوت وارد می‌شود.
+:::
+::::
+
+## شهود و بررسی
+
+فقط decay خالص با گرادیان و بافر صفر و η=.1؛ این نمودار مسیر واقعی آموزش AdamW نیست.
+
+:::stage
+```widget plot
+id: "opt-ch5-l07-s1"
+fns: ["2*(1-0.1*k)^x"]
+x: [0,100]
+y: [0,2.1]
+params: {"k":[0,0.5,0.05,0.2]}
+points: [[1,"2*(1-0.1*k)","First step"]]
+caption: "فقط decay خالص با گرادیان و بافر صفر و η=.1؛ این نمودار مسیر واقعی آموزش AdamW نیست."
+alt: "فقط decay خالص با گرادیان و بافر صفر و η=.1؛ این نمودار مسیر واقعی آموزش AdamW نیست."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای هدف F(w)+λ||w||²/2، گرادیان g+λw است. در GD/SGD ساده بدون تکانه، $w^+=w-\eta(g+\lambda w)=(1-\eta\lambda)w-\eta g$، بنابراین دو شکل جبراً معادل‌اند با همین قرارداد. در Adam coupled، g+λw وارد هر دو بافر m و v می‌شود. در AdamW، g فقط گرادیان زیان بدون جمله جریمه است و $w_t=(1-\eta_t\lambda)w_{t-1}-\eta_t\hat m_t/(\sqrt{\hat v_t}+\epsilon)$. وزن‌کاهی مستقل از مقیاس‌دهی بافرهاست؛ λ هنوز همراه η اندازه shrink را تعیین می‌کند. با گام‌های متغیر و گرادیان و بافرهای صفر، وزن پس از T گام $w_0\prod_t(1-\eta_t\lambda)$ است. با بافرهای غیرصفر حتی g_t=0 می‌تواند حرکت تطبیقی داشته باشد. AdamW به معنی بهینه‌سازی دقیق همان هدف L2 تحت متریک تطبیقی نیست. در گروه‌های پارامتری، اعمال decay به bias و normalization یک انتخاب مدل/تنظیم است، نه حکم جهانی. مقاله ICLR 2019 تفاوت را تحلیل و شواهد تجربی ارائه می‌کند، نه اثبات برتری همه کاربردها.
+:::
+
+## مثال حل‌شده
+
+::::example
+w=2، g=0، η=.1، λ=.2، بافر صفر.
+
+:::solution
+1. Adam coupled: گرادیان .4، تصحیح اول نسبت≈1؛ w⁺≈1.9.
+2. AdamW: نسبت صفر؛ w⁺=(1−.02)2=1.96.
+3. برای SGD ساده هر دو فرم w⁺=1.96 دارند؛ اختلاف در Adam ناشی از مقیاس‌دهی و تاریخچه است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+نتیجه یک گام با بافر صفر را به همه تکرارها تعمیم نده؛ وزن‌کاهی و نرخ یادگیری مستقل مطلق نیستند.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch5-l07-q1"
+type: "numeric"
+answer: 0.4
+tol: 0.000001
+prompt: "گرادیان جریمه در مثال؟"
+explain: " .2×2."
+```
+
+```quiz
+id: "opt-ch5-l07-q2"
+type: "numeric"
+answer: 1.96
+tol: 0.000001
+prompt: "w⁺ در AdamW؟"
+explain: "2×.98."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch5-l07-q3"
+type: "numeric"
+answer: 1.9
+tol: 0.000001
+prompt: "w⁺ coupled بدون ε؟"
+explain: "2−.1."
+```
+
+:::hint
+گرادیان جریمه .4 است.
+:::
+
+:::hint
+تصحیح اول نسبت 1 می‌دهد.
+:::
+
+:::solution
+2−.1.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- Adam coupled و AdamW با λ یکسان همیشه update یکسان دارند. جریمه در بافرها متفاوت وارد می‌شود.
+- گرادیان جریمه در مثال؟  .2×2.
+- w⁺ coupled بدون ε؟ 2−.1.
+:::
+
+```cards
+- id: opt-ch5-l07-c1
+  kind: why
+  q: "Adam coupled و AdamW با λ یکسان همیشه update یکسان دارند."
+  a: "جریمه در بافرها متفاوت وارد می‌شود."
+- id: opt-ch5-l07-c2
+  kind: apply
+  q: "گرادیان جریمه در مثال؟"
+  a: " .2×2."
+- id: opt-ch5-l07-c3
+  kind: apply
+  q: "w⁺ coupled بدون ε؟"
+  a: "2−.1."
+```
+
+## منابع و ادامه
+
+- [Loshchilov & Hutter, ICLR 2019, Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101)
+- [PyTorch AdamW API](https://docs.pytorch.org/docs/main/generated/torch.optim.AdamW.html)
+- درس بعد: روش زیرگرادیان و بهترین تکرار.
+
+@@@ en
+title: "AdamW and decoupled weight decay"
+summary: "Why is adding L2 loss not the same as shrinking weights directly in Adam?"
+objectives: ["Compare L2 and decay.","Construct independent updates.","Analyze rate and state effects."]
+@@@
+Why is adding L2 loss not the same as shrinking weights directly in Adam?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch5-l07-p1"
+prompt: "Coupled Adam and AdamW always have identical update for same λ."
+explain: "Penalty enters buffers differently."
+```
+
+:::reveal
+Penalty enters buffers differently.
+:::
+::::
+
+## Intuition and exploration
+
+Pure decay with zero gradient and buffers, η=.1; not a full AdamW training trajectory.
+
+:::stage
+```widget plot
+id: "opt-ch5-l07-s1"
+caption: "Pure decay with zero gradient and buffers, η=.1; not a full AdamW training trajectory."
+alt: "Pure decay with zero gradient and buffers, η=.1; not a full AdamW training trajectory."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For F(w)+λ||w||²/2 gradient is g+λw. Plain GD/SGD without momentum gives $w^+=w-\eta(g+\lambda w)=(1-\eta\lambda)w-\eta g$, algebraic equivalence in this convention. In coupled Adam g+λw enters both m and v buffers. AdamW uses only loss gradient g for moments and $w_t=(1-\eta_t\lambda)w_{t-1}-\eta_t\hat m_t/(\sqrt{\hat v_t}+\epsilon)$. Decay is separate from adaptive scaling, though λ and η still determine shrinkage. With zero gradients and buffers, variable steps yield $w_0\prod_t(1-\eta_t\lambda)$. Nonzero buffers can cause adaptive movement even at g_t=0. AdamW is not exact optimization of the same L2 objective under an adaptive metric. Parameter-group choices for bias and normalization are model/tuning decisions, not universal rules. ICLR 2019 paper analyzes distinction and reports empirical evidence, not universal superiority.
+:::
+
+## Worked example
+
+::::example
+w=2,g=0,η=.1,λ=.2, zero buffers.
+
+:::solution
+1. Coupled Adam: gradient .4, corrected first ratio≈1; w⁺≈1.9.
+2. AdamW: zero ratio; w⁺=(1−.02)2=1.96.
+3. Plain SGD yields 1.96 for either formulation; Adam differs due to adaptive scaling/history.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not extrapolate a zero-buffer first step to all iterations; weight decay and step size are not absolutely independent.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch5-l07-q1"
+prompt: "Penalty gradient?"
+explain: " .2×2."
+```
+
+```quiz
+id: "opt-ch5-l07-q2"
+prompt: "AdamW w⁺?"
+explain: "2×.98."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch5-l07-q3"
+prompt: "Coupled w⁺ ignoring ε?"
+explain: "2−.1."
+```
+
+:::hint
+Penalty gradient .4.
+:::
+
+:::hint
+First corrected ratio is 1.
+:::
+
+:::solution
+2−.1.
+:::
+::::
+
+## Active review
+
+:::summary
+- Coupled Adam and AdamW always have identical update for same λ. Penalty enters buffers differently.
+- Penalty gradient?  .2×2.
+- Coupled w⁺ ignoring ε? 2−.1.
+:::
+
+```cards
+- id: opt-ch5-l07-c1
+  q: "Coupled Adam and AdamW always have identical update for same λ."
+  a: "Penalty enters buffers differently."
+- id: opt-ch5-l07-c2
+  q: "Penalty gradient?"
+  a: " .2×2."
+- id: opt-ch5-l07-c3
+  q: "Coupled w⁺ ignoring ε?"
+  a: "2−.1."
+```
+
+## References and next steps
+
+- [Loshchilov & Hutter, ICLR 2019, Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101)
+- [PyTorch AdamW API](https://docs.pytorch.org/docs/main/generated/torch.optim.AdamW.html)
+- Next: Subgradient method and best iterate.
+
+@@@ lesson
+slug: "subgradient-descent-and-best-iterate"
+chapter: "ch5"
+minutes: 60
+source_ref: "Boyd, Xiao & Mutapcic, Subgradient Methods §§1–2"
+concepts: ["subgradient-method","subdifferential","best-iterate"]
+requires: ["convex-conjugates-and-fenchel-young","learning-rate-schedules-and-budget"]
+@@@
+@@@ fa
+title: "روش زیرگرادیان و بهترین تکرار"
+summary: "در گوشه تابع قدرمطلق که مشتق وجود ندارد، چگونه بهینه‌سازی کنیم؟"
+objectives: ["زیرمشتق قدرمطلق را استخراج کن.","کران بهترین تکرار را اثبات کن.","مثال افزایش هزینه را توضیح بده."]
+@@@
+در گوشه تابع قدرمطلق که مشتق وجود ندارد، چگونه بهینه‌سازی کنیم؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch5-l08-p1"
+type: "tf"
+answer: false
+prompt: "زیرگرادیان همیشه جهت کاهش اکید می‌دهد."
+explain: "مثال عبور از گوشه."
+```
+
+:::reveal
+مثال عبور از گوشه.
+:::
+::::
+
+## شهود و بررسی
+
+شیب k در [−1,1] خط تکیه‌گاه در صفر می‌سازد؛ هر دو انتها نیز معتبرند.
+
+:::stage
+```widget plot
+id: "opt-ch5-l08-s1"
+fns: ["abs(x)","x","-x","k*x"]
+x: [-2,2]
+y: [-2,2.2]
+params: {"k":[-1,1,0.1,0.4]}
+points: [[0,0,"Kink"]]
+caption: "شیب k در [−1,1] خط تکیه‌گاه در صفر می‌سازد؛ هر دو انتها نیز معتبرند."
+alt: "شیب k در [−1,1] خط تکیه‌گاه در صفر می‌سازد؛ هر دو انتها نیز معتبرند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای تابع محدب حقیقی f روی R^n، s∈∂f(x) اگر برای همه y، $f(y)\ge f(x)+s^T(y-x)$. از تعریف، 0∈∂f(x*) معادل کمینه است. برای |x|، در x>0 مجموعه {1}، در x<0 {−1}، در صفر [−1,1]؛ از نامساوی |y|≥sy برای |s|≤1. update $x_{k+1}=x_k-\alpha_ks_k$؛ اگر ||s_k||≤G و کمینه x* وجود دارد، بسط مربع فاصله و شرط زیرگرادیان می‌دهد $\|x_{k+1}-x^*\|^2\le\|x_k-x^*\|^2-2\alpha_k(f(x_k)-f^*)+\alpha_k^2G^2$. جمع و نامنفی بودن فاصله نهایی، $\min_{0\le k<T}(f(x_k)-f^*)\le[D^2+G^2\sum_k\alpha_k^2]/(2\sum_k\alpha_k)$ با D=||x₀−x*||. برای گام ثابت D/(G√T) و D,G>0، کران DG/√T. این بهترین مقدار مشاهده‌شده است نه الزاماً آخرین تکرار. با گام ثابت بلند ممکن است از گوشه عبور و نوسان کند. شرط زیرگرادیانِ محدب را به هر تابع نامحدب تعمیم نده.
+:::
+
+## مثال حل‌شده
+
+::::example
+f=|x|، x₀=.2، α=.5.
+
+:::solution
+1. s₀=1، x₁=−.3؛ هزینه از .2 به .3 افزایش.
+2. s₁=−1، x₂=.2؛ نوسان. بهترین مقدار .2.
+3. در صفر انتخاب s=0 یک انتخاب معتبر است، ولی همه زیرگرادیان‌ها صفر نیستند.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+روش زیرگرادیان روش کاهش یکنواخت نیست؛ توقف بر اساس بهترین مقدار یا گواه مناسب لازم است.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch5-l08-q1"
+type: "numeric"
+answer: -0.3
+tol: 0.000001
+prompt: "x₁ مثال؟"
+explain: " .2−.5."
+```
+
+```quiz
+id: "opt-ch5-l08-q2"
+type: "numeric"
+answer: 0.2
+tol: 0.000001
+prompt: "x₂؟"
+explain: "−.3+.5."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch5-l08-q3"
+type: "numeric"
+answer: 0.2
+tol: 0.000001
+prompt: "کران DG/√T برای D=2,G=1,T=100؟"
+explain: "2/10."
+```
+
+:::hint
+D=2 و G=1.
+:::
+
+:::hint
+√100=10.
+:::
+
+:::solution
+2/10.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- زیرگرادیان همیشه جهت کاهش اکید می‌دهد. مثال عبور از گوشه.
+- x₁ مثال؟  .2−.5.
+- کران DG/√T برای D=2,G=1,T=100؟ 2/10.
+:::
+
+```cards
+- id: opt-ch5-l08-c1
+  kind: why
+  q: "زیرگرادیان همیشه جهت کاهش اکید می‌دهد."
+  a: "مثال عبور از گوشه."
+- id: opt-ch5-l08-c2
+  kind: apply
+  q: "x₁ مثال؟"
+  a: " .2−.5."
+- id: opt-ch5-l08-c3
+  kind: apply
+  q: "کران DG/√T برای D=2,G=1,T=100؟"
+  a: "2/10."
+```
+
+## منابع و ادامه
+
+- [Boyd, Xiao & Mutapcic, Subgradient Methods §§1–2](https://web.stanford.edu/class/ee392o/subgrad_method.pdf)
+- درس بعد: گرادیان Proximal و آستانه‌گذاری نرم.
+
+@@@ en
+title: "Subgradient method and best iterate"
+summary: "How can we optimize at the nondifferentiable corner of absolute value?"
+objectives: ["Derive absolute-value subdifferential.","Prove best-iterate bound.","Explain cost-increase example."]
+@@@
+How can we optimize at the nondifferentiable corner of absolute value?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch5-l08-p1"
+prompt: "Subgradient always gives strict descent."
+explain: "Kink overshoot example."
+```
+
+:::reveal
+Kink overshoot example.
+:::
+::::
+
+## Intuition and exploration
+
+Slope k in [−1,1] gives supporting line at zero, including endpoints.
+
+:::stage
+```widget plot
+id: "opt-ch5-l08-s1"
+caption: "Slope k in [−1,1] gives supporting line at zero, including endpoints."
+alt: "Slope k in [−1,1] gives supporting line at zero, including endpoints."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For convex real f on R^n, s∈∂f(x) iff $f(y)\ge f(x)+s^T(y-x)$ for all y. Thus 0∈∂f(x*) iff minimum. For |x|, subdifferential is {1} at x>0, {−1} at x<0, [−1,1] at zero from |y|≥sy when |s|≤1. Update $x_{k+1}=x_k-\alpha_ks_k$; if ||s_k||≤G and x* exists, expanding squared distance and applying subgradient inequality yields $\|x_{k+1}-x^*\|^2\le\|x_k-x^*\|^2-2\alpha_k(f(x_k)-f^*)+\alpha_k^2G^2$. Sum and drop nonnegative final distance: $\min_{0\le k<T}(f(x_k)-f^*)\le[D^2+G^2\sum_k\alpha_k^2]/(2\sum_k\alpha_k)$, D=||x₀−x*||. Constant step D/(G√T), D,G>0 gives bound DG/√T. This is best observed objective, not necessarily final iterate. Large fixed step can overshoot kink and oscillate. Do not extend convex subgradient theorem to arbitrary nonconvex functions.
+:::
+
+## Worked example
+
+::::example
+f=|x|,x₀=.2,α=.5.
+
+:::solution
+1. s₀=1,x₁=−.3; cost increases .2 to .3.
+2. s₁=−1,x₂=.2; oscillation, best value .2.
+3. At zero s=0 is valid, but not every subgradient is zero.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Subgradient method is not monotone descent; track best value or a suitable certificate.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch5-l08-q1"
+prompt: "x₁?"
+explain: " .2−.5."
+```
+
+```quiz
+id: "opt-ch5-l08-q2"
+prompt: "x₂?"
+explain: "−.3+.5."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch5-l08-q3"
+prompt: "DG/√T for D=2,G=1,T=100?"
+explain: "2/10."
+```
+
+:::hint
+D=2,G=1.
+:::
+
+:::hint
+√100=10.
+:::
+
+:::solution
+2/10.
+:::
+::::
+
+## Active review
+
+:::summary
+- Subgradient always gives strict descent. Kink overshoot example.
+- x₁?  .2−.5.
+- DG/√T for D=2,G=1,T=100? 2/10.
+:::
+
+```cards
+- id: opt-ch5-l08-c1
+  q: "Subgradient always gives strict descent."
+  a: "Kink overshoot example."
+- id: opt-ch5-l08-c2
+  q: "x₁?"
+  a: " .2−.5."
+- id: opt-ch5-l08-c3
+  q: "DG/√T for D=2,G=1,T=100?"
+  a: "2/10."
+```
+
+## References and next steps
+
+- [Boyd, Xiao & Mutapcic, Subgradient Methods §§1–2](https://web.stanford.edu/class/ee392o/subgrad_method.pdf)
+- Next: Proximal gradient and soft thresholding.
+
+@@@ lesson
+slug: "proximal-gradient-and-soft-thresholding"
+chapter: "ch5"
+minutes: 65
+source_ref: "Parikh & Boyd, Proximal Algorithms §§4.2,6.5.2"
+concepts: ["proximal-operator","proximal-gradient","soft-thresholding","composite-objective"]
+requires: ["subgradient-descent-and-best-iterate","projected-gradient-and-normal-cones"]
+@@@
+@@@ fa
+title: "گرادیان Proximal و آستانه‌گذاری نرم"
+summary: "چگونه L1 می‌تواند وزن‌ها را دقیقاً صفر کند؟"
+objectives: ["prox را تعریف و استخراج کن.","soft thresholding را محاسبه کن.","گواه نقطه ثابت و کاهش را بیان کن."]
+@@@
+چگونه L1 می‌تواند وزن‌ها را دقیقاً صفر کند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch5-l09-p1"
+type: "tf"
+answer: false
+prompt: "آستانه‌گذاری نرم همه مقادیر بزرگ‌تر از آستانه را بدون تغییر نگه می‌دارد."
+explain: "به اندازه آستانه کوچک می‌کند."
+```
+
+:::reveal
+به اندازه آستانه کوچک می‌کند.
+:::
+::::
+
+## شهود و بررسی
+
+آستانه k را تغییر بده؛ ناحیه تخت صفر بزرگ‌تر و وزن‌های بیرون کوچک‌تر می‌شوند.
+
+:::stage
+```widget plot
+id: "opt-ch5-l09-s1"
+fns: ["x","(x-k+abs(x-k))/2-(-x-k+abs(-x-k))/2"]
+x: [-4,4]
+y: [-4,4]
+params: {"k":[0,2,0.1,1]}
+points: [[3,"(3-k+abs(3-k))/2","Shrink"]]
+caption: "آستانه k را تغییر بده؛ ناحیه تخت صفر بزرگ‌تر و وزن‌های بیرون کوچک‌تر می‌شوند."
+alt: "آستانه k را تغییر بده؛ ناحیه تخت صفر بزرگ‌تر و وزن‌های بیرون کوچک‌تر می‌شوند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای r مناسب، بسته و محدب، $\operatorname{prox}_{\alpha r}(z)=\arg\min_y[r(y)+\|y-z\|²/(2\alpha)]$ یکتا است (α>0). شرط $0\in\partial r(y)+(y-z)/\alpha$. برای r=λ|y|، اگر y>0، y=z−αλ و z>αλ؛ اگر y<0، y=z+αλ و z<−αλ؛ اگر y=0، |z|≤αλ. پس $S_{\alpha\lambda}(z)=\operatorname{sign}(z)\max(|z|-\alpha\lambda,0)$. برای مجموع L1، مستقل در مختصات. برای F=f+r با f محدب هموار L، $x^+=\operatorname{prox}_{\alpha r}(x-\alpha\nabla f(x))$. این کمینه مدل $r(y)+g^T(y-x)+\|y-x\|²/(2\alpha)$ است. اگر x در دامنه r و α≤1/L، مدل کران بالا (با افزودن f(x)) است. مقایسه با y=x و لم کاهش می‌دهد $F(x^+)\le F(x)-(1/(2\alpha)-L/2)\|x^+-x\|²$؛ از قوی محدب بودن مدل کران قوی‌تر $(1/\alpha-L/2)$ نیز حاصل می‌شود. نقطه ثابت iff $0\in\nabla f(x)+\partial r(x)$ و برای مدل محدب بهینه است. اگر r نشانگر C باشد، prox همان projection فصل ۴ است.
+:::
+
+## مثال حل‌شده
+
+::::example
+min .5(x−3)²+|x|؛ f' =x−3، L=1.
+
+:::solution
+1. با α=1، نقطه خام x−(x−3)=3 برای هر x.
+2. S₁(3)=2، جواب دقیق. در x=2 ایستایی 2−3+1=0.
+3. اگر b=.5 جای 3، S₁(.5)=0؛ 0−.5+(.5)=0 با زیرگرادیان معتبر.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+proximal نرم با hard thresholding فرق دارد؛ مقادیر بزرگ نیز به اندازه آستانه کوچک می‌شوند.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch5-l09-q1"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "S₁(3)؟"
+explain: "3−1."
+```
+
+```quiz
+id: "opt-ch5-l09-q2"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "S₁(.5)؟"
+explain: "داخل ناحیه صفر."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch5-l09-q3"
+type: "numeric"
+answer: -2
+tol: 0.000001
+prompt: "S₁(−3)؟"
+explain: "−(3−1)."
+```
+
+:::hint
+قدر ورودی 3 است.
+:::
+
+:::hint
+یک واحد کم و علامت منفی را حفظ کن.
+:::
+
+:::solution
+−(3−1).
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- آستانه‌گذاری نرم همه مقادیر بزرگ‌تر از آستانه را بدون تغییر نگه می‌دارد. به اندازه آستانه کوچک می‌کند.
+- S₁(3)؟ 3−1.
+- S₁(−3)؟ −(3−1).
+:::
+
+```cards
+- id: opt-ch5-l09-c1
+  kind: why
+  q: "آستانه‌گذاری نرم همه مقادیر بزرگ‌تر از آستانه را بدون تغییر نگه می‌دارد."
+  a: "به اندازه آستانه کوچک می‌کند."
+- id: opt-ch5-l09-c2
+  kind: apply
+  q: "S₁(3)؟"
+  a: "3−1."
+- id: opt-ch5-l09-c3
+  kind: apply
+  q: "S₁(−3)؟"
+  a: "−(3−1)."
+```
+
+## منابع و ادامه
+
+- [Parikh & Boyd, Proximal Algorithms §§4.2,6.5.2](https://web.stanford.edu/~boyd/papers/pdf/prox_algs.pdf)
+- درس بعد: آزمایشگاه روش‌های تصادفی و Proximal.
+
+@@@ en
+title: "Proximal gradient and soft thresholding"
+summary: "How can L1 produce exactly zero coefficients?"
+objectives: ["Define and derive prox.","Compute soft thresholding.","Explain fixed-point certificate and descent."]
+@@@
+How can L1 produce exactly zero coefficients?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch5-l09-p1"
+prompt: "Soft thresholding leaves values above threshold unchanged."
+explain: "Shrinks by threshold."
+```
+
+:::reveal
+Shrinks by threshold.
+:::
+::::
+
+## Intuition and exploration
+
+Vary threshold k; zero plateau expands and exterior coefficients shrink.
+
+:::stage
+```widget plot
+id: "opt-ch5-l09-s1"
+caption: "Vary threshold k; zero plateau expands and exterior coefficients shrink."
+alt: "Vary threshold k; zero plateau expands and exterior coefficients shrink."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For proper closed convex r, $\operatorname{prox}_{\alpha r}(z)=\arg\min_y[r(y)+\|y-z\|²/(2\alpha)]$ is unique (α>0). Condition $0\in\partial r(y)+(y-z)/\alpha$. For r=λ|y|, y>0 gives y=z−αλ and z>αλ; y<0 gives y=z+αλ and z<−αλ; y=0 iff |z|≤αλ. Thus $S_{\alpha\lambda}(z)=\operatorname{sign}(z)\max(|z|-\alpha\lambda,0)$. L1 sum separates coordinatewise. For F=f+r with convex L-smooth f, $x^+=\operatorname{prox}_{\alpha r}(x-\alpha\nabla f(x))$, minimizing model $r(y)+g^T(y-x)+\|y-x\|²/(2\alpha)$. For x in dom r and α≤1/L, adding f(x) yields upper model. Compare to y=x and descent lemma: $F(x^+)\le F(x)-(1/(2\alpha)-L/2)\|x^+-x\|²$; strong convexity of model gives sharper coefficient $(1/\alpha-L/2)$. Fixed point iff $0\in\nabla f(x)+\partial r(x)$, sufficient and necessary for convex optimum under these assumptions. If r is indicator of C, prox is chapter 4 projection.
+:::
+
+## Worked example
+
+::::example
+Min .5(x−3)²+|x|; f'=x−3,L=1.
+
+:::solution
+1. With α=1 raw x−(x−3)=3 for any x.
+2. S₁(3)=2 exact; stationarity at 2 is 2−3+1=0.
+3. If b=.5 replaces 3, S₁(.5)=0; 0−.5+(.5)=0 with valid subgradient.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Soft thresholding differs from hard thresholding; large values are shrunk by threshold.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch5-l09-q1"
+prompt: "S₁(3)?"
+explain: "3−1."
+```
+
+```quiz
+id: "opt-ch5-l09-q2"
+prompt: "S₁(.5)?"
+explain: "Inside zero plateau."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch5-l09-q3"
+prompt: "S₁(−3)?"
+explain: "−(3−1)."
+```
+
+:::hint
+Input magnitude 3.
+:::
+
+:::hint
+Subtract one and preserve negative sign.
+:::
+
+:::solution
+−(3−1).
+:::
+::::
+
+## Active review
+
+:::summary
+- Soft thresholding leaves values above threshold unchanged. Shrinks by threshold.
+- S₁(3)? 3−1.
+- S₁(−3)? −(3−1).
+:::
+
+```cards
+- id: opt-ch5-l09-c1
+  q: "Soft thresholding leaves values above threshold unchanged."
+  a: "Shrinks by threshold."
+- id: opt-ch5-l09-c2
+  q: "S₁(3)?"
+  a: "3−1."
+- id: opt-ch5-l09-c3
+  q: "S₁(−3)?"
+  a: "−(3−1)."
+```
+
+## References and next steps
+
+- [Parikh & Boyd, Proximal Algorithms §§4.2,6.5.2](https://web.stanford.edu/~boyd/papers/pdf/prox_algs.pdf)
+- Next: Stochastic and proximal optimization laboratory.
+
+@@@ lesson
+slug: "stochastic-and-proximal-optimization-laboratory"
+chapter: "ch5"
+kind: "lab"
+minutes: 70
+source_ref: "Cornell CS4787 Lecture 8, Minibatching and Decreasing Step Sizes; Dive into Deep Learning §9.6, adaptive optimizers; Loshchilov & Hutter, ICLR 2019, Decoupled Weight Decay Regularization; Parikh & Boyd, Proximal Algorithms §§4.2,6.5.2"
+concepts: ["sample-gradient-budget","gradient-variance","bias-correction","soft-thresholding"]
+requires: ["adamw-and-decoupled-weight-decay","proximal-gradient-and-soft-thresholding"]
+@@@
+@@@ fa
+title: "آزمایشگاه روش‌های تصادفی و Proximal"
+summary: "آیا مقایسه یک اجرای تصادفی برای انتخاب الگوریتم کافی است؟"
+objectives: ["آزمایش چند seed را بازتولید کن.","بودجه و شکاف را ثبت کن.","مرجع و محدودیت را مستقل کنترل کن."]
+@@@
+آیا مقایسه یک اجرای تصادفی برای انتخاب الگوریتم کافی است؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch5-l10-p1"
+type: "tf"
+answer: false
+prompt: "این آزمایش ثابت می‌کند decay همیشه از Adam بهتر است."
+explain: "فقط یک مسئله مصنوعی و تنظیم مشخص."
+```
+
+:::reveal
+فقط یک مسئله مصنوعی و تنظیم مشخص.
+:::
+::::
+
+## شهود و بررسی
+
+جدول اجرا را با کد و مرجع دقیق مقایسه کن.
+
+| روش | میانگین شکاف | میانه |
+|---|---:|---:|
+| SGD | .027190306 | .014827888 |
+| decay | .00066134828 | .00031773041 |
+| AdaGrad | .0029557586 | .00069037439 |
+| RMSProp | .014501511 | .0086544124 |
+| Adam | .011269839 | .0041207058 |
+
+## تعریف و استدلال
+
+:::definition
+هدف مصنوعی $F(x)=\frac14\sum_{a\in\{0,2,4,6\}}(x-a)^2/2$، کمینه x*=3 و شکاف $(x-3)^2/2$. در هر update، B=4 برداشت مستقل با جایگذاری و بودجه 4000 گرادیان نمونه‌ای، یعنی 1000 update. شروع x=10 و برای هر روش 20 seed از 0 تا19؛ جریان نمونه برای روش‌ها در seed یکسان مشترک است. نرخ‌ها از پیش تعیین شده‌اند: SGD .1، decay 2/(t+10)، AdaGrad .5، RMSProp .05 با β=.9، Adam .05 با β₁=.9،β₂=.999؛ ε=1e−8 بیرون ریشه. بدون انتخاب بهترین seed، میانگین و میانه شکاف نهایی گزارش می‌شود؛ این آزمون tuning گسترده یا اندازه‌گیری زمان نیست. واریانس B=1,2 با شمارش تمام جفت‌ها مستقل تأیید می‌شود. تصحیح سوگیری یک گام و تفاوت coupled/decoupled جدا آزموده می‌شوند؛ AdamW در مقایسه اصلی وارد نشده زیرا decay هدف مقایسه را تغییر می‌دهد. برای L1 با b∈{−3,−.5,0,.5,3} و λ=1، prox با α=.5 از x=7 صد گام اجرا و با جواب بسته و شرط زیرگرادیان مقایسه می‌شود.
+:::
+
+## مثال حل‌شده
+
+::::example
+میانگین شکاف: SGD=.027190306، decay=.00066134828، AdaGrad=.0029557586.
+
+:::solution
+1. RMSProp=.014501511، Adam=.011269839؛ معیار میانه و اعداد کامل در جدول.
+2. گام اول coupled≈1.9000000025 و AdamW=1.96. جواب‌های L1: −2،0،0،0،2.
+3. همه assertionها موفق؛ نتیجه فقط برای مدل، seed، نرخ‌ها و بودجه ثبت‌شده است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+مقایسه بر اساس یک نرخ متفاوت برای هر روش، رتبه‌بندی جهانی نیست؛ برای تحلیل گسترده‌تر grid و seed مستقل ثبت کن.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch5-l10-q1"
+type: "numeric"
+answer: 4000
+tol: 0.000001
+prompt: "بودجه گرادیان نمونه‌ای هر اجرا؟"
+explain: "1000×4."
+```
+
+```quiz
+id: "opt-ch5-l10-q2"
+type: "numeric"
+answer: 20
+tol: 0.000001
+prompt: "تعداد seed هر روش؟"
+explain: "0 تا19."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch5-l10-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "جواب L1 با b=.5, λ=1؟"
+explain: "S₁(.5)=0."
+```
+
+:::hint
+آستانه 1 و b=.5.
+:::
+
+:::hint
+داخل ناحیه صفر است.
+:::
+
+:::solution
+S₁(.5)=0.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- این آزمایش ثابت می‌کند decay همیشه از Adam بهتر است. فقط یک مسئله مصنوعی و تنظیم مشخص.
+- بودجه گرادیان نمونه‌ای هر اجرا؟ 1000×4.
+- جواب L1 با b=.5, λ=1؟ S₁(.5)=0.
+:::
+
+```cards
+- id: opt-ch5-l10-c1
+  kind: why
+  q: "این آزمایش ثابت می‌کند decay همیشه از Adam بهتر است."
+  a: "فقط یک مسئله مصنوعی و تنظیم مشخص."
+- id: opt-ch5-l10-c2
+  kind: apply
+  q: "بودجه گرادیان نمونه‌ای هر اجرا؟"
+  a: "1000×4."
+- id: opt-ch5-l10-c3
+  kind: apply
+  q: "جواب L1 با b=.5, λ=1؟"
+  a: "S₁(.5)=0."
+```
+
+## منابع و ادامه
+
+- [Cornell CS4787 Lecture 8, Minibatching and Decreasing Step Sizes](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture8.html)
+- [Dive into Deep Learning §9.6, adaptive optimizers](https://d2l.smola.org/chapter_optimization/adam.html)
+- [Loshchilov & Hutter, ICLR 2019, Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101)
+- [Parikh & Boyd, Proximal Algorithms §§4.2,6.5.2](https://web.stanford.edu/~boyd/papers/pdf/prox_algs.pdf)
+- آزمایشگاه: `labs/CH05-STOCHASTIC.py` و راهنمای `labs/CH05-STOCHASTIC.md`.
+- درس بعد: فصل ۶: کاربرد در یادگیری ماشین.
+
+@@@ en
+title: "Stochastic and proximal optimization laboratory"
+summary: "Is one random run enough to compare optimizers?"
+objectives: ["Reproduce multiseed experiment.","Record budget and gap.","Verify references and limitations independently."]
+@@@
+Is one random run enough to compare optimizers?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch5-l10-p1"
+prompt: "This experiment proves decay always beats Adam."
+explain: "Only one synthetic problem and configuration."
+```
+
+:::reveal
+Only one synthetic problem and configuration.
+:::
+::::
+
+## Intuition and exploration
+
+Compare recorded table to code and exact reference.
+
+| Method | Mean gap | Median |
+|---|---:|---:|
+| SGD | .027190306 | .014827888 |
+| decay | .00066134828 | .00031773041 |
+| AdaGrad | .0029557586 | .00069037439 |
+| RMSProp | .014501511 | .0086544124 |
+| Adam | .011269839 | .0041207058 |
+
+## Definition and reasoning
+
+:::definition
+Synthetic $F(x)=\frac14\sum_{a\in\{0,2,4,6\}}(x-a)^2/2$, minimizer x*=3 and gap $(x-3)^2/2$. Each update draws B=4 iid with replacement, budget 4000 sample gradients =1000 updates. Start x=10; 20 seeds 0–19 per method; identical sample stream across methods at each seed. Fixed chosen rates: SGD .1, decay 2/(t+10), AdaGrad .5, RMSProp .05 with β=.9, Adam .05 with β₁=.9,β₂=.999; ε=1e−8 outside square root. Report mean and median final gap without selecting best seed; no extensive tuning or timing. B=1,2 variances independently checked by enumerating all pairs. One-step bias correction and coupled/decoupled difference tested separately; AdamW excluded from primary comparison because decay changes comparison target. For L1 b∈{−3,−.5,0,.5,3}, λ=1, run prox α=.5 from x=7 for 100 updates and compare to closed-form reference and subgradient condition.
+:::
+
+## Worked example
+
+::::example
+Mean gap: SGD=.027190306, decay=.00066134828, AdaGrad=.0029557586.
+
+:::solution
+1. RMSProp=.014501511, Adam=.011269839; medians and full results in table.
+2. Coupled first step≈1.9000000025 and AdamW=1.96. L1 references −2,0,0,0,2.
+3. All assertions pass; results only for recorded model, seeds, rates and budget.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Comparison at one chosen rate per method is not a global ranking; record a grid and independent seeds for broader analysis.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch5-l10-q1"
+prompt: "Sample-gradient budget per run?"
+explain: "1000×4."
+```
+
+```quiz
+id: "opt-ch5-l10-q2"
+prompt: "Seeds per method?"
+explain: "0–19."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch5-l10-q3"
+prompt: "L1 solution for b=.5, λ=1?"
+explain: "S₁(.5)=0."
+```
+
+:::hint
+Threshold 1,b=.5.
+:::
+
+:::hint
+Inside zero plateau.
+:::
+
+:::solution
+S₁(.5)=0.
+:::
+::::
+
+## Active review
+
+:::summary
+- This experiment proves decay always beats Adam. Only one synthetic problem and configuration.
+- Sample-gradient budget per run? 1000×4.
+- L1 solution for b=.5, λ=1? S₁(.5)=0.
+:::
+
+```cards
+- id: opt-ch5-l10-c1
+  q: "This experiment proves decay always beats Adam."
+  a: "Only one synthetic problem and configuration."
+- id: opt-ch5-l10-c2
+  q: "Sample-gradient budget per run?"
+  a: "1000×4."
+- id: opt-ch5-l10-c3
+  q: "L1 solution for b=.5, λ=1?"
+  a: "S₁(.5)=0."
+```
+
+## References and next steps
+
+- [Cornell CS4787 Lecture 8, Minibatching and Decreasing Step Sizes](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture8.html)
+- [Dive into Deep Learning §9.6, adaptive optimizers](https://d2l.smola.org/chapter_optimization/adam.html)
+- [Loshchilov & Hutter, ICLR 2019, Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101)
+- [Parikh & Boyd, Proximal Algorithms §§4.2,6.5.2](https://web.stanford.edu/~boyd/papers/pdf/prox_algs.pdf)
+- Lab: `labs/CH05-STOCHASTIC.py` and guide `labs/CH05-STOCHASTIC.md`.
+- Next: Chapter 6: Applications in ML.
+
