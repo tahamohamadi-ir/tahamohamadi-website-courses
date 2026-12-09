@@ -6,4 +6,4 @@ Chapter 1: seven bilingual lessons. [Content](chapters/01-objectives-and-constra
 
 Chapter 2: eight bilingual lessons. [Content](chapters/02-convexity.lmd) · [Review](review/CH02.md) · [Lab](labs/CH02-CONVEX.py) · [Guide](labs/CH02-CONVEX.md). 
 
-Chapter 3: eight bilingual lessons. [Content](chapters/03-gradient-and-newton-methods.lmd) · [Review](review/CH03.md) · [Lab](labs/CH03-DESCENT.py) · [Guide](labs/CH03-DESCENT.md). 23 lessons total. Chapters 4–6 planned. Next: `equality-constraints-and-lagrange-multipliers`.
+Chapter 3: nine bilingual lessons. [Content](chapters/03-gradient-and-newton-methods.lmd) · [Review](review/CH03.md) · [Lab](labs/CH03-DESCENT.py) · [Guide](labs/CH03-DESCENT.md). [Momentum lab](labs/CH03-MOMENTUM.py) · [Supplement guide](labs/CH03-MOMENTUM.md). 24 lessons total. Chapters 4–6 planned. Next: `equality-constraints-and-lagrange-multipliers`.

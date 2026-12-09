@@ -2003,7 +2003,7 @@ nit را با nfev اشتباه نگیر.
 - [SciPy line_search API](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.line_search.html)
 - [SciPy BFGS minimize API](https://docs.scipy.org/doc/scipy/reference/optimize.minimize-bfgs.html)
 - آزمایشگاه: `labs/CH03-DESCENT.py` و راهنمای `labs/CH03-DESCENT.md`.
-- درس بعد: فصل ۴: بهینه‌سازی مقید و KKT.
+- درس بعد: تکانه Heavy Ball و شتاب Nesterov.
 
 @@@ en
 title: "Descent, Newton and BFGS comparison lab"
@@ -2127,5 +2127,274 @@ Do not confuse nit with nfev.
 - [SciPy line_search API](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.line_search.html)
 - [SciPy BFGS minimize API](https://docs.scipy.org/doc/scipy/reference/optimize.minimize-bfgs.html)
 - Lab: `labs/CH03-DESCENT.py` and guide `labs/CH03-DESCENT.md`.
-- Next: Chapter 4: Constrained optimization and KKT.
+- Next: Heavy ball momentum and Nesterov acceleration.
+
+@@@ lesson
+slug: "heavy-ball-and-nesterov-acceleration"
+chapter: "ch3"
+minutes: 60
+source_ref: "Cornell CS4787 Slides 8: momentum; UW-Madison CS726 Lectures 9–10, §§1–2"
+concepts: ["heavy-ball","nesterov-acceleration","momentum","spectral-contraction","strong-convexity"]
+requires: ["quadratic-spectrum-and-preconditioned-descent","descent-and-newton-comparison-laboratory"]
+@@@
+@@@ fa
+title: "تکانه Heavy Ball و شتاب Nesterov"
+summary: "آیا به خاطر سپردن گام قبلی می‌تواند حرکت در دره‌های باریک را سریع‌تر کند؟"
+objectives: ["تفاوت محل محاسبه گرادیان را توضیح بده.","رابطه بازگشتی و ریشه‌های Heavy Ball را استخراج کن.","نرخ نظری و نتیجه آزمایش را با فرض‌های معتبر مقایسه کن."]
+@@@
+آیا به خاطر سپردن گام قبلی می‌تواند حرکت در دره‌های باریک را سریع‌تر کند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch3-l09-p1"
+type: "tf"
+answer: false
+prompt: "پارامترهای بهینه Heavy Ball برای درجه دوم، شتاب همه توابع نامحدب را تضمین می‌کنند."
+explain: "تضمین وابسته به ساختار و فرض‌هاست."
+```
+
+:::reveal
+تضمین وابسته به ساختار و فرض‌هاست.
+:::
+::::
+
+## شهود و بررسی
+
+:::stage
+```widget plot
+id: "opt-ch3-l09-s1"
+fns: ["2*0.96^x","(2+2*x/3)*(2/3)^x","(2+0.4*x)*0.8^x"]
+x: [0,80]
+y: [0,2.1]
+params: {"k":[0,80,1,20]}
+points: [["k","2*0.96^k","GD"],["k","(2+2*k/3)*(2/3)^k","HB"],["k","(2+0.4*k)*0.8^k","AGD"]]
+caption: "در مود کم‌انحنای λ=1، با μ=1,L=25 و شروع 2، سه دنباله دقیق به‌ترتیب 2(.96)^k، (2+2k/3)(2/3)^k و (2+.4k)(.8)^k هستند. فقط k صحیح گام واقعی است؛ منحنی‌ها امتداد تحلیلی‌اند. مود سریع در نمودار نیست."
+alt: "در مود کم‌انحنای λ=1، با μ=1,L=25 و شروع 2، سه دنباله دقیق به‌ترتیب 2(.96)^k، (2+2k/3)(2/3)^k و (2+.4k)(.8)^k هستند. فقط k صحیح گام واقعی است؛ منحنی‌ها امتداد تحلیلی‌اند. مود سریع در نمودار نیست."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+با $x_{-1}=x_0$، روش Heavy Ball به صورت $x_{k+1}=x_k-\alpha\nabla f(x_k)+\beta(x_k-x_{k-1})$ تعریف می‌شود. در Nesterov ابتدا $y_k=x_k+\beta(x_k-x_{k-1})$ و سپس $x_{k+1}=y_k-\alpha\nabla f(y_k)$؛ تفاوت در نقطه ارزیابی گرادیان است. برای تابع درجه دوم SPD و مود ویژه λ، خطای Heavy Ball رابطه $e_{k+1}=(1+\beta-\alpha\lambda)e_k-\beta e_{k-1}$ دارد. با فرض e_k=r^k، چندجمله‌ای مشخصه $r^2-(1+\beta-\alpha\lambda)r+\beta=0$ حاصل می‌شود. همه ریشه‌ها با قدر کمتر از یک موجب افت‌اند؛ ریشه تکراری ممکن است عامل k در پاسخ ایجاد کند. برای μ,L مثبت، پارامترهای $\alpha=4/(\sqrt L+\sqrt\mu)^2$ و $\beta=((\sqrt L-\sqrt\mu)/(\sqrt L+\sqrt\mu))^2$ را بگیر. با $q=(\sqrt\kappa-1)/(\sqrt\kappa+1)$، β=q² و ضریب 1+β−αλ از 2q تا −2q تغییر می‌کند؛ در انتها ریشه‌ها تکراری و در داخل زوج مختلط با قدر q هستند (اگر κ=1، q=0 و یک گام کافی است). بنابراین شعاع طیفی q است، نه لزوماً کران ثابت Cq^k برای همه k. این تحلیل خاص درجه دوم است. برای f هموار L و قویاً محدب μ روی R^n، Nesterov با α=1/L و β=(√κ−1)/(√κ+1) کران $f(x_k)-f^*\le(1-\sqrt{\mu/L})^k[f(x_0)-f^*+\mu\|x_0-x^*\|^2/2]$ دارد؛ قضیه تابع پتانسیل در منبع UW اثبات شده است، نه در این درس. در حالت صرفاً محدب، نسخه با پارامترهای متغیر لازم است. افت تابع پتانسیل الزاماً افت هزینه در هر گام نیست.
+:::
+
+## مثال حل‌شده و آزمایش
+
+::::example
+مقایسه تحلیلی و عددی روی یک مدل ثابت.
+
+:::solution
+برای $H=\mathrm{diag}(1,25)$ و $x_0=(2,-1)$، جواب دقیق صفر و κ=25 است. Heavy Ball: α=1/9 و β=4/9؛ Nesterov: α=.04 و β=2/3. GD با α=.04 در مود λ=1 ضریب .96 دارد. برای Heavy Ball، e₀=2 و e₁=16/9؛ ریشه تکراری 2/3 و پاسخ $(2+2k/3)(2/3)^k$. برای Nesterov، e₁=1.92 و رابطه $e_{k+1}=.96[(1+2/3)e_k-(2/3)e_{k-1}]$ ریشه تکراری .8 و پاسخ $(2+.4k)(.8)^k$ می‌دهد. در آزمایش کامل دوبعدی با توقف اقلیدسی و شروع مشترک، نتیجه زیر ثبت شد؛ κ یکسان، اما پارامترها و هزینه هر تکرار متفاوت‌اند.
+
+| روش | گام تا نرم گرادیان ≤10⁻⁶ | شکاف هدف |
+|---|---:|---:|
+| GD | 356 | 4.766e−13 |
+| Heavy Ball | 54 | 1.000e−14 |
+| Nesterov | 78 | 4.200e−13 |
+| Newton | 1 | 0 |
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+تعداد گام کمتر دلیل سرعت زمانی بیشتر نیست؛ Heavy Ball ممکن است در اهداف عمومی واگرا شود. نمودار یک مود جای آزمون کل دستگاه نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch3-l09-q1"
+type: "numeric"
+answer: 0.4444444444444444
+tol: 0.000001
+prompt: "β روش Heavy Ball برای κ=25؟"
+explain: "((5−1)/(5+1))²=4/9."
+```
+
+```quiz
+id: "opt-ch3-l09-q2"
+type: "numeric"
+answer: 0.6666666666666666
+tol: 0.000001
+prompt: "β روش Nesterov در حالت قویاً محدب با κ=25؟"
+explain: "(5−1)/(5+1)=2/3."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch3-l09-q3"
+type: "numeric"
+answer: 0.8
+tol: 0.000001
+prompt: "عامل کران شکاف هدف Nesterov در همین مثال؟"
+explain: "1−√(1/25)=.8."
+```
+
+:::hint
+√κ=5.
+:::
+:::hint
+عامل 1−1/√κ را محاسبه کن.
+:::
+:::solution
+1−√(1/25)=.8.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- Heavy Ball؟ گرادیان در x_k، تکانه اختلاف دو تکرار.
+- Nesterov؟ گرادیان در نقطه پیش‌نگر y_k.
+- ریشه تکراری؟ ممکن است عامل k در پاسخ ایجاد کند.
+:::
+
+```cards
+- id: opt-ch3-l09-c1
+  kind: why
+  q: "Heavy Ball؟"
+  a: "گرادیان در x_k، تکانه اختلاف دو تکرار."
+- id: opt-ch3-l09-c2
+  kind: apply
+  q: "Nesterov؟"
+  a: "گرادیان در نقطه پیش‌نگر y_k."
+- id: opt-ch3-l09-c3
+  kind: apply
+  q: "ریشه تکراری؟"
+  a: "ممکن است عامل k در پاسخ ایجاد کند."
+```
+
+## منابع و ادامه
+
+- [Cornell CS4787 Slides 8: momentum](https://www.cs.cornell.edu/courses/cs4787/2021sp/notebooks/Slides8.html)
+- [UW-Madison CS726 Lectures 9–10, §§1–2](https://pages.cs.wisc.edu/~yudongchen/cs726_sp23/Lecture_9_10_accelerated_GD.pdf)
+- آزمایش تکمیلی: `labs/CH03-MOMENTUM.py` و راهنما `labs/CH03-MOMENTUM.md`.
+- درس بعد: فصل ۴، بهینه‌سازی مقید و KKT.
+
+@@@ en
+title: "Heavy ball momentum and Nesterov acceleration"
+summary: "Can remembering the previous step accelerate progress through narrow valleys?"
+objectives: ["Explain where the gradient is evaluated.","Derive the heavy-ball recurrence and its roots.","Compare theoretical rates and experimental outcomes under valid assumptions."]
+@@@
+Can remembering the previous step accelerate progress through narrow valleys?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch3-l09-p1"
+prompt: "Quadratic-optimal heavy-ball parameters guarantee acceleration for all nonconvex objectives."
+explain: "Guarantee depends on structure and assumptions."
+```
+
+:::reveal
+Guarantee depends on structure and assumptions.
+:::
+::::
+
+## Intuition and exploration
+
+:::stage
+```widget plot
+id: "opt-ch3-l09-s1"
+caption: "For slow mode λ=1, μ=1,L=25 and start 2, the three exact sequences are 2(.96)^k, (2+2k/3)(2/3)^k and (2+.4k)(.8)^k. Only integer k are actual steps; curves are analytic extensions. Fast mode is not shown."
+alt: "For slow mode λ=1, μ=1,L=25 and start 2, the three exact sequences are 2(.96)^k, (2+2k/3)(2/3)^k and (2+.4k)(.8)^k. Only integer k are actual steps; curves are analytic extensions. Fast mode is not shown."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+With $x_{-1}=x_0$, heavy ball uses $x_{k+1}=x_k-\alpha\nabla f(x_k)+\beta(x_k-x_{k-1})$. Nesterov forms $y_k=x_k+\beta(x_k-x_{k-1})$ then $x_{k+1}=y_k-\alpha\nabla f(y_k)$; the distinction is where the gradient is evaluated. For an SPD quadratic eigenmode λ, heavy-ball error obeys $e_{k+1}=(1+\beta-\alpha\lambda)e_k-\beta e_{k-1}$. Substitute e_k=r^k to get $r^2-(1+\beta-\alpha\lambda)r+\beta=0$. Roots of modulus below one imply decay; a repeated root may introduce a factor k. For positive μ,L take $\alpha=4/(\sqrt L+\sqrt\mu)^2$ and $\beta=((\sqrt L-\sqrt\mu)/(\sqrt L+\sqrt\mu))^2$. With $q=(\sqrt\kappa-1)/(\sqrt\kappa+1)$, β=q² and 1+β−αλ varies from 2q to −2q; endpoint roots repeat, interior conjugate roots have modulus q (if κ=1, q=0 and one step suffices). Thus spectral radius is q, not necessarily a fixed Cq^k bound for all k. This analysis is specific to quadratics. For L-smooth μ-strongly convex f on R^n, Nesterov with α=1/L and β=(√κ−1)/(√κ+1) satisfies $f(x_k)-f^*\le(1-\sqrt{\mu/L})^k[f(x_0)-f^*+\mu\|x_0-x^*\|^2/2]$; the potential-function theorem is proved in the UW source, not fully reproduced here. For merely convex objectives a varying-parameter variant is needed. Potential decrease need not imply objective decrease at each step.
+:::
+
+## Worked example and experiment
+
+::::example
+Analytic and numeric comparison on one fixed model.
+
+:::solution
+For $H=\mathrm{diag}(1,25)$ and $x_0=(2,-1)$, exact solution zero and κ=25. Heavy ball α=1/9 and β=4/9; Nesterov α=.04 and β=2/3. GD with α=.04 has factor .96 in λ=1 mode. Heavy ball e₀=2 and e₁=16/9; repeated root 2/3 yields $(2+2k/3)(2/3)^k$. Nesterov e₁=1.92 and recurrence $e_{k+1}=.96[(1+2/3)e_k-(2/3)e_{k-1}]$ has repeated root .8, solution $(2+.4k)(.8)^k$. Full 2D experiment uses common starting point and Euclidean stopping check, with results below; same κ but different parameters and per-step costs.
+
+| Method | Steps to gradient norm ≤10⁻⁶ | Objective gap |
+|---|---:|---:|
+| GD | 356 | 4.766e−13 |
+| Heavy ball | 54 | 1.000e−14 |
+| Nesterov | 78 | 4.200e−13 |
+| Newton | 1 | 0 |
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Fewer steps do not imply faster runtime; heavy ball may diverge on general objectives. A single-mode plot does not replace full-system tests.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch3-l09-q1"
+prompt: "Heavy-ball β for κ=25?"
+explain: "((5−1)/(5+1))²=4/9."
+```
+
+```quiz
+id: "opt-ch3-l09-q2"
+prompt: "Nesterov β in strongly convex case with κ=25?"
+explain: "(5−1)/(5+1)=2/3."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch3-l09-q3"
+prompt: "Nesterov objective-gap bound factor in this example?"
+explain: "1−√(1/25)=.8."
+```
+
+:::hint
+√κ=5.
+:::
+:::hint
+Compute factor 1−1/√κ.
+:::
+:::solution
+1−√(1/25)=.8.
+:::
+::::
+
+## Active review
+
+:::summary
+- Heavy ball? Gradient at x_k plus prior displacement.
+- Nesterov? Gradient at lookahead y_k.
+- Repeated roots? May introduce factor k.
+:::
+
+```cards
+- id: opt-ch3-l09-c1
+  q: "Heavy ball?"
+  a: "Gradient at x_k plus prior displacement."
+- id: opt-ch3-l09-c2
+  q: "Nesterov?"
+  a: "Gradient at lookahead y_k."
+- id: opt-ch3-l09-c3
+  q: "Repeated roots?"
+  a: "May introduce factor k."
+```
+
+## References and next steps
+
+- [Cornell CS4787 Slides 8: momentum](https://www.cs.cornell.edu/courses/cs4787/2021sp/notebooks/Slides8.html)
+- [UW-Madison CS726 Lectures 9–10, §§1–2](https://pages.cs.wisc.edu/~yudongchen/cs726_sp23/Lecture_9_10_accelerated_GD.pdf)
+- Supplementary experiment: `labs/CH03-MOMENTUM.py` and guide `labs/CH03-MOMENTUM.md`.
+- Next: Chapter 4, Constrained optimization and KKT.
 

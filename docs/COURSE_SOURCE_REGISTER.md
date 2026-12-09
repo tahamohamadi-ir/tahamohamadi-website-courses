@@ -244,3 +244,8 @@ Original formative assessment and rubric, not a standardized instrument. [Review
 - [SciPy line_search API](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.line_search.html): relevant text inspected.
 - [SciPy BFGS minimize API](https://docs.scipy.org/doc/scipy/reference/optimize.minimize-bfgs.html): relevant text inspected.
 PDF screenshots failed for Stanford and CMU; no figures copied. CMU notes not formally reviewed and redistribution restricted. Michigan HTML unavailable. [Review](../curriculum/drafts/mathematical-optimization/review/CH03.md).
+
+## Optimization ch3 acceleration supplement sources (2026-12-09)
+- [Cornell CS4787 Slides8](https://www.cs.cornell.edu/courses/cs4787/2021sp/notebooks/Slides8.html): HTML momentum recurrence and analysis inspected.
+- [UW-Madison CS726 lectures 9–10](https://pages.cs.wisc.edu/~yudongchen/cs726_sp23/Lecture_9_10_accelerated_GD.pdf): PDF text and pages 1–2 screenshots; confirmed beta formula against screenshot. Original examples and code; no copied figures.
+- [Stanford revised unconstrained slides](https://web.stanford.edu/class/ee364a/lectures/unconstrained.pdf): PDF text and line-search screenshot inspected as corroboration.
