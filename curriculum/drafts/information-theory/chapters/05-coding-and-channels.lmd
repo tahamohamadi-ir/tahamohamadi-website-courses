@@ -5486,3 +5486,601 @@ Evaluate source and channel codes separately; report real cost alongside bit and
 
 Source inspected: [MIT 6.02, chapter 5, sections 5.7 and 5.7.1, revision 18 February 2012](https://web.mit.edu/6.02/www/s2012/handouts/5.pdf); section text and printed page 59 image inspected. Parity positions follow the standard construction; the example, distance proof, simulation data, code and exercises are independently authored. The external lab is not a native CMS lab.
 Next: chapter review and assessment.
+
+@@@ lesson
+slug: coding-and-channels-review
+chapter: coding-and-channels
+kind: review
+minutes: 45
+source_ref: "Synthesis of chapter 05 lessons 01–09 and their recorded sources"
+concepts: [kraft-sum, huffman-code, aep, channel-capacity, fano-inequality]
+requires: [source-codes-and-unique-decodability, prefix-codes-and-kraft-mcmillan, shannon-coding-and-entropy-bound, huffman-coding, aep-and-typicality, communication-channels, channel-capacity, channel-coding-theorem, compression-and-noisy-channel-laboratory]
+@@@
+@@@ fa
+title: مرور جامع کدگذاری و کانال و آمادگی آزمون
+summary: "نقشه مفهومی، مرور فرمول‌ها، تمرین ترکیبی و آمادگی آزمون"
+objectives:
+  - "فرمول‌ها و فرض‌های نه درس را بازیابی کنید."
+  - "مسائل ترکیبی منبع و کانال را حل کنید."
+  - "کران‌ها و نتیجه تجربی را از تضمین قطعی تفکیک کنید."
+  - "با خودارزیابی و آزمون تشریحی شکاف یادگیری را پیدا کنید."
+@@@
+## ۱. نقشه مسیر و پیش‌آزمون
+این درس مرور نه درس پیشین فصل ۵ است. هدف انتخاب روش درست، تشخیص فرض‌ها، محاسبه و استدلال است، نه حفظ فرمول بدون مدل. ابتدا سؤال‌ها را بدون نگاه به پاسخ حل کنید؛ سپس به درس مربوط بازگردید. آزمون تشریحی ۱۰۰ نمره‌ای مستقل در پوشه assessments قرار دارد؛ پاسخ‌نامه جداست.
+```conceptmap
+{
+  "id": "ch5-l10-m1",
+  "nodes": [
+    {
+      "id": "src",
+      "label": "کد منبع"
+    },
+    {
+      "id": "kraft",
+      "label": "کرافت و یکتایی"
+    },
+    {
+      "id": "huff",
+      "label": "شانون و هافمن"
+    },
+    {
+      "id": "aep",
+      "label": "AEP"
+    },
+    {
+      "id": "dmc",
+      "label": "کانال DMC"
+    },
+    {
+      "id": "cap",
+      "label": "ظرفیت"
+    },
+    {
+      "id": "theorem",
+      "label": "قضیه کدگذاری"
+    },
+    {
+      "id": "lab",
+      "label": "زنجیره عملی"
+    }
+  ],
+  "edges": [
+    [
+      "src",
+      "kraft"
+    ],
+    [
+      "kraft",
+      "huff"
+    ],
+    [
+      "huff",
+      "aep"
+    ],
+    [
+      "aep",
+      "theorem"
+    ],
+    [
+      "dmc",
+      "cap"
+    ],
+    [
+      "cap",
+      "theorem"
+    ],
+    [
+      "huff",
+      "lab"
+    ],
+    [
+      "theorem",
+      "lab"
+    ]
+  ]
+}
+```
+
+:::predict[وجود کد با یک مجموعه طول به معنی یکتایی هر تخصیص است؟]
+```quiz
+{
+  "id": "ch5-l10-q1",
+  "type": "mcq",
+  "answer": 1,
+  "prompt": "کد A=0، B=01، C=10 چه ویژگی دارد؟",
+  "choices": [
+    "پیشوندی است",
+    "یکتا نیست؛ 010 دو تجزیه دارد",
+    "مجموع کرافت بزرگ‌تر از یک است"
+  ],
+  "explain": "010=0|10=01|0 و مجموع کرافت یک است."
+}
+```
+
+:::reveal
+کرافت شرط وجود یک کد پیشوندی برای طول‌هاست؛ مک‌میلان شرط لازم برای کد UD است، نه آزمون کافی برای یک تخصیص مشخص.
+:::
+:::
+## ۲. کد منبع و طول متوسط
+| مفهوم | فرمول یا معیار |
+|---|---|
+| طول متوسط | $L=\sum_i p_i\ell_i$ |
+| کرافت | $\sum_i D^{-\ell_i}\le1$ |
+| شانون | $\ell_i=\lceil-\log_2 p_i\rceil$ |
+| کران | $H\le L^\star\le L_S<H+1$ |
+| هافمن | ادغام دو وزن کمینه |
+کران سخت بالای شانون برای پشتیبان مثبت با حداقل دو نماد و کد دودویی است؛ حالت قطعی با قرارداد طول مثبت جداست. بهینگی هافمن در مدل نمادی، نه اندازه کل فایل، اثبات شد.
+::::example[توزیع جدید]
+برای احتمال‌های 0.6,0.25,0.15، شانون طول‌های 1,2,3 و هافمن طول‌های 1,2,2 دارد.
+:::solution
+1. آنتروپی حدود 1.35272 بیت بر نماد است.
+2. طول شانون 1.55 و طول هافمن 1.4 است.
+3. کد ثابت دو بیتی از هر دو طولانی‌تر است. سربار جدا حساب می‌شود.
+:::
+::::
+```quiz
+{
+  "id": "ch5-l10-q2",
+  "type": "numeric",
+  "answer": 1,
+  "tol": 0.0001,
+  "prompt": "مجموع کرافت طول‌های 1,2,2 چیست؟",
+  "explain": "1/2+1/4+1/4=1."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l10-q3",
+  "type": "numeric",
+  "answer": 1.4,
+  "tol": 0.0001,
+  "prompt": "طول متوسط هافمن برای p=(0.6,0.25,0.15) چیست؟",
+  "explain": "طول‌های 1,2,2: 0.6+0.5+0.3=1.4."
+}
+```
+
+
+## ۳. AEP و نرخ فشرده‌سازی
+برای منبع IID با پشتیبان متناهی مثبت، $J_n=-n^{-1}\log_2P(X^n)\to H$ در احتمال. برای $T_{n,\epsilon}$ با $|J_n-H|\le\epsilon$، جرم $a_n\to1$ و
+$$a_n2^{n(H-\epsilon)}\le|T|\le 2^{n(H+\epsilon)}.$$
+نرخ ثابت R>H خطای رو به صفر را ممکن می‌کند و R<H احتمال موفقیت را به صفر می‌رساند. این گزاره با کد بدون خطای تمام رشته‌ها متفاوت است.
+برای برنولی p=1/4، n=8، ε=0.1، شرط $|(k/8-1/4)\log_2 3|\le0.1$ فقط k=2 را می‌پذیرد. جرم دقیق تقریباً 0.311462 است؛ سهم تعداد از کل 28/256 است.
+```quiz
+{
+  "id": "ch5-l10-q4",
+  "type": "numeric",
+  "answer": 28,
+  "tol": 0.0001,
+  "prompt": "برای برنولی p=1/4، n=8 و ε=0.1، چند رشته نوعی داریم؟",
+  "explain": "فقط k=2 و تعداد C(8,2)=28."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l10-q5",
+  "type": "tf",
+  "answer": false,
+  "prompt": "در مجموعه نوعی، همه رشته‌ها الزاماً احتمال دقیق برابر دارند.",
+  "explain": "نوعی بودن کران نمایی می‌دهد نه برابری دقیق."
+}
+```
+
+
+## ۴. ماتریس کانال و ظرفیت
+برای W سطری، $P_{XY}=p_xW(y|x)$، $r=pW$ و $I=H(r)-\sum_xp_xH(W_x)$. برای BSC، $I=h_2(p+(1-2p)q)-h_2(p)$ و $C=1-h_2(p)$. برای BEC، $I=(1-\alpha)h_2(q)$ و $C=1-\alpha$. در هر دو q=1/2 بهینه است؛ کانال Z لزوماً این‌گونه نیست. برای BA با خروجی r، $I_p\le C\le\max_xD(W_x\Vert r)$.
+مثال BSC با p=0.2 و q=0.25، اطلاعات متقابل حدود 0.21214 بیت بر استفاده است.
+```quiz
+{
+  "id": "ch5-l10-q6",
+  "type": "numeric",
+  "answer": 0.35,
+  "tol": 0.0001,
+  "prompt": "برای BSC با p=0.2 و q=0.25، احتمال خروجی یک چیست؟",
+  "explain": "0.2+0.6×0.25=0.35."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l10-q7",
+  "type": "numeric",
+  "answer": 0.75,
+  "tol": 0.0001,
+  "prompt": "ظرفیت BEC با حذف 0.25 چقدر است؟",
+  "explain": "1−0.25=0.75."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l10-q8",
+  "type": "numeric",
+  "answer": 0.003,
+  "tol": 0.0001,
+  "prompt": "اگر کران پایین BA برابر 0.417 و بالا 0.420 باشد، فاصله چیست؟",
+  "explain": "0.420−0.417=0.003."
+}
+```
+
+
+## ۵. قضیه کدگذاری و استدلال
+برای DMC متناهی بدون بازخورد و قید هزینه، نرخ $R=\log_2M/n$ و ظرفیت C است. برای R<C کدگذاری تصادفی با آستانه چگالی اطلاعات، احتمال خطا را با جمع احتمال رد زوج واقعی و پذیرش رقیبان کران می‌زند. وجود یک کد خوب از میانگین ensemble و خطای حداکثر از حذف پیام‌های پرخطا نتیجه می‌شود.
+فانو می‌دهد $H(J|Y^n)\le1+P_e\log_2M$؛ پردازش داده و قانون ضرب کانال نیز $I(J;Y^n)\le nC$. در نتیجه $P_e\ge\max(0,1-(nC+1)/\log_2M)$.
+::::exercise[مرور عکس قضیه]
+برای n=80، R=0.75، C=0.5، کران پایین را حساب کنید.
+```quiz
+{
+  "id": "ch5-l10-q9",
+  "type": "numeric",
+  "answer": 0.31666666666666665,
+  "tol": 0.0001,
+  "prompt": "اگر n=80، R=0.75 و C=0.5، کران پایین فانو چیست؟",
+  "explain": "1−(40+1)/60=19/60."
+}
+```
+
+:::hint
+ابتدا log₂ M=60 را بیابید.
+:::
+:::hint
+nC+1=41 است.
+:::
+:::solution
+1. کران 19/60 یا تقریباً 0.31667 است.
+2. این کران خطای واقعی را تعیین نمی‌کند.
+3. عکس ضعیف اثبات شده، نه عکس قوی و نه نتیجه در مرز R=C.
+:::
+::::
+## ۶. از نظریه تا طراحی آزمایش
+:::stage
+```widget plot
+{
+  "id": "ch5-l10-s1",
+  "fns": [
+    {
+      "f": "x",
+      "label": "خطای خام"
+    },
+    {
+      "f": "3*x^2-2*x^3",
+      "label": "خطای تکرار"
+    }
+  ],
+  "x": [
+    0,
+    0.5
+  ],
+  "y": [
+    0,
+    0.5
+  ],
+  "points": [
+    [
+      0.1,
+      0.028,
+      "P"
+    ]
+  ],
+  "caption": "خطای خام و خطای تصمیم اکثریت را مقایسه کنید؛ در p=0.1 دومی 0.028 است.",
+  "alt": "دو منحنی در صفر و نیم به هم می‌رسند؛ در میان آن‌ها تکرار خطای کمتری دارد."
+}
+```
+
+:::
+برای تکرار سه‌تایی، $3p^2-2p^3$ خطای تصمیم است؛ در p=0.1 برابر 0.028 است. همینگ (7,4) نرخ 4/7 و فاصله کمینه 3 دارد. در فرض تک‌خطا، سندرم محل بیت را می‌دهد. برای داده 1100 کدواژه 0111100 است؛ وارونگی بیت 6 سندرم 110 می‌دهد. تصحیح دو خطا تضمین نمی‌شود. هزینه برای B بیت محموله برابر $7\lceil B/4\rceil$ در همینگ و 3B در تکرار است؛ سربار فراداده جداست.
+```quiz
+{
+  "id": "ch5-l10-q10",
+  "type": "numeric",
+  "answer": 6,
+  "tol": 0.0001,
+  "prompt": "سندرم 110 دودویی در فرض تک‌خطا کدام جایگاه را مشخص می‌کند؟",
+  "explain": "110₂=6."
+}
+```
+
+:::pitfall
+BER خام، BER بعد از تصحیح، BLER و FER واحدهای متفاوت دارند. خطای پیام به طول و کد منبع نیز وابسته است. آزمایش با نرخ‌های متفاوت اثبات برتری عمومی نیست.
+:::
+## ۷. جمع‌بندی و مسیر جبران
+:::summary
+- کد منبع: یکتایی، طول و کران‌ها را جدا کنید.
+- AEP: احتمال را با تعداد اشتباه نگیرید.
+- کانال: اطلاعات متقابل در ورودی معلوم با ظرفیت بیشینه متفاوت است.
+- شانون: خطای رو به صفر با خطای صفر تفاوت دارد.
+- آزمایش: هزینه و معیار خطا را همراه فرض‌ها گزارش کنید.
+:::
+```cards
+[
+  {
+    "id": "ch5-l10-c1",
+    "kind": "why",
+    "q": "مک‌میلان چه می‌گوید؟",
+    "a": "هر کد یکتای دودویی مجموع کرافت حداکثر یک دارد."
+  },
+  {
+    "id": "ch5-l10-c2",
+    "kind": "apply",
+    "q": "کران شانون برای پشتیبان مثبت حداقل دو نماد چیست؟",
+    "a": "H≤L*≤L_S<H+1."
+  },
+  {
+    "id": "ch5-l10-c3",
+    "kind": "why",
+    "q": "AEP چه چیزی را تضمین می‌کند؟",
+    "a": "اطلاعات متوسط بلوک IID در احتمال به H می‌رسد."
+  },
+  {
+    "id": "ch5-l10-c4",
+    "kind": "why",
+    "q": "ظرفیت و نرخ چه تفاوتی دارند؟",
+    "a": "ظرفیت بیشینه اطلاعات متقابل است؛ نرخ لگاریتم تعداد پیام‌ها تقسیم بر تعداد استفاده است."
+  },
+  {
+    "id": "ch5-l10-c5",
+    "kind": "why",
+    "q": "آیا زیر ظرفیت خطای صفر داریم؟",
+    "a": "خیر؛ وجود دنباله کد با خطای رو به صفر، نه تضمین هر کد."
+  },
+  {
+    "id": "ch5-l10-c6",
+    "kind": "why",
+    "q": "چرا FER ممکن است بالا باشد؟",
+    "a": "یک خطای بیت می‌تواند کل پیام یا مرز کد پیشوندی را خراب کند."
+  }
+]
+```
+
+
+خودارزیابی: ۱۰ سؤال، هرکدام یک امتیاز برای مرور شخصی (نه نمره رسمی سایت). ۹–۱۰ آماده آزمون، ۷–۸ مرور هدفمند، کمتر از ۷ بازگشت به درس‌های دارای خطا. معیار پیشنهادی تألیفی است و استاندارد دانشگاهی رسمی نیست. آزمون مستقل ۹۰ دقیقه‌ای و پاسخ‌نامه تشریحی ۱۰۰ نمره‌ای در assessments/ch05-exam-fa.md و assessments/ch05-exam-key.md قرار دارند.
+مبنای مرور: نه درس تألیف‌شده همین فصل و منابع ثبت‌شده در آن‌ها؛ مثال‌ها و سؤال‌های جدید مستقل‌اند. این مرور منبع جدیدی را ادعا نمی‌کند.
+
+@@@ en
+title: Coding and channels: comprehensive review and exam preparation
+summary: "Concept map, formula review, synthesis practice and exam preparation"
+objectives:
+  - "Retrieve formulas and assumptions from nine lessons."
+  - "Solve combined source and channel problems."
+  - "Distinguish bounds and empirical results from guarantees."
+  - "Identify learning gaps using self-check and written assessment."
+@@@
+## 1. Road map and pretest
+Review the preceding nine lessons of chapter 5. The goal is selecting methods, recognizing assumptions, calculating and reasoning, not memorizing formulas without a model. Try questions before looking at feedback; return to the relevant lesson. A separate 100-point written exam and answer key are stored in assessments.
+```conceptmap
+{
+  "id": "ch5-l10-m1",
+  "nodes": [
+    {
+      "label": "Source code"
+    },
+    {
+      "label": "Kraft and UD"
+    },
+    {
+      "label": "Shannon and Huffman"
+    },
+    {
+      "label": "AEP"
+    },
+    {
+      "label": "DMC"
+    },
+    {
+      "label": "Capacity"
+    },
+    {
+      "label": "Coding theorem"
+    },
+    {
+      "label": "Pipeline"
+    }
+  ]
+}
+```
+
+:::predict[Does feasible length assignment guarantee every particular code is UD?]
+```quiz
+{
+  "id": "ch5-l10-q1",
+  "prompt": "For code A=0, B=01, C=10, which statement holds?",
+  "choices": [
+    "Prefix-free",
+    "Not uniquely decodable; 010 has two parses",
+    "Kraft sum exceeds one"
+  ],
+  "explain": "010=0|10=01|0 and Kraft sum is one."
+}
+```
+
+:::reveal
+Kraft gives existence of a prefix code for the lengths; McMillan is necessary for UD, not sufficient for a particular assignment.
+:::
+:::
+## 2. Source coding and mean length
+| Concept | Formula or criterion |
+|---|---|
+| Mean length | $L=\sum_i p_i\ell_i$ |
+| Kraft | $\sum_i D^{-\ell_i}\le1$ |
+| Shannon | $\ell_i=\lceil-\log_2 p_i\rceil$ |
+| Bound | $H\le L^\star\le L_S<H+1$ |
+| Huffman | Merge the two minimum weights |
+The strict Shannon upper bound assumes binary coding and positive support of at least two symbols; handle deterministic sources with the positive-length convention separately. Huffman optimality concerns symbol coding, not whole-file size.
+::::example[New distribution]
+For probabilities 0.6,0.25,0.15, Shannon lengths are 1,2,3 and Huffman lengths are 1,2,2.
+:::solution
+1. Entropy is about 1.35272 bits per symbol.
+2. Shannon mean is 1.55 and Huffman mean 1.4.
+3. Fixed two-bit coding is longer than both. Account for overhead separately.
+:::
+::::
+```quiz
+{
+  "id": "ch5-l10-q2",
+  "prompt": "What is the Kraft sum of lengths 1,2,2?",
+  "explain": "1/2+1/4+1/4=1."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l10-q3",
+  "prompt": "What is Huffman mean length for p=(0.6,0.25,0.15)?",
+  "explain": "Lengths 1,2,2: 0.6+0.5+0.3=1.4."
+}
+```
+
+
+## 3. AEP and compression rate
+For finite positive-support IID sources, $J_n=-n^{-1}\log_2P(X^n)\to H$ in probability. For $T_{n,\epsilon}$ defined by $|J_n-H|\le\epsilon$, mass $a_n\to1$ and
+$$a_n2^{n(H-\epsilon)}\le|T|\le 2^{n(H+\epsilon)}.$$
+Fixed rate R>H permits vanishing error, while R<H gives vanishing success. This differs from zero-error representation of every string.
+For Bernoulli p=1/4, n=8, ε=0.1, the condition $|(k/8-1/4)\log_2 3|\le0.1$ accepts only k=2. Exact mass is about 0.311462; count fraction is 28/256.
+```quiz
+{
+  "id": "ch5-l10-q4",
+  "prompt": "For Bernoulli p=1/4, n=8, ε=0.1, how many typical strings?",
+  "explain": "Only k=2, with C(8,2)=28 strings."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l10-q5",
+  "prompt": "All typical strings must have exactly equal probability.",
+  "explain": "Typicality gives exponential bounds, not exact equality."
+}
+```
+
+
+## 4. Channel matrix and capacity
+For row-oriented W, $P_{XY}=p_xW(y|x)$, $r=pW$ and $I=H(r)-\sum_xp_xH(W_x)$. For BSC, $I=h_2(p+(1-2p)q)-h_2(p)$ and $C=1-h_2(p)$. For BEC, $I=(1-\alpha)h_2(q)$ and $C=1-\alpha$. In both cases q=1/2 is optimal; not necessarily for Z. For BA with output r, $I_p\le C\le\max_xD(W_x\Vert r)$.
+For BSC p=0.2 and q=0.25, mutual information is about 0.21214 bits per use.
+```quiz
+{
+  "id": "ch5-l10-q6",
+  "prompt": "For BSC p=0.2, q=0.25, what is output-one probability?",
+  "explain": "0.2+0.6×0.25=0.35."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l10-q7",
+  "prompt": "What is capacity of BEC with erasure 0.25?",
+  "explain": "1−0.25=0.75."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l10-q8",
+  "prompt": "If BA lower bound is 0.417 and upper 0.420, what is the gap?",
+  "explain": "0.420−0.417=0.003."
+}
+```
+
+
+## 5. Coding theorem and reasoning
+For finite DMCs without feedback or cost constraints, rate is $R=\log_2M/n$ and capacity is C. For R<C, random coding with an information-density threshold bounds error by true-pair rejection and competitor acceptance. A good code exists by the ensemble mean, and expurgation yields maximal-error reliability.
+Fano gives $H(J|Y^n)\le1+P_e\log_2M$; data processing and the product channel law give $I(J;Y^n)\le nC$. Thus $P_e\ge\max(0,1-(nC+1)/\log_2M)$.
+::::exercise[Converse review]
+For n=80, R=0.75, C=0.5, calculate the lower bound.
+```quiz
+{
+  "id": "ch5-l10-q9",
+  "prompt": "If n=80, R=0.75, C=0.5, what is Fano's lower bound?",
+  "explain": "1−(40+1)/60=19/60."
+}
+```
+
+:::hint
+Find log₂ M=60 first.
+:::
+:::hint
+nC+1=41.
+:::
+:::solution
+1. The bound is 19/60 or about 0.31667.
+2. The bound does not determine actual error.
+3. This is the weak converse, not the strong converse or a result at R=C.
+:::
+::::
+## 6. From theory to experiment design
+:::stage
+```widget plot
+{
+  "id": "ch5-l10-s1",
+  "fns": [
+    {
+      "label": "Raw BER"
+    },
+    {
+      "label": "Repetition BER"
+    }
+  ],
+  "caption": "Compare raw and majority-decoded BER; at p=0.1 the latter is 0.028.",
+  "alt": "Two curves meeting at p=0 and p=0.5; repetition lies below raw error between."
+}
+```
+
+:::
+Triple repetition has decision error $3p^2-2p^3$, equal to 0.028 at p=0.1. Hamming(7,4) has rate 4/7 and minimum distance 3. Under a single-error assumption syndrome locates the bit. For data 1100 the word is 0111100; flipping bit 6 gives syndrome 110. Double-error correction is not guaranteed. Cost for B payload bits is $7\lceil B/4\rceil$ with Hamming and 3B with repetition; count metadata separately.
+```quiz
+{
+  "id": "ch5-l10-q10",
+  "prompt": "Under the single-error assumption, which position is indicated by syndrome 110?",
+  "explain": "110₂=6."
+}
+```
+
+:::pitfall
+Raw BER, post-decoding BER, BLER and FER have different units. Message error also depends on length and source code. Unequal-rate experiments do not establish universal superiority.
+:::
+## 7. Summary and remediation
+:::summary
+- Source coding: distinguish uniqueness, length and bounds.
+- AEP: distinguish probability and cardinality.
+- Channel: mutual information at a given input is not maximized capacity.
+- Shannon: vanishing error differs from zero error.
+- Experiment: report cost and error measures with assumptions.
+:::
+```cards
+[
+  {
+    "id": "ch5-l10-c1",
+    "q": "What does McMillan state?",
+    "a": "Every uniquely decodable binary code has Kraft sum at most one."
+  },
+  {
+    "id": "ch5-l10-c2",
+    "q": "What is Shannon's bound for positive support of at least two symbols?",
+    "a": "H≤L*≤L_S<H+1."
+  },
+  {
+    "id": "ch5-l10-c3",
+    "q": "What does AEP guarantee?",
+    "a": "IID block mean information converges in probability to H."
+  },
+  {
+    "id": "ch5-l10-c4",
+    "q": "How do capacity and rate differ?",
+    "a": "Capacity maximizes mutual information; rate is log message count per channel use."
+  },
+  {
+    "id": "ch5-l10-c5",
+    "q": "Does below capacity imply zero error?",
+    "a": "No; existence of codes with vanishing error, not a guarantee for every code."
+  },
+  {
+    "id": "ch5-l10-c6",
+    "q": "Why may FER be high?",
+    "a": "One bit error may corrupt the message or prefix-code boundaries."
+  }
+]
+```
+
+
+Self-check: ten questions, one point each for personal review (not official site scoring). 9–10 ready for exam; 7–8 targeted revision; below 7 return to missed lessons. This is an author-proposed threshold, not an official university standard. The separate 90-minute, 100-point exam and worked key are in assessments/ch05-exam-en.md and assessments/ch05-exam-key.md.
+Review basis: the nine preceding authored chapter lessons and their recorded references; new examples and questions are original. No new source inspection is claimed.
