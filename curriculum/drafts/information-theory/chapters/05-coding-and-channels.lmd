@@ -3959,3 +3959,549 @@ A channel is specified by its conditional law; the input and channel determine t
 
 Source inspected: [Stanford EE376A, Tsachy Weissman, Lecture Notes, 6 January 2016, sections 5.1–5.2.1](https://web.stanford.edu/class/ee376a/files/scribes/lecture_notes.pdf), extracted text; page images unavailable. The asymmetric example, arbitrary-input derivations, figure, chart and exercises are independently authored.
 Next: Channel Capacity.
+
+@@@ lesson
+slug: channel-capacity
+chapter: coding-and-channels
+minutes: 60
+source_ref: "Stanford EE376A (2016), 5.2–5.2.1; MIT 6.441 Supplementary Notes 4 (1994)"
+concepts: [channel-capacity, capacity-achieving-input, z-channel, blahut-arimoto, discrete-memoryless-channel]
+requires: [communication-channels]
+@@@
+@@@ fa
+title: ظرفیت کانال و الگوریتم بلاهوت–آریموتو
+summary: "بیشینه اطلاعات متقابل، تقعر، کانال نامتقارن و محاسبه ظرفیت"
+objectives:
+  - "ظرفیت و کران‌های آن را تعریف و اثبات کنید."
+  - "تقعر اطلاعات متقابل را نسبت به ورودی اثبات کنید."
+  - "ظرفیت BSC، BEC و نمونه Z را به دست آورید."
+  - "الگوریتم BA و معیار توقف مبتنی بر کران‌ها را اجرا کنید."
+@@@
+## ۱. از اطلاعات متقابل تا ظرفیت
+در درس قبل I را برای ورودی معلوم محاسبه کردیم. اکنون توزیع ورودی را انتخاب می‌کنیم. مدل: کانال گسسته متناهی، بدون حافظه، ثابت در زمان، بدون بازخورد و بدون قید هزینه ورودی. پیش‌نیاز: احتمال، آنتروپی، واگرایی KL، مشتق، تقعر و DMC. واحد بیت بر استفاده است، نه بیت بر ثانیه.
+:::predict[آیا ورودی یکنواخت همیشه بهتر است؟]
+```quiz
+{
+  "id": "ch5-l07-q1",
+  "type": "tf",
+  "answer": false,
+  "prompt": "ورودی یکنواخت همیشه ظرفیت هر کانال را محقق می‌کند.",
+  "explain": "کانال نامتقارن مثال نقض است."
+}
+```
+
+:::reveal
+تقارن کانال می‌تواند ورودی یکنواخت را بهینه کند؛ در کانال نامتقارن باید مسئله را حل کنیم.
+:::
+:::
+## ۲. تعریف، وجود و کران‌ها
+:::definition[ظرفیت اطلاعاتی]
+برای ماتریس انتقال W با سطرهای $W_x$ و توزیع ورودی p، خروجی $r=pW$ است. تعریف می‌کنیم:
+$$C(W)=\max_{p\in\Delta_{\mathcal X}}I_p(X;Y),\qquad \Delta_{\mathcal X}=\{p:p_x\ge0,\ \sum_xp_x=1\}.$$
+قضیه کدگذاری کانال در درس بعد نشان می‌دهد که این بیشینه با سوپریمم نرخ‌های قابل دستیابی با خطای رو به صفر برابر است.
+:::
+:::proof[وجود و کران]
+$H(r)$ روی سیمپلکس پیوسته است (با قرارداد صفر لگاریتم صفر) و $H(Y|X)=\sum_xp_xH(W_x)$ خطی است. پس I پیوسته و دامنه بسته و کراندار است؛ بیشینه وجود دارد. از نامنفی بودن KL و دو هویت آنتروپی:
+$$0\le C\le\min(\log_2|\mathcal X|,\log_2|\mathcal Y|).$$
+اگر همه سطرها یکسان باشند، I برای همه p صفر است. برعکس اگر دو سطر متفاوت باشند، ورودی با جرم برابر روی آن دو انتخاب کنید؛ دست‌کم یک واگرایی به میانگین سطرها مثبت است و I>0. پس ظرفیت صفر دقیقاً معادل یکسان بودن همه سطرهاست.
+:::
+```quiz
+{
+  "id": "ch5-l07-q2",
+  "type": "numeric",
+  "answer": 1,
+  "tol": 0.000001,
+  "prompt": "اگر ورودی سه نماد و خروجی دو نماد داشته باشد، کران بالای ظرفیت چند بیت است؟",
+  "explain": "min(log₂3,log₂2)=1."
+}
+```
+
+
+## ۳. تقعر و بهینه‌سازی
+:::theorem[تقعر نسبت به ورودی]
+برای W ثابت، I تابع مقعر p است.
+:::
+:::proof[ترکیب خطی]
+برای $p_t=tp+(1-t)p'$، با $0\le t\le1$، خروجی $r_t=tr+(1-t)r'$ است. تقعر آنتروپی می‌دهد $H(r_t)\ge tH(r)+(1-t)H(r')$؛ جمله $H(Y|X)$ در p خطی است. تفریق، تقعر I را ثابت می‌کند. در نتیجه هر بیشینه محلی روی سیمپلکس، بیشینه سراسری است (اگر نقطه بهتر وجود داشت، نقاط نزدیک در مسیر مستقیم به آن بهتر بودند). تقعر الزاماً سخت نیست و ورودی بهینه می‌تواند غیر یکتا باشد.
+:::
+```quiz
+{
+  "id": "ch5-l07-q3",
+  "type": "mcq",
+  "answer": 1,
+  "prompt": "چرا I نسبت به توزیع ورودی مقعر است؟",
+  "choices": [
+    "هر دو جمله خطی‌اند",
+    "آنتروپی خروجی مقعر و آنتروپی شرطی خطی است",
+    "آنتروپی خروجی ثابت است"
+  ],
+  "explain": "تفاضل تابع مقعر و خطی مقعر است."
+}
+```
+
+
+## ۴. ظرفیت BSC و BEC
+:::proof[دو کانال دودویی]
+برای BSC، $I=h_2(p+(1-2p)q)-h_2(p)$ که q احتمال ورودی یک است. چون آنتروپی دودویی حداکثر یک است و q=1/2 خروجی یکنواخت می‌دهد، $C_{\rm BSC}=1-h_2(p)$. این فرمول در p=0,0.5,1 به ترتیب 1,0,1 می‌دهد؛ در p=0.5 تمام توزیع‌های ورودی بهینه‌اند.
+برای BEC، $I=(1-\alpha)h_2(q)$ و q=1/2 آن را بیشینه می‌کند؛ پس $C_{\rm BEC}=1-\alpha$. در α=1 همه ورودی‌ها ظرفیت صفر دارند. این استنتاج قید هزینه ورودی ندارد.
+:::
+فعالیت: درصد حذف را تغییر دهید و ظرفیت را بر حسب بیت بر استفاده ببینید: :num[30]{#era min=0 max=100 step=5} → :out{e="1-era/100" digits=3}. پیش‌بینی کنید در 0 و 100 درصد چه رخ می‌دهد. مقدار 30 برای بازنشانی است؛ جایگزین غیرتعاملی $1-\alpha$ است.
+```quiz
+{
+  "id": "ch5-l07-q4",
+  "type": "numeric",
+  "answer": 0.7,
+  "tol": 0.000001,
+  "prompt": "ظرفیت BEC با احتمال حذف 0.3 چیست؟",
+  "explain": "1−0.3=0.7."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l07-q7",
+  "type": "mcq",
+  "answer": 2,
+  "prompt": "برای BSC با p=0.5 کدام ورودی ظرفیت را محقق می‌کند؟",
+  "choices": [
+    "فقط q=0",
+    "فقط q=0.5",
+    "هر توزیع ورودی"
+  ],
+  "explain": "خروجی مستقل از ورودی و ظرفیت صفر است."
+}
+```
+
+
+## ۵. کانال نامتقارن Z
+::::example[یک مسیر خطا]
+فرض کنید $W=\begin{bmatrix}1&0\\0.5&0.5\end{bmatrix}$؛ صفر همیشه درست می‌رسد و یک با احتمال نیم به صفر تبدیل می‌شود. برای q احتمال یک، خروجی یک با احتمال r=q/2 رخ می‌دهد.
+:::solution
+1. $H(Y)=h_2(q/2)$ و $H(Y|X)=q$، پس $I(q)=h_2(q/2)-q$.
+2. در داخل بازه، $h_2'(r)=\log_2((1-r)/r)$. بنابراین $I'(q)=\frac12\log_2((1-q/2)/(q/2))-1$.
+3. مشتق صفر یعنی $(1-r)/r=4$، پس r=0.2 و q=0.4. به دلیل تقعر و قرار گرفتن در داخل بازه، بیشینه سراسری است.
+4. $C=h_2(0.2)-0.4=\log_2(1.25)\approx0.321928$. در q=0.5، I≈0.311278 است؛ در نتیجه یکنواخت بهینه نیست.
+:::
+::::
+```chart
+{
+  "id": "ch5-l07-ch1",
+  "kind": "line",
+  "x": [
+    "0",
+    "0.05",
+    "0.1",
+    "0.15",
+    "0.2",
+    "0.25",
+    "0.3",
+    "0.35",
+    "0.4",
+    "0.45",
+    "0.5",
+    "0.55",
+    "0.6",
+    "0.65",
+    "0.7",
+    "0.75",
+    "0.8",
+    "0.85",
+    "0.9",
+    "0.95",
+    "1"
+  ],
+  "series": [
+    {
+      "name": "کانال Z",
+      "values": [
+        0,
+        0.11866093,
+        0.18639696,
+        0.23431154,
+        0.26899559,
+        0.29356444,
+        0.3098403,
+        0.31901584,
+        0.32192809,
+        0.31919283,
+        0.31127812,
+        0.29854818,
+        0.2812909,
+        0.25973612,
+        0.23406806,
+        0.204434,
+        0.17095059,
+        0.13370826,
+        0.09277445,
+        0.04819588,
+        0
+      ]
+    },
+    {
+      "name": "BSC (p=0.1)",
+      "values": [
+        0,
+        0.11524322,
+        0.21108145,
+        0.29117191,
+        0.35775078,
+        0.41229531,
+        0.45582311,
+        0.48904643,
+        0.5124583,
+        0.52638285,
+        0.53100441,
+        0.52638285,
+        0.5124583,
+        0.48904643,
+        0.45582311,
+        0.41229531,
+        0.35775078,
+        0.29117191,
+        0.21108145,
+        0.11524322,
+        0
+      ]
+    }
+  ],
+  "y": {
+    "min": 0,
+    "max": 1,
+    "unit": "bit/use"
+  },
+  "caption": "اطلاعات متقابل برحسب احتمال ورودی یک؛ قله Z در 0.4 و BSC در 0.5.",
+  "alt": "دو منحنی مقعر با نقاط بیشینه متفاوت."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l07-q5",
+  "type": "numeric",
+  "answer": 0.4,
+  "tol": 0.000001,
+  "prompt": "در کانال Z نمونه با خطای 0.5، احتمال بهینه ورودی یک چقدر است؟",
+  "explain": "شرط مشتق صفر r=0.2 و q=2r=0.4 می‌دهد."
+}
+```
+
+
+## ۶. الگوریتم Blahut–Arimoto و گواه عددی
+:::definition[به‌روزرسانی]
+از p مثبت (مثلاً یکنواخت) آغاز کنید. خروجی r=pW و $d_x=D_{\rm KL}(W_x\Vert r)$ را بسازید؛ ستون‌های ناممکن برای همه ورودی‌ها حذف و جمله‌های صفر نادیده گرفته می‌شوند. در هر گام:
+$$p_x^{+}=\frac{p_x2^{d_x}}{\sum_jp_j2^{d_j}}.$$
+در حساب دقیق، شروع مثبت از حذف زودهنگام ورودی‌ها جلوگیری می‌کند. با لگاریتم پایه دو، d بر حسب بیت است.
+:::
+:::proof[کران توقف]
+برای هر توزیع s و خروجی $r_s=sW$، با بسط لگاریتم:
+$$\sum_xs_xD(W_x\Vert r)=I_s(X;Y)+D(r_s\Vert r).$$
+بنابراین $I_p=\sum_xp_xd_x\le C\le\max_x d_x$. کران بالا از نامنفی بودن KL و میانگین وزنی d به دست می‌آید. اگر فاصله کران‌ها از تلرانس کمتر باشد، تخمین پایین در همین تلرانس ظرفیت است (در حساب دقیق). شرط توقف صرفاً تغییر کوچک p نیست. همگرایی کلاسیک BA از شروع مثبت در جزوه MIT اثبات شده؛ اثبات کامل همگرایی خارج از دامنه این درس است. آزمایشگاه سقف تکرار دارد و اگر گواه حاصل نشود، وضعیت ناموفق همگرایی گزارش می‌کند؛ خطای ممیز شناور را نیز باید لحاظ کرد.
+:::
+::::exercise[گواه فاصله]
+اگر کران پایین 0.320 و بالا 0.322 باشد، چه دقتی تضمین می‌شود؟
+```quiz
+{
+  "id": "ch5-l07-q6",
+  "type": "numeric",
+  "answer": 0.002,
+  "tol": 0.000001,
+  "prompt": "اگر I=0.320 و بیشینه واگرایی سطرها 0.322 باشد، فاصله دو کران چیست؟",
+  "explain": "0.322−0.320=0.002."
+}
+```
+
+:::hint
+اختلاف دو کران را حساب کنید.
+:::
+:::hint
+برای تلرانس 0.001 باید فاصله حداکثر 0.001 شود.
+:::
+:::solution
+1. فاصله 0.002 بیت بر استفاده است.
+2. ظرفیت در بازه [0.320,0.322] قرار دارد.
+3. تلرانس 0.001 هنوز تأیید نشده است.
+:::
+::::
+آزمایشگاه بیرونی channel_capacity.py برای ماتریس‌های معتبر مستطیلی، کران‌ها، تعداد تکرار و وضعیت توقف را برمی‌گرداند؛ وزن‌ها برای جلوگیری از سرریز با کم کردن بزرگ‌ترین d مقیاس می‌شوند. زیرریز صریحاً خطا می‌دهد. نمونه Z، کانال‌های متقارن، ستون ناممکن و سطرهای تکراری کنترل می‌شوند. این آزمایشگاه بومی CMS نیست.
+## ۷. جمع‌بندی، خطاهای رایج و منابع
+:::pitfall[ظرفیت با نرخ عملی یکی نیست]
+ظرفیت در مدل مشخص حد نظری نرخ است؛ طول بلوک، تأخیر، هزینه، تغییر کانال و کد عملی روی عملکرد اثر دارند. برای کانال با قید توان یا هزینه، دامنه بهینه‌سازی عوض می‌شود. این درس فرمول Shannon–Hartley برای کانال پیوسته را اثبات نمی‌کند. کران بالا و پایین عددی در پیاده‌سازی ممیز شناور گواه ریاضی با گردکردن جهت‌دار نیستند.
+:::
+:::summary
+ظرفیت بیشینه I است؛ تقعر امکان بهینه‌سازی سراسری می‌دهد. BSC و BEC با ورودی یکنواخت به کران می‌رسند ولی Z لزوماً نه. BA یک روش تکراری و فاصله دو کران معیار توقف است.
+:::
+```cards
+[
+  {
+    "id": "ch5-l07-c1",
+    "kind": "why",
+    "q": "ظرفیت چگونه تعریف می‌شود؟",
+    "a": "بیشینه اطلاعات متقابل روی توزیع ورودی."
+  },
+  {
+    "id": "ch5-l07-c2",
+    "kind": "why",
+    "q": "چرا بیشینه وجود دارد؟",
+    "a": "پیوستگی I روی سیمپلکس فشرده."
+  },
+  {
+    "id": "ch5-l07-c3",
+    "kind": "apply",
+    "q": "ظرفیت BSC چیست؟",
+    "a": "1−h₂(p)."
+  },
+  {
+    "id": "ch5-l07-c4",
+    "kind": "why",
+    "q": "ظرفیت BEC چیست؟",
+    "a": "1−α."
+  },
+  {
+    "id": "ch5-l07-c5",
+    "kind": "why",
+    "q": "کران بالا در BA چیست؟",
+    "a": "بیشینه واگرایی هر سطر کانال از توزیع خروجی جاری."
+  },
+  {
+    "id": "ch5-l07-c6",
+    "kind": "why",
+    "q": "آیا ظرفیت نرخ عملی قطعی است؟",
+    "a": "خیر؛ قضیه مجانبی با خطای رو به صفر و فرض‌های مشخص است."
+  }
+]
+```
+
+
+منابع بررسی‌شده: [Stanford EE376A، Weissman، جزوه ۶ ژانویه ۲۰۱۶، بخش 5.2–5.2.1، صفحات چاپی ۲۹–۳۱](https://web.stanford.edu/class/ee376a/files/scribes/lecture_notes.pdf) (متن استخراج‌شده، تصویر صفحه ۳۰ در دسترس نبود)؛ [MIT 6.441، Supplementary Notes 4، ۸ مارس ۱۹۹۴، معادلات 1–3، 12–15 و بحث همگرایی](https://web.mit.edu/gallager/www/notes/notes4.pdf) (متن و تصاویر صفحه اول و 4.4 بررسی شدند). اثبات تقعر، کران واگرایی، مثال Z، نمودار و کد مستقل تألیف شده‌اند؛ شرط توقف از فاصله کران‌ها استنتاج شده است، نه رونویسی خلاصه منبع.
+درس بعد: Channel Coding Theorem.
+
+@@@ en
+title: Channel capacity and the Blahut–Arimoto algorithm
+summary: "Mutual-information maximization, concavity, asymmetric channels and capacity computation"
+objectives:
+  - "Define capacity and prove its bounds."
+  - "Prove concavity of mutual information in the input."
+  - "Derive BSC, BEC and example Z-channel capacities."
+  - "Execute BA and interpret bound-based stopping."
+@@@
+## 1. From mutual information to capacity
+Previously we computed I for a specified input. Now choose the input law. Scope: finite, memoryless, time-invariant discrete channels without feedback or input cost constraints. Prerequisites: probability, entropy, KL divergence, derivatives, concavity and DMCs. Units are bits per use, not bits per second.
+:::predict[Is uniform input always better?]
+```quiz
+{
+  "id": "ch5-l07-q1",
+  "prompt": "Uniform input always achieves capacity for every channel.",
+  "explain": "An asymmetric channel is a counterexample."
+}
+```
+
+:::reveal
+Symmetry can make uniform input optimal; asymmetric channels require optimization.
+:::
+:::
+## 2. Definition, existence and bounds
+:::definition[Information capacity]
+For transition matrix W with rows $W_x$ and input distribution p, output is $r=pW$. Define
+$$C(W)=\max_{p\in\Delta_{\mathcal X}}I_p(X;Y),\qquad \Delta_{\mathcal X}=\{p:p_x\ge0,\ \sum_xp_x=1\}.$$
+The next lesson proves the channel coding theorem equating this maximum to the supremum of rates achievable with vanishing error.
+:::
+:::proof[Existence and bounds]
+$H(r)$ is continuous on the simplex (zero log zero convention), and $H(Y|X)=\sum_xp_xH(W_x)$ is linear. Thus I is continuous on a closed bounded domain; a maximum exists. KL nonnegativity and the two entropy identities imply
+$$0\le C\le\min(\log_2|\mathcal X|,\log_2|\mathcal Y|).$$
+Identical rows imply I=0 for every p. Conversely, if two rows differ, put equal input mass on those two; at least one divergence to their mean is positive, hence I>0. Zero capacity is therefore equivalent to all rows being identical.
+:::
+```quiz
+{
+  "id": "ch5-l07-q2",
+  "prompt": "With three inputs and two outputs, what is the upper bound in bits?",
+  "explain": "min(log₂3,log₂2)=1."
+}
+```
+
+
+## 3. Concavity and optimization
+:::theorem[Concavity in the input]
+For fixed W, I is concave in p.
+:::
+:::proof[Linear mixture]
+For $p_t=tp+(1-t)p'$ with $0\le t\le1$, output is $r_t=tr+(1-t)r'$. Entropy concavity gives $H(r_t)\ge tH(r)+(1-t)H(r')$; $H(Y|X)$ is linear in p. Subtracting proves concavity. Every local maximum on the simplex is global (a better point would make nearby points along the line toward it better). Concavity need not be strict; maximizing input need not be unique.
+:::
+```quiz
+{
+  "id": "ch5-l07-q3",
+  "prompt": "Why is I concave in the input distribution?",
+  "choices": [
+    "Both terms are linear",
+    "Output entropy is concave and conditional entropy is linear",
+    "Output entropy is constant"
+  ],
+  "explain": "Subtracting a linear function preserves concavity."
+}
+```
+
+
+## 4. BSC and BEC capacity
+:::proof[Two binary channels]
+For BSC, $I=h_2(p+(1-2p)q)-h_2(p)$, where q is input-one probability. Binary entropy is at most one, and q=1/2 makes output uniform, so $C_{\rm BSC}=1-h_2(p)$. At p=0,0.5,1 this is 1,0,1 respectively; at p=0.5 all inputs maximize I.
+For BEC, $I=(1-\alpha)h_2(q)$ is maximized at q=1/2, giving $C_{\rm BEC}=1-\alpha$. At α=1 all inputs attain zero capacity. These derivations assume no input cost constraint.
+:::
+Activity: change erasure percent and observe capacity in bits per use: :num[30]{#era min=0 max=100 step=5} → :out{e="1-era/100" digits=3}. Predict the values at 0 and 100 percent. Enter 30 to reset; static fallback is $1-\alpha$.
+```quiz
+{
+  "id": "ch5-l07-q4",
+  "prompt": "What is BEC capacity at erasure probability 0.3?",
+  "explain": "1−0.3=0.7."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l07-q7",
+  "prompt": "For BSC p=0.5, which input achieves capacity?",
+  "choices": [
+    "Only q=0",
+    "Only q=0.5",
+    "Every input distribution"
+  ],
+  "explain": "Output is independent of input and capacity is zero."
+}
+```
+
+
+## 5. Asymmetric Z-channel
+::::example[One error path]
+Let $W=\begin{bmatrix}1&0\\0.5&0.5\end{bmatrix}$; zero always arrives correctly and one becomes zero with probability one half. With input-one probability q, output-one probability is r=q/2.
+:::solution
+1. $H(Y)=h_2(q/2)$ and $H(Y|X)=q$, hence $I(q)=h_2(q/2)-q$.
+2. In the interior, $h_2'(r)=\log_2((1-r)/r)$. Thus $I'(q)=\frac12\log_2((1-q/2)/(q/2))-1$.
+3. Zero derivative means $(1-r)/r=4$, so r=0.2 and q=0.4. Concavity and the interior stationary point imply global optimality.
+4. $C=h_2(0.2)-0.4=\log_2(1.25)\approx0.321928$. At q=0.5, I≈0.311278; uniform input is not optimal.
+:::
+::::
+```chart
+{
+  "id": "ch5-l07-ch1",
+  "x": [
+    "0",
+    "0.05",
+    "0.1",
+    "0.15",
+    "0.2",
+    "0.25",
+    "0.3",
+    "0.35",
+    "0.4",
+    "0.45",
+    "0.5",
+    "0.55",
+    "0.6",
+    "0.65",
+    "0.7",
+    "0.75",
+    "0.8",
+    "0.85",
+    "0.9",
+    "0.95",
+    "1"
+  ],
+  "series": [
+    {
+      "name": "Z channel"
+    },
+    {
+      "name": "BSC (p=0.1)"
+    }
+  ],
+  "caption": "Mutual information versus input-one probability; Z peaks at 0.4, BSC at 0.5.",
+  "alt": "Two concave curves with different maximizing inputs."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l07-q5",
+  "prompt": "For the example Z-channel with error 0.5, what is the optimal input-one probability?",
+  "explain": "The zero derivative gives r=0.2 and q=2r=0.4."
+}
+```
+
+
+## 6. Blahut–Arimoto algorithm and numerical certificate
+:::definition[Update]
+Start with strictly positive p (e.g. uniform). Compute r=pW and $d_x=D_{\rm KL}(W_x\Vert r)$; omit globally impossible columns and zero terms. Each iteration:
+$$p_x^{+}=\frac{p_x2^{d_x}}{\sum_jp_j2^{d_j}}.$$
+In exact arithmetic positive initialization avoids prematurely discarding inputs. Base-two logarithms express d in bits.
+:::
+:::proof[Stopping bounds]
+For any distribution s and output $r_s=sW$, expanding logarithms gives
+$$\sum_xs_xD(W_x\Vert r)=I_s(X;Y)+D(r_s\Vert r).$$
+Consequently $I_p=\sum_xp_xd_x\le C\le\max_x d_x$. The upper bound follows from KL nonnegativity and the weighted mean of d. If the gap is below tolerance, the lower estimate is within that tolerance of capacity (in exact arithmetic). Small changes in p alone are not a stopping certificate. Classical convergence from positive initialization is proved in the MIT notes; a full convergence proof is beyond this lesson. The lab has an iteration cap and reports nonconvergence if the certificate is not obtained; floating-point errors must also be considered.
+:::
+::::exercise[Gap certificate]
+If the lower bound is 0.320 and the upper bound 0.322, what accuracy is certified?
+```quiz
+{
+  "id": "ch5-l07-q6",
+  "prompt": "If I=0.320 and the maximum row divergence is 0.322, what is the bound gap?",
+  "explain": "0.322−0.320=0.002."
+}
+```
+
+:::hint
+Subtract the two bounds.
+:::
+:::hint
+For tolerance 0.001 the gap must be at most 0.001.
+:::
+:::solution
+1. The gap is 0.002 bits per use.
+2. Capacity lies in [0.320,0.322].
+3. Tolerance 0.001 is not yet certified.
+:::
+::::
+External lab channel_capacity.py returns bounds, iteration count and stopping status for valid rectangular matrices; weights are scaled by subtracting the maximum d to avoid overflow. Underflow raises an explicit error. The Z example, symmetric channels, impossible columns and identical rows are checked. The lab is not native CMS.
+## 7. Summary, misconceptions and references
+:::pitfall[Capacity is not a guaranteed practical rate]
+Capacity is a theoretical rate limit under the specified model; block length, delay, cost, channel variation and practical codes affect performance. Cost or power constraints change the optimization domain. This lesson does not derive Shannon–Hartley for continuous channels. Floating-point bounds in the implementation are not rigorous directed-rounding certificates.
+:::
+:::summary
+Capacity maximizes I; concavity enables global optimization. Uniform input achieves BSC and BEC capacity, but not necessarily Z-channel capacity. BA is iterative and the bound gap is its stopping test.
+:::
+```cards
+[
+  {
+    "id": "ch5-l07-c1",
+    "q": "How is capacity defined?",
+    "a": "Maximum mutual information over input distributions."
+  },
+  {
+    "id": "ch5-l07-c2",
+    "q": "Why does a maximum exist?",
+    "a": "Continuity of I on the compact simplex."
+  },
+  {
+    "id": "ch5-l07-c3",
+    "q": "What is BSC capacity?",
+    "a": "1−h₂(p)."
+  },
+  {
+    "id": "ch5-l07-c4",
+    "q": "What is BEC capacity?",
+    "a": "1−α."
+  },
+  {
+    "id": "ch5-l07-c5",
+    "q": "What is the BA upper bound?",
+    "a": "Maximum divergence of a channel row from the current output distribution."
+  },
+  {
+    "id": "ch5-l07-c6",
+    "q": "Is capacity a guaranteed practical rate?",
+    "a": "No; it is an asymptotic vanishing-error limit under stated assumptions."
+  }
+]
+```
+
+
+Sources inspected: [Stanford EE376A, Weissman, 6 January 2016, sections 5.2–5.2.1, printed pp. 29–31](https://web.stanford.edu/class/ee376a/files/scribes/lecture_notes.pdf) (extracted text; page 30 image unavailable); [MIT 6.441, Supplementary Notes 4, 8 March 1994, equations 1–3, 12–15 and convergence discussion](https://web.mit.edu/gallager/www/notes/notes4.pdf) (text and first page and 4.4 images inspected). Concavity derivation, divergence bound, Z example, chart and code are independently authored; the stopping rule is derived from the gap rather than copied from the source summary.
+Next: Channel Coding Theorem.
