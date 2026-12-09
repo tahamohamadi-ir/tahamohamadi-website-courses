@@ -592,3 +592,807 @@ Glossary: codeword; concatenation; uniquely decodable; prefix-free; residual suf
 
 Sources inspected: [MIT 6.441, Polyanskiy and Wu, 2016, §6.2](https://www.ocw.mit.edu/courses/6-441-information-theory-spring-2016/resources/mit6_441s16_chapter_6/) (extracted text, printed pp. 72–73; page images unavailable); [Stanford Data Compression, HW1, Q3](https://stanforddatacompressionclass.github.io/notes/homeworks/HW1.html) (UD definition and connection to length). Residual test: the formulation in [On the set of uniquely decodable codes with a given sequence of code word lengths](https://www.sciencedirect.com/science/article/pii/S0012365X16302710) was visible in the search index, but full text was inaccessible; this lesson's proof and examples are independently authored.
 Next: Prefix Codes and Kraft–McMillan Inequality.
+
+@@@ lesson
+slug: prefix-codes-and-kraft-mcmillan
+chapter: coding-and-channels
+minutes: 55
+source_ref: "Stanford EE274 section 1.3; EE376A lecture 6 section 2 (2018)"
+concepts: [prefix-free, prefix-tree, kraft-sum, mcmillan-inequality, code-alphabet]
+requires: [source-codes-and-unique-decodability]
+@@@
+@@@ fa
+title: کدهای پیشوندی و نامساوی کرافت–مک‌میلان
+summary: "ظرفیت درخت، ساخت کد و اثبات نامساوی برای کدهای یکتا"
+objectives:
+  - "ظرفیت درخت پیشوندی و مجموع کرافت را محاسبه کنید."
+  - "ضرورت و کفایت نامساوی کرافت را اثبات کنید."
+  - "با طول‌های مجاز کد پیشوندی بسازید."
+  - "اثبات مک‌میلان را برای کد UD توضیح دهید."
+  - "شرط وجود کد را از تشخیص یکتایی یک کد مشخص تفکیک کنید."
+@@@
+## ۱. از مرزبندی پیام تا طراحی کد
+در درس قبل دیدیم کد پیشوندی را می‌توان از چپ به راست بدون حدس مرز کدواژه خواند. اکنون مسئله برعکس است: اگر طول‌های مطلوب را داشته باشیم، آیا می‌توانیم کدواژه‌های مناسب بسازیم؟ پیش‌نیازها: کد پیشوندی، رمزگشایی یکتا، درخت دودویی، توان و حد. دامنه: الفبای منبع متناهی ناتهی، کدواژه‌های ناتهی و الفبای کد با اندازه صحیح $D\ge2$؛ فعلاً انتخاب طول بهینه با احتمال‌ها و کانال نویزی را بررسی نمی‌کنیم.
+
+:::predict[پیش‌بینی ظرفیت قبل از ساخت]
+```quiz
+{
+  "id": "ch5-l02-q1",
+  "type": "mcq",
+  "prompt": "آیا چهار نماد با طول‌های ۱، ۲، ۲، ۳ می‌توانند کد دودویی پیشوندی داشته باشند؟",
+  "choices": [
+    "بله، چون هر طول مثبت است",
+    "بله، اگر کدواژه‌ها متمایز باشند",
+    "خیر، چون ظرفیت درخت کافی نیست"
+  ],
+  "explain": "مجموع 1/2+1/4+1/4+1/8=9/8 است.",
+  "answer": 2
+}
+```
+:::reveal
+کوتاه بودن همه کدواژه‌ها مطلوب به نظر می‌رسد، اما هر انتخاب کوتاه تعداد زیادی از انتخاب‌های بلند را مسدود می‌کند.
+:::
+:::
+
+## ۲. درخت دودویی و ظرفیت
+ریشه با رشته تهی مشخص می‌شود و هر یال با یک رقم. در درخت دودویی کامل، در عمق $m$ دقیقاً $2^m$ رشته وجود دارد. کدواژه‌های پیشوندی برگ‌های درخت هرس‌شده‌اند، نه الزاماً برگ‌های درخت کامل تا یک عمق مشترک. اگر 00 را به نمادی تخصیص دهیم، 000 و 001 و همه ادامه‌های 00 برای نمادهای دیگر ممنوع می‌شوند.
+
+:::example[ساخت چهار برگ]
+برای A، B، C، D به‌ترتیب 00، 01، 100، 101 را انتخاب کنید. در عمق ۳، A دو جایگاه 000 و 001 را اشغال می‌کند، B دو جایگاه 010 و 011 را، و C و D هر یک یک جایگاه. 110 و 111 آزادند. کدواژه 11 را می‌توان به نماد دیگری افزود؛ افزودن 0 یا 1000 ممکن نیست.
+:::
+```diagram
+{
+  "id": "ch5-l02-g1",
+  "view": [
+    0,
+    8.6,
+    -0.5,
+    4.7
+  ],
+  "items": [
+    {
+      "point": [
+        4,
+        3.8
+      ],
+      "label": "ε"
+    },
+    {
+      "segment": [
+        [
+          4,
+          3.8
+        ],
+        [
+          2,
+          2.7
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          4,
+          3.8
+        ],
+        [
+          6,
+          2.7
+        ]
+      ]
+    },
+    {
+      "point": [
+        2,
+        2.7
+      ],
+      "label": "0"
+    },
+    {
+      "point": [
+        6,
+        2.7
+      ],
+      "label": "1"
+    },
+    {
+      "segment": [
+        [
+          2,
+          2.7
+        ],
+        [
+          1,
+          1.6
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          2,
+          2.7
+        ],
+        [
+          3,
+          1.6
+        ]
+      ]
+    },
+    {
+      "point": [
+        1,
+        1.6
+      ],
+      "label": "00 / A",
+      "color": 2
+    },
+    {
+      "point": [
+        3,
+        1.6
+      ],
+      "label": "01 / B",
+      "color": 2
+    },
+    {
+      "segment": [
+        [
+          6,
+          2.7
+        ],
+        [
+          5,
+          1.6
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          6,
+          2.7
+        ],
+        [
+          7,
+          1.6
+        ]
+      ]
+    },
+    {
+      "point": [
+        5,
+        1.6
+      ],
+      "label": "10"
+    },
+    {
+      "point": [
+        7,
+        1.6
+      ],
+      "label": "11 / آزاد",
+      "color": 4
+    },
+    {
+      "segment": [
+        [
+          5,
+          1.6
+        ],
+        [
+          4.4,
+          0.5
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          5,
+          1.6
+        ],
+        [
+          5.6,
+          0.5
+        ]
+      ]
+    },
+    {
+      "point": [
+        4.4,
+        0.5
+      ],
+      "label": "100 / C",
+      "color": 2
+    },
+    {
+      "point": [
+        5.6,
+        0.5
+      ],
+      "label": "101 / D",
+      "color": 2
+    }
+  ],
+  "caption": "درخت نمونه با چهار برگ تخصیص‌یافته و شاخه آزاد 11",
+  "alt": "ریشه به 0 و 1 می‌رسد؛ 00 و 01 و 100 و 101 برگ کد و 11 شاخه آزاد است."
+}
+```
+
+:::definition[مجموع کرافت]
+برای طول‌های صحیح مثبت $\ell_1,\ldots,\ell_s$ و الفبای $D$تایی تعریف می‌کنیم:
+$$K=\sum_{i=1}^{s}D^{-\ell_i}.$$
+این مجموع بدون واحد است و از احتمال نمادها مستقل است. در نمونه دودویی بالا، $K=1/4+1/4+1/8+1/8=3/4$.
+:::
+```quiz
+{
+  "id": "ch5-l02-q2",
+  "type": "numeric",
+  "prompt": "مجموع کرافت برای طول‌های ۲، ۲، ۳، ۳ چقدر است؟",
+  "explain": "دو سهم 1/4 و دو سهم 1/8 برابر 3/4 است.",
+  "answer": 0.75,
+  "tol": 0.000001
+}
+```
+
+## ۳. نامساوی کرافت و اثبات ضرورت
+:::theorem[ضرورت برای کد پیشوندی]
+اگر کد پیشوندی با طول‌های $\ell_i$ روی الفبای $D$تایی وجود داشته باشد، آنگاه $K\le1$.
+:::
+:::proof[شمارش جایگاه‌ها در یک عمق مشترک]
+$M=\max_i\ell_i$ را انتخاب کنید. درخت کامل در عمق M دارای $D^M$ جایگاه است. کدواژه i در این عمق دقیقاً $D^{M-\ell_i}$ ادامه دارد. هیچ دو مجموعه ادامه‌ای مشترک نیستند؛ در غیر این صورت دو کدواژه پیشوند یک رشته واحد و بنابراین قابل مقایسه با رابطه پیشوند خواهند بود. پس
+$$\sum_i D^{M-\ell_i}\le D^M.$$
+با تقسیم بر $D^M$ نتیجه می‌گیریم $\sum_i D^{-\ell_i}\le1$.
+:::
+اگر $K=1$، برای همین کد پیشوندی همه جایگاه‌های عمق M پوشش داده شده‌اند. اگر $K<1$، دست‌کم یک جایگاه آزاد در عمق M باقی می‌ماند. این گزاره درباره کد پیشوندی موجود است، نه هر مجموعه کدواژه دلخواه.
+
+فعالیت تعاملی: دو طول ۱ و ۲ ثابت هستند. طول سوم را با :num[2]{#kl min=1 max=5 step=1} تغییر دهید. مجموع کرافت :out{e="0.75+2^(-kl)" digits=5} است. ابتدا پیش‌بینی کنید در کدام حالت $K>1$ می‌شود؛ سپس مقدار را تغییر دهید. در حالت اولیه ۲، مجموع ۱ است. برای بازنشانی دوباره ۲ را وارد کنید. بدون تعامل از فرمول $K=3/4+2^{-\ell_3}$ استفاده کنید.
+
+## ۴. عکس قضیه و ساخت واقعی
+:::theorem[کفایت طول‌ها]
+اگر طول‌های صحیح مثبت شرط $K\le1$ را داشته باشند، دست‌کم یک کد پیشوندی $D$تایی با همان طول‌ها وجود دارد.
+:::
+:::proof[تخصیص حریصانه در ترتیب طول صعودی]
+طول‌ها را مرتب کنید: $\ell_1\le\cdots\le\ell_s$. در مرحله j، فرض کنید کدهای قبلی پیشوندی هستند. در عمق $\ell_j$ تعداد جایگاه‌های مسدودشده برابر $\sum_{i<j}D^{\ell_j-\ell_i}$ است. چون همه سهم‌ها مثبت‌اند،
+$$\sum_{i<j}D^{-\ell_i}+D^{-\ell_j}\le1.$$
+در نتیجه تعداد جایگاه‌های مسدودشده حداکثر $D^{\ell_j}-1$ است. یک جایگاه آزاد انتخاب کنید، مثلاً چپ‌ترین. انتخاب جدید ادامه هیچ کد قبلی نیست؛ همچنین چون طولش کمتر از طول قبلی‌ها نیست، نمی‌تواند پیشوند حقیقی کد قبلی باشد. استقرا ساخت را کامل می‌کند.
+:::
+:::example[ساخت با طول‌های ۱، ۳، ۳، ۳]
+$K=1/2+3/8=7/8$. ابتدا 0، سپس 100، 101 و 110 را به‌ترتیب به نمادها بدهید. 111 هنوز آزاد است. رشته 0100 با این کد به دو نماد A و B تجزیه می‌شود (اگر A=0 و B=100). مرتب‌سازی طول‌ها باید ارتباط طول با شناسه نماد اصلی را حفظ کند.
+:::
+نسخه محاسباتی این ساخت از شمارنده صحیح استفاده می‌کند: پس از مرتب‌سازی طول‌ها، اولین کد عدد صفر در طول اول است. برای طول بعدی $b$ پس از طول قبلی $a$، عدد بعدی $(v+1)D^{b-a}$ است. عدد را دقیقاً با b رقم در مبنای D بنویسید. این روش ترتیب چپ‌ترین جایگاه را بدون ساخت کل درخت پیاده می‌کند.
+
+## ۵. نامساوی مک‌میلان برای همه کدهای یکتا
+:::theorem[ضرورت برای رمزگشایی یکتا]
+برای هر کد منبع UD با فرض‌های این درس، حتی اگر پیشوندی نباشد، $K\le1$.
+:::
+:::proof[شمارش پیام‌های چندنمادی]
+برای هر عدد صحیح مثبت n، بسط ضرب را در نظر بگیرید:
+$$K^n=\sum_{(x_1,\ldots,x_n)\in\mathcal X^n}D^{-\sum_{j=1}^{n}\ell(x_j)}.$$
+$N_n(m)$ تعداد پیام‌های n نمادی با طول خروجی m است. طول‌ها مثبت و حداکثر M هستند، پس $n\le m\le nM$. یکتایی رمزگشایی یعنی همه خروجی‌های این پیام‌ها متمایزند، بنابراین $N_n(m)\le D^m$. گروه‌بندی بر حسب m می‌دهد:
+$$K^n=\sum_{m=n}^{nM}N_n(m)D^{-m}\le nM-n+1\le nM.$$
+ریشه nام بگیرید: $K\le(nM)^{1/n}$. از $\log(nM)/n\to0$ نتیجه می‌گیریم $(nM)^{1/n}\to1$. پس $K\le1$. هیچ فرض احتمالی یا استقلالی لازم نیست.
+:::
+ترکیب با عکس کرافت: مجموعه طول‌های قابل تحقق برای کدهای پیشوندی و کدهای UD یکسان است؛ نه اینکه همه کدهای UD پیشوندی باشند. برای هر توزیع ثابت نمادها، بازسازی یک کد پیشوندی با همان طول‌های تخصیص‌یافته همان طول متوسط را حفظ می‌کند. این مبنای بررسی بهینگی کدهای پیشوندی در درس‌های بعد است.
+```quiz
+{
+  "id": "ch5-l02-q4",
+  "type": "mcq",
+  "prompt": "در اثبات مک‌میلان چرا تعداد پیام‌های n نمادی با خروجی m بیتی حداکثر 2^m است؟",
+  "choices": [
+    "چون منبع حتماً مستقل است",
+    "چون رمزگشایی یکتا خروجی‌های این پیام‌ها را متمایز می‌کند",
+    "چون تمام کدواژه‌ها طول ثابت دارند"
+  ],
+  "explain": "این یک شمارش ترکیبیاتی است، نه فرض استقلال یا طول ثابت.",
+  "answer": 1
+}
+```
+
+## ۶. خطاهای رایج، تمرین و تعمیم
+:::pitfall[طول‌های مجاز با کدواژه‌های مجاز یکی نیستند]
+مجموع کرافت طول‌های ۱، ۲، ۲ برابر ۱ است. کد 0، 10، 11 پیشوندی است، اما کد 0، 01، 10 با همین طول‌ها مبهم است: 010 دو تجزیه دارد. برای داوری یک کد مشخص، پیشوندی بودن یا آزمون یکتایی درس قبل را بررسی کنید. اگر $K>1$ باشد، حتی هیچ کد UD با آن طول‌ها وجود ندارد.
+:::
+```quiz
+{
+  "id": "ch5-l02-q3",
+  "type": "tf",
+  "prompt": "اگر مجموع کرافت یک مجموعه کدواژه ۱ باشد، آن مجموعه حتماً رمزگشایی یکتا دارد.",
+  "explain": "کد 0، 01، 10 مجموع ۱ دارد، اما 010 دو تجزیه دارد.",
+  "answer": false
+}
+```
+
+```quiz
+{
+  "id": "ch5-l02-q6",
+  "type": "mcq",
+  "prompt": "برای کد 00، 01، 100، 101 کدام کدواژه جدید می‌تواند بدون نقض پیشوندی بودن اضافه شود؟",
+  "choices": [
+    "11",
+    "0",
+    "1000"
+  ],
+  "explain": "11 شاخه استفاده‌نشده است؛ 0 پیشوند 00 و 01 است و 1000 با 100 تعارض دارد.",
+  "answer": 0
+}
+```
+
+برای الفبای سه‌تایی $\{0,1,2\}$، دو کدواژه 0 و 1 هرکدام سهم 1/3 دارند. شاخه 2 باقی می‌ماند، پس کدواژه‌های 20، 21، 22 قابل افزودن‌اند. مجموع نهایی 1 است.
+```quiz
+{
+  "id": "ch5-l02-q5",
+  "type": "numeric",
+  "prompt": "در الفبای سه‌تایی، پس از انتخاب دو کدواژه طول ۱، حداکثر چند کدواژه طول ۲ دیگر قابل انتخاب است؟",
+  "explain": "یک شاخه عمق ۱ باقی است و سه فرزند در عمق ۲ دارد.",
+  "answer": 3,
+  "tol": 0
+}
+```
+
+::::exercise[تمرین هدایت‌شده: ساخت کد]
+برای طول‌های دودویی ۱، ۳، ۳، ۳، کد چپ‌ترین جایگاه آزاد را بسازید و تعیین کنید آیا برگ دیگری با طول ۳ باقی می‌ماند.
+```quiz
+{
+  "id": "ch5-l02-q7",
+  "type": "mcq",
+  "prompt": "برای طول‌های ۱، ۳، ۳، ۳ با الگوریتم تخصیص چپ‌ترین شاخه آزاد کدام کد به دست می‌آید؟",
+  "choices": [
+    "0, 010, 011, 100",
+    "0, 100, 101, 110",
+    "0, 100, 100, 110"
+  ],
+  "explain": "پس از 0، نخستین سه رشته آزاد طول ۳ عبارت‌اند از 100، 101، 110.",
+  "answer": 1
+}
+```
+:::hint
+ابتدا مجموع کرافت را حساب کنید.
+:::
+:::hint
+پس از انتخاب 0، همه رشته‌هایی که با 0 شروع می‌شوند حذف می‌شوند.
+:::
+:::solution
+1. مجموع 7/8 است و ساخت امکان دارد.
+2. کد 0، 100، 101، 110 است.
+3. در عمق ۳ فقط 111 باقی مانده و افزودن آن مجموع را ۱ می‌کند.
+:::
+::::
+آزمایشگاه بیرونی Python: فایل kraft_codes.py را اجرا کنید. ابتدا طول‌ها را پیش‌بینی و سپس با محاسبه کسری دقیق، تولید کد و کنترل پیشوندی مقایسه کنید. ورودی نامعتبر یا ظرفیت بیش‌ازحد باید رد شود. این فایل هنوز به renderer بومی CMS متصل نشده است.
+
+## ۷. جمع‌بندی، مرور و منابع
+:::summary
+برای کدهای منبع متناهی با کدواژه‌های ناتهی، $K=\sum_i D^{-\ell_i}\le1$ هم شرط لازم برای UD و هم شرط کافی برای وجود یک کد پیشوندی با همان طول‌هاست. کد پیشوندی درخت بدون همپوشانی دارد. مجموع کرافت احتمال منبع نیست و برای تشخیص یکتایی یک کد مشخص به‌تنهایی کافی نیست.
+:::
+واژه‌نامه: Kraft sum = مجموع کرافت؛ prefix tree = درخت پیشوندی؛ code alphabet = الفبای کد؛ McMillan inequality = نامساوی مک‌میلان.
+```cards
+[
+  {
+    "id": "ch5-l02-c1",
+    "kind": "why",
+    "q": "مجموع کرافت چه چیزی را می‌سنجد؟",
+    "a": "سهم فضای درختی که طول‌های کدواژه‌ها مطالبه می‌کنند."
+  },
+  {
+    "id": "ch5-l02-c2",
+    "kind": "why",
+    "q": "چرا برگ‌های کد پیشوندی زیر‌درخت مشترک ندارند؟",
+    "a": "اگر زیر‌درخت‌ها همپوشانی داشتند، یکی از کدواژه‌ها پیشوند دیگری می‌شد."
+  },
+  {
+    "id": "ch5-l02-c3",
+    "kind": "why",
+    "q": "اگر مجموع کرافت بزرگ‌تر از ۱ باشد چه نتیجه‌ای می‌گیریم؟",
+    "a": "هیچ کد UD با آن طول‌ها و همان اندازه الفبا وجود ندارد."
+  },
+  {
+    "id": "ch5-l02-c4",
+    "kind": "why",
+    "q": "اگر مجموع کرافت حداکثر ۱ باشد آیا کد داده‌شده حتماً یکتاست؟",
+    "a": "خیر؛ وجود یک کد پیشوندی با همان طول‌ها تضمین می‌شود."
+  },
+  {
+    "id": "ch5-l02-c5",
+    "kind": "why",
+    "q": "چرا ریشه nامِ nM به ۱ میل می‌کند؟",
+    "a": "چون log(nM)/n به صفر میل می‌کند."
+  },
+  {
+    "id": "ch5-l02-c6",
+    "kind": "why",
+    "q": "در الفبای Dتایی سهم یک کدواژه طول l چقدر است؟",
+    "a": "D به توان منفی l."
+  }
+]
+```
+
+منابع بررسی‌شده: [Stanford EE274، بخش 1.3](https://stanforddatacompressionclass.github.io/notes/lossless_iid/kraft_ineq_and_optimality.html)، ضرورت و عکس کرافت با شمارش درخت؛ [Stanford EE376A/STATS376A، Tsachy Weissman، جلسه ۶، ۲۵ ژانویه ۲۰۱۸، بخش ۲](https://web.stanford.edu/class/ee376a/files/lecture_6.pdf)، اثبات شمارشی مک‌میلان از متن استخراج‌شده صفحه ۲ (تصویر صفحه در دسترس نبود). تعمیم به الفبای Dتایی، مثال‌ها، شکل و تمرین‌ها تألیف مستقل این درس‌اند. منبع MIT 6.441 §6.2 برای مطالعه بیشتر (در این نوبت متن کامل آن بررسی نشد).
+درس بعد: Shannon Coding and the Entropy Bound.
+
+@@@ en
+title: Prefix codes and the Kraft–McMillan inequality
+summary: "Tree capacity, code construction and the inequality for UD codes"
+objectives:
+  - "Compute prefix-tree capacity and the Kraft sum."
+  - "Prove necessity and sufficiency of Kraft's inequality."
+  - "Construct a prefix code from feasible lengths."
+  - "Explain McMillan's proof for UD codes."
+  - "Distinguish code existence from unique decodability of a particular assignment."
+@@@
+## 1. From message boundaries to code design
+The preceding lesson showed that a prefix code can be parsed left to right without guessing codeword boundaries. We now reverse the question: given desired lengths, can we construct suitable words? Prerequisites: prefix codes, unique decodability, binary trees, powers and limits. Scope: a finite nonempty source alphabet, nonempty codewords, and a code alphabet of integer size $D\ge2$. Probability-based optimal lengths and noisy channels are deferred.
+
+:::predict[Predict capacity before construction]
+```quiz
+{
+  "id": "ch5-l02-q1",
+  "prompt": "Can four symbols have a binary prefix code with lengths 1, 2, 2, 3?",
+  "choices": [
+    "Yes, all lengths are positive",
+    "Yes, if the words are distinct",
+    "No, the tree has insufficient capacity"
+  ],
+  "explain": "The sum is 1/2+1/4+1/4+1/8=9/8."
+}
+```
+:::reveal
+Short words may seem desirable, but each short assignment blocks many longer alternatives.
+:::
+:::
+
+## 2. Binary trees and capacity
+The root represents the empty string and each edge a digit. In a full binary tree, depth $m$ contains exactly $2^m$ strings. Prefix codewords are leaves of the pruned tree, not necessarily leaves of a full tree with a common depth. Assigning 00 to one symbol blocks 000, 001 and every extension of 00 for other symbols.
+
+:::example[Construct four leaves]
+Assign A, B, C, D the words 00, 01, 100, 101 respectively. At depth 3, A occupies 000 and 001; B occupies 010 and 011; C and D occupy one slot each. The strings 110 and 111 remain free. We may add 11 for another symbol, but cannot add 0 or 1000.
+:::
+```diagram
+{
+  "id": "ch5-l02-g1",
+  "view": [
+    0,
+    8.6,
+    -0.5,
+    4.7
+  ],
+  "items": [
+    {
+      "point": [
+        4,
+        3.8
+      ],
+      "label": "ε"
+    },
+    {
+      "segment": [
+        [
+          4,
+          3.8
+        ],
+        [
+          2,
+          2.7
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          4,
+          3.8
+        ],
+        [
+          6,
+          2.7
+        ]
+      ]
+    },
+    {
+      "point": [
+        2,
+        2.7
+      ],
+      "label": "0"
+    },
+    {
+      "point": [
+        6,
+        2.7
+      ],
+      "label": "1"
+    },
+    {
+      "segment": [
+        [
+          2,
+          2.7
+        ],
+        [
+          1,
+          1.6
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          2,
+          2.7
+        ],
+        [
+          3,
+          1.6
+        ]
+      ]
+    },
+    {
+      "point": [
+        1,
+        1.6
+      ],
+      "label": "00 / A",
+      "color": 2
+    },
+    {
+      "point": [
+        3,
+        1.6
+      ],
+      "label": "01 / B",
+      "color": 2
+    },
+    {
+      "segment": [
+        [
+          6,
+          2.7
+        ],
+        [
+          5,
+          1.6
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          6,
+          2.7
+        ],
+        [
+          7,
+          1.6
+        ]
+      ]
+    },
+    {
+      "point": [
+        5,
+        1.6
+      ],
+      "label": "10"
+    },
+    {
+      "point": [
+        7,
+        1.6
+      ],
+      "label": "11 / free",
+      "color": 4
+    },
+    {
+      "segment": [
+        [
+          5,
+          1.6
+        ],
+        [
+          4.4,
+          0.5
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          5,
+          1.6
+        ],
+        [
+          5.6,
+          0.5
+        ]
+      ]
+    },
+    {
+      "point": [
+        4.4,
+        0.5
+      ],
+      "label": "100 / C",
+      "color": 2
+    },
+    {
+      "point": [
+        5.6,
+        0.5
+      ],
+      "label": "101 / D",
+      "color": 2
+    }
+  ],
+  "caption": "Example tree with four assigned leaves and free branch 11",
+  "alt": "Root branches to 0 and 1; 00, 01, 100, 101 are code leaves and 11 is free."
+}
+```
+
+:::definition[Kraft sum]
+For positive integer lengths $\ell_1,\ldots,\ell_s$ and a $D$-ary alphabet, define
+$$K=\sum_{i=1}^{s}D^{-\ell_i}.$$
+This dimensionless sum is independent of symbol probabilities. In the binary example above, $K=1/4+1/4+1/8+1/8=3/4$.
+:::
+```quiz
+{
+  "id": "ch5-l02-q2",
+  "prompt": "What is the Kraft sum for lengths 2, 2, 3, 3?",
+  "explain": "Two contributions of 1/4 and two of 1/8 total 3/4."
+}
+```
+
+## 3. Kraft inequality and necessity
+:::theorem[Necessity for prefix codes]
+If a prefix code over a $D$-ary alphabet has lengths $\ell_i$, then $K\le1$.
+:::
+:::proof[Count slots at a common depth]
+Choose $M=\max_i\ell_i$. The full tree has $D^M$ slots at depth M. Word i has exactly $D^{M-\ell_i}$ extensions at that depth. No two extension sets overlap; otherwise two codewords would prefix the same string, making them comparable by the prefix relation. Hence
+$$\sum_i D^{M-\ell_i}\le D^M.$$
+Divide by $D^M$ to obtain $\sum_i D^{-\ell_i}\le1$.
+:::
+If $K=1$, all depth-M slots are covered by this prefix code. If $K<1$, at least one depth-M slot remains free. This concerns an existing prefix code, not an arbitrary collection of words.
+
+Interactive activity: hold two lengths at 1 and 2. Change the third length using :num[2]{#kl min=1 max=5 step=1}. The Kraft sum is :out{e="0.75+2^(-kl)" digits=5}. Predict when $K>1$, then vary the value. At the initial value 2 the sum is 1. Enter 2 again to reset. Without interactivity, use $K=3/4+2^{-\ell_3}$.
+
+## 4. Converse and actual construction
+:::theorem[Sufficiency of lengths]
+If positive integer lengths satisfy $K\le1$, at least one $D$-ary prefix code with those lengths exists.
+:::
+:::proof[Greedy allocation in nondecreasing length order]
+Sort the lengths: $\ell_1\le\cdots\le\ell_s$. At step j, assume the earlier words are prefix-free. At depth $\ell_j$, exactly $\sum_{i<j}D^{\ell_j-\ell_i}$ slots are blocked. Since all contributions are positive,
+$$\sum_{i<j}D^{-\ell_i}+D^{-\ell_j}\le1.$$
+Thus at most $D^{\ell_j}-1$ slots are blocked. Choose a free slot, for instance the leftmost. The new word does not extend an earlier word; since it is no shorter than any earlier word, it cannot be a proper prefix of one either. Induction completes the construction.
+:::
+:::example[Construct lengths 1, 3, 3, 3]
+$K=1/2+3/8=7/8$. Assign 0, then 100, 101 and 110 to the symbols in order. The word 111 is still free. Under this code, 0100 parses into A and B (if A=0 and B=100). Sorting lengths must preserve their association with the original symbol identities.
+:::
+A computational version uses an integer counter: after sorting lengths, the first word is the integer zero at the first length. For the next length $b$ following length $a$, the next integer is $(v+1)D^{b-a}$. Write it in base D using exactly b digits. This implements the leftmost-free-slot order without building the entire tree.
+
+## 5. McMillan inequality for all UD codes
+:::theorem[Necessity for unique decodability]
+Every UD source code under our assumptions satisfies $K\le1$, even when it is not prefix-free.
+:::
+:::proof[Count multi-symbol messages]
+For each positive integer n, expand the product:
+$$K^n=\sum_{(x_1,\ldots,x_n)\in\mathcal X^n}D^{-\sum_{j=1}^{n}\ell(x_j)}.$$
+Let $N_n(m)$ count n-symbol messages whose encoded length is m. Lengths are positive and at most M, so $n\le m\le nM$. Unique decodability makes all their encoded outputs distinct; hence $N_n(m)\le D^m$. Group by m:
+$$K^n=\sum_{m=n}^{nM}N_n(m)D^{-m}\le nM-n+1\le nM.$$
+Taking nth roots gives $K\le(nM)^{1/n}$. Since $\log(nM)/n\to0$, we have $(nM)^{1/n}\to1$. Thus $K\le1$. No probability or independence assumption is needed.
+:::
+Together with Kraft's converse, the feasible length assignments for prefix and UD codes coincide; this does not mean every UD code is prefix-free. For any fixed symbol distribution, reconstructing a prefix code with the same assigned lengths preserves expected length. This justifies studying prefix-code optimality in subsequent lessons.
+```quiz
+{
+  "id": "ch5-l02-q4",
+  "prompt": "Why are there at most 2^m n-symbol messages encoding to m bits in McMillan's proof?",
+  "choices": [
+    "Because the source must be independent",
+    "Because UD gives distinct outputs for these messages",
+    "Because all codewords have the same length"
+  ],
+  "explain": "This is a counting argument, not an independence or fixed-length assumption."
+}
+```
+
+## 6. Misconceptions, practice and generalization
+:::pitfall[Feasible lengths are not a certificate for particular words]
+Lengths 1, 2, 2 have Kraft sum 1. The code 0, 10, 11 is prefix-free, whereas 0, 01, 10 with the same lengths is ambiguous: 010 has two parsings. For a particular code, check prefix-freeness or use the unique-decodability test from the previous lesson. If $K>1$, no UD code with those lengths exists at all.
+:::
+```quiz
+{
+  "id": "ch5-l02-q3",
+  "prompt": "If a codeword set has Kraft sum 1, that specific set must be uniquely decodable.",
+  "explain": "The code 0, 01, 10 has sum 1 but 010 has two parsings."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l02-q6",
+  "prompt": "For the code 00, 01, 100, 101, which new word can be added without violating prefix-freeness?",
+  "choices": [
+    "11",
+    "0",
+    "1000"
+  ],
+  "explain": "11 is unused; 0 prefixes 00 and 01, while 1000 extends 100."
+}
+```
+
+For ternary alphabet $\{0,1,2\}$, the words 0 and 1 each occupy 1/3. Branch 2 remains, so 20, 21, 22 can be added. The final Kraft sum is 1.
+```quiz
+{
+  "id": "ch5-l02-q5",
+  "prompt": "In a ternary alphabet, after selecting two length-1 words, at most how many further length-2 words fit?",
+  "explain": "One depth-1 branch remains, with three depth-2 descendants."
+}
+```
+
+::::exercise[Guided practice: construct a code]
+For binary lengths 1, 3, 3, 3, construct the leftmost-free-slot code and determine whether another length-3 leaf remains.
+```quiz
+{
+  "id": "ch5-l02-q7",
+  "prompt": "For lengths 1, 3, 3, 3, which code does the leftmost-free-branch construction produce?",
+  "choices": [
+    "0, 010, 011, 100",
+    "0, 100, 101, 110",
+    "0, 100, 100, 110"
+  ],
+  "explain": "After 0, the first three free length-3 words are 100, 101, 110."
+}
+```
+:::hint
+Calculate the Kraft sum first.
+:::
+:::hint
+After choosing 0, discard all strings beginning with 0.
+:::
+:::solution
+1. The sum is 7/8, so construction is feasible.
+2. The code is 0, 100, 101, 110.
+3. At depth 3 only 111 remains; adding it makes the sum 1.
+:::
+::::
+External Python lab: run kraft_codes.py. Predict length feasibility, then compare with exact rational arithmetic, code construction and prefix verification. Invalid inputs and excess capacity demand must be rejected. This file is not yet integrated with the native CMS renderer.
+
+## 7. Summary, retrieval and references
+:::summary
+For finite source codes with nonempty words, $K=\sum_i D^{-\ell_i}\le1$ is necessary for UD and sufficient for existence of a prefix code with those lengths. Prefix codes occupy disjoint subtrees. The Kraft sum is not a source probability and alone does not establish UD of a particular assignment.
+:::
+Glossary: Kraft sum; prefix tree; code alphabet; McMillan inequality.
+```cards
+[
+  {
+    "id": "ch5-l02-c1",
+    "q": "What does the Kraft sum measure?",
+    "a": "The share of tree capacity demanded by the codeword lengths."
+  },
+  {
+    "id": "ch5-l02-c2",
+    "q": "Why do prefix-code leaves have disjoint subtrees?",
+    "a": "Overlap would mean one codeword prefixes another."
+  },
+  {
+    "id": "ch5-l02-c3",
+    "q": "What if the Kraft sum exceeds 1?",
+    "a": "No UD code with those lengths and that alphabet size exists."
+  },
+  {
+    "id": "ch5-l02-c4",
+    "q": "If the sum is at most 1, is a particular given code necessarily UD?",
+    "a": "No; existence of a prefix code with those lengths is guaranteed."
+  },
+  {
+    "id": "ch5-l02-c5",
+    "q": "Why does the nth root of nM tend to 1?",
+    "a": "Because log(nM)/n tends to zero."
+  },
+  {
+    "id": "ch5-l02-c6",
+    "q": "In a D-ary alphabet, what capacity does a length-l word occupy?",
+    "a": "D to the power −l."
+  }
+]
+```
+
+Sources inspected: [Stanford EE274, section 1.3](https://stanforddatacompressionclass.github.io/notes/lossless_iid/kraft_ineq_and_optimality.html), tree counting and the Kraft converse; [Stanford EE376A/STATS376A, Tsachy Weissman, lecture 6, 25 January 2018, section 2](https://web.stanford.edu/class/ee376a/files/lecture_6.pdf), McMillan counting proof from extracted text on p. 2 (page image unavailable). The D-ary generalization, examples, illustration and exercises are independently authored. MIT 6.441 §6.2 is further reading (full text not inspected in this session).
+Next: Shannon Coding and the Entropy Bound.
