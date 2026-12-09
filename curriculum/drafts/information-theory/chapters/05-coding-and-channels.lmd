@@ -4505,3 +4505,498 @@ Capacity maximizes I; concavity enables global optimization. Uniform input achie
 
 Sources inspected: [Stanford EE376A, Weissman, 6 January 2016, sections 5.2–5.2.1, printed pp. 29–31](https://web.stanford.edu/class/ee376a/files/scribes/lecture_notes.pdf) (extracted text; page 30 image unavailable); [MIT 6.441, Supplementary Notes 4, 8 March 1994, equations 1–3, 12–15 and convergence discussion](https://web.mit.edu/gallager/www/notes/notes4.pdf) (text and first page and 4.4 images inspected). Concavity derivation, divergence bound, Z example, chart and code are independently authored; the stopping rule is derived from the gap rather than copied from the source summary.
 Next: Channel Coding Theorem.
+
+@@@ lesson
+slug: channel-coding-theorem
+chapter: coding-and-channels
+minutes: 75
+source_ref: "Stanford EE376A lectures 10–11 (2018); MIT 6.441 chapter 14 (2016)"
+concepts: [channel-code-rate, information-density, joint-typicality, random-coding, fano-inequality]
+requires: [aep-and-typicality, channel-capacity]
+@@@
+@@@ fa
+title: قضیه کدگذاری کانال شانون
+summary: "کدگذاری تصادفی، چگالی اطلاعات، فانو و اثبات دو سوی قضیه"
+objectives:
+  - "نرخ و معیارهای خطای کد کانال را تعریف کنید."
+  - "ارتباط چگالی اطلاعات و نوعی بودن مشترک را توضیح دهید."
+  - "بخش مستقیم را با کدگذاری تصادفی و حذف پیام‌ها اثبات کنید."
+  - "فانو و عکس ضعیف را اثبات و کران متناهی را محاسبه کنید."
+  - "آزمایش BSC را با کران اجتماع مقایسه کنید."
+@@@
+## ۱. مسئله انتقال قابل اطمینان
+برای کانال گسسته بدون حافظه متناهی، ثابت، بدون بازخورد و بدون قید هزینه، ظرفیت اطلاعاتی $C=\max_{P_X}I(X;Y)$ است. هدف این درس اثبات ارتباط آن با نرخ قابل دستیابی است. پیش‌نیاز: DMC، ظرفیت، AEP، قانون اعداد بزرگ، نامساوی اجتماع، زنجیره آنتروپی و نامساوی پردازش داده.
+:::predict[آیا زیر ظرفیت هیچ خطایی رخ نمی‌دهد؟]
+```quiz
+{
+  "id": "ch5-l08-q1",
+  "type": "tf",
+  "answer": false,
+  "prompt": "نرخ کمتر از ظرفیت به معنی خطای صفر برای هر طول بلوک و هر کد است.",
+  "explain": "قضیه وجود دنباله‌ای از کدها با خطای رو به صفر را بیان می‌کند."
+}
+```
+
+:::reveal
+وجود دنباله کد مناسب با خطای رو به صفر، تضمین برای هر کد یا طول متناهی نیست.
+:::
+:::
+## ۲. تعریف کد و گزاره قضیه
+:::definition[کد بلوکی]
+پیام J یکنواخت روی M پیام است. رمزگذار قطعی $f:\{1,\ldots,M\}\to\mathcal X^n$ و رمزگشا $g:\mathcal Y^n\to\{1,\ldots,M\}$ هستند. نرخ $R_n=\log_2 M/n$، خطای مشروط $e_j=P(g(Y^n)\ne j|J=j)$، خطای متوسط $P_e=M^{-1}\sum_j e_j$ و خطای حداکثر $\max_j e_j$ است. می‌توان رمزگشای دارای خروجی شکست را در اثبات با جایگزینی شکست به یک پیام ثابت به رمزگشای معمولی تبدیل کرد؛ خطا بیشتر نمی‌شود.
+:::
+:::theorem[قضیه شانون]
+هر نرخ $0\le R<C$ با دنباله کدها و خطای حداکثر رو به صفر قابل دستیابی است (نرخ نهایی دست‌کم R). برای هر دنباله با نرخ حد پایین بزرگ‌تر از C، حتی خطای متوسط نمی‌تواند به صفر برسد. ظرفیت عملی سوپریمم نرخ‌های قابل دستیابی است؛ نرخ صفر با یک پیام همیشه ممکن است. این اثبات درباره رفتار دقیق در R=C یا عکس قوی نیست.
+:::
+```quiz
+{
+  "id": "ch5-l08-q2",
+  "type": "numeric",
+  "answer": 0.5,
+  "tol": 0.000001,
+  "prompt": "اگر ۱۶ پیام در ۸ استفاده از کانال ارسال شوند، نرخ چیست؟",
+  "explain": "log₂16/8=0.5."
+}
+```
+
+
+## ۳. چگالی اطلاعات و نوعی بودن مشترک
+:::definition[چگالی اطلاعات]
+برای توزیع ورودی p، $r(y)=\sum_xp(x)W(y|x)$. روی زوج‌های با جرم مشترک مثبت:
+$$\imath(x;y)=\log_2\frac{W(y|x)}{r(y)},\qquad E[\imath(X;Y)]=I(X;Y).$$
+اگر r مثبت و W صفر باشد مقدار منفی بی‌نهایت و نسبت صفر است. خروجی‌هایی که r=0 دارند در مدل ورودی p ناممکن‌اند؛ رمزگشا برای آن‌ها خروجی پیش‌فرض دارد. برای بلوک IID و کانال بدون حافظه چگالی جمع می‌شود.
+:::
+:::proof[زوج واقعی و زوج مستقل]
+تحت قانون مشترک، چگالی تک‌نمادی روی پشتیبان مثبت متناهی است؛ قانون ضعیف اعداد بزرگ می‌دهد $\imath(X^n;Y^n)/n\to I$ در احتمال. برای زوج مستقل $\tilde X^n,\tilde Y^n$ با همان حاشیه‌ای‌ها، امید $2^{\imath(\tilde X^n;\tilde Y^n)}$ برابر یک است: در مجموع، مخرج $r^n$ با احتمال خروجی حذف می‌شود و جمع W روی خروجی‌های ممکن یک است. با مارکف:
+$$P(\imath(\tilde X^n;\tilde Y^n)\ge t)\le2^{-t}.$$
+مجموعه نوعی مشترک ضعیف نیز با سه شرط تعریف می‌شود: اطلاعات متوسط X، Y و زوج (X,Y) هر کدام در فاصله ε از آنتروپی مربوط باشند. برای عضو این مجموعه، چگالی متوسط از I حداکثر 3ε فاصله دارد؛ احتمال پذیرش زوج مستقل حداکثر $2^{-n(I-3\epsilon)}$ است. احتمال نوعی بودن زوج واقعی با AEP و کران اجتماع به یک می‌رود. این درس برای اثبات مستقیم از آزمون آستانه چگالی (نه دقیقاً همان مجموعه سه‌شرطی) استفاده می‌کند.
+:::
+```quiz
+{
+  "id": "ch5-l08-q4",
+  "type": "numeric",
+  "answer": 0.125,
+  "tol": 0.000001,
+  "prompt": "اگر آستانه چگالی اطلاعات 3 بیت باشد، کران پذیرش یک رقیب مستقل چیست؟",
+  "explain": "2⁻³=1/8."
+}
+```
+
+
+## ۴. اثبات بخش امکان‌پذیری
+:::proof[کدگذاری تصادفی و کران اجتماع]
+R<C را انتخاب و توزیعی با I>R پیدا کنید. نرخ میانی $R<R'<I$ و $0<\delta<I-R'$ بگیرید. $M=\lceil2^{nR'}\rceil$ کدواژه مستقل از $p^n$ (با جایگذاری) بسازید. پس از ساخت، کدبوک برای دو طرف ثابت و معلوم است. برای خروجی y تنها هنگامی پیام j را قبول کنید که دقیقاً یک کدواژه با چگالی حداقل $t=n(I-\delta)$ وجود داشته باشد؛ در غیر این صورت شکست.
+برای پیام ثابت j، خطا حداکثر اجتماع دو رخداد است: چگالی زوج واقعی کمتر از t؛ یا دست‌کم یک رقیب چگالی حداقل t داشته باشد. در ensemble تصادفی، رقیب با خروجی مستقل است چون فقط کدواژه j وارد کانال شده است. بنابراین
+$$E_{\mathcal C}[P_e(\mathcal C)]\le P(\imath(X^n;Y^n)<t)+(M-1)2^{-t}.$$
+جمله اول با قانون اعداد بزرگ صفر می‌شود و جمله دوم حداکثر $2^{-n(I-\delta-R')}$ است. پس یک کدبوک قطعی با خطای متوسط حداکثر این میانگین وجود دارد؛ هر کدبوک تصادفی لزوماً خوب نیست.
+برای خطای حداکثر، دست‌کم نیم پیام‌ها با $e_j\le 2P_e$ را نگه دارید (اگر میانگین صفر است همه را نگه دارید). خروجی رمزگشا برای پیام حذف‌شده را به یک پیام باقی‌مانده نگاشت کنید. خطای پیام‌های باقی‌مانده افزایش نمی‌یابد. نرخ حداکثر $1/n$ کم می‌شود؛ چون R'>R، برای n بزرگ نرخ حداقل R و خطای حداکثر رو به صفر است. اگر کدواژه تکراری مانده باشد، دو پیام با همان توزیع خروجی نمی‌توانند هر دو خطای کمتر از 1/2 داشته باشند؛ برای n بزرگ کد نهایی تزریقی است.
+:::
+```quiz
+{
+  "id": "ch5-l08-q3",
+  "type": "mcq",
+  "answer": 1,
+  "prompt": "چرا کدواژه رقیب با خروجی مستقل است؟",
+  "choices": [
+    "چون خروجی همیشه یکنواخت است",
+    "چون کدواژه‌ها مستقل تولید شده‌اند و فقط کدواژه واقعی ارسال می‌شود",
+    "چون کانال بدون نویز است"
+  ],
+  "explain": "استقلال در میانگین‌گیری روی ensemble و برای پیام ثابت برقرار است."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l08-q7",
+  "type": "mcq",
+  "answer": 0,
+  "prompt": "با حذف نیمه بدتر پیام‌ها، نرخ حداکثر چند بیت بر استفاده کاهش می‌یابد؟",
+  "choices": [
+    "1/n",
+    "1",
+    "n"
+  ],
+  "explain": "log₂(M/2)=log₂ M−1."
+}
+```
+
+
+## ۵. نامساوی فانو و عکس ضعیف
+:::proof[فانو]
+برای M≥2 و $E=1\{J\ne g(Y^n)\}$، چون E تابع J و Y است، $H(J|Y^n)=H(E|Y^n)+H(J|E,Y^n)$. جمله اول حداکثر $h_2(P_e)$ است. در E=0، J معلوم؛ در E=1 حداکثر M−1 احتمال برای J باقی می‌ماند. پس
+$$H(J|Y^n)\le h_2(P_e)+P_e\log_2(M-1)\le1+P_e\log_2M.$$
+:::
+:::proof[از فانو به ظرفیت]
+زنجیره مارکوف $J\to X^n\to Y^n$، $I(J;Y^n)\le I(X^n;Y^n)$ را می‌دهد. از زیرجمع‌پذیری آنتروپی و قانون ضرب کانال، حتی با ورودی همبسته، $H(Y^n)\le\sum_iH(Y_i)$ و $H(Y^n|X^n)=\sum_iH(Y_i|X_i)$. در نتیجه $I(X^n;Y^n)\le\sum_iI(X_i;Y_i)\le nC$. چون J یکنواخت است:
+$$\log_2M=I(J;Y^n)+H(J|Y^n)\le nC+1+P_e\log_2M.$$
+با تقسیم بر $\log_2M>0$:
+$$P_e\ge\max(0,1-(nC+1)/\log_2M).$$
+برای نرخ ثابت یا حد پایین R>C، حد پایین خطا دست‌کم $1-C/R>0$ است. این عکس ضعیف است؛ نتیجه خطای رو به یک را اثبات نمی‌کند.
+:::
+```quiz
+{
+  "id": "ch5-l08-q5",
+  "type": "mcq",
+  "answer": 2,
+  "prompt": "در اثبات فانو، وقتی E=1 است چند پیام ممکن باقی می‌ماند؟",
+  "choices": [
+    "یک",
+    "M",
+    "حداکثر M−1"
+  ],
+  "explain": "پیام تخمین‌زده‌شده نمی‌تواند پیام صحیح باشد."
+}
+```
+
+
+::::exercise[کران فانو در طول متناهی]
+برای n=100، C=0.5 و M=2^60 کران پایین را حساب کنید.
+```quiz
+{
+  "id": "ch5-l08-q6",
+  "type": "numeric",
+  "answer": 0.15,
+  "tol": 0.000001,
+  "prompt": "برای C=0.5، n=100 و R=0.6، کران پایین فانو برای خطای متوسط چیست؟",
+  "explain": "1−(nC+1)/(nR)=1−51/60=0.15."
+}
+```
+
+:::hint
+ابتدا نرخ log₂ M/n را حساب کنید.
+:::
+:::hint
+از (nC+1)/(nR) استفاده کنید.
+:::
+:::solution
+1. نرخ 0.6 است.
+2. nC+1=51 و log₂ M=60.
+3. خطای متوسط حداقل 1−51/60=0.15 است.
+:::
+::::
+فعالیت: n را برای C=0.5 و R=0.6 تغییر دهید: :num[100]{#nn min=10 max=200 step=10} → :out{e="max(0,1-(0.5*nn+1)/(0.6*nn))" digits=4}. این خروجی کران فانو است، نه خطای واقعی. مقدار 100 برای بازنشانی؛ در حالت بدون تعامل از فرمول بالا استفاده کنید. در این مثال n مضرب 10 است تا nR صحیح باشد.
+## ۶. آزمایشگاه کدگذاری تصادفی روی BSC
+::::example[آزمون شعاع همینگ]
+BSC با احتمال وارونگی 0.1 و ورودی یکنواخت، ظرفیت حدود 0.531 بیت بر استفاده دارد. برای کدبوک تصادفی با M کدواژه و طول n، رمزگشا دقیقاً یک کدواژه با فاصله همینگ حداکثر k را قبول می‌کند. این آزمون معادل آستانه چگالی است، زیرا برای فاصله d، چگالی $n+(n-d)\log_2(1-p)+d\log_2 p$ است و در p<1/2 با d کاهش می‌یابد.
+:::solution
+1. احتمال پذیرش کدواژه واقعی $a=P(\mathrm{Bin}(n,p)\le k)$ است.
+2. احتمال پذیرش هر رقیب مستقل $b=2^{-n}\sum_{j=0}^k\binom nj$ است، مستقل از مقدار خروجی.
+3. به دلیل استقلال رقیبان مشروط به خروجی و کدواژه واقعی، خطای ensemble با شمارش شکست به عنوان خطا دقیقاً $1-a(1-b)^{M-1}$ و کران اجتماع $\min(1,1-a+(M-1)b)$ است.
+4. برای n=20، M=16، k=4 نرخ 0.2، خطای دقیق تقریباً 0.124563 و کران 0.131809 است.
+:::
+::::
+```chart
+{
+  "id": "ch5-l08-ch1",
+  "kind": "line",
+  "x": [
+    "10",
+    "20",
+    "40"
+  ],
+  "series": [
+    {
+      "name": "خطای ensemble دقیق",
+      "values": [
+        0.21454731,
+        0.1245626,
+        0.04705256
+      ]
+    },
+    {
+      "name": "کران اجتماع",
+      "values": [
+        0.23425333,
+        0.13180899,
+        0.04729226
+      ]
+    }
+  ],
+  "y": {
+    "min": 0,
+    "max": 0.3,
+    "unit": ""
+  },
+  "caption": "BSC با p=0.1؛ n=10,20,40؛ M=4,16,256 و شعاع‌های 2,4,7؛ نرخ ثابت 0.2. نقاط نمونه‌اند، نه قضیه یکنواختی.",
+  "alt": "سه مقدار خطای دقیق ensemble و کران بالای متناظر."
+}
+```
+
+
+:::pitfall[محدودیت تفسیر]
+این اعداد درباره میانگین کدبوک‌های تصادفی (با جایگذاری) و رمزگشای دارای شکست‌اند؛ نه خطای یک کد مشخص، نه بهترین خطای ممکن و نه تضمین کاهش یکنواخت برای هر n. در آزمایشگاه برای هر تکرار کدبوک تازه تولید می‌شود. از شمارش کسری دقیق برای p گویا و شعاع صحیح استفاده می‌شود؛ شبیه‌سازی دارای خطای نمونه‌گیری است. اثبات وجود به معنی الگوریتم رمزگشایی عملی و کم‌هزینه نیست.
+:::
+آزمایشگاه بیرونی channel_coding.py: نمونه‌ها، شمارش کامل کدبوک‌های دوپیامی کوچک، کران اجتماع و شبیه‌سازی ۱۰۰۰۰ تکرار با seed ثابت 20261209 را اجرا کنید. مدل فقط 0<p<0.5، n≤256 و M≤4096 دارد؛ این‌ها محدودیت آزمایشگاه‌اند. کد بومی CMS نیست.
+## ۷. جمع‌بندی، مرور و منابع
+:::summary
+نرخ زیر ظرفیت با کدگذاری تصادفی، آستانه اطلاعات و حذف پیام‌های پرخطا دست‌یافتنی است. فانو و کران اطلاعات بلوکی مانع خطای رو به صفر بالای ظرفیت می‌شوند. ظرفیت حد مجانبی است، نه وعده خطای صفر برای هر بلوک.
+:::
+```cards
+[
+  {
+    "id": "ch5-l08-c1",
+    "kind": "apply",
+    "q": "نرخ کد کانال چیست؟",
+    "a": "log₂ M/n بیت بر استفاده."
+  },
+  {
+    "id": "ch5-l08-c2",
+    "kind": "why",
+    "q": "چگالی اطلاعات چیست؟",
+    "a": "log₂(W(y|x)/P_Y(y))؛ امید آن I است."
+  },
+  {
+    "id": "ch5-l08-c3",
+    "kind": "why",
+    "q": "چرا میانگین خطای ensemble برای اثبات وجود کافی است؟",
+    "a": "دست‌کم یک کدبوک خطایی بیشتر از میانگین ندارد."
+  },
+  {
+    "id": "ch5-l08-c4",
+    "kind": "why",
+    "q": "فانو چه چیزی را کران می‌زند؟",
+    "a": "آنتروپی پیام مشروط به مشاهده بر حسب احتمال خطا."
+  },
+  {
+    "id": "ch5-l08-c5",
+    "kind": "why",
+    "q": "عکس ضعیف چه نتیجه‌ای می‌دهد؟",
+    "a": "در نرخ ثابت بالاتر از C خطا نمی‌تواند به صفر برسد."
+  },
+  {
+    "id": "ch5-l08-c6",
+    "kind": "why",
+    "q": "چگونه از خطای متوسط به حداکثر می‌رسیم؟",
+    "a": "با نگه داشتن دست‌کم نصف پیام‌هایی که خطای مشروطشان حداکثر دو برابر میانگین است."
+  }
+]
+```
+
+
+منابع بررسی‌شده: [Stanford EE376A، Weissman، جلسه ۱۰، ۸ فوریه ۲۰۱۸، بخش‌های ۲ و ۳](https://web.stanford.edu/class/ee376a/files/lecture_10.pdf)؛ [جلسه ۱۱، ۱۳ فوریه ۲۰۱۸، بخش‌های ۲ و ۳](https://web.stanford.edu/class/ee376a/files/lecture_11.pdf)؛ [MIT 6.441، Polyanskiy و Wu، 2016، فصل ۱۴، بخش‌های 14.3–14.4](https://www.ocw.mit.edu/courses/6-441-information-theory-spring-2016/8d9b42a8d43e28ca4a75e09fb4a89371_MIT6_441S16_chapter_14.pdf). متن استخراج‌شده بررسی شد؛ تلاش برای تصویر صفحات موفق نبود. استدلال آستانه، حذف پیام‌ها، مثال و آزمایشگاه تألیف مستقل‌اند.
+درس بعد: Compression and Noisy Channel Laboratory.
+
+@@@ en
+title: Shannon's channel coding theorem
+summary: "Random coding, information density, Fano and both directions of the theorem"
+objectives:
+  - "Define channel code rate and error measures."
+  - "Explain the relation between information density and joint typicality."
+  - "Prove achievability by random coding and expurgation."
+  - "Prove Fano and the weak converse and compute finite-block bounds."
+  - "Compare BSC experiments with the union bound."
+@@@
+## 1. Reliable communication
+For a finite, time-invariant discrete memoryless channel without feedback or input cost constraints, information capacity is $C=\max_{P_X}I(X;Y)$. We establish its operational meaning. Prerequisites: DMCs, capacity, AEP, the law of large numbers, union bound, entropy chain rule and data processing.
+:::predict[Does operating below capacity eliminate every error?]
+```quiz
+{
+  "id": "ch5-l08-q1",
+  "prompt": "A rate below capacity guarantees zero error for every block length and code.",
+  "explain": "The theorem gives existence of a sequence of codes with vanishing error."
+}
+```
+
+:::reveal
+Existence of a sequence of good codes with vanishing error is not a guarantee for every code or finite length.
+:::
+:::
+## 2. Code definition and theorem
+:::definition[Block code]
+Message J is uniform over M messages. A deterministic encoder is $f:\{1,\ldots,M\}\to\mathcal X^n$ and decoder $g:\mathcal Y^n\to\{1,\ldots,M\}$. Rate is $R_n=\log_2 M/n$, conditional error $e_j=P(g(Y^n)\ne j|J=j)$, average error $P_e=M^{-1}\sum_j e_j$, and maximal error $\max_j e_j$. A decoder that declares failure in a proof can be converted to an ordinary decoder by mapping failure to a fixed message; error cannot increase.
+:::
+:::theorem[Shannon's theorem]
+Every rate $0\le R<C$ is achievable by a code sequence with maximal error tending to zero (eventual rate at least R). For any sequence whose lower limiting rate exceeds C, even average error cannot tend to zero. Operational capacity is the supremum of achievable rates; zero rate is always possible with one message. This proof does not settle exact behavior at R=C or establish the strong converse.
+:::
+```quiz
+{
+  "id": "ch5-l08-q2",
+  "prompt": "If 16 messages are encoded in 8 channel uses, what is the rate?",
+  "explain": "log₂16/8=0.5."
+}
+```
+
+
+## 3. Information density and joint typicality
+:::definition[Information density]
+For input law p, $r(y)=\sum_xp(x)W(y|x)$. On positive joint support:
+$$\imath(x;y)=\log_2\frac{W(y|x)}{r(y)},\qquad E[\imath(X;Y)]=I(X;Y).$$
+When r is positive and W zero, the value is minus infinity and ratio zero. Outputs with r=0 are impossible under input law p; the decoder uses a default there. For IID input and memoryless channel, block density adds across uses.
+:::
+:::proof[True pair and independent pair]
+Under the joint law, single-use density is finite on finite positive support; the weak law gives $\imath(X^n;Y^n)/n\to I$ in probability. For independent $\tilde X^n,\tilde Y^n$ with the same marginals, the expectation of $2^{\imath(\tilde X^n;\tilde Y^n)}$ is one: the denominator $r^n$ cancels the output probability, and W sums to one over possible outputs. Markov's inequality yields
+$$P(\imath(\tilde X^n;\tilde Y^n)\ge t)\le2^{-t}.$$
+Weak joint typicality is defined by three conditions: mean information for X, Y, and (X,Y) each lies within ε of its corresponding entropy. For a member, mean density differs from I by at most 3ε, so independent-pair acceptance is at most $2^{-n(I-3\epsilon)}$. True-pair typicality probability tends to one by AEP and a union bound. Our direct proof uses a density threshold, not exactly the same three-condition set.
+:::
+```quiz
+{
+  "id": "ch5-l08-q4",
+  "prompt": "With an information-density threshold of 3 bits, what is the independent competitor acceptance bound?",
+  "explain": "2⁻³=1/8."
+}
+```
+
+
+## 4. Achievability proof
+:::proof[Random coding and union bound]
+Choose R<C and an input law with I>R. Take an intermediate rate $R<R'<I$ and $0<\delta<I-R'$. Generate $M=\lceil2^{nR'}\rceil$ independent codewords from $p^n$ (with replacement). After construction both parties know the fixed codebook. For output y accept j only if exactly one word has density at least $t=n(I-\delta)$; otherwise declare failure.
+For fixed sent message j, error is bounded by the union of two events: true-pair density below t, or at least one competitor with density at least t. In the ensemble, a competitor is independent of output because only word j enters the channel. Hence
+$$E_{\mathcal C}[P_e(\mathcal C)]\le P(\imath(X^n;Y^n)<t)+(M-1)2^{-t}.$$
+The first term vanishes by the weak law, the second is at most $2^{-n(I-\delta-R')}$ and vanishes. At least one deterministic codebook has average error no greater than this ensemble mean; not every random codebook must be good.
+For maximal error, retain at least half the messages with $e_j\le2P_e$ (if the mean is zero retain all). Map decoder outputs for removed messages to a remaining message. Conditional errors for retained messages cannot increase. Rate loss is at most $1/n$; since R'>R, eventually rate is at least R and maximal error tends to zero. If duplicate words remained, two messages sharing the same output law could not both have error below 1/2; the final code is injective for sufficiently large n.
+:::
+```quiz
+{
+  "id": "ch5-l08-q3",
+  "prompt": "Why is a competing codeword independent of the output?",
+  "choices": [
+    "Because output is always uniform",
+    "Because codewords are independently generated and only the true word is sent",
+    "Because the channel is noiseless"
+  ],
+  "explain": "Independence holds in the random ensemble for a fixed sent message."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l08-q7",
+  "prompt": "By retaining at least half the messages, what is the maximum rate loss in bits per use?",
+  "choices": [
+    "1/n",
+    "1",
+    "n"
+  ],
+  "explain": "log₂(M/2)=log₂ M−1."
+}
+```
+
+
+## 5. Fano's inequality and weak converse
+:::proof[Fano]
+For M≥2 let $E=1\{J\ne g(Y^n)\}$. Since E is determined by J and Y, $H(J|Y^n)=H(E|Y^n)+H(J|E,Y^n)$. The first term is at most $h_2(P_e)$. With E=0, J is known; with E=1, at most M−1 candidates remain. Hence
+$$H(J|Y^n)\le h_2(P_e)+P_e\log_2(M-1)\le1+P_e\log_2M.$$
+:::
+:::proof[From Fano to capacity]
+The Markov chain $J\to X^n\to Y^n$ implies $I(J;Y^n)\le I(X^n;Y^n)$. By entropy subadditivity and the product channel law, even with correlated inputs, $H(Y^n)\le\sum_iH(Y_i)$ and $H(Y^n|X^n)=\sum_iH(Y_i|X_i)$. Thus $I(X^n;Y^n)\le\sum_iI(X_i;Y_i)\le nC$. Uniform J gives
+$$\log_2M=I(J;Y^n)+H(J|Y^n)\le nC+1+P_e\log_2M.$$
+Divide by $\log_2M>0$:
+$$P_e\ge\max(0,1-(nC+1)/\log_2M).$$
+For fixed rate or lower limiting rate R>C, the limiting lower bound is at least $1-C/R>0$. This is a weak converse, not a proof of error tending to one.
+:::
+```quiz
+{
+  "id": "ch5-l08-q5",
+  "prompt": "In Fano's proof, when E=1, how many possible messages remain?",
+  "choices": [
+    "One",
+    "M",
+    "At most M−1"
+  ],
+  "explain": "The estimated message cannot be the true one."
+}
+```
+
+
+::::exercise[Finite-block Fano bound]
+For n=100, C=0.5 and M=2^60, calculate the lower bound.
+```quiz
+{
+  "id": "ch5-l08-q6",
+  "prompt": "For C=0.5, n=100 and R=0.6, what is the Fano lower bound on average error?",
+  "explain": "1−(nC+1)/(nR)=1−51/60=0.15."
+}
+```
+
+:::hint
+First compute log₂ M/n.
+:::
+:::hint
+Use (nC+1)/(nR).
+:::
+:::solution
+1. Rate is 0.6.
+2. nC+1=51 and log₂ M=60.
+3. Average error is at least 1−51/60=0.15.
+:::
+::::
+Activity: vary n with C=0.5 and R=0.6: :num[100]{#nn min=10 max=200 step=10} → :out{e="max(0,1-(0.5*nn+1)/(0.6*nn))" digits=4}. This is the Fano bound, not actual error. Enter 100 to reset; static fallback is the displayed formula. Here n is a multiple of ten so nR is integral.
+## 6. Random-coding BSC laboratory
+::::example[Hamming-radius test]
+A BSC with flip probability 0.1 and uniform input has capacity about 0.531 bits per use. For a random M-word codebook of length n, accept a unique word at Hamming distance at most k. This is equivalent to a density threshold: at distance d the density is $n+(n-d)\log_2(1-p)+d\log_2 p$, decreasing in d for p<1/2.
+:::solution
+1. True-word acceptance is $a=P(\mathrm{Bin}(n,p)\le k)$.
+2. Each independent competitor has acceptance probability $b=2^{-n}\sum_{j=0}^k\binom nj$, independent of the output value.
+3. Competitors are independent conditional on output and true word, so exact ensemble error counting failures as errors is $1-a(1-b)^{M-1}$; the union bound is $\min(1,1-a+(M-1)b)$.
+4. At n=20, M=16, k=4, rate is 0.2, exact error about 0.124563 and bound 0.131809.
+:::
+::::
+```chart
+{
+  "id": "ch5-l08-ch1",
+  "x": [
+    "10",
+    "20",
+    "40"
+  ],
+  "series": [
+    {
+      "name": "Exact ensemble error"
+    },
+    {
+      "name": "Union bound"
+    }
+  ],
+  "caption": "BSC p=0.1; n=10,20,40; M=4,16,256; radii 2,4,7; fixed R=0.2. These are selected finite-block results, not a monotonicity theorem.",
+  "alt": "Three exact ensemble error values and corresponding upper bounds."
+}
+```
+
+
+:::pitfall[Interpretation limits]
+These numbers concern the random ensemble with replacement and failure-declaring decoder, not a particular code, the best possible error, or monotone improvement for every n. The lab draws a fresh codebook for each trial. Exact rational arithmetic is used for rational p and integer radius; simulation has sampling error. Existence does not imply a computationally efficient practical decoder.
+:::
+External lab channel_coding.py: run the examples, exhaustive small two-message codebooks, union bound and 10000 trials with seed 20261209. The model accepts only 0<p<0.5, n≤256 and M≤4096; these are lab limitations. It is not a native CMS lab.
+## 7. Summary, retrieval and references
+:::summary
+Rates below capacity are achievable by random coding, a density threshold and expurgation. Fano and the block information bound rule out vanishing error above capacity. Capacity is an asymptotic limit, not a finite-block zero-error guarantee.
+:::
+```cards
+[
+  {
+    "id": "ch5-l08-c1",
+    "q": "What is channel code rate?",
+    "a": "log₂ M/n bits per use."
+  },
+  {
+    "id": "ch5-l08-c2",
+    "q": "What is information density?",
+    "a": "log₂(W(y|x)/P_Y(y)); its expectation is I."
+  },
+  {
+    "id": "ch5-l08-c3",
+    "q": "Why does ensemble average error prove existence?",
+    "a": "At least one codebook has error no greater than the average."
+  },
+  {
+    "id": "ch5-l08-c4",
+    "q": "What does Fano bound?",
+    "a": "Conditional message entropy in terms of error probability."
+  },
+  {
+    "id": "ch5-l08-c5",
+    "q": "What does the weak converse establish?",
+    "a": "At fixed rate above C, error cannot tend to zero."
+  },
+  {
+    "id": "ch5-l08-c6",
+    "q": "How do we obtain maximal-error reliability?",
+    "a": "Retain at least half the messages whose conditional error is at most twice the mean."
+  }
+]
+```
+
+
+Sources inspected: [Stanford EE376A, Weissman, lecture 10, 8 February 2018, sections 2–3](https://web.stanford.edu/class/ee376a/files/lecture_10.pdf); [lecture 11, 13 February 2018, sections 2–3](https://web.stanford.edu/class/ee376a/files/lecture_11.pdf); [MIT 6.441, Polyanskiy and Wu, 2016, chapter 14, sections 14.3–14.4](https://www.ocw.mit.edu/courses/6-441-information-theory-spring-2016/8d9b42a8d43e28ca4a75e09fb4a89371_MIT6_441S16_chapter_14.pdf). Extracted text inspected; page images unavailable. Threshold argument, expurgation, example and lab independently authored.
+Next: Compression and Noisy Channel Laboratory.
