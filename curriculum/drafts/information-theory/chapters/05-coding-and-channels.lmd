@@ -5000,3 +5000,471 @@ Rates below capacity are achievable by random coding, a density threshold and ex
 
 Sources inspected: [Stanford EE376A, Weissman, lecture 10, 8 February 2018, sections 2–3](https://web.stanford.edu/class/ee376a/files/lecture_10.pdf); [lecture 11, 13 February 2018, sections 2–3](https://web.stanford.edu/class/ee376a/files/lecture_11.pdf); [MIT 6.441, Polyanskiy and Wu, 2016, chapter 14, sections 14.3–14.4](https://www.ocw.mit.edu/courses/6-441-information-theory-spring-2016/8d9b42a8d43e28ca4a75e09fb4a89371_MIT6_441S16_chapter_14.pdf). Extracted text inspected; page images unavailable. Threshold argument, expurgation, example and lab independently authored.
 Next: Compression and Noisy Channel Laboratory.
+
+@@@ lesson
+slug: compression-and-noisy-channel-laboratory
+chapter: coding-and-channels
+minutes: 75
+source_ref: "MIT 6.02 chapter 5, sections 5.7–5.7.1 (2012)"
+concepts: [hamming-code, syndrome, bit-error-rate, frame-error-rate, padding]
+requires: [huffman-coding, shannon-coding-and-entropy-bound, communication-channels, channel-coding-theorem]
+@@@
+@@@ fa
+title: آزمایشگاه یکپارچه فشرده‌سازی و کانال نویزی
+summary: "فشرده‌سازی، تکرار، همینگ، شبیه‌سازی BSC و هزینه واقعی"
+objectives:
+  - "زنجیره کدگذاری منبع و کانال را پیاده‌سازی کنید."
+  - "کد تکرار و همینگ را تحلیل و رمزگشایی کنید."
+  - "هزینه واقعی، padding و معیارهای BER و BLER و FER را محاسبه کنید."
+  - "مبادله نرخ و قابلیت اطمینان را در آزمایش کنترل‌شده تفسیر کنید."
+@@@
+## ۱. زنجیره انتقال از منبع تا گیرنده
+در این آزمایشگاه، منبع مصنوعی IID با چهار نماد A,B,C,D و احتمال‌های 0.4,0.3,0.2,0.1 تولید می‌کنیم. مسیر فرستنده: کد منبع، هم‌ترازی بلوک، کد کانال، BSC. گیرنده ابتدا کد کانال و سپس کد منبع را رمزگشایی می‌کند. پیش‌نیاز: شانون، هافمن، BSC، نرخ و قضیه ظرفیت. مدل آموزشی است: جدول کد، تعداد نمادها و طول دقیق محموله فشرده به‌صورت قابل اعتماد و خارج از کانال در اختیار دو طرف است. ارسال آن‌ها در سامانه واقعی هزینه دارد.
+:::predict[چرا پس از فشرده‌سازی افزونگی اضافه می‌شود؟]
+```quiz
+{
+  "id": "ch5-l09-q1",
+  "type": "mcq",
+  "answer": 1,
+  "prompt": "چرا پس از فشرده‌سازی دوباره افزونگی اضافه می‌کنیم؟",
+  "choices": [
+    "برای حذف اطلاعات",
+    "برای حفاظت در برابر خطای کانال",
+    "برای افزایش آنتروپی منبع"
+  ],
+  "explain": "افزونگی منبع و افزونگی ساختاری کانال اهداف متفاوتی دارند."
+}
+
+:::reveal
+فشرده‌سازی افزونگی آماری را کاهش می‌دهد؛ کد کانال افزونگی هدفمند برای تصحیح خطا می‌سازد.
+:::
+:::
+## ۲. کد منبع، طول واقعی و بسته‌بندی
+::::example[پیام ده نمادی]
+برای همان احتمال‌ها، کدهای ثابت A=00,B=01,C=10,D=11؛ شانون A=00,B=01,C=100,D=1010؛ و هافمن A=0,B=10,C=111,D=110 را به کار می‌بریم. پیام AAAABBBCCD را مقایسه کنید.
+:::solution
+1. کد ثابت 20 بیت است.
+2. شانون با طول‌های 2,2,3,4 برابر 24 بیت است.
+3. هافمن با طول‌های 1,2,3,3 برابر 19 بیت است.
+4. آنتروپی نظری حدود 1.84644 بیت بر نماد است؛ طول یک پیام می‌تواند با میانگین نظری فرق کند.
+:::
+::::
+```quiz
+{
+  "id": "ch5-l09-q2",
+  "type": "numeric",
+  "answer": 19,
+  "tol": 0.000001,
+  "prompt": "پیام AAAABBBCCD با کد هافمن نمونه چند بیت است؟",
+  "explain": "4×1+3×2+3×3=19."
+}
+
+
+اگر طول محموله B باشد، همینگ نیاز به $u=(-B)\bmod4$ بیت هم‌ترازی دارد و طول ارسالی $7(B+u)/4$ است؛ تکرار طول $3B$ دارد. برای B=19، u=1 و همینگ 35 بیت، تکرار 57 بیت است. اگر رشته 35 بیتی در بایت ذخیره شود، 5 بایت نیاز دارد؛ در آزمایش فقط همان 35 بیت از کانال می‌گذرد، نه 40 بیت. در پروتکل بایت‌محور باید 40 بیت و فراداده را هم در حساب آورد. کدبوک مشترک و فراداده رایگان فرض شده‌اند، نه واقعاً رایگان.
+## ۳. کد تکرار سه‌تایی و تصمیم اکثریت
+:::definition[حفاظت ساده]
+هر بیت سه بار فرستاده می‌شود و گیرنده مقدار اکثریت را انتخاب می‌کند. نرخ کد 1/3 است. برای BSC مستقل با احتمال وارونگی p، خطا زمانی رخ می‌دهد که دست‌کم دو بیت وارونه شوند:
+$$P_{\rm rep}=3p^2(1-p)+p^3=3p^2-2p^3.$$
+:::
+برای p=0.1، خطای تصمیم 0.028 است؛ در p<0.5 از p کوچک‌تر است. این کاهش به قیمت سه برابر شدن طول و با فرض نویز مستقل به دست می‌آید؛ برای خطاهای خوشه‌ای لزوماً برقرار نیست.
+فعالیت: درصد وارونگی را تغییر دهید و احتمال خطای تصمیم را ببینید: :num[10]{#fliprate min=0 max=50 step=1} → :out{e="3*(fliprate/100)^2-2*(fliprate/100)^3" digits=5}. پیش‌بینی کنید در p=0 و p=0.5 چه رخ می‌دهد. مقدار 10 برای بازنشانی؛ فرمول بالا جایگزین غیرتعاملی است.
+```quiz
+{
+  "id": "ch5-l09-q3",
+  "type": "numeric",
+  "answer": 0.028,
+  "tol": 0.000001,
+  "prompt": "در تکرار سه‌تایی با p=0.1 احتمال خطای تصمیم اکثریت چیست؟",
+  "explain": "3p²(1−p)+p³=0.028."
+}
+
+
+## ۴. کد همینگ (۷،۴) و سندرم
+:::definition[ساختار خطی]
+محاسبات در میدان دودویی و جمع به‌صورت XOR است. جایگاه‌های 1,2,4 بیت توازن زوج، و 3,5,6,7 بیت داده هستند. ستون j ماتریس بررسی توازن H نمایش دودویی سه‌بیتی j با ترتیب کم‌ارزش به پرارزش است. شرط اعتبار $Hc^T=0$ و سندرم دریافت $s=Hr^T$ است. معادل عددی آن XOR همه شماره جایگاه‌هایی است که بیتشان یک است.
+:::
+:::proof[فاصله و تصحیح]
+سه ستون 1,2,4 مستقل‌اند، پس رتبه H برابر 3 و فضای پوچ آن بعد 4 دارد. چون همه ستون‌ها غیرصفر و متمایزند، هیچ کدواژه ناصفر وزن یک یا دو ندارد. ستون‌های 1,2,3 جمع XOR صفر دارند، پس کدواژه وزن سه موجود و فاصله کمینه دقیقاً 3 است. در خطای تک‌بیتی جایگاه j، سندرم ستون j است و وارونه کردن همان بیت کدواژه را بازمی‌گرداند. در خطای دوبیتی جایگاه‌های i,j، سندرم i XOR j به جایگاهی دیگر اشاره می‌کند؛ تصحیح تک‌خطا کدواژه اشتباه می‌سازد. بررسی سندرم بدون تصحیح می‌تواند تا دو خطا را تشخیص دهد؛ تشخیص مطمئن دو خطا همزمان با تصحیح تک‌خطا به ساختار دیگری مانند همینگ توسعه‌یافته (8,4) با توازن کلی نیاز دارد.
+:::
+::::example[ارسال داده 1011]
+با داده در جایگاه‌های 3,5,6,7:
+:::solution
+1. بیت‌های داده 1,0,1,1 و XOR شماره‌های دارای یک برابر 2 است.
+2. بیت توازن جایگاه 2 را یک کنید؛ کدواژه 0110011 است.
+3. وارونگی جایگاه 5، رشته 0110111 می‌سازد.
+4. سندرم 101 دودویی یعنی 5؛ بیت 5 را اصلاح و 1011 را استخراج کنید.
+:::
+::::
+```quiz
+{
+  "id": "ch5-l09-q4",
+  "type": "numeric",
+  "answer": 5,
+  "tol": 0.000001,
+  "prompt": "اگر سندرم دودویی 101 باشد، در فرض تک‌خطا کدام جایگاه اصلاح می‌شود؟",
+  "explain": "101₂=5."
+}
+
+```quiz
+{
+  "id": "ch5-l09-q5",
+  "type": "tf",
+  "answer": false,
+  "prompt": "رمزگشای تصحیح تک‌خطای همینگ (7,4) همیشه دو خطا را تشخیص و گزارش می‌کند.",
+  "explain": "دو خطا می‌توانند سندرم یک خطای دیگر را بسازند و باعث تصحیح اشتباه شوند."
+}
+
+
+## ۵. معیارهای خطا و پیش‌بینی نظری
+:::definition[چه چیزی اندازه‌گیری می‌شود؟]
+raw BER نسبت بیت‌های کانال که وارونه شده‌اند به تعداد بیت ارسالی است. post BER نسبت بیت‌های محموله اشتباه بعد از تصحیح و حذف padding به کل بیت‌های محموله است. BLER نسبت بلوک‌های داده رمزگشایی‌شده نادرست (با احتساب padding در آخرین بلوک) به کل بلوک‌های همان روش است؛ اندازه بلوک در روش بدون حفاظت و تکرار یک و در همینگ چهار بیت است، بنابراین BLER روش‌ها واحد مقایسه یکسان ندارد. FER نسبت پیام‌های منبع است که کامل و دقیق بازیابی نشده‌اند؛ شکست تجزیه رشته نیز خطای پیام محسوب می‌شود.
+:::
+برای همینگ کامل (7,4) با رمزگشای نزدیک‌ترین کدواژه و BSC مستقل، تمام الگوهای صفر و یک وارونگی درست بازیابی می‌شوند و هیچ الگوی دو یا بیشتر به همان کدواژه برنمی‌گردد: سندرم فقط اجازه وارونگی حداکثر یک بیت می‌دهد. بنابراین
+$$P_{\rm block}=1-(1-p)^7-7p(1-p)^6.$$
+این BLER برای بلوک چهار بیتی کامل است، نه post BER و نه FER پیام. در p=0.1 حدود 0.1496944 است. تعداد بلوک‌های پیام، فشرده‌سازی و گسترش خطا در تجزیه پیشوندی روی FER اثر دارند.
+```quiz
+{
+  "id": "ch5-l09-q7",
+  "type": "mcq",
+  "answer": 2,
+  "prompt": "کدام معیار خطای بازیابی کل پیام را اندازه می‌گیرد؟",
+  "choices": [
+    "raw BER",
+    "post BER",
+    "FER"
+  ],
+  "explain": "FER سهم پیام‌هایی است که دقیقاً بازیابی نشده‌اند."
+}
+
+
+## ۶. آزمایشگاه یکپارچه و تحلیل
+فایل بیرونی noisy_pipeline.py با Python 3 (کتابخانه استاندارد) اجرا می‌شود. برای هر p=0.02 و 0.10، 500 پیام 40 نمادی با seed منبع 20261209 تولید می‌کند. هر ترکیب سه کد منبع و سه کد کانال با seed نویز 20261210 جداگانه اجرا می‌شود؛ پیام‌ها یکسان‌اند، اما به دلیل طول‌های مختلف الگوهای نویز هم‌تراز نیستند. خروجی تعداد بیت ارسالی بر نماد، raw BER، post BER، BLER و FER است. نمونه خروجی هافمن:
+| p | حفاظت | بیت ارسالی/نماد | post BER | FER |
+|---|---|---:|---:|---:|
+| 0.02 | بدون حفاظت | 1.8845 | 0.02059 | 0.790 |
+| 0.02 | تکرار | 5.6535 | 0.00109 | 0.078 |
+| 0.02 | همینگ | 3.3649 | 0.00318 | 0.126 |
+| 0.10 | بدون حفاظت | 1.8845 | 0.10109 | 0.998 |
+| 0.10 | تکرار | 5.6535 | 0.02714 | 0.886 |
+| 0.10 | همینگ | 3.3649 | 0.06599 | 0.950 |
+```chart
+{
+  "id": "ch5-l09-ch1",
+  "kind": "bar",
+  "x": [
+    "None",
+    "Rep3",
+    "Hamming"
+  ],
+  "series": [
+    {
+      "name": "خطای پیام در p=0.02",
+      "values": [
+        0.79,
+        0.078,
+        0.126
+      ]
+    },
+    {
+      "name": "خطای پیام در p=0.10",
+      "values": [
+        0.998,
+        0.886,
+        0.95
+      ]
+    }
+  ],
+  "y": {
+    "min": 0,
+    "max": 1,
+    "unit": ""
+  },
+  "caption": "زنجیره هافمن مصنوعی با seed ثابت؛ ۵۰۰ پیام ۴۰ نمادی در هر حالت.",
+  "alt": "در این شرایط تکرار بیت بیشتری مصرف کرده و خطای پیام کمتری داشته است."
+}
+
+
+::::exercise[محاسبه هزینه و انتخاب]
+برای پیام 19 بیتی، هزینه همینگ را محاسبه و با تکرار مقایسه کنید.
+```quiz
+{
+  "id": "ch5-l09-q6",
+  "type": "numeric",
+  "answer": 35,
+  "tol": 0.000001,
+  "prompt": "برای 19 بیت فشرده و همینگ (7,4)، چند بیت از کانال می‌گذرد؟",
+  "explain": "یک بیت padding، پنج بلوک چهار بیتی، 5×7=35."
+}
+
+:::hint
+ابتدا padding تا مضرب چهار را پیدا کنید.
+:::
+:::hint
+هر چهار بیت به هفت بیت تبدیل می‌شود.
+:::
+:::solution
+1. یک بیت padding اضافه می‌شود؛ پنج بلوک داریم.
+2. همینگ 35 بیت و تکرار 57 بیت می‌فرستد.
+3. در شبیه‌سازی این درس، تکرار هزینه بیشتر و FER کمتر داشته است؛ این برتری کلی یا مقایسه در نرخ برابر نیست.
+:::
+::::
+## ۷. جمع‌بندی، خطاهای رایج و منابع
+:::pitfall[نتیجه شبیه‌سازی را تعمیم ندهید]
+این مقایسه در نرخ و تعداد استفاده برابر نیست. داده مصنوعی، نویز IID، کدبوک ثابت، فراداده مطمئن و 500 پیام در هر ترکیب فرض شده‌اند. برآوردها خطای نمونه‌گیری دارند؛ تغییر seed و افزایش تعداد پیام‌ها را امتحان کنید. BER پایین تضمین FER پایین نیست و رمزگشای پیشوندی ممکن است بعد از خطا هم‌زمانی نمادها را از دست بدهد. در سامانه واقعی framing، CRC یا کد مناسب تشخیص خطا، حفاظت فراداده و محدودیت تأخیر لازم‌اند. ظرفیت شانون یک حد مجانبی است و عملکرد کدهای کوتاه حاضر را تضمین نمی‌کند.
+:::
+:::summary
+کد منبع و کانال را جدا ارزیابی کنید؛ نرخ و هزینه واقعی را همراه خطای بیت و پیام گزارش کنید. همینگ یک خطا را تصحیح می‌کند، نه دو خطا را. آزمایش کنترل‌شده مکمل تحلیل نظری است.
+:::
+```cards
+[
+  {
+    "id": "ch5-l09-c1",
+    "kind": "why",
+    "q": "تفاوت کد منبع و کانال چیست؟",
+    "a": "اولی نمایش را کوتاه می‌کند؛ دومی ساختار حفاظتی اضافه می‌کند."
+  },
+  {
+    "id": "ch5-l09-c2",
+    "kind": "apply",
+    "q": "نرخ کد همینگ (۷،۴) چیست؟",
+    "a": "۴/۷ بیت اطلاعاتی بر بیت کانال."
+  },
+  {
+    "id": "ch5-l09-c3",
+    "kind": "why",
+    "q": "سندرم چه می‌کند؟",
+    "a": "با فرض تک‌خطا محل خطا را تعیین می‌کند."
+  },
+  {
+    "id": "ch5-l09-c4",
+    "kind": "why",
+    "q": "چرا سندرم صفر تضمین سلامت نیست؟",
+    "a": "خطای چندبیتی می‌تواند کدواژه معتبر دیگری بسازد."
+  },
+  {
+    "id": "ch5-l09-c5",
+    "kind": "why",
+    "q": "BER و FER چه تفاوتی دارند؟",
+    "a": "اولی نسبت بیت‌های اشتباه و دومی نسبت پیام‌های بازیابی‌نشده است."
+  },
+  {
+    "id": "ch5-l09-c6",
+    "kind": "why",
+    "q": "هزینه سربار چه مواردی دارد؟",
+    "a": "جدول کد، فراداده طول، padding، بیت‌های حفاظتی و در صورت ارسال بسته‌بندی بایت."
+  }
+]
+
+
+منبع بررسی‌شده: [MIT 6.02، فصل ۵، بخش 5.7 و 5.7.1، نسخه ۱۸ فوریه ۲۰۱۲](https://web.mit.edu/6.02/www/s2012/handouts/5.pdf)؛ متن بخش و تصویر صفحه چاپی ۵۹ بررسی شد. قرارداد جایگاه‌های توازن از ساخت استاندارد همینگ است؛ مثال، اثبات فاصله، داده‌های شبیه‌سازی، کد و تمرین مستقلاً تألیف شده‌اند. آزمایشگاه بیرونی است و هنوز در CMS بومی نشده است.
+درس بعد: مرور و آزمون پایان فصل.
+
+@@@ en
+title: Integrated compression and noisy channel laboratory
+summary: "Compression, repetition, Hamming, BSC simulation and actual cost"
+objectives:
+  - "Implement a source-to-channel coding pipeline."
+  - "Analyze and decode repetition and Hamming codes."
+  - "Compute actual bit cost, padding, BER, BLER and FER."
+  - "Interpret the rate-reliability tradeoff in controlled experiments."
+@@@
+## 1. Source-to-receiver pipeline
+This lab generates a synthetic IID four-symbol source A,B,C,D with probabilities 0.4,0.3,0.2,0.1. Sender: source code, block alignment, channel code, BSC. Receiver: channel decoding followed by source decoding. Prerequisites: Shannon and Huffman coding, BSC, rate and capacity theorem. The educational model assumes the codebook, source symbol count and exact compressed payload length are reliably shared out of band. Transmitting these in a real system has a cost.
+:::predict[Why add redundancy after compression?]
+```quiz
+{
+  "id": "ch5-l09-q1",
+  "prompt": "Why add redundancy after compression?",
+  "choices": [
+    "To discard information",
+    "To protect against channel errors",
+    "To increase source entropy"
+  ],
+  "explain": "Source redundancy and structured channel redundancy serve different purposes."
+}
+
+:::reveal
+Compression removes statistical redundancy; channel coding adds structured redundancy for error protection.
+:::
+:::
+## 2. Source coding, actual length and packing
+::::example[Ten-symbol message]
+For the same probabilities use fixed A=00,B=01,C=10,D=11; Shannon A=00,B=01,C=100,D=1010; and Huffman A=0,B=10,C=111,D=110. Compare message AAAABBBCCD.
+:::solution
+1. Fixed length uses 20 bits.
+2. Shannon lengths 2,2,3,4 use 24 bits.
+3. Huffman lengths 1,2,3,3 use 19 bits.
+4. Theoretical entropy is about 1.84644 bits per symbol; individual message length may differ from the expected length.
+:::
+::::
+```quiz
+{
+  "id": "ch5-l09-q2",
+  "prompt": "How many bits encode AAAABBBCCD with the example Huffman code?",
+  "explain": "4×1+3×2+3×3=19."
+}
+
+
+For B payload bits, Hamming needs $u=(-B)\bmod4$ alignment bits and transmits $7(B+u)/4$ bits; repetition transmits $3B$. At B=19, u=1, Hamming sends 35 bits and repetition 57. Storing 35 bits in bytes requires five bytes; only 35 bits traverse the simulated channel, not 40. A byte-oriented protocol must count all 40 bits and metadata. The shared codebook and metadata are assumed available without transmission, not actually cost-free.
+## 3. Triple repetition and majority decision
+:::definition[Simple protection]
+Transmit each bit three times and decide by majority. Code rate is 1/3. With independent BSC flips of probability p, an error occurs when at least two bits flip:
+$$P_{\rm rep}=3p^2(1-p)+p^3=3p^2-2p^3.$$
+:::
+At p=0.1 decision error is 0.028; for p<0.5 it is less than p when 0<p<0.5. The improvement costs triple length and assumes independent noise; burst errors need not obey it.
+Activity: change crossover percent and observe decision error: :num[10]{#fliprate min=0 max=50 step=1} → :out{e="3*(fliprate/100)^2-2*(fliprate/100)^3" digits=5}. Predict p=0 and p=0.5. Enter 10 to reset; the formula above is the static fallback.
+```quiz
+{
+  "id": "ch5-l09-q3",
+  "prompt": "At p=0.1 what is the repetition-three majority error probability?",
+  "explain": "3p²(1−p)+p³=0.028."
+}
+
+
+## 4. Hamming(7,4) and syndrome
+:::definition[Linear structure]
+Arithmetic is over the binary field, with XOR addition. Positions 1,2,4 carry even parity and 3,5,6,7 carry data. Column j of parity-check matrix H is the three-bit representation of j ordered least-significant to most-significant. A valid word satisfies $Hc^T=0$; received syndrome is $s=Hr^T$. Numerically it equals the XOR of all positions whose bits are one.
+:::
+:::proof[Distance and correction]
+Columns 1,2,4 are independent, so H has rank 3 and nullity 4. All columns are nonzero and distinct, so no nonzero codeword has weight one or two. Columns 1,2,3 XOR to zero, exhibiting weight three; minimum distance is exactly 3. A single error at j produces syndrome column j, and flipping that bit restores the word. Two errors at i,j produce syndrome i XOR j, pointing elsewhere; a single-error decoder miscorrects. Checking syndrome without correction detects up to two errors; reliably distinguishing double errors while correcting single errors needs another structure such as extended Hamming(8,4) with overall parity.
+:::
+::::example[Send data 1011]
+Place data at positions 3,5,6,7:
+:::solution
+1. Data bits are 1,0,1,1 and XOR of the one-valued indices is 2.
+2. Set parity position 2 to one; codeword is 0110011.
+3. Flip position 5 to receive 0110111.
+4. Binary syndrome 101 is 5; correct position 5 and extract 1011.
+:::
+::::
+```quiz
+{
+  "id": "ch5-l09-q4",
+  "prompt": "If the syndrome is binary 101, which position is corrected under the single-error assumption?",
+  "explain": "101₂=5."
+}
+
+```quiz
+{
+  "id": "ch5-l09-q5",
+  "prompt": "The Hamming(7,4) single-error-correcting decoder always detects and reports double errors.",
+  "explain": "Two flips can mimic another single-error syndrome and cause miscorrection."
+}
+
+
+## 5. Error metrics and theoretical predictions
+:::definition[What is measured?]
+Raw BER is flipped channel bits divided by transmitted bits. Post BER is erroneous payload bits after decoding and removing padding divided by payload bits. BLER is incorrect decoded data blocks (including final padding) divided by blocks for that scheme; block size is one for none and repetition, four for Hamming, so BLER does not have identical comparison units across schemes. FER is the fraction of source messages not recovered exactly; parsing failure counts as message error.
+:::
+For perfect Hamming(7,4) with nearest-codeword decoding and independent BSC, all zero- and one-flip masks decode correctly and no mask of two or more flips restores the original: syndrome correction flips at most one bit. Hence
+$$P_{\rm block}=1-(1-p)^7-7p(1-p)^6.$$
+This is BLER for a complete four-bit block, not post BER or source-message FER. At p=0.1 it is about 0.1496944. Message block count, compression and propagation of prefix-parsing errors affect FER.
+```quiz
+{
+  "id": "ch5-l09-q7",
+  "prompt": "Which metric measures failure to recover the entire source message?",
+  "choices": [
+    "raw BER",
+    "post BER",
+    "FER"
+  ],
+  "explain": "FER is the fraction of messages not recovered exactly."
+}
+
+
+## 6. Integrated lab and analysis
+Run external noisy_pipeline.py using Python 3 standard library. For each p=0.02 and 0.10, generate 500 forty-symbol messages with source seed 20261209. Run each of three source codes and three channel codes separately with noise seed 20261210; messages match but differing lengths prevent aligned noise masks. Output transmitted bits per symbol, raw BER, post BER, BLER and FER. Huffman sample:
+| p | Protection | TX bits/symbol | post BER | FER |
+|---|---|---:|---:|---:|
+| 0.02 | None | 1.8845 | 0.02059 | 0.790 |
+| 0.02 | Repetition | 5.6535 | 0.00109 | 0.078 |
+| 0.02 | Hamming | 3.3649 | 0.00318 | 0.126 |
+| 0.10 | None | 1.8845 | 0.10109 | 0.998 |
+| 0.10 | Repetition | 5.6535 | 0.02714 | 0.886 |
+| 0.10 | Hamming | 3.3649 | 0.06599 | 0.950 |
+```chart
+{
+  "id": "ch5-l09-ch1",
+  "x": [
+    "None",
+    "Rep3",
+    "Hamming"
+  ],
+  "series": [
+    {
+      "name": "Frame error at p=0.02"
+    },
+    {
+      "name": "Frame error at p=0.10"
+    }
+  ],
+  "caption": "Seeded synthetic Huffman pipeline; 500 frames of 40 symbols per condition.",
+  "alt": "Repetition uses more channel bits and has lower observed frame error in these conditions."
+}
+
+
+::::exercise[Compute cost and choose]
+For a 19-bit payload calculate Hamming cost and compare with repetition.
+```quiz
+{
+  "id": "ch5-l09-q6",
+  "prompt": "For a 19-bit compressed payload protected by Hamming(7,4), how many channel bits are sent?",
+  "explain": "One padding bit, five four-bit blocks, 5×7=35."
+}
+
+:::hint
+First align to a multiple of four.
+:::
+:::hint
+Each four bits becomes seven.
+:::
+:::solution
+1. Add one padding bit; there are five blocks.
+2. Hamming sends 35 bits and repetition sends 57.
+3. In this experiment repetition costs more and has lower FER; this is not universal dominance or a same-rate comparison.
+:::
+::::
+## 7. Summary, misconceptions and references
+:::pitfall[Do not overgeneralize simulation]
+The schemes are not compared at equal rates or channel uses. Assumptions: synthetic data, IID noise, fixed codebooks, reliable metadata and 500 messages per combination. Estimates have sampling error; vary seeds and increase frame counts. Low BER does not guarantee low FER, and prefix decoding can lose symbol synchronization. Real systems need framing, CRC or suitable error detection, metadata protection and latency constraints. Shannon capacity is asymptotic and does not guarantee the performance of these short codes.
+:::
+:::summary
+Evaluate source and channel codes separately; report real cost alongside bit and message errors. Hamming corrects one error, not two. Controlled experiments complement theoretical analysis.
+:::
+```cards
+[
+  {
+    "id": "ch5-l09-c1",
+    "q": "How do source and channel codes differ?",
+    "a": "One shortens representation; the other adds protective structure."
+  },
+  {
+    "id": "ch5-l09-c2",
+    "q": "What is the Hamming(7,4) code rate?",
+    "a": "4/7 information bits per channel bit."
+  },
+  {
+    "id": "ch5-l09-c3",
+    "q": "What does the syndrome do?",
+    "a": "Locates an error under the single-error assumption."
+  },
+  {
+    "id": "ch5-l09-c4",
+    "q": "Why does zero syndrome not guarantee correctness?",
+    "a": "Multiple flips can yield another valid codeword."
+  },
+  {
+    "id": "ch5-l09-c5",
+    "q": "How do BER and FER differ?",
+    "a": "One counts erroneous bits, the other failed messages."
+  },
+  {
+    "id": "ch5-l09-c6",
+    "q": "What overhead must be accounted for?",
+    "a": "Codebook, length metadata, padding, protection bits and byte padding if transmitted."
+  }
+]
+
+
+Source inspected: [MIT 6.02, chapter 5, sections 5.7 and 5.7.1, revision 18 February 2012](https://web.mit.edu/6.02/www/s2012/handouts/5.pdf); section text and printed page 59 image inspected. Parity positions follow the standard construction; the example, distance proof, simulation data, code and exercises are independently authored. The external lab is not a native CMS lab.
+Next: chapter review and assessment.
