@@ -1,0 +1,11 @@
+# Continuation / Information Theory — chapter 05 lesson 03
+Date: 2026-12-09; PR #48; base 02b403fc5e4e7c63dbb28b01da6694311c4c33df.
+Lesson shannon-coding-and-entropy-bound, 55 min, 7 steps per language, 7 quizzes, 6 cards, one comparison chart, numeric block-bound activity, external Python lab.
+Sources: Ben Lynn, Stanford Symbol Codes, Gibb’s inequality and Limits of compression, HTML read 2026-12-09 (https://crypto.stanford.edu/~blynn/pr/symbol.html); Cosma Shalizi, CMU Lecture 9, Coding interpretation of entropy and deterministic-source discussion, HTML read same date (https://www.stat.cmu.edu/~cshalizi/dm/20/lectures/09/lecture-09.html). Scope explicitly restricted to UD; singleton convention, block derivation and examples authored independently. Another candidate (fhfarnoud.github.io/moi/compression.html) inaccessible and not used.
+Self-check: KL decomposition, equality conditions, ceiling construction, block bound and examples checked analytically. H(0.5,0.3,0.2)=1.4854752972273344; FA/EN seven steps, box order, fence/card IDs and answer types/ranges checked programmatically. native renderer, independent review, full repository validation/build, CMS dry run and publication pending.
+Next: huffman-coding — greedy merge, sibling/exchange and reduction proof, ties, complexity, decode and edge cases. Earlier chapters remain unreconciled; no promotion or operational change.
+
+## Observed runtime and combined draft QA
+- Python 3 execution succeeded. Both local files matched the repository Git blob hashes: shannon_codes.py 051a044df7f89fc3623debd5a34cf69f4cf70844; kraft_codes.py c6734591646573c3ca0a4a96e5cf3322306bb261.
+- Five explicit distributions (including zero-probability and singleton support), one two-symbol block with mean 31/16, 2016 rational binary distributions (denominators 2–64, repeated reduced fractions included), three invalid distributions and two invalid block sizes passed.
+- Combined chapter at 316895af5d6b2997cc8946df7f4be77e14a50788: all three bilingual lesson step counts, box orders, parsed JSON fence IDs and plan slugs agree; no duplicate fence/card IDs. Lab limits clarified in both languages: 64-bit words, at most 16 symbols per block and 4096 possible block states. These are implementation caps, not theorem assumptions.
