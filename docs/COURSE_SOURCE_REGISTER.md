@@ -220,3 +220,11 @@ Original formative assessment and rubric, not a standardized instrument. [Review
 - [scikit-learn StandardScaler](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html): HTML inspected.
 - [PyTorch numerical accuracy](https://docs.pytorch.org/docs/2.15/notes/numerical_accuracy.html): HTML inspected.
 [Review](../curriculum/drafts/numerical-methods/review/CH07.md).
+
+## Mathematical Optimization ch1 source update (2026-12-09)
+- [Official book page](https://web.stanford.edu/~boyd/cvxbook/): opened; full book PDF unavailable, copyright retained by publisher.
+- [Stanford revised slides](https://web.stanford.edu/class/ee364a/lectures/problems.pdf): relevant PDF text inspected; slide images 4.2 and 4.16 inspected; other requested screenshots failed.
+- [Stanford SEE lecture 5](https://see.stanford.edu/materials/lsocoee364a/transcripts/ConvexOptimizationI-Lecture05.html): HTML retrieved; transcript artifacts noted.
+- [SciPy linprog](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html): HTML 1.18.0 retrieved; tested runtime 1.17.0.
+- [Optimization for Decision Science](https://ndcbe.github.io/optimization/notebooks/6/optimality/) and [IITM EE5121](https://ee.iitm.ac.in/~uday/notes/opt/uo.html): indexed excerpts only, full pages inaccessible. Independently derived arguments.
+[CH01 review](../curriculum/drafts/mathematical-optimization/review/CH01.md).

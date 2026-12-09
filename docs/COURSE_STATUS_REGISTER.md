@@ -137,3 +137,6 @@ Parent 5ff65cdce4d5261bcf027079e6eec5bd266a37bb. Eight new bilingual lessons, cu
 
 ## Continuation — Numerical methods final chapter (2026-12-08)
 Parent 719ed1c4d3745995a56b33fc77d2d3ee98499481. Nine new bilingual lessons including capstone and cumulative exam; all seven chapters, 53 lessons, 2805 minutes, 222 quizzes, 47 widgets, 156 cards per locale, 146 terms. Full structural inventory checked. Standalone CPU lab tested; independent review, browser QA, native lab registration and release pending. Next Mathematical Optimization ch1. No operational change.
+
+## Continuation — Mathematical Optimization ch1 (2026-12-09)
+Parent 276c83c07bf54667565283daf858e8fadb80be2a. Seven original bilingual lessons (365 minutes), 28 quizzes, 6 plots, 21 cards per locale, 27 terms; independent CPU solver lab executed. Canonical prerequisites unchanged. Planned catalog status retained. Next ch2. No promotion or settings changes.

@@ -60,3 +60,5 @@ Numerical Methods ch5 authored: eight lessons (36 cumulative); next ch6 initial-
 Numerical Methods ch6 authored: eight lessons (44 cumulative); next ch7 stable-softmax-and-logsumexp.
 
 Numerical Methods all seven chapters authored (53 lessons); structural audit and final assessment registered. Next planned authoring: Mathematical Optimization ch1; no promotion yet.
+
+Mathematical Optimization ch1 authored: [draft](../../drafts/mathematical-optimization/README.md), seven bilingual lessons. Next ch2 convex-sets-and-convex-combinations. Prior drafts' release gates remain open.

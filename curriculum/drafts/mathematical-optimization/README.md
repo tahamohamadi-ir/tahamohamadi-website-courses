@@ -1,7 +1,5 @@
 # Mathematical Optimization / بهینه‌سازی ریاضی
 
-**Planning scaffold — no lessons authored or published.**
+Draft only, not a CMS course. [Canonical plan](../../planned-courses/mathematical-optimization/course-plan.json). Prerequisites: Linear Algebra and Calculus; Numerical Methods recommended, not an added hard prerequisite.
 
-Canonical course specification: [course plan](../../planned-courses/mathematical-optimization/course-plan.json). Chapter workspaces: [planned chapters](../../planned-courses/mathematical-optimization/chapters/).
-
-Use [AUTHORING](../../../AUTHORING.md) and [quality gates](../../../standards/QUALITY-GATES.md). Draft actual bilingual LMD in chapters/ only after verifying sources and defining lesson outlines. Do not add a course.json until there is actual content. Do not promote to courses/ until release gates pass. No university endorsement is implied.
+Chapter 1: seven bilingual lessons. [Content](chapters/01-objectives-and-constraints.lmd) · [Review](review/CH01.md) · [Lab](labs/CH01-MODEL.py) · [Guide](labs/CH01-MODEL.md). Chapters 2–6 planned. Next: `convex-sets-and-convex-combinations`. Independent scientific and bilingual review, browser QA and publication pending.
