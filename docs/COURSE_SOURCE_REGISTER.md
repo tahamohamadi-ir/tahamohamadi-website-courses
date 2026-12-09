@@ -249,3 +249,10 @@ PDF screenshots failed for Stanford and CMU; no figures copied. CMU notes not fo
 - [Cornell CS4787 Slides8](https://www.cs.cornell.edu/courses/cs4787/2021sp/notebooks/Slides8.html): HTML momentum recurrence and analysis inspected.
 - [UW-Madison CS726 lectures 9–10](https://pages.cs.wisc.edu/~yudongchen/cs726_sp23/Lecture_9_10_accelerated_GD.pdf): PDF text and pages 1–2 screenshots; confirmed beta formula against screenshot. Original examples and code; no copied figures.
 - [Stanford revised unconstrained slides](https://web.stanford.edu/class/ee364a/lectures/unconstrained.pdf): PDF text and line-search screenshot inspected as corroboration.
+
+## Mathematical Optimization ch4 sources (2026-12-09)
+- [Stanford Duality](https://web.stanford.edu/class/ee364a/lectures/duality.pdf): PDF text, screenshots 12/22 (zero-based) inspected.
+- [Stanford Convex sets](https://web.stanford.edu/class/ee364a/lectures/sets.pdf): separation screenshot index 23.
+- [Stanford Convex functions](https://web.stanford.edu/class/ee364a/lectures/functions.pdf): conjugate screenshot index 37.
+- [UW PGD](https://pages.cs.wisc.edu/~yudongchen/cs726_sp24/Lecture_15_projected_gradient.pdf): PDF text retrieved, screenshot unavailable.
+- [SciPy minimize](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html): HTML retrieved, runtime 1.17.0. Original teaching materials. [CH04 review](../curriculum/drafts/mathematical-optimization/review/CH04.md).
