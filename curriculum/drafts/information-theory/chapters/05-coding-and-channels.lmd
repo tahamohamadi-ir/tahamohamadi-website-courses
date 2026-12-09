@@ -1,0 +1,586 @@
+@@@ bundle
+version: 2
+course: information-theory
+@@@
+@@@ chapter
+slug: coding-and-channels
+position: 5
+source_ref: "MIT 6.441 (2016), section 6.2; Stanford Data Compression HW1 Q3"
+@@@
+@@@ fa
+title: کدگذاری و کانال
+summary: "کدگذاری منبع و ارتباط آن با انتقال اطلاعات"
+@@@
+@@@ en
+title: Coding and channels
+summary: "Source coding and its relation to information transmission"
+@@@
+@@@ lesson
+slug: source-codes-and-unique-decodability
+chapter: coding-and-channels
+minutes: 45
+source_ref: "MIT 6.441 (2016), section 6.2; Stanford Data Compression HW1 Q3"
+concepts: [codeword, unique-decodability, prefix-free, expected-code-length]
+requires: []
+@@@
+@@@ fa
+title: کدهای منبع و رمزگشایی یکتا
+summary: "طبقه‌بندی کدها، طول متوسط، اثبات یکتایی و آزمون پسوندی"
+objectives:
+  - "کد منبع و بسط الحاقی آن را تعریف کنید."
+  - "کد نامنفرد، یکتا و پیشوندی را متمایز کنید."
+  - "برخورد رمزگشایی را بسازید یا نبود آن را با آزمون پسوندی اثبات کنید."
+  - "طول متوسط و صرفه‌جویی نسبت به کد ثابت را محاسبه کنید."
+@@@
+## ۱. مسئله و پیش‌نیاز
+فرض کنید یک حسگر سه وضعیت A، B و C تولید می‌کند. فرستنده برای هر وضعیت چند بیت می‌فرستد؛ گیرنده فقط رشته پیوسته بیت‌ها و پایان پیام را دارد، نه مرز نمادها. آیا می‌توان تعداد بیت‌ها را کم کرد و همچنان پیام را دقیق بازیابی کرد؟ این درس درباره فشرده‌سازی بدون اتلاف در کانال بی‌خطاست؛ تصحیح خطا، کد بلوکی کانال و امنیت در دامنه آن نیستند. پیش‌نیاز: رشته، تابع یک‌به‌یک، احتمال گسسته و امید ریاضی. آنتروپی در درس‌های قبلی فصل‌های دوره معرفی می‌شود.
+
+:::predict[پیش از خواندن تعریف، پاسخ را حدس بزنید]
+```quiz
+{
+  "id": "ch5-l01-q1",
+  "type": "mcq",
+  "prompt": "با A=0، B=01، C=1، رشته 01 چگونه خوانده می‌شود؟",
+  "choices": [
+    "فقط B",
+    "فقط AC",
+    "هم B و هم AC"
+  ],
+  "explain": "هر دو پیام یک رشته بیت می‌سازند.",
+  "answer": 2
+}
+```
+:::reveal
+شناخت کدواژه به تنهایی با تشخیص مرز آن در یک رشته پیوسته فرق دارد.
+:::
+:::
+
+## ۲. مدل ریاضی و چهار کلاس کد
+:::definition[نگاشت منبع]
+برای الفبای متناهی و ناتهی $\mathcal X$ و الفبای دودویی $\mathcal D=\{0,1\}$، کد منبع تابع $c:\mathcal X\to\mathcal D^+$ است. در این درس کدواژه تهی مجاز نیست. $\mathcal D^+$ رشته‌های متناهی با طول مثبت و $\mathcal X^*$ رشته‌های متناهی شامل رشته تهی را نشان می‌دهد. بسط کد روی پیام‌ها با الحاق تعریف می‌شود:
+$$c^*(x_1\cdots x_n)=c(x_1)\cdots c(x_n),\quad c^*(\epsilon)=\epsilon.$$
+:::
+کد نامنفرد (non-singular) یعنی خود $c$ یک‌به‌یک است. کد با رمزگشایی یکتا (UD) یعنی $c^*$ یک‌به‌یک است، حتی برای پیام‌هایی با تعداد نماد متفاوت. کد پیشوندی یعنی برای هر دو نماد متمایز، کدواژه یکی پیشوند دیگری نیست. کد با طول ثابت یعنی همه کدواژه‌ها طول مثبت یکسان دارند؛ اگر نامنفرد هم باشد، پیشوندی است.
+
+| نوع | نمونه کدواژه‌های A,B,C | نتیجه |
+|---|---|---|
+| طول ثابت نامنفرد | 00, 01, 10 | پیشوندی |
+| پیشوندی متغیر | 0, 10, 11 | یکتا |
+| یکتا ولی غیرپیشوندی | 0, 01, 11 | نیازمند نگاه به جلو یا پایان |
+| نامنفرد ولی مبهم | 0, 01, 10 | 010 دو تجزیه دارد |
+| منفرد | 0, 0, 1 | حتی تک‌نماد مبهم |
+
+:::proof[چرا هر کد پیشوندی یکتا است؟]
+فرض کنید دو پیام متفاوت رشته یکسان بسازند. کدواژه‌های مشترک آغازین را حذف کنید. اگر هر دو پیام هنوز نماد داشته باشند، نخستین کدواژه‌های متفاوت باید در ابتدای یک رشته مشترک قرار گیرند؛ پس کوتاه‌تر پیشوند بلندتر است (یا در طول مساوی یکسان‌اند). هر دو با شرط پیشوندی ناسازگارند. اگر تنها یکی از پیام‌ها تمام شده باشد، پیام دیگر دست‌کم یک کدواژه ناتهی دارد و نمی‌تواند همان رشته را بسازد. پس دو پیام متفاوت نمی‌توانند یک خروجی بسازند.
+:::
+
+## ۳. مثال و شکل: دو تجزیه یک پیام
+:::example[کد A=0، B=01، C=10]
+رشته 010 را بخوانید. با انتخاب A در ابتدا، 10 باقی می‌ماند و پیام AC است. با انتخاب B در ابتدا، 0 باقی می‌ماند و پیام BA است. هر دو پیام دقیقاً 010 می‌سازند. بنابراین نامنفرد بودن کد برای فشرده‌سازی یک جریان کافی نیست.
+:::
+```diagram
+{
+  "id": "ch5-l01-g1",
+  "view": [
+    -0.5,
+    6.5,
+    -0.5,
+    4.5
+  ],
+  "items": [
+    {
+      "text": "010",
+      "at": [
+        3,
+        4
+      ]
+    },
+    {
+      "segment": [
+        [
+          3,
+          3.8
+        ],
+        [
+          1.5,
+          2.7
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          3,
+          3.8
+        ],
+        [
+          4.5,
+          2.7
+        ]
+      ]
+    },
+    {
+      "text": "0 | 10",
+      "at": [
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "text": "01 | 0",
+      "at": [
+        4.5,
+        2.5
+      ]
+    },
+    {
+      "segment": [
+        [
+          1.5,
+          2.2
+        ],
+        [
+          1.5,
+          1.2
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          4.5,
+          2.2
+        ],
+        [
+          4.5,
+          1.2
+        ]
+      ]
+    },
+    {
+      "text": "AC",
+      "at": [
+        1.5,
+        0.9
+      ]
+    },
+    {
+      "text": "BA",
+      "at": [
+        4.5,
+        0.9
+      ]
+    }
+  ],
+  "caption": "دو مسیر تجزیه برای کد A=0، B=01، C=10",
+  "alt": "رشته 010 از دو مسیر به AC و BA تبدیل می‌شود."
+}
+```
+
+:::pitfall[یک پاسخ برای یک ورودی کافی نیست]
+رشته 00 در همین کد فقط AA است، اما کد به دلیل برخورد 010 یکتا نیست. رشته 1 نیز هیچ تجزیه کاملی ندارد. UD درباره رشته‌های معتبر است، نه الزام به پوشش تمام رشته‌های دودویی.
+:::
+```quiz
+{
+  "id": "ch5-l01-q3",
+  "type": "tf",
+  "prompt": "اگر یک رشته بیت تنها یک تجزیه داشته باشد، کل کد الزاماً رمزگشایی یکتا دارد.",
+  "explain": "تعریف برای همه پیام‌های متناهی است، نه فقط یک نمونه.",
+  "answer": false
+}
+```
+
+## ۴. اندازه‌گیری هزینه کد
+طول $\ell(x)=|c(x)|$ تعداد بیت‌های کدواژه است. برای احتمال‌های $p(x)$، طول متوسط:
+$$L=E[\ell(X)]=\sum_{x\in\mathcal X}p(x)\ell(x).$$
+در کد پیشوندی A=0، B=10، C=11 با احتمال‌های 0.6، 0.3، 0.1، داریم $L=0.6+0.6+0.2=1.4$ بیت بر نماد. کد ثابت دو بیتی به طور متوسط 2 بیت مصرف می‌کند؛ صرفه‌جویی متوسط 0.6 بیت بر نماد یا 30 درصد نسبت به 2 بیت است. این محاسبه سربار جدول، طول پیام، بسته‌بندی و انتقال را شامل نمی‌شود.
+فعالیت: احتمال A را از :num[60]{#pa min=0 max=100 step=5} درصد تغییر دهید؛ احتمال کل B و C برابر $1-p(A)$ است و هر دو طول 2 دارند. طول متوسط :out{e="2-pa/100" digits=2} بیت بر نماد است. پیش‌بینی کنید با افزایش فراوانی A چه رخ می‌دهد. برای بازنشانی مقدار 60 را وارد کنید؛ در حالت بدون تعامل از $L=2-p(A)$ استفاده کنید.
+```quiz
+{
+  "id": "ch5-l01-q2",
+  "type": "numeric",
+  "prompt": "با احتمال‌های 0.6، 0.3، 0.1 و طول‌های 1، 2، 2، طول متوسط چند بیت است؟",
+  "explain": "0.6 + 0.6 + 0.2 = 1.4",
+  "answer": 1.4,
+  "tol": 0.000001
+}
+```
+
+## ۵. آزمون متناهی Sardinas–Patterson
+برای یک مجموعه متناهی کدواژه ناتهی و متمایز $W$، تعریف کنید $U^{-1}V=\{s:us=v,\ u\in U,v\in V\}$. پسوندهای اولیه و تکرار:
+$$S_1=(W^{-1}W)\setminus\{\epsilon\},\qquad S_{k+1}=W^{-1}S_k\cup S_k^{-1}W.$$
+اگر $\epsilon$ در مجموعه‌ای ظاهر شود، کد مبهم است. معادل عملی: اگر $S_k$ با $W$ اشتراک داشته باشد، مرحله بعد به رشته تهی می‌رسد. اگر مجموعه تهی یا مجموعه‌ای قبلاً دیده‌شده بدون برخورد حاصل شود، کد یکتا است.
+:::proof[دلیل درستی و توقف]
+دو دنباله متفاوت را از چپ مقایسه کنید و کدواژه‌های آغازین یکسان را حذف کنید. اگر امکان برابری خروجی باشد، یکی از دو کدواژه نخست پیشوند دیگری است و بخش اضافه یک عضو $S_1$ می‌شود. در هر گام، برای جبران بخش اضافه یک کدواژه به طرف کوتاه‌تر می‌افزاییم. اگر یکی پیشوند دیگری باشد، دقیقاً یکی از دو عملیات پسوندی بالا حاصل می‌شود؛ اگر قابل مقایسه نباشند آن مسیر حذف می‌شود. رسیدن به رشته تهی دو پیام متفاوت با خروجی برابر می‌سازد. برعکس، هر برخورد متناهی با همین مقایسه تا تهی دنبال می‌شود. تمام پسوندهای ناتهی ایجادشده پسوند حقیقی یکی از کدواژه‌ها هستند، پس تعدادشان متناهی است. مجموعه‌های ممکن نیز متناهی‌اند؛ تکرار مجموعه بدون برخورد یعنی هیچ مسیر تازه‌ای در آینده ایجاد نمی‌شود.
+:::
+مثال مثبت: $W=\{0,01,11\}$، $S_1=\{1\}$ و $S_2=\{1\}$؛ هیچ اشتراکی با W ندارد. مثال منفی: $W=\{0,01,10\}$، $S_1=\{1\}$، $S_2=\{0\}$ و چون $0\in W$، $S_3$ شامل رشته تهی است. برخورد متناظر 010 است.
+```quiz
+{
+  "id": "ch5-l01-q4",
+  "type": "mcq",
+  "prompt": "برای کد {0, 01, 11} مجموعه پسوند اولیه {1} است. مرحله بعد چیست؟",
+  "choices": [
+    "تهی",
+    "{1}",
+    "{0}"
+  ],
+  "explain": "فقط 1 پیشوند 11 است و پسوند 1 تکرار می‌شود؛ هیچ برخوردی با کدواژه نیست.",
+  "answer": 1
+}
+```
+
+```quiz
+{
+  "id": "ch5-l01-q5",
+  "type": "mcq",
+  "prompt": "کد {0, 01, 10} چرا یکتا نیست؟",
+  "choices": [
+    "010 دو تجزیه دارد",
+    "همه طول‌ها برابرند",
+    "هیچ رشته‌ای رمزگشایی نمی‌شود"
+  ],
+  "explain": "010 = 0|10 = 01|0.",
+  "answer": 0
+}
+```
+
+## ۶. تمرین مستقل و آزمایش
+پیش‌بینی کنید کدام کدها در آزمایش بیرونی Python یکتا هستند: {00,01,10}، {0,01,11}، {0,01,10} و کد دارای دو کدواژه یکسان. فایل آزمایش در پوشه labs دوره قرار می‌گیرد؛ این فعالیت هنوز آزمایشگاه بومی CMS نیست. برای تمرین دستی، یک جدول پسوندها بسازید و تا برخورد یا تکرار پیش بروید. بررسی محدود رشته‌ها شاهد نقض می‌دهد، اما برای اثبات یکتایی کافی نیست.
+```quiz
+{
+  "id": "ch5-l01-q6",
+  "type": "tf",
+  "prompt": "در یک کد با طول ثابت مثبت، اگر کدواژه‌ها متمایز باشند، رمزگشایی یکتا است.",
+  "explain": "مرزها با طول ثابت تعیین می‌شوند و هر بلوک فقط یک نماد دارد.",
+  "answer": true
+}
+```
+
+::::exercise[تمرین ترکیبی]
+برای کد A=00، B=01، C=1، پیام CAB را کدگذاری و سپس بدون جداکننده رمزگشایی کنید. توضیح دهید چرا کد پیشوندی است.
+:::hint
+ابتدا کدواژه هر نماد را جداگانه بنویسید.
+:::
+:::hint
+از ابتدای رشته تا نخستین کدواژه کامل پیش بروید.
+:::
+:::solution
+1. پیام CAB به 1|00|01 تبدیل می‌شود.
+2. رشته 10001 از چپ به 1، 00 و 01 تقسیم می‌شود.
+3. هیچ یک از 00، 01، 1 پیشوند دیگری نیست؛ پس تجزیه یکتا است.
+:::
+::::
+## ۷. جمع‌بندی، مرور و منابع
+:::summary
+نامنفرد بودن مربوط به تک نماد؛ یکتایی مربوط به همه پیام‌های متناهی؛ پیشوندی بودن شرط کافی برای یکتایی است. طول متوسط را با احتمال‌ها بسنجید، نه صرفاً میانگین حسابی طول‌ها. آزمون پسوندی یکتایی را برای کد متناهی تعیین می‌کند.
+:::
+واژه‌نامه: codeword = کدواژه؛ concatenation = الحاق؛ uniquely decodable = دارای رمزگشایی یکتا؛ prefix-free = پیشوندی؛ residual suffix = پسوند باقی‌مانده.
+```cards
+[
+  {
+    "id": "ch5-l01-c1",
+    "kind": "why",
+    "q": "چرا متمایز بودن کدواژه‌ها کافی نیست؟",
+    "a": "مرزهای کدواژه در رشته پیوسته ممکن است مبهم باشند."
+  },
+  {
+    "id": "ch5-l01-c2",
+    "kind": "why",
+    "q": "شرط رسمی رمزگشایی یکتا چیست؟",
+    "a": "یک‌به‌یک بودن نگاشت الحاق روی همه پیام‌های متناهی."
+  },
+  {
+    "id": "ch5-l01-c3",
+    "kind": "why",
+    "q": "تکرار مجموعه پسوند بدون برخورد چه می‌گوید؟",
+    "a": "آزمون متناهی به چرخه امن رسیده و کد یکتا است."
+  },
+  {
+    "id": "ch5-l01-c4",
+    "kind": "why",
+    "q": "طول متوسط چه واحدی دارد؟",
+    "a": "بیت بر نماد منبع."
+  },
+  {
+    "id": "ch5-l01-c5",
+    "kind": "why",
+    "q": "آیا کد پیشوندی برای تصحیح خطای کانال کافی است؟",
+    "a": "خیر؛ این ویژگی فقط مرزبندی بدون خطا را تضمین می‌کند."
+  }
+]
+```
+
+منابع بررسی‌شده: [MIT 6.441, Polyanskiy و Wu، 2016، §6.2](https://www.ocw.mit.edu/courses/6-441-information-theory-spring-2016/resources/mit6_441s16_chapter_6/) (متن استخراج‌شده، صفحات چاپی 72–73؛ تصویر صفحات در دسترس نبود)؛ [Stanford Data Compression، HW1، Q3](https://stanforddatacompressionclass.github.io/notes/homeworks/HW1.html) (تعریف یکتایی و ارتباط با طول کد). آزمون پسوندی: صورت‌بندی مقاله [On the set of uniquely decodable codes with a given sequence of code word lengths](https://www.sciencedirect.com/science/article/pii/S0012365X16302710) در نمایه جست‌وجو مشاهده شد، متن کامل در دسترس نبود؛ اثبات و مثال‌های این درس مستقل تألیف شده‌اند.
+درس بعد: Prefix Codes and Kraft–McMillan Inequality.
+
+@@@ en
+title: Source codes and unique decodability
+summary: "Code classes, mean length, proof of unique decoding and residual test"
+objectives:
+  - "Define a source code and its concatenation extension."
+  - "Distinguish non-singular, uniquely decodable and prefix-free codes."
+  - "Construct a decoding collision or prove its absence with the residual test."
+  - "Compute expected length and savings against a fixed-length code."
+@@@
+## 1. Motivation and prerequisites
+Suppose a sensor produces three states A, B and C. The sender transmits bits for each state; the receiver sees a continuous bit string and its endpoint, not symbol boundaries. Can we use fewer bits and still recover the message exactly? We study lossless coding over an error-free channel, not channel error correction, channel block codes or security. Prerequisites: strings, injective functions, discrete probability and expectation. Entropy is introduced in earlier chapters of the course.
+
+:::predict[Predict before reading the definition]
+```quiz
+{
+  "id": "ch5-l01-q1",
+  "prompt": "With A=0, B=01, C=1, how can 01 be read?",
+  "choices": [
+    "Only B",
+    "Only AC",
+    "Both B and AC"
+  ],
+  "explain": "Both messages produce the same bit string."
+}
+```
+:::reveal
+Recognizing a codeword is different from locating its boundary in a continuous stream.
+:::
+:::
+
+## 2. Mathematical model and four code classes
+:::definition[Source mapping]
+For a finite nonempty source alphabet $\mathcal X$ and binary alphabet $\mathcal D=\{0,1\}$, a source code is a function $c:\mathcal X\to\mathcal D^+$. Empty codewords are excluded here. $\mathcal D^+$ denotes finite strings of positive length, and $\mathcal X^*$ denotes finite strings including the empty string. Extend the code to messages by concatenation:
+$$c^*(x_1\cdots x_n)=c(x_1)\cdots c(x_n),\quad c^*(\epsilon)=\epsilon.$$
+:::
+A non-singular code has injective $c$. A uniquely decodable (UD) code has injective $c^*$, including for messages with different numbers of symbols. A prefix-free code has no codeword of one symbol that is a prefix of the codeword of a distinct symbol. A fixed-length code assigns the same positive length to every codeword; if it is also non-singular, it is prefix-free.
+
+| Class | Example codewords for A,B,C | Result |
+|---|---|---|
+| Non-singular fixed-length | 00, 01, 10 | Prefix-free |
+| Variable-length prefix-free | 0, 10, 11 | UD |
+| UD, not prefix-free | 0, 01, 11 | Requires look-ahead or an endpoint |
+| Non-singular but ambiguous | 0, 01, 10 | 010 has two parses |
+| Singular | 0, 0, 1 | Even a single symbol is ambiguous |
+
+:::proof[Why every prefix-free code is UD]
+Suppose two distinct messages produce the same bit string. Cancel their common initial codewords. If both messages still have symbols, their first distinct codewords begin the same remaining string, so the shorter is a prefix of the longer (or equal-length words coincide). Both contradict prefix-freeness. If only one message has ended, the other contains at least one nonempty codeword and cannot produce the same string. Thus distinct messages cannot have identical encodings.
+:::
+
+## 3. Example and figure: two parses of one message
+:::example[Code A=0, B=01, C=10]
+Read 010. Choosing A first leaves 10, giving AC. Choosing B first leaves 0, giving BA. Both encode to 010. Non-singularity alone is therefore insufficient for compressing a stream.
+:::
+```diagram
+{
+  "id": "ch5-l01-g1",
+  "view": [
+    -0.5,
+    6.5,
+    -0.5,
+    4.5
+  ],
+  "items": [
+    {
+      "text": "010",
+      "at": [
+        3,
+        4
+      ]
+    },
+    {
+      "segment": [
+        [
+          3,
+          3.8
+        ],
+        [
+          1.5,
+          2.7
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          3,
+          3.8
+        ],
+        [
+          4.5,
+          2.7
+        ]
+      ]
+    },
+    {
+      "text": "0 | 10",
+      "at": [
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "text": "01 | 0",
+      "at": [
+        4.5,
+        2.5
+      ]
+    },
+    {
+      "segment": [
+        [
+          1.5,
+          2.2
+        ],
+        [
+          1.5,
+          1.2
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          4.5,
+          2.2
+        ],
+        [
+          4.5,
+          1.2
+        ]
+      ]
+    },
+    {
+      "text": "AC",
+      "at": [
+        1.5,
+        0.9
+      ]
+    },
+    {
+      "text": "BA",
+      "at": [
+        4.5,
+        0.9
+      ]
+    }
+  ],
+  "caption": "Two parses for A=0, B=01, C=10",
+  "alt": "The string 010 has two paths to AC and BA."
+}
+```
+
+:::pitfall[One successful input is insufficient]
+The string 00 has only the parsing AA under this code, but 010 witnesses ambiguity. The string 1 has no complete parsing. UD concerns valid encodings; it does not require every binary string to be encodable.
+:::
+```quiz
+{
+  "id": "ch5-l01-q3",
+  "prompt": "If one bit string has a single parsing, the entire code must be uniquely decodable.",
+  "explain": "The definition quantifies over all finite messages, not one example."
+}
+```
+
+## 4. Measuring code cost
+The length $\ell(x)=|c(x)|$ counts the bits in a codeword. For probabilities $p(x)$, expected length is
+$$L=E[\ell(X)]=\sum_{x\in\mathcal X}p(x)\ell(x).$$
+With prefix code A=0, B=10, C=11 and probabilities 0.6, 0.3, 0.1, $L=0.6+0.6+0.2=1.4$ bits per symbol. A two-bit fixed-length code uses 2 bits on average, so the saving is 0.6 bits per symbol, or 30 percent relative to 2 bits. This excludes codebook, message-length, packaging and transmission overhead.
+Activity: change A's probability from :num[60]{#pa min=0 max=100 step=5} percent; the total probability of B and C is $1-p(A)$ and both lengths are 2. Expected length is :out{e="2-pa/100" digits=2} bits per symbol. Predict the effect of increasing A's frequency. To reset, enter 60; without interactivity use $L=2-p(A)$.
+```quiz
+{
+  "id": "ch5-l01-q2",
+  "prompt": "With probabilities 0.6, 0.3, 0.1 and lengths 1, 2, 2, what is the mean length in bits?",
+  "explain": "0.6 + 0.6 + 0.2 = 1.4"
+}
+```
+
+## 5. The finite Sardinas–Patterson test
+For a finite set of distinct nonempty codewords $W$, define $U^{-1}V=\{s:us=v,\ u\in U,v\in V\}$. Initialize and iterate:
+$$S_1=(W^{-1}W)\setminus\{\epsilon\},\qquad S_{k+1}=W^{-1}S_k\cup S_k^{-1}W.$$
+If $\epsilon$ appears in any set, the code is ambiguous. Equivalently, if $S_k$ intersects $W$, the next set contains the empty string. An empty set or a previously seen set without a collision implies UD.
+:::proof[Correctness and termination]
+Compare two distinct sequences from the left and cancel common initial codewords. For equal outputs to be possible, one of the first remaining codewords must prefix the other; the unmatched part belongs to $S_1$. Each step appends a codeword to the shorter side to compensate for the unmatched part. If one prefixes the other, exactly one of the two residual operations above applies; otherwise that path is discarded. Reaching the empty string constructs two distinct messages with equal outputs. Conversely, every finite collision can be followed by these comparisons until the empty string is reached. Every nonempty residual is a proper suffix of some codeword, so there are finitely many residuals and hence finitely many possible sets. Repeating a set without collision creates no new future paths.
+:::
+Positive example: $W=\{0,01,11\}$, $S_1=\{1\}$ and $S_2=\{1\}$; neither intersects W. Negative example: $W=\{0,01,10\}$, $S_1=\{1\}$, $S_2=\{0\}$ and since $0\in W$, $S_3$ contains the empty string. The corresponding collision is 010.
+```quiz
+{
+  "id": "ch5-l01-q4",
+  "prompt": "For {0, 01, 11}, the initial residual set is {1}. What is the next set?",
+  "choices": [
+    "Empty",
+    "{1}",
+    "{0}"
+  ],
+  "explain": "Only 1 is a prefix of 11; residual 1 repeats without hitting a codeword."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l01-q5",
+  "prompt": "Why is {0, 01, 10} not uniquely decodable?",
+  "choices": [
+    "010 has two parsings",
+    "All lengths are equal",
+    "No string can be decoded"
+  ],
+  "explain": "010 = 0|10 = 01|0."
+}
+```
+
+## 6. Independent practice and experiment
+Predict which codes the external Python lab will classify as UD: {00,01,10}, {0,01,11}, {0,01,10}, and a code assigning the same word twice. The lab file lives in the course's labs directory; it is not yet a native CMS lab. For a manual exercise, construct the residual sets until a collision or repeat. Checking finitely many input strings can reveal a counterexample but cannot establish UD.
+```quiz
+{
+  "id": "ch5-l01-q6",
+  "prompt": "A positive fixed-length code with distinct codewords is uniquely decodable.",
+  "explain": "Fixed length sets the boundaries and each block identifies one symbol."
+}
+```
+
+::::exercise[Integrated practice]
+With A=00, B=01, C=1, encode CAB and then decode it without separators. Explain why the code is prefix-free.
+:::hint
+Write each symbol's codeword separately first.
+:::
+:::hint
+Scan from the start until the first complete codeword.
+:::
+:::solution
+1. CAB encodes to 1|00|01.
+2. Parsing 10001 from the left gives 1, 00 and 01.
+3. No member of 00, 01, 1 prefixes another; hence parsing is unique.
+:::
+::::
+## 7. Summary, retrieval and references
+:::summary
+Non-singularity concerns single symbols; UD concerns all finite messages; prefix-freeness is sufficient for UD. Weight lengths by probabilities instead of taking their unweighted mean. The residual test decides UD for finite codes.
+:::
+Glossary: codeword; concatenation; uniquely decodable; prefix-free; residual suffix.
+```cards
+[
+  {
+    "id": "ch5-l01-c1",
+    "q": "Why is distinctness insufficient?",
+    "a": "Boundaries in a concatenated stream can be ambiguous."
+  },
+  {
+    "id": "ch5-l01-c2",
+    "q": "What formally defines unique decodability?",
+    "a": "Injectivity of concatenation on all finite messages."
+  },
+  {
+    "id": "ch5-l01-c3",
+    "q": "What does a repeated residual set without a collision mean?",
+    "a": "The finite test has reached a safe cycle; the code is uniquely decodable."
+  },
+  {
+    "id": "ch5-l01-c4",
+    "q": "What is the unit of expected length?",
+    "a": "Bits per source symbol."
+  },
+  {
+    "id": "ch5-l01-c5",
+    "q": "Does prefix-freeness guarantee channel error correction?",
+    "a": "No; it guarantees parsing of an uncorrupted stream."
+  }
+]
+```
+
+Sources inspected: [MIT 6.441, Polyanskiy and Wu, 2016, §6.2](https://www.ocw.mit.edu/courses/6-441-information-theory-spring-2016/resources/mit6_441s16_chapter_6/) (extracted text, printed pp. 72–73; page images unavailable); [Stanford Data Compression, HW1, Q3](https://stanforddatacompressionclass.github.io/notes/homeworks/HW1.html) (UD definition and connection to length). Residual test: the formulation in [On the set of uniquely decodable codes with a given sequence of code word lengths](https://www.sciencedirect.com/science/article/pii/S0012365X16302710) was visible in the search index, but full text was inaccessible; this lesson's proof and examples are independently authored.
+Next: Prefix Codes and Kraft–McMillan Inequality.
