@@ -1898,3 +1898,769 @@ For positive nondegenerate support, the lower bound follows from KL and Kraft; r
 Glossary: self-information; Shannon code; coding redundancy; block coding.
 Primary source inspected: [Ben Lynn, Symbol Codes, Stanford](https://crypto.stanford.edu/~blynn/pr/symbol.html), Gibb’s inequality and Limits of compression. Supplement: [Cosma Shalizi, Carnegie Mellon, Lecture 9](https://www.stat.cmu.edu/~cshalizi/dm/20/lectures/09/lecture-09.html), Coding interpretation of entropy and deterministic-source discussion; our coding bound is restricted to UD and specified support. Examples, chart, block derivation and edge-case analysis are independently authored.
 Next: Huffman Coding.
+
+@@@ lesson
+slug: huffman-coding
+chapter: coding-and-channels
+minutes: 60
+source_ref: "MIT 6.046J Lecture 19 section 19.2.2; Stanford EE274 Huffman coding"
+concepts: [huffman-code, greedy-algorithm, priority-queue, weighted-path-length, sibling-leaves]
+requires: [shannon-coding-and-entropy-bound, prefix-codes-and-kraft-mcmillan]
+@@@
+@@@ fa
+title: کدگذاری هافمن و اثبات بهینگی
+summary: "ساخت درخت، اثبات حریصانه، رمزگشایی و آزمایشگاه"
+objectives:
+  - "درخت هافمن را با صف اولویت بسازید."
+  - "لم هم‌والدی و رابطه کاهش هزینه را اثبات کنید."
+  - "طول متوسط و هزینه ادغام‌ها را محاسبه کنید."
+  - "پیام را رمزگذاری و رمزگشایی و حدود بهینگی و پیچیدگی را توضیح دهید."
+@@@
+## ۱. مسئله بهینه‌سازی
+در درس شانون دیدیم گرد کردن اطلاعات خود، کد مجاز می‌سازد اما لزوماً بهترین نیست. اینجا به دنبال کمینه کردن $L=\sum_i p_i\ell_i$ برای کد دودویی پیشوندی نمادی روی پشتیبان متناهی مثبت هستیم. حداقل دو نماد را در اثبات فرض می‌کنیم؛ حالت تک‌نمادی جداگانه است. پیش‌نیاز: درخت پیشوندی، کرافت–مک‌میلان، طول متوسط و مفهوم استقرا. وزن‌های مثبت $w_i$ می‌توانند فراوانی باشند؛ با $W=\sum_i w_i$ داریم $p_i=w_i/W$ و کمینه کردن $B=\sum_i w_i\ell_i$ معادل کمینه کردن L است. هدف کدگذاری بدون اتلاف در کانال بی‌خطاست.
+:::predict[انتخاب حریصانه]
+```quiz
+{
+  "id": "ch5-l04-q1",
+  "type": "mcq",
+  "prompt": "برای وزن‌های 40,30,20,10 نخست کدام دو گره ادغام می‌شوند؟",
+  "choices": [
+    "40 و 30",
+    "30 و 20",
+    "10 و 20"
+  ],
+  "explain": "دو کم‌وزن‌ترین گره انتخاب می‌شوند.",
+  "answer": 2
+}
+```
+:::reveal
+کوچک‌ترین وزن‌ها باید در گام اول ادغام شوند؛ در ادامه دلیل علمی این انتخاب را اثبات می‌کنیم.
+:::
+:::
+## ۲. الگوریتم ساخت درخت
+برای هر نماد یک برگ با وزن آن ایجاد کنید. تا زمانی که بیش از یک گره در صف باقی است، دو گره کم‌وزن را خارج کنید، والد با مجموع وزن‌ها بسازید و آن را به صف بازگردانید. پس از m−1 ادغام، گره باقی‌مانده ریشه است. یال چپ را صفر و راست را یک بگذارید؛ مسیر ریشه تا برگ کدواژه است. برای تساوی، در این درس گره‌ای که زودتر وارد صف شده اول انتخاب می‌شود؛ ترتیب اولیه A,B,C,D است.
+:::example[چهار نماد]
+وزن‌های A,B,C,D به‌ترتیب 40,30,20,10 هستند.
+
+| مرحله | دو گره | والد | وزن‌های باقی‌مانده |
+|---|---|---|---|
+| ۱ | D:10 و C:20 | DC:30 | 30,30,40 |
+| ۲ | B:30 و DC:30 | BDC:60 | 40,60 |
+| ۳ | A:40 و BDC:60 | 100 | 100 |
+
+کد حاصل A=0، B=10، D=110، C=111 است.
+:::
+```diagram
+{
+  "id": "ch5-l04-g1",
+  "view": [
+    0,
+    9.5,
+    -0.2,
+    4.8
+  ],
+  "items": [
+    {
+      "point": [
+        4,
+        4
+      ],
+      "label": "100"
+    },
+    {
+      "segment": [
+        [
+          4,
+          4
+        ],
+        [
+          1.5,
+          2.9
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          4,
+          4
+        ],
+        [
+          6,
+          2.9
+        ]
+      ]
+    },
+    {
+      "text": "0",
+      "at": [
+        2.6,
+        3.55
+      ]
+    },
+    {
+      "text": "1",
+      "at": [
+        5.3,
+        3.55
+      ]
+    },
+    {
+      "point": [
+        1.5,
+        2.9
+      ],
+      "label": "A:40"
+    },
+    {
+      "point": [
+        6,
+        2.9
+      ],
+      "label": "60"
+    },
+    {
+      "segment": [
+        [
+          6,
+          2.9
+        ],
+        [
+          4.5,
+          1.8
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          6,
+          2.9
+        ],
+        [
+          7.3,
+          1.8
+        ]
+      ]
+    },
+    {
+      "text": "0",
+      "at": [
+        5,
+        2.5
+      ]
+    },
+    {
+      "text": "1",
+      "at": [
+        7,
+        2.5
+      ]
+    },
+    {
+      "point": [
+        4.5,
+        1.8
+      ],
+      "label": "B:30"
+    },
+    {
+      "point": [
+        7.3,
+        1.8
+      ],
+      "label": "30"
+    },
+    {
+      "segment": [
+        [
+          7.3,
+          1.8
+        ],
+        [
+          6.4,
+          0.6
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          7.3,
+          1.8
+        ],
+        [
+          8.2,
+          0.6
+        ]
+      ]
+    },
+    {
+      "text": "0",
+      "at": [
+        6.5,
+        1.35
+      ]
+    },
+    {
+      "text": "1",
+      "at": [
+        8.1,
+        1.35
+      ]
+    },
+    {
+      "point": [
+        6.4,
+        0.6
+      ],
+      "label": "D:10"
+    },
+    {
+      "point": [
+        8.2,
+        0.6
+      ],
+      "label": "C:20"
+    }
+  ],
+  "caption": "درخت هافمن تألیفی برای وزن‌های ۴۰،۳۰،۲۰،۱۰",
+  "alt": "مسیر A برابر 0، B برابر 10، D برابر 110 و C برابر 111 است."
+}
+```
+
+جدول طول‌ها: A طول 1، B طول 2، C و D طول 3. مجموع کرافت $1/2+1/4+2/8=1$ است. طول متوسط $L=190/100=1.9$ بیت بر نماد است.
+```quiz
+{
+  "id": "ch5-l04-q2",
+  "type": "numeric",
+  "prompt": "برای طول‌های 1,2,3,3 و احتمال‌های 0.4,0.3,0.2,0.1، طول متوسط چیست؟",
+  "explain": "0.4+0.6+0.6+0.3=1.9.",
+  "answer": 1.9,
+  "tol": 0.000001
+}
+```
+
+## ۳. چرا انتخاب حریصانه مجاز است؟
+:::theorem[درخت کامل و لم هم‌والدی]
+برای وزن‌های مثبت و دست‌کم دو نماد، یک درخت بهینه دودویی وجود دارد که هر گره داخلی دو فرزند دارد؛ همچنین برای هر انتخاب دو نماد کم‌وزن، یک درخت بهینه وجود دارد که این دو نماد در دو برگ هم‌والد در بیشترین عمق قرار دارند.
+:::
+:::proof[حذف شاخه تک‌فرزند و جابه‌جایی]
+وجود کمینه از متناهی بودن طول‌های قابل بررسی در درس قبل نتیجه می‌شود. در درخت بهینه، اگر گره داخلی تنها یک فرزند داشته باشد، حذف آن یک بیت از مسیر تمام برگ‌های زیر آن کم می‌کند. چون وزن آن برگ‌ها مثبت است، هزینه کاهش می‌یابد؛ تناقض. با دست‌کم دو برگ، حذف گره تک‌فرزند کدواژه تهی برای هیچ نماد ایجاد نمی‌کند. پس هر گره داخلی دو فرزند دارد.
+عمیق‌ترین برگ را انتخاب کنید. هم‌والد آن نیز برگ است، وگرنه فرزند آن عمیق‌تر می‌بود. دو جایگاه عمیق هم‌والد را P و Q بنامید. دو نماد کم‌وزن x و y را در نظر بگیرید. اگر هر دو از قبل در این دو جایگاه‌اند، کار تمام است. اگر فقط یکی آنجاست، دیگری را با برگ غیرمنتخب جابه‌جا کنید؛ اگر هیچ‌کدام آنجا نیستند، ابتدا x را به P و سپس y را به Q منتقل کنید.
+برای جابه‌جایی نماد کم‌وزن x در عمق d با برگ وزن a در عمق D که $D\ge d$ و $w_a\ge w_x$، تغییر هزینه
+$$\Delta B=w_xD+w_ad-(w_xd+w_aD)=(w_x-w_a)(D-d)\le0.$$
+به همین دلیل جابه‌جایی‌ها هزینه را افزایش نمی‌دهند؛ درخت آغازین بهینه بوده، پس درخت جدید نیز بهینه است. نتیجه وجود یک درخت بهینه با این ویژگی است، نه الزام آن در همه درخت‌های بهینه.
+:::
+فعالیت: وزن A را با :num[40]{#hwa min=5 max=60 step=5} تغییر دهید و وزن‌های دیگر را ثابت نگه دارید. اگر جای A با D در درخت نمونه عوض شود، تغییر طول متوسط :out{e="2*(hwa-10)/(hwa+60)" digits=4} است. پیش‌بینی کنید از چه وزنی تغییر مثبت می‌شود. این فعالیت تنها دو تخصیص ثابت را مقایسه می‌کند و درخت را دوباره بهینه نمی‌کند. برای بازنشانی مقدار 40 را وارد کنید؛ فرمول تغییر $2(w_A-10)/(w_A+60)$ است.
+```quiz
+{
+  "id": "ch5-l04-q3",
+  "type": "tf",
+  "prompt": "در هر درخت بهینه، دو نماد کم‌وزن الزاماً خواهر و برادرند.",
+  "explain": "لم وجود یک درخت بهینه با این ویژگی را تضمین می‌کند، نه همه درخت‌ها.",
+  "answer": false
+}
+```
+
+## ۴. کاهش مسئله و اثبات کامل
+:::proof[ادغام و استقرا]
+اگر x و y دو برگ هم‌والد باشند، آن‌ها را حذف و والد z را یک نماد با وزن $w_z=w_x+w_y$ کنید. طول x و y در درخت اصلی یک بیشتر از طول z در درخت کاهش‌یافته است؛ بنابراین
+$$B(T)=B(T')+w_x+w_y.$$
+این اختلاف مستقل از ساختار بقیه درخت است. طبق لم قبل، یک درخت بهینه اصلی با x و y هم‌والد وجود دارد. اگر درخت کاهش‌یافته آن بهینه نباشد، جایگزینی با درخت ارزان‌تر و باز کردن z در آن، کد اصلی ارزان‌تری می‌سازد؛ تناقض. برعکس، باز کردن z در هر درخت بهینه کاهش‌یافته همان کمینه را به دست می‌دهد.
+استقرا را روی تعداد نمادها اجرا کنید. در مسئله داخلی یک برگ، درخت فقط ریشه دارد و هزینه عمق صفر است؛ این یک حالت پایه ریاضی در فرایند ساخت است، نه کد مستقل تک‌نمادی با قرارداد طول مثبت. برای m≥2 لم هم‌والدی انتخاب دو وزن کمینه را مجاز می‌کند و کاهش مسئله، بهینگی ادامه الگوریتم را تضمین می‌کند. پس درخت هافمن کمینه است. به‌واسطه کرافت–مک‌میلان، همان طول متوسط کمینه میان کدهای UD نیز حاصل می‌شود.
+:::
+هر ادغام یک سطح به عمق همه برگ‌های زیر آن اضافه می‌کند. مجموع وزن والدهای ادغام‌شده دقیقاً B است؛ در نمونه 30+60+100=190.
+```quiz
+{
+  "id": "ch5-l04-q4",
+  "type": "numeric",
+  "prompt": "وزن ادغام‌ها 30، 60 و 100 است. هزینه وزن‌دار کل چیست؟",
+  "explain": "هر ادغام یک سطح به عمق تمام برگ‌های زیر آن اضافه می‌کند.",
+  "answer": 190,
+  "tol": 0
+}
+```
+
+## ۵. رمزگشایی و پیچیدگی
+از ریشه شروع کنید؛ برای هر بیت به فرزند متناظر بروید؛ هنگام رسیدن به برگ، نماد آن را خروجی دهید و به ریشه بازگردید. پایان در گره داخلی یعنی پیام ناقص است. بیت غیر دودویی یا مسیر ناموجود خطاست. کد پیشوندی الزاماً خطای کانال را تشخیص نمی‌دهد؛ تغییر بیت ممکن است پیام معتبر دیگری بسازد. گیرنده باید درخت یا جدول سازگار و مرز واقعی جریان (طول بیت یا قرارداد پایان) را بداند؛ پدینگ بدون این اطلاعات ممکن است نماد اضافی بسازد.
+```quiz
+{
+  "id": "ch5-l04-q5",
+  "type": "mcq",
+  "prompt": "اگر در کد نمونه 0,10,111,110 رشته 11 در پایان برسد، چه می‌شود؟",
+  "choices": [
+    "C رمزگشایی می‌شود",
+    "جریان ناقص است",
+    "D رمزگشایی می‌شود"
+  ],
+  "explain": "11 گره داخلی است و هنوز بیت دیگری لازم است.",
+  "answer": 1
+}
+```
+
+ساخت صف اولویت با heapify به زمان O(m) نیاز دارد؛ هر ادغام دو حذف و یک درج O(log m) دارد. ساخت درخت زمان O(m log m) و فضای O(m) دارد. اگر همه کدواژه‌ها به صورت رشته ذخیره شوند، هزینه اضافی متناسب با $\sum_i\ell_i$ است که در حالت درخت نامتوازن می‌تواند مرتبه $m^2$ باشد. رمزگشایی با پیمایش درخت برای B بیت، O(B) زمان نیاز دارد (خروجی و خواندن جدول جدا). پیاده‌سازی آموزشی آزمایشگاه از رشته پیشوند و مجموعه پیشوندها استفاده می‌کند و ادعای پیچیدگی بهینه پیمایش درخت برای آن نداریم.
+```quiz
+{
+  "id": "ch5-l04-q6",
+  "type": "mcq",
+  "prompt": "با صف اولویت دودویی، پیچیدگی ساخت درخت برای m نماد چیست؟",
+  "choices": [
+    "O(m log m)",
+    "O(2^m)",
+    "O(1)"
+  ],
+  "explain": "m−1 ادغام با عملیات لگاریتمی صف اولویت.",
+  "answer": 0
+}
+```
+
+## ۶. تمرین، مقایسه و حالت‌های مرزی
+::::exercise[رمزگذاری و بازگشت]
+با کد نمونه، پیام ADBC را کدگذاری و بدون جداکننده بازیابی کنید.
+```quiz
+{
+  "id": "ch5-l04-q7",
+  "type": "mcq",
+  "prompt": "برای پیام ADBC و کد A=0، B=10، C=111، D=110 کدام رشته درست است؟",
+  "choices": [
+    "011110110",
+    "010110111",
+    "011010111"
+  ],
+  "explain": "0|110|10|111.",
+  "answer": 2
+}
+```
+:::hint
+کد هر نماد را به ترتیب بنویسید.
+:::
+:::hint
+در رمزگشایی از چپ به راست در اولین برگ توقف و به ریشه بازگردید.
+:::
+:::solution
+1. الحاق 0|110|10|111 رشته 011010111 را می‌دهد.
+2. با درخت، ابتدا 0 سپس 110 سپس 10 و 111 خوانده می‌شود.
+3. پیام ADBC به طور کامل بازیابی می‌شود.
+:::
+::::
+:::pitfall[بهینگی محدود به مدل]
+برای احتمال‌های 0.4،0.3،0.2،0.1، آنتروپی تقریباً 1.84644، طول شانون 2.4 و طول هافمن 1.9 بیت بر نماد است. پس $H\le L_H\le L_S<H+1$. این نتیجه برای منبع نمادی و توزیع معلوم است؛ هافمن لزوماً بهترین فشرده‌ساز فایل یا منبع وابسته نیست. سربار جدول، طول جریان، بسته‌بندی بایت و تغییر توزیع جداگانه بررسی می‌شوند. وزن صفر را از پشتیبان حذف کنید؛ اگر ورودی خارج از پشتیبان مجاز است، سیاست escape یا مدل مناسب لازم است. برای تنها یک نماد، در قرارداد طول مثبت از 0 استفاده می‌کنیم. تساوی وزن‌ها می‌تواند کدهای متفاوت با هزینه برابر بسازد.
+:::
+آزمایشگاه huffman_codes.py: وزن‌های صحیح مثبت را وارد کنید. ساخت کد، رمزگذاری و رمزگشایی، و هزینه را با یک اوراکل مستقل مقایسه کنید. اوراکل برای مسئله کوچک تمام افرازهای ناتهی ریشه را (تا تقارن آینه‌ای) بررسی می‌کند: هزینه بهینه برابر مجموع وزن‌ها به‌علاوه کمینه مجموع هزینه دو زیر‌درخت است. این آزمون متناهی مکمل اثبات است، نه جایگزین آن. آزمایشگاه بیرونی است و هنوز بومی CMS نیست.
+## ۷. جمع‌بندی، مرور و منابع
+:::summary
+هافمن دو گره کم‌وزن را ادغام می‌کند؛ لم جابه‌جایی وجود درخت بهینه مناسب را تضمین می‌کند و رابطه کاهش هزینه، اثبات استقرایی را کامل می‌کند. طول متوسط بهینه است، نه الزاماً اندازه نهایی فایل. فرستنده و گیرنده به قرارداد کد و پایان جریان مشترک نیاز دارند.
+:::
+```cards
+[
+  {
+    "id": "ch5-l04-c1",
+    "kind": "why",
+    "q": "در هر ادغام هافمن چه می‌کنیم؟",
+    "a": "دو گره کم‌وزن را با والد دارای مجموع وزن‌ها جایگزین می‌کنیم."
+  },
+  {
+    "id": "ch5-l04-c2",
+    "kind": "why",
+    "q": "لم جابه‌جایی چه می‌گوید؟",
+    "a": "یک درخت بهینه وجود دارد که دو نماد کم‌وزن در عمیق‌ترین جایگاه‌های هم‌والد قرار دارند."
+  },
+  {
+    "id": "ch5-l04-c3",
+    "kind": "why",
+    "q": "هزینه گسترش گره ادغام‌شده چیست؟",
+    "a": "مجموع وزن دو فرزند."
+  },
+  {
+    "id": "ch5-l04-c4",
+    "kind": "why",
+    "q": "آیا کد هافمن یکتا است؟",
+    "a": "خیر؛ تساوی وزن‌ها و جابه‌جایی شاخه‌ها می‌توانند کد دیگری با هزینه برابر بسازند."
+  },
+  {
+    "id": "ch5-l04-c5",
+    "kind": "why",
+    "q": "چرا هافمن بهینه بودن فشرده‌سازی فایل را تضمین نمی‌کند؟",
+    "a": "سربار، بسته‌بندی، وابستگی داده و مدل‌های دیگر خارج از معیار طول متوسط نمادی‌اند."
+  },
+  {
+    "id": "ch5-l04-c6",
+    "kind": "why",
+    "q": "هزینه ساخت درخت با heap چیست؟",
+    "a": "زمان O(m log m) و فضای O(m)، جدا از ذخیره رشته کدواژه‌ها."
+  }
+]
+```
+
+واژه‌نامه: greedy algorithm = الگوریتم حریصانه؛ priority queue = صف اولویت؛ sibling leaves = برگ‌های هم‌والد؛ weighted path length = طول مسیر وزن‌دار.
+منابع بررسی‌شده: [MIT 6.046J، Spring 2012، Lecture 19، §19.2.2، صفحات ۶ و ۷](https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2012/388115265a456321c4a5d19dc9e05281_MIT6_046JS12_lec19.pdf) (متن هر دو صفحه و تصویر صفحه ۶ بررسی شد؛ تصویر صفحه ۷ در دسترس نبود)؛ [Stanford EE274، Huffman coding](https://stanforddatacompressionclass.github.io/notes/lossless_iid/huffman.html)، بخش ساخت، شرایط لازم و رمزگشایی. مثال، شکل، جزئیات حالات جابه‌جایی و آزمایشگاه مستقل تألیف شده‌اند.
+درس بعد: AEP and Typicality.
+
+@@@ en
+title: Huffman coding and optimality
+summary: "Tree construction, greedy proof, decoding and laboratory"
+objectives:
+  - "Construct a Huffman tree with a priority queue."
+  - "Prove the sibling lemma and cost reduction identity."
+  - "Compute expected length and merge costs."
+  - "Encode and decode messages and explain optimality scope and complexity."
+@@@
+## 1. Optimization objective
+Shannon's rounded self-information gives a feasible code but not necessarily the best one. We minimize $L=\sum_i p_i\ell_i$ among binary symbol prefix codes on finite positive support. The proof assumes at least two symbols; singleton support is handled separately. Prerequisites: prefix trees, Kraft–McMillan, expected length and induction. Positive weights $w_i$ may represent frequencies; with $W=\sum_i w_i$, $p_i=w_i/W$ and minimizing $B=\sum_i w_i\ell_i$ is equivalent to minimizing L. We assume lossless source coding over an error-free channel.
+:::predict[Greedy choice]
+```quiz
+{
+  "id": "ch5-l04-q1",
+  "prompt": "For weights 40,30,20,10, which nodes merge first?",
+  "choices": [
+    "40 and 30",
+    "30 and 20",
+    "10 and 20"
+  ],
+  "explain": "Choose the two smallest weights."
+}
+```
+:::reveal
+The two lightest nodes merge first; we will prove why this is safe.
+:::
+:::
+## 2. Tree construction
+Create a leaf for each symbol with its weight. While more than one node remains in the queue, remove the two lightest nodes, create a parent weighted by their sum, and return it to the queue. After m−1 merges the remaining node is the root. Label left edges 0 and right edges 1; each root-to-leaf path gives a word. For ties, this lesson chooses the node inserted earlier; initial order is A,B,C,D.
+:::example[Four symbols]
+Weights for A,B,C,D are respectively 40,30,20,10.
+
+| Step | Two nodes | Parent | Remaining weights |
+|---|---|---|---|
+| 1 | D:10 and C:20 | DC:30 | 30,30,40 |
+| 2 | B:30 and DC:30 | BDC:60 | 40,60 |
+| 3 | A:40 and BDC:60 | 100 | 100 |
+
+The resulting code is A=0, B=10, D=110, C=111.
+:::
+```diagram
+{
+  "id": "ch5-l04-g1",
+  "view": [
+    0,
+    9.5,
+    -0.2,
+    4.8
+  ],
+  "items": [
+    {
+      "point": [
+        4,
+        4
+      ],
+      "label": "100"
+    },
+    {
+      "segment": [
+        [
+          4,
+          4
+        ],
+        [
+          1.5,
+          2.9
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          4,
+          4
+        ],
+        [
+          6,
+          2.9
+        ]
+      ]
+    },
+    {
+      "text": "0",
+      "at": [
+        2.6,
+        3.55
+      ]
+    },
+    {
+      "text": "1",
+      "at": [
+        5.3,
+        3.55
+      ]
+    },
+    {
+      "point": [
+        1.5,
+        2.9
+      ],
+      "label": "A:40"
+    },
+    {
+      "point": [
+        6,
+        2.9
+      ],
+      "label": "60"
+    },
+    {
+      "segment": [
+        [
+          6,
+          2.9
+        ],
+        [
+          4.5,
+          1.8
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          6,
+          2.9
+        ],
+        [
+          7.3,
+          1.8
+        ]
+      ]
+    },
+    {
+      "text": "0",
+      "at": [
+        5,
+        2.5
+      ]
+    },
+    {
+      "text": "1",
+      "at": [
+        7,
+        2.5
+      ]
+    },
+    {
+      "point": [
+        4.5,
+        1.8
+      ],
+      "label": "B:30"
+    },
+    {
+      "point": [
+        7.3,
+        1.8
+      ],
+      "label": "30"
+    },
+    {
+      "segment": [
+        [
+          7.3,
+          1.8
+        ],
+        [
+          6.4,
+          0.6
+        ]
+      ]
+    },
+    {
+      "segment": [
+        [
+          7.3,
+          1.8
+        ],
+        [
+          8.2,
+          0.6
+        ]
+      ]
+    },
+    {
+      "text": "0",
+      "at": [
+        6.5,
+        1.35
+      ]
+    },
+    {
+      "text": "1",
+      "at": [
+        8.1,
+        1.35
+      ]
+    },
+    {
+      "point": [
+        6.4,
+        0.6
+      ],
+      "label": "D:10"
+    },
+    {
+      "point": [
+        8.2,
+        0.6
+      ],
+      "label": "C:20"
+    }
+  ],
+  "caption": "Original Huffman tree for weights 40,30,20,10",
+  "alt": "A is reached by 0, B by 10, D by 110 and C by 111."
+}
+```
+
+Lengths are 1 for A, 2 for B, and 3 for C and D. The Kraft sum is $1/2+1/4+2/8=1$. Mean length is $L=190/100=1.9$ bits per symbol.
+```quiz
+{
+  "id": "ch5-l04-q2",
+  "prompt": "What is the mean length for lengths 1,2,3,3 and probabilities 0.4,0.3,0.2,0.1?",
+  "explain": "0.4+0.6+0.6+0.3=1.9."
+}
+```
+
+## 3. Why the greedy choice is safe
+:::theorem[Full tree and sibling lemma]
+For positive weights and at least two symbols, an optimal binary tree exists in which each internal node has two children. Moreover, for any choice of two lightest symbols, an optimal tree exists placing them at deepest sibling leaves.
+:::
+:::proof[Remove unary nodes and exchange leaves]
+Existence of a minimum follows from the finite length search argument in the preceding lesson. If an optimal tree has a unary internal node, contracting it removes one bit from the path to every descendant leaf. Positive weights make this a strict improvement, a contradiction. With at least two leaves, contracting a unary node cannot create an empty word for any symbol. Thus every internal node has two children.
+Choose a deepest leaf. Its sibling must also be a leaf, or its child would be deeper. Call the two deepest sibling positions P and Q. Let x and y be the two lightest symbols. If both already occupy these positions, we are done. If exactly one does, exchange the other with the unselected leaf; if neither does, move x to P and then y to Q.
+Exchanging a light symbol x at depth d with a leaf of weight a at depth D, where $D\ge d$ and $w_a\ge w_x$, changes cost by
+$$\Delta B=w_xD+w_ad-(w_xd+w_aD)=(w_x-w_a)(D-d)\le0.$$
+The exchanges cannot increase cost; the starting tree was optimal, so the resulting tree is optimal too. This proves existence, not that every optimal tree has this property.
+:::
+Activity: change A's weight with :num[40]{#hwa min=5 max=60 step=5}, holding the others fixed. Exchanging A and D in the example tree changes mean length by :out{e="2*(hwa-10)/(hwa+60)" digits=4}. Predict when the change becomes positive. This compares two fixed assignments only and does not reoptimize the tree. Enter 40 to reset; the fallback formula is $2(w_A-10)/(w_A+60)$.
+```quiz
+{
+  "id": "ch5-l04-q3",
+  "prompt": "In every optimal tree, the two least-weight symbols must be siblings.",
+  "explain": "The lemma guarantees existence of an optimal tree with this property, not all trees."
+}
+```
+
+## 4. Reduction and full optimality proof
+:::proof[Merge and induction]
+If x and y are siblings, replace them with their parent z, a symbol of weight $w_z=w_x+w_y$. Each original depth is one more than z's reduced-tree depth, so
+$$B(T)=B(T')+w_x+w_y.$$
+The difference is independent of the rest of the tree. By the preceding lemma an original optimal tree exists with x and y as siblings. If its reduced tree were not optimal, substituting a cheaper reduced tree and expanding z would improve the original code, a contradiction. Conversely, expanding z in any optimal reduced tree achieves that same minimum.
+Induct on the alphabet size. The internal one-leaf subproblem has a root of depth zero and cost zero; this mathematical base case is not a standalone singleton code under our positive-length convention. For m≥2 the sibling lemma justifies choosing the two lightest weights, and reduction ensures optimality of the remaining construction. Hence Huffman's tree minimizes cost. By Kraft–McMillan the same minimum mean is achievable among all UD codes.
+:::
+Each merge adds one level to all descendant leaves. The sum of merged parent weights is exactly B; in the example, 30+60+100=190.
+```quiz
+{
+  "id": "ch5-l04-q4",
+  "prompt": "The merge weights are 30, 60 and 100. What is the total weighted cost?",
+  "explain": "Each merge adds one level to every descendant leaf."
+}
+```
+
+## 5. Decoding and complexity
+Start at the root; follow the edge for each bit; when a leaf is reached output its symbol and return to the root. Ending at an internal node means truncation. A nonbinary bit or a missing edge is an error. Prefix codes do not necessarily detect channel errors; a flipped bit can produce a different valid message. Receiver and sender must agree on the tree or table and the actual stream boundary (bit count or termination convention); unmarked padding can create extra symbols.
+```quiz
+{
+  "id": "ch5-l04-q5",
+  "prompt": "For the example code 0,10,111,110, what happens if the stream ends at 11?",
+  "choices": [
+    "Decode C",
+    "The stream is truncated",
+    "Decode D"
+  ],
+  "explain": "11 is an internal node and needs another bit."
+}
+```
+
+Heap construction takes O(m) time via heapify; each merge performs two removals and an insertion in O(log m). Tree construction takes O(m log m) time and O(m) space. Storing all words as strings adds cost proportional to $\sum_i\ell_i$, potentially of order $m^2$ for an unbalanced tree. Tree-walk decoding of B bits takes O(B) time, excluding output and table loading. The educational lab uses prefix strings and a set of prefixes, so we do not claim the optimal tree-walk complexity for that implementation.
+```quiz
+{
+  "id": "ch5-l04-q6",
+  "prompt": "With a binary heap, what is tree construction complexity for m symbols?",
+  "choices": [
+    "O(m log m)",
+    "O(2^m)",
+    "O(1)"
+  ],
+  "explain": "There are m−1 merges with logarithmic heap operations."
+}
+```
+
+## 6. Practice, comparison and edge cases
+::::exercise[Encode and recover]
+Use the example code to encode ADBC and recover it without separators.
+```quiz
+{
+  "id": "ch5-l04-q7",
+  "prompt": "For ADBC and A=0, B=10, C=111, D=110, which bit string is correct?",
+  "choices": [
+    "011110110",
+    "010110111",
+    "011010111"
+  ],
+  "explain": "0|110|10|111."
+}
+```
+:::hint
+Write each symbol's word in order.
+:::
+:::hint
+During decoding stop at each first leaf and return to the root.
+:::
+:::solution
+1. Concatenate 0|110|10|111 to obtain 011010111.
+2. Traverse the tree to read 0, then 110, then 10 and 111.
+3. The recovered message is ADBC.
+:::
+::::
+:::pitfall[Optimality is model-specific]
+For probabilities 0.4,0.3,0.2,0.1, entropy is about 1.84644, Shannon mean length is 2.4, and Huffman mean length is 1.9 bits per symbol. Thus $H\le L_H\le L_S<H+1$. The result concerns symbol coding with a known distribution; Huffman is not necessarily the best compressor for a file or a dependent source. Codebook overhead, stream length, byte packing and distribution shifts are separate costs. Remove zero-weight symbols from support; if out-of-support inputs are possible, an escape mechanism or suitable model is required. For singleton support use 0 under our positive-length convention. Ties may yield different codes of equal cost.
+:::
+External lab huffman_codes.py: supply positive integer weights. Construct a code, encode and decode, and compare costs against an independent oracle. For small instances the oracle examines all nontrivial root partitions (up to mirror symmetry): minimum cost is the sum of weights plus the minimum combined subtree costs. Finite tests complement rather than replace proof. This external lab is not yet a native CMS component.
+## 7. Summary, retrieval and references
+:::summary
+Huffman merges the two lightest nodes; the exchange lemma establishes existence of a suitable optimal tree, and the cost reduction identity completes an induction proof. Expected length is optimal, not necessarily final file size. Sender and receiver need a shared code and termination convention.
+:::
+```cards
+[
+  {
+    "id": "ch5-l04-c1",
+    "q": "What happens at each Huffman merge?",
+    "a": "Replace the two lightest nodes with a parent whose weight is their sum."
+  },
+  {
+    "id": "ch5-l04-c2",
+    "q": "What does the exchange lemma establish?",
+    "a": "An optimal tree exists with the two lightest symbols in deepest sibling positions."
+  },
+  {
+    "id": "ch5-l04-c3",
+    "q": "What is the expansion cost of a merged node?",
+    "a": "The sum of its children's weights."
+  },
+  {
+    "id": "ch5-l04-c4",
+    "q": "Is the Huffman code unique?",
+    "a": "No; ties and swapping branches can yield different codes with equal cost."
+  },
+  {
+    "id": "ch5-l04-c5",
+    "q": "Why does Huffman not guarantee optimal file compression?",
+    "a": "Overhead, packing, dependence and other models lie outside symbol mean length."
+  },
+  {
+    "id": "ch5-l04-c6",
+    "q": "What is heap-based tree construction cost?",
+    "a": "O(m log m) time and O(m) space, excluding stored codeword strings."
+  }
+]
+```
+
+Glossary: greedy algorithm; priority queue; sibling leaves; weighted path length.
+Sources inspected: [MIT 6.046J, Spring 2012, Lecture 19, §19.2.2, pp. 6–7](https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2012/388115265a456321c4a5d19dc9e05281_MIT6_046JS12_lec19.pdf) (both pages' text and page 6 image inspected; page 7 image inaccessible); [Stanford EE274, Huffman coding](https://stanforddatacompressionclass.github.io/notes/lossless_iid/huffman.html), construction, necessary conditions and decoding. The example, figure, detailed exchange cases and lab are independently authored.
+Next: AEP and Typicality.
