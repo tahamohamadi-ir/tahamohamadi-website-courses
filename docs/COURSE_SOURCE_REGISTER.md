@@ -284,3 +284,9 @@ Original derivations and code; no copied media. [CH06 review](../curriculum/draf
 - [Korbinian Strimmer, Statistical Learning with Likelihood and Bayes, §6.2](https://strimmerlab.github.io/publications/lecture-notes/MATH27720-stats2/06-entropy4.html): HTML inspected.
 - [Stanford EE276 2025–26, course outline, lecture 2 (scope only)](https://web.stanford.edu/class/ee276/outline.html): outline only.
 MacKay direct book page inaccessible; candidate only. Empirical estimation article access challenged; independent derivation instead. Original instructional materials. [CH01 review](../curriculum/drafts/information-theory/review/CH01.md).
+
+## Information Theory ch2 sources (2026-12-09)
+- [UvA Machine Learning §2.7.1, Joint Distributions](https://staff.fnwi.uva.nl/r.vandenboomgaard/MachineLearning/LectureNotes/ProbabilityStatistics/probJointDistributions.html): HTML inspected.
+- [Stanford EE276 previous notes, Lecture 2, §2.1 items 4–6 and §4](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_2.pdf): PDF text inspected; requested screenshots inaccessible.
+- [CMU Cosma Shalizi, Stochastic Processes, §29.1, Lemma 378, Theorem 380 and Example 382](https://www.stat.cmu.edu/~cshalizi/754/2006/notes/lecture-29.pdf): PDF text inspected; requested screenshots inaccessible.
+Original derivations and examples; no copied media. [CH02 review](../curriculum/drafts/information-theory/review/CH02.md).

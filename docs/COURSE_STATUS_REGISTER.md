@@ -161,3 +161,6 @@ Parent 9b1adf85c3fc1ef8966ad07afae6a99259e14835. Nine original bilingual lessons
 
 ## Continuation — Information Theory ch1 (2026-12-09)
 Parent 4d1e19e4fa39b132ccfb86ec17a080c0d4afe051. Six original bilingual lessons (325 minutes), 24 quizzes, 5 plots, 18 cards per locale, 16 glossary terms. Standard-library lab executed; statistical prerequisite headers checked. 1/6 chapters draft-authored. Next ch2. No promotion or settings changes.
+
+## Continuation — Information Theory ch2 (2026-12-09)
+Parent beb5dcf427338a45dab6cdd55c7d356702e53fa3. Seven original bilingual lessons (375 minutes), 28 quizzes, 6 plots, 21 cards per locale, 16 glossary additions. 13 total lessons in 2/6 chapters. CPU lab executed; next ch3. No promotion or settings changes.
