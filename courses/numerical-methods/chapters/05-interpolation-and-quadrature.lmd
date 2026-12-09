@@ -1,0 +1,2145 @@
+@@@ bundle
+version: 2
+course: "numerical-methods"
+@@@
+@@@ chapter
+slug: "ch5"
+position: 5
+source_ref: "NIST DLMF §3.3; FNC §§2.1,5.2–5.3,5.6–5.7,9.3; SciPy interpolation and quadrature API"
+@@@
+@@@ fa
+title: "درون‌یابی و انتگرال‌گیری عددی"
+summary: "چندجمله‌ای‌ها، اسپلاین، تحلیل خطا، گاوس و روش تطبیقی."
+@@@
+@@@ en
+title: "Interpolation and quadrature"
+summary: "Polynomials, splines, error analysis, Gaussian and adaptive quadrature."
+@@@
+@@@ lesson
+slug: "interpolation-nodes-and-lagrange-polynomials"
+chapter: "ch5"
+minutes: 50
+source_ref: "NIST DLMF §3.3; FNC §2.1 polynomial interpolation"
+concepts: ["interpolation","interpolation-node","lagrange-basis"]
+requires: ["absolute-relative-and-truncation-errors"]
+@@@
+@@@ fa
+title: "گره‌های درون‌یابی و چندجمله‌ای لاگرانژ"
+summary: "یک حسگر در سه زمان معلوم مقدار ثبت کرده است؛ چه مدلی دقیقاً از سه نقطه عبور می‌کند؟"
+objectives: ["وجود و یکتایی چندجمله‌ای را اثبات کن.","پایه لاگرانژ را بساز.","درون‌یابی را از برازش و برون‌یابی جدا کن."]
+@@@
+یک حسگر در سه زمان معلوم مقدار ثبت کرده است؛ چه مدلی دقیقاً از سه نقطه عبور می‌کند؟
+
+## پیش‌بینی
+
+:::predict[چندجمله‌ای درجه حداکثر n برای n+1 گره متمایز ممکن است دو جواب متفاوت داشته باشد.]
+```quiz
+id: "ch5-l01-p1"
+type: "tf"
+answer: false
+prompt: "چندجمله‌ای درجه حداکثر n برای n+1 گره متمایز ممکن است دو جواب متفاوت داشته باشد."
+explain: "تفاضل باید بیش از درجه‌اش ریشه داشته باشد."
+```
+
+:::reveal
+تفاضل باید بیش از درجه‌اش ریشه داشته باشد.
+:::
+:::
+
+## شهود و بررسی
+
+k را روی گره‌ها قرار بده و خاصیت صفر و یک پایه‌ها را کنترل کن؛ مجموع سه مقدار همواره یک است.
+
+:::stage
+```widget plot
+id: "ch5-l01-s1"
+fns: ["(x-1)*(x-2)/2","-x*(x-2)","x*(x-1)/2"]
+x: [0,2]
+y: [-0.2,1.1]
+params: {"k":[0,2,0.1,1]}
+points: [["k","(k-1)*(k-2)/2","L0"],["k","-k*(k-2)","L1"],["k","k*(k-1)/2","L2"]]
+caption: "k را روی گره‌ها قرار بده و خاصیت صفر و یک پایه‌ها را کنترل کن؛ مجموع سه مقدار همواره یک است."
+alt: "k را روی گره‌ها قرار بده و خاصیت صفر و یک پایه‌ها را کنترل کن؛ مجموع سه مقدار همواره یک است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای n+1 گره متمایز x₀,…,xₙ و داده yᵢ، پایه $L_i(x)=\prod_{j\ne i}(x-x_j)/(x_i-x_j)$ است. در گره i مقدار یک و در دیگر گره‌ها صفر دارد؛ بنابراین $p_n(x)=\sum_i y_i L_i(x)$ داده‌ها را درونیابی می‌کند. یکتایی: تفاضل دو چندجمله‌ای درجه حداکثر n دارای n+1 ریشه متمایز است و باید همانی صفر باشد. از یکتایی $\sum_i L_i=1$ نیز نتیجه می‌شود. درونیابی داده را دقیق بازتولید می‌کند، نه لزوماً تابع واقعی یا داده نویزی را. برازش کمترین مربعات الزام عبور از همه نقاط ندارد. بیرون بازه گره‌ها، برون‌یابی است و اعتبار آن نیازمند مدل مستقل است.
+:::
+
+## مثال حل‌شده
+
+::::example
+گره‌ها 0،1،2 و داده‌ها 1،2،5 هستند.
+
+:::solution
+1. L₀=(x−1)(x−2)/2، L₁=−x(x−2)، L₂=x(x−1)/2.
+2. p=L₀+2L₁+5L₂=x²+1.
+3. در x=1.5، مقدار 3.25؛ با هر سه گره کنترل کن.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+گره تکراری با مقدار متفاوت مسئله را ناسازگار می‌کند. گره تکراری را بی‌دلیل حذف یا میانگین‌گیری نکن.
+:::
+
+## سنجش
+
+```quiz
+id: "ch5-l01-q1"
+type: "mcq"
+answer: 1
+prompt: "L_i(x_j) برای i≠j چیست؟"
+choices: ["۱","۰","j"]
+explain: "صفر، چون عامل x−x_j وجود دارد."
+```
+
+```quiz
+id: "ch5-l01-q2"
+type: "numeric"
+answer: 3.25
+tol: 0.000001
+prompt: "p(1.5) در مثال؟"
+explain: "۱٫۵²+۱=۳٫۲۵."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch5-l01-q3"
+type: "numeric"
+answer: 7
+tol: 0.000001
+prompt: "درون‌یاب خطی نقاط (1,3) و (3,11) در x=2؟"
+explain: "وسط دو مقدار، ۷."
+```
+
+:::hint
+x=2 وسط گره‌هاست.
+:::
+:::hint
+از میانگین دو مقدار استفاده کن.
+:::
+
+:::solution
+وسط دو مقدار، ۷.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- پایه لاگرانژ؟ حاصل‌ضرب نسبت‌های (x−x_j)/(x_i−x_j).
+- فرض یکتایی؟ گره‌های متمایز و درجه حداکثر n.
+- برون‌یابی؟ ارزیابی بیرون بازه گره‌ها.
+:::
+
+```cards
+- id: ch5-l01-c1
+  kind: why
+  q: "پایه لاگرانژ؟"
+  a: "حاصل‌ضرب نسبت‌های (x−x_j)/(x_i−x_j)."
+- id: ch5-l01-c2
+  kind: apply
+  q: "فرض یکتایی؟"
+  a: "گره‌های متمایز و درجه حداکثر n."
+- id: ch5-l01-c3
+  kind: apply
+  q: "برون‌یابی؟"
+  a: "ارزیابی بیرون بازه گره‌ها."
+```
+
+## منابع و ادامه
+
+- [NIST DLMF §3.3](https://dlmf.nist.gov/3.3)
+- [FNC §2.1 polynomial interpolation](https://fncbook.com/polyinterp/)
+- درس بعد: تفاضلات تقسیم‌شده نیوتن و ارزیابی باری‌سنتر.
+
+@@@ en
+title: "Interpolation nodes and Lagrange polynomials"
+summary: "A sensor records three known time points. What model passes exactly through all three?"
+objectives: ["Prove existence and uniqueness of the polynomial.","Construct Lagrange basis functions.","Distinguish interpolation, fitting and extrapolation."]
+@@@
+A sensor records three known time points. What model passes exactly through all three?
+
+## Predict
+
+:::predict[Two different degree-at-most-n polynomials can interpolate n+1 distinct nodes.]
+```quiz
+id: "ch5-l01-p1"
+prompt: "Two different degree-at-most-n polynomials can interpolate n+1 distinct nodes."
+explain: "The difference would have more roots than its degree."
+```
+
+:::reveal
+The difference would have more roots than its degree.
+:::
+:::
+
+## Intuition and exploration
+
+Move k to the nodes and verify the cardinal zero/one property; the three values sum to one.
+
+:::stage
+```widget plot
+id: "ch5-l01-s1"
+caption: "Move k to the nodes and verify the cardinal zero/one property; the three values sum to one."
+alt: "Move k to the nodes and verify the cardinal zero/one property; the three values sum to one."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For n+1 distinct nodes x₀,…,xₙ and values yᵢ, define $L_i(x)=\prod_{j\ne i}(x-x_j)/(x_i-x_j)$. It equals one at its own node and zero at all others, so $p_n(x)=\sum_i y_i L_i(x)$ interpolates the data. Uniqueness: the difference of two polynomials of degree at most n would have n+1 distinct roots and must vanish identically. Uniqueness also implies $\sum_i L_i=1$. Interpolation reproduces data, not necessarily the true function or noise-free values. Least squares does not require passing through all points. Outside the node interval is extrapolation and needs independent model justification.
+:::
+
+## Worked example
+
+::::example
+Nodes 0,1,2 with data 1,2,5.
+
+:::solution
+1. L₀=(x−1)(x−2)/2, L₁=−x(x−2), L₂=x(x−1)/2.
+2. p=L₀+2L₁+5L₂=x²+1.
+3. At x=1.5, value 3.25; check all three nodes.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Repeated nodes with conflicting values are inconsistent. Do not silently drop or average duplicate nodes.
+:::
+
+## Checks
+
+```quiz
+id: "ch5-l01-q1"
+prompt: "L_i(x_j) for i≠j?"
+choices: ["1","0","j"]
+explain: "Zero, because x−x_j is a factor."
+```
+
+```quiz
+id: "ch5-l01-q2"
+prompt: "p(1.5) in the example?"
+explain: "1.5²+1=3.25."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch5-l01-q3"
+prompt: "Linear interpolant of (1,3),(3,11) at x=2?"
+explain: "Midpoint of the two values, 7."
+```
+
+:::hint
+x=2 is halfway between nodes.
+:::
+:::hint
+Use the average of the two values.
+:::
+
+:::solution
+Midpoint of the two values, 7.
+:::
+::::
+
+## Active review
+
+:::summary
+- Lagrange basis? Product of ratios (x−x_j)/(x_i−x_j).
+- Uniqueness assumption? Distinct nodes and degree at most n.
+- Extrapolation? Evaluation outside node interval.
+:::
+
+```cards
+- id: ch5-l01-c1
+  q: "Lagrange basis?"
+  a: "Product of ratios (x−x_j)/(x_i−x_j)."
+- id: ch5-l01-c2
+  q: "Uniqueness assumption?"
+  a: "Distinct nodes and degree at most n."
+- id: ch5-l01-c3
+  q: "Extrapolation?"
+  a: "Evaluation outside node interval."
+```
+
+## References and next steps
+
+- [NIST DLMF §3.3](https://dlmf.nist.gov/3.3)
+- [FNC §2.1 polynomial interpolation](https://fncbook.com/polyinterp/)
+- Next: Newton divided differences and barycentric evaluation.
+
+@@@ lesson
+slug: "newton-divided-differences-and-barycentric-evaluation"
+chapter: "ch5"
+minutes: 55
+source_ref: "NIST DLMF §3.3; SciPy BarycentricInterpolator"
+concepts: ["divided-difference","newton-interpolation","barycentric-interpolation"]
+requires: ["interpolation-nodes-and-lagrange-polynomials"]
+@@@
+@@@ fa
+title: "تفاضلات تقسیم‌شده نیوتن و ارزیابی باری‌سنتر"
+summary: "اگر یک نمونه جدید به داده اضافه شود، چگونه بدون بازسازی تمام ضرایب چندجمله‌ای را توسعه دهیم؟"
+objectives: ["جدول تفاضلات تقسیم‌شده را محاسبه کن.","فرم تودرتوی نیوتن را ارزیابی کن.","فرم باری‌سنتر و حالت دقیق گره را توضیح بده."]
+@@@
+اگر یک نمونه جدید به داده اضافه شود، چگونه بدون بازسازی تمام ضرایب چندجمله‌ای را توسعه دهیم؟
+
+## پیش‌بینی
+
+:::predict[در ارزیابی باری‌سنتر در گره، باید فرمول کسری را مستقیماً اجرا کرد.]
+```quiz
+id: "ch5-l02-p1"
+type: "tf"
+answer: false
+prompt: "در ارزیابی باری‌سنتر در گره، باید فرمول کسری را مستقیماً اجرا کرد."
+explain: "مقدار داده را مستقیماً بازگردان."
+```
+
+:::reveal
+مقدار داده را مستقیماً بازگردان.
+:::
+:::
+
+## شهود و بررسی
+
+خط حاصل از دو گره و چندجمله‌ای توسعه‌یافته را مقایسه کن؛ جمله جدید مقدار دو گره قبلی را تغییر نمی‌دهد.
+
+:::stage
+```widget plot
+id: "ch5-l02-s1"
+fns: ["2+x","2+x+x*(x-1)"]
+x: [0,3]
+y: [0,12]
+points: [[0,2,"A"],[1,3,"B"],[3,11,"C"]]
+params: {"k":[0,3,0.25,2]}
+caption: "خط حاصل از دو گره و چندجمله‌ای توسعه‌یافته را مقایسه کن؛ جمله جدید مقدار دو گره قبلی را تغییر نمی‌دهد."
+alt: "خط حاصل از دو گره و چندجمله‌ای توسعه‌یافته را مقایسه کن؛ جمله جدید مقدار دو گره قبلی را تغییر نمی‌دهد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+تعریف $f[x_i]=y_i$ و $f[x_i,\ldots,x_j]=(f[x_{i+1},\ldots,x_j]-f[x_i,\ldots,x_{j-1}])/(x_j-x_i)$ برای گره‌های متمایز. فرم نیوتن $p_n(x)=\sum_{k=0}^n f[x_0,\ldots,x_k]\prod_{j=0}^{k-1}(x-x_j)$ است؛ جمله تازه روی همه گره‌های قبلی صفر می‌شود. ساخت جدول O(n²)، ارزیابی تودرتو O(n)؛ افزودن یک گره با نگهداری اطلاعات مناسب O(n) است. فرم باری‌سنتر با $w_i=1/\prod_{j\ne i}(x_i-x_j)$ برای x غیرگره‌ای، $p(x)=(\sum_i w_i y_i/(x-x_i))/(\sum_i w_i/(x-x_i))$. در گره مستقیماً yᵢ را بازگردان. این فرمول از خارج کردن عامل مشترک چندجمله‌ای گره‌ها از لاگرانژ و هویت مجموع پایه‌ها حاصل می‌شود. ارزیابی معمول O(n) بعد از ساخت وزن‌هاست؛ مقیاس مشترک وزن‌ها حذف می‌شود، اما بدشرطی گره‌ها و سرریز همچنان مهم‌اند.
+:::
+
+## مثال حل‌شده
+
+::::example
+داده (0,2),(1,3),(3,11).
+
+:::solution
+1. تفاضلات مرتبه اول ۱ و ۴؛ مرتبه دوم (۴−۱)/(۳−۰)=۱.
+2. p=2+x+x(x−1)=x²+2.
+3. p(2)=6؛ وزن‌های باری‌سنتر 1/3،−1/2،1/6 هستند.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+نیوتن درونیابی با نیوتن ریشه‌یابی متفاوت است. ارزیابی باری‌سنتر در خود گره نباید تقسیم بر صفر کند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch5-l02-q1"
+type: "mcq"
+answer: 0
+prompt: "هزینه ارزیابی تودرتوی چندجمله‌ای نیوتن؟"
+choices: ["O(n)","O(n³)","O(2ⁿ)"]
+explain: "یک مرحله در هر ضریب: O(n)."
+```
+
+```quiz
+id: "ch5-l02-q2"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "تفاضل تقسیم‌شده مرتبه دوم در مثال؟"
+explain: "(۴−۱)/۳=۱."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch5-l02-q3"
+type: "numeric"
+answer: 6
+tol: 0.000001
+prompt: "p(2) در مثال؟"
+explain: "۲²+۲=۶."
+```
+
+:::hint
+فرم ساده‌شده x²+2 را بخوان.
+:::
+:::hint
+x=2 را جایگذاری کن.
+:::
+
+:::solution
+۲²+۲=۶.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- تفاضل اول؟ شیب دو نقطه.
+- مزیت فرم نیوتن؟ افزودن گره بدون تغییر جمله‌های قبلی.
+- گره در باری‌سنتر؟ مقدار yᵢ مستقیم.
+:::
+
+```cards
+- id: ch5-l02-c1
+  kind: why
+  q: "تفاضل اول؟"
+  a: "شیب دو نقطه."
+- id: ch5-l02-c2
+  kind: apply
+  q: "مزیت فرم نیوتن؟"
+  a: "افزودن گره بدون تغییر جمله‌های قبلی."
+- id: ch5-l02-c3
+  kind: apply
+  q: "گره در باری‌سنتر؟"
+  a: "مقدار yᵢ مستقیم."
+```
+
+## منابع و ادامه
+
+- [NIST DLMF §3.3](https://dlmf.nist.gov/3.3)
+- [SciPy BarycentricInterpolator](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.BarycentricInterpolator.html)
+- درس بعد: خطای درون‌یابی، پدیده رانگه و گره‌های چبیشف.
+
+@@@ en
+title: "Newton divided differences and barycentric evaluation"
+summary: "If a sample is added, how can the polynomial be extended without rebuilding all coefficients?"
+objectives: ["Compute a divided-difference table.","Evaluate nested Newton form.","Explain barycentric form and exact-node handling."]
+@@@
+If a sample is added, how can the polynomial be extended without rebuilding all coefficients?
+
+## Predict
+
+:::predict[At a node, barycentric evaluation must directly use the quotient formula.]
+```quiz
+id: "ch5-l02-p1"
+prompt: "At a node, barycentric evaluation must directly use the quotient formula."
+explain: "Return the node value directly."
+```
+
+:::reveal
+Return the node value directly.
+:::
+:::
+
+## Intuition and exploration
+
+Compare the two-node line with the extended polynomial; the added term leaves previous node values unchanged.
+
+:::stage
+```widget plot
+id: "ch5-l02-s1"
+caption: "Compare the two-node line with the extended polynomial; the added term leaves previous node values unchanged."
+alt: "Compare the two-node line with the extended polynomial; the added term leaves previous node values unchanged."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Define $f[x_i]=y_i$ and $f[x_i,\ldots,x_j]=(f[x_{i+1},\ldots,x_j]-f[x_i,\ldots,x_{j-1}])/(x_j-x_i)$ for distinct nodes. Newton form is $p_n(x)=\sum_{k=0}^n f[x_0,\ldots,x_k]\prod_{j=0}^{k-1}(x-x_j)$; the new term vanishes at previous nodes. Table construction costs O(n²), nested evaluation O(n), and adding a node costs O(n) with appropriate retained information. Barycentric weights $w_i=1/\prod_{j\ne i}(x_i-x_j)$ give, off nodes, $p(x)=(\sum_i w_i y_i/(x-x_i))/(\sum_i w_i/(x-x_i))$. At a node return yᵢ directly. The formula follows by factoring out the common nodal polynomial from Lagrange and using the partition of unity. Evaluation generally costs O(n) after weights; common weight scaling cancels, but poor node conditioning and overflow still matter.
+:::
+
+## Worked example
+
+::::example
+Data (0,2),(1,3),(3,11).
+
+:::solution
+1. First divided differences 1 and 4; second (4−1)/(3−0)=1.
+2. p=2+x+x(x−1)=x²+2.
+3. p(2)=6; barycentric weights 1/3,−1/2,1/6.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Newton interpolation differs from Newton rootfinding. Barycentric evaluation at a node must not divide by zero.
+:::
+
+## Checks
+
+```quiz
+id: "ch5-l02-q1"
+prompt: "Cost of nested Newton evaluation?"
+choices: ["O(n)","O(n³)","O(2ⁿ)"]
+explain: "One step per coefficient: O(n)."
+```
+
+```quiz
+id: "ch5-l02-q2"
+prompt: "Second divided difference in example?"
+explain: "(4−1)/3=1."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch5-l02-q3"
+prompt: "p(2) in example?"
+explain: "2²+2=6."
+```
+
+:::hint
+Use simplified x²+2.
+:::
+:::hint
+Substitute x=2.
+:::
+
+:::solution
+2²+2=6.
+:::
+::::
+
+## Active review
+
+:::summary
+- First divided difference? Slope between two points.
+- Newton form advantage? Append a node without changing old terms.
+- Barycentric at node? Return yᵢ directly.
+:::
+
+```cards
+- id: ch5-l02-c1
+  q: "First divided difference?"
+  a: "Slope between two points."
+- id: ch5-l02-c2
+  q: "Newton form advantage?"
+  a: "Append a node without changing old terms."
+- id: ch5-l02-c3
+  q: "Barycentric at node?"
+  a: "Return yᵢ directly."
+```
+
+## References and next steps
+
+- [NIST DLMF §3.3](https://dlmf.nist.gov/3.3)
+- [SciPy BarycentricInterpolator](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.BarycentricInterpolator.html)
+- Next: Interpolation error, Runge phenomenon and Chebyshev nodes.
+
+@@@ lesson
+slug: "interpolation-error-runge-and-chebyshev-nodes"
+chapter: "ch5"
+minutes: 55
+source_ref: "NIST DLMF §3.3; FNC §9.3 interpolation stability; SciPy BarycentricInterpolator"
+concepts: ["interpolation-remainder","runge-phenomenon","chebyshev-nodes","lebesgue-constant"]
+requires: ["newton-divided-differences-and-barycentric-evaluation"]
+@@@
+@@@ fa
+title: "خطای درون‌یابی، پدیده رانگه و گره‌های چبیشف"
+summary: "آیا افزودن گره‌های یکنواخت همیشه تقریب را بهتر می‌کند؟"
+objectives: ["فرمول باقی‌مانده را با شروط آن توضیح بده.","بدشرطی داده و خطای تقریب را جدا کن.","گره‌های چبیشف–لوباتو را بساز."]
+@@@
+آیا افزودن گره‌های یکنواخت همیشه تقریب را بهتر می‌کند؟
+
+## پیش‌بینی
+
+:::predict[پدیده رانگه فقط ناشی از خطای گردکردن است.]
+```quiz
+id: "ch5-l03-p1"
+type: "tf"
+answer: false
+prompt: "پدیده رانگه فقط ناشی از خطای گردکردن است."
+explain: "در نظریه تقریب با گره‌های یکنواخت نیز رخ می‌دهد."
+```
+
+:::reveal
+در نظریه تقریب با گره‌های یکنواخت نیز رخ می‌دهد.
+:::
+:::
+
+## شهود و بررسی
+
+قدر خطای مثال را در نقاط مختلف ببین؛ در گره‌ها صفر و در وسط یک است.
+
+:::stage
+```widget plot
+id: "ch5-l03-s1"
+fns: ["x^2","2*x","2*x-x^2"]
+x: [0,2]
+y: [0,4]
+params: {"k":[0,2,0.1,1]}
+points: [["k","2*k-k^2","Error"]]
+caption: "قدر خطای مثال را در نقاط مختلف ببین؛ در گره‌ها صفر و در وسط یک است."
+alt: "قدر خطای مثال را در نقاط مختلف ببین؛ در گره‌ها صفر و در وسط یک است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+اگر f∈C^{n+1}[a,b] و همه گره‌ها و x در بازه باشند، $f(x)-p_n(x)=f^{(n+1)}(\xi)\prod_i(x-x_i)/(n+1)!$ برای ξ وابسته به x. در گره خطا صفر است؛ در غیرگره اثبات با تعریف تابع کمکی $g(t)=f(t)-p_n(t)-C\prod_i(t-x_i)$ و انتخاب C برای صفر شدن g(x) است. n+2 صفر و کاربرد مکرر رول، g^{(n+1)}(ξ)=0 می‌دهد. خطای داده جداست: اگر |Δyᵢ|≤ε، $|\Delta p(x)|\le\epsilon\sum_i|L_i(x)|$؛ بیشینه این مجموع روی بازه ثابت لبگ است. گره یکنواخت در درجات بالا ممکن است نوسان انتهایی و عدم همگرایی ایجاد کند (رانگه)، حتی در حساب دقیق. گره‌های چبیشف–لوباتو $x_i=\cos(i\pi/n)$ برای n≥1 نزدیک انتها متراکم‌اند؛ با نگاشت خطی به [a,b] منتقل می‌شوند. ارزیابی باری‌سنتر خطای گردکردن را کاهش می‌دهد ولی رانگه را به‌تنهایی برطرف نمی‌کند. برای توابع تحلیلی مناسب، تقریب چبیشف می‌تواند همگرایی هندسی داشته باشد؛ برای هر تابع تضمین یکسان نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+درون‌یابی خطی f=x² روی [0,2].
+
+:::solution
+1. p=2x؛ f''=2.
+2. در x=1 خطا f−p=−1؛ فرمول 2/2!×(1−0)(1−2)=−1.
+3. کران یکنواخت |f−p|≤1 است و در وسط حاصل می‌شود.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+بیشینه خطا روی شبکه محدود فقط یک اندازه‌گیری نمونه‌ای است، نه کران تضمینی پیوسته. داده نویزی نیز نیازمند مدل هموارسازی مستقل است.
+:::
+
+## سنجش
+
+```quiz
+id: "ch5-l03-q1"
+type: "mcq"
+answer: 2
+prompt: "گره چبیشف–لوباتو نزدیک کجا متراکم‌تر است؟"
+choices: ["فقط وسط","همه یکسان","دو انتها"]
+explain: "نزدیک دو انتها."
+```
+
+```quiz
+id: "ch5-l03-q2"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "قدر خطای مثال در x=1؟"
+explain: "|۱−۲|=۱."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch5-l03-q3"
+type: "numeric"
+answer: 0.25
+tol: 0.000001
+prompt: "برای f=x² روی [0,1]، قدر خطای درون‌یاب خطی در وسط؟"
+explain: "|0.25−0.5|=0.25."
+```
+
+:::hint
+درون‌یاب p=x است.
+:::
+:::hint
+مقدار حقیقی و خط را در x=0.5 مقایسه کن.
+:::
+
+:::solution
+|0.25−0.5|=0.25.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- باقی‌مانده؟ مشتق مرتبه n+1 تقسیم بر فاکتوریل و ضرب عوامل گره.
+- رانگه؟ نوسان یا عدم همگرایی درونیابی یکنواخت درجه بالا.
+- لبگ؟ بیشینه مجموع قدرمطلق پایه‌ها؛ حساسیت داده.
+:::
+
+```cards
+- id: ch5-l03-c1
+  kind: why
+  q: "باقی‌مانده؟"
+  a: "مشتق مرتبه n+1 تقسیم بر فاکتوریل و ضرب عوامل گره."
+- id: ch5-l03-c2
+  kind: apply
+  q: "رانگه؟"
+  a: "نوسان یا عدم همگرایی درونیابی یکنواخت درجه بالا."
+- id: ch5-l03-c3
+  kind: apply
+  q: "لبگ؟"
+  a: "بیشینه مجموع قدرمطلق پایه‌ها؛ حساسیت داده."
+```
+
+## منابع و ادامه
+
+- [NIST DLMF §3.3](https://dlmf.nist.gov/3.3)
+- [FNC §9.3 interpolation stability](https://fncbook.com/stability-1/)
+- [SciPy BarycentricInterpolator](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.BarycentricInterpolator.html)
+- درس بعد: درون‌یابی قطعه‌ای و اسپلاین مکعبی.
+
+@@@ en
+title: "Interpolation error, Runge phenomenon and Chebyshev nodes"
+summary: "Does adding equally spaced nodes always improve approximation?"
+objectives: ["Explain the remainder formula and assumptions.","Separate data sensitivity from approximation error.","Construct Chebyshev–Lobatto nodes."]
+@@@
+Does adding equally spaced nodes always improve approximation?
+
+## Predict
+
+:::predict[Runge phenomenon is solely roundoff error.]
+```quiz
+id: "ch5-l03-p1"
+prompt: "Runge phenomenon is solely roundoff error."
+explain: "It occurs in exact interpolation theory too."
+```
+
+:::reveal
+It occurs in exact interpolation theory too.
+:::
+:::
+
+## Intuition and exploration
+
+Inspect absolute error throughout the example; zero at nodes and one at midpoint.
+
+:::stage
+```widget plot
+id: "ch5-l03-s1"
+caption: "Inspect absolute error throughout the example; zero at nodes and one at midpoint."
+alt: "Inspect absolute error throughout the example; zero at nodes and one at midpoint."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+If f∈C^{n+1}[a,b], all nodes and x lie inside, then $f(x)-p_n(x)=f^{(n+1)}(\xi)\prod_i(x-x_i)/(n+1)!$ for ξ depending on x. At nodes error is zero. Otherwise define $g(t)=f(t)-p_n(t)-C\prod_i(t-x_i)$ with C chosen so g(x)=0. Its n+2 zeros and repeated Rolle's theorem imply g^{(n+1)}(ξ)=0. Data error is separate: if |Δyᵢ|≤ε, $|\Delta p(x)|\le\epsilon\sum_i|L_i(x)|$; maximum of this sum over the interval is the Lebesgue constant. High-degree equispaced interpolation may oscillate near ends and fail to converge (Runge phenomenon), even in exact arithmetic. Chebyshev–Lobatto nodes $x_i=\cos(i\pi/n)$ for n≥1 cluster near endpoints; map affinely to [a,b]. Barycentric evaluation reduces arithmetic difficulties but cannot alone remove Runge behavior. Suitable analytic functions can have geometric convergence on Chebyshev nodes; the same guarantee does not apply to every function.
+:::
+
+## Worked example
+
+::::example
+Linear interpolation of f=x² on [0,2].
+
+:::solution
+1. p=2x; f''=2.
+2. At x=1, f−p=−1; formula 2/2!×(1−0)(1−2)=−1.
+3. Uniform bound |f−p|≤1 is attained at midpoint.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Maximum error on a finite grid is a sampled measurement, not a certified continuous bound. Noisy data may require separate smoothing.
+:::
+
+## Checks
+
+```quiz
+id: "ch5-l03-q1"
+prompt: "Where are Chebyshev–Lobatto nodes denser?"
+choices: ["Only center","Uniformly","Both endpoints"]
+explain: "Near both endpoints."
+```
+
+```quiz
+id: "ch5-l03-q2"
+prompt: "Absolute error at x=1 in example?"
+explain: "|1−2|=1."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch5-l03-q3"
+prompt: "For f=x² on [0,1], linear interpolation error magnitude at midpoint?"
+explain: "|0.25−0.5|=0.25."
+```
+
+:::hint
+Interpolant is p=x.
+:::
+:::hint
+Compare true and linear values at x=0.5.
+:::
+
+:::solution
+|0.25−0.5|=0.25.
+:::
+::::
+
+## Active review
+
+:::summary
+- Remainder? Derivative of order n+1 divided by factorial times nodal product.
+- Runge? Oscillation or failure of high-degree uniform-node interpolation.
+- Lebesgue constant? Maximum sum of absolute basis values; data sensitivity.
+:::
+
+```cards
+- id: ch5-l03-c1
+  q: "Remainder?"
+  a: "Derivative of order n+1 divided by factorial times nodal product."
+- id: ch5-l03-c2
+  q: "Runge?"
+  a: "Oscillation or failure of high-degree uniform-node interpolation."
+- id: ch5-l03-c3
+  q: "Lebesgue constant?"
+  a: "Maximum sum of absolute basis values; data sensitivity."
+```
+
+## References and next steps
+
+- [NIST DLMF §3.3](https://dlmf.nist.gov/3.3)
+- [FNC §9.3 interpolation stability](https://fncbook.com/stability-1/)
+- [SciPy BarycentricInterpolator](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.BarycentricInterpolator.html)
+- Next: Piecewise linear interpolation and cubic splines.
+
+@@@ lesson
+slug: "piecewise-linear-and-cubic-splines"
+chapter: "ch5"
+minutes: 55
+source_ref: "FNC §5.2 piecewise linear; FNC §5.3 cubic splines; SciPy CubicSpline"
+concepts: ["piecewise-linear-interpolation","cubic-spline","spline-boundary-condition"]
+requires: ["interpolation-error-runge-and-chebyshev-nodes","linear-systems-elimination-and-lu"]
+@@@
+@@@ fa
+title: "درون‌یابی قطعه‌ای و اسپلاین مکعبی"
+summary: "برای بازسازی سیگنال نمونه‌برداری‌شده، چگونه بدون یک چندجمله‌ای سراسری درجه بالا، منحنی نرم بسازیم؟"
+objectives: ["درون‌یاب خطی قطعه‌ای را محاسبه کن.","قیود اسپلاین C² و دستگاه سه‌قطری را استخراج کن.","شرایط مرزی و برون‌یابی را آگاهانه انتخاب کن."]
+@@@
+برای بازسازی سیگنال نمونه‌برداری‌شده، چگونه بدون یک چندجمله‌ای سراسری درجه بالا، منحنی نرم بسازیم؟
+
+## پیش‌بینی
+
+:::predict[اسپلاین مکعبی C² الزاماً داده نویزی را هموارسازی آماری می‌کند.]
+```quiz
+id: "ch5-l04-p1"
+type: "tf"
+answer: false
+prompt: "اسپلاین مکعبی C² الزاماً داده نویزی را هموارسازی آماری می‌کند."
+explain: "از داده‌ها عبور می‌کند؛ هموارسازی مسئله جداست."
+```
+
+:::reveal
+از داده‌ها عبور می‌کند؛ هموارسازی مسئله جداست.
+:::
+:::
+
+## شهود و بررسی
+
+فقط قطعه اول مثال را ببین؛ در دو انتها هر دو درون‌یاب برابرند ولی داخل بازه متفاوت‌اند.
+
+:::stage
+```widget plot
+id: "ch5-l04-s1"
+fns: ["x","1.5*x-0.5*x^3"]
+x: [0,1]
+y: [0,1.1]
+params: {"k":[0,1,0.05,0.5]}
+points: [["k","k","Linear"],["k","1.5*k-0.5*k^3","Spline"]]
+caption: "فقط قطعه اول مثال را ببین؛ در دو انتها هر دو درون‌یاب برابرند ولی داخل بازه متفاوت‌اند."
+alt: "فقط قطعه اول مثال را ببین؛ در دو انتها هر دو درون‌یاب برابرند ولی داخل بازه متفاوت‌اند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+روی [xᵢ,xᵢ₊₁] خط $p=(1-t)y_i+ty_{i+1}$ با $t=(x-x_i)/h_i,\ h_i=x_{i+1}-x_i>0$ است. برای f∈C²، کران محلی $\max|f''|h_i^2/8$ از باقی‌مانده لاگرانژ نتیجه می‌شود. اسپلاین مکعبی n قطعه درجه حداکثر ۳، 4n ضریب دارد؛ 2n شرط مقدار انتهایی، 2(n−1) شرط پیوستگی مشتق اول و دوم، و دو شرط مرزی. با Mᵢ=S''(xᵢ)، از پیوستگی مشتق، $h_{i-1}M_{i-1}+2(h_{i-1}+h_i)M_i+h_iM_{i+1}=6[(y_{i+1}-y_i)/h_i-(y_i-y_{i-1})/h_{i-1}]$. طبیعی: M₀=Mₙ=0؛ clamped: مشتق اول انتها معلوم؛ not-a-knot: قطعات اول و دوم و آخر و ماقبل آخر یک چندجمله‌ای‌اند (برای تعداد کافی گره). در SciPy نام clamped به تنهایی شیب صفر می‌گذارد؛ شیب دلخواه با tuple. طبیعی لزوماً برای تابع دلخواه مرتبه چهار یکنواخت در انتها ندارد؛ شرایط مرزی مهم‌اند. اسپلاین درونیاب، فیلتر نویز یا تضمین یکنوایی نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+داده (0,0),(1,1),(2,0)، اسپلاین طبیعی.
+
+:::solution
+1. h₀=h₁=1؛ M₀=M₂=0؛ 4M₁=6(−1−1)=−12.
+2. M₁=−3؛ روی [0,1]، S=1.5x−0.5x³ از قیود مقدار و مشتق دوم به دست می‌آید.
+3. S(0.5)=0.6875؛ درون‌یاب خطی 0.5 است. قطعه دوم با تقارن S(2−x) ساخته می‌شود.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+پیوستگی C² به معنای حفظ روند صعودی یا نبود overshoot نیست؛ برون‌یابی پیش‌فرض کتابخانه را کنترل کن.
+:::
+
+## سنجش
+
+```quiz
+id: "ch5-l04-q1"
+type: "mcq"
+answer: 1
+prompt: "شرط اسپلاین طبیعی؟"
+choices: ["مقدار انتهاها صفر","مشتق دوم انتهاها صفر","همه مشتق‌ها صفر"]
+explain: "مشتق دوم انتهاها صفر است."
+```
+
+```quiz
+id: "ch5-l04-q2"
+type: "numeric"
+answer: -3
+tol: 0.000001
+prompt: "M₁ در مثال؟"
+explain: "−۱۲/۴=−۳."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch5-l04-q3"
+type: "numeric"
+answer: 0.6875
+tol: 0.000001
+prompt: "S(0.5) در قطعه اول؟"
+explain: "۰٫۷۵−۰٫۰۶۲۵=۰٫۶۸۷۵."
+```
+
+:::hint
+از 1.5x−0.5x³ استفاده کن.
+:::
+:::hint
+مکعب ۰٫۵ برابر ۰٫۱۲۵ است.
+:::
+
+:::solution
+۰٫۷۵−۰٫۰۶۲۵=۰٫۶۸۷۵.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- C²؟ مقدار و دو مشتق اول پیوسته‌اند.
+- طبیعی؟ مشتق دوم دو انتها صفر.
+- خطی قطعه‌ای؟ ترکیب محدب داده دو گره مجاور.
+:::
+
+```cards
+- id: ch5-l04-c1
+  kind: why
+  q: "C²؟"
+  a: "مقدار و دو مشتق اول پیوسته‌اند."
+- id: ch5-l04-c2
+  kind: apply
+  q: "طبیعی؟"
+  a: "مشتق دوم دو انتها صفر."
+- id: ch5-l04-c3
+  kind: apply
+  q: "خطی قطعه‌ای؟"
+  a: "ترکیب محدب داده دو گره مجاور."
+```
+
+## منابع و ادامه
+
+- [FNC §5.2 piecewise linear](https://fncbook.com/pwlin/)
+- [FNC §5.3 cubic splines](https://fncbook.com/splines/)
+- [SciPy CubicSpline](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.CubicSpline.html)
+- درس بعد: قواعد مرکب و برون‌یابی ریچاردسون.
+
+@@@ en
+title: "Piecewise linear interpolation and cubic splines"
+summary: "For sampled signals, how can we build a smooth curve without a global high-degree polynomial?"
+objectives: ["Compute a piecewise linear interpolant.","Derive C² spline constraints and tridiagonal system.","Choose boundary and extrapolation policies consciously."]
+@@@
+For sampled signals, how can we build a smooth curve without a global high-degree polynomial?
+
+## Predict
+
+:::predict[A C² cubic interpolating spline necessarily denoises data statistically.]
+```quiz
+id: "ch5-l04-p1"
+prompt: "A C² cubic interpolating spline necessarily denoises data statistically."
+explain: "It passes through data; smoothing is separate."
+```
+
+:::reveal
+It passes through data; smoothing is separate.
+:::
+:::
+
+## Intuition and exploration
+
+Inspect only the first segment of the example: both interpolants agree at endpoints but differ inside.
+
+:::stage
+```widget plot
+id: "ch5-l04-s1"
+caption: "Inspect only the first segment of the example: both interpolants agree at endpoints but differ inside."
+alt: "Inspect only the first segment of the example: both interpolants agree at endpoints but differ inside."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+On [xᵢ,xᵢ₊₁], the linear segment is $p=(1-t)y_i+ty_{i+1}$ with $t=(x-x_i)/h_i,\ h_i=x_{i+1}-x_i>0$. For f∈C² the local bound $\max|f''|h_i^2/8$ follows from the Lagrange remainder. A cubic spline with n segments of degree at most 3 has 4n coefficients: 2n endpoint value constraints, 2(n−1) first/second derivative continuity constraints, and two boundary constraints. With Mᵢ=S''(xᵢ), matching first derivatives yields $h_{i-1}M_{i-1}+2(h_{i-1}+h_i)M_i+h_iM_{i+1}=6[(y_{i+1}-y_i)/h_i-(y_i-y_{i-1})/h_{i-1}]$. Natural: M₀=Mₙ=0; clamped: specified endpoint first derivatives; not-a-knot: first two and last two segments share a polynomial (with enough nodes). In SciPy the plain clamped option means zero endpoint slopes; tuples specify other slopes. Natural splines do not automatically have uniform fourth-order accuracy near endpoints for arbitrary functions; boundary conditions matter. Interpolating splines are not noise filters or monotonicity guarantees.
+:::
+
+## Worked example
+
+::::example
+Data (0,0),(1,1),(2,0), natural spline.
+
+:::solution
+1. h₀=h₁=1; M₀=M₂=0; 4M₁=6(−1−1)=−12.
+2. M₁=−3; on [0,1], S=1.5x−0.5x³ follows from values and second derivatives.
+3. S(0.5)=0.6875; linear interpolation is 0.5. Reflect S(2−x) for the second segment.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+C² continuity does not imply monotonicity or absence of overshoot; check library extrapolation defaults.
+:::
+
+## Checks
+
+```quiz
+id: "ch5-l04-q1"
+prompt: "Natural spline boundary condition?"
+choices: ["Zero endpoint values","Zero endpoint second derivatives","All derivatives zero"]
+explain: "Endpoint second derivatives vanish."
+```
+
+```quiz
+id: "ch5-l04-q2"
+prompt: "M₁ in example?"
+explain: "−12/4=−3."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch5-l04-q3"
+prompt: "S(0.5) on first segment?"
+explain: "0.75−0.0625=0.6875."
+```
+
+:::hint
+Use 1.5x−0.5x³.
+:::
+:::hint
+Cube of 0.5 is 0.125.
+:::
+
+:::solution
+0.75−0.0625=0.6875.
+:::
+::::
+
+## Active review
+
+:::summary
+- C²? Value and first two derivatives continuous.
+- Natural? Zero second derivatives at endpoints.
+- Piecewise linear? Convex combination of adjacent data.
+:::
+
+```cards
+- id: ch5-l04-c1
+  q: "C²?"
+  a: "Value and first two derivatives continuous."
+- id: ch5-l04-c2
+  q: "Natural?"
+  a: "Zero second derivatives at endpoints."
+- id: ch5-l04-c3
+  q: "Piecewise linear?"
+  a: "Convex combination of adjacent data."
+```
+
+## References and next steps
+
+- [FNC §5.2 piecewise linear](https://fncbook.com/pwlin/)
+- [FNC §5.3 cubic splines](https://fncbook.com/splines/)
+- [SciPy CubicSpline](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.CubicSpline.html)
+- Next: Composite quadrature and Richardson extrapolation.
+
+@@@ lesson
+slug: "composite-quadrature-and-richardson"
+chapter: "ch5"
+minutes: 55
+source_ref: "FNC §5.6 integration; FNC §5.7 adaptive integration"
+concepts: ["composite-quadrature","quadrature-error","richardson-extrapolation"]
+requires: ["piecewise-linear-and-cubic-splines","convergence-order-multiplicity-and-stopping"]
+@@@
+@@@ fa
+title: "قواعد مرکب و برون‌یابی ریچاردسون"
+summary: "چگونه از دو تقریب با گام متفاوت، خطای انتگرال را تخمین بزنیم؟"
+objectives: ["فرمول مرکب ذوزنقه و سیمپسون را مرور کن.","مرتبه کاهش خطا را از کران‌ها تفسیر کن.","ریچاردسون را با فرض بسط خطا استخراج کن."]
+@@@
+چگونه از دو تقریب با گام متفاوت، خطای انتگرال را تخمین بزنیم؟
+
+## پیش‌بینی
+
+:::predict[اختلاف دو تقریب همیشه کران تضمینی خطای انتگرال است.]
+```quiz
+id: "ch5-l05-p1"
+type: "tf"
+answer: false
+prompt: "اختلاف دو تقریب همیشه کران تضمینی خطای انتگرال است."
+explain: "به بسط خطا یا کران مستقل نیاز داریم."
+```
+
+:::reveal
+به بسط خطا یا کران مستقل نیاز داریم.
+:::
+:::
+
+## شهود و بررسی
+
+خط سراسری و امتداد دو قطعه ذوزنقه را ببین؛ فقط بخش هر خط بین گره‌هایش استفاده می‌شود. سایه انتگرال واقعی است.
+
+:::stage
+```widget plot
+id: "ch5-l05-s1"
+fns: ["x^2","x","0.5*x","1.5*x-0.5"]
+x: [0,1]
+y: [0,1]
+points: [[0,0,"0"],[0.5,0.25,"1"],[1,1,"2"]]
+shade: {"fn":0,"from":0,"to":1}
+caption: "خط سراسری و امتداد دو قطعه ذوزنقه را ببین؛ فقط بخش هر خط بین گره‌هایش استفاده می‌شود. سایه انتگرال واقعی است."
+alt: "خط سراسری و امتداد دو قطعه ذوزنقه را ببین؛ فقط بخش هر خط بین گره‌هایش استفاده می‌شود. سایه انتگرال واقعی است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+با h=(b−a)/n و xᵢ=a+ih، $T_h=h[(f_0+f_n)/2+\sum_{i=1}^{n-1}f_i]$. سیمپسون مرکب برای n زوج، $S_h=h(f_0+4\sum_{i\ odd}f_i+2\sum_{i\ even,0<i<n}f_i+f_n)/3$. تحت f∈C²، کران ذوزنقه $(b-a)h²\max|f''|/12$؛ تحت f∈C⁴، کران سیمپسون $(b-a)h⁴\max|f^{(4)}|/180$. اگر $Q_h=I+Ch^p+o(h^p)$ و گام نصف شود، حذف جمله اصلی $R=(2^pQ_{h/2}-Q_h)/(2^p-1)$ و برآورد قدر خطای تقریب ریزتر $|Q_{h/2}-Q_h|/(2^p-1)$ است. این یک برآورد مجانبی است نه تضمین بدون فرض. برای ذوزنقه روی گره‌های تو در تو، p=2 و R همان سیمپسون روی شبکه ریز است. برای داده نامنظم، از عرض واقعی هر قطعه استفاده کن؛ داده مفقود و نویز نیازمند مدل هستند.
+:::
+
+## مثال حل‌شده
+
+::::example
+انتگرال x² از 0 تا 1؛ T با n=1 و n=2.
+
+:::solution
+1. T₁=0.5 و T₂=0.375؛ I=1/3.
+2. R=(4×0.375−0.5)/3=1/3.
+3. برآورد خطای T₂ برابر 0.125/3=1/24 و اینجا دقیق است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+نسبت ۴ یا ۱۶ فقط در ناحیه مجانبی با جمله اصلی ناصفر مورد انتظار است؛ نزدیک دقت ماشین یا تکینگی ممکن است برقرار نباشد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch5-l05-q1"
+type: "mcq"
+answer: 1
+prompt: "در ناحیه مجانبی، نصف گام سیمپسون خطا را تقریباً چند برابر کم می‌کند؟"
+choices: ["۴","۱۶","۲"]
+explain: "2⁴=16 با جمله اصلی ناصفر."
+```
+
+```quiz
+id: "ch5-l05-q2"
+type: "numeric"
+answer: 0.375
+tol: 0.000001
+prompt: "T₂ در مثال؟"
+explain: "0.5×(0/2+0.25+1/2)=0.375."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch5-l05-q3"
+type: "numeric"
+answer: 0.02
+tol: 0.000001
+prompt: "اگر p=2 و اختلاف دو تقریب 0.06 باشد، برآورد خطای ریزتر؟"
+explain: "0.06/(4−1)=0.02."
+```
+
+:::hint
+مخرج 2^p−1 است.
+:::
+:::hint
+۰٫۰۶ را بر سه تقسیم کن.
+:::
+
+:::solution
+0.06/(4−1)=0.02.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- مرتبه ذوزنقه؟ ۲ با همواری مناسب.
+- مرتبه سیمپسون؟ ۴ با همواری مناسب و n زوج.
+- ریچاردسون؟ حذف جمله غالب خطا با دو گام.
+:::
+
+```cards
+- id: ch5-l05-c1
+  kind: why
+  q: "مرتبه ذوزنقه؟"
+  a: "۲ با همواری مناسب."
+- id: ch5-l05-c2
+  kind: apply
+  q: "مرتبه سیمپسون؟"
+  a: "۴ با همواری مناسب و n زوج."
+- id: ch5-l05-c3
+  kind: apply
+  q: "ریچاردسون؟"
+  a: "حذف جمله غالب خطا با دو گام."
+```
+
+## منابع و ادامه
+
+- [FNC §5.6 integration](https://fncbook.com/integration/)
+- [FNC §5.7 adaptive integration](https://fncbook.com/adaptive/)
+- درس بعد: انتگرال‌گیری گاوس–لژاندر.
+
+@@@ en
+title: "Composite quadrature and Richardson extrapolation"
+summary: "How can two approximations at different step sizes estimate an integral's error?"
+objectives: ["Review composite trapezoid and Simpson rules.","Interpret error reduction from bounds.","Derive Richardson under an error expansion."]
+@@@
+How can two approximations at different step sizes estimate an integral's error?
+
+## Predict
+
+:::predict[Difference of two approximations is always a certified integral-error bound.]
+```quiz
+id: "ch5-l05-p1"
+prompt: "Difference of two approximations is always a certified integral-error bound."
+explain: "An error expansion or independent bound is needed."
+```
+
+:::reveal
+An error expansion or independent bound is needed.
+:::
+:::
+
+## Intuition and exploration
+
+Inspect the global chord and extensions of two trapezoid segments; use each only between its nodes. Shading is the true integral.
+
+:::stage
+```widget plot
+id: "ch5-l05-s1"
+caption: "Inspect the global chord and extensions of two trapezoid segments; use each only between its nodes. Shading is the true integral."
+alt: "Inspect the global chord and extensions of two trapezoid segments; use each only between its nodes. Shading is the true integral."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Let h=(b−a)/n and xᵢ=a+ih. $T_h=h[(f_0+f_n)/2+\sum_{i=1}^{n-1}f_i]$. Composite Simpson for even n is $S_h=h(f_0+4\sum_{i\ odd}f_i+2\sum_{i\ even,0<i<n}f_i+f_n)/3$. With f∈C², trapezoid bound is $(b-a)h²\max|f''|/12$; with f∈C⁴, Simpson bound is $(b-a)h⁴\max|f^{(4)}|/180$. If $Q_h=I+Ch^p+o(h^p)$ and step halves, cancel the leading term via $R=(2^pQ_{h/2}-Q_h)/(2^p-1)$ and estimate fine-grid error magnitude as $|Q_{h/2}-Q_h|/(2^p-1)$. This is an asymptotic estimate, not an unconditional bound. For nested trapezoid grids, p=2 and R is Simpson on the fine grid. For irregular samples use actual interval widths; missing data and noise require a model.
+:::
+
+## Worked example
+
+::::example
+Integrate x² on [0,1] with n=1 and n=2 trapezoid.
+
+:::solution
+1. T₁=0.5 and T₂=0.375; I=1/3.
+2. R=(4×0.375−0.5)/3=1/3.
+3. T₂ error estimate is 0.125/3=1/24, exact in this case.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Ratios four or sixteen are expected only in the asymptotic regime with nonzero leading term; roundoff or singularities may invalidate them.
+:::
+
+## Checks
+
+```quiz
+id: "ch5-l05-q1"
+prompt: "Asymptotically, halving Simpson's step reduces error by roughly what factor?"
+choices: ["4","16","2"]
+explain: "2⁴=16 with nonzero leading term."
+```
+
+```quiz
+id: "ch5-l05-q2"
+prompt: "T₂ in example?"
+explain: "0.5×(0/2+0.25+1/2)=0.375."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch5-l05-q3"
+prompt: "If p=2 and difference is 0.06, fine-grid error estimate?"
+explain: "0.06/(4−1)=0.02."
+```
+
+:::hint
+Denominator is 2^p−1.
+:::
+:::hint
+Divide 0.06 by three.
+:::
+
+:::solution
+0.06/(4−1)=0.02.
+:::
+::::
+
+## Active review
+
+:::summary
+- Trapezoid order? 2 under suitable smoothness.
+- Simpson order? 4 with smoothness and even n.
+- Richardson? Cancel leading error term with two step sizes.
+:::
+
+```cards
+- id: ch5-l05-c1
+  q: "Trapezoid order?"
+  a: "2 under suitable smoothness."
+- id: ch5-l05-c2
+  q: "Simpson order?"
+  a: "4 with smoothness and even n."
+- id: ch5-l05-c3
+  q: "Richardson?"
+  a: "Cancel leading error term with two step sizes."
+```
+
+## References and next steps
+
+- [FNC §5.6 integration](https://fncbook.com/integration/)
+- [FNC §5.7 adaptive integration](https://fncbook.com/adaptive/)
+- Next: Gauss–Legendre quadrature.
+
+@@@ lesson
+slug: "gauss-legendre-quadrature"
+chapter: "ch5"
+minutes: 50
+source_ref: "SciPy roots_legendre"
+concepts: ["gaussian-quadrature","legendre-polynomial","quadrature-exactness"]
+requires: ["composite-quadrature-and-richardson"]
+@@@
+@@@ fa
+title: "انتگرال‌گیری گاوس–لژاندر"
+summary: "اگر آزاد باشیم نقاط نمونه‌گیری را انتخاب کنیم، آیا دو ارزیابی برای انتگرال یک چندجمله‌ای مکعبی کافی است؟"
+objectives: ["قاعده دوگرهی را از گشتاورها استخراج کن.","درجه دقت را با تعداد گره‌ها ارتباط بده.","تبدیل بازه را اعمال کن."]
+@@@
+اگر آزاد باشیم نقاط نمونه‌گیری را انتخاب کنیم، آیا دو ارزیابی برای انتگرال یک چندجمله‌ای مکعبی کافی است؟
+
+## پیش‌بینی
+
+:::predict[قاعده سه‌گرهی گاوس برای هر چندجمله‌ای درجه ۶ دقیق است.]
+```quiz
+id: "ch5-l06-p1"
+type: "tf"
+answer: false
+prompt: "قاعده سه‌گرهی گاوس برای هر چندجمله‌ای درجه ۶ دقیق است."
+explain: "تضمین تا درجه ۵ است."
+```
+
+:::reveal
+تضمین تا درجه ۵ است.
+:::
+:::
+
+## شهود و بررسی
+
+دو نقطه گاوس داخل بازه‌اند، نه روی انتها. تقارن گره‌ها باعث حذف جمله فرد در مجموع می‌شود.
+
+:::stage
+```widget plot
+id: "ch5-l06-s1"
+fns: ["x^3+2*x^2+1"]
+x: [-1,1]
+y: [0,4.2]
+points: [[-0.57735026919,"1+2/3-1/(3*sqrt(3))","G1"],[0.57735026919,"1+2/3+1/(3*sqrt(3))","G2"]]
+shade: {"fn":0,"from":-1,"to":1}
+caption: "دو نقطه گاوس داخل بازه‌اند، نه روی انتها. تقارن گره‌ها باعث حذف جمله فرد در مجموع می‌شود."
+alt: "دو نقطه گاوس داخل بازه‌اند، نه روی انتها. تقارن گره‌ها باعث حذف جمله فرد در مجموع می‌شود."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+قاعده گاوس–لژاندر m گره‌ای روی [-1,1]، $\sum_{i=1}^m w_i f(t_i)$ است؛ tᵢ ریشه‌های چندجمله‌ای لژاندر درجه m، وزن‌ها مثبت، مجموع دو و قاعده برای درجه ≤2m−1 در حساب دقیق است. دلیل: p درجه ≤2m−1 را به p=P_m q+r با deg q,r≤m−1 تقسیم کن؛ انتگرال P_m q به‌علت تعامد صفر است و در گره‌ها نیز صفر؛ وزن‌های درون‌یابی r را دقیق انتگرال می‌گیرند. برای m=2 به‌علت تقارن گره‌ها ±c و وزن‌های مساوی؛ از انتگرال ۱ وزن ۱ و از انتگرال t²، 2c²=2/3 پس c=1/√3. برای [a,b]، $x_i=(a+b)/2+(b-a)t_i/2$ و وزن مؤثر $(b-a)w_i/2$. برای تابع عمومی غیرچندجمله‌ای، دقیق بودن تضمین نیست؛ هزینه و همواری و مقیاس مهم است.
+:::
+
+## مثال حل‌شده
+
+::::example
+انتگرال x³+2x²+1 روی [−1,1].
+
+:::solution
+1. جمله فرد انتگرال صفر دارد؛ جواب دقیق 4/3+2=10/3.
+2. در دو گره ±1/√3، جمله‌های مکعبی حذف می‌شوند.
+3. مجموع دو مقدار برابر 2×(2/3+1)=10/3.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+درجه دقت 2m−1 به معنای خطای صفر برای همه توابع یا انتگرال روی هر وزن دلخواه نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch5-l06-q1"
+type: "mcq"
+answer: 1
+prompt: "گره‌های گاوس–لژاندر دوگرهی؟"
+choices: ["±1","±1/√3","0 و 1"]
+explain: "±1/√3."
+```
+
+```quiz
+id: "ch5-l06-q2"
+type: "numeric"
+answer: 5
+tol: 0.000001
+prompt: "درجه دقت سه گره؟"
+explain: "2×3−1=5."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch5-l06-q3"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "مجموع وزن‌های تبدیل‌شده روی [1,3]؟"
+explain: "طول بازه، ۲."
+```
+
+:::hint
+انتگرال تابع ثابت یک را در نظر بگیر.
+:::
+:::hint
+مجموع وزن‌ها برابر طول بازه است.
+:::
+
+:::solution
+طول بازه، ۲.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- گره‌های گاوس؟ ریشه‌های چندجمله‌ای لژاندر.
+- درجه دقت m گره؟ 2m−1.
+- ضریب تبدیل وزن؟ (b−a)/2.
+:::
+
+```cards
+- id: ch5-l06-c1
+  kind: why
+  q: "گره‌های گاوس؟"
+  a: "ریشه‌های چندجمله‌ای لژاندر."
+- id: ch5-l06-c2
+  kind: apply
+  q: "درجه دقت m گره؟"
+  a: "2m−1."
+- id: ch5-l06-c3
+  kind: apply
+  q: "ضریب تبدیل وزن؟"
+  a: "(b−a)/2."
+```
+
+## منابع و ادامه
+
+- [SciPy roots_legendre](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.roots_legendre.html)
+- درس بعد: انتگرال‌گیری تطبیقی و کنترل خطا.
+
+@@@ en
+title: "Gauss–Legendre quadrature"
+summary: "If sampling locations are free, can two evaluations exactly integrate a cubic polynomial?"
+objectives: ["Derive the two-node rule from moments.","Relate exactness degree to node count.","Apply interval transformation."]
+@@@
+If sampling locations are free, can two evaluations exactly integrate a cubic polynomial?
+
+## Predict
+
+:::predict[Three-node Gauss quadrature is exact for every degree-six polynomial.]
+```quiz
+id: "ch5-l06-p1"
+prompt: "Three-node Gauss quadrature is exact for every degree-six polynomial."
+explain: "Exactness guarantee is through degree five."
+```
+
+:::reveal
+Exactness guarantee is through degree five.
+:::
+:::
+
+## Intuition and exploration
+
+Two Gauss points lie inside the interval, not at endpoints. Symmetry cancels the odd term.
+
+:::stage
+```widget plot
+id: "ch5-l06-s1"
+caption: "Two Gauss points lie inside the interval, not at endpoints. Symmetry cancels the odd term."
+alt: "Two Gauss points lie inside the interval, not at endpoints. Symmetry cancels the odd term."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+An m-node Gauss–Legendre rule on [-1,1] is $\sum_{i=1}^m w_i f(t_i)$; tᵢ are roots of the degree-m Legendre polynomial, weights positive and sum to two, and exactness holds for degree ≤2m−1 in exact arithmetic. Reason: divide p of degree ≤2m−1 into p=P_m q+r with deg q,r≤m−1. Orthogonality makes the integral of P_m q zero; it also vanishes at nodes. Interpolatory weights integrate r exactly. For m=2, symmetry gives nodes ±c and equal weights; integrating one gives weight one and integrating t² gives 2c²=2/3, so c=1/√3. On [a,b], $x_i=(a+b)/2+(b-a)t_i/2$ and effective weights $(b-a)w_i/2$. General nonpolynomial functions are not guaranteed exact; cost, smoothness and scale matter.
+:::
+
+## Worked example
+
+::::example
+Integrate x³+2x²+1 on [−1,1].
+
+:::solution
+1. Odd term integrates to zero; exact answer 4/3+2=10/3.
+2. At nodes ±1/√3, cubic terms cancel.
+3. Sum of two values equals 2×(2/3+1)=10/3.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Degree 2m−1 exactness is not zero error for arbitrary functions or arbitrary weight measures.
+:::
+
+## Checks
+
+```quiz
+id: "ch5-l06-q1"
+prompt: "Two-node Gauss–Legendre nodes?"
+choices: ["±1","±1/√3","0 and 1"]
+explain: "±1/√3."
+```
+
+```quiz
+id: "ch5-l06-q2"
+prompt: "Exactness degree with three nodes?"
+explain: "2×3−1=5."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch5-l06-q3"
+prompt: "Sum of transformed weights on [1,3]?"
+explain: "Interval length, 2."
+```
+
+:::hint
+Consider integral of constant one.
+:::
+:::hint
+Sum of weights equals interval length.
+:::
+
+:::solution
+Interval length, 2.
+:::
+::::
+
+## Active review
+
+:::summary
+- Gauss nodes? Roots of Legendre polynomial.
+- Exactness with m nodes? 2m−1.
+- Weight mapping scale? (b−a)/2.
+:::
+
+```cards
+- id: ch5-l06-c1
+  q: "Gauss nodes?"
+  a: "Roots of Legendre polynomial."
+- id: ch5-l06-c2
+  q: "Exactness with m nodes?"
+  a: "2m−1."
+- id: ch5-l06-c3
+  q: "Weight mapping scale?"
+  a: "(b−a)/2."
+```
+
+## References and next steps
+
+- [SciPy roots_legendre](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.roots_legendre.html)
+- Next: Adaptive quadrature and error control.
+
+@@@ lesson
+slug: "adaptive-quadrature-and-error-control"
+chapter: "ch5"
+minutes: 50
+source_ref: "FNC §5.7 adaptive integration; SciPy quad"
+concepts: ["adaptive-quadrature","error-estimate","stopping-criterion"]
+requires: ["gauss-legendre-quadrature"]
+@@@
+@@@ fa
+title: "انتگرال‌گیری تطبیقی و کنترل خطا"
+summary: "چرا در یک تابع دارای قله باریک، نمونه‌گیری یکنواخت ممکن است هزینه زیاد و دقت ناکافی داشته باشد؟"
+objectives: ["تقسیم تطبیقی را با برآورد خطای محلی توضیح بده.","تلرانس مطلق و نسبی را جدا کن.","محدودیت برآورد و وضعیت شکست را گزارش کن."]
+@@@
+چرا در یک تابع دارای قله باریک، نمونه‌گیری یکنواخت ممکن است هزینه زیاد و دقت ناکافی داشته باشد؟
+
+## پیش‌بینی
+
+:::predict[abserr در quad در همه مسائل گواه تضمینی خطای واقعی است.]
+```quiz
+id: "ch5-l07-p1"
+type: "tf"
+answer: false
+prompt: "abserr در quad در همه مسائل گواه تضمینی خطای واقعی است."
+explain: "تخمین است و نیاز به بررسی وضعیت دارد."
+```
+
+:::reveal
+تخمین است و نیاز به بررسی وضعیت دارد.
+:::
+:::
+
+## شهود و بررسی
+
+قله باریک را جابه‌جا کن. پیش از اجرا توضیح بده چرا یک شبکه خشن ممکن است قله را از دست بدهد؛ نمودار الگوریتم تطبیقی اجرا نمی‌کند.
+
+:::stage
+```widget plot
+id: "ch5-l07-s1"
+fns: ["1/(1+10000*(x-k)^2)"]
+x: [0,1]
+y: [0,1.05]
+params: {"k":[0.1,0.9,0.01,0.37]}
+points: [["k",1,"Peak"]]
+caption: "قله باریک را جابه‌جا کن. پیش از اجرا توضیح بده چرا یک شبکه خشن ممکن است قله را از دست بدهد؛ نمودار الگوریتم تطبیقی اجرا نمی‌کند."
+alt: "قله باریک را جابه‌جا کن. پیش از اجرا توضیح بده چرا یک شبکه خشن ممکن است قله را از دست بدهد؛ نمودار الگوریتم تطبیقی اجرا نمی‌کند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای یک قاعده مرتبه p، در هر زیر‌بازه دو تقریب Q_c و Q_f بساز و در شرایط مجانبی $\eta=|Q_f-Q_c|/(2^p-1)$ را تخمین خطای محلی بگیر. اگر η از بودجه محلی بزرگ‌تر باشد بازه را تقسیم کن؛ در روش آموزشی بودجه مطلق هر فرزند نصف والد است. در سیمپسون تطبیقی، p=4 و مقدار اصلاح‌شده Q_f+(Q_f−Q_c)/15 است. برای کنترل عملی، سقف عمق، ارزیابی، حداقل عرض، متناهی بودن و وضعیت شکست لازم است. جمع برآوردها گواه تضمینی نیست: قله‌ای که هیچ نمونه‌ای آن را ندیده باشد ممکن است تخمین صفر بدهد. SciPy quad از QUADPACK استفاده می‌کند و هدف $\max(\mathrm{epsabs},\mathrm{epsrel}|I|)$ دارد؛ تخمین abserr را از خطای واقعی جدا کن، پیام همگرایی را کنترل کن، و نقاط دشوار معلوم را در نقاط شکست اعلام کن. این الگوریتم کتابخانه عین سیمپسون آموزشی نیست. برای انتگرال نزدیک صفر، تلرانس مطلق اهمیت ویژه دارد.
+:::
+
+## مثال حل‌شده
+
+::::example
+در یک زیر‌بازه، سیمپسون درشت 0.32 و ریز 0.35 است.
+
+:::solution
+1. η=0.03/15=0.002.
+2. اگر بودجه 0.001 باشد، بازه باید تقسیم شود.
+3. تقریب اصلاح‌شده 0.352 است، اما در این گام هنوز معیار پذیرش برقرار نیست.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+کاهش تلرانس به تنهایی تضمین کشف قله‌های نمونه‌برداری‌نشده نیست. وضعیت هشدار و مدل تابع را بررسی کن.
+:::
+
+## سنجش
+
+```quiz
+id: "ch5-l07-q1"
+type: "mcq"
+answer: 2
+prompt: "برای انتگرال نزدیک صفر چه تلرانسی ضروری‌تر است؟"
+choices: ["فقط نسبی","هیچ‌کدام","مطلق"]
+explain: "مطلق؛ نسبی به تنهایی مقیاس مناسب نمی‌دهد."
+```
+
+```quiz
+id: "ch5-l07-q2"
+type: "numeric"
+answer: 0.002
+tol: 0.000001
+prompt: "در مثال η؟"
+explain: "0.03/15=0.002."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch5-l07-q3"
+type: "numeric"
+answer: 0.0005
+tol: 0.000001
+prompt: "اگر بودجه مطلق والد 0.001 باشد، سهم برابر هر فرزند؟"
+explain: "نصف، 0.0005."
+```
+
+:::hint
+دو زیر‌بازه داریم.
+:::
+:::hint
+بودجه را به دو بخش مساوی تقسیم کن.
+:::
+
+:::solution
+نصف، 0.0005.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- تطبیقی؟ تمرکز تقسیم در نواحی خطای برآوردشده بیشتر.
+- برآورد سیمپسون؟ اختلاف دو سطح تقسیم بر ۱۵.
+- کنترل شکست؟ سقف، عرض، متناهی بودن و پیام همگرایی.
+:::
+
+```cards
+- id: ch5-l07-c1
+  kind: why
+  q: "تطبیقی؟"
+  a: "تمرکز تقسیم در نواحی خطای برآوردشده بیشتر."
+- id: ch5-l07-c2
+  kind: apply
+  q: "برآورد سیمپسون؟"
+  a: "اختلاف دو سطح تقسیم بر ۱۵."
+- id: ch5-l07-c3
+  kind: apply
+  q: "کنترل شکست؟"
+  a: "سقف، عرض، متناهی بودن و پیام همگرایی."
+```
+
+## منابع و ادامه
+
+- [FNC §5.7 adaptive integration](https://fncbook.com/adaptive/)
+- [SciPy quad](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.quad.html)
+- درس بعد: آزمایشگاه مقایسه درون‌یابی و انتگرال‌گیری.
+
+@@@ en
+title: "Adaptive quadrature and error control"
+summary: "Why may uniform sampling be costly and inaccurate for an integrand with a narrow peak?"
+objectives: ["Explain adaptive subdivision with local error estimation.","Distinguish absolute and relative tolerances.","Report limitations and failure status."]
+@@@
+Why may uniform sampling be costly and inaccurate for an integrand with a narrow peak?
+
+## Predict
+
+:::predict[quad's abserr is a certified true-error bound for every problem.]
+```quiz
+id: "ch5-l07-p1"
+prompt: "quad's abserr is a certified true-error bound for every problem."
+explain: "It is an estimate; check status."
+```
+
+:::reveal
+It is an estimate; check status.
+:::
+:::
+
+## Intuition and exploration
+
+Move the narrow peak. Predict why coarse sampling can miss it; the graph does not execute an adaptive algorithm.
+
+:::stage
+```widget plot
+id: "ch5-l07-s1"
+caption: "Move the narrow peak. Predict why coarse sampling can miss it; the graph does not execute an adaptive algorithm."
+alt: "Move the narrow peak. Predict why coarse sampling can miss it; the graph does not execute an adaptive algorithm."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For a rule of order p, form coarse and fine approximations Q_c,Q_f on a subinterval. In the asymptotic regime estimate local error $\eta=|Q_f-Q_c|/(2^p-1)$. If above local budget subdivide; in a teaching algorithm split absolute budget equally among children. For adaptive Simpson, p=4 and corrected value is Q_f+(Q_f−Q_c)/15. Practical controls include depth/evaluation caps, minimum width, finite values and failure status. Summed estimates are not certificates: a peak missed by all samples can yield zero estimated error. SciPy quad uses QUADPACK and targets $\max(\mathrm{epsabs},\mathrm{epsrel}|I|)$; distinguish abserr estimate from true error, inspect convergence messages, and provide known difficult breakpoints. The library algorithm is not identical to teaching adaptive Simpson. For near-zero integrals absolute tolerance is particularly important.
+:::
+
+## Worked example
+
+::::example
+On a subinterval, coarse Simpson gives 0.32, fine 0.35.
+
+:::solution
+1. η=0.03/15=0.002.
+2. If local budget is 0.001, subdivide.
+3. Corrected approximation is 0.352, but the acceptance criterion is not yet met.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Tightening tolerance alone does not guarantee discovery of unsampled peaks. Inspect warnings and integrand structure.
+:::
+
+## Checks
+
+```quiz
+id: "ch5-l07-q1"
+prompt: "Which tolerance is particularly important for near-zero integrals?"
+choices: ["Relative only","Neither","Absolute"]
+explain: "Absolute; relative alone may be unsuitable."
+```
+
+```quiz
+id: "ch5-l07-q2"
+prompt: "η in example?"
+explain: "0.03/15=0.002."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch5-l07-q3"
+prompt: "If parent absolute budget is 0.001, equal child budget?"
+explain: "Half, 0.0005."
+```
+
+:::hint
+There are two child intervals.
+:::
+:::hint
+Divide budget into equal parts.
+:::
+
+:::solution
+Half, 0.0005.
+:::
+::::
+
+## Active review
+
+:::summary
+- Adaptive? Subdivide where estimated error is large.
+- Simpson estimate? Two-level difference divided by 15.
+- Failure controls? Caps, width, finite values and convergence status.
+:::
+
+```cards
+- id: ch5-l07-c1
+  q: "Adaptive?"
+  a: "Subdivide where estimated error is large."
+- id: ch5-l07-c2
+  q: "Simpson estimate?"
+  a: "Two-level difference divided by 15."
+- id: ch5-l07-c3
+  q: "Failure controls?"
+  a: "Caps, width, finite values and convergence status."
+```
+
+## References and next steps
+
+- [FNC §5.7 adaptive integration](https://fncbook.com/adaptive/)
+- [SciPy quad](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.quad.html)
+- Next: Interpolation and quadrature comparison lab.
+
+@@@ lesson
+slug: "interpolation-and-quadrature-laboratory"
+chapter: "ch5"
+kind: "lab"
+minutes: 60
+source_ref: "FNC §9.3 interpolation stability; SciPy BarycentricInterpolator; SciPy CubicSpline; SciPy roots_legendre; SciPy quad"
+concepts: ["runge-phenomenon","quadrature-error","error-estimate","quadrature-exactness"]
+requires: ["adaptive-quadrature-and-error-control","interpolation-error-runge-and-chebyshev-nodes"]
+@@@
+@@@ fa
+title: "آزمایشگاه مقایسه درون‌یابی و انتگرال‌گیری"
+summary: "چگونه تفاوت خطای مدل، توزیع گره‌ها و مرتبه انتگرال‌گیری را با آزمایش بازتولیدپذیر ببینیم؟"
+objectives: ["با تعداد گره یکسان خطای شبکه‌ای را مقایسه کن.","نسبت کاهش خطای انتگرال را اندازه بگیر.","آزمون دقت گاوس، قله تطبیقی و ورودی نامعتبر را اجرا کن."]
+@@@
+چگونه تفاوت خطای مدل، توزیع گره‌ها و مرتبه انتگرال‌گیری را با آزمایش بازتولیدپذیر ببینیم؟
+
+## پیش‌بینی
+
+:::predict[کمترین خطای شبکه‌ای در یک آزمایش تضمین برتری جهانی روش است.]
+```quiz
+id: "ch5-l08-p1"
+type: "tf"
+answer: false
+prompt: "کمترین خطای شبکه‌ای در یک آزمایش تضمین برتری جهانی روش است."
+explain: "به تابع، شبکه و گره‌ها وابسته است."
+```
+
+:::reveal
+به تابع، شبکه و گره‌ها وابسته است.
+:::
+:::
+
+## شهود و بررسی
+
+اعداد از اجرای واقعی ثبت‌شده‌اند؛ مقایسه فقط برای همین تابع، گره‌ها و شبکه است.
+
+| روش | بیشینه خطای شبکه‌ای |
+|---|---:|
+| یکنواخت | 1.439385e+01 |
+| چبیشف–لوباتو | 3.671290e−02 |
+| اسپلاین طبیعی | 3.745403e−03 |
+
+| n | خطای ذوزنقه | خطای سیمپسون |
+|---:|---:|---:|
+| 8 | 2.236764e−03 | 2.326241e−06 |
+| 16 | 5.593001e−04 | 1.455928e−07 |
+| 32 | 1.398319e−04 | 9.102726e−09 |
+| 64 | 3.495839e−05 | 5.689700e−10 |
+
+## تعریف و استدلال
+
+:::definition
+سه درون‌یاب از ۱۷ گره برای تابع معیار کلاسیک رانگه $f(x)=1/(1+25x²)$ روی [-1,1] ساخته می‌شوند: باری‌سنتر با گره یکنواخت، باری‌سنتر با چبیشف–لوباتو و اسپلاین طبیعی یکنواخت. روی ۲۰۰۱ نقطه، $\max_j|p(t_j)-f(t_j)|$ را گزارش کن؛ نه نرم بیشینه پیوسته تضمینی. برای انتگرال exp(x) روی [0,1]، مرجع تحلیلی e−1 و n=8,16,32,64؛ نسبت خطای متوالی را بسنج. گاوس سه‌گرهی را روی تک‌جمله‌ای‌های درجه ۰ تا ۵ آزمون کن. برای قله $g(x)=1/(1+10000(x-0.37)^2)$، مرجع تحلیلی $(\arctan63+\arctan37)/100$ است؛ quad با نقطه دشوار معلوم، برآورد خطا و تعداد ارزیابی را گزارش می‌کند. همه مراجع شناور تقریبی‌اند و زمان اجرا اندازه‌گیری نشده. معیار رانگه نمونه استاندارد مشترک منابع است؛ کد و تحلیل آزمایش مستقل نوشته شده‌اند.
+:::
+
+## مثال حل‌شده
+
+::::example
+نتیجه ثبت‌شده را تفسیر کن.
+
+:::solution
+1. خطای شبکه‌ای یکنواخت 14.39385، چبیشف 0.0367129 و اسپلاین 0.003745403 است.
+2. با نصف‌شدن h، نسبت خطای ذوزنقه نزدیک ۴ و سیمپسون نزدیک ۱۶ است؛ اینجا تابع نرم و خطای گردکردن هنوز غالب نیست.
+3. در آزمون قله، ۴۲۰ فراخوانی، تخمین خطا 1.536e−11 و اختلاف با مرجع 3.469e−17؛ اختلاف کوچک‌تر از تخمین در این مثال تضمین عمومی نیست.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+برتری اسپلاین در یک تابع و تعداد گره به معنی برتری در همه توابع نیست. مقایسه هزینه نیز نیازمند اندازه‌گیری مستقل است.
+:::
+
+## سنجش
+
+```quiz
+id: "ch5-l08-q1"
+type: "mcq"
+answer: 1
+prompt: "برای تست گاوس سه‌گرهی کدام مجموعه درجات تضمین دارد؟"
+choices: ["صفر تا ۳","صفر تا ۵","صفر تا ۶"]
+explain: "درجه صفر تا پنج."
+```
+
+```quiz
+id: "ch5-l08-q2"
+type: "numeric"
+answer: 17
+tol: 0.000001
+prompt: "تعداد گره‌های مقایسه درون‌یابی؟"
+explain: "n=16 یعنی 17 گره."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch5-l08-q3"
+type: "numeric"
+answer: 420
+tol: 0.000001
+prompt: "تعداد فراخوانی ثبت‌شده quad برای قله؟"
+explain: "420؛ وابسته به محیط و روش."
+```
+
+:::hint
+جدول یا نتیجه قله را بخوان.
+:::
+:::hint
+تعداد نمونه‌های شبکه درون‌یابی را با فراخوانی quad اشتباه نگیر.
+:::
+
+:::solution
+420؛ وابسته به محیط و روش.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- معیار خطای درونیابی؟ بیشینه قدر خطای شبکه نمونه‌برداری‌شده.
+- مرجع exp؟ e−1 از انتگرال تحلیلی.
+- مقایسه عادلانه؟ گره، مرجع، تلرانس و محیط مشخص.
+:::
+
+```cards
+- id: ch5-l08-c1
+  kind: why
+  q: "معیار خطای درونیابی؟"
+  a: "بیشینه قدر خطای شبکه نمونه‌برداری‌شده."
+- id: ch5-l08-c2
+  kind: apply
+  q: "مرجع exp؟"
+  a: "e−1 از انتگرال تحلیلی."
+- id: ch5-l08-c3
+  kind: apply
+  q: "مقایسه عادلانه؟"
+  a: "گره، مرجع، تلرانس و محیط مشخص."
+```
+
+## منابع و ادامه
+
+- [FNC §9.3 interpolation stability](https://fncbook.com/stability-1/)
+- [SciPy BarycentricInterpolator](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.BarycentricInterpolator.html)
+- [SciPy CubicSpline](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.CubicSpline.html)
+- [SciPy roots_legendre](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.roots_legendre.html)
+- [SciPy quad](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.quad.html)
+- کد آزمایشگاه `labs/CH05-APPROX.py`، راهنما `labs/CH05-APPROX.md` و وابستگی‌های نسخه‌دار `labs/CH05-requirements.txt`.
+- درس بعد: فصل ۶: معادلات دیفرانسیل عددی.
+
+@@@ en
+title: "Interpolation and quadrature comparison lab"
+summary: "How can a reproducible experiment distinguish interpolation choices, node distribution and quadrature order?"
+objectives: ["Compare sampled errors with equal node counts.","Measure quadrature error reduction ratios.","Test Gaussian exactness, adaptive peak and invalid input."]
+@@@
+How can a reproducible experiment distinguish interpolation choices, node distribution and quadrature order?
+
+## Predict
+
+:::predict[Smallest sampled error in one experiment guarantees universal superiority.]
+```quiz
+id: "ch5-l08-p1"
+prompt: "Smallest sampled error in one experiment guarantees universal superiority."
+explain: "It depends on function, grid and nodes."
+```
+
+:::reveal
+It depends on function, grid and nodes.
+:::
+:::
+
+## Intuition and exploration
+
+Values come from the recorded execution; comparison is specific to this function, nodes and grid.
+
+| Method | Sampled maximum error |
+|---|---:|
+| Uniform | 1.439385e+01 |
+| Chebyshev–Lobatto | 3.671290e−02 |
+| Natural spline | 3.745403e−03 |
+
+| n | Trapezoid error | Simpson error |
+|---:|---:|---:|
+| 8 | 2.236764e−03 | 2.326241e−06 |
+| 16 | 5.593001e−04 | 1.455928e−07 |
+| 32 | 1.398319e−04 | 9.102726e−09 |
+| 64 | 3.495839e−05 | 5.689700e−10 |
+
+## Definition and reasoning
+
+:::definition
+Build three interpolants with 17 nodes for the standard classical Runge benchmark $f(x)=1/(1+25x²)$ on [-1,1]: equispaced barycentric, Chebyshev–Lobatto barycentric, and equispaced natural spline. Report $\max_j|p(t_j)-f(t_j)|$ on 2001 points, not a certified continuous supremum. For exp(x) on [0,1], analytic reference e−1 and n=8,16,32,64; measure successive error ratios. Test three-node Gauss on monomials of degrees zero through five. For peak $g(x)=1/(1+10000(x-0.37)^2)$, analytic reference is $(\arctan63+\arctan37)/100$; quad receives known difficult point and reports error estimate and evaluations. Floating references are approximate and runtime was not measured. Runge is a standard shared benchmark; lab code and analysis are independently authored.
+:::
+
+## Worked example
+
+::::example
+Interpret the recorded run.
+
+:::solution
+1. Sampled errors: uniform 14.39385, Chebyshev 0.0367129 and spline 0.003745403.
+2. Halving h gives trapezoid ratio near 4 and Simpson near 16; the function is smooth and roundoff not yet dominant here.
+3. Peak test: 420 evaluations, estimate 1.536e−11 and reference difference 3.469e−17; smaller observed error is not a universal guarantee.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Spline's advantage for one function and node count does not imply universal superiority. Cost comparisons need independent measurement.
+:::
+
+## Checks
+
+```quiz
+id: "ch5-l08-q1"
+prompt: "For three-node Gauss testing, which degree range is guaranteed?"
+choices: ["0 to 3","0 to 5","0 to 6"]
+explain: "Degrees zero through five."
+```
+
+```quiz
+id: "ch5-l08-q2"
+prompt: "Number of nodes in the interpolation comparison?"
+explain: "n=16 means 17 nodes."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch5-l08-q3"
+prompt: "Recorded quad evaluation count for peak?"
+explain: "420; environment- and method-dependent."
+```
+
+:::hint
+Read the peak result.
+:::
+:::hint
+Do not confuse interpolation grid size with quad calls.
+:::
+
+:::solution
+420; environment- and method-dependent.
+:::
+::::
+
+## Active review
+
+:::summary
+- Interpolation error metric? Maximum absolute error on sampled grid.
+- Reference for exp? e−1 from analytic integral.
+- Fair comparison? State nodes, reference, tolerances and environment.
+:::
+
+```cards
+- id: ch5-l08-c1
+  q: "Interpolation error metric?"
+  a: "Maximum absolute error on sampled grid."
+- id: ch5-l08-c2
+  q: "Reference for exp?"
+  a: "e−1 from analytic integral."
+- id: ch5-l08-c3
+  q: "Fair comparison?"
+  a: "State nodes, reference, tolerances and environment."
+```
+
+## References and next steps
+
+- [FNC §9.3 interpolation stability](https://fncbook.com/stability-1/)
+- [SciPy BarycentricInterpolator](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.BarycentricInterpolator.html)
+- [SciPy CubicSpline](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.CubicSpline.html)
+- [SciPy roots_legendre](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.roots_legendre.html)
+- [SciPy quad](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.quad.html)
+- Lab code `labs/CH05-APPROX.py`, guide `labs/CH05-APPROX.md` and pinned dependencies `labs/CH05-requirements.txt`.
+- Next: Chapter 6: Numerical differential equations.
+

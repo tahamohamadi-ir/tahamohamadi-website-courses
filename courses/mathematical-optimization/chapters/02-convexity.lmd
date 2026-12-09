@@ -1,0 +1,2125 @@
+@@@ bundle
+version: 2
+course: "mathematical-optimization"
+@@@
+@@@ chapter
+slug: "ch2"
+position: 2
+source_ref: "Stanford EE364A Convex sets and Convex functions; Cornell CS4787 lecture 6"
+@@@
+@@@ fa
+title: "محدب بودن"
+summary: "هندسه مجموعه‌ها، تحدب توابع، گواه سراسری، هسین و تحدب قوی."
+@@@
+@@@ en
+title: "Convexity"
+summary: "Set geometry, convex functions, global certificates, Hessians and strong convexity."
+@@@
+@@@ lesson
+slug: "convex-sets-and-convex-combinations"
+chapter: "ch2"
+minutes: 50
+source_ref: "Stanford EE364A revised slides, Convex sets 2.2–2.15"
+concepts: ["convex-set","convex-combination","convex-hull","affine-set"]
+requires: ["feasible-sets-constraints-and-slack"]
+@@@
+@@@ fa
+title: "مجموعه محدب، ترکیب محدب و پوش محدب"
+summary: "اگر دو تصمیم مجاز باشند، آیا میانگین وزنی آن‌ها هم مجاز است؟"
+objectives: ["تعریف هندسی و جبری تحدب مجموعه را به هم مرتبط کن.","ترکیب محدب متناهی را بساز.","مثال نقض را با یک پاره‌خط تشخیص بده."]
+@@@
+اگر دو تصمیم مجاز باشند، آیا میانگین وزنی آن‌ها هم مجاز است؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch2-l01-p1"
+type: "tf"
+answer: false
+prompt: "هر مجموعه محدب باید بسته باشد."
+explain: "بازه باز (0,1) محدب است."
+```
+
+:::reveal
+بازه باز (0,1) محدب است.
+:::
+::::
+
+## شهود و بررسی
+
+t را تغییر بده؛ نقطه Mix روی پاره‌خط BC حرکت می‌کند. مثلث زیر خط و بالای محور است.
+
+:::stage
+```widget plot
+id: "opt-ch2-l01-s1"
+fns: ["2-x/2","0"]
+x: [0,4]
+y: [0,2.3]
+params: {"t":[0,1,0.05,0.5]}
+points: [[0,0,"A"],[4,0,"B"],[0,2,"C"],["4*t","2*(1-t)","Mix"]]
+caption: "t را تغییر بده؛ نقطه Mix روی پاره‌خط BC حرکت می‌کند. مثلث زیر خط و بالای محور است."
+alt: "t را تغییر بده؛ نقطه Mix روی پاره‌خط BC حرکت می‌کند. مثلث زیر خط و بالای محور است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+مجموعه C در R^n محدب است اگر برای هر x,y∈C و t∈[0,1]، $(1-t)x+ty\in C$. اگر همین شرط برای همه t∈R برقرار باشد، مجموعه affine است. ترکیب محدب متناهی $\sum_i\alpha_i x_i$ با αᵢ≥0 و جمع αᵢ=1 تعریف می‌شود. از تعریف دو نقطه‌ای با استقرا به همه تعدادها می‌رسیم: آخرین وزن αₖ را جدا کن؛ اگر αₖ=1 نتیجه خود xₖ است، وگرنه وزن‌های قبلی را بر 1−αₖ تقسیم کن تا ترکیب محدب شوند؛ سپس ترکیب دو نقطه را اعمال کن. پوش محدب conv(S) مجموعه همه ترکیب‌های محدب متناهی اعضای S است. این مجموعه خودش محدب است چون ترکیب دو ترکیب، وزن‌های نامنفی با جمع یک می‌دهد؛ هر مجموعه محدب شامل S باید همه این ترکیب‌ها را شامل شود، پس conv(S) کوچک‌ترین مجموعه محدب شامل S است. الزاماً بسته نیست. مجموعه تهی به‌صورت تهی‌صدق محدب است، ولی مسئله بهینه‌سازی روی آن جواب ندارد.
+:::
+
+## مثال حل‌شده
+
+::::example
+سه تصمیم A=(0,0)، B=(4,0)، C=(0,2).
+
+:::solution
+1. با وزن‌های (.25,.5,.25)، نقطه (2,.5) حاصل می‌شود.
+2. پوش مثلث با x,y≥0 و x/4+y/2≤1 است: وزن‌ها x/4، y/2 و 1−x/4−y/2.
+3. نقطه (3,1) نامجاز است چون .75+.5=1.25>1.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+ظاهر گرد یا بسته بودن تحدب را ثابت نمی‌کند؛ حلقه با شعاع داخلی مثبت، دو نقطه متقابل و وسط نامجاز دارد.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch2-l01-q1"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "جمع وزن‌های ترکیب محدب؟"
+explain: "یک."
+```
+
+```quiz
+id: "opt-ch2-l01-q2"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "مختصات x ترکیب مثال؟"
+explain: "4×.5=2."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch2-l01-q3"
+type: "numeric"
+answer: 1.5
+tol: 0.000001
+prompt: "y ترکیب .25B+.75C؟"
+explain: "2×.75=1.5."
+```
+
+:::hint
+هر بردار را در وزنش ضرب کن.
+:::
+
+:::hint
+مؤلفه‌های y را جمع کن.
+:::
+
+:::solution
+2×.75=1.5.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- محدب؟ شامل همه پاره‌خط‌های بین اعضا.
+- ترکیب؟ وزن نامنفی و جمع یک.
+- پوش؟ کوچک‌ترین مجموعه محدب شامل S.
+:::
+
+```cards
+- id: opt-ch2-l01-c1
+  kind: why
+  q: "محدب؟"
+  a: "شامل همه پاره‌خط‌های بین اعضا."
+- id: opt-ch2-l01-c2
+  kind: apply
+  q: "ترکیب؟"
+  a: "وزن نامنفی و جمع یک."
+- id: opt-ch2-l01-c3
+  kind: apply
+  q: "پوش؟"
+  a: "کوچک‌ترین مجموعه محدب شامل S."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A revised slides, Convex sets 2.2–2.15](https://web.stanford.edu/class/ee364a/lectures/sets.pdf)
+- درس بعد: ساخت مجموعه‌های محدب، مخروط‌ها و نگاشت‌ها.
+
+@@@ en
+title: "Convex sets, convex combinations and hulls"
+summary: "If two decisions are feasible, is their weighted average feasible?"
+objectives: ["Connect geometric and algebraic convexity.","Construct finite convex combinations.","Find a counterexample using a segment."]
+@@@
+If two decisions are feasible, is their weighted average feasible?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch2-l01-p1"
+prompt: "Every convex set must be closed."
+explain: "Open interval (0,1) is convex."
+```
+
+:::reveal
+Open interval (0,1) is convex.
+:::
+::::
+
+## Intuition and exploration
+
+Vary t; Mix travels along segment BC. The triangle lies below the line and above the axis.
+
+:::stage
+```widget plot
+id: "opt-ch2-l01-s1"
+caption: "Vary t; Mix travels along segment BC. The triangle lies below the line and above the axis."
+alt: "Vary t; Mix travels along segment BC. The triangle lies below the line and above the axis."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+A set C in R^n is convex if for every x,y∈C and t∈[0,1], $(1-t)x+ty\in C$. If this holds for all real t the set is affine. A finite convex combination $\sum_i\alpha_i x_i$ has αᵢ≥0 summing to one. Induct from the two-point definition: separate the final weight αₖ; if it is one the result is xₖ, otherwise normalize previous weights by 1−αₖ and apply the two-point condition. The convex hull conv(S) consists of all finite convex combinations of S. It is convex because combining two combinations again gives nonnegative weights summing to one; any convex set containing S must contain these combinations, so conv(S) is the smallest convex set containing S. It need not be closed. The empty set is vacuously convex but has no optimization solution.
+:::
+
+## Worked example
+
+::::example
+Three decisions A=(0,0), B=(4,0), C=(0,2).
+
+:::solution
+1. Weights (.25,.5,.25) give (2,.5).
+2. Hull is triangle x,y≥0 and x/4+y/2≤1: weights x/4, y/2 and 1−x/4−y/2.
+3. (3,1) is outside since .75+.5=1.25>1.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A rounded or closed shape need not be convex; an annulus has opposite points whose midpoint is excluded.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch2-l01-q1"
+prompt: "Sum of convex-combination weights?"
+explain: "One."
+```
+
+```quiz
+id: "opt-ch2-l01-q2"
+prompt: "x coordinate in example?"
+explain: "4×.5=2."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch2-l01-q3"
+prompt: "y coordinate of .25B+.75C?"
+explain: "2×.75=1.5."
+```
+
+:::hint
+Multiply each vector by its weight.
+:::
+
+:::hint
+Sum y components.
+:::
+
+:::solution
+2×.75=1.5.
+:::
+::::
+
+## Active review
+
+:::summary
+- Convex? Contains every segment between members.
+- Combination? Nonnegative weights summing to one.
+- Hull? Smallest convex set containing S.
+:::
+
+```cards
+- id: opt-ch2-l01-c1
+  q: "Convex?"
+  a: "Contains every segment between members."
+- id: opt-ch2-l01-c2
+  q: "Combination?"
+  a: "Nonnegative weights summing to one."
+- id: opt-ch2-l01-c3
+  q: "Hull?"
+  a: "Smallest convex set containing S."
+```
+
+## References and next steps
+
+- [Stanford EE364A revised slides, Convex sets 2.2–2.15](https://web.stanford.edu/class/ee364a/lectures/sets.pdf)
+- Next: Convex set constructions, cones and mappings.
+
+@@@ lesson
+slug: "convex-set-constructions-and-cones"
+chapter: "ch2"
+minutes: 55
+source_ref: "Stanford EE364A revised slides, Convex sets 2.2–2.15"
+concepts: ["halfspace","polyhedron","convex-cone","norm-ball","affine-map"]
+requires: ["convex-sets-and-convex-combinations"]
+@@@
+@@@ fa
+title: "ساخت مجموعه‌های محدب، مخروط‌ها و نگاشت‌ها"
+summary: "چگونه بدون بررسی بی‌نهایت زوج نقطه، مجموعه‌های پیچیده را محدب تشخیص دهیم؟"
+objectives: ["تحدب نیم‌فضا و توپ نرم را اثبات کن.","اشتراک و تصویر و پیش‌تصویر affine را تشخیص بده.","مخروط PSD و مخروط نرم را تحلیل کن."]
+@@@
+چگونه بدون بررسی بی‌نهایت زوج نقطه، مجموعه‌های پیچیده را محدب تشخیص دهیم؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch2-l02-p1"
+type: "tf"
+answer: false
+prompt: "اجتماع دو مجموعه محدب همیشه محدب است."
+explain: "دو تک‌نقطه متمایز مثال نقض‌اند."
+```
+
+:::reveal
+دو تک‌نقطه متمایز مثال نقض‌اند.
+:::
+::::
+
+## شهود و بررسی
+
+k مقیاس محور اول است؛ فقط محدوده |x|≤2k بین دو مرز جزو توپ تبدیل‌شده است.
+
+:::stage
+```widget plot
+id: "opt-ch2-l02-s1"
+fns: ["2-abs(x)/k","-2+abs(x)/k"]
+params: {"k":[1,3,0.25,2]}
+x: [-6,6]
+y: [-2.5,2.5]
+points: [["2*k",0,"Right"],[0,2,"Top"],["k",1,"Mid"]]
+caption: "k مقیاس محور اول است؛ فقط محدوده |x|≤2k بین دو مرز جزو توپ تبدیل‌شده است."
+alt: "k مقیاس محور اول است؛ فقط محدوده |x|≤2k بین دو مرز جزو توپ تبدیل‌شده است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+نیم‌فضای aᵀx≤b محدب است: برای دو عضو، ترکیب وزنی طرف چپ حداکثر b است؛ ابرصفحه aᵀx=b حتی affine است. چندوجهی Ax≤b, Cx=d اشتراک تعداد متناهی این مجموعه‌هاست. اشتراک هر خانواده محدب، محدب است زیرا پاره‌خط در تک‌تک اعضا می‌ماند؛ اجتماع لزوماً محدب نیست. برای T(x)=Ax+b، $T((1-t)x+ty)=(1-t)T(x)+tT(y)$؛ این هویت تحدب تصویر و پیش‌تصویر مجموعه محدب را جداگانه ثابت می‌کند، حتی اگر A وارون‌پذیر نباشد. توپ نرم ||x−c||≤r برای r≥0 با نامساوی مثلث و همگنی محدب است. مخروط محدب تحت هر ترکیب خطی نامنفی بسته است (جمع وزن‌ها لازم نیست یک باشد). مخروط نرم ||x||≤s به‌دلیل نامساوی مثلث، و مخروط ماتریس‌های متقارن PSD به‌دلیل $v^T(\alpha X+\beta Y)v\ge0$ برای هر v و α,β≥0 محدب‌اند. تصویر affine دیسک واحد، بیضی پر یا حالت کم‌بعد آن است؛ تحدب به شکل ظاهری وابسته نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+C={x∈R²: |x₁|+|x₂|≤2} و A=diag(3,1).
+
+:::solution
+1. C توپ L1 است. T(x)=Ax تصویر محدب دارد.
+2. با x₁=u₁/3 و x₂=u₂، تصویر |u₁|/3+|u₂|≤2 است.
+3. (6,0) و (0,2) روی مرز؛ میانگین (3,1) نیز روی مرز است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+مخروط محدب با مجموعه محدب کراندار یکی نیست؛ توپ با شعاع مثبت مخروط نیست. پیش‌تصویر با ماتریس وارون اشتباه نشود.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch2-l02-q1"
+type: "numeric"
+answer: 6
+tol: 0.000001
+prompt: "بیشترین u₁ در مثال؟"
+explain: "3×2=6."
+```
+
+```quiz
+id: "opt-ch2-l02-q2"
+type: "tf"
+answer: true
+prompt: "پیش‌تصویر affine یک مجموعه محدب، محدب است."
+explain: "هویت ترکیب برقرار است."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch2-l02-q3"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "اگر k=2 و u₂=0، بزرگ‌ترین u₁؟"
+explain: "2k=4."
+```
+
+:::hint
+قید |u₁|/k+|u₂|≤2 را بنویس.
+:::
+
+:::hint
+u₂=0 قرار بده.
+:::
+
+:::solution
+2k=4.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- اشتراک؟ تحدب را حفظ می‌کند.
+- مخروط؟ ترکیب نامنفی بدون شرط جمع یک.
+- نگاشت affine؟ تصویر و پیش‌تصویر تحدب را حفظ می‌کنند.
+:::
+
+```cards
+- id: opt-ch2-l02-c1
+  kind: why
+  q: "اشتراک؟"
+  a: "تحدب را حفظ می‌کند."
+- id: opt-ch2-l02-c2
+  kind: apply
+  q: "مخروط؟"
+  a: "ترکیب نامنفی بدون شرط جمع یک."
+- id: opt-ch2-l02-c3
+  kind: apply
+  q: "نگاشت affine؟"
+  a: "تصویر و پیش‌تصویر تحدب را حفظ می‌کنند."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A revised slides, Convex sets 2.2–2.15](https://web.stanford.edu/class/ee364a/lectures/sets.pdf)
+- درس بعد: توابع محدب، تحدب اکید و نامساوی جنسن.
+
+@@@ en
+title: "Convex set constructions, cones and mappings"
+summary: "How can we establish convexity of complex sets without checking infinitely many pairs?"
+objectives: ["Prove convexity of halfspaces and norm balls.","Recognize intersections, affine images and preimages.","Analyze PSD and norm cones."]
+@@@
+How can we establish convexity of complex sets without checking infinitely many pairs?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch2-l02-p1"
+prompt: "Union of two convex sets is always convex."
+explain: "Two distinct singletons are a counterexample."
+```
+
+:::reveal
+Two distinct singletons are a counterexample.
+:::
+::::
+
+## Intuition and exploration
+
+k scales the first coordinate; only |x|≤2k between the boundaries belongs to the transformed ball.
+
+:::stage
+```widget plot
+id: "opt-ch2-l02-s1"
+caption: "k scales the first coordinate; only |x|≤2k between the boundaries belongs to the transformed ball."
+alt: "k scales the first coordinate; only |x|≤2k between the boundaries belongs to the transformed ball."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+A halfspace aᵀx≤b is convex because weighted left-hand sides remain at most b; hyperplane aᵀx=b is affine. A polyhedron Ax≤b,Cx=d is a finite intersection. Arbitrary intersections of convex sets are convex since every segment stays in every member; unions need not be. For T(x)=Ax+b, $T((1-t)x+ty)=(1-t)T(x)+tT(y)$ proves convexity of both images and preimages of convex sets, even if A is not invertible. A norm ball ||x−c||≤r for r≥0 is convex by triangle inequality and homogeneity. A convex cone is closed under nonnegative linear combinations, with no sum-to-one requirement. The norm cone ||x||≤s is convex by triangle inequality, and the cone of symmetric PSD matrices is convex because $v^T(\alpha X+\beta Y)v\ge0$ for every v and α,β≥0. An affine image of a unit disk is a filled ellipse or a lower-dimensional case; appearance is not the criterion.
+:::
+
+## Worked example
+
+::::example
+C={x∈R²: |x₁|+|x₂|≤2}, A=diag(3,1).
+
+:::solution
+1. C is an L1 ball. T(x)=Ax has convex image.
+2. Using x₁=u₁/3,x₂=u₂, image is |u₁|/3+|u₂|≤2.
+3. (6,0),(0,2) are on boundary; midpoint (3,1) is too.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A bounded convex set is not necessarily a cone; a positive-radius ball is not a cone. A preimage does not require an inverse matrix.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch2-l02-q1"
+prompt: "Largest u₁ in example?"
+explain: "3×2=6."
+```
+
+```quiz
+id: "opt-ch2-l02-q2"
+prompt: "Affine preimage of a convex set is convex."
+explain: "Affine combination identity applies."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch2-l02-q3"
+prompt: "If k=2 and u₂=0, largest u₁?"
+explain: "2k=4."
+```
+
+:::hint
+Write |u₁|/k+|u₂|≤2.
+:::
+
+:::hint
+Set u₂=0.
+:::
+
+:::solution
+2k=4.
+:::
+::::
+
+## Active review
+
+:::summary
+- Intersection? Preserves convexity.
+- Cone? Nonnegative combinations without unit-sum condition.
+- Affine map? Images and preimages preserve convexity.
+:::
+
+```cards
+- id: opt-ch2-l02-c1
+  q: "Intersection?"
+  a: "Preserves convexity."
+- id: opt-ch2-l02-c2
+  q: "Cone?"
+  a: "Nonnegative combinations without unit-sum condition."
+- id: opt-ch2-l02-c3
+  q: "Affine map?"
+  a: "Images and preimages preserve convexity."
+```
+
+## References and next steps
+
+- [Stanford EE364A revised slides, Convex sets 2.2–2.15](https://web.stanford.edu/class/ee364a/lectures/sets.pdf)
+- Next: Convex functions, strictness and Jensen's inequality.
+
+@@@ lesson
+slug: "convex-functions-strictness-and-jensen"
+chapter: "ch2"
+minutes: 55
+source_ref: "Stanford EE364A revised slides, Convex functions 3.2–3.14"
+concepts: ["convex-function","strict-convexity","concave-function","jensen-inequality"]
+requires: ["convex-set-constructions-and-cones"]
+@@@
+@@@ fa
+title: "توابع محدب، تحدب اکید و نامساوی جنسن"
+summary: "آیا زیان میانگین پیش‌بینی با میانگین زیان پیش‌بینی‌ها برابر است؟"
+objectives: ["تعریف وتر را در دامنه محدب بیان کن.","جنسن متناهی را اثبات و استفاده کن.","تحدب اکید را از وجود یا یکتایی جواب جدا کن."]
+@@@
+آیا زیان میانگین پیش‌بینی با میانگین زیان پیش‌بینی‌ها برابر است؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch2-l03-p1"
+type: "tf"
+answer: false
+prompt: "تحدب اکید به‌تنهایی وجود کمینه را تضمین می‌کند."
+explain: "e^x روی R کمینه ندارد."
+```
+
+:::reveal
+e^x روی R کمینه ندارد.
+:::
+::::
+
+## شهود و بررسی
+
+وتر از (−2,4) تا (4,16) است؛ فاصله عمودی دو نقطه، شکاف جنسن را نشان می‌دهد.
+
+:::stage
+```widget plot
+id: "opt-ch2-l03-s1"
+fns: ["x^2","2*x+8"]
+x: [-2,4]
+y: [0,17]
+params: {"t":[0,1,0.05,0.25]}
+points: [["-2+6*t","(-2+6*t)^2","Function"],["-2+6*t","4+12*t","Chord"]]
+caption: "وتر از (−2,4) تا (4,16) است؛ فاصله عمودی دو نقطه، شکاف جنسن را نشان می‌دهد."
+alt: "وتر از (−2,4) تا (4,16) است؛ فاصله عمودی دو نقطه، شکاف جنسن را نشان می‌دهد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+تابع حقیقی f روی دامنه محدب C محدب است اگر $f((1-t)x+ty)\le(1-t)f(x)+tf(y)$. برای x≠y و 0<t<1، نامساوی اکید، تحدب اکید است. f مقعر است اگر −f محدب باشد؛ تابع affine هر دو است. برای جنسن متناهی، $f(\sum_i\alpha_i x_i)\le\sum_i\alpha_i f(x_i)$؛ با استقرای ترکیب محدب، ابتدا آخرین وزن و بقیه نرمال‌شده را جدا کن، سپس نامساوی دو نقطه‌ای و فرض استقرا را اعمال کن. در متغیر تصادفی گسسته متناهی، وزن‌ها احتمال‌اند؛ برای حالت عمومی نیاز به فرض انتگرال‌پذیری و دامنه مناسب است. برای مربع، فاصله جنسن دقیقاً $t(1-t)(x-y)^2$ است؛ با بسط مربع به دست می‌آید. برای f اکیداً محدب روی C محدب، اگر دو کمینه متمایز وجود داشتند، وسط آن‌ها مقدار کمتر می‌داد؛ تناقض. پس در صورت وجود کمینه، یکتا است؛ وجود از تحدب اکید به تنهایی حاصل نمی‌شود، مثلاً e^x روی R.
+:::
+
+## مثال حل‌شده
+
+::::example
+دو پیش‌بینی خطا a=−2 و b=4؛ وزن پیش‌بینی دوم .25.
+
+:::solution
+1. میانگین −.5؛ زیان مربع میانگین .25.
+2. میانگین زیان .75×4+.25×16=7.
+3. فاصله جنسن 6.75؛ برای −x² علامت معکوس می‌شود.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+تحدب تابع با تحدب مجموعه نقاط نمودار آن فرق دارد. تحدب نسبت به متغیر تصمیم و دامنه مشخص سنجیده می‌شود، نه هر پارامتر دیگر.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch2-l03-q1"
+type: "numeric"
+answer: 7
+tol: 0.000001
+prompt: "میانگین وزنی زیان‌های مثال؟"
+explain: "3+4=7."
+```
+
+```quiz
+id: "opt-ch2-l03-q2"
+type: "numeric"
+answer: 6.75
+tol: 0.000001
+prompt: "شکاف جنسن مثال؟"
+explain: "7−.25=6.75."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch2-l03-q3"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "برای نقاط −2 و2 و وزن برابر، شکاف مربع؟"
+explain: "میانگین صفر و میانگین مربع 4."
+```
+
+:::hint
+ابتدا میانگین را حساب کن.
+:::
+
+:::hint
+مربع میانگین را از میانگین مربع کم کن.
+:::
+
+:::solution
+میانگین صفر و میانگین مربع 4.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- جنسن؟ تابع میانگین ≤ میانگین تابع.
+- اکید؟ وتر بالاتر برای دو نقطه متمایز داخلی.
+- یکتایی؟ در صورت دستیابی، کمینه یکتا است.
+:::
+
+```cards
+- id: opt-ch2-l03-c1
+  kind: why
+  q: "جنسن؟"
+  a: "تابع میانگین ≤ میانگین تابع."
+- id: opt-ch2-l03-c2
+  kind: apply
+  q: "اکید؟"
+  a: "وتر بالاتر برای دو نقطه متمایز داخلی."
+- id: opt-ch2-l03-c3
+  kind: apply
+  q: "یکتایی؟"
+  a: "در صورت دستیابی، کمینه یکتا است."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A revised slides, Convex functions 3.2–3.14](https://web.stanford.edu/class/ee364a/lectures/functions.pdf)
+- درس بعد: قواعد ساخت تابع محدب، اپی‌گراف و زیرتراز.
+
+@@@ en
+title: "Convex functions, strictness and Jensen's inequality"
+summary: "Is loss of an averaged prediction equal to average prediction loss?"
+objectives: ["State chord inequality on a convex domain.","Prove and apply finite Jensen.","Separate strict convexity from existence and uniqueness."]
+@@@
+Is loss of an averaged prediction equal to average prediction loss?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch2-l03-p1"
+prompt: "Strict convexity alone guarantees an attained minimum."
+explain: "e^x on R has no attained minimum."
+```
+
+:::reveal
+e^x on R has no attained minimum.
+:::
+::::
+
+## Intuition and exploration
+
+Chord runs from (−2,4) to (4,16); vertical difference gives the Jensen gap.
+
+:::stage
+```widget plot
+id: "opt-ch2-l03-s1"
+caption: "Chord runs from (−2,4) to (4,16); vertical difference gives the Jensen gap."
+alt: "Chord runs from (−2,4) to (4,16); vertical difference gives the Jensen gap."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+A real function f on convex C is convex if $f((1-t)x+ty)\le(1-t)f(x)+tf(y)$. Strict inequality for x≠y and 0<t<1 defines strict convexity. f is concave when −f is convex; affine functions are both. Finite Jensen: $f(\sum_i\alpha_i x_i)\le\sum_i\alpha_i f(x_i)$; induct by separating the final weight, normalizing the remaining weights, and applying the two-point inequality and induction hypothesis. For finite discrete random variables weights are probabilities; general expectations require appropriate domain and integrability assumptions. For the square, Jensen gap equals $t(1-t)(x-y)^2$ by expansion. If strictly convex f on convex C had two distinct minimizers, their midpoint would give smaller value, contradiction. Thus an attained minimizer is unique; strict convexity alone does not ensure existence, e.g. e^x on R.
+:::
+
+## Worked example
+
+::::example
+Two prediction errors a=−2,b=4; second weight .25.
+
+:::solution
+1. Mean −.5; squared mean .25.
+2. Mean square .75×4+.25×16=7.
+3. Jensen gap 6.75; for −x² the sign reverses.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Function convexity is not convexity of its graph as a set. Specify the decision variable and domain.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch2-l03-q1"
+prompt: "Weighted average loss in example?"
+explain: "3+4=7."
+```
+
+```quiz
+id: "opt-ch2-l03-q2"
+prompt: "Jensen gap in example?"
+explain: "7−.25=6.75."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch2-l03-q3"
+prompt: "For −2 and2, equal weights, square gap?"
+explain: "Mean zero and mean square 4."
+```
+
+:::hint
+Compute mean first.
+:::
+
+:::hint
+Subtract squared mean from mean square.
+:::
+
+:::solution
+Mean zero and mean square 4.
+:::
+::::
+
+## Active review
+
+:::summary
+- Jensen? Function of average ≤ average of function.
+- Strict? Chord strictly above at interior combinations of distinct points.
+- Uniqueness? If attained, minimizer is unique.
+:::
+
+```cards
+- id: opt-ch2-l03-c1
+  q: "Jensen?"
+  a: "Function of average ≤ average of function."
+- id: opt-ch2-l03-c2
+  q: "Strict?"
+  a: "Chord strictly above at interior combinations of distinct points."
+- id: opt-ch2-l03-c3
+  q: "Uniqueness?"
+  a: "If attained, minimizer is unique."
+```
+
+## References and next steps
+
+- [Stanford EE364A revised slides, Convex functions 3.2–3.14](https://web.stanford.edu/class/ee364a/lectures/functions.pdf)
+- Next: Convex calculus, epigraphs and sublevel sets.
+
+@@@ lesson
+slug: "convex-function-calculus-epigraphs-and-sublevels"
+chapter: "ch2"
+minutes: 55
+source_ref: "Stanford EE364A revised slides, Convex functions 3.2–3.14; Stanford EE364A revised slides, Convex functions 3.18–3.21"
+concepts: ["convexity-preservation","sublevel-set","epigraph","pointwise-maximum"]
+requires: ["convex-functions-strictness-and-jensen","equivalent-reformulations-and-epigraphs"]
+@@@
+@@@ fa
+title: "قواعد ساخت تابع محدب، اپی‌گراف و زیرتراز"
+summary: "چگونه تحدب یک زیان چندبخشی را بدون محاسبه هسین کامل ثابت کنیم؟"
+objectives: ["قواعد جمع نامنفی، ترکیب affine و بیشینه را اثبات کن.","تحدب اپی‌گراف و زیرتراز را تفکیک کن.","یک مدل محدب را به اجزای ساده تجزیه کن."]
+@@@
+چگونه تحدب یک زیان چندبخشی را بدون محاسبه هسین کامل ثابت کنیم؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch2-l04-p1"
+type: "tf"
+answer: false
+prompt: "محدب بودن همه زیرترازها برای تحدب تابع کافی است."
+explain: "x³ مثال نقض است."
+```
+
+:::reveal
+x³ مثال نقض است.
+:::
+::::
+
+## شهود و بررسی
+
+خط افقی k زیرتراز را مشخص می‌کند: هر x که منحنی F زیر آن باشد. بیشینه دو خط در x=4/3 تغییر شاخه می‌دهد.
+
+:::stage
+```widget plot
+id: "opt-ch2-l04-s1"
+fns: ["2*x-1","3-x","(x+2+abs(3*x-4))/2+0.5*x^2","k"]
+x: [-1,3]
+y: [-2,10]
+params: {"k":[1,8,0.25,3]}
+points: [[1,2.5,"F(1)"]]
+caption: "خط افقی k زیرتراز را مشخص می‌کند: هر x که منحنی F زیر آن باشد. بیشینه دو خط در x=4/3 تغییر شاخه می‌دهد."
+alt: "خط افقی k زیرتراز را مشخص می‌کند: هر x که منحنی F زیر آن باشد. بیشینه دو خط در x=4/3 تغییر شاخه می‌دهد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+جمع نامنفی $\sum_i w_if_i$ روی اشتراک دامنه‌ها محدب است؛ نامساوی‌ها را با wᵢ≥0 ضرب و جمع کن. f(Ax+b) محدب است اگر f محدب و دامنه پیش‌تصویر آن باشد؛ هویت affine را در تعریف جایگذاری کن. بیشینه نقطه‌ای توابع محدب: برای هر i، $f_i(z)\le(1-t)f_i(x)+tf_i(y)\le(1-t)\max_j f_j(x)+t\max_j f_j(y)$، پس با گرفتن max در چپ نتیجه برقرار است. ترکیب عمومی g∘f همیشه محدب نیست؛ اگر g محدب و نامنزولی روی بازه شامل برد f باشد و f اسکالر محدب، از یکنوایی و سپس تحدب g نتیجه می‌گیریم. اپی‌گراف f یعنی {(x,s):s≥f(x)}؛ اگر f محدب، ترکیب دو نقطه اپی‌گراف بالاتر از f در ترکیب ورودی است؛ برعکس نقاط (x,f(x)) و (y,f(y)) را ترکیب کن تا تعریف تحدب حاصل شود. زیرتراز {x:f(x)≤a} با تحدب f محدب است؛ عکس آن نادرست است، f(x)=x³ روی R زیرترازهای بازه‌ای دارد ولی محدب نیست. 
+:::
+
+## مثال حل‌شده
+
+::::example
+زیان مقاوم آموزشی F(x)=max(2x−1,3−x)+.5x².
+
+:::solution
+1. دو جمله affine هستند؛ max آن‌ها محدب است.
+2. .5x² محدب، پس جمع محدب؛ حتی اکیداً محدب است چون جمله مربع اکید و جمله دیگر محدب است.
+3. در x=1، دو خط 1 و2، پس زیان 2.5 است؛ در x=0، زیان 3. تقاطع در x=4/3 است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+کمینه نقطه‌ای دو تابع محدب ممکن است نامحدب باشد: min((x−2)²,(x+2)²) در ±2 صفر و در وسط 4 است.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch2-l04-q1"
+type: "tf"
+answer: true
+prompt: "بیشینه متناهی توابع محدب روی دامنه مشترک محدب است."
+explain: "نامساوی هر جزء را با بیشینه مقایسه کن."
+```
+
+```quiz
+id: "opt-ch2-l04-q2"
+type: "numeric"
+answer: 2.5
+tol: 0.000001
+prompt: "F(1) در مثال؟"
+explain: "max(1,2)+.5=2.5."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch2-l04-q3"
+type: "numeric"
+answer: 1.3333333333
+tol: 0.000001
+prompt: "x محل تقاطع دو خط؟"
+explain: "2x−1=3−x، x=4/3."
+```
+
+:::hint
+دو عبارت affine را برابر بگذار.
+:::
+
+:::hint
+3x=4.
+:::
+
+:::solution
+2x−1=3−x، x=4/3.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- جمع؟ وزن نامنفی.
+- اپی‌گراف؟ محدب بودن آن معادل تحدب f.
+- زیرتراز؟ تحدب f کافی، نه لازم.
+:::
+
+```cards
+- id: opt-ch2-l04-c1
+  kind: why
+  q: "جمع؟"
+  a: "وزن نامنفی."
+- id: opt-ch2-l04-c2
+  kind: apply
+  q: "اپی‌گراف؟"
+  a: "محدب بودن آن معادل تحدب f."
+- id: opt-ch2-l04-c3
+  kind: apply
+  q: "زیرتراز؟"
+  a: "تحدب f کافی، نه لازم."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A revised slides, Convex functions 3.2–3.14](https://web.stanford.edu/class/ee364a/lectures/functions.pdf)
+- [Stanford EE364A revised slides, Convex functions 3.18–3.21](https://web.stanford.edu/class/ee364a/lectures/functions.pdf)
+- درس بعد: شرط مرتبه اول تحدب و بهینگی سراسری.
+
+@@@ en
+title: "Convex calculus, epigraphs and sublevel sets"
+summary: "How can we certify a composite loss without evaluating its entire Hessian?"
+objectives: ["Prove nonnegative sums, affine composition and maxima.","Distinguish epigraph from sublevel convexity.","Decompose a convex model into simple pieces."]
+@@@
+How can we certify a composite loss without evaluating its entire Hessian?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch2-l04-p1"
+prompt: "Convexity of all sublevels implies convexity of function."
+explain: "x³ is a counterexample."
+```
+
+:::reveal
+x³ is a counterexample.
+:::
+::::
+
+## Intuition and exploration
+
+Horizontal k selects sublevel x where F lies below it. The max of the two lines changes branch at x=4/3.
+
+:::stage
+```widget plot
+id: "opt-ch2-l04-s1"
+caption: "Horizontal k selects sublevel x where F lies below it. The max of the two lines changes branch at x=4/3."
+alt: "Horizontal k selects sublevel x where F lies below it. The max of the two lines changes branch at x=4/3."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Nonnegative sums $\sum_i w_if_i$ on common domains are convex: multiply each inequality by wᵢ≥0 and add. f(Ax+b) is convex for convex f on the affine preimage of its domain. For a pointwise maximum, each $f_i(z)\le(1-t)f_i(x)+tf_i(y)\le(1-t)\max_j f_j(x)+t\max_j f_j(y)$; take max on left. General composition g∘f need not be convex; for scalar convex f and convex nondecreasing g on an interval covering its range, use monotonicity then convexity of g. The epigraph is {(x,s):s≥f(x)}; convex f places mixtures of epigraph points above f at mixed inputs; conversely combine (x,f(x)) and (y,f(y)) to recover convexity. Sublevel {x:f(x)≤a} is convex for convex f, but converse fails: x³ on R has interval sublevels but is not convex.
+:::
+
+## Worked example
+
+::::example
+Teaching robust loss F(x)=max(2x−1,3−x)+.5x².
+
+:::solution
+1. Two affine terms, so their max is convex.
+2. .5x² is convex; sum is convex, indeed strictly convex since the square is strict.
+3. At x=1 the lines are 1 and 2, so F=2.5; at x=0 F=3. They meet at x=4/3.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Pointwise minimum of convex functions may be nonconvex: min((x−2)²,(x+2)²) vanishes at ±2 but equals 4 at midpoint.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch2-l04-q1"
+prompt: "Finite maximum of convex functions on common domain is convex."
+explain: "Bound each component by the maximum."
+```
+
+```quiz
+id: "opt-ch2-l04-q2"
+prompt: "F(1) in example?"
+explain: "max(1,2)+.5=2.5."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch2-l04-q3"
+prompt: "x where two lines meet?"
+explain: "2x−1=3−x, x=4/3."
+```
+
+:::hint
+Set affine expressions equal.
+:::
+
+:::hint
+3x=4.
+:::
+
+:::solution
+2x−1=3−x, x=4/3.
+:::
+::::
+
+## Active review
+
+:::summary
+- Sum? Nonnegative weights.
+- Epigraph? Its convexity is equivalent to f's convexity.
+- Sublevel? Convex f sufficient, not necessary.
+:::
+
+```cards
+- id: opt-ch2-l04-c1
+  q: "Sum?"
+  a: "Nonnegative weights."
+- id: opt-ch2-l04-c2
+  q: "Epigraph?"
+  a: "Its convexity is equivalent to f's convexity."
+- id: opt-ch2-l04-c3
+  q: "Sublevel?"
+  a: "Convex f sufficient, not necessary."
+```
+
+## References and next steps
+
+- [Stanford EE364A revised slides, Convex functions 3.2–3.14](https://web.stanford.edu/class/ee364a/lectures/functions.pdf)
+- [Stanford EE364A revised slides, Convex functions 3.18–3.21](https://web.stanford.edu/class/ee364a/lectures/functions.pdf)
+- Next: First-order convexity and global optimality.
+
+@@@ lesson
+slug: "first-order-convex-optimality-and-global-minima"
+chapter: "ch2"
+minutes: 55
+source_ref: "Stanford EE364A revised slides, Convex functions 3.2–3.14; Cornell CS4787 lecture 6, smoothness and strong convexity"
+concepts: ["supporting-affine-function","gradient-monotonicity","variational-inequality","global-minimizer"]
+requires: ["convex-function-calculus-epigraphs-and-sublevels","local-global-optima-and-stationarity"]
+@@@
+@@@ fa
+title: "شرط مرتبه اول تحدب و بهینگی سراسری"
+summary: "آیا در مسئله محدب مقید، گرادیان ناصفر می‌تواند گواه بهینگی باشد؟"
+objectives: ["معادل بودن شرط مماس و تحدب را اثبات کن.","محلی بودن کمینه را به بهینگی سراسری ارتقا بده.","شرط گرادیان روی مجموعه محدب مقید را استخراج کن."]
+@@@
+آیا در مسئله محدب مقید، گرادیان ناصفر می‌تواند گواه بهینگی باشد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch2-l05-p1"
+type: "tf"
+answer: true
+prompt: "کمینه محلی تابع محدب روی مجموعه محدب، سراسری است."
+explain: "پاره‌خط به نقطه بهتر تناقض می‌سازد."
+```
+
+:::reveal
+پاره‌خط به نقطه بهتر تناقض می‌سازد.
+:::
+::::
+
+## شهود و بررسی
+
+k را در مجموعه شدنی [0,2] حرکت بده؛ مماس در x*=2 پایین‌تر و برای تمام k≥0 مجاز، مقدار کران دست‌کم 4 است.
+
+:::stage
+```widget plot
+id: "opt-ch2-l05-s1"
+fns: ["(x-4)^2","4-4*(x-2)"]
+x: [0,3]
+y: [0,17]
+params: {"k":[0,2,0.1,1]}
+points: [[2,4,"Optimum"],["k","(k-4)^2","Feasible"],["k","4-4*(k-2)","Lower"]]
+caption: "k را در مجموعه شدنی [0,2] حرکت بده؛ مماس در x*=2 پایین‌تر و برای تمام k≥0 مجاز، مقدار کران دست‌کم 4 است."
+alt: "k را در مجموعه شدنی [0,2] حرکت بده؛ مماس در x*=2 پایین‌تر و برای تمام k≥0 مجاز، مقدار کران دست‌کم 4 است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای f مشتق‌پذیر روی دامنه باز محدب، تحدب معادل $f(y)\ge f(x)+\nabla f(x)^T(y-x)$ است. از تعریف وتر در نقطه x+t(y−x)، اختلاف با f(x) را بر t>0 تقسیم و t→0⁺ بگیر. عکس: z=(1−t)x+ty؛ نامساوی مماس از z به x و y را با وزن‌های 1−t و t جمع کن؛ جمله خطی حذف می‌شود. با جمع دو نامساوی مماس متقابل، $(\nabla f(y)-\nabla f(x))^T(y-x)\ge0$؛ عکس از انتگرال روی پاره‌خط برای گرادیان پیوسته حاصل می‌شود. اگر C محدب و f روی C محدب باشد، کمینه محلی سراسری است: وجود y بهتر باعث کاهش روی x*+t(y−x*) برای t کوچک می‌شود. برای f محدب مشتق‌پذیر در همسایگی باز محدب شامل C، x*∈C بهینه است اگر و تنها اگر $\nabla f(x^*)^T(y-x^*)\ge0$ برای هر y∈C. ضرورت از مشتق راست روی پاره‌خط شدنی، کفایت از کران مماس. بدون قید، گرادیان صفر کافی و لازم است؛ مرز ممکن است گرادیان ناصفر داشته باشد.
+:::
+
+## مثال حل‌شده
+
+::::example
+f(x)=(x−4)² روی C=[0,2].
+
+:::solution
+1. x*=2، f*=4، گرادیان −4.
+2. برای y∈[0,2]، −4(y−2)≥0؛ شرط شدنی برای همه y برقرار است.
+3. پس x*=2 سراسری و به‌علت تحدب اکید یکتا است؛ نیازی به گرادیان صفر نیست.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+مماسِ زیر نمودار در یک نقطه کافی برای اثبات تحدب روی همه دامنه نیست. شرط باید برای همه زوج نقاط برقرار باشد.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch2-l05-q1"
+type: "numeric"
+answer: -4
+tol: 0.000001
+prompt: "گرادیان در x*=2؟"
+explain: "2(2−4)=−4."
+```
+
+```quiz
+id: "opt-ch2-l05-q2"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "مقدار کمینه مثال؟"
+explain: "(2−4)²=4."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch2-l05-q3"
+type: "numeric"
+answer: 6
+tol: 0.000001
+prompt: "ضرب گرادیان در y−x* برای y=.5؟"
+explain: "−4(−1.5)=6."
+```
+
+:::hint
+x*=2 و g=−4.
+:::
+
+:::hint
+y=.5 را جایگذاری کن.
+:::
+
+:::solution
+−4(−1.5)=6.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- شرط مماس؟ کران پایین سراسری برای تابع محدب.
+- محلی؟ در مسئله محدب، سراسری.
+- قید؟ گرادیان ضربدر هر جهت به سمت نقطه شدنی ≥0.
+:::
+
+```cards
+- id: opt-ch2-l05-c1
+  kind: why
+  q: "شرط مماس؟"
+  a: "کران پایین سراسری برای تابع محدب."
+- id: opt-ch2-l05-c2
+  kind: apply
+  q: "محلی؟"
+  a: "در مسئله محدب، سراسری."
+- id: opt-ch2-l05-c3
+  kind: apply
+  q: "قید؟"
+  a: "گرادیان ضربدر هر جهت به سمت نقطه شدنی ≥0."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A revised slides, Convex functions 3.2–3.14](https://web.stanford.edu/class/ee364a/lectures/functions.pdf)
+- [Cornell CS4787 lecture 6, smoothness and strong convexity](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture6.html)
+- درس بعد: هسین، طیف و تحدب کمترین مربعات.
+
+@@@ en
+title: "First-order convexity and global optimality"
+summary: "Can a nonzero gradient certify a constrained convex optimum?"
+objectives: ["Prove tangent inequality equivalence.","Show local minima are global under convexity.","Derive gradient condition on constrained convex sets."]
+@@@
+Can a nonzero gradient certify a constrained convex optimum?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch2-l05-p1"
+prompt: "A local minimum of a convex function on a convex set is global."
+explain: "Segment toward a better point yields contradiction."
+```
+
+:::reveal
+Segment toward a better point yields contradiction.
+:::
+::::
+
+## Intuition and exploration
+
+Move k within feasible [0,2]; tangent at x*=2 is a lower bound and at least 4 for every feasible k.
+
+:::stage
+```widget plot
+id: "opt-ch2-l05-s1"
+caption: "Move k within feasible [0,2]; tangent at x*=2 is a lower bound and at least 4 for every feasible k."
+alt: "Move k within feasible [0,2]; tangent at x*=2 is a lower bound and at least 4 for every feasible k."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For differentiable f on open convex domain, convexity is equivalent to $f(y)\ge f(x)+\nabla f(x)^T(y-x)$. From chord inequality at x+t(y−x), divide difference from f(x) by t>0 and let t→0⁺. Conversely set z=(1−t)x+ty; weight tangent inequalities from z to x and y by 1−t and t, so linear terms cancel. Adding opposite tangent inequalities yields $(\nabla f(y)-\nabla f(x))^T(y-x)\ge0$; converse follows by integration along a segment for continuous gradients. If C and f on C are convex, a local minimum is global: any better y produces a decrease at x*+t(y−x*) for small t. For convex f differentiable on an open convex neighborhood containing C, x*∈C is optimal iff $\nabla f(x^*)^T(y-x^*)\ge0$ for every y∈C. Necessity follows from right derivative along feasible segment, sufficiency from tangent lower bound. Unconstrained zero gradient is necessary and sufficient; a boundary gradient may be nonzero.
+:::
+
+## Worked example
+
+::::example
+f(x)=(x−4)² on C=[0,2].
+
+:::solution
+1. x*=2, f*=4, gradient −4.
+2. For y∈[0,2], −4(y−2)≥0; condition holds for all y.
+3. Hence global x*=2, unique by strict convexity; zero gradient is unnecessary.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A supporting tangent at one point does not establish global convexity. The condition must hold for every pair.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch2-l05-q1"
+prompt: "Gradient at x*=2?"
+explain: "2(2−4)=−4."
+```
+
+```quiz
+id: "opt-ch2-l05-q2"
+prompt: "Minimum value in example?"
+explain: "(2−4)²=4."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch2-l05-q3"
+prompt: "Gradient times y−x* for y=.5?"
+explain: "−4(−1.5)=6."
+```
+
+:::hint
+x*=2 and g=−4.
+:::
+
+:::hint
+Substitute y=.5.
+:::
+
+:::solution
+−4(−1.5)=6.
+:::
+::::
+
+## Active review
+
+:::summary
+- Tangent? Global affine lower bound for convex f.
+- Local? Global in convex problem.
+- Constraint? Gradient dotted with every displacement to feasible point ≥0.
+:::
+
+```cards
+- id: opt-ch2-l05-c1
+  q: "Tangent?"
+  a: "Global affine lower bound for convex f."
+- id: opt-ch2-l05-c2
+  q: "Local?"
+  a: "Global in convex problem."
+- id: opt-ch2-l05-c3
+  q: "Constraint?"
+  a: "Gradient dotted with every displacement to feasible point ≥0."
+```
+
+## References and next steps
+
+- [Stanford EE364A revised slides, Convex functions 3.2–3.14](https://web.stanford.edu/class/ee364a/lectures/functions.pdf)
+- [Cornell CS4787 lecture 6, smoothness and strong convexity](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture6.html)
+- Next: Hessian, spectral convexity and least squares.
+
+@@@ lesson
+slug: "hessian-spectral-convexity-and-least-squares"
+chapter: "ch2"
+minutes: 55
+source_ref: "Stanford EE364A revised slides, Convex functions 3.2–3.14; Cornell CS4787 lecture 6, smoothness and strong convexity"
+concepts: ["hessian","positive-semidefinite","positive-definite","least-squares-objective"]
+requires: ["first-order-convex-optimality-and-global-minima"]
+@@@
+@@@ fa
+title: "هسین، طیف و تحدب کمترین مربعات"
+summary: "چرا یک ماتریس هسین تکین می‌تواند هنوز به تابع محدب تعلق داشته باشد؟"
+objectives: ["معادل بودن PSD سراسری هسین و تحدب را اثبات کن.","تحدب اکید را از PD در همه نقاط متمایز کن.","رتبه ماتریس داده را با یکتایی کمترین مربعات مرتبط کن."]
+@@@
+چرا یک ماتریس هسین تکین می‌تواند هنوز به تابع محدب تعلق داشته باشد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch2-l06-p1"
+type: "tf"
+answer: false
+prompt: "تحدب اکید الزاماً هسین PD در هر نقطه دارد."
+explain: "x⁴ در صفر مثال نقض است."
+```
+
+:::reveal
+x⁴ در صفر مثال نقض است.
+:::
+::::
+
+## شهود و بررسی
+
+برش روی جهت‌های ویژه یکه با λ=1,6 و نمونه‌های تخت/منفی را مقایسه کن. این‌ها برش‌های مدل‌های متفاوت‌اند.
+
+:::stage
+```widget plot
+id: "opt-ch2-l06-s1"
+fns: ["0.5*x^2","3*x^2","0","-0.5*x^2"]
+x: [-2,2]
+y: [-2.5,12]
+params: {"k":[-2,2,0.1,1]}
+points: [["k","0.5*k^2","λ=1"],["k","3*k^2","λ=6"]]
+caption: "برش روی جهت‌های ویژه یکه با λ=1,6 و نمونه‌های تخت/منفی را مقایسه کن. این‌ها برش‌های مدل‌های متفاوت‌اند."
+alt: "برش روی جهت‌های ویژه یکه با λ=1,6 و نمونه‌های تخت/منفی را مقایسه کن. این‌ها برش‌های مدل‌های متفاوت‌اند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+فرض f∈C² روی دامنه باز محدب. برای g(t)=f(x+td)، $g''(t)=d^TH(x+td)d$. اگر H در همه نقاط PSD باشد، g''≥0 و g روی هر پاره‌خط محدب است؛ تعریف تحدب f نتیجه می‌شود. اگر f محدب، محدودسازی خطی محدب و برای هر d مشتق دوم در صفر نامنفی است، پس H(x) PSD. اگر H همه جا PD، g''>0 برای d≠0، پس f اکیداً محدب است؛ شرط کافی نه لازم: x⁴ اکیداً محدب است با f''(0)=0 (مشتق 4x³ اکیداً صعودی). برای $f(w)=\frac12\|Aw-b\|_2^2$، ∇f=Aᵀ(Aw−b) و H=AᵀA؛ برای هر v، vᵀHv=||Av||²≥0. در رتبه ستونی کامل، H مثبت معین، جواب یکتا و معادله نرمال شرط لازم و کافی است. در رتبه ناقص، هر بردار null(A) جهت تخت است، و اگر w* کمینه باشد w*+v هم کمینه است. وجود جواب کمترین مربعات متناهی از تصویر بسته زیرفضای ستونی A و تصویر عمودی b حاصل می‌شود. برای محاسبه پایدار، QR/SVD بر تشکیل وارون صریح معادله نرمال ارجح است.
+:::
+
+## مثال حل‌شده
+
+::::example
+H=[[5,2],[2,2]] برای f(w)=.5wᵀHw.
+
+:::solution
+1. trace=7، determinant=6، چندجمله‌ای ویژه λ²−7λ+6=(λ−1)(λ−6).
+2. هر دو مقدار ویژه مثبت‌اند، پس f روی R² اکیداً محدب و کمینه یکتا در صفر.
+3. برای H=[[1,1],[1,1]] مقادیر ویژه 0,2؛ جهت (1,−1) تخت است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+PSD بودن هسین فقط در یک نقطه کافی نیست؛ باید روی کل دامنه باز محدب معتبر باشد. برای دامنه کم‌بعد، بررسی جهت‌های همان affine hull ممکن است لازم باشد.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch2-l06-q1"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "کمترین مقدار ویژه H اول؟"
+explain: "ریشه‌های 1 و6."
+```
+
+```quiz
+id: "opt-ch2-l06-q2"
+type: "numeric"
+answer: 6
+tol: 0.000001
+prompt: "بزرگ‌ترین مقدار ویژه H اول؟"
+explain: "6."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch2-l06-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "vᵀHv برای H دوم و v=(1,−1)؟"
+explain: "Hv=0."
+```
+
+:::hint
+ماتریس را در v ضرب کن.
+:::
+
+:::hint
+هر دو مؤلفه صفر می‌شوند.
+:::
+
+:::solution
+Hv=0.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- هسین PSD؟ در کل دامنه باز محدب، معادل تحدب.
+- PD؟ همه جا کافی برای اکید.
+- رتبه ناقص؟ جهت‌های تخت null(A).
+:::
+
+```cards
+- id: opt-ch2-l06-c1
+  kind: why
+  q: "هسین PSD؟"
+  a: "در کل دامنه باز محدب، معادل تحدب."
+- id: opt-ch2-l06-c2
+  kind: apply
+  q: "PD؟"
+  a: "همه جا کافی برای اکید."
+- id: opt-ch2-l06-c3
+  kind: apply
+  q: "رتبه ناقص؟"
+  a: "جهت‌های تخت null(A)."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A revised slides, Convex functions 3.2–3.14](https://web.stanford.edu/class/ee364a/lectures/functions.pdf)
+- [Cornell CS4787 lecture 6, smoothness and strong convexity](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture6.html)
+- درس بعد: تحدب قوی، همواری و عدد شرط.
+
+@@@ en
+title: "Hessian, spectral convexity and least squares"
+summary: "Why can a singular Hessian still belong to a convex function?"
+objectives: ["Prove global Hessian PSD equivalence to convexity.","Distinguish strict convexity from everywhere PD Hessian.","Relate data rank to least-squares uniqueness."]
+@@@
+Why can a singular Hessian still belong to a convex function?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch2-l06-p1"
+prompt: "Strict convexity requires PD Hessian at every point."
+explain: "x⁴ at zero is counterexample."
+```
+
+:::reveal
+x⁴ at zero is counterexample.
+:::
+::::
+
+## Intuition and exploration
+
+Compare unit eigendirection slices for λ=1,6 and flat/negative examples. These are slices of different models.
+
+:::stage
+```widget plot
+id: "opt-ch2-l06-s1"
+caption: "Compare unit eigendirection slices for λ=1,6 and flat/negative examples. These are slices of different models."
+alt: "Compare unit eigendirection slices for λ=1,6 and flat/negative examples. These are slices of different models."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Assume f∈C² on open convex domain. For g(t)=f(x+td), $g''(t)=d^TH(x+td)d$. If H is PSD everywhere, g''≥0 and g is convex along each segment, giving convex f. Conversely convex f has convex line restrictions and nonnegative second derivative at zero in every direction, hence H(x) PSD. Everywhere PD H yields g''>0 for d≠0 and strict convexity; sufficient, not necessary: x⁴ is strictly convex with f''(0)=0 (4x³ strictly increasing). For $f(w)=\frac12\|Aw-b\|_2^2$, gradient Aᵀ(Aw−b) and H=AᵀA; vᵀHv=||Av||²≥0. Full column rank gives PD H, unique solution and necessary/sufficient normal equation. Rank deficiency gives flat null(A) directions; any minimizer w*+v with v∈null(A) remains a minimizer. Finite least-squares solution exists via projection onto the closed column subspace of A. For stable computations prefer QR/SVD over explicit inversion of normal equations.
+:::
+
+## Worked example
+
+::::example
+H=[[5,2],[2,2]] for f(w)=.5wᵀHw.
+
+:::solution
+1. trace=7, determinant=6, characteristic polynomial λ²−7λ+6=(λ−1)(λ−6).
+2. Both eigenvalues positive, so f strictly convex on R² with unique minimum zero.
+3. For H=[[1,1],[1,1]], eigenvalues 0,2; direction (1,−1) is flat.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+PSD at one point is not sufficient; check the entire open convex domain. Lower-dimensional domains may require testing directions in their affine hull.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch2-l06-q1"
+prompt: "Smallest eigenvalue of first H?"
+explain: "Roots 1 and6."
+```
+
+```quiz
+id: "opt-ch2-l06-q2"
+prompt: "Largest eigenvalue of first H?"
+explain: "6."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch2-l06-q3"
+prompt: "vᵀHv for second H and v=(1,−1)?"
+explain: "Hv=0."
+```
+
+:::hint
+Multiply matrix by v.
+:::
+
+:::hint
+Both components vanish.
+:::
+
+:::solution
+Hv=0.
+:::
+::::
+
+## Active review
+
+:::summary
+- Hessian PSD? Everywhere on open convex domain iff convex.
+- PD? Everywhere sufficient for strictness.
+- Rank deficient? Flat null(A) directions.
+:::
+
+```cards
+- id: opt-ch2-l06-c1
+  q: "Hessian PSD?"
+  a: "Everywhere on open convex domain iff convex."
+- id: opt-ch2-l06-c2
+  q: "PD?"
+  a: "Everywhere sufficient for strictness."
+- id: opt-ch2-l06-c3
+  q: "Rank deficient?"
+  a: "Flat null(A) directions."
+```
+
+## References and next steps
+
+- [Stanford EE364A revised slides, Convex functions 3.2–3.14](https://web.stanford.edu/class/ee364a/lectures/functions.pdf)
+- [Cornell CS4787 lecture 6, smoothness and strong convexity](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture6.html)
+- Next: Strong convexity, smoothness and conditioning.
+
+@@@ lesson
+slug: "strong-convexity-smoothness-and-conditioning"
+chapter: "ch2"
+minutes: 60
+source_ref: "Cornell CS4787 lecture 6, smoothness and strong convexity"
+concepts: ["strong-convexity","smoothness","lipschitz-gradient","optimization-condition-number"]
+requires: ["hessian-spectral-convexity-and-least-squares"]
+@@@
+@@@ fa
+title: "تحدب قوی، همواری و عدد شرط"
+summary: "چرا دو تابع هر دو محدب، دشواری عددی متفاوتی دارند؟"
+objectives: ["کران درجه دوم پایین و بالا را استخراج کن.","تحدب قوی را از تحدب اکید متمایز کن.","نقش μ و L و Ridge را برای فصل گرادیان تحلیل کن."]
+@@@
+چرا دو تابع هر دو محدب، دشواری عددی متفاوتی دارند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch2-l07-p1"
+type: "tf"
+answer: false
+prompt: "هر تابع اکیداً محدب روی R دارای μ مثبت سراسری است."
+explain: "x⁴ مثال نقض است."
+```
+
+:::reveal
+x⁴ مثال نقض است.
+:::
+::::
+
+## شهود و بررسی
+
+λ=k را تغییر بده؛ انحنای هر دو جهت ویژه λ واحد زیاد می‌شود و نسبت (10+λ)/λ کاهش می‌یابد. هدف جدید است، نه صرفاً تغییر الگوریتم.
+
+:::stage
+```widget plot
+id: "opt-ch2-l07-s1"
+fns: ["0.5*k*x^2","0.5*(10+k)*x^2"]
+x: [-2,2]
+y: [0,25]
+params: {"k":[0.1,2,0.1,0.5]}
+points: [[1,"0.5*k","Low"],[1,"0.5*(10+k)","High"]]
+caption: "λ=k را تغییر بده؛ انحنای هر دو جهت ویژه λ واحد زیاد می‌شود و نسبت (10+λ)/λ کاهش می‌یابد. هدف جدید است، نه صرفاً تغییر الگوریتم."
+alt: "λ=k را تغییر بده؛ انحنای هر دو جهت ویژه λ واحد زیاد می‌شود و نسبت (10+λ)/λ کاهش می‌یابد. هدف جدید است، نه صرفاً تغییر الگوریتم."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+با نرم اقلیدسی، f مشتق‌پذیر روی دامنه باز محدب، μ-strongly convex است اگر $f(y)\ge f(x)+\nabla f(x)^T(y-x)+\frac{\mu}{2}\|y-x\|^2$ برای μ>0؛ معادل تحدب f−μ||x||²/2. همواری L یعنی $\|\nabla f(y)-\nabla f(x)\|\le L\|y-x\|$. برای d=y−x، $f(y)-f(x)-\nabla f(x)^Td=\int_0^1[\nabla f(x+td)-\nabla f(x)]^Td\,dt$؛ با کوشی–شوارتز و لیپشیتز حداکثر $L\|d\|²/2$ است. برای C² روی دامنه باز محدب، تحدب قوی معادل H≽μI، و همواری معادل ||H||₂≤L است؛ با هر دو، μI≼H≼LI. اثبات با محدودسازی به خط و انتگرال هسین یا حد مشتق جهت‌دار. برای تابع درجه دوم SPD، μ=λ_min و L=λ_max تیزترین ثابت‌ها و κ=L/μ است؛ نسبت بزرگ یعنی انحنای نامتوازن، نه تضمین تعداد گام برای هر الگوریتم. x⁴ روی R اکیداً محدب ولی نه strongly convex با μ>0، چون هسین در صفر صفر است، و نه globally L-smooth با L متناهی. افزودن λ||w||²/2 به f محدب، λ>0، تحدب قوی می‌آورد اما مسئله و جواب را تغییر می‌دهد.
+:::
+
+## مثال حل‌شده
+
+::::example
+A=[[1,1],[2,2]]؛ H=AᵀA=[[5,5],[5,5]].
+
+:::solution
+1. مقادیر ویژه 0,10؛ جهت تخت، μ مثبت ندارد.
+2. Ridge با λ=.5، H_r=H+.5I، طیف .5,10.5.
+3. μ=.5، L=10.5 و κ=21؛ این مدل جدید یکتا و قوی محدب است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+L-smoothness به معنی Lipschitz بودن خود تابع نیست. حتی تابع درجه دوم روی کل R ممکن است گرادیان Lipschitz اما خود تابع غیرلیپشیتز باشد.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch2-l07-q1"
+type: "numeric"
+answer: 0.5
+tol: 0.000001
+prompt: "μ برای Ridge مثال؟"
+explain: "0+.5=.5."
+```
+
+```quiz
+id: "opt-ch2-l07-q2"
+type: "numeric"
+answer: 21
+tol: 0.000001
+prompt: "κ مثال؟"
+explain: "10.5/.5=21."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch2-l07-q3"
+type: "numeric"
+answer: 6
+tol: 0.000001
+prompt: "اگر λ=2 باشد κ؟"
+explain: "(10+2)/2=6."
+```
+
+:::hint
+μ=λ و L=10+λ.
+:::
+
+:::hint
+نسبت را محاسبه کن.
+:::
+
+:::solution
+(10+2)/2=6.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- تحدب قوی؟ کران درجه دوم پایین با μ>0.
+- همواری؟ گرادیان L-Lipschitz.
+- عدد شرط؟ L/μ برای ثابت‌های معتبر.
+:::
+
+```cards
+- id: opt-ch2-l07-c1
+  kind: why
+  q: "تحدب قوی؟"
+  a: "کران درجه دوم پایین با μ>0."
+- id: opt-ch2-l07-c2
+  kind: apply
+  q: "همواری؟"
+  a: "گرادیان L-Lipschitz."
+- id: opt-ch2-l07-c3
+  kind: apply
+  q: "عدد شرط؟"
+  a: "L/μ برای ثابت‌های معتبر."
+```
+
+## منابع و ادامه
+
+- [Cornell CS4787 lecture 6, smoothness and strong convexity](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture6.html)
+- درس بعد: آزمایشگاه تحدب، هسین و منظم‌سازی.
+
+@@@ en
+title: "Strong convexity, smoothness and conditioning"
+summary: "Why can two convex objectives be numerically very different?"
+objectives: ["Derive quadratic lower and upper bounds.","Distinguish strong from strict convexity.","Analyze μ, L and ridge for the gradient chapter."]
+@@@
+Why can two convex objectives be numerically very different?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch2-l07-p1"
+prompt: "Every strictly convex function on R has a positive global μ."
+explain: "x⁴ counterexample."
+```
+
+:::reveal
+x⁴ counterexample.
+:::
+::::
+
+## Intuition and exploration
+
+Vary ridge λ=k; both eigendirection curvatures increase by λ and ratio (10+λ)/λ decreases. This is a new objective, not merely a different algorithm.
+
+:::stage
+```widget plot
+id: "opt-ch2-l07-s1"
+caption: "Vary ridge λ=k; both eigendirection curvatures increase by λ and ratio (10+λ)/λ decreases. This is a new objective, not merely a different algorithm."
+alt: "Vary ridge λ=k; both eigendirection curvatures increase by λ and ratio (10+λ)/λ decreases. This is a new objective, not merely a different algorithm."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+With Euclidean norm, differentiable f on an open convex domain is μ-strongly convex if $f(y)\ge f(x)+\nabla f(x)^T(y-x)+\frac{\mu}{2}\|y-x\|^2$ for μ>0, equivalently f−μ||x||²/2 convex. L-smoothness means $\|\nabla f(y)-\nabla f(x)\|\le L\|y-x\|$. For d=y−x, $f(y)-f(x)-\nabla f(x)^Td=\int_0^1[\nabla f(x+td)-\nabla f(x)]^Td\,dt$; Cauchy–Schwarz and Lipschitz bound it above by $L\|d\|²/2$. For C² on open convex domain, strong convexity iff H≽μI and smoothness iff ||H||₂≤L; together μI≼H≼LI. Prove using line restrictions and Hessian integration or directional derivative limits. For SPD quadratic, sharp μ=λ_min, L=λ_max and κ=L/μ; large ratio means unequal curvature, not a universal iteration guarantee. x⁴ on R is strictly convex but not μ-strongly convex because its Hessian vanishes at zero, and not globally L-smooth for finite L. Adding λ||w||²/2 to convex f with λ>0 gives strong convexity but changes problem and solution.
+:::
+
+## Worked example
+
+::::example
+A=[[1,1],[2,2]], H=AᵀA=[[5,5],[5,5]].
+
+:::solution
+1. Eigenvalues 0,10; flat direction, no positive μ.
+2. Ridge λ=.5 gives H_r=H+.5I, eigenvalues .5,10.5.
+3. μ=.5,L=10.5,κ=21; new model is strongly convex with unique minimizer.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+L-smoothness is not Lipschitz continuity of f itself. A quadratic on R can have Lipschitz gradient but non-Lipschitz function.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch2-l07-q1"
+prompt: "μ for ridge example?"
+explain: "0+.5=.5."
+```
+
+```quiz
+id: "opt-ch2-l07-q2"
+prompt: "κ in example?"
+explain: "10.5/.5=21."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch2-l07-q3"
+prompt: "If λ=2, κ?"
+explain: "(10+2)/2=6."
+```
+
+:::hint
+μ=λ and L=10+λ.
+:::
+
+:::hint
+Compute ratio.
+:::
+
+:::solution
+(10+2)/2=6.
+:::
+::::
+
+## Active review
+
+:::summary
+- Strong convexity? Quadratic lower bound with μ>0.
+- Smoothness? L-Lipschitz gradient.
+- Condition number? L/μ for valid constants.
+:::
+
+```cards
+- id: opt-ch2-l07-c1
+  q: "Strong convexity?"
+  a: "Quadratic lower bound with μ>0."
+- id: opt-ch2-l07-c2
+  q: "Smoothness?"
+  a: "L-Lipschitz gradient."
+- id: opt-ch2-l07-c3
+  q: "Condition number?"
+  a: "L/μ for valid constants."
+```
+
+## References and next steps
+
+- [Cornell CS4787 lecture 6, smoothness and strong convexity](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture6.html)
+- Next: Convexity, Hessian and regularization laboratory.
+
+@@@ lesson
+slug: "convexity-and-conditioning-laboratory"
+chapter: "ch2"
+kind: "lab"
+minutes: 65
+source_ref: "Stanford EE364A revised slides, Convex functions 3.2–3.14; Cornell CS4787 lecture 6, smoothness and strong convexity"
+concepts: ["jensen-inequality","hessian","strong-convexity","optimization-condition-number"]
+requires: ["strong-convexity-smoothness-and-conditioning"]
+@@@
+@@@ fa
+title: "آزمایشگاه تحدب، هسین و منظم‌سازی"
+summary: "آیا میلیون‌ها نمونه تصادفی موفق می‌تواند تحدب یک تابع عمومی را ثابت کند؟"
+objectives: ["شکاف جنسن و گواه منفی را بازتولید کن.","طیف هسین و کران مماس را مستقل کنترل کن.","تغییر مدل Ridge و محدودیت نمونه‌گیری را گزارش کن."]
+@@@
+آیا میلیون‌ها نمونه تصادفی موفق می‌تواند تحدب یک تابع عمومی را ثابت کند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch2-l08-p1"
+type: "tf"
+answer: false
+prompt: "عبور از آزمون جنسن روی یک شبکه محدود، تحدب تابع عمومی را ثابت می‌کند."
+explain: "فقط شاهد نمونه‌ای است؛ نقض معتبر می‌تواند رد کند."
+```
+
+:::reveal
+فقط شاهد نمونه‌ای است؛ نقض معتبر می‌تواند رد کند.
+:::
+::::
+
+## شهود و بررسی
+
+جدول اجرا را با پیش‌بینی تحلیلی مقایسه کن؛ نتیجه نمونه‌ها به معنای اثبات برای توابع دلخواه نیست.
+
+| آزمایش | نتیجه |
+|---|---|
+| شکاف جنسن مربع / منفی مربع | 6.75 / −6.75 |
+| طیف SPD / PSD / نامعین | (1,6) / (0,2) / (−1,3) |
+| شکاف مماس سه مدل | 25 / .5 / −11.5 |
+| Ridge | μ=.5, L=10.5, κ=21 |
+| حل Ridge | (.47619048,.47619048) |
+
+## تعریف و استدلال
+
+:::definition
+برای تابع درجه دوم متقارن f(z)=.5zᵀHz، با d=y−x داریم $f(y)-f(x)-(Hx)^Td=.5d^THd$؛ این هویت دقیق از بسط فرم درجه دوم است. در آزمایش از H مثبت معین [[5,2],[2,2]]، نیمه‌معین [[1,1],[1,1]] و نامعین [[1,2],[2,1]] استفاده می‌کنیم. طیف تحلیلی به ترتیب (1,6)، (0,2)، (−1,3) است. یک جهت با فرم درجه دوم منفی گواه نقض PSD است؛ گذر از چند نمونه اثبات عمومی نیست. در مدل ثابت ۲×۲ طیف تحلیلی با eigvalsh مقایسه می‌شود. برای A کم‌رتبه درس قبل، b=(1,2)، λ=.5، دستگاه SPD $(A^TA+\lambda I)w=A^Tb$ با solve حل و مانده مستقل کنترل می‌شود؛ حل صریح وارون انجام نمی‌شود. بهینگی مرزی f=(x−4)² با شرط خطی روی تمام بازه ثابت می‌شود زیرا کمینه تابع خطی روی بازه در یکی از دو انتهاست. داده‌ها مصنوعی و آزمون CPU است؛ هیچ ادعای مقایسه زمانی یا کیفیت تعمیم ML نداریم.
+:::
+
+## مثال حل‌شده
+
+::::example
+در اجرا شکاف جنسن مربع 6.75 و منفی مربع −6.75 بود.
+
+:::solution
+1. طیف‌ها مطابق مرجع و شکاف مماس برای d=(−4,3) به ترتیب 25، .5 و −11.5 شدند.
+2. Ridge: مقادیر ویژه .5 و10.5، κ=21، w=(10/21,10/21).
+3. گرادیان مرزی −4، شرط جهت شدنی برقرار؛ همه assertionها موفق.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+PSD عددی نزدیک صفر به مقیاس و دقت حساس است؛ برای ادعای ریاضی از ساختار یا طیف تحلیلی استفاده کن. حل Ridge جایگزین بدون تغییر مدل نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch2-l08-q1"
+type: "numeric"
+answer: -11.5
+tol: 0.000001
+prompt: "شکاف مماس مدل نامعین در اجرا؟"
+explain: "نصف dᵀHd=−11.5."
+```
+
+```quiz
+id: "opt-ch2-l08-q2"
+type: "numeric"
+answer: 21
+tol: 0.000001
+prompt: "κ Ridge؟"
+explain: "10.5/.5."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch2-l08-q3"
+type: "numeric"
+answer: 0.4761904762
+tol: 0.000001
+prompt: "مؤلفه اول w در مثال Ridge؟"
+explain: "10/21."
+```
+
+:::hint
+با تقارن w₁=w₂.
+:::
+
+:::hint
+در معادله نرمال 10.5w₁=5 را حل کن.
+:::
+
+:::solution
+10/21.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- آزمون محدود؟ مثال نقض یا تشخیص، نه اثبات کلی.
+- طیف؟ از eigvalsh برای ماتریس متقارن استفاده کن.
+- Ridge؟ قوی محدب کردن با تغییر هدف.
+:::
+
+```cards
+- id: opt-ch2-l08-c1
+  kind: why
+  q: "آزمون محدود؟"
+  a: "مثال نقض یا تشخیص، نه اثبات کلی."
+- id: opt-ch2-l08-c2
+  kind: apply
+  q: "طیف؟"
+  a: "از eigvalsh برای ماتریس متقارن استفاده کن."
+- id: opt-ch2-l08-c3
+  kind: apply
+  q: "Ridge؟"
+  a: "قوی محدب کردن با تغییر هدف."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A revised slides, Convex functions 3.2–3.14](https://web.stanford.edu/class/ee364a/lectures/functions.pdf)
+- [Cornell CS4787 lecture 6, smoothness and strong convexity](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture6.html)
+- کد آزمایشگاه: `labs/CH02-CONVEX.py` و راهنمای `labs/CH02-CONVEX.md`.
+- درس بعد: فصل ۳: گرادیان و نیوتن.
+
+@@@ en
+title: "Convexity, Hessian and regularization laboratory"
+summary: "Can a million successful random samples prove convexity of a general function?"
+objectives: ["Reproduce Jensen gaps and negative witnesses.","Independently verify spectra and tangent bounds.","Report ridge model change and sampling limitations."]
+@@@
+Can a million successful random samples prove convexity of a general function?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch2-l08-p1"
+prompt: "Passing Jensen tests on a finite grid proves general convexity."
+explain: "Only sampled evidence; a valid counterexample can refute."
+```
+
+:::reveal
+Only sampled evidence; a valid counterexample can refute.
+:::
+::::
+
+## Intuition and exploration
+
+Compare the recorded table to analytic predictions; samples do not prove arbitrary functions convex.
+
+| Experiment | Result |
+|---|---|
+| Square / negative square Jensen gap | 6.75 / −6.75 |
+| SPD / PSD / indefinite spectrum | (1,6) / (0,2) / (−1,3) |
+| Three tangent gaps | 25 / .5 / −11.5 |
+| Ridge | μ=.5, L=10.5, κ=21 |
+| Ridge solution | (.47619048,.47619048) |
+
+## Definition and reasoning
+
+:::definition
+For symmetric quadratic f(z)=.5zᵀHz, d=y−x gives $f(y)-f(x)-(Hx)^Td=.5d^THd$ by exact expansion. Use SPD [[5,2],[2,2]], PSD [[1,1],[1,1]] and indefinite [[1,2],[2,1]], with analytic spectra (1,6),(0,2),(−1,3). A direction with negative quadratic form witnesses failure of PSD; passing samples is not a general proof. For these fixed 2×2 models compare analytic spectra with eigvalsh. For rank-deficient A from previous lesson, b=(1,2), λ=.5, solve SPD system $(A^TA+\lambda I)w=A^Tb$ and independently verify residual, without explicit inverse. Boundary optimum f=(x−4)² is certified over the interval because a linear expression attains its minimum at an endpoint. Synthetic CPU tests; no runtime comparison or ML generalization claim.
+:::
+
+## Worked example
+
+::::example
+Recorded square Jensen gap 6.75, negative square −6.75.
+
+:::solution
+1. Spectra match references; tangent gaps for d=(−4,3) are 25,.5,−11.5.
+2. Ridge eigenvalues .5,10.5, κ=21, w=(10/21,10/21).
+3. Boundary gradient −4, feasible-direction condition holds; all assertions passed.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Numerical PSD near zero is sensitive to scale and precision; for a mathematical claim use structure or analytic spectra. Ridge is not an unchanged-model substitute.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch2-l08-q1"
+prompt: "Recorded tangent gap of indefinite model?"
+explain: "Half dᵀHd=−11.5."
+```
+
+```quiz
+id: "opt-ch2-l08-q2"
+prompt: "Ridge κ?"
+explain: "10.5/.5."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch2-l08-q3"
+prompt: "First component of ridge solution?"
+explain: "10/21."
+```
+
+:::hint
+By symmetry w₁=w₂.
+:::
+
+:::hint
+Solve 10.5w₁=5 in the normal equation.
+:::
+
+:::solution
+10/21.
+:::
+::::
+
+## Active review
+
+:::summary
+- Finite test? Diagnostic or counterexample, not general proof.
+- Spectrum? Use eigvalsh for symmetric matrices.
+- Ridge? Strong convexity by changing objective.
+:::
+
+```cards
+- id: opt-ch2-l08-c1
+  q: "Finite test?"
+  a: "Diagnostic or counterexample, not general proof."
+- id: opt-ch2-l08-c2
+  q: "Spectrum?"
+  a: "Use eigvalsh for symmetric matrices."
+- id: opt-ch2-l08-c3
+  q: "Ridge?"
+  a: "Strong convexity by changing objective."
+```
+
+## References and next steps
+
+- [Stanford EE364A revised slides, Convex functions 3.2–3.14](https://web.stanford.edu/class/ee364a/lectures/functions.pdf)
+- [Cornell CS4787 lecture 6, smoothness and strong convexity](https://www.cs.cornell.edu/courses/cs4787/2023fa/lectures/lecture6.html)
+- Lab: `labs/CH02-CONVEX.py` and guide `labs/CH02-CONVEX.md`.
+- Next: Chapter 3: Gradient and Newton methods.
+

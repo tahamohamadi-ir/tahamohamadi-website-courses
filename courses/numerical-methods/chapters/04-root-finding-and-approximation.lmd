@@ -1,0 +1,2149 @@
+@@@ bundle
+version: 2
+course: "numerical-methods"
+@@@
+@@@ chapter
+slug: "ch4"
+position: 4
+source_ref: "FNC §§4.1–4.5; SciPy bisect, brentq, root_scalar"
+@@@
+@@@ fa
+title: "ریشه‌یابی و تقریب"
+summary: "روش‌های بازه‌ای و باز، همگرایی، محافظت و حل دستگاه غیرخطی."
+@@@
+@@@ en
+title: "Root finding and approximation"
+summary: "Bracketing and open methods, convergence, safeguards and nonlinear systems."
+@@@
+@@@ lesson
+slug: "root-finding-brackets-and-bisection"
+chapter: "ch4"
+minutes: 50
+source_ref: "FNC §4.1; SciPy bisect"
+concepts: ["root","bracket","bisection","residual"]
+requires: ["problem-conditioning-and-sensitivity"]
+@@@
+@@@ fa
+title: "ریشه‌یابی، بازه محصورکننده و نصف‌کردن"
+summary: "برای تنظیم یک پارامتر کالیبراسیون باید خروجی مدل را به صفر برسانیم؛ چگونه بدون مشتق بازه جواب را پیدا کنیم؟"
+objectives: ["شرط وجود ریشه را بیان کن.","بازه را با حفظ تغییر علامت کوچک کن.","کران خطای نقطه میانی را محاسبه کن."]
+@@@
+برای تنظیم یک پارامتر کالیبراسیون باید خروجی مدل را به صفر برسانیم؛ چگونه بدون مشتق بازه جواب را پیدا کنیم؟
+
+## پیش‌بینی
+
+:::predict[تغییر علامت در دو انتها بدون فرض پیوستگی ریشه را تضمین می‌کند.]
+```quiz
+id: "ch4-l01-p1"
+type: "tf"
+answer: false
+prompt: "تغییر علامت در دو انتها بدون فرض پیوستگی ریشه را تضمین می‌کند."
+explain: "ناپیوستگی می‌تواند تغییر علامت بدون ریشه ایجاد کند."
+```
+
+:::reveal
+ناپیوستگی می‌تواند تغییر علامت بدون ریشه ایجاد کند.
+:::
+:::
+
+## شهود و بررسی
+
+نقطه آزمون m را به ۲٫۵ و ۲٫۷۵ ببر و علامت را بخوان. بازه جدید را دستی ثبت کن؛ این نمودار تکرار خودکار نیست.
+
+:::stage
+```widget plot
+id: "ch4-l01-s1"
+fns: ["x^2-7","0"]
+x: [2,3]
+y: [-3,2]
+params: {"m":[2,3,0.125,2.5]}
+points: [["m","m^2-7","M"]]
+caption: "نقطه آزمون m را به ۲٫۵ و ۲٫۷۵ ببر و علامت را بخوان. بازه جدید را دستی ثبت کن؛ این نمودار تکرار خودکار نیست."
+alt: "نقطه آزمون m را به ۲٫۵ و ۲٫۷۵ ببر و علامت را بخوان. بازه جدید را دستی ثبت کن؛ این نمودار تکرار خودکار نیست."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+ریشه r در دامنه f شرط $f(r)=0$ دارد. اگر f روی [a,b] پیوسته و علامت دو انتها مخالف باشد، قضیه مقدار میانی وجود دست‌کم یک ریشه را تضمین می‌کند؛ یکتایی نیازمند فرض اضافی مانند یکنوایی اکید است. اگر یکی از انتهاها صفر باشد همان ریشه است. در هر گام m=a+(b-a)/2 (برای بازه‌های بسیار بزرگ مراقب سرریز اختلاف باش) را ارزیابی و نیمه دارای تغییر علامت را نگه دار. پس از k نصف‌کردن موفق در حساب دقیق، طول بازه $(b-a)/2^k$ و خطای نقطه میانی جدید نسبت به یک ریشه در بازه حداکثر $(b-a)/2^{k+1}$ است. برای تلرانس مطلق τ، k≥max(0,ceil(log₂((b−a)/(2τ)))) کافی است. در float، نقطه میانی ممکن است با انتها برابر شود؛ توقف و گزارش لازم است. علامت را مستقیم مقایسه کن تا ضرب f(a)f(b) دچار سرریز/زیرریز نشود.
+:::
+
+## مثال حل‌شده
+
+::::example
+f(x)=x²−7 روی [2,3]. دو نصف‌کردن انجام بده.
+
+:::solution
+1. f(2)=−3، f(3)=2؛ تابع روی بازه اکیداً صعودی است.
+2. m=2.5، f(m)=−0.75؛ بازه [2.5,3]. m=2.75، f(m)=0.5625؛ بازه [2.5,2.75].
+3. نقطه میانی جدید 2.625 و کران خطا 0.125 است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+تغییر علامت بدون پیوستگی کافی نیست؛ 1/x روی [−1,1] ریشه ندارد. ریشه زوج‌مرتبه نیز ممکن است تغییر علامت نداشته باشد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch4-l01-q1"
+type: "mcq"
+answer: 1
+prompt: "پس از دو نصف‌کردن بازه طول ۱ چه طولی دارد؟"
+choices: ["۱/۲","۱/۴","۱/۸"]
+explain: "۱/۴."
+```
+
+```quiz
+id: "ch4-l01-q2"
+type: "numeric"
+answer: 0.125
+tol: 0.000001
+prompt: "کران خطای نقطه میانی بازه طول 0.25؟"
+explain: "نصف طول بازه."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch4-l01-q3"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "برای عرض اولیه 2، چند نصف‌کردن برای کران خطای ≤1/16؟"
+explain: "2/2^(k+1)=2^−k؛ k≥4."
+```
+
+:::hint
+طول بازه پس از k گام را بنویس.
+:::
+
+:::hint
+نصف طول باید حداکثر ۱/۱۶ باشد.
+:::
+
+:::solution
+2/2^(k+1)=2^−k؛ k≥4.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- فرض محصورسازی؟ پیوستگی و تغییر علامت (یا ریشه انتهایی).
+- کران نقطه میانی؟ نصف طول بازه.
+- آیا ریشه یکتا است؟ نه مگر فرض اضافی.
+:::
+
+```cards
+- id: ch4-l01-c1
+  kind: why
+  q: "فرض محصورسازی؟"
+  a: "پیوستگی و تغییر علامت (یا ریشه انتهایی)."
+- id: ch4-l01-c2
+  kind: apply
+  q: "کران نقطه میانی؟"
+  a: "نصف طول بازه."
+- id: ch4-l01-c3
+  kind: apply
+  q: "آیا ریشه یکتا است؟"
+  a: "نه مگر فرض اضافی."
+```
+
+## منابع و ادامه
+
+- [FNC §4.1](https://fncbook.com/rootproblem/)
+- [SciPy bisect](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.bisect.html)
+- درس بعد: تکرار نقطه ثابت و انقباض.
+
+@@@ en
+title: "Root finding, bracketing and bisection"
+summary: "To calibrate a parameter, drive a model output to zero. How can we locate a root interval without derivatives?"
+objectives: ["State conditions for root existence.","Shrink a bracket preserving the sign change.","Compute the midpoint error bound."]
+@@@
+To calibrate a parameter, drive a model output to zero. How can we locate a root interval without derivatives?
+
+## Predict
+
+:::predict[Opposite endpoint signs guarantee a root without continuity.]
+```quiz
+id: "ch4-l01-p1"
+prompt: "Opposite endpoint signs guarantee a root without continuity."
+explain: "A discontinuity can create a sign change without a root."
+```
+
+:::reveal
+A discontinuity can create a sign change without a root.
+:::
+:::
+
+## Intuition and exploration
+
+Move test point m to 2.5 and 2.75 and read its sign. Record the new bracket manually; this is not an automatic iteration.
+
+:::stage
+```widget plot
+id: "ch4-l01-s1"
+caption: "Move test point m to 2.5 and 2.75 and read its sign. Record the new bracket manually; this is not an automatic iteration."
+alt: "Move test point m to 2.5 and 2.75 and read its sign. Record the new bracket manually; this is not an automatic iteration."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+A root r in f's domain satisfies $f(r)=0$. Continuity on [a,b] and opposite endpoint signs imply at least one root by the intermediate value theorem; uniqueness requires an extra condition such as strict monotonicity. A zero endpoint is already a root. Evaluate m=a+(b−a)/2 (guard against overflow of the difference for extreme intervals), then retain the half with a sign change. After k successful halvings in exact arithmetic, width is $(b-a)/2^k$ and the new midpoint's error relative to a root in the bracket is at most $(b-a)/2^{k+1}$. For absolute tolerance τ, k≥max(0,ceil(log₂((b−a)/(2τ)))) suffices. In float, midpoint may coincide with an endpoint; stop and report. Compare signs directly to avoid overflow/underflow in f(a)f(b).
+:::
+
+## Worked example
+
+::::example
+f(x)=x²−7 on [2,3]. Perform two halvings.
+
+:::solution
+1. f(2)=−3, f(3)=2; f is strictly increasing on the interval.
+2. m=2.5, f(m)=−0.75; bracket [2.5,3]. m=2.75, f(m)=0.5625; bracket [2.5,2.75].
+3. New midpoint is 2.625 and error bound 0.125.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A sign change without continuity is insufficient; 1/x has no root on [−1,1]. An even-multiplicity root may not change sign.
+:::
+
+## Checks
+
+```quiz
+id: "ch4-l01-q1"
+prompt: "Width after two halvings of a unit interval?"
+choices: ["1/2","1/4","1/8"]
+explain: "1/4."
+```
+
+```quiz
+id: "ch4-l01-q2"
+prompt: "Midpoint error bound for width 0.25?"
+explain: "Half the width."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch4-l01-q3"
+prompt: "Starting width 2, how many halvings ensure midpoint error ≤1/16?"
+explain: "2/2^(k+1)=2^−k; k≥4."
+```
+
+:::hint
+Write width after k steps.
+:::
+
+:::hint
+Half-width must be at most 1/16.
+:::
+
+:::solution
+2/2^(k+1)=2^−k; k≥4.
+:::
+::::
+
+## Active review
+
+:::summary
+- Bracketing assumptions? Continuity and sign change (or endpoint root).
+- Midpoint bound? Half the interval width.
+- Unique root? Not without an additional condition.
+:::
+
+```cards
+- id: ch4-l01-c1
+  q: "Bracketing assumptions?"
+  a: "Continuity and sign change (or endpoint root)."
+- id: ch4-l01-c2
+  q: "Midpoint bound?"
+  a: "Half the interval width."
+- id: ch4-l01-c3
+  q: "Unique root?"
+  a: "Not without an additional condition."
+```
+
+## References and next steps
+
+- [FNC §4.1](https://fncbook.com/rootproblem/)
+- [SciPy bisect](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.bisect.html)
+- Next: Fixed-point iteration and contraction.
+
+@@@ lesson
+slug: "fixed-point-contraction-and-iteration"
+chapter: "ch4"
+minutes: 50
+source_ref: "FNC §4.2"
+concepts: ["fixed-point","contraction","convergence-order"]
+requires: ["root-finding-brackets-and-bisection"]
+@@@
+@@@ fa
+title: "تکرار نقطه ثابت و انقباض"
+summary: "یک معادله می‌تواند چندین بازنویسی نقطه ثابت داشته باشد؛ آیا همه به یک اندازه همگرا هستند؟"
+objectives: ["معادله را به نقطه ثابت تبدیل کن.","شرط انقباض روی بازه را بررسی کن.","کران پسینی خطا را محاسبه کن."]
+@@@
+یک معادله می‌تواند چندین بازنویسی نقطه ثابت داشته باشد؛ آیا همه به یک اندازه همگرا هستند؟
+
+## پیش‌بینی
+
+:::predict[هر بازنویسی x=g(x) همگرایی سراسری دارد.]
+```quiz
+id: "ch4-l02-p1"
+type: "tf"
+answer: false
+prompt: "هر بازنویسی x=g(x) همگرایی سراسری دارد."
+explain: "شرایط انقباض و دامنه مهم‌اند."
+```
+
+:::reveal
+شرایط انقباض و دامنه مهم‌اند.
+:::
+:::
+
+## شهود و بررسی
+
+g(k) را از نمودار بخوان و آن را ورودی بعدی قرار بده. محل تقاطع g و y=x نقطه ثابت است.
+
+:::stage
+```widget plot
+id: "ch4-l02-s1"
+fns: ["x-(x^2-7)/8","x"]
+x: [2,3]
+y: [2,3]
+params: {"k":[2,3,0.05,2]}
+points: [["k","k-(k^2-7)/8","G"],["k","k","I"]]
+caption: "g(k) را از نمودار بخوان و آن را ورودی بعدی قرار بده. محل تقاطع g و y=x نقطه ثابت است."
+alt: "g(k) را از نمودار بخوان و آن را ورودی بعدی قرار بده. محل تقاطع g و y=x نقطه ثابت است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+اگر g:[a,b]→[a,b] و برای همه x,y بازه، $|g(x)-g(y)|\le q|x-y|$ با $0\le q<1$، قضیه انقباض یک نقطه ثابت یکتا و همگرایی $x_{k+1}=g(x_k)$ از هر نقطه بازه می‌دهد. برای g مشتق‌پذیر، کران $|g'|\le q$ روی بازه با قضیه مقدار میانگین کافی است. اثبات: اختلاف‌های متوالی حداکثر با q ضرب می‌شوند؛ مجموع دنباله هندسی نشان می‌دهد دنباله کوشی است و در بازه بسته حد دارد؛ پیوستگی g حد را نقطه ثابت می‌کند؛ دو نقطه ثابت متفاوت با شرط انقباض ناسازگارند. کران پسینی $|x_k-r|\le q|x_k-x_{k-1}|/(1-q)$ برای k≥1. شرط موضعی |g'(r)|<1 با پیوستگی مشتق همگرایی نزدیک ریشه می‌دهد، نه از هر شروع.
+:::
+
+## مثال حل‌شده
+
+::::example
+برای x²=7، g(x)=x−(x²−7)/8 روی [2,3] و x₀=2.
+
+:::solution
+1. g'=1−x/4 در [0.25,0.5] است؛ q=0.5.
+2. g صعودی است؛ g(2)=2.375 و g(3)=2.75، پس تصویر در بازه است.
+3. x₁=2.375 و کران پسینی |x₁−r|≤0.375.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+فقط |g'|<1 را در یک نقطه دور از ریشه کنترل نکن؛ برای تضمین بازه‌ای، نگاشت به خود و کران سراسری لازم‌اند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch4-l02-q1"
+type: "mcq"
+answer: 1
+prompt: "برای انقباض روی بازه، چه شرطی لازم است در قضیه گفته‌شده؟"
+choices: ["q>1","نگاشت به خود و q<1","تنها g(0)=0"]
+explain: "نگاشت به خود و q<1."
+```
+
+```quiz
+id: "ch4-l02-q2"
+type: "numeric"
+answer: 2.375
+tol: 0.000001
+prompt: "g(2) در مثال؟"
+explain: "۲+۳/۸."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch4-l02-q3"
+type: "numeric"
+answer: 0.02
+tol: 0.000001
+prompt: "q=0.5 و اختلاف متوالی 0.02؛ کران پسینی؟"
+explain: "q/(1−q)=1."
+```
+
+:::hint
+از q/(1−q) استفاده کن.
+:::
+
+:::hint
+در اختلاف متوالی ضرب کن.
+:::
+
+:::solution
+q/(1−q)=1.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- نقطه ثابت؟ g(r)=r.
+- انقباض؟ کران لیپشیتز q<1 و نگاشت بازه به خود.
+- کران پسینی؟ q/(1−q) ضربدر اختلاف متوالی.
+:::
+
+```cards
+- id: ch4-l02-c1
+  kind: why
+  q: "نقطه ثابت؟"
+  a: "g(r)=r."
+- id: ch4-l02-c2
+  kind: apply
+  q: "انقباض؟"
+  a: "کران لیپشیتز q<1 و نگاشت بازه به خود."
+- id: ch4-l02-c3
+  kind: apply
+  q: "کران پسینی؟"
+  a: "q/(1−q) ضربدر اختلاف متوالی."
+```
+
+## منابع و ادامه
+
+- [FNC §4.2](https://fncbook.com/fixed-point/)
+- درس بعد: نیوتن، خط مماس و همگرایی موضعی.
+
+@@@ en
+title: "Fixed-point iteration and contraction"
+summary: "An equation can have several fixed-point rearrangements; do all converge equally well?"
+objectives: ["Reformulate an equation as a fixed point.","Check interval contraction conditions.","Compute an a posteriori bound."]
+@@@
+An equation can have several fixed-point rearrangements; do all converge equally well?
+
+## Predict
+
+:::predict[Every rearrangement x=g(x) converges globally.]
+```quiz
+id: "ch4-l02-p1"
+prompt: "Every rearrangement x=g(x) converges globally."
+explain: "Contraction and domain conditions matter."
+```
+
+:::reveal
+Contraction and domain conditions matter.
+:::
+:::
+
+## Intuition and exploration
+
+Read g(k) and use it as the next input. The intersection with y=x is the fixed point.
+
+:::stage
+```widget plot
+id: "ch4-l02-s1"
+caption: "Read g(k) and use it as the next input. The intersection with y=x is the fixed point."
+alt: "Read g(k) and use it as the next input. The intersection with y=x is the fixed point."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+If g maps [a,b] into itself and $|g(x)-g(y)|\le q|x-y|$ for all interval points with $0\le q<1$, the contraction theorem gives a unique fixed point and convergence of $x_{k+1}=g(x_k)$ from every point in the interval. For differentiable g, $|g'|\le q$ throughout the interval suffices by the mean value theorem. Proof: successive differences shrink by q; summing a geometric series makes the sequence Cauchy, with limit in the closed interval. Continuity makes the limit fixed; two distinct fixed points contradict contraction. A posteriori bound $|x_k-r|\le q|x_k-x_{k-1}|/(1-q)$ for k≥1. The local condition |g'(r)|<1 with continuous derivative yields convergence near r, not from arbitrary starts.
+:::
+
+## Worked example
+
+::::example
+For x²=7, use g(x)=x−(x²−7)/8 on [2,3] from x₀=2.
+
+:::solution
+1. g'=1−x/4 lies in [0.25,0.5]; q=0.5.
+2. g is increasing, g(2)=2.375 and g(3)=2.75, so it maps the interval into itself.
+3. x₁=2.375 and a posteriori bound |x₁−r|≤0.375.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Checking |g'|<1 at one point away from the root is insufficient; interval-wide guarantee needs self-mapping and a uniform bound.
+:::
+
+## Checks
+
+```quiz
+id: "ch4-l02-q1"
+prompt: "Which condition is required in the stated interval theorem?"
+choices: ["q>1","Self-map and q<1","Only g(0)=0"]
+explain: "Self-mapping and q<1."
+```
+
+```quiz
+id: "ch4-l02-q2"
+prompt: "g(2) in the example?"
+explain: "2+3/8."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch4-l02-q3"
+prompt: "q=0.5 and successive difference 0.02; a posteriori bound?"
+explain: "q/(1−q)=1."
+```
+
+:::hint
+Use q/(1−q).
+:::
+
+:::hint
+Multiply by successive difference.
+:::
+
+:::solution
+q/(1−q)=1.
+:::
+::::
+
+## Active review
+
+:::summary
+- Fixed point? g(r)=r.
+- Contraction? Lipschitz bound q<1 and interval self-map.
+- A posteriori bound? q/(1−q) times successive difference.
+:::
+
+```cards
+- id: ch4-l02-c1
+  q: "Fixed point?"
+  a: "g(r)=r."
+- id: ch4-l02-c2
+  q: "Contraction?"
+  a: "Lipschitz bound q<1 and interval self-map."
+- id: ch4-l02-c3
+  q: "A posteriori bound?"
+  a: "q/(1−q) times successive difference."
+```
+
+## References and next steps
+
+- [FNC §4.2](https://fncbook.com/fixed-point/)
+- Next: Newton's method and local convergence.
+
+@@@ lesson
+slug: "newton-tangent-and-local-convergence"
+chapter: "ch4"
+minutes: 55
+source_ref: "FNC §4.3"
+concepts: ["newton-method","simple-root","quadratic-convergence"]
+requires: ["fixed-point-contraction-and-iteration","algorithm-stability-and-equivalent-formulas"]
+@@@
+@@@ fa
+title: "نیوتن، خط مماس و همگرایی موضعی"
+summary: "مماس نمودار می‌تواند مسیر رسیدن به ریشه را کوتاه کند؛ اما اگر مماس افقی باشد چه می‌شود؟"
+objectives: ["فرمول نیوتن را از خطی‌سازی استخراج کن.","فرض‌های همگرایی درجه دوم را بیان کن.","شکست مشتق صفر و شروع نامناسب را تشخیص بده."]
+@@@
+مماس نمودار می‌تواند مسیر رسیدن به ریشه را کوتاه کند؛ اما اگر مماس افقی باشد چه می‌شود؟
+
+## پیش‌بینی
+
+:::predict[نیوتن از هر شروعی برای تابع مشتق‌پذیر همگراست.]
+```quiz
+id: "ch4-l03-p1"
+type: "tf"
+answer: false
+prompt: "نیوتن از هر شروعی برای تابع مشتق‌پذیر همگراست."
+explain: "همگرایی موضعی است و شکست ممکن است."
+```
+
+:::reveal
+همگرایی موضعی است و شکست ممکن است.
+:::
+:::
+
+## شهود و بررسی
+
+k را تغییر بده و محل برخورد مماس با محور x را ببین؛ N تکرار بعدی نیوتن است.
+
+:::stage
+```widget plot
+id: "ch4-l03-s1"
+fns: ["x^2-7","k^2-7+2*k*(x-k)","0"]
+params: {"k":[2,3.5,0.1,3]}
+x: [1.5,3.5]
+y: [-5,6]
+points: [["k","k^2-7","P"],["(k+7/k)/2",0,"N"]]
+caption: "k را تغییر بده و محل برخورد مماس با محور x را ببین؛ N تکرار بعدی نیوتن است."
+alt: "k را تغییر بده و محل برخورد مماس با محور x را ببین؛ N تکرار بعدی نیوتن است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+خطی‌سازی $f(x_k)+f'(x_k)(x-x_k)$ را صفر کن تا $x_{k+1}=x_k-f(x_k)/f'(x_k)$، با مشتق ناصفر، به دست آید. برای ریشه ساده r، f دو بار پیوسته مشتق‌پذیر نزدیک r و آغاز به‌اندازه کافی نزدیک، نیوتن دست‌کم درجه دوم موضعی همگراست: با بسط تیلور، $e_{k+1}=\frac{f''(r)}{2f'(r)}e_k^2+o(e_k^2)$، e=x−r. وقتی ضریب ناصفر است مرتبه دقیقاً ۲ است. اگر مشتق صفر، بسیار کوچک، یا گام خارج دامنه باشد، توقف یا راهبرد محافظتی لازم است. مثال چرخه: برای f=x³−2x+2، از صفر نیوتن به ۱ و از ۱ به صفر می‌رود. در ریشه چندگانه درجه دوم معمول تضمین ندارد. این نیوتنِ حل f=0 است؛ برای بهینه‌سازی یک تابع هدف، معادله گرادیان صفر و شرایط نوع نقطه بحرانی جداگانه بررسی می‌شوند.
+:::
+
+## مثال حل‌شده
+
+::::example
+f=x²−7، از x₀=3 آغاز کن.
+
+:::solution
+1. f(3)=2 و f'(3)=6.
+2. x₁=3−2/6=8/3.
+3. x₂=(x₁+7/x₁)/2=127/48≈2.645833؛ ریشه مثبت √7≈2.645751.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+خروجی با مشتق کوچک ممکن است دور شود. همگرایی موضعی به معنی تضمین برای هر نقطه شروع نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch4-l03-q1"
+type: "mcq"
+answer: 1
+prompt: "در ریشه ساده چه شرطی برقرار است؟"
+choices: ["f'(r)=0","f'(r)≠0","f(r)≠0"]
+explain: "f(r)=0 و f'(r)≠0."
+```
+
+```quiz
+id: "ch4-l03-q2"
+type: "numeric"
+answer: 2.5
+tol: 0.000001
+prompt: "برای x²−4 از x₀=4، یک گام نیوتن؟"
+explain: "۴−۱۲/۸=۲٫۵."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch4-l03-q3"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "برای f=x³−2x+2 از صفر، گام نخست؟"
+explain: "۰−۲/(−۲)=۱."
+```
+
+:::hint
+f(0) و f'(0) را حساب کن.
+:::
+
+:::hint
+در فرمول نیوتن جایگذاری کن.
+:::
+
+:::solution
+۰−۲/(−۲)=۱.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- گام نیوتن؟ x−f/f'.
+- ریشه ساده؟ مشتق در ریشه ناصفر.
+- همگرایی درجه دوم؟ موضعی، با فرض‌های نرمی و ریشه ساده.
+:::
+
+```cards
+- id: ch4-l03-c1
+  kind: why
+  q: "گام نیوتن؟"
+  a: "x−f/f'."
+- id: ch4-l03-c2
+  kind: apply
+  q: "ریشه ساده؟"
+  a: "مشتق در ریشه ناصفر."
+- id: ch4-l03-c3
+  kind: apply
+  q: "همگرایی درجه دوم؟"
+  a: "موضعی، با فرض‌های نرمی و ریشه ساده."
+```
+
+## منابع و ادامه
+
+- [FNC §4.3](https://fncbook.com/newton/)
+- درس بعد: روش وتر و درون‌یابی معکوس.
+
+@@@ en
+title: "Newton's method and local convergence"
+summary: "A tangent can shorten the route to a root; what if the tangent is horizontal?"
+objectives: ["Derive Newton from linearization.","State quadratic-convergence assumptions.","Detect zero derivative and bad starting points."]
+@@@
+A tangent can shorten the route to a root; what if the tangent is horizontal?
+
+## Predict
+
+:::predict[Newton converges from any start for a differentiable function.]
+```quiz
+id: "ch4-l03-p1"
+prompt: "Newton converges from any start for a differentiable function."
+explain: "Convergence is local; failure is possible."
+```
+
+:::reveal
+Convergence is local; failure is possible.
+:::
+:::
+
+## Intuition and exploration
+
+Vary k and see where the tangent hits the x-axis; N is the next Newton iterate.
+
+:::stage
+```widget plot
+id: "ch4-l03-s1"
+caption: "Vary k and see where the tangent hits the x-axis; N is the next Newton iterate."
+alt: "Vary k and see where the tangent hits the x-axis; N is the next Newton iterate."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Set the linearization $f(x_k)+f'(x_k)(x-x_k)$ to zero, obtaining $x_{k+1}=x_k-f(x_k)/f'(x_k)$ for nonzero derivative. For a simple root r, f twice continuously differentiable nearby and a sufficiently close initial point, Newton converges at least quadratically locally: Taylor expansion gives $e_{k+1}=\frac{f''(r)}{2f'(r)}e_k^2+o(e_k^2)$, e=x−r. If the coefficient is nonzero, the order is exactly 2. Zero/tiny derivative or a step outside the domain calls for stopping or a safeguard. Cycle example: for f=x³−2x+2, Newton maps zero to one and one to zero. At multiple roots usual quadratic convergence is not guaranteed. This is Newton for f=0; optimization solves a gradient-zero equation and separately checks critical-point type.
+:::
+
+## Worked example
+
+::::example
+f=x²−7, start x₀=3.
+
+:::solution
+1. f(3)=2 and f'(3)=6.
+2. x₁=3−2/6=8/3.
+3. x₂=(x₁+7/x₁)/2=127/48≈2.645833; positive root √7≈2.645751.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A tiny derivative can send the iterate far away. Local convergence is not a guarantee from every initial point.
+:::
+
+## Checks
+
+```quiz
+id: "ch4-l03-q1"
+prompt: "What holds at a simple root?"
+choices: ["f'(r)=0","f'(r)≠0","f(r)≠0"]
+explain: "f(r)=0 and f'(r)≠0."
+```
+
+```quiz
+id: "ch4-l03-q2"
+prompt: "For x²−4 from x₀=4, one Newton step?"
+explain: "4−12/8=2.5."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch4-l03-q3"
+prompt: "For f=x³−2x+2 from zero, first step?"
+explain: "0−2/(−2)=1."
+```
+
+:::hint
+Compute f(0) and f'(0).
+:::
+
+:::hint
+Substitute in Newton's formula.
+:::
+
+:::solution
+0−2/(−2)=1.
+:::
+::::
+
+## Active review
+
+:::summary
+- Newton step? x−f/f'.
+- Simple root? Nonzero derivative at root.
+- Quadratic convergence? Local, with smoothness and simple-root assumptions.
+:::
+
+```cards
+- id: ch4-l03-c1
+  q: "Newton step?"
+  a: "x−f/f'."
+- id: ch4-l03-c2
+  q: "Simple root?"
+  a: "Nonzero derivative at root."
+- id: ch4-l03-c3
+  q: "Quadratic convergence?"
+  a: "Local, with smoothness and simple-root assumptions."
+```
+
+## References and next steps
+
+- [FNC §4.3](https://fncbook.com/newton/)
+- Next: Secant method and inverse interpolation.
+
+@@@ lesson
+slug: "secant-and-inverse-interpolation"
+chapter: "ch4"
+minutes: 50
+source_ref: "FNC §4.4"
+concepts: ["secant-method","inverse-interpolation","convergence-order"]
+requires: ["newton-tangent-and-local-convergence"]
+@@@
+@@@ fa
+title: "روش وتر و درون‌یابی معکوس"
+summary: "اگر مشتق یک شبیه‌ساز گران یا ناموجود باشد، آیا می‌توان از دو ارزیابی قبلی استفاده کرد؟"
+objectives: ["شیب وتر را به جای مشتق استفاده کن.","گام وتر را حساب کن.","نرخ همگرایی و هزینه ارزیابی را جدا کن."]
+@@@
+اگر مشتق یک شبیه‌ساز گران یا ناموجود باشد، آیا می‌توان از دو ارزیابی قبلی استفاده کرد؟
+
+## پیش‌بینی
+
+:::predict[وتر همیشه بازه دارای تغییر علامت را حفظ می‌کند.]
+```quiz
+id: "ch4-l04-p1"
+type: "tf"
+answer: false
+prompt: "وتر همیشه بازه دارای تغییر علامت را حفظ می‌کند."
+explain: "روش باز است و این تضمین ندارد."
+```
+
+:::reveal
+روش باز است و این تضمین ندارد.
+:::
+:::
+
+## شهود و بررسی
+
+نقطه دوم k را تغییر بده؛ شیب وتر k+2 و برخورد با محور x را بخوان.
+
+:::stage
+```widget plot
+id: "ch4-l04-s1"
+fns: ["x^2-7","-3+(k+2)*(x-2)","0"]
+x: [1.7,3.3]
+y: [-5,4]
+params: {"k":[2.1,3.2,0.1,3]}
+points: [[2,-3,"A"],["k","k^2-7","B"],["2+3/(k+2)",0,"S"]]
+caption: "نقطه دوم k را تغییر بده؛ شیب وتر k+2 و برخورد با محور x را بخوان."
+alt: "نقطه دوم k را تغییر بده؛ شیب وتر k+2 و برخورد با محور x را بخوان."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+با دو نقطه متمایز و $f(x_k)\ne f(x_{k-1})$، شیب تفاضلی را در فرمول نیوتن جایگزین کن: $x_{k+1}=x_k-f(x_k)(x_k-x_{k-1})/(f(x_k)-f(x_{k-1}))$. روش وتر بازه محصورکننده را الزاماً حفظ نمی‌کند. برای ریشه ساده، تابع به‌اندازه کافی نرم و شروع مناسب، در حالت عمومی با f''(r)≠0، مرتبه موضعی $\varphi=(1+\sqrt5)/2$ است؛ رابطه خطا در حالت غیرمنحط $e_{k+1}\sim C e_ke_{k-1}$ و از رابطه توان‌ها p²=p+1 به دست می‌آید. هر گام معمولاً یک ارزیابی تازه f پس از مقداردهی اولیه نیاز دارد؛ مقایسه با نیوتن به هزینه مشتق و تابع وابسته است. درون‌یابی معکوس به جای f برحسب x، x برحسب y=f(x) را تقریب می‌زند و y=0 را ارزیابی می‌کند؛ برای مدل درجه دوم سه مقدار y متمایز لازم‌اند.
+:::
+
+## مثال حل‌شده
+
+::::example
+f=x²−7، x₀=2 و x₁=3.
+
+:::solution
+1. f(2)=−3 و f(3)=2؛ شیب وتر ۵.
+2. x₂=3−2/5=2.6.
+3. f(2.6)=−0.24؛ گام بعد با دو نقطه 3 و 2.6 ساخته می‌شود.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+اگر دو مقدار تابع برابر یا بسیار نزدیک باشند، مخرج مشکل‌ساز است. روش وتر بدون حفاظت ممکن است از دامنه خارج شود.
+:::
+
+## سنجش
+
+```quiz
+id: "ch4-l04-q1"
+type: "mcq"
+answer: 2
+prompt: "مرتبه عمومی موضعی وتر برای ریشه ساده غیرمنحط؟"
+choices: ["۱","۲","۱٫۶۱۸"]
+explain: "عدد طلایی حدود 1.618."
+```
+
+```quiz
+id: "ch4-l04-q2"
+type: "numeric"
+answer: 5
+tol: 0.000001
+prompt: "شیب وتر بین x=2 و 3 برای x²−7؟"
+explain: "(۲−(−۳))/۱=۵."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch4-l04-q3"
+type: "numeric"
+answer: 2.6
+tol: 0.000001
+prompt: "برخورد وتر مثال با محور x؟"
+explain: "۳−۲/۵=۲٫۶."
+```
+
+:::hint
+از شیب ۵ استفاده کن.
+:::
+
+:::hint
+از نقطه (۳،۲)، دوپنجم به چپ برو.
+:::
+
+:::solution
+۳−۲/۵=۲٫۶.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- وتر به مشتق نیاز دارد؟ خیر؛ از شیب تفاضلی استفاده می‌کند.
+- مرتبه عمومی؟ عدد طلایی تحت فرض‌های موضعی.
+- درون‌یابی معکوس؟ تقریب x برحسب مقدار تابع.
+:::
+
+```cards
+- id: ch4-l04-c1
+  kind: why
+  q: "وتر به مشتق نیاز دارد؟"
+  a: "خیر؛ از شیب تفاضلی استفاده می‌کند."
+- id: ch4-l04-c2
+  kind: apply
+  q: "مرتبه عمومی؟"
+  a: "عدد طلایی تحت فرض‌های موضعی."
+- id: ch4-l04-c3
+  kind: apply
+  q: "درون‌یابی معکوس؟"
+  a: "تقریب x برحسب مقدار تابع."
+```
+
+## منابع و ادامه
+
+- [FNC §4.4](https://fncbook.com/secant/)
+- درس بعد: برنت و ریشه‌یابی محافظت‌شده.
+
+@@@ en
+title: "Secant method and inverse interpolation"
+summary: "If a simulator derivative is costly or unavailable, can we reuse two prior evaluations?"
+objectives: ["Use secant slope instead of a derivative.","Compute a secant step.","Separate convergence rate from evaluation cost."]
+@@@
+If a simulator derivative is costly or unavailable, can we reuse two prior evaluations?
+
+## Predict
+
+:::predict[Secant always preserves a sign-changing bracket.]
+```quiz
+id: "ch4-l04-p1"
+prompt: "Secant always preserves a sign-changing bracket."
+explain: "It is an open method without that guarantee."
+```
+
+:::reveal
+It is an open method without that guarantee.
+:::
+:::
+
+## Intuition and exploration
+
+Change second point k; read secant slope k+2 and its x-intercept.
+
+:::stage
+```widget plot
+id: "ch4-l04-s1"
+caption: "Change second point k; read secant slope k+2 and its x-intercept."
+alt: "Change second point k; read secant slope k+2 and its x-intercept."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+With distinct points and $f(x_k)\ne f(x_{k-1})$, replace the Newton derivative by a divided difference: $x_{k+1}=x_k-f(x_k)(x_k-x_{k-1})/(f(x_k)-f(x_{k-1}))$. Secant does not necessarily preserve a bracket. For a simple root, sufficiently smooth f and suitable starts, generically with f''(r)≠0, local order is $\varphi=(1+\sqrt5)/2$; the nondegenerate error recurrence $e_{k+1}\sim C e_ke_{k-1}$ yields p²=p+1 from the error powers. Each step normally needs one fresh f evaluation after initialization; comparison with Newton depends on function and derivative costs. Inverse interpolation approximates x as a function of y=f(x) and evaluates at y=0; a quadratic model needs three distinct y values.
+:::
+
+## Worked example
+
+::::example
+f=x²−7, x₀=2 and x₁=3.
+
+:::solution
+1. f(2)=−3 and f(3)=2; secant slope is 5.
+2. x₂=3−2/5=2.6.
+3. f(2.6)=−0.24; next step uses 3 and 2.6.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Equal or very close function values cause a problematic denominator. Unguarded secant may leave the domain.
+:::
+
+## Checks
+
+```quiz
+id: "ch4-l04-q1"
+prompt: "Generic local secant order at a nondegenerate simple root?"
+choices: ["1","2","1.618"]
+explain: "Golden ratio about 1.618."
+```
+
+```quiz
+id: "ch4-l04-q2"
+prompt: "Secant slope from x=2 to 3 for x²−7?"
+explain: "(2−(−3))/1=5."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch4-l04-q3"
+prompt: "x-intercept of the example secant?"
+explain: "3−2/5=2.6."
+```
+
+:::hint
+Use slope 5.
+:::
+
+:::hint
+Move left by two fifths from (3,2).
+:::
+
+:::solution
+3−2/5=2.6.
+:::
+::::
+
+## Active review
+
+:::summary
+- Derivative required? No; uses divided difference.
+- Generic order? Golden ratio under local assumptions.
+- Inverse interpolation? Approximate x as a function of f.
+:::
+
+```cards
+- id: ch4-l04-c1
+  q: "Derivative required?"
+  a: "No; uses divided difference."
+- id: ch4-l04-c2
+  q: "Generic order?"
+  a: "Golden ratio under local assumptions."
+- id: ch4-l04-c3
+  q: "Inverse interpolation?"
+  a: "Approximate x as a function of f."
+```
+
+## References and next steps
+
+- [FNC §4.4](https://fncbook.com/secant/)
+- Next: Brent and safeguarded root solvers.
+
+@@@ lesson
+slug: "brent-and-safeguarded-root-solvers"
+chapter: "ch4"
+minutes: 45
+source_ref: "FNC §4.4; SciPy brentq; SciPy root_scalar"
+concepts: ["brent-method","safeguard","bracket"]
+requires: ["secant-and-inverse-interpolation"]
+@@@
+@@@ fa
+title: "برنت و ریشه‌یابی محافظت‌شده"
+summary: "چگونه می‌توان قابلیت اطمینان نصف‌کردن بازه را با گام‌های سریع‌تر ترکیب کرد؟"
+objectives: ["نقش بازه و گام درون‌یابی را توضیح بده.","شرایط کاربرد برنت را تشخیص بده.","تلرانس و وضعیت خروجی کتابخانه را بررسی کن."]
+@@@
+چگونه می‌توان قابلیت اطمینان نصف‌کردن بازه را با گام‌های سریع‌تر ترکیب کرد؟
+
+## پیش‌بینی
+
+:::predict[برنت به مشتق صریح نیاز دارد.]
+```quiz
+id: "ch4-l05-p1"
+type: "tf"
+answer: false
+prompt: "برنت به مشتق صریح نیاز دارد."
+explain: "brentq از مقادیر تابع و بازه استفاده می‌کند."
+```
+
+:::reveal
+brentq از مقادیر تابع و بازه استفاده می‌کند.
+:::
+:::
+
+## شهود و بررسی
+
+پیشنهاد p را از 2 تا 3 حرکت بده. اگر داخل [2.25,2.75] است، محافظ آموزشی آن را قبول می‌کند؛ در غیر این صورت m=2.5. تصمیم را دستی بگیر.
+
+:::stage
+```widget plot
+id: "ch4-l05-s1"
+fns: ["x^2-7","0"]
+x: [2,3]
+y: [-3,2]
+params: {"p":[2,3,0.05,2.6]}
+points: [["p","p^2-7","Trial"],[2.5,-0.75,"Mid"]]
+caption: "پیشنهاد p را از 2 تا 3 حرکت بده. اگر داخل [2.25,2.75] است، محافظ آموزشی آن را قبول می‌کند؛ در غیر این صورت m=2.5. تصمیم را دستی بگیر."
+alt: "پیشنهاد p را از 2 تا 3 حرکت بده. اگر داخل [2.25,2.75] است، محافظ آموزشی آن را قبول می‌کند؛ در غیر این صورت m=2.5. تصمیم را دستی بگیر."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برنت در نسخه brentq از محصورسازی ریشه، نصف‌کردن، وتر و درون‌یابی درجه دوم معکوس استفاده می‌کند. ابتدا f پیوسته روی بازه و دو علامت مخالف (یا ریشه انتهایی) لازم است. گام پیشنهادی درون‌یابی فقط با معیارهای پذیرش الگوریتم استفاده می‌شود؛ در غیر این صورت نصف‌کردن بازه حرکت مطمئن‌تری می‌دهد. این توضیح معماری است، نه پیاده‌سازی کامل برنت. یک الگوریتم آموزشی محافظت‌شده ساده: محصورسازی را حفظ کن، پیشنهاد وتر را فقط اگر در بخش داخلی بازه است بپذیر، وگرنه نقطه میانی؛ پس از ارزیابی علامت، انتهای متناظر را به‌روز کن. این روش عین برنت نیست. در SciPy، brentq تلرانس مطلق xtol و نسبی rtol برای مکان ریشه دارد؛ محدودیت rtol و maxiter را طبق مستند نسخه بررسی کن. وضعیت converged، مقدار تابع، بازه و مقیاس مسئله را گزارش کن. scipy.optimize.brent برای کمینه‌سازی است، نه brentq برای ریشه‌یابی.
+:::
+
+## مثال حل‌شده
+
+::::example
+برای f=x²−7 روی [2,3]، پیشنهاد وتر 2.6 است.
+
+:::solution
+1. در محافظ آموزشی، شرط بخش میانی [2.25,2.75] است.
+2. ۲٫۶ پذیرفته می‌شود و f(2.6)=−0.24؛ بازه [2.6,3] می‌شود.
+3. اگر پیشنهاد خارج از بخش میانی باشد نقطه میانی استفاده می‌شود؛ این مثال قواعد دقیق Brent نیست.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+تغییر علامت در یک قطب یا ناپیوستگی ریشه واقعی را تضمین نمی‌کند. خروجی عددی را با شرط پیوستگی و باقیمانده معتبر کنترل کن.
+:::
+
+## سنجش
+
+```quiz
+id: "ch4-l05-q1"
+type: "mcq"
+answer: 1
+prompt: "برای تابع پیوسته با بازه دارای تغییر علامت و بدون مشتق، انتخاب مناسب؟"
+choices: ["نیوتن با مشتق ناموجود","brentq","Cholesky"]
+explain: "brentq یا bisection."
+```
+
+```quiz
+id: "ch4-l05-q2"
+type: "numeric"
+answer: 2.5
+tol: 0.000001
+prompt: "اگر پیشنهاد خارج بخش میانی بازه [2,3] باشد، نقطه میانی؟"
+explain: "(۲+۳)/۲."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch4-l05-q3"
+type: "numeric"
+answer: 0.4
+tol: 0.000001
+prompt: "طول بازه پس از پذیرش 2.6 در مثال؟"
+explain: "۳−۲٫۶=۰٫۴."
+```
+
+:::hint
+f(2.6) منفی است.
+:::
+
+:::hint
+انتهای منفی قبلی را با 2.6 عوض کن.
+:::
+
+:::solution
+۳−۲٫۶=۰٫۴.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- برنت ترکیب چه چیزهاست؟ محصورسازی، نصف‌کردن و درون‌یابی.
+- مشتق لازم؟ خیر برای brentq.
+- معیار خروجی؟ وضعیت همگرایی و تلرانس مکان، همراه با کنترل مسئله.
+:::
+
+```cards
+- id: ch4-l05-c1
+  kind: why
+  q: "برنت ترکیب چه چیزهاست؟"
+  a: "محصورسازی، نصف‌کردن و درون‌یابی."
+- id: ch4-l05-c2
+  kind: apply
+  q: "مشتق لازم؟"
+  a: "خیر برای brentq."
+- id: ch4-l05-c3
+  kind: apply
+  q: "معیار خروجی؟"
+  a: "وضعیت همگرایی و تلرانس مکان، همراه با کنترل مسئله."
+```
+
+## منابع و ادامه
+
+- [FNC §4.4](https://fncbook.com/secant/)
+- [SciPy brentq](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.brentq.html)
+- [SciPy root_scalar](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.root_scalar.html)
+- درس بعد: مرتبه همگرایی، ریشه چندگانه و معیار توقف.
+
+@@@ en
+title: "Brent and safeguarded root solvers"
+summary: "How can bracketing reliability be combined with faster trial steps?"
+objectives: ["Explain bracket and interpolation roles.","Identify Brent applicability conditions.","Check library tolerances and convergence status."]
+@@@
+How can bracketing reliability be combined with faster trial steps?
+
+## Predict
+
+:::predict[Brent requires an explicit derivative.]
+```quiz
+id: "ch4-l05-p1"
+prompt: "Brent requires an explicit derivative."
+explain: "brentq uses function values and a bracket."
+```
+
+:::reveal
+brentq uses function values and a bracket.
+:::
+:::
+
+## Intuition and exploration
+
+Move proposal p from 2 to 3. Toy safeguard accepts it inside [2.25,2.75]; otherwise m=2.5. Decide manually.
+
+:::stage
+```widget plot
+id: "ch4-l05-s1"
+caption: "Move proposal p from 2 to 3. Toy safeguard accepts it inside [2.25,2.75]; otherwise m=2.5. Decide manually."
+alt: "Move proposal p from 2 to 3. Toy safeguard accepts it inside [2.25,2.75]; otherwise m=2.5. Decide manually."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+The brentq variant combines root bracketing, bisection, secant and inverse quadratic interpolation. Start with continuous f on an interval and opposite endpoint signs (or an endpoint root). A proposed interpolation step is used only when algorithmic acceptance criteria hold; otherwise bisection provides a safer step. This is an architectural description, not a full Brent implementation. A simple teaching safeguard: preserve a bracket, accept a secant proposal only in a central portion, otherwise use the midpoint; evaluate its sign and update the appropriate endpoint. This is not Brent itself. SciPy brentq uses absolute xtol and relative rtol for root location; check version-specific rtol limits and maxiter. Report converged status, residual, bracket and scale. scipy.optimize.brent minimizes a function; brentq finds a root.
+:::
+
+## Worked example
+
+::::example
+For f=x²−7 on [2,3], secant proposes 2.6.
+
+:::solution
+1. In the toy safeguard, central portion is [2.25,2.75].
+2. 2.6 is accepted and f(2.6)=−0.24; bracket becomes [2.6,3].
+3. If a proposal lies outside the central portion, use the midpoint; this is not Brent's exact acceptance logic.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A sign change at a pole or discontinuity does not guarantee a root. Check continuity and meaningful residual.
+:::
+
+## Checks
+
+```quiz
+id: "ch4-l05-q1"
+prompt: "For continuous f with sign-changing bracket and no derivative, suitable choice?"
+choices: ["Newton with unavailable derivative","brentq","Cholesky"]
+explain: "brentq or bisection."
+```
+
+```quiz
+id: "ch4-l05-q2"
+prompt: "If proposal is outside the central part of [2,3], midpoint?"
+explain: "(2+3)/2."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch4-l05-q3"
+prompt: "Bracket width after accepting 2.6 in example?"
+explain: "3−2.6=0.4."
+```
+
+:::hint
+f(2.6) is negative.
+:::
+
+:::hint
+Replace the old negative endpoint by 2.6.
+:::
+
+:::solution
+3−2.6=0.4.
+:::
+::::
+
+## Active review
+
+:::summary
+- Brent combines? Bracketing, bisection and interpolation.
+- Derivative required? Not for brentq.
+- Output check? Convergence status and location tolerance, plus problem checks.
+:::
+
+```cards
+- id: ch4-l05-c1
+  q: "Brent combines?"
+  a: "Bracketing, bisection and interpolation."
+- id: ch4-l05-c2
+  q: "Derivative required?"
+  a: "Not for brentq."
+- id: ch4-l05-c3
+  q: "Output check?"
+  a: "Convergence status and location tolerance, plus problem checks."
+```
+
+## References and next steps
+
+- [FNC §4.4](https://fncbook.com/secant/)
+- [SciPy brentq](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.brentq.html)
+- [SciPy root_scalar](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.root_scalar.html)
+- Next: Convergence order, multiple roots and stopping.
+
+@@@ lesson
+slug: "convergence-order-multiplicity-and-stopping"
+chapter: "ch4"
+minutes: 55
+source_ref: "FNC §4.1; FNC §4.2; FNC §4.3; FNC §4.4; SciPy root_scalar"
+concepts: ["convergence-order","multiple-root","stopping-criterion","residual"]
+requires: ["brent-and-safeguarded-root-solvers"]
+@@@
+@@@ fa
+title: "مرتبه همگرایی، ریشه چندگانه و معیار توقف"
+summary: "اگر باقیمانده 10⁻¹² باشد، آیا فاصله از ریشه نیز 10⁻¹² است؟"
+objectives: ["مرتبه همگرایی را از خطا تعریف کن.","اثر چندگانگی را در نیوتن اثبات کن.","معیار توقف و حالت رکود را تفکیک کن."]
+@@@
+اگر باقیمانده 10⁻¹² باشد، آیا فاصله از ریشه نیز 10⁻¹² است؟
+
+## پیش‌بینی
+
+:::predict[باقیمانده کوچک همیشه همان اندازه خطای مکان را تضمین می‌کند.]
+```quiz
+id: "ch4-l06-p1"
+type: "tf"
+answer: false
+prompt: "باقیمانده کوچک همیشه همان اندازه خطای مکان را تضمین می‌کند."
+explain: "حساسیت ریشه و مشتق مهم‌اند."
+```
+
+:::reveal
+حساسیت ریشه و مشتق مهم‌اند.
+:::
+:::
+
+## شهود و بررسی
+
+e را خطای مکان بگیر؛ برای ریشه چهارگانه باقیمانده e⁴ است. نزدیک صفر تفاوت مقیاس را ببین.
+
+:::stage
+```widget plot
+id: "ch4-l06-s1"
+fns: ["x","x^2","x^4"]
+x: [0,1]
+y: [0,1]
+params: {"err":[0.05,1,0.05,0.25]}
+points: [["err","err^4","Residual"]]
+caption: "err را خطای مکان بگیر؛ برای ریشه چهارگانه باقیمانده err⁴ است. نزدیک صفر تفاوت مقیاس را ببین."
+alt: "err را خطای مکان بگیر؛ برای ریشه چهارگانه باقیمانده err⁴ است. نزدیک صفر تفاوت مقیاس را ببین."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+اگر e_k=x_k−r→0 و $|e_{k+1}|/|e_k|^p\to C$ با 0<C<∞، مرتبه p است؛ برای p=1 و همگرایی خطی معمول C<1، برای p>1 فوق‌خطی. نصف‌کردن کران طول بازه را هندسی کاهش می‌دهد، نه لزوماً خطای واقعی هر نقطه میانی با نسبت ثابت. برآورد تجربی p از $\log(|e_{k+1}/e_k|)/\log(|e_k/e_{k-1}|)$ با خطاهای ناصفر، مرجع دقیق کافی و ناحیه مجانبی ممکن است. برای $f(x)=(x-r)^m$ با m≥2، نیوتن $e_{k+1}=(1-1/m)e_k$؛ اگر m معلوم باشد نسخه اصلاح‌شده $x_{k+1}=x_k-mf/f'$ در مدل خالص به ریشه می‌رسد و در حالت نرم عمومی می‌تواند درجه دوم موضعی شود. باقیمانده کوچک به تنهایی کافی نیست: اگر $|f'|\ge m_0>0$ در بازه بین x و ریشه، قضیه مقدار میانگین $|x-r|\le |f(x)|/m_0$ می‌دهد. از کران بازه یا گام و باقیمانده مقیاس‌دار، سقف تکرار، کنترل اعداد متناهی و گزارش رکود استفاده کن.
+:::
+
+## مثال حل‌شده
+
+::::example
+f(x)=(x−2)⁴ و x₀=3.
+
+:::solution
+1. e₀=1 و گام عادی نیوتن e₁=3/4.
+2. از x=2.001، باقیمانده (0.001)⁴=10⁻¹² است اما خطای مکان 10⁻³.
+3. اگر چندگانگی ۴ معلوم باشد، نیوتن اصلاح‌شده روی این مدل در یک گام به ریشه می‌رسد.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+صفر شدن اختلاف دو تکرار در float ممکن است رکود باشد. خطای مرجع گرد‌شده صفر نیز اثبات برابری دقیق حقیقی نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch4-l06-q1"
+type: "mcq"
+answer: 2
+prompt: "نیوتن عادی روی (x−r)^4 چه عامل خطای خطی دارد؟"
+choices: ["۰","۱/۴","۳/۴"]
+explain: "۱−۱/۴=۳/۴."
+```
+
+```quiz
+id: "ch4-l06-q2"
+type: "numeric"
+answer: 0.5
+tol: 0.000001
+prompt: "برای ریشه دوگانه خالص، عامل خطا؟"
+explain: "۱−۱/۲."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch4-l06-q3"
+type: "numeric"
+answer: 0.005
+tol: 0.000001
+prompt: "اگر |f'|≥2 بین جواب تقریبی و ریشه و |f(x)|=0.01، کران خطا؟"
+explain: "۰٫۰۱/۲=۰٫۰۰۵."
+```
+
+:::hint
+از قضیه مقدار میانگین استفاده کن.
+:::
+
+:::hint
+باقیمانده را بر کران پایین مشتق تقسیم کن.
+:::
+
+:::solution
+۰٫۰۱/۲=۰٫۰۰۵.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- مرتبه p؟ حد نسبت |e_next|/|e|^p مثبت و متناهی.
+- ریشه چندگانه خالص در نیوتن؟ عامل 1−1/m.
+- توقف مطمئن؟ کران یا معیارهای معتبر، سقف و گزارش رکود.
+:::
+
+```cards
+- id: ch4-l06-c1
+  kind: why
+  q: "مرتبه p؟"
+  a: "حد نسبت |e_next|/|e|^p مثبت و متناهی."
+- id: ch4-l06-c2
+  kind: apply
+  q: "ریشه چندگانه خالص در نیوتن؟"
+  a: "عامل 1−1/m."
+- id: ch4-l06-c3
+  kind: apply
+  q: "توقف مطمئن؟"
+  a: "کران یا معیارهای معتبر، سقف و گزارش رکود."
+```
+
+## منابع و ادامه
+
+- [FNC §4.1](https://fncbook.com/rootproblem/)
+- [FNC §4.2](https://fncbook.com/fixed-point/)
+- [FNC §4.3](https://fncbook.com/newton/)
+- [FNC §4.4](https://fncbook.com/secant/)
+- [SciPy root_scalar](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.root_scalar.html)
+- درس بعد: دستگاه غیرخطی، ژاکوبین و میرایی.
+
+@@@ en
+title: "Convergence order, multiple roots and stopping"
+summary: "If residual is 10⁻¹², is the distance to the root also 10⁻¹²?"
+objectives: ["Define convergence order using errors.","Derive multiplicity effects in Newton.","Distinguish stopping criteria from stagnation."]
+@@@
+If residual is 10⁻¹², is the distance to the root also 10⁻¹²?
+
+## Predict
+
+:::predict[Small residual always guarantees a location error of the same size.]
+```quiz
+id: "ch4-l06-p1"
+prompt: "Small residual always guarantees a location error of the same size."
+explain: "Root sensitivity and derivative matter."
+```
+
+:::reveal
+Root sensitivity and derivative matter.
+:::
+:::
+
+## Intuition and exploration
+
+Treat e as location error; a fourth-order root has residual e⁴. Observe the scale difference near zero.
+
+:::stage
+```widget plot
+id: "ch4-l06-s1"
+caption: "Treat err as location error; a fourth-order root has residual err⁴. Observe the scale difference near zero."
+alt: "Treat err as location error; a fourth-order root has residual err⁴. Observe the scale difference near zero."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+If e_k=x_k−r→0 and $|e_{k+1}|/|e_k|^p\to C$ with 0<C<∞, the order is p; ordinary linear convergence has p=1 and C<1, p>1 is superlinear. Bisection geometrically shrinks the bracket bound, not necessarily actual midpoint errors at a fixed ratio. Empirical p can be estimated by $\log(|e_{k+1}/e_k|)/\log(|e_k/e_{k-1}|)$ with nonzero errors, adequate reference accuracy and asymptotic behavior. For $f(x)=(x-r)^m$ with m≥2, Newton gives $e_{k+1}=(1-1/m)e_k$; known-multiplicity modified Newton $x_{k+1}=x_k-mf/f'$ reaches the root in the pure-power model and can restore local quadratic convergence under smooth general assumptions. A small residual alone is insufficient: if $|f'|\ge m_0>0$ on the interval between x and r, the mean value theorem yields $|x-r|\le |f(x)|/m_0$. Use bracket bounds or scaled step/residual checks, iteration cap, finite-value checks and stagnation reporting.
+:::
+
+## Worked example
+
+::::example
+f(x)=(x−2)⁴, x₀=3.
+
+:::solution
+1. e₀=1 and ordinary Newton gives e₁=3/4.
+2. At x=2.001, residual (0.001)⁴=10⁻¹² but location error is 10⁻³.
+3. If multiplicity 4 is known, modified Newton reaches the root in one step in this model.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Zero change between float iterates can mean stagnation. Zero error against a rounded reference is not proof of exact real equality.
+:::
+
+## Checks
+
+```quiz
+id: "ch4-l06-q1"
+prompt: "Ordinary Newton on (x−r)^4 has what linear error factor?"
+choices: ["0","1/4","3/4"]
+explain: "1−1/4=3/4."
+```
+
+```quiz
+id: "ch4-l06-q2"
+prompt: "Error factor for a pure double root?"
+explain: "1−1/2."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch4-l06-q3"
+prompt: "If |f'|≥2 between approximate point and root and |f(x)|=0.01, error bound?"
+explain: "0.01/2=0.005."
+```
+
+:::hint
+Use the mean value theorem.
+:::
+
+:::hint
+Divide residual by derivative lower bound.
+:::
+
+:::solution
+0.01/2=0.005.
+:::
+::::
+
+## Active review
+
+:::summary
+- Order p? Positive finite limit of |e_next|/|e|^p.
+- Pure multiple-root Newton? Factor 1−1/m.
+- Reliable stopping? Bounds or valid criteria, cap and stagnation report.
+:::
+
+```cards
+- id: ch4-l06-c1
+  q: "Order p?"
+  a: "Positive finite limit of |e_next|/|e|^p."
+- id: ch4-l06-c2
+  q: "Pure multiple-root Newton?"
+  a: "Factor 1−1/m."
+- id: ch4-l06-c3
+  q: "Reliable stopping?"
+  a: "Bounds or valid criteria, cap and stagnation report."
+```
+
+## References and next steps
+
+- [FNC §4.1](https://fncbook.com/rootproblem/)
+- [FNC §4.2](https://fncbook.com/fixed-point/)
+- [FNC §4.3](https://fncbook.com/newton/)
+- [FNC §4.4](https://fncbook.com/secant/)
+- [SciPy root_scalar](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.root_scalar.html)
+- Next: Nonlinear systems, Jacobian and damping.
+
+@@@ lesson
+slug: "nonlinear-systems-jacobian-and-damping"
+chapter: "ch4"
+minutes: 60
+source_ref: "FNC §4.5"
+concepts: ["nonlinear-system","jacobian","damped-newton","matrix-condition-number"]
+requires: ["newton-tangent-and-local-convergence","linear-systems-elimination-and-lu","convergence-order-multiplicity-and-stopping"]
+@@@
+@@@ fa
+title: "دستگاه غیرخطی، ژاکوبین و میرایی"
+summary: "در یک مسئله هندسی یا کالیبراسیون چندپارامتری، چگونه چند معادله غیرخطی را هم‌زمان حل کنیم؟"
+objectives: ["گام نیوتن برداری را استخراج کن.","دستگاه خطی ژاکوبین را حل کن.","میرایی و شکست ژاکوبین را توضیح بده."]
+@@@
+در یک مسئله هندسی یا کالیبراسیون چندپارامتری، چگونه چند معادله غیرخطی را هم‌زمان حل کنیم؟
+
+## پیش‌بینی
+
+:::predict[برای گام نیوتن دستگاه، باید وارون صریح ژاکوبین را تشکیل داد.]
+```quiz
+id: "ch4-l07-p1"
+type: "tf"
+answer: false
+prompt: "برای گام نیوتن دستگاه، باید وارون صریح ژاکوبین را تشکیل داد."
+explain: "دستگاه خطی را حل می‌کنیم."
+```
+
+:::reveal
+دستگاه خطی را حل می‌کنیم.
+:::
+:::
+
+## شهود و بررسی
+
+دایره و خط را ببین. λ گام اول میرا را روی خط x−y=1 تغییر می‌دهد؛ نقطه آغاز ممکن است بیرون پنجره نمودار باشد. دو ریشه را با جایگذاری کنترل کن.
+
+:::stage
+```widget plot
+id: "ch4-l07-s1"
+fns: ["sqrt(5-x^2)","-sqrt(5-x^2)","x-1"]
+x: [-2.23,2.23]
+y: [-3,3]
+params: {"l":[0,1,0.1,1]}
+points: [["2.5-0.4375*l","1.5-0.4375*l","Step"],[2,1,"Root"]]
+caption: "دایره و خط را ببین. λ گام اول میرا را روی خط x−y=1 تغییر می‌دهد؛ نقطه آغاز ممکن است بیرون پنجره نمودار باشد. دو ریشه را با جایگذاری کنترل کن."
+alt: "دایره و خط را ببین. λ گام اول میرا را روی خط x−y=1 تغییر می‌دهد؛ نقطه آغاز ممکن است بیرون پنجره نمودار باشد. دو ریشه را با جایگذاری کنترل کن."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای F:R^n→R^n، ژاکوبین $J_{ij}=\partial F_i/\partial x_j$. خطی‌سازی $F(x+s)\approx F(x)+J(x)s$؛ گام نیوتن از حل $J(x_k)s_k=-F(x_k)$ و $x_{k+1}=x_k+s_k$ حاصل می‌شود. وارون صریح نساز. اگر F مشتق‌پذیر با ژاکوبین لیپشیتز نزدیک ریشه و J(r) وارون‌پذیر باشد، آغاز کافی نزدیک همگرایی موضعی درجه دوم می‌دهد. در گام میرا $x_{k+1}=x_k+\lambda s_k$ با 0<λ≤1؛ برای تابع شایستگی $\psi(x)=\|F(x)\|_2^2/2$، اگر J وارون‌پذیر و F ناصفر، جهت نیوتن مشتق جهتی $F^TJs=-\|F\|^2<0$ دارد. جست‌وجوی خطی با کاهش λ می‌تواند کاهش شایستگی را بیابد؛ اما تضمین عمومی رسیدن به ریشه نیست (نقاط مانا با باقیمانده غیرصفر و ژاکوبین تکین ممکن‌اند). مقیاس معادلات، شرط J و دامنه را کنترل کن.
+:::
+
+## مثال حل‌شده
+
+::::example
+F=(x²+y²−5,x−y−1)، آغاز (2.5,1.5).
+
+:::solution
+1. F=(3.5,0)، J=[[5,3],[1,−1]].
+2. از Js=−F، s₁=s₂=−3.5/8=−0.4375.
+3. گام کامل (2.0625,1.0625)؛ ریشه نزدیک (2,1) است. ریشه دیگر (−1,−2) است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+ژاکوبین تکین را با وارون‌گیری مستقیم حل نکن. کاهش نرم باقیمانده نیز به تنهایی وجود یا یکتایی ریشه را ثابت نمی‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch4-l07-q1"
+type: "mcq"
+answer: 1
+prompt: "سمت راست دستگاه گام نیوتن؟"
+choices: ["F(x)","−F(x)","x"]
+explain: "−F(x)."
+```
+
+```quiz
+id: "ch4-l07-q2"
+type: "numeric"
+answer: -0.4375
+tol: 0.000001
+prompt: "مولفه اول گام مثال؟"
+explain: "۸s=−۳٫۵."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch4-l07-q3"
+type: "numeric"
+answer: 2.28125
+tol: 0.000001
+prompt: "با λ=0.5، مختصات x جدید؟"
+explain: "۲٫۵−۰٫۲۱۸۷۵=۲٫۲۸۱۲۵."
+```
+
+:::hint
+گام اول −۰٫۴۳۷۵ است.
+:::
+
+:::hint
+نصف آن را به ۲٫۵ اضافه کن.
+:::
+
+:::solution
+۲٫۵−۰٫۲۱۸۷۵=۲٫۲۸۱۲۵.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- گام دستگاه؟ Js=−F، x←x+s.
+- میرایی؟ ضرب گام در λ بین صفر و یک.
+- شرط محلی درجه دوم؟ ژاکوبین وارون‌پذیر ریشه و نرمی لازم.
+:::
+
+```cards
+- id: ch4-l07-c1
+  kind: why
+  q: "گام دستگاه؟"
+  a: "Js=−F، x←x+s."
+- id: ch4-l07-c2
+  kind: apply
+  q: "میرایی؟"
+  a: "ضرب گام در λ بین صفر و یک."
+- id: ch4-l07-c3
+  kind: apply
+  q: "شرط محلی درجه دوم؟"
+  a: "ژاکوبین وارون‌پذیر ریشه و نرمی لازم."
+```
+
+## منابع و ادامه
+
+- [FNC §4.5](https://fncbook.com/newtonsys/)
+- درس بعد: آزمایشگاه مقایسه ریشه‌یاب‌ها.
+
+@@@ en
+title: "Nonlinear systems, Jacobian and damping"
+summary: "How can we solve several nonlinear equations simultaneously in geometry or multiparameter calibration?"
+objectives: ["Derive the vector Newton step.","Solve the Jacobian linear system.","Explain damping and Jacobian failure."]
+@@@
+How can we solve several nonlinear equations simultaneously in geometry or multiparameter calibration?
+
+## Predict
+
+:::predict[A vector Newton step requires forming an explicit Jacobian inverse.]
+```quiz
+id: "ch4-l07-p1"
+prompt: "A vector Newton step requires forming an explicit Jacobian inverse."
+explain: "Solve a linear system instead."
+```
+
+:::reveal
+Solve a linear system instead.
+:::
+:::
+
+## Intuition and exploration
+
+Inspect circle and line. λ changes the first damped step along x−y=1; the initial point may be outside the window. Verify both roots by substitution.
+
+:::stage
+```widget plot
+id: "ch4-l07-s1"
+caption: "Inspect circle and line. λ changes the first damped step along x−y=1; the initial point may be outside the window. Verify both roots by substitution."
+alt: "Inspect circle and line. λ changes the first damped step along x−y=1; the initial point may be outside the window. Verify both roots by substitution."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For F:R^n→R^n, Jacobian $J_{ij}=\partial F_i/\partial x_j$. Linearize $F(x+s)\approx F(x)+J(x)s$; solve $J(x_k)s_k=-F(x_k)$ and update $x_{k+1}=x_k+s_k$. Do not form an explicit inverse. If F is differentiable with Lipschitz Jacobian near a root and J(r) invertible, a sufficiently close start yields local quadratic convergence. A damped step uses $x_{k+1}=x_k+\lambda s_k$ with 0<λ≤1. For merit $\psi(x)=\|F(x)\|_2^2/2$, with invertible J and nonzero F, Newton direction gives derivative $F^TJs=-\|F\|^2<0$. A line search shrinking λ can find merit decrease, but does not generally guarantee reaching a root (nonzero-residual stationary points and singular Jacobians may occur). Check equation scales, J conditioning and domain.
+:::
+
+## Worked example
+
+::::example
+F=(x²+y²−5,x−y−1), start (2.5,1.5).
+
+:::solution
+1. F=(3.5,0), J=[[5,3],[1,−1]].
+2. From Js=−F, s₁=s₂=−3.5/8=−0.4375.
+3. Full step (2.0625,1.0625); nearby root (2,1). Other root is (−1,−2).
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not invert a singular Jacobian. Decreased residual norm alone proves neither existence nor uniqueness.
+:::
+
+## Checks
+
+```quiz
+id: "ch4-l07-q1"
+prompt: "Right-hand side of Newton step system?"
+choices: ["F(x)","−F(x)","x"]
+explain: "−F(x)."
+```
+
+```quiz
+id: "ch4-l07-q2"
+prompt: "First component of step in example?"
+explain: "8s=−3.5."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch4-l07-q3"
+prompt: "With λ=0.5, new x coordinate?"
+explain: "2.5−0.21875=2.28125."
+```
+
+:::hint
+First step is −0.4375.
+:::
+
+:::hint
+Add half of it to 2.5.
+:::
+
+:::solution
+2.5−0.21875=2.28125.
+:::
+::::
+
+## Active review
+
+:::summary
+- System step? Js=−F, x←x+s.
+- Damping? Multiply step by λ between zero and one.
+- Local quadratic condition? Invertible root Jacobian and suitable smoothness.
+:::
+
+```cards
+- id: ch4-l07-c1
+  q: "System step?"
+  a: "Js=−F, x←x+s."
+- id: ch4-l07-c2
+  q: "Damping?"
+  a: "Multiply step by λ between zero and one."
+- id: ch4-l07-c3
+  q: "Local quadratic condition?"
+  a: "Invertible root Jacobian and suitable smoothness."
+```
+
+## References and next steps
+
+- [FNC §4.5](https://fncbook.com/newtonsys/)
+- Next: Root solver comparison laboratory.
+
+@@@ lesson
+slug: "root-solver-comparison-laboratory"
+chapter: "ch4"
+kind: "lab"
+minutes: 60
+source_ref: "FNC §4.1; FNC §4.2; FNC §4.3; FNC §4.4; FNC §4.5; SciPy root_scalar"
+concepts: ["root","residual","stopping-criterion","forward-error"]
+requires: ["nonlinear-systems-jacobian-and-damping","convergence-order-multiplicity-and-stopping"]
+@@@
+@@@ fa
+title: "آزمایشگاه مقایسه ریشه‌یاب‌ها"
+summary: "بهترین ریشه‌یاب به داده، دسترسی به مشتق و تضمین مورد نیاز بستگی دارد؛ چگونه این تفاوت‌ها را اندازه بگیریم؟"
+objectives: ["روش‌ها را تحت تلرانس مشترک مقایسه کن.","تعداد ارزیابی تابع و مشتق را تفسیر کن.","حالت شکست را بازتولید و گزارش کن."]
+@@@
+بهترین ریشه‌یاب به داده، دسترسی به مشتق و تضمین مورد نیاز بستگی دارد؛ چگونه این تفاوت‌ها را اندازه بگیریم؟
+
+## پیش‌بینی
+
+:::predict[کمترین تعداد تکرار همیشه کمترین زمان اجرا را تضمین می‌کند.]
+```quiz
+id: "ch4-l08-p1"
+type: "tf"
+answer: false
+prompt: "کمترین تعداد تکرار همیشه کمترین زمان اجرا را تضمین می‌کند."
+explain: "هزینه هر گام و ارزیابی متفاوت است."
+```
+
+:::reveal
+هزینه هر گام و ارزیابی متفاوت است.
+:::
+:::
+
+## شهود و بررسی
+
+جدول زیر داده اجرای واقعی است؛ از آن برای تحلیل استفاده کن، نه پیش‌بینی قطعی رفتار همه توابع.
+
+| روش | تکرار | فراخوانی | باقیمانده مطلق |
+|---|---:|---:|---:|
+| نصف‌کردن | 40 | 42 | 5.489e-13 |
+| Brent | 7 | 8 | 4.441e-15 |
+| Newton | 5 | 10 | 8.882e-16 |
+| Secant | 6 | 7 | 8.882e-16 |
+
+## تعریف و استدلال
+
+:::definition
+مسئله مصنوعی f=x²−7 و ریشه مثبت √7. دو روش بازه‌ای از [2,3]، نیوتن از 3 با مشتق 2x و وتر از 2,3 شروع می‌شوند. برای root_scalar، xtol=10⁻¹²، rtol=10⁻¹⁴، maxiter=100 تعیین شده‌اند؛ قرارداد توقف روش‌ها یکسان نیست حتی با پارامترهای مشترک. تعداد iterations و function_calls را گزارش کن؛ در نیوتن شمار فراخوانی در SciPy شامل تابع و مشتق جداگانه است. زمان اجرا اندازه‌گیری نشده؛ هزینه مشتق و تابع ممکن است متفاوت باشد. خطا نسبت به math.sqrt(7) مرجع گرد‌شده است؛ صفر بودن آن اثبات جواب دقیق حقیقی نیست. برای نقطه ثابت g=x−(x²−7)/8، از کران پسینی q=1/2 استفاده کن. برای دستگاه F درس قبلی، با حل ژاکوبین و توقف نرم باقیمانده اجرا کن. بازه نامعتبر، مشتق صفر و ژاکوبین تکین باید به‌عنوان شکست گزارش شوند.
+:::
+
+## مثال حل‌شده
+
+::::example
+نتیجه اجرای مشخص را تفسیر کن.
+
+:::solution
+1. نصف‌کردن ۴۰ گام و ۴۲ فراخوانی؛ برنت ۷ و ۸.
+2. نیوتن ۵ گام و ۱۰ فراخوانی (تابع و مشتق)، وتر ۶ و ۷؛ نقطه ثابت ۲۷ گام.
+3. دستگاه نیوتن ۴ گام تا نرم باقیمانده حدود 5.409e−13. این مقایسه رتبه‌بندی عمومی یا زمان اجرا نیست.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+تلرانس یکسان به معنی تضمین خطای یکسان نیست. هر روش، معیار توقف و هزینه متفاوت دارد؛ وضعیت خروجی را کنترل کن.
+:::
+
+## سنجش
+
+```quiz
+id: "ch4-l08-q1"
+type: "mcq"
+answer: 2
+prompt: "اگر مشتق در شروع نیوتن صفر و f ناصفر باشد چه باید گزارش شود؟"
+choices: ["همگرایی قطعی","جواب صفر","شکست یا راهبرد جایگزین"]
+explain: "شکست یا نیاز به راهبرد جایگزین."
+```
+
+```quiz
+id: "ch4-l08-q2"
+type: "numeric"
+answer: 8
+tol: 0.000001
+prompt: "تعداد فراخوانی‌های ثبت‌شده برنت؟"
+explain: "۸ در این اجرا."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch4-l08-q3"
+type: "numeric"
+answer: 42
+tol: 0.000001
+prompt: "تعداد فراخوانی‌های ثبت‌شده نصف‌کردن؟"
+explain: "۴۲ در این اجرا."
+```
+
+:::hint
+جدول ثبت‌شده را بخوان.
+:::
+
+:::hint
+تعداد فراخوانی با تکرار متفاوت است.
+:::
+
+:::solution
+۴۲ در این اجرا.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- مقایسه عادلانه؟ داده، شروع، تلرانس، وضعیت، هزینه و مرجع مشخص.
+- مرجع گرد‌شده صفر خطا؟ برابری با مرجع float، نه اثبات دقیق حقیقی.
+- گزارش شکست؟ شرط نامعتبر، سقف، رکود یا وضعیت nonconverged.
+:::
+
+```cards
+- id: ch4-l08-c1
+  kind: why
+  q: "مقایسه عادلانه؟"
+  a: "داده، شروع، تلرانس، وضعیت، هزینه و مرجع مشخص."
+- id: ch4-l08-c2
+  kind: apply
+  q: "مرجع گرد‌شده صفر خطا؟"
+  a: "برابری با مرجع float، نه اثبات دقیق حقیقی."
+- id: ch4-l08-c3
+  kind: apply
+  q: "گزارش شکست؟"
+  a: "شرط نامعتبر، سقف، رکود یا وضعیت nonconverged."
+```
+
+## منابع و ادامه
+
+- [FNC §4.1](https://fncbook.com/rootproblem/)
+- [FNC §4.2](https://fncbook.com/fixed-point/)
+- [FNC §4.3](https://fncbook.com/newton/)
+- [FNC §4.4](https://fncbook.com/secant/)
+- [FNC §4.5](https://fncbook.com/newtonsys/)
+- [SciPy root_scalar](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.root_scalar.html)
+- کد آزمایشگاه `labs/CH04-ROOTS.py`، راهنما `labs/CH04-ROOTS.md` و وابستگی‌های نسخه‌دار `labs/CH04-requirements.txt`.
+- درس بعد: فصل ۵: درون‌یابی و انتگرال‌گیری عددی.
+
+@@@ en
+title: "Root solver comparison laboratory"
+summary: "The best root solver depends on data, derivative availability and required guarantees; how can we measure these differences?"
+objectives: ["Compare methods under common tolerances.","Interpret function and derivative evaluation counts.","Reproduce and report failure cases."]
+@@@
+The best root solver depends on data, derivative availability and required guarantees; how can we measure these differences?
+
+## Predict
+
+:::predict[Fewest iterations always guarantees shortest runtime.]
+```quiz
+id: "ch4-l08-p1"
+prompt: "Fewest iterations always guarantees shortest runtime."
+explain: "Step and evaluation costs differ."
+```
+
+:::reveal
+Step and evaluation costs differ.
+:::
+:::
+
+## Intuition and exploration
+
+The following table is an actual run; analyze it, not as a universal prediction.
+
+| Method | Iterations | Calls | Absolute residual |
+|---|---:|---:|---:|
+| Bisection | 40 | 42 | 5.489e-13 |
+| Brent | 7 | 8 | 4.441e-15 |
+| Newton | 5 | 10 | 8.882e-16 |
+| Secant | 6 | 7 | 8.882e-16 |
+
+## Definition and reasoning
+
+:::definition
+Synthetic f=x²−7 and positive root √7. Bracketing methods start with [2,3], Newton starts at 3 with derivative 2x, secant at 2,3. root_scalar uses xtol=10⁻¹², rtol=10⁻¹⁴, maxiter=100; method stopping rules are not identical even with common parameters. Report iterations and function_calls; for Newton SciPy counts separate function and derivative calls. Runtime was not measured; derivative and function costs may differ. Error uses rounded math.sqrt(7) reference, so zero does not prove exact real equality. Fixed-point g=x−(x²−7)/8 uses a posteriori q=1/2 bound. Run the prior system F by solving Jacobian systems and residual-norm stopping. Report invalid bracket, zero derivative and singular Jacobian as failures.
+:::
+
+## Worked example
+
+::::example
+Interpret the recorded run.
+
+:::solution
+1. Bisection 40 steps and 42 calls; Brent 7 and 8.
+2. Newton 5 steps and 10 calls (function and derivative), secant 6 and 7; fixed point 27 steps.
+3. System Newton 4 steps to residual norm about 5.409e−13. Not a universal ranking or timing comparison.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Equal tolerances do not guarantee identical errors. Methods have different stop rules and costs; check the status.
+:::
+
+## Checks
+
+```quiz
+id: "ch4-l08-q1"
+prompt: "If derivative is zero at Newton start and f nonzero, what should be reported?"
+choices: ["Certain convergence","Zero answer","Failure or safeguard"]
+explain: "Failure or need for a safeguard."
+```
+
+```quiz
+id: "ch4-l08-q2"
+prompt: "Recorded Brent calls?"
+explain: "8 in this run."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch4-l08-q3"
+prompt: "Recorded bisection calls?"
+explain: "42 in this run."
+```
+
+:::hint
+Read the recorded table.
+:::
+
+:::hint
+Call count differs from iterations.
+:::
+
+:::solution
+42 in this run.
+:::
+::::
+
+## Active review
+
+:::summary
+- Fair comparison? State data, start, tolerance, status, cost and reference.
+- Zero rounded-reference error? Equality to float reference, not exact real proof.
+- Failure report? Invalid assumption, cap, stagnation or nonconverged status.
+:::
+
+```cards
+- id: ch4-l08-c1
+  q: "Fair comparison?"
+  a: "State data, start, tolerance, status, cost and reference."
+- id: ch4-l08-c2
+  q: "Zero rounded-reference error?"
+  a: "Equality to float reference, not exact real proof."
+- id: ch4-l08-c3
+  q: "Failure report?"
+  a: "Invalid assumption, cap, stagnation or nonconverged status."
+```
+
+## References and next steps
+
+- [FNC §4.1](https://fncbook.com/rootproblem/)
+- [FNC §4.2](https://fncbook.com/fixed-point/)
+- [FNC §4.3](https://fncbook.com/newton/)
+- [FNC §4.4](https://fncbook.com/secant/)
+- [FNC §4.5](https://fncbook.com/newtonsys/)
+- [SciPy root_scalar](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.root_scalar.html)
+- Lab code `labs/CH04-ROOTS.py`, guide `labs/CH04-ROOTS.md` and pinned dependencies `labs/CH04-requirements.txt`.
+- Next: Chapter 5: Interpolation and quadrature.
+
