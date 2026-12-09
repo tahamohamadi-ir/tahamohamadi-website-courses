@@ -1396,3 +1396,505 @@ Glossary: Kraft sum; prefix tree; code alphabet; McMillan inequality.
 
 Sources inspected: [Stanford EE274, section 1.3](https://stanforddatacompressionclass.github.io/notes/lossless_iid/kraft_ineq_and_optimality.html), tree counting and the Kraft converse; [Stanford EE376A/STATS376A, Tsachy Weissman, lecture 6, 25 January 2018, section 2](https://web.stanford.edu/class/ee376a/files/lecture_6.pdf), McMillan counting proof from extracted text on p. 2 (page image unavailable). The D-ary generalization, examples, illustration and exercises are independently authored. MIT 6.441 §6.2 is further reading (full text not inspected in this session).
 Next: Shannon Coding and the Entropy Bound.
+
+@@@ lesson
+slug: shannon-coding-and-entropy-bound
+chapter: coding-and-channels
+minutes: 55
+source_ref: "Ben Lynn, Symbol Codes, Limits of compression; CMU Lecture 9"
+concepts: [shannon-code, self-information, coding-redundancy, block-coding, expected-code-length]
+requires: [prefix-codes-and-kraft-mcmillan]
+@@@
+@@@ fa
+title: کدگذاری شانون و کران آنتروپی
+summary: "کران آنتروپی، طول‌های شانون و فشرده‌سازی بلوکی"
+objectives:
+  - "کران پایین طول متوسط را با KL و کرافت اثبات کنید."
+  - "طول‌های شانون و کد پیشوندی متناظر را بسازید."
+  - "شرط برابری و تفاوت شانون با کد بهینه را توضیح دهید."
+  - "کران بلوکی و حالت‌های احتمال صفر و منبع قطعی را تحلیل کنید."
+@@@
+## ۱. از احتمال تا هزینه ذخیره‌سازی
+فرض کنید رویدادهای یک حسگر سه برچسب A، B و C با فراوانی‌های متفاوت دارند. اگر فقط تعداد برچسب‌ها را بدانیم، دو بیت ثابت کافی است؛ اما با دانستن احتمال‌ها می‌توان کد بهتری ساخت. در این درس کد منبع دودویی بدون اتلاف، روی پشتیبان متناهی با احتمال مثبت و حداقل دو نماد بررسی می‌شود؛ حالت تک‌نمادی جداگانه توضیح داده می‌شود. پیش‌نیاز: امید ریاضی، لگاریتم پایه دو، آنتروپی، واگرایی KL و نامساوی کرافت–مک‌میلان. هزینه ارسال جدول کد، چارچوب پیام و نویز کانال خارج از مدل است.
+:::predict[پیش‌بینی]
+```quiz
+{
+  "id": "ch5-l03-q1",
+  "type": "mcq",
+  "prompt": "آیا آنتروپی ۱٫۴ بیت بر نماد الزاماً یعنی هر کدواژه ۱٫۴ بیت دارد؟",
+  "choices": [
+    "بله",
+    "خیر؛ کران بر میانگین است",
+    "فقط در کانال نویزی"
+  ],
+  "explain": "طول هر کدواژه صحیح است؛ طول متوسط می‌تواند کسری باشد.",
+  "answer": 1
+}
+```
+:::reveal
+آنتروپی حدی برای هزینه متوسط است، نه الزام طول تک‌تک کدواژه‌ها.
+:::
+:::
+## ۲. طول ایده‌آل و کران پایین
+:::definition[اطلاعات و طول متوسط]
+برای هر نماد با $p_i>0$، اطلاعات خود آن $I_i=-\log_2 p_i$ و آنتروپی $H=-\sum_i p_i\log_2 p_i$ است. برای کد با طول‌های صحیح مثبت $\ell_i$، طول متوسط $L=\sum_i p_i\ell_i$ است. هر دو میانگین بر حسب بیت بر نماد منبع‌اند.
+:::
+:::theorem[کران پایین]
+برای هر کد دودویی با رمزگشایی یکتا روی پشتیبان منبع، $L\ge H$.
+:::
+:::proof[توزیع القاشده از طول‌ها]
+طبق درس قبل $K=\sum_i2^{-\ell_i}\le1$ و $K>0$. تعریف کنید $q_i=2^{-\ell_i}/K$؛ پس q یک توزیع مثبت است. از $\ell_i=-\log_2 q_i-\log_2 K$ نتیجه می‌گیریم:
+$$L-H=\sum_i p_i\log_2\frac{p_i}{q_i}-\log_2 K=D_{KL}(p\Vert q)-\log_2 K.$$
+هر دو جمله سمت راست نامنفی‌اند: واگرایی KL نامنفی و $-\log_2 K\ge0$. بنابراین $L\ge H$. برابری دقیقاً وقتی رخ می‌دهد که $p=q$ و $K=1$، یعنی $p_i=2^{-\ell_i}$ برای همه نمادها. چنین احتمال‌هایی توانی صحیح از ۱/۲ هستند. برای یادآوری نامنفی بودن KL، تحدب $-\log_2 t$ و جنسن نتیجه می‌دهد $D_{KL}(p\Vert q)\ge-\log_2(\sum_i q_i)=0$؛ در پشتیبان مثبت، برابری تنها در p=q رخ می‌دهد.
+:::
+:::example[حالت برابری]
+برای احتمال‌های 0.5، 0.25، 0.25، کد 0، 10، 11 طول متوسط 1.5 دارد و آنتروپی نیز 1.5 است. پس کد به کران نظری رسیده است.
+:::
+```quiz
+{
+  "id": "ch5-l03-q2",
+  "type": "numeric",
+  "prompt": "برای توزیع (0.5, 0.25, 0.25) آنتروپی چند بیت است؟",
+  "explain": "0.5×1 + 0.25×2 + 0.25×2 = 1.5.",
+  "answer": 1.5,
+  "tol": 0.000001
+}
+```
+
+## ۳. ساخت کد شانون و کران بالا
+:::theorem[طول‌های شانون]
+برای پشتیبان حداقل دو نمادی با احتمال مثبت، طول $\ell_i=\lceil-\log_2 p_i\rceil$ صحیح مثبت است و یک کد پیشوندی با این طول‌ها وجود دارد که
+$$H\le L_S<H+1.$$
+:::
+:::proof[گردکردن و کرافت]
+چون $\ell_i\ge -\log_2 p_i$، داریم $2^{-\ell_i}\le p_i$. جمع این نامساوی‌ها شرط کرافت را نتیجه می‌دهد. با ساخت شمارنده درس قبل، کدواژه واقعی تولید می‌کنیم. از ویژگی سقف، $-\log_2 p_i\le\ell_i<-\log_2 p_i+1$؛ ضرب در احتمال و جمع، کران را می‌دهد. اگر $L^*$ کمترین طول متوسط کد پیشوندی یا UD باشد، $H\le L^*\le L_S<H+1$. وجود کمینه برای پشتیبان متناهی مثبت روشن است: هر کد بهتر از یک کد ثابت با هزینه F باید $\ell_i\le F/p_i$ داشته باشد، پس فقط تعداد متناهی طول لازم است بررسی شود.
+:::
+این روش، انتخاب طول‌های شانون و سپس ساخت پیشوندی است؛ به روش تقسیم بازگشتی فانو یا شانون–فانو–الیاس نسبت داده نمی‌شود.
+## ۴. مثال عددی و تفاوت با کد بهینه
+:::example[سه رویداد با احتمال متفاوت]
+احتمال‌ها 0.5، 0.3، 0.2 هستند. اطلاعات ایده‌آل به‌ترتیب 1، 1.73697، 2.32193 است. طول‌های شانون 1، 2، 3 و یک تخصیص معتبر 0، 10، 110 است. مجموع کرافت 7/8 و $L_S=1.7$؛ آنتروپی تقریباً 1.48548 است. اما 0، 10، 11 با طول‌های 1، 2، 2 میانگین 1.5 دارد. هر دو از H بیشترند، و کد دوم کوتاه‌تر است. یک نمونه جایگزین کوتاه‌تر برای رد ادعای بهینگی همیشگی شانون کافی است.
+:::
+```chart
+{
+  "id": "ch5-l03-ch1",
+  "kind": "bar",
+  "x": [
+    "A",
+    "B",
+    "C"
+  ],
+  "series": [
+    {
+      "name": "اطلاعات ایده‌آل",
+      "values": [
+        1,
+        1.7369655941662063,
+        2.321928094887362
+      ]
+    },
+    {
+      "name": "طول شانون",
+      "values": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "طول جایگزین",
+      "values": [
+        1,
+        2,
+        2
+      ]
+    }
+  ],
+  "y": {
+    "min": 0,
+    "max": 3,
+    "unit": "bit"
+  },
+  "caption": "مقایسه طول ایده‌آل و صحیح برای احتمال‌های ۰٫۵، ۰٫۳، ۰٫۲",
+  "alt": "برای هر نماد سه ستون اطلاعات، طول شانون و طول جایگزین نمایش داده می‌شود."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l03-q4",
+  "type": "numeric",
+  "prompt": "طول متوسط کد شانون برای احتمال‌های (0.5,0.3,0.2) چیست؟",
+  "explain": "0.5×1 + 0.3×2 + 0.2×3 = 1.7.",
+  "answer": 1.7,
+  "tol": 0.000001
+}
+```
+
+:::pitfall[تفاوت کران با بهینگی]
+شانون حداکثر سربار گردکردن را کنترل می‌کند اما لزوماً بهینه نیست. هافمن در درس بعد الگوریتم بهینه برای کد پیشوندی نمادی خواهد بود. کران آنتروپی نیز درباره کد UD است، نه هر نگاشت تزریقی برای یک پیام با طول معلوم.
+:::
+```quiz
+{
+  "id": "ch5-l03-q3",
+  "type": "tf",
+  "prompt": "کد شانون با گرد کردن طول‌ها همیشه کمترین طول متوسط را دارد.",
+  "explain": "برای (0.5,0.3,0.2)، طول‌های شانون 1,2,3 هستند ولی 1,2,2 کوتاه‌تر است.",
+  "answer": false
+}
+```
+
+## ۵. کدگذاری بلوکی
+برای منبع مستقل و هم‌توزیع (i.i.d.)، بلوک $X^n$ یک نماد مرکب با احتمال $\prod_{j=1}^n p(x_j)$ است و $H(X^n)=nH(X)$. کد شانون را روی بلوک اعمال کنید. با تقسیم کران بر n:
+$$H(X)\le \frac{L_S(X^n)}{n}<H(X)+\frac1n.$$
+پس سربار گردکردن بر نماد به صفر میل می‌کند؛ برای منبع وابسته باید آنتروپی مشترک بلوک را به‌کار برد، نه فرض nH.
+:::example[دو نماد در یک بلوک]
+برای A با احتمال 3/4 و B با احتمال 1/4، آنتروپی حدود 0.81128 است. کد شانون تک‌نمادی طول‌های 1 و 2 و میانگین 1.25 دارد. در بلوک دو نمادی، احتمال‌های AA، AB، BA، BB برابر 9/16، 3/16، 3/16، 1/16 و طول‌ها 1، 3، 3، 4 هستند. میانگین بلوکی $(9+9+9+4)/16=31/16$ و هزینه بر نماد 31/32=0.96875 است. هزینه از آنتروپی بیشتر، اما از کد شانون تک‌نمادی کمتر است.
+:::
+فعالیت: طول بلوک را با :num[2]{#bn min=1 max=32 step=1} تغییر دهید. کران سربار بر نماد :out{e="1/bn" digits=5} و کران بالای هزینه برای همین منبع :out{e="0.8112781244591328+1/bn" digits=5} است. این خروجی کران است نه طول واقعی کد. پیش‌بینی کنید از n=2 به n=8 چه رخ می‌دهد؛ برای بازنشانی ۲ را وارد کنید. اگر تعامل فعال نیست، جدول دستی n=1,2,4,8 را از 1/n بسازید. تعداد بلوک‌های ممکن برای m نماد برابر $m^n$ است، پس نزدیک شدن به کران هزینه محاسباتی و حافظه دارد.
+```quiz
+{
+  "id": "ch5-l03-q5",
+  "type": "mcq",
+  "prompt": "برای منبع i.i.d. غیرقطعی و بلوک ۸ نمادی، کران سربار گردکردن بر نماد چیست؟",
+  "choices": [
+    "کمتر از ۸ بیت",
+    "کمتر از ۱ بیت و هیچ بهبودی در کران نیست",
+    "کمتر از ۱/۸ بیت"
+  ],
+  "explain": "هزینه گردکردن کمتر از یک بیت برای کل بلوک است.",
+  "answer": 2
+}
+```
+
+## ۶. حالت‌های مرزی و آزمایشگاه
+:::note[پشتیبان و منبع قطعی]
+نماد با احتمال صفر در آنتروپی با قرارداد $0\log 0=0$ سهم ندارد، اما سقف منفی لگاریتم صفر تعریف متناهی ندارد. این درس کد را فقط برای پشتیبان مثبت می‌سازد. اگر سامانه باید نمادهای خارج از مدل را هم بپذیرد، باید کد مناسب یا escape تعریف شود و هزینه آن جدا بررسی شود. اگر پشتیبان فقط یک نماد دارد، H=0 است؛ با ممنوعیت کدواژه تهی، کوتاه‌ترین کد 0 و L=1 است؛ لذا کران سخت $L<H+1$ در این قرارداد برای آن حالت برقرار نیست. با طول پیام معلوم و قرارداد جداگانه می‌توان برای منبع قطعی هیچ بیت محتوایی نفرستاد، اما نگاشت رشته تهی روی پیام‌های با طول نامعلوم UD نیست. بلوک قطعی طول n با یک بیت و هزینه 1/n قابل نمایش است.
+:::
+```quiz
+{
+  "id": "ch5-l03-q7",
+  "type": "mcq",
+  "prompt": "اگر منبع فقط یک نماد ممکن داشته باشد و کدواژه تهی ممنوع باشد، کمترین طول متوسط چقدر است؟",
+  "choices": [
+    "۰",
+    "۱ بیت",
+    "بی‌نهایت"
+  ],
+  "explain": "کدواژه 0 کافی است. طول صفر تنها با تغییر قرارداد و معلوم بودن تعداد نمادها ممکن است.",
+  "answer": 1
+}
+```
+
+::::exercise[محاسبه مستقل بلوک]
+برای احتمال‌های 3/4 و 1/4، طول‌های بلوک دو نمادی و مجموع کرافت را محاسبه کنید.
+```quiz
+{
+  "id": "ch5-l03-q6",
+  "type": "mcq",
+  "prompt": "برای احتمال‌های ۳/۴ و ۱/۴، چهار طول شانون بلوک دو نمادی به ترتیب AA, AB, BA, BB کدام‌اند؟",
+  "choices": [
+    "1,3,3,4",
+    "1,2,2,3",
+    "2,2,2,2"
+  ],
+  "explain": "احتمال‌ها 9/16، 3/16، 3/16 و 1/16 هستند.",
+  "answer": 0
+}
+```
+:::hint
+ابتدا چهار احتمال حاصل‌ضرب را بنویسید.
+:::
+:::hint
+سقف منفی لگاریتم پایه دو را حساب کنید.
+:::
+:::solution
+1. احتمال‌ها 9/16، 3/16، 3/16، 1/16 هستند.
+2. طول‌ها 1، 3، 3، 4 هستند؛ مجموع کرافت 1/2+1/8+1/8+1/16=13/16.
+3. کدهای 0، 100، 101، 1100 یک تخصیص معتبر هستند.
+:::
+::::
+آزمایشگاه بیرونی shannon_codes.py: توزیع‌های گویا را با Fraction وارد کنید؛ طول‌ها بدون خطای گردکردن لگاریتم در مرز توان‌های دو محاسبه می‌شوند. آنتروپی تقریبی، طول متوسط دقیق و مجموع کرافت را مقایسه کنید. بلوک‌های کوچک با تعداد حالت محدود را آزمایش کنید؛ داده حسگر مثال مصنوعی است و نتیجه تجربی یا بالینی نیست. آزمایشگاه هنوز بومی CMS نیست.
+## ۷. جمع‌بندی، مرور و منابع
+:::summary
+برای پشتیبان مثبت غیرقطعی، کران پایین از KL و کرافت حاصل می‌شود؛ گردکردن طول ایده‌آل شانون وجود کدی با میانگین کمتر از H+1 را تضمین می‌کند. کد شانون لزوماً بهینه نیست. بلوک‌های i.i.d. سربار را به کمتر از 1/n بر نماد کاهش می‌دهند. حالت قطعی و احتمال صفر نیازمند قرارداد صریح‌اند.
+:::
+```cards
+[
+  {
+    "id": "ch5-l03-c1",
+    "kind": "why",
+    "q": "اطلاعات خودِ نماد چیست؟",
+    "a": "منفی لگاریتم پایه دو احتمال آن."
+  },
+  {
+    "id": "ch5-l03-c2",
+    "kind": "why",
+    "q": "چرا طول شانون مجاز است؟",
+    "a": "مجموع کرافت از مجموع احتمال‌ها بیشتر نیست."
+  },
+  {
+    "id": "ch5-l03-c3",
+    "kind": "why",
+    "q": "رابطه دقیق افزونگی چیست؟",
+    "a": "L−H برابر واگرایی KL به توزیع القایی کد منهای log₂ K است."
+  },
+  {
+    "id": "ch5-l03-c4",
+    "kind": "why",
+    "q": "چه زمانی L=H؟",
+    "a": "وقتی p_i=2 به توان منفی طول_i برای تمام نمادهای پشتیبان."
+  },
+  {
+    "id": "ch5-l03-c5",
+    "kind": "why",
+    "q": "کدگذاری بلوکی چه سودی دارد؟",
+    "a": "سربار کمتر از یک بیت برای بلوک بین n نماد تقسیم می‌شود."
+  },
+  {
+    "id": "ch5-l03-c6",
+    "kind": "why",
+    "q": "آیا شانون همان هافمن است؟",
+    "a": "خیر؛ شانون کران می‌دهد، هافمن طول متوسط کد پیشوندی را کمینه می‌کند."
+  }
+]
+```
+
+واژه‌نامه: self-information = اطلاعات خود؛ Shannon code = کد شانون؛ coding redundancy = افزونگی کدگذاری؛ block coding = کدگذاری بلوکی.
+منبع اصلی بررسی‌شده: [Ben Lynn، Symbol Codes، Stanford](https://crypto.stanford.edu/~blynn/pr/symbol.html)، بخش‌های Gibb’s inequality و Limits of compression. مرجع تکمیلی: [Cosma Shalizi، Carnegie Mellon، Lecture 9](https://www.stat.cmu.edu/~cshalizi/dm/20/lectures/09/lecture-09.html)، بخش Coding interpretation of entropy و بحث منبع قطعی؛ کران این درس محدود به UD و پشتیبان تعریف‌شده است. مثال‌ها، نمودار، اثبات بلوکی و کنترل حالت‌های مرزی تألیفی‌اند.
+درس بعد: Huffman Coding.
+
+@@@ en
+title: Shannon coding and the entropy bound
+summary: "Entropy bound, Shannon lengths and block compression"
+objectives:
+  - "Prove the expected-length lower bound using KL and Kraft."
+  - "Construct Shannon lengths and corresponding prefix codes."
+  - "Explain equality conditions and distinguish Shannon from optimal coding."
+  - "Analyze the block bound, zero probabilities and deterministic sources."
+@@@
+## 1. From probability to storage cost
+Imagine a sensor emitting three labels A, B and C with different frequencies. Two fixed bits suffice if we know only the number of labels, but probabilities can help design a better code. We study binary lossless source coding on finite positive support containing at least two symbols; the singleton case is handled separately. Prerequisites: expectation, base-two logarithms, entropy, KL divergence and Kraft–McMillan. Codebook transmission, framing and channel noise are outside the model.
+:::predict[Predict]
+```quiz
+{
+  "id": "ch5-l03-q1",
+  "prompt": "Does entropy of 1.4 bits per symbol mean every codeword has 1.4 bits?",
+  "choices": [
+    "Yes",
+    "No; it bounds an average",
+    "Only for noisy channels"
+  ],
+  "explain": "Individual word lengths are integers; their mean can be fractional."
+}
+```
+:::reveal
+Entropy bounds average cost, not the length of every individual word.
+:::
+:::
+## 2. Ideal length and the lower bound
+:::definition[Information and mean length]
+For each symbol with $p_i>0$, self-information is $I_i=-\log_2 p_i$ and entropy is $H=-\sum_i p_i\log_2 p_i$. For a code with positive integer lengths $\ell_i$, expected length is $L=\sum_i p_i\ell_i$. Both means are in bits per source symbol.
+:::
+:::theorem[Lower bound]
+Every uniquely decodable binary code on the source support satisfies $L\ge H$.
+:::
+:::proof[Distribution induced by lengths]
+By the preceding lesson $K=\sum_i2^{-\ell_i}\le1$ and $K>0$. Set $q_i=2^{-\ell_i}/K$, giving a positive distribution. From $\ell_i=-\log_2 q_i-\log_2 K$ we obtain
+$$L-H=\sum_i p_i\log_2\frac{p_i}{q_i}-\log_2 K=D_{KL}(p\Vert q)-\log_2 K.$$
+Both terms on the right are nonnegative: KL divergence is nonnegative and $-\log_2 K\ge0$. Hence $L\ge H$. Equality holds exactly when $p=q$ and $K=1$, that is, $p_i=2^{-\ell_i}$ for every symbol. These probabilities are integer powers of one half. Recall that convexity of $-\log_2 t$ and Jensen's inequality give $D_{KL}(p\Vert q)\ge-\log_2(\sum_i q_i)=0$; for positive support equality requires p=q.
+:::
+:::example[Equality case]
+For probabilities 0.5, 0.25, 0.25, the code 0, 10, 11 has expected length 1.5, equal to entropy. It attains the theoretical bound.
+:::
+```quiz
+{
+  "id": "ch5-l03-q2",
+  "prompt": "What is the entropy in bits of (0.5, 0.25, 0.25)?",
+  "explain": "0.5×1 + 0.25×2 + 0.25×2 = 1.5."
+}
+```
+
+## 3. Shannon construction and upper bound
+:::theorem[Shannon lengths]
+On positive support containing at least two symbols, $\ell_i=\lceil-\log_2 p_i\rceil$ is a positive integer. A prefix code with these lengths exists and satisfies
+$$H\le L_S<H+1.$$
+:::
+:::proof[Rounding and Kraft]
+Since $\ell_i\ge-\log_2 p_i$, we have $2^{-\ell_i}\le p_i$. Summing yields Kraft's condition. Use the preceding lesson's counter construction to obtain actual words. The ceiling property gives $-\log_2 p_i\le\ell_i<-\log_2 p_i+1$; weight by probabilities and sum to get the bound. If $L^*$ is the minimum expected length among prefix or UD codes, $H\le L^*\le L_S<H+1$. A minimum exists on finite positive support: any code better than a fixed-length code of cost F must have $\ell_i\le F/p_i$, leaving finitely many length assignments to consider.
+:::
+This is Shannon's length choice followed by prefix construction, not Fano's recursive partition or Shannon–Fano–Elias coding.
+## 4. Numerical example and difference from optimal coding
+:::example[Three events with different probabilities]
+Probabilities are 0.5, 0.3, 0.2. Ideal information values are approximately 1, 1.73697, 2.32193. Shannon lengths are 1, 2, 3 and a valid assignment is 0, 10, 110. Kraft sum is 7/8 and $L_S=1.7$; entropy is about 1.48548. But 0, 10, 11 with lengths 1, 2, 2 averages 1.5. Both are above H, and the second is shorter. One shorter alternative suffices to refute universal Shannon optimality.
+:::
+```chart
+{
+  "id": "ch5-l03-ch1",
+  "kind": "bar",
+  "x": [
+    "A",
+    "B",
+    "C"
+  ],
+  "series": [
+    {
+      "name": "Ideal information",
+      "values": [
+        1,
+        1.7369655941662063,
+        2.321928094887362
+      ]
+    },
+    {
+      "name": "Shannon length",
+      "values": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Alternative length",
+      "values": [
+        1,
+        2,
+        2
+      ]
+    }
+  ],
+  "y": {
+    "min": 0,
+    "max": 3,
+    "unit": "bit"
+  },
+  "caption": "Ideal and integer lengths for probabilities 0.5, 0.3, 0.2",
+  "alt": "Three bars per symbol compare surprise, Shannon and alternative lengths."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l03-q4",
+  "prompt": "What is Shannon's mean length for (0.5,0.3,0.2)?",
+  "explain": "0.5×1 + 0.3×2 + 0.2×3 = 1.7."
+}
+```
+
+:::pitfall[A bound is not optimality]
+Shannon controls rounding overhead but is not necessarily optimal. The next lesson introduces Huffman as an optimal symbol prefix-code algorithm. The entropy bound applies to UD coding, not arbitrary injective encodings of a single message whose length is known.
+:::
+```quiz
+{
+  "id": "ch5-l03-q3",
+  "prompt": "Shannon's rounded lengths always minimize expected length.",
+  "explain": "For (0.5,0.3,0.2), Shannon lengths are 1,2,3 but 1,2,2 is shorter."
+}
+```
+
+## 5. Block coding
+For an independent identically distributed (i.i.d.) source, a block $X^n$ is a compound symbol with probability $\prod_{j=1}^n p(x_j)$ and $H(X^n)=nH(X)$. Apply Shannon coding to blocks. Dividing by n gives
+$$H(X)\le \frac{L_S(X^n)}{n}<H(X)+\frac1n.$$
+Rounding overhead per symbol tends to zero; for dependent sources use joint block entropy rather than assuming nH.
+:::example[Two symbols in a block]
+With A of probability 3/4 and B of probability 1/4, entropy is about 0.81128. Single-symbol Shannon lengths are 1 and 2, with mean 1.25. For two-symbol blocks, AA, AB, BA, BB have probabilities 9/16, 3/16, 3/16, 1/16 and lengths 1, 3, 3, 4. Block mean is $(9+9+9+4)/16=31/16$, and cost per symbol is 31/32=0.96875. It exceeds entropy but improves on single-symbol Shannon coding.
+:::
+Activity: change block length with :num[2]{#bn min=1 max=32 step=1}. The per-symbol rounding bound is :out{e="1/bn" digits=5}; the upper cost bound for this source is :out{e="0.8112781244591328+1/bn" digits=5}. This is a bound, not an actual code length. Predict what happens from n=2 to n=8; enter 2 to reset. Without interactivity, tabulate n=1,2,4,8 using 1/n. With m symbols there are $m^n$ possible blocks, so approaching the bound carries computation and memory costs.
+```quiz
+{
+  "id": "ch5-l03-q5",
+  "prompt": "For a nondegenerate i.i.d. source and blocks of eight symbols, what is the rounding-overhead bound per symbol?",
+  "choices": [
+    "Less than eight bits",
+    "Less than one bit with no tighter bound",
+    "Less than 1/8 bit"
+  ],
+  "explain": "Rounding costs less than one bit for the entire block."
+}
+```
+
+## 6. Edge cases and laboratory
+:::note[Support and deterministic sources]
+A zero-probability symbol contributes zero to entropy by the convention $0\log 0=0$, but the ceiling of its negative log is not finite. Here we construct codes only for positive support. If a system must accept out-of-model symbols, it needs a suitable code or escape mechanism, whose cost must be assessed separately. For singleton support, H=0; with empty words forbidden the shortest word is 0 and L=1, so the strict $L<H+1$ bound does not apply under this convention. With known message length and a different convention, deterministic content needs no bits; an empty-word mapping is not UD for messages of unknown length. A deterministic block of length n can use one bit per block, or 1/n per symbol.
+:::
+```quiz
+{
+  "id": "ch5-l03-q7",
+  "prompt": "For a one-symbol source with empty words forbidden, what is the minimum expected length?",
+  "choices": [
+    "0",
+    "1 bit",
+    "Infinity"
+  ],
+  "explain": "The word 0 suffices. Zero bits requires a different convention with known message length."
+}
+```
+
+::::exercise[Independent block calculation]
+For probabilities 3/4 and 1/4, calculate the two-symbol block lengths and Kraft sum.
+```quiz
+{
+  "id": "ch5-l03-q6",
+  "prompt": "For probabilities 3/4 and 1/4, what are Shannon's two-symbol block lengths in order AA, AB, BA, BB?",
+  "choices": [
+    "1,3,3,4",
+    "1,2,2,3",
+    "2,2,2,2"
+  ],
+  "explain": "The probabilities are 9/16, 3/16, 3/16 and 1/16."
+}
+```
+:::hint
+First write the four product probabilities.
+:::
+:::hint
+Take the ceiling of each negative base-two logarithm.
+:::
+:::solution
+1. Probabilities are 9/16, 3/16, 3/16, 1/16.
+2. Lengths are 1, 3, 3, 4; Kraft sum is 1/2+1/8+1/8+1/16=13/16.
+3. Words 0, 100, 101, 1100 form a valid assignment.
+:::
+::::
+External lab shannon_codes.py: enter rational distributions using Fraction; lengths are computed without floating-point log rounding at powers of two. Compare approximate entropy, exact mean length and Kraft sum. Try small blocks with bounded state count. The sensor example is synthetic, not an empirical or clinical result. The lab is not yet a native CMS component.
+## 7. Summary, retrieval and references
+:::summary
+For positive nondegenerate support, the lower bound follows from KL and Kraft; rounding ideal Shannon lengths ensures a code whose mean is below H+1. Shannon codes need not be optimal. I.i.d. blocks reduce rounding overhead to less than 1/n per symbol. Deterministic sources and zero probabilities require explicit conventions.
+:::
+```cards
+[
+  {
+    "id": "ch5-l03-c1",
+    "q": "What is self-information?",
+    "a": "The negative base-two logarithm of its probability."
+  },
+  {
+    "id": "ch5-l03-c2",
+    "q": "Why are Shannon lengths feasible?",
+    "a": "Their Kraft sum is no greater than the probability sum."
+  },
+  {
+    "id": "ch5-l03-c3",
+    "q": "What is the exact redundancy identity?",
+    "a": "L−H is KL divergence to the induced code distribution minus log₂ K."
+  },
+  {
+    "id": "ch5-l03-c4",
+    "q": "When is L=H?",
+    "a": "When p_i equals 2 to the negative length_i for every supported symbol."
+  },
+  {
+    "id": "ch5-l03-c5",
+    "q": "Why use block coding?",
+    "a": "Less than one bit of rounding per block is spread across n symbols."
+  },
+  {
+    "id": "ch5-l03-c6",
+    "q": "Is Shannon coding the same as Huffman coding?",
+    "a": "No; Shannon gives a bound, Huffman minimizes expected prefix length."
+  }
+]
+```
+
+Glossary: self-information; Shannon code; coding redundancy; block coding.
+Primary source inspected: [Ben Lynn, Symbol Codes, Stanford](https://crypto.stanford.edu/~blynn/pr/symbol.html), Gibb’s inequality and Limits of compression. Supplement: [Cosma Shalizi, Carnegie Mellon, Lecture 9](https://www.stat.cmu.edu/~cshalizi/dm/20/lectures/09/lecture-09.html), Coding interpretation of entropy and deterministic-source discussion; our coding bound is restricted to UD and specified support. Examples, chart, block derivation and edge-case analysis are independently authored.
+Next: Huffman Coding.
