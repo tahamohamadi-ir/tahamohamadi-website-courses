@@ -1,0 +1,2395 @@
+@@@ bundle
+version: 2
+course: "mathematical-optimization"
+@@@
+@@@ chapter
+slug: "ch4"
+position: 4
+source_ref: "Stanford EE364A Duality, Convex sets and Convex functions; UW-Madison CS726 Lecture 15; SciPy minimize"
+@@@
+@@@ fa
+title: "بهینه‌سازی مقید و KKT"
+summary: "لاگرانژ، دوگانگی، صلاحیت قیود، KKT، حساسیت، مزدوج و گرادیان تصویری."
+@@@
+@@@ en
+title: "Constrained optimization and KKT"
+summary: "Lagrangian, duality, constraint qualifications, KKT, sensitivity, conjugates and projected gradient."
+@@@
+@@@ lesson
+slug: "equality-constraints-and-lagrange-multipliers"
+chapter: "ch4"
+minutes: 55
+source_ref: "Stanford EE364A Duality, slides 5.2–5.6"
+concepts: ["lagrangian","equality-multiplier","constraint-qualification","tangent-space"]
+requires: ["first-order-convex-optimality-and-global-minima"]
+@@@
+@@@ fa
+title: "قیود برابری و ضرایب لاگرانژ"
+summary: "چرا در یک کمینه مقید، گرادیان ممکن است صفر نباشد؟"
+objectives: ["شرط رتبه و فضای مماس را توضیح بده.","دستگاه بلوکی را استخراج کن.","با حذف متغیر جواب را کنترل کن."]
+@@@
+چرا در یک کمینه مقید، گرادیان ممکن است صفر نباشد؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch4-l01-p1"
+type: "tf"
+answer: false
+prompt: "ضریب قید برابری همیشه نامنفی است."
+explain: "ν آزاد است."
+```
+
+:::reveal
+ν آزاد است.
+:::
+::::
+
+## شهود و بررسی
+
+روی خط x+y=6 حرکت کن؛ نمودار هزینه پس از حذف y است، نه کل سطح دوبعدی.
+
+:::stage
+```widget plot
+id: "opt-ch4-l01-s1"
+fns: ["3*(x-4)^2+24","24"]
+x: [0,8]
+y: [20,75]
+params: {"k":[0,8,0.25,4]}
+points: [["k","3*(k-4)^2+24","Feasible cost"]]
+caption: "روی خط x+y=6 حرکت کن؛ نمودار هزینه پس از حذف y است، نه کل سطح دوبعدی."
+alt: "روی خط x+y=6 حرکت کن؛ نمودار هزینه پس از حذف y است، نه کل سطح دوبعدی."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای قید هموار h(x)=0 با ژاکوبین J_h دارای رتبه سطری کامل در کمینه محلی x* داخلی دامنه، قضیه تابع ضمنی فضای مماس را ker J_h می‌دهد. هر جهت مماس، سرعت یک منحنی شدنی محلی است؛ مشتق هدف در هر دو جهت صفر، پس ∇f عمود بر ker J_h و عضو تصویر J_hᵀ است. بنابراین ν آزاد از نظر علامت وجود دارد با $\nabla f(x^*)+J_h(x^*)^T\nu=0$. این شرط لازم است، نه کافی عمومی. لاگرانژ $L=f+\nu^Th$ است. برای f=.5xᵀHx+cᵀx، H SPD و Ax=b با A دارای رتبه سطری کامل، دستگاه بلوکی $Hx+c+A^T\nu=0,\ Ax=b$ را حل کن. وارون‌پذیری: در دستگاه همگن، ضرب معادله اول در xᵀ و Ax=0 می‌دهد xᵀHx=0، پس x=0 و Aᵀν=0 ⇒ ν=0. برای هر جابه‌جایی شدنی d، اختلاف هزینه gᵀd+.5dᵀHd=.5dᵀHd≥0؛ بهینگی یکتا. تشکیل وارون صریح لازم نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+کمینه x²+2y² با x+y=6.
+
+:::solution
+1. L=x²+2y²+ν(x+y−6)؛ 2x+ν=0،4y+ν=0.
+2. x=2y؛ y=2، x=4، ν=−8؛ هزینه 24.
+3. با جایگذاری y=6−x، تابع 3x²−24x+72=3(x−4)²+24؛ گواه مستقل.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+در قید x²=0، گرادیان قید در صفر صفر است؛ برای هدف x، کمینه وجود دارد ولی هیچ ν شرط ایستایی را برقرار نمی‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch4-l01-q1"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "x بهینه؟"
+explain: "x=2y و جمع 6."
+```
+
+```quiz
+id: "opt-ch4-l01-q2"
+type: "numeric"
+answer: -8
+tol: 0.000001
+prompt: "ν بهینه؟"
+explain: "−2x=−8."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch4-l01-q3"
+type: "numeric"
+answer: 24
+tol: 0.000001
+prompt: "هزینه کمینه؟"
+explain: "16+2×4=24."
+```
+
+:::hint
+ابتدا x=2y را از ایستایی به دست آور.
+:::
+
+:::hint
+در هدف جایگذاری کن.
+:::
+
+:::solution
+16+2×4=24.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- ضریب قید برابری همیشه نامنفی است. ν آزاد است.
+- x بهینه؟ x=2y و جمع 6.
+- هزینه کمینه؟ 16+2×4=24.
+:::
+
+```cards
+- id: opt-ch4-l01-c1
+  kind: why
+  q: "ضریب قید برابری همیشه نامنفی است."
+  a: "ν آزاد است."
+- id: opt-ch4-l01-c2
+  kind: apply
+  q: "x بهینه؟"
+  a: "x=2y و جمع 6."
+- id: opt-ch4-l01-c3
+  kind: apply
+  q: "هزینه کمینه؟"
+  a: "16+2×4=24."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A Duality, slides 5.2–5.6](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- درس بعد: تابع لاگرانژ، تابع دوگان و دوگانگی ضعیف.
+
+@@@ en
+title: "Equality constraints and Lagrange multipliers"
+summary: "Why may the gradient be nonzero at a constrained minimum?"
+objectives: ["Explain rank condition and tangent space.","Derive block system.","Verify by variable elimination."]
+@@@
+Why may the gradient be nonzero at a constrained minimum?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch4-l01-p1"
+prompt: "Equality multipliers must be nonnegative."
+explain: "ν is unrestricted."
+```
+
+:::reveal
+ν is unrestricted.
+:::
+::::
+
+## Intuition and exploration
+
+Move along x+y=6; plot is cost after eliminating y, not entire 2D surface.
+
+:::stage
+```widget plot
+id: "opt-ch4-l01-s1"
+caption: "Move along x+y=6; plot is cost after eliminating y, not entire 2D surface."
+alt: "Move along x+y=6; plot is cost after eliminating y, not entire 2D surface."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For smooth equality h(x)=0 with full-row-rank Jacobian J_h at a local minimizer x* interior to the domain, the implicit function theorem gives tangent space ker J_h. Every tangent direction is velocity of a local feasible curve; objective derivative in both directions vanishes, so ∇f is orthogonal to ker J_h and lies in range J_hᵀ. Thus an unrestricted multiplier ν exists with $\nabla f(x^*)+J_h(x^*)^T\nu=0$. Necessary, not generally sufficient. Lagrangian $L=f+\nu^Th$. For f=.5xᵀHx+cᵀx, SPD H and full-row-rank A with Ax=b, solve the block system $Hx+c+A^T\nu=0,\ Ax=b$. In the homogeneous system multiply first equation by xᵀ and use Ax=0: xᵀHx=0, hence x=0 and Aᵀν=0 ⇒ ν=0. For any feasible displacement d, cost difference gᵀd+.5dᵀHd=.5dᵀHd≥0, giving a unique optimum. No explicit inverse needed.
+:::
+
+## Worked example
+
+::::example
+Minimize x²+2y² subject to x+y=6.
+
+:::solution
+1. L=x²+2y²+ν(x+y−6); 2x+ν=0,4y+ν=0.
+2. x=2y; y=2,x=4,ν=−8; cost 24.
+3. Substitute y=6−x: 3x²−24x+72=3(x−4)²+24, independent certificate.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+For x²=0 the constraint gradient vanishes at zero; minimizing x has a solution but no stationary multiplier.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch4-l01-q1"
+prompt: "Optimal x?"
+explain: "x=2y and sum 6."
+```
+
+```quiz
+id: "opt-ch4-l01-q2"
+prompt: "Optimal ν?"
+explain: "−2x=−8."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch4-l01-q3"
+prompt: "Minimum cost?"
+explain: "16+2×4=24."
+```
+
+:::hint
+Derive x=2y from stationarity.
+:::
+
+:::hint
+Substitute in cost.
+:::
+
+:::solution
+16+2×4=24.
+:::
+::::
+
+## Active review
+
+:::summary
+- Equality multipliers must be nonnegative. ν is unrestricted.
+- Optimal x? x=2y and sum 6.
+- Minimum cost? 16+2×4=24.
+:::
+
+```cards
+- id: opt-ch4-l01-c1
+  q: "Equality multipliers must be nonnegative."
+  a: "ν is unrestricted."
+- id: opt-ch4-l01-c2
+  q: "Optimal x?"
+  a: "x=2y and sum 6."
+- id: opt-ch4-l01-c3
+  q: "Minimum cost?"
+  a: "16+2×4=24."
+```
+
+## References and next steps
+
+- [Stanford EE364A Duality, slides 5.2–5.6](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- Next: Lagrangian, dual function and weak duality.
+
+@@@ lesson
+slug: "lagrangian-dual-function-and-weak-duality"
+chapter: "ch4"
+minutes: 55
+source_ref: "Stanford EE364A Duality, slides 5.2–5.6; Stanford EE364A Duality, slides 5.10–5.17"
+concepts: ["lagrangian","dual-function","dual-feasibility","weak-duality"]
+requires: ["equality-constraints-and-lagrange-multipliers"]
+@@@
+@@@ fa
+title: "تابع لاگرانژ، تابع دوگان و دوگانگی ضعیف"
+summary: "چگونه بدون یافتن جواب اولیه، کران پایین معتبر برای هزینه بسازیم؟"
+objectives: ["تابع دوگان را استخراج کن.","مقعر بودن و ضعف دوگان را اثبات کن.","شکاف زوج شدنی را حساب کن."]
+@@@
+چگونه بدون یافتن جواب اولیه، کران پایین معتبر برای هزینه بسازیم؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch4-l02-p1"
+type: "tf"
+answer: true
+prompt: "دوگانگی ضعیف حتی برای مدل نامحدب برقرار است."
+explain: "از q≤L≤f برای x شدنی."
+```
+
+:::reveal
+از q≤L≤f برای x شدنی.
+:::
+::::
+
+## شهود و بررسی
+
+محور افقی λ است. هر مقدار q کران پایین، و رأس سهمی بهترین کران است.
+
+:::stage
+```widget plot
+id: "opt-ch4-l02-s1"
+fns: ["2*x-x^2/4","4"]
+x: [0,8]
+y: [-1,5]
+params: {"k":[0,8,0.25,2]}
+points: [["k","2*k-k^2/4","Dual bound"],[4,4,"Maximum"]]
+caption: "محور افقی λ است. هر مقدار q کران پایین، و رأس سهمی بهترین کران است."
+alt: "محور افقی λ است. هر مقدار q کران پایین، و رأس سهمی بهترین کران است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای کمینه f(x) با g_i(x)≤0 و h_j(x)=0 در دامنه D، $L(x,\lambda,\nu)=f(x)+\lambda^Tg(x)+\nu^Th(x)$ و $q(\lambda,\nu)=\inf_{x\in D}L(x,\lambda,\nu)$. قیود اصلی در inf حذف شده‌اند، دامنه D حفظ می‌شود. λ≥0 و ν آزاد. برای هر x شدنی، q≤L≤f؛ بنابراین sup q روی ضرایب مجاز d*≤p*=inf f روی مجموعه شدنی. این حتی در نامحدب معتبر است. تابع q مقعر است: inf ترکیب وزنی دو تابع آفین در ضرایب، دست‌کم ترکیب وزنی infهای جداست؛ ممکن است q=−∞ شود. مسئله دوگان بیشینه‌سازی تابع مقعر با λ≥0 است؛ برای کران متناهی باید q متناهی باشد. برای هر زوج شدنی و q متناهی، شکاف $f(x)-q(\lambda,\nu)\ge f(x)-p^*\ge0$؛ یک کران خطای هدف مستقل از حل‌کننده است.
+:::
+
+## مثال حل‌شده
+
+::::example
+کمینه (x−4)² با x≤2، D=R.
+
+:::solution
+1. L=(x−4)²+λ(x−2)، کمینه L در x=4−λ/2.
+2. q(λ)=2λ−λ²/4؛ λ≥0. در λ=2، q=3؛ نقطه شدنی x=1 هزینه 9، شکاف 6.
+3. λ=4، q=4؛ x=2 هزینه 4 و شکاف صفر.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+در inf تابع لاگرانژ، قید x≤2 را دوباره اعمال نکن؛ و q را برای λ منفی به‌عنوان کران تضمینی استفاده نکن.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch4-l02-q1"
+type: "numeric"
+answer: 3
+tol: 0.000001
+prompt: "q(2)؟"
+explain: "4−1=3."
+```
+
+```quiz
+id: "opt-ch4-l02-q2"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "q(4)؟"
+explain: "8−4=4."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch4-l02-q3"
+type: "numeric"
+answer: 6
+tol: 0.000001
+prompt: "شکاف برای x=1 و λ=2؟"
+explain: "9−3=6."
+```
+
+:::hint
+q و f را جدا حساب کن.
+:::
+
+:::hint
+کران را از هزینه کم کن.
+:::
+
+:::solution
+9−3=6.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- دوگانگی ضعیف حتی برای مدل نامحدب برقرار است. از q≤L≤f برای x شدنی.
+- q(2)؟ 4−1=3.
+- شکاف برای x=1 و λ=2؟ 9−3=6.
+:::
+
+```cards
+- id: opt-ch4-l02-c1
+  kind: why
+  q: "دوگانگی ضعیف حتی برای مدل نامحدب برقرار است."
+  a: "از q≤L≤f برای x شدنی."
+- id: opt-ch4-l02-c2
+  kind: apply
+  q: "q(2)؟"
+  a: "4−1=3."
+- id: opt-ch4-l02-c3
+  kind: apply
+  q: "شکاف برای x=1 و λ=2؟"
+  a: "9−3=6."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A Duality, slides 5.2–5.6](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- [Stanford EE364A Duality, slides 5.10–5.17](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- درس بعد: جداسازی، دوگانگی قوی و شرط Slater.
+
+@@@ en
+title: "Lagrangian, dual function and weak duality"
+summary: "How can we construct a valid lower bound before finding a primal solution?"
+objectives: ["Derive dual function.","Prove concavity and weak duality.","Compute feasible-pair gap."]
+@@@
+How can we construct a valid lower bound before finding a primal solution?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch4-l02-p1"
+prompt: "Weak duality holds even for nonconvex models."
+explain: "From q≤L≤f for feasible x."
+```
+
+:::reveal
+From q≤L≤f for feasible x.
+:::
+::::
+
+## Intuition and exploration
+
+Horizontal axis is λ. Every q is a lower bound, and the parabola vertex is the best bound.
+
+:::stage
+```widget plot
+id: "opt-ch4-l02-s1"
+caption: "Horizontal axis is λ. Every q is a lower bound, and the parabola vertex is the best bound."
+alt: "Horizontal axis is λ. Every q is a lower bound, and the parabola vertex is the best bound."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For minimizing f(x) with g_i(x)≤0 and h_j(x)=0 on domain D, $L(x,\lambda,\nu)=f(x)+\lambda^Tg(x)+\nu^Th(x)$ and $q(\lambda,\nu)=\inf_{x\in D}L(x,\lambda,\nu)$. Remove explicit primal constraints in the infimum, retain D. λ≥0, ν unrestricted. For feasible x, q≤L≤f; therefore sup q over allowable multipliers d*≤p*=inf f over feasible set. This holds even for nonconvex problems. q is concave: infimum of a weighted combination of affine-in-multiplier functions is at least the weighted combination of separate infima; q may equal −∞. Dual maximizes a concave function over λ≥0; a finite bound requires finite q. For feasible pair with finite q, gap $f(x)-q(\lambda,\nu)\ge f(x)-p^*\ge0$, an independent objective error bound.
+:::
+
+## Worked example
+
+::::example
+Minimize (x−4)² with x≤2, D=R.
+
+:::solution
+1. L=(x−4)²+λ(x−2), minimized at x=4−λ/2.
+2. q(λ)=2λ−λ²/4; λ≥0. At λ=2, q=3; feasible x=1 costs 9, gap 6.
+3. λ=4, q=4; x=2 costs 4 and gap zero.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not reimpose x≤2 inside the Lagrangian infimum, or use negative λ as a guaranteed bound.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch4-l02-q1"
+prompt: "q(2)?"
+explain: "4−1=3."
+```
+
+```quiz
+id: "opt-ch4-l02-q2"
+prompt: "q(4)?"
+explain: "8−4=4."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch4-l02-q3"
+prompt: "Gap for x=1 and λ=2?"
+explain: "9−3=6."
+```
+
+:::hint
+Compute q and f separately.
+:::
+
+:::hint
+Subtract bound from cost.
+:::
+
+:::solution
+9−3=6.
+:::
+::::
+
+## Active review
+
+:::summary
+- Weak duality holds even for nonconvex models. From q≤L≤f for feasible x.
+- q(2)? 4−1=3.
+- Gap for x=1 and λ=2? 9−3=6.
+:::
+
+```cards
+- id: opt-ch4-l02-c1
+  q: "Weak duality holds even for nonconvex models."
+  a: "From q≤L≤f for feasible x."
+- id: opt-ch4-l02-c2
+  q: "q(2)?"
+  a: "4−1=3."
+- id: opt-ch4-l02-c3
+  q: "Gap for x=1 and λ=2?"
+  a: "9−3=6."
+```
+
+## References and next steps
+
+- [Stanford EE364A Duality, slides 5.2–5.6](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- [Stanford EE364A Duality, slides 5.10–5.17](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- Next: Separation, strong duality and Slater's condition.
+
+@@@ lesson
+slug: "separation-strong-duality-and-slater"
+chapter: "ch4"
+minutes: 65
+source_ref: "Stanford EE364A Duality, slides 5.10–5.17; Stanford EE364A Convex sets, slide 2.22"
+concepts: ["separating-hyperplane","supporting-hyperplane","strong-duality","slater-condition","duality-gap"]
+requires: ["lagrangian-dual-function-and-weak-duality"]
+@@@
+@@@ fa
+title: "جداسازی، دوگانگی قوی و شرط Slater"
+summary: "آیا محدب بودن به تنهایی وجود ضریب دوگان بهینه را تضمین می‌کند؟"
+objectives: ["جداسازی نقطه و مجموعه را اثبات کن.","Slater و دستیابی را متمایز کن.","دو مثال نقض را تحلیل کن."]
+@@@
+آیا محدب بودن به تنهایی وجود ضریب دوگان بهینه را تضمین می‌کند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch4-l03-p1"
+type: "tf"
+answer: false
+prompt: "هر مسئله محدب حتماً ضریب بهینه دوگان متناهی دارد."
+explain: "مثال min x با x²≤0."
+```
+
+:::reveal
+مثال min x با x²≤0.
+:::
+::::
+
+## شهود و بررسی
+
+λ را افزایش بده؛ کران به صفر میل می‌کند ولی هیچ λ متناهی آن را نمی‌گیرد.
+
+:::stage
+```widget plot
+id: "opt-ch4-l03-s1"
+fns: ["-1/(4*x)","0"]
+x: [0.25,10]
+y: [-1.1,0.2]
+params: {"k":[0.25,10,0.25,2]}
+points: [["k","-1/(4*k)","Unattained"]]
+caption: "λ را افزایش بده؛ کران به صفر میل می‌کند ولی هیچ λ متناهی آن را نمی‌گیرد."
+alt: "λ را افزایش بده؛ کران به صفر میل می‌کند ولی هیچ λ متناهی آن را نمی‌گیرد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+دوگانگی قوی یعنی p*=d*؛ دستیابی اولیه و دوگان مفاهیم جداگانه‌اند. قضیه جداسازی: دو مجموعه محدب ناتهی و مجزا را می‌توان با ابرصفحه aᵀx=b، a≠0، به‌صورت ضعیف جدا کرد؛ جداسازی اکید نیازمند شروط بیشتر است. برای مجموعه بسته محدب ناتهی C و z خارج آن، تصویر p یکتا است و a=z−p. از مشتق راست مربع فاصله روی p+t(x−p)، aᵀ(x−p)≤0 برای همه x∈C، ولی aᵀ(z−p)=||a||²>0؛ جداسازی اکید نقطه و مجموعه و ابرصفحه تکیه‌گاه در p. قضیه Slater: برای f,g_i محدب، برابری Ax=b آفین و دامنه مشترک D محدب، وجود x در int D با Ax=b و همه g_i<0، و مقدار بهینه حقیقی متناهی، دوگانگی قوی و دستیابی دوگان را تضمین می‌کند. نسخه دقیق‌تر relint D و قیود آفین غیرسخت‌گیرانه را می‌پذیرد. شهود اثبات: جداسازی مجموعه بالاسوی مقادیر قیود و هدف از نقاط بهترِ ناممکن، کران آفین ایجاد می‌کند؛ شدنی اکید مانع ضریب صفر برای هدف می‌شود. این شهود است، اثبات کامل قضیه در منبع. شرط کافی است نه لازم.
+:::
+
+## مثال حل‌شده
+
+::::example
+مدل محدب min x با x²≤0: تنها x=0 شدنی، p*=0؛ Slater برقرار نیست.
+
+:::solution
+1. q(λ)=−1/(4λ) برای λ>0 و q(0)=−∞. sup=0 ولی هیچ λ متناهی آن را نمی‌گیرد.
+2. مدل نامحدب min 1−x² روی D=[−1,1] با x=0: p*=1.
+3. L=1−x²+νx مقعر در x؛ inf در یکی از دو انتها، q=−|ν|. d*=0، شکاف 1.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+نبود Slater به معنای شکاف مثبت نیست؛ مثال اول شکاف صفر ولی عدم دستیابی دوگان دارد.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch4-l03-q1"
+type: "numeric"
+answer: -0.025
+tol: 0.000001
+prompt: "q(10) در مثال اول؟"
+explain: "−1/40."
+```
+
+```quiz
+id: "opt-ch4-l03-q2"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "d* مثال اول؟"
+explain: "sup q=0."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch4-l03-q3"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "شکاف مثال نامحدب؟"
+explain: "1−0=1."
+```
+
+:::hint
+inf را از sup جدا کن.
+:::
+
+:::hint
+مقدار اولیه منهای مقدار دوگان.
+:::
+
+:::solution
+1−0=1.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- هر مسئله محدب حتماً ضریب بهینه دوگان متناهی دارد. مثال min x با x²≤0.
+- q(10) در مثال اول؟ −1/40.
+- شکاف مثال نامحدب؟ 1−0=1.
+:::
+
+```cards
+- id: opt-ch4-l03-c1
+  kind: why
+  q: "هر مسئله محدب حتماً ضریب بهینه دوگان متناهی دارد."
+  a: "مثال min x با x²≤0."
+- id: opt-ch4-l03-c2
+  kind: apply
+  q: "q(10) در مثال اول؟"
+  a: "−1/40."
+- id: opt-ch4-l03-c3
+  kind: apply
+  q: "شکاف مثال نامحدب؟"
+  a: "1−0=1."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A Duality, slides 5.10–5.17](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- [Stanford EE364A Convex sets, slide 2.22](https://web.stanford.edu/class/ee364a/lectures/sets.pdf)
+- درس بعد: شرایط KKT و مکملی قیود.
+
+@@@ en
+title: "Separation, strong duality and Slater's condition"
+summary: "Does convexity alone ensure an attained dual multiplier?"
+objectives: ["Prove point-set separation.","Distinguish Slater and attainment.","Analyze two counterexamples."]
+@@@
+Does convexity alone ensure an attained dual multiplier?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch4-l03-p1"
+prompt: "Every convex problem has an attained finite dual multiplier."
+explain: "Example min x with x²≤0."
+```
+
+:::reveal
+Example min x with x²≤0.
+:::
+::::
+
+## Intuition and exploration
+
+Increase λ; bound tends to zero but no finite λ attains it.
+
+:::stage
+```widget plot
+id: "opt-ch4-l03-s1"
+caption: "Increase λ; bound tends to zero but no finite λ attains it."
+alt: "Increase λ; bound tends to zero but no finite λ attains it."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Strong duality means p*=d*; primal and dual attainment are separate. Separation theorem: disjoint nonempty convex sets admit weak separation by a hyperplane aᵀx=b, a≠0; strict separation needs extra assumptions. For nonempty closed convex C and z outside, projection p is unique and a=z−p. The right derivative of squared distance along p+t(x−p) gives aᵀ(x−p)≤0 for all x∈C, but aᵀ(z−p)=||a||²>0: strict point-set separation and supporting hyperplane at p. Slater's theorem: for convex f,g_i, affine equality Ax=b and common convex domain D, existence of x in int D satisfying Ax=b and every g_i<0, with finite real optimal value, guarantees strong duality and dual attainment. Sharpened versions use relint D and non-strict affine inequalities. Proof intuition: separate the upward set of achievable constraint/objective values from impossible better values; strict feasibility prevents zero coefficient on objective. This is intuition, not full theorem proof; see source. Sufficient, not necessary.
+:::
+
+## Worked example
+
+::::example
+Convex min x with x²≤0: only x=0 feasible, p*=0; Slater fails.
+
+:::solution
+1. q(λ)=−1/(4λ) for λ>0, q(0)=−∞. sup=0 but no finite λ attains it.
+2. Nonconvex min 1−x² on D=[−1,1] subject to x=0: p*=1.
+3. L=1−x²+νx concave in x; inf at an endpoint, q=−|ν|. d*=0, gap 1.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Slater failure does not imply positive gap; first example has zero gap but no dual attainment.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch4-l03-q1"
+prompt: "q(10) in first example?"
+explain: "−1/40."
+```
+
+```quiz
+id: "opt-ch4-l03-q2"
+prompt: "d* in first example?"
+explain: "sup q=0."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch4-l03-q3"
+prompt: "Gap in nonconvex example?"
+explain: "1−0=1."
+```
+
+:::hint
+Distinguish infimum from supremum.
+:::
+
+:::hint
+Primal value minus dual value.
+:::
+
+:::solution
+1−0=1.
+:::
+::::
+
+## Active review
+
+:::summary
+- Every convex problem has an attained finite dual multiplier. Example min x with x²≤0.
+- q(10) in first example? −1/40.
+- Gap in nonconvex example? 1−0=1.
+:::
+
+```cards
+- id: opt-ch4-l03-c1
+  q: "Every convex problem has an attained finite dual multiplier."
+  a: "Example min x with x²≤0."
+- id: opt-ch4-l03-c2
+  q: "q(10) in first example?"
+  a: "−1/40."
+- id: opt-ch4-l03-c3
+  q: "Gap in nonconvex example?"
+  a: "1−0=1."
+```
+
+## References and next steps
+
+- [Stanford EE364A Duality, slides 5.10–5.17](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- [Stanford EE364A Convex sets, slide 2.22](https://web.stanford.edu/class/ee364a/lectures/sets.pdf)
+- Next: KKT conditions and complementary slackness.
+
+@@@ lesson
+slug: "kkt-conditions-and-complementary-slackness"
+chapter: "ch4"
+minutes: 65
+source_ref: "Stanford EE364A Duality, slides 5.19–5.25"
+concepts: ["kkt-conditions","complementary-slackness","stationarity-residual","primal-feasibility"]
+requires: ["separation-strong-duality-and-slater"]
+@@@
+@@@ fa
+title: "شرایط KKT و مکملی قیود"
+summary: "چه چهار شرطی هم‌زمان گواه بهینگی یک مسئله محدب هستند؟"
+objectives: ["چهار شرط KKT را بررسی کن.","کفایت محدب را اثبات کن.","مانده و مکملی را کنترل کن."]
+@@@
+چه چهار شرطی هم‌زمان گواه بهینگی یک مسئله محدب هستند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch4-l04-p1"
+type: "tf"
+answer: false
+prompt: "هر قید فعال الزاماً ضریب مثبت دارد."
+explain: "B=4 مثال λ=0."
+```
+
+:::reveal
+B=4 مثال λ=0.
+:::
+::::
+
+## شهود و بررسی
+
+λ=k را تغییر بده؛ در k=4 کمینه لاگرانژ و نقطه مقید یکسان می‌شوند. منحنی L روی دامنه کامل است.
+
+:::stage
+```widget plot
+id: "opt-ch4-l04-s1"
+fns: ["(x-4)^2","(x-4)^2+k*(x-2)"]
+x: [0,6]
+y: [-2,18]
+params: {"k":[0,8,0.25,4]}
+points: [[2,4,"Primal"],["4-k/2","(k/2)^2+k*(2-k/2)","L minimizer"]]
+caption: "λ=k را تغییر بده؛ در k=4 کمینه لاگرانژ و نقطه مقید یکسان می‌شوند. منحنی L روی دامنه کامل است."
+alt: "λ=k را تغییر بده؛ در k=4 کمینه لاگرانژ و نقطه مقید یکسان می‌شوند. منحنی L روی دامنه کامل است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای توابع مشتق‌پذیر روی دامنه باز مشترک، KKT شامل: (۱) شدنی اولیه g≤0,h=0؛ (۲) λ≥0؛ (۳) λ_i g_i(x)=0؛ (۴) $\nabla_x L=0$. در مسئله محدب با h آفین، L نسبت به x محدب است، پس ایستایی کمینه L را می‌دهد؛ مکملی و شدنی بودن L=f می‌دهد و q=f، لذا ضعف دوگان گواه سراسری است. این کفایت نیازی به Slater ندارد. ضرورت برای مسئله محدب با Slater، کمینه حاصل‌شده و p* متناهی از دوگانگی قوی و دستیابی نتیجه می‌شود؛ q≤L≤f همه برابرند و جمع λ_i g_i=0 با هر جمله نامثبت، پس تک‌تک صفر. در مسائل نامحدب با شرایط صلاحیت مناسب KKT ممکن است لازم باشد اما کافی نیست. در مرز دامنه D غیرباز، باید قید دامنه را نیز صریح یا از مخروط نرمال استفاده کرد. قید فعال می‌تواند λ=0 داشته باشد. در آزمایش، مانده اولیه max(0,g_i),|h_j|، مانده دوگان max(0,−λ_i)، نرم ایستایی و max|λ_i g_i| جدا گزارش شوند؛ واحدها و تلرانس مناسب مهم‌اند.
+:::
+
+## مثال حل‌شده
+
+::::example
+min (x−4)² با x≤B، B=2.
+
+:::solution
+1. اگر λ=0، ایستایی x=4 نامجاز. پس قید فعال x=2.
+2. 2(x−4)+λ=0 ⇒ λ=4. همه شروط برقرار، p*=4.
+3. اگر B=4، x=4 قید فعال ولی λ=0 است؛ برای B>4 قید غیرفعال.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+حل فقط معادله ایستایی و مکملی کافی نیست؛ علامت λ و شدنی بودن اولیه هم بررسی کن.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch4-l04-q1"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "λ در B=2؟"
+explain: "−2(2−4)=4."
+```
+
+```quiz
+id: "opt-ch4-l04-q2"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "مانده مکملی در x=2,λ=4؟"
+explain: "4×0=0."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch4-l04-q3"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "λ در B=3؟"
+explain: "2(4−3)=2."
+```
+
+:::hint
+قید فعال x=B.
+:::
+
+:::hint
+ایستایی 2(x−4)+λ=0.
+:::
+
+:::solution
+2(4−3)=2.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- هر قید فعال الزاماً ضریب مثبت دارد. B=4 مثال λ=0.
+- λ در B=2؟ −2(2−4)=4.
+- λ در B=3؟ 2(4−3)=2.
+:::
+
+```cards
+- id: opt-ch4-l04-c1
+  kind: why
+  q: "هر قید فعال الزاماً ضریب مثبت دارد."
+  a: "B=4 مثال λ=0."
+- id: opt-ch4-l04-c2
+  kind: apply
+  q: "λ در B=2؟"
+  a: "−2(2−4)=4."
+- id: opt-ch4-l04-c3
+  kind: apply
+  q: "λ در B=3؟"
+  a: "2(4−3)=2."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A Duality, slides 5.19–5.25](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- درس بعد: دوگان برنامه‌ریزی خطی و گواه بهینگی.
+
+@@@ en
+title: "KKT conditions and complementary slackness"
+summary: "Which four simultaneous conditions certify a convex optimum?"
+objectives: ["Check four KKT conditions.","Prove convex sufficiency.","Check residuals and complementarity."]
+@@@
+Which four simultaneous conditions certify a convex optimum?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch4-l04-p1"
+prompt: "Every active constraint has strictly positive multiplier."
+explain: "B=4 example has λ=0."
+```
+
+:::reveal
+B=4 example has λ=0.
+:::
+::::
+
+## Intuition and exploration
+
+Vary λ=k; at k=4 L minimizer equals constrained solution. L curve uses full domain.
+
+:::stage
+```widget plot
+id: "opt-ch4-l04-s1"
+caption: "Vary λ=k; at k=4 L minimizer equals constrained solution. L curve uses full domain."
+alt: "Vary λ=k; at k=4 L minimizer equals constrained solution. L curve uses full domain."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For differentiable functions on a common open domain, KKT comprises (1) primal feasibility g≤0,h=0; (2) λ≥0; (3) λ_i g_i(x)=0; (4) $\nabla_x L=0$. In a convex problem with affine h, L is convex in x; stationarity minimizes L, and feasibility plus complementarity gives L=f, hence q=f. Weak duality certifies global optimality. This sufficiency does not require Slater. Necessity for a convex problem with Slater, an attained primal minimum and finite p* follows from strong duality and dual attainment: q≤L≤f are equal; sum of nonpositive λ_i g_i is zero, so each is zero. In nonconvex problems appropriate constraint qualifications can give necessary KKT, not sufficiency. At a boundary of nonopen D include domain constraints explicitly or use normal cones. An active constraint may have λ=0. Report primal residuals max(0,g_i),|h_j|, dual violation max(0,−λ_i), stationarity norm and max|λ_i g_i| separately; units and tolerances matter.
+:::
+
+## Worked example
+
+::::example
+Minimize (x−4)² with x≤B, B=2.
+
+:::solution
+1. If λ=0, stationarity x=4 infeasible. Thus constraint active, x=2.
+2. 2(x−4)+λ=0 ⇒ λ=4. All conditions hold, p*=4.
+3. If B=4, x=4 is active yet λ=0; for B>4 inactive.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Solving stationarity and complementarity alone is insufficient; check λ sign and primal feasibility too.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch4-l04-q1"
+prompt: "λ at B=2?"
+explain: "−2(2−4)=4."
+```
+
+```quiz
+id: "opt-ch4-l04-q2"
+prompt: "Complementarity residual at x=2,λ=4?"
+explain: "4×0=0."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch4-l04-q3"
+prompt: "λ at B=3?"
+explain: "2(4−3)=2."
+```
+
+:::hint
+Active constraint x=B.
+:::
+
+:::hint
+Stationarity 2(x−4)+λ=0.
+:::
+
+:::solution
+2(4−3)=2.
+:::
+::::
+
+## Active review
+
+:::summary
+- Every active constraint has strictly positive multiplier. B=4 example has λ=0.
+- λ at B=2? −2(2−4)=4.
+- λ at B=3? 2(4−3)=2.
+:::
+
+```cards
+- id: opt-ch4-l04-c1
+  q: "Every active constraint has strictly positive multiplier."
+  a: "B=4 example has λ=0."
+- id: opt-ch4-l04-c2
+  q: "λ at B=2?"
+  a: "−2(2−4)=4."
+- id: opt-ch4-l04-c3
+  q: "λ at B=3?"
+  a: "2(4−3)=2."
+```
+
+## References and next steps
+
+- [Stanford EE364A Duality, slides 5.19–5.25](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- Next: Linear programming duality and certificates.
+
+@@@ lesson
+slug: "linear-programming-duality-and-certificates"
+chapter: "ch4"
+minutes: 55
+source_ref: "Stanford EE364A Duality, slides 5.10–5.17; Stanford EE364A Duality, slides 5.19–5.25"
+concepts: ["linear-program-dual","optimality-certificate","complementary-slackness","dual-feasibility"]
+requires: ["kkt-conditions-and-complementary-slackness","linear-quadratic-and-discrete-models"]
+@@@
+@@@ fa
+title: "دوگان برنامه‌ریزی خطی و گواه بهینگی"
+summary: "چگونه قیمت منابع، بیشترین سود ممکن را محدود می‌کند؟"
+objectives: ["دوگان LP را استخراج کن.","گواه شکاف صفر بساز.","گواه ناممکن بودن را کنترل کن."]
+@@@
+چگونه قیمت منابع، بیشترین سود ممکن را محدود می‌کند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch4-l05-p1"
+type: "tf"
+answer: true
+prompt: "هر زوج اولیه و دوگان شدنی با شکاف صفر، گواه بهینگی است."
+explain: "از نامساوی کران."
+```
+
+:::reveal
+از نامساوی کران.
+:::
+::::
+
+## شهود و بررسی
+
+خط هم‌سود 14 به نقطه تلاقی دو مرز می‌رسد؛ گواه دوگان نشان می‌دهد سود بالاتر ممکن نیست.
+
+:::stage
+```widget plot
+id: "opt-ch4-l05-s1"
+fns: ["(14-3*x)/2","6-x","8-2*x"]
+x: [0,4]
+y: [0,8]
+points: [[2,4,"Certificate"]]
+caption: "خط هم‌سود 14 به نقطه تلاقی دو مرز می‌رسد؛ گواه دوگان نشان می‌دهد سود بالاتر ممکن نیست."
+alt: "خط هم‌سود 14 به نقطه تلاقی دو مرز می‌رسد؛ گواه دوگان نشان می‌دهد سود بالاتر ممکن نیست."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای max cᵀx با Ax≤b و x≥0، معادل min −cᵀx را روی D=R_+^n در نظر بگیر. L=−cᵀx+uᵀ(Ax−b)؛ inf روی x≥0 برابر −bᵀu است اگر Aᵀu−c≥0، وگرنه −∞. با تغییر علامت، دوگان min bᵀu با Aᵀu≥c،u≥0 است. برای هر زوج شدنی، $b^Tu-c^Tx=u^T(b-Ax)+x^T(A^Tu-c)\ge0$. برابری دقیقاً وقتی همه حاصل‌ضرب‌های نامنفی صفر باشند. قضیه دوگانگی قوی LP: اگر اولیه شدنی و مقدار بهینه متناهی باشد، هر دو بهینه حاصل‌شده دارند و مقادیر برابرند. این قضیه را از منبع می‌گیریم؛ گواه برابری برای مثال را مستقل اثبات کردیم. برای ناممکن بودن Ax=b,x≥0، بردار v با Aᵀv≥0 و bᵀv<0 گواه است، چون bᵀv=xᵀAᵀv≥0 تناقض. عکس این گزاره (لم Farkas) قضیه جایگزینی است، نه صرفاً همین استدلال.
+:::
+
+## مثال حل‌شده
+
+::::example
+مدل منابع فصل ۱: c=(3,2)، سطرهای A=(1,1),(2,1)، b=(6,8).
+
+:::solution
+1. u=(1,1)، Aᵀu=(3,2)=c؛ دوگان شدنی، ارزش 14.
+2. x=(2,4)، Ax=b؛ اولیه شدنی با سود 14. شکاف صفر.
+3. مثال عدم شدنی: A=[1]، b=−1؛ v=1، Aᵀv=1 و bᵀv=−1.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+دوگانِ بیشینه‌سازی سود، کران بالاست؛ دوگان فرم کمینه −سود، کران پایین. قرارداد را عوض نکن.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch4-l05-q1"
+type: "numeric"
+answer: 14
+tol: 0.000001
+prompt: "بهای منابع u=(1,1)؟"
+explain: "6+8=14."
+```
+
+```quiz
+id: "opt-ch4-l05-q2"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "شکاف در x=(2,4)؟"
+explain: "14−14=0."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch4-l05-q3"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "مؤلفه دوم Aᵀu؟"
+explain: "1+1=2."
+```
+
+:::hint
+سطرهای A را جمع کن.
+:::
+
+:::hint
+مؤلفه دوم را بخوان.
+:::
+
+:::solution
+1+1=2.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- هر زوج اولیه و دوگان شدنی با شکاف صفر، گواه بهینگی است. از نامساوی کران.
+- بهای منابع u=(1,1)؟ 6+8=14.
+- مؤلفه دوم Aᵀu؟ 1+1=2.
+:::
+
+```cards
+- id: opt-ch4-l05-c1
+  kind: why
+  q: "هر زوج اولیه و دوگان شدنی با شکاف صفر، گواه بهینگی است."
+  a: "از نامساوی کران."
+- id: opt-ch4-l05-c2
+  kind: apply
+  q: "بهای منابع u=(1,1)؟"
+  a: "6+8=14."
+- id: opt-ch4-l05-c3
+  kind: apply
+  q: "مؤلفه دوم Aᵀu؟"
+  a: "1+1=2."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A Duality, slides 5.10–5.17](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- [Stanford EE364A Duality, slides 5.19–5.25](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- درس بعد: حساسیت مقدار بهینه و قیمت سایه.
+
+@@@ en
+title: "Linear programming duality and certificates"
+summary: "How do resource prices bound the maximum possible reward?"
+objectives: ["Derive LP dual.","Construct zero-gap certificate.","Check infeasibility witness."]
+@@@
+How do resource prices bound the maximum possible reward?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch4-l05-p1"
+prompt: "A feasible primal-dual pair with zero gap certifies optimality."
+explain: "From bound inequality."
+```
+
+:::reveal
+From bound inequality.
+:::
+::::
+
+## Intuition and exploration
+
+Reward-14 line reaches intersection of two boundaries; dual certificate rules out higher reward.
+
+:::stage
+```widget plot
+id: "opt-ch4-l05-s1"
+caption: "Reward-14 line reaches intersection of two boundaries; dual certificate rules out higher reward."
+alt: "Reward-14 line reaches intersection of two boundaries; dual certificate rules out higher reward."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For max cᵀx with Ax≤b,x≥0, minimize −cᵀx on D=R_+^n. L=−cᵀx+uᵀ(Ax−b); inf over x≥0 is −bᵀu if Aᵀu−c≥0, otherwise −∞. Negate to get dual min bᵀu with Aᵀu≥c,u≥0. For any feasible pair, $b^Tu-c^Tx=u^T(b-Ax)+x^T(A^Tu-c)\ge0$. Equality iff every nonnegative product vanishes. LP strong duality theorem: feasible primal with finite optimum has attained optima for both and equal values. We invoke theorem from source; equality certificate for example is independently proved. For infeasibility of Ax=b,x≥0, a vector v with Aᵀv≥0 and bᵀv<0 certifies contradiction since bᵀv=xᵀAᵀv≥0. Converse (Farkas lemma) is a theorem of alternatives, not proved by this argument alone.
+:::
+
+## Worked example
+
+::::example
+Chapter 1 resource model: c=(3,2), rows A=(1,1),(2,1), b=(6,8).
+
+:::solution
+1. u=(1,1), Aᵀu=(3,2)=c; dual feasible, value 14.
+2. x=(2,4), Ax=b; primal feasible reward 14. Gap zero.
+3. Infeasibility example: A=[1], b=−1; v=1, Aᵀv=1 and bᵀv=−1.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Dual of reward maximization is an upper bound; dual of negative-reward minimization is a lower bound. Keep sign convention.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch4-l05-q1"
+prompt: "Resource cost u=(1,1)?"
+explain: "6+8=14."
+```
+
+```quiz
+id: "opt-ch4-l05-q2"
+prompt: "Gap at x=(2,4)?"
+explain: "14−14=0."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch4-l05-q3"
+prompt: "Second component of Aᵀu?"
+explain: "1+1=2."
+```
+
+:::hint
+Sum rows of A.
+:::
+
+:::hint
+Read second component.
+:::
+
+:::solution
+1+1=2.
+:::
+::::
+
+## Active review
+
+:::summary
+- A feasible primal-dual pair with zero gap certifies optimality. From bound inequality.
+- Resource cost u=(1,1)? 6+8=14.
+- Second component of Aᵀu? 1+1=2.
+:::
+
+```cards
+- id: opt-ch4-l05-c1
+  q: "A feasible primal-dual pair with zero gap certifies optimality."
+  a: "From bound inequality."
+- id: opt-ch4-l05-c2
+  q: "Resource cost u=(1,1)?"
+  a: "6+8=14."
+- id: opt-ch4-l05-c3
+  q: "Second component of Aᵀu?"
+  a: "1+1=2."
+```
+
+## References and next steps
+
+- [Stanford EE364A Duality, slides 5.10–5.17](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- [Stanford EE364A Duality, slides 5.19–5.25](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- Next: Optimal-value sensitivity and shadow prices.
+
+@@@ lesson
+slug: "dual-sensitivity-and-shadow-prices"
+chapter: "ch4"
+minutes: 50
+source_ref: "Stanford EE364A Duality, slides 5.19–5.25"
+concepts: ["shadow-price","value-function","dual-sensitivity"]
+requires: ["kkt-conditions-and-complementary-slackness"]
+@@@
+@@@ fa
+title: "حساسیت مقدار بهینه و قیمت سایه"
+summary: "اگر بودجه قید را کمی تغییر دهیم، مقدار هدف بهینه چقدر تغییر می‌کند؟"
+objectives: ["کران حساسیت را استخراج کن.","مشتق مقدار بهینه را از ضریب بگیر.","محدوده تقریب خطی را مشخص کن."]
+@@@
+اگر بودجه قید را کمی تغییر دهیم، مقدار هدف بهینه چقدر تغییر می‌کند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch4-l06-p1"
+type: "tf"
+answer: false
+prompt: "قیمت سایه برای هر اندازه تغییر بودجه دقیقاً ثابت می‌ماند."
+explain: "مجموعه فعال می‌تواند عوض شود."
+```
+
+:::reveal
+مجموعه فعال می‌تواند عوض شود.
+:::
+::::
+
+## شهود و بررسی
+
+B را تغییر بده؛ خط قیمت سایه در B=2 مماس و کران پایین است.
+
+:::stage
+```widget plot
+id: "opt-ch4-l06-s1"
+fns: ["((4-x+abs(4-x))/2)^2","4-4*(x-2)"]
+x: [0,6]
+y: [-12,17]
+params: {"k":[0,6,0.1,2.1]}
+points: [["k","((4-k+abs(4-k))/2)^2","Value"],["k","4-4*(k-2)","Lower"]]
+caption: "B را تغییر بده؛ خط قیمت سایه در B=2 مماس و کران پایین است."
+alt: "B را تغییر بده؛ خط قیمت سایه در B=2 مماس و کران پایین است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+قیود را به g(x)≤u,h(x)=v تغییر بده و مقدار بهینه را P(u,v) بنام. با دوگان بهینه λ*,ν* برای u=v=0 و شکاف صفر، لاگرانژ جدید L−λ*ᵀu−ν*ᵀv است؛ ضعف دوگان می‌دهد $P(u,v)\ge P(0,0)-\lambda^{*T}u-\nu^{*T}v$. این یک کران سراسری است نه تقریب دقیق. اگر P در صفر در همسایگی باز متناهی و مشتق‌پذیر باشد، در هر جهت کوچک مثبت و منفی از کران بالا نتیجه می‌شود $\nabla_uP=-\lambda^*$ و $\nabla_vP=-\nu^*$؛ با تغییر علامت پارامتر یا هدف، علامت حساسیت تغییر می‌کند. در نقاط شکست ممکن است مشتق نباشد، و ضرایب دوگان نامنفرد شوند. واحد ضریب، واحد هدف بر واحد قید است. تغییر بزرگ می‌تواند مجموعه فعال را عوض کند؛ قیمت سایه را خطی تا هر بودجه تعمیم نده.
+:::
+
+## مثال حل‌شده
+
+::::example
+min (x−4)² با x≤B: P(B)=(max(4−B,0))².
+
+:::solution
+1. در B=2، λ*=4 و P'=−4. برای B=2.1، P=3.61؛ تقریب خطی 3.6.
+2. کران 4−4(.1)=3.6 برقرار؛ باقیمانده .01.
+3. در B=5، P=0 و λ=0؛ برون‌یابی قیمت اولیه دیگر دقیق نیست.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+λ مثبت برای قید ≤ در کمینه‌سازی به معنی مشتق منفی نسبت به شل‌کردن بودجه است، نه افزایش هزینه.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch4-l06-q1"
+type: "numeric"
+answer: -4
+tol: 0.000001
+prompt: "P'(2)؟"
+explain: "−2(4−2)=−4."
+```
+
+```quiz
+id: "opt-ch4-l06-q2"
+type: "numeric"
+answer: 3.61
+tol: 0.000001
+prompt: "P(2.1)؟"
+explain: "1.9²=3.61."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch4-l06-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "P(5)؟"
+explain: "x=4 شدنی است."
+```
+
+:::hint
+اگر B≥4، جواب بدون قید شدنی است.
+:::
+
+:::hint
+هزینه آن را حساب کن.
+:::
+
+:::solution
+x=4 شدنی است.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- قیمت سایه برای هر اندازه تغییر بودجه دقیقاً ثابت می‌ماند. مجموعه فعال می‌تواند عوض شود.
+- P'(2)؟ −2(4−2)=−4.
+- P(5)؟ x=4 شدنی است.
+:::
+
+```cards
+- id: opt-ch4-l06-c1
+  kind: why
+  q: "قیمت سایه برای هر اندازه تغییر بودجه دقیقاً ثابت می‌ماند."
+  a: "مجموعه فعال می‌تواند عوض شود."
+- id: opt-ch4-l06-c2
+  kind: apply
+  q: "P'(2)؟"
+  a: "−2(4−2)=−4."
+- id: opt-ch4-l06-c3
+  kind: apply
+  q: "P(5)؟"
+  a: "x=4 شدنی است."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A Duality, slides 5.19–5.25](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- درس بعد: تابع مزدوج محدب و نامساوی Fenchel–Young.
+
+@@@ en
+title: "Optimal-value sensitivity and shadow prices"
+summary: "How does changing a constraint budget affect optimal value?"
+objectives: ["Derive sensitivity bound.","Relate value derivative to multiplier.","Identify linear approximation limits."]
+@@@
+How does changing a constraint budget affect optimal value?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch4-l06-p1"
+prompt: "Shadow price stays exactly constant for any budget change."
+explain: "Active set can change."
+```
+
+:::reveal
+Active set can change.
+:::
+::::
+
+## Intuition and exploration
+
+Vary B; shadow-price line at B=2 is tangent and lower bound.
+
+:::stage
+```widget plot
+id: "opt-ch4-l06-s1"
+caption: "Vary B; shadow-price line at B=2 is tangent and lower bound."
+alt: "Vary B; shadow-price line at B=2 is tangent and lower bound."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Perturb constraints to g(x)≤u,h(x)=v and denote value P(u,v). With optimal dual λ*,ν* at u=v=0 and zero gap, perturbed Lagrangian is L−λ*ᵀu−ν*ᵀv; weak duality gives $P(u,v)\ge P(0,0)-\lambda^{*T}u-\nu^{*T}v$. This is a global lower bound, not an exact approximation. If P is finite and differentiable at zero in an open neighborhood, apply the bound to positive and negative directional increments to infer $\nabla_uP=-\lambda^*$ and $\nabla_vP=-\nu^*$; signs change with parameter or objective convention. At kinks derivatives may not exist and dual multipliers may be nonunique. Multiplier units are objective per constraint unit. Large changes can alter active sets; do not extrapolate shadow prices indefinitely.
+:::
+
+## Worked example
+
+::::example
+Minimize (x−4)² with x≤B: P(B)=(max(4−B,0))².
+
+:::solution
+1. At B=2, λ*=4 and P'=−4. At B=2.1, P=3.61; linear approximation 3.6.
+2. Bound 4−4(.1)=3.6 holds; remainder .01.
+3. At B=5, P=0 and λ=0; extrapolating original price is no longer accurate.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Positive λ for ≤ in minimization means negative derivative under relaxation, not increasing cost.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch4-l06-q1"
+prompt: "P'(2)?"
+explain: "−2(4−2)=−4."
+```
+
+```quiz
+id: "opt-ch4-l06-q2"
+prompt: "P(2.1)?"
+explain: "1.9²=3.61."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch4-l06-q3"
+prompt: "P(5)?"
+explain: "x=4 is feasible."
+```
+
+:::hint
+If B≥4 unconstrained solution is feasible.
+:::
+
+:::hint
+Compute its cost.
+:::
+
+:::solution
+x=4 is feasible.
+:::
+::::
+
+## Active review
+
+:::summary
+- Shadow price stays exactly constant for any budget change. Active set can change.
+- P'(2)? −2(4−2)=−4.
+- P(5)? x=4 is feasible.
+:::
+
+```cards
+- id: opt-ch4-l06-c1
+  q: "Shadow price stays exactly constant for any budget change."
+  a: "Active set can change."
+- id: opt-ch4-l06-c2
+  q: "P'(2)?"
+  a: "−2(4−2)=−4."
+- id: opt-ch4-l06-c3
+  q: "P(5)?"
+  a: "x=4 is feasible."
+```
+
+## References and next steps
+
+- [Stanford EE364A Duality, slides 5.19–5.25](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- Next: Convex conjugates and Fenchel–Young inequality.
+
+@@@ lesson
+slug: "convex-conjugates-and-fenchel-young"
+chapter: "ch4"
+minutes: 60
+source_ref: "Stanford EE364A Convex functions, slides 3.36–3.37; Stanford EE364A Duality, slides 5.2–5.6"
+concepts: ["convex-conjugate","fenchel-young-inequality","subgradient"]
+requires: ["lagrangian-dual-function-and-weak-duality","hessian-spectral-convexity-and-least-squares"]
+@@@
+@@@ fa
+title: "تابع مزدوج محدب و نامساوی Fenchel–Young"
+summary: "چگونه شیب یک تابع را به یک تابع جدید از شیب تبدیل کنیم؟"
+objectives: ["مزدوج را محاسبه کن.","Fenchel–Young را اثبات کن.","مزدوج را به تابع دوگان مرتبط کن."]
+@@@
+چگونه شیب یک تابع را به یک تابع جدید از شیب تبدیل کنیم؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch4-l07-p1"
+type: "tf"
+answer: false
+prompt: "مزدوج یک تابع محدب لزوماً همان تابع وارون است."
+explain: "تعریف sup متفاوت است."
+```
+
+:::reveal
+تعریف sup متفاوت است.
+:::
+::::
+
+## شهود و بررسی
+
+s=k را تغییر بده؛ رأس تابع s x−2x² مقدار مزدوج s²/8 را می‌دهد.
+
+:::stage
+```widget plot
+id: "opt-ch4-l07-s1"
+fns: ["k*x-2*x^2","k^2/8"]
+x: [-3,3]
+y: [-25,10]
+params: {"k":[-8,8,0.5,8]}
+points: [["k/4","k^2/8","Supremum"]]
+caption: "s=k را تغییر بده؛ رأس تابع s x−2x² مقدار مزدوج s²/8 را می‌دهد."
+alt: "s=k را تغییر بده؛ رأس تابع s x−2x² مقدار مزدوج s²/8 را می‌دهد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+مزدوج $f^*(s)=\sup_{x\in D}(s^Tx-f(x))$ است؛ sup توابع آفین در s، محدب حتی برای f نامحدب است و ممکن است +∞ شود. از تعریف، $f(x)+f^*(s)\ge s^Tx$ (Fenchel–Young). برای f محدب، برابری دقیقاً وقتی است که s زیرگرادیان f در x باشد: برای همه y∈D، $f(y)\ge f(x)+s^T(y-x)$؛ با جابه‌جایی دو طرف معادل بیشینه شدن عبارت مزدوج در x است. اگر f روی R^n هموار، زیرگرادیان یکتا ∇f است. برای f=.5xᵀHx، H SPD، تکمیل مربع یا حل Hx=s می‌دهد $f^*(s)=.5s^TH^{-1}s$. برای مسئله min f(x) با Ax=b، $q(\nu)=\inf_x(f(x)+\nu^T(Ax-b))=-f^*(-A^T\nu)-b^T\nu$، که رابطه مستقیم مزدوج و دوگان است. برای نرم ||x||، مزدوج نشانگر توپ نرم دوگان است: اگر ||s||_*≤1، sᵀx−||x||≤0 و در x=0 برابر صفر؛ اگر >1 جهت با مقدار مثبت را بزرگ کن تا sup بی‌نهایت شود.
+:::
+
+## مثال حل‌شده
+
+::::example
+f(x)=2x²؛ s=8.
+
+:::solution
+1. بیشینه 8x−2x² در x=2، مقدار 8، پس f*(8)=8.
+2. در x=2، f+f*=8+8=16=sx؛ در x=1، 2+8−8=2.
+3. برای f(x)=|x|، مزدوج در |s|≤1 صفر و بیرون آن +∞ است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+f* در این درس مزدوج تابع است؛ با نماد f(x*) برای مقدار بهینه اشتباه نشود. مزدوج وارون تابع نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch4-l07-q1"
+type: "numeric"
+answer: 8
+tol: 0.000001
+prompt: "f*(8)؟"
+explain: "8²/8=8."
+```
+
+```quiz
+id: "opt-ch4-l07-q2"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "نقطه برابری برای s=8؟"
+explain: "s/4=2."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch4-l07-q3"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "شکاف Fenchel–Young در x=1,s=8؟"
+explain: "2+8−8=2."
+```
+
+:::hint
+f*(s)=s²/8.
+:::
+
+:::hint
+عبارت f+f*−sx را حساب کن.
+:::
+
+:::solution
+2+8−8=2.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- مزدوج یک تابع محدب لزوماً همان تابع وارون است. تعریف sup متفاوت است.
+- f*(8)؟ 8²/8=8.
+- شکاف Fenchel–Young در x=1,s=8؟ 2+8−8=2.
+:::
+
+```cards
+- id: opt-ch4-l07-c1
+  kind: why
+  q: "مزدوج یک تابع محدب لزوماً همان تابع وارون است."
+  a: "تعریف sup متفاوت است."
+- id: opt-ch4-l07-c2
+  kind: apply
+  q: "f*(8)؟"
+  a: "8²/8=8."
+- id: opt-ch4-l07-c3
+  kind: apply
+  q: "شکاف Fenchel–Young در x=1,s=8؟"
+  a: "2+8−8=2."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A Convex functions, slides 3.36–3.37](https://web.stanford.edu/class/ee364a/lectures/functions.pdf)
+- [Stanford EE364A Duality, slides 5.2–5.6](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- درس بعد: گرادیان تصویری و مخروط نرمال.
+
+@@@ en
+title: "Convex conjugates and Fenchel–Young inequality"
+summary: "How can slopes of a function define a new function of slope?"
+objectives: ["Compute conjugate.","Prove Fenchel–Young.","Relate conjugate to dual function."]
+@@@
+How can slopes of a function define a new function of slope?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch4-l07-p1"
+prompt: "Conjugate of convex f is necessarily its inverse."
+explain: "Supremum definition differs."
+```
+
+:::reveal
+Supremum definition differs.
+:::
+::::
+
+## Intuition and exploration
+
+Vary s=k; vertex of s x−2x² yields conjugate s²/8.
+
+:::stage
+```widget plot
+id: "opt-ch4-l07-s1"
+caption: "Vary s=k; vertex of s x−2x² yields conjugate s²/8."
+alt: "Vary s=k; vertex of s x−2x² yields conjugate s²/8."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+The conjugate is $f^*(s)=\sup_{x\in D}(s^Tx-f(x))$; supremum of affine functions of s is convex even for nonconvex f, and can be +∞. Definition yields $f(x)+f^*(s)\ge s^Tx$ (Fenchel–Young). For convex f equality holds exactly when s is a subgradient at x: for all y∈D, $f(y)\ge f(x)+s^T(y-x)$; rearranging is equivalent to x maximizing the conjugate expression. For smooth f on R^n the subgradient is uniquely ∇f. For f=.5xᵀHx, SPD H, complete the square or solve Hx=s to obtain $f^*(s)=.5s^TH^{-1}s$. For min f(x) with Ax=b, $q(\nu)=\inf_x(f(x)+\nu^T(Ax-b))=-f^*(-A^T\nu)-b^T\nu$, linking conjugate and dual. For norm ||x||, conjugate is indicator of dual norm ball: if ||s||_*≤1, sᵀx−||x||≤0 with equality at zero; if >1 scale a direction giving positive expression to obtain infinite supremum.
+:::
+
+## Worked example
+
+::::example
+f(x)=2x²; s=8.
+
+:::solution
+1. Maximize 8x−2x² at x=2, value 8; f*(8)=8.
+2. At x=2, f+f*=8+8=16=sx; at x=1, 2+8−8=2.
+3. For f(x)=|x|, conjugate is zero for |s|≤1 and +∞ outside.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+f* denotes conjugate in this lesson, not optimal value f(x*). Conjugate is not function inverse.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch4-l07-q1"
+prompt: "f*(8)?"
+explain: "8²/8=8."
+```
+
+```quiz
+id: "opt-ch4-l07-q2"
+prompt: "Equality point for s=8?"
+explain: "s/4=2."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch4-l07-q3"
+prompt: "Fenchel–Young gap at x=1,s=8?"
+explain: "2+8−8=2."
+```
+
+:::hint
+f*(s)=s²/8.
+:::
+
+:::hint
+Compute f+f*−sx.
+:::
+
+:::solution
+2+8−8=2.
+:::
+::::
+
+## Active review
+
+:::summary
+- Conjugate of convex f is necessarily its inverse. Supremum definition differs.
+- f*(8)? 8²/8=8.
+- Fenchel–Young gap at x=1,s=8? 2+8−8=2.
+:::
+
+```cards
+- id: opt-ch4-l07-c1
+  q: "Conjugate of convex f is necessarily its inverse."
+  a: "Supremum definition differs."
+- id: opt-ch4-l07-c2
+  q: "f*(8)?"
+  a: "8²/8=8."
+- id: opt-ch4-l07-c3
+  q: "Fenchel–Young gap at x=1,s=8?"
+  a: "2+8−8=2."
+```
+
+## References and next steps
+
+- [Stanford EE364A Convex functions, slides 3.36–3.37](https://web.stanford.edu/class/ee364a/lectures/functions.pdf)
+- [Stanford EE364A Duality, slides 5.2–5.6](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- Next: Projected gradient and normal cones.
+
+@@@ lesson
+slug: "projected-gradient-and-normal-cones"
+chapter: "ch4"
+minutes: 60
+source_ref: "UW-Madison CS726 Lecture 15, §§1–2"
+concepts: ["euclidean-projection","normal-cone","projected-gradient","gradient-mapping"]
+requires: ["first-order-convex-optimality-and-global-minima","gradient-descent-and-descent-lemma","kkt-conditions-and-complementary-slackness"]
+@@@
+@@@ fa
+title: "گرادیان تصویری و مخروط نرمال"
+summary: "وقتی حرکت خلاف گرادیان از مجموعه شدنی خارج می‌شود چه کنیم؟"
+objectives: ["شرط بهینگی تصویر را استخراج کن.","نگاشت گرادیان را حساب کن.","کاهش PGD را اثبات کن."]
+@@@
+وقتی حرکت خلاف گرادیان از مجموعه شدنی خارج می‌شود چه کنیم؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch4-l08-p1"
+type: "tf"
+answer: false
+prompt: "در هر بهینه مقید نرم گرادیان عادی صفر است."
+explain: "مثال مرزی −4."
+```
+
+:::reveal
+مثال مرزی −4.
+:::
+::::
+
+## شهود و بررسی
+
+محور x تکرار جاری در [0,2] است. گام خام 2+.5x و تصویر همیشه 2 است؛ خط y=x نقطه ثابت را مشخص می‌کند.
+
+:::stage
+```widget plot
+id: "opt-ch4-l08-s1"
+fns: ["x-0.25*2*(x-4)","2","x"]
+x: [0,2]
+y: [0,3.2]
+params: {"k":[0,2,0.1,1]}
+points: [["k","k-0.25*2*(k-4)","Raw"],["k",2,"Projected"]]
+caption: "محور x تکرار جاری در [0,2] است. گام خام 2+.5x و تصویر همیشه 2 است؛ خط y=x نقطه ثابت را مشخص می‌کند."
+alt: "محور x تکرار جاری در [0,2] است. گام خام 2+.5x و تصویر همیشه 2 است؛ خط y=x نقطه ثابت را مشخص می‌کند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای C بسته، محدب، ناتهی، $P_C(z)=\arg\min_{y\in C}\|y-z\|²/2$ یکتا است: تابع قویاً محدب و coercive روی C. شرط بهینگی تصویر $(p-z)^T(y-p)\ge0$ برای هر y∈C. مخروط نرمال $N_C(p)=\{v:v^T(y-p)\le0\ \forall y\in C\}$؛ پس z−p∈N_C(p). PGD: $x^+=P_C(x-\alpha\nabla f(x))$ و $G_\alpha(x)=(x-x^+)/\alpha$. نقطه ثابت iff −∇f(x)∈N_C(x)، و در مسئله محدب معادل کمینه سراسری. برای d=x⁺−x، از شرط تصویر با y=x شدنی داریم $g^Td\le-\|d\|²/\alpha$. لم کاهش برای f هموار L نتیجه می‌دهد $f(x^+)\le f(x)-(1/\alpha-L/2)\|d\|²$؛ α≤1/L کاهش دست‌کم α||G||²/2. اگر C جعبه باشد تصویر مؤلفه‌ای clip است؛ برای کره اقلیدسی مرکز صفر شعاع r>0، تصویر z اگر داخل و r z/||z|| اگر خارج است. برای قیدهای عمومی، clipping مؤلفه‌ای کافی نیست. برای f محدب و کمینه حاصل‌شده و α=1/L، با ترکیب کران مماس، لم کاهش و شرط تصویر با y=x*، همان کران تلسکوپی $f(x_k)-f^*\le L\|x_0-x^*\|²/(2k)$ حاصل می‌شود؛ به شرط x₀ شدنی.
+:::
+
+## مثال حل‌شده
+
+::::example
+f=(x−4)²، C=[0,2]، α=.25، x₀=0.
+
+:::solution
+1. گام خام 0−.25(−8)=2، تصویر 2.
+2. در x=2، گام خام 3، تصویر 2؛ G=0 ولی گرادیان −4.
+3. گواه مخروط نرمال: −g=4 و برای هر y≤2، 4(y−2)≤0.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+نرم گرادیان معمولی در بهینه مرزی ممکن است بزرگ باشد؛ نگاشت گرادیان و شدنی بودن را بررسی کن.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch4-l08-q1"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "x₁ از x₀=0؟"
+explain: "تصویر 2."
+```
+
+```quiz
+id: "opt-ch4-l08-q2"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "G در x=2؟"
+explain: "(2−2)/.25=0."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch4-l08-q3"
+type: "numeric"
+answer: 3
+tol: 0.000001
+prompt: "گام خام از x=2؟"
+explain: "2+.25×4=3."
+```
+
+:::hint
+g=2(x−4).
+:::
+
+:::hint
+گام خام x−αg است.
+:::
+
+:::solution
+2+.25×4=3.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- در هر بهینه مقید نرم گرادیان عادی صفر است. مثال مرزی −4.
+- x₁ از x₀=0؟ تصویر 2.
+- گام خام از x=2؟ 2+.25×4=3.
+:::
+
+```cards
+- id: opt-ch4-l08-c1
+  kind: why
+  q: "در هر بهینه مقید نرم گرادیان عادی صفر است."
+  a: "مثال مرزی −4."
+- id: opt-ch4-l08-c2
+  kind: apply
+  q: "x₁ از x₀=0؟"
+  a: "تصویر 2."
+- id: opt-ch4-l08-c3
+  kind: apply
+  q: "گام خام از x=2؟"
+  a: "2+.25×4=3."
+```
+
+## منابع و ادامه
+
+- [UW-Madison CS726 Lecture 15, §§1–2](https://pages.cs.wisc.edu/~yudongchen/cs726_sp24/Lecture_15_projected_gradient.pdf)
+- درس بعد: آزمایشگاه حل مقید و اعتبارسنجی KKT.
+
+@@@ en
+title: "Projected gradient and normal cones"
+summary: "What if moving against the gradient leaves the feasible set?"
+objectives: ["Derive projection optimality.","Compute gradient mapping.","Prove PGD decrease."]
+@@@
+What if moving against the gradient leaves the feasible set?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch4-l08-p1"
+prompt: "Raw gradient norm is zero at every constrained optimum."
+explain: "Boundary example −4."
+```
+
+:::reveal
+Boundary example −4.
+:::
+::::
+
+## Intuition and exploration
+
+Horizontal axis is current iterate in [0,2]. Raw step is 2+.5x and projection always 2; y=x identifies fixed point.
+
+:::stage
+```widget plot
+id: "opt-ch4-l08-s1"
+caption: "Horizontal axis is current iterate in [0,2]. Raw step is 2+.5x and projection always 2; y=x identifies fixed point."
+alt: "Horizontal axis is current iterate in [0,2]. Raw step is 2+.5x and projection always 2; y=x identifies fixed point."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For nonempty closed convex C, $P_C(z)=\arg\min_{y\in C}\|y-z\|²/2$ is unique: objective strongly convex and coercive on C. Projection optimality is $(p-z)^T(y-p)\ge0$ for every y∈C. Normal cone $N_C(p)=\{v:v^T(y-p)\le0\ \forall y\in C\}$, so z−p∈N_C(p). PGD: $x^+=P_C(x-\alpha\nabla f(x))$, $G_\alpha(x)=(x-x^+)/\alpha$. Fixed point iff −∇f(x)∈N_C(x), equivalent to global minimum in convex problem. With d=x⁺−x, projection condition at feasible y=x yields $g^Td\le-\|d\|²/\alpha$. Descent lemma for L-smooth f gives $f(x^+)\le f(x)-(1/\alpha-L/2)\|d\|²$; α≤1/L yields decrease at least α||G||²/2. Box projection is coordinatewise clipping; Euclidean ball centered at zero with r>0 projects to z if inside, else r z/||z||. General constraints need more than clipping. For convex f with attained minimum and α=1/L, combining tangent inequality, descent lemma and projection condition with y=x* gives telescoping bound $f(x_k)-f^*\le L\|x_0-x^*\|²/(2k)$ for feasible x₀.
+:::
+
+## Worked example
+
+::::example
+f=(x−4)², C=[0,2], α=.25,x₀=0.
+
+:::solution
+1. Raw step 0−.25(−8)=2, projection 2.
+2. At x=2 raw step 3, projection 2; G=0 but gradient −4.
+3. Normal cone certificate: −g=4 and for every y≤2, 4(y−2)≤0.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Raw gradient norm can be large at boundary optimum; check gradient mapping and feasibility.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch4-l08-q1"
+prompt: "x₁ from x₀=0?"
+explain: "Projection 2."
+```
+
+```quiz
+id: "opt-ch4-l08-q2"
+prompt: "G at x=2?"
+explain: "(2−2)/.25=0."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch4-l08-q3"
+prompt: "Raw step from x=2?"
+explain: "2+.25×4=3."
+```
+
+:::hint
+g=2(x−4).
+:::
+
+:::hint
+Raw step x−αg.
+:::
+
+:::solution
+2+.25×4=3.
+:::
+::::
+
+## Active review
+
+:::summary
+- Raw gradient norm is zero at every constrained optimum. Boundary example −4.
+- x₁ from x₀=0? Projection 2.
+- Raw step from x=2? 2+.25×4=3.
+:::
+
+```cards
+- id: opt-ch4-l08-c1
+  q: "Raw gradient norm is zero at every constrained optimum."
+  a: "Boundary example −4."
+- id: opt-ch4-l08-c2
+  q: "x₁ from x₀=0?"
+  a: "Projection 2."
+- id: opt-ch4-l08-c3
+  q: "Raw step from x=2?"
+  a: "2+.25×4=3."
+```
+
+## References and next steps
+
+- [UW-Madison CS726 Lecture 15, §§1–2](https://pages.cs.wisc.edu/~yudongchen/cs726_sp24/Lecture_15_projected_gradient.pdf)
+- Next: Constrained optimization and KKT validation laboratory.
+
+@@@ lesson
+slug: "constrained-optimization-and-kkt-laboratory"
+chapter: "ch4"
+kind: "lab"
+minutes: 70
+source_ref: "Stanford EE364A Duality, slides 5.2–5.6; Stanford EE364A Duality, slides 5.10–5.17; Stanford EE364A Duality, slides 5.19–5.25; UW-Madison CS726 Lecture 15, §§1–2; SciPy minimize"
+concepts: ["kkt-conditions","duality-gap","gradient-mapping","stationarity-residual"]
+requires: ["linear-programming-duality-and-certificates","dual-sensitivity-and-shadow-prices","convex-conjugates-and-fenchel-young","projected-gradient-and-normal-cones"]
+@@@
+@@@ fa
+title: "آزمایشگاه حل مقید و اعتبارسنجی KKT"
+summary: "چگونه خروجی حل‌کننده را به یک گواه قابل بررسی تبدیل کنیم؟"
+objectives: ["حل مقید را بازتولید کن.","مانده‌های KKT و شکاف را جدا بررسی کن.","تست شکست و محدودیت را گزارش کن."]
+@@@
+چگونه خروجی حل‌کننده را به یک گواه قابل بررسی تبدیل کنیم؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch4-l09-p1"
+type: "tf"
+answer: false
+prompt: "SLSQP در هر مسئله نامحدب، کمینه سراسری را تضمین می‌کند."
+explain: "تضمین عمومی نیست."
+```
+
+:::reveal
+تضمین عمومی نیست.
+:::
+::::
+
+## شهود و بررسی
+
+جدول اجرا را با گواه مستقل و کد مقایسه کن.
+
+| مدل | جواب | گواه |
+|---|---|---|
+| برابری | (4,2) | هزینه 24 |
+| نامساوی | x≈2 | شکاف < 4e−13 |
+| LP | (2,4) | شکاف صفر |
+| PGD | x=2 | G=0 |
+
+## تعریف و استدلال
+
+:::definition
+در آزمایش مستقل، ابتدا دستگاه بلوکی برابری برای x²+2y² با x+y=6 حل می‌شود و جواب (4,2,−8) و مانده دستگاه با مرجع تحلیلی کنترل می‌شود. سپس SciPy SLSQP برای min (x−4)² با x≤2: API قید ineq را به صورت 2−x≥0 می‌خواهد، در تحلیل ما g=x−2≤0 است. λ=4 از حل تحلیلی آمده، نه از ادعای خروجی خودکار multiplier کتابخانه. مانده‌های اولیه، دوگان، ایستایی، مکملی و شکاف جدا کنترل می‌شوند. برای مدل منابع، linprog هر دو مدل اولیه و دوگان را مستقل حل می‌کند؛ علامت هدف اولیه منفی و هدف دوگان مثبت است. برای PGD با α=.25، معیار توقف ||G|| و نه ||g|| است. دو مثال Slater و شکاف نامحدب به‌صورت تحلیلی و چند مقدار عددی نشان داده می‌شوند؛ نمونه‌گیری اثبات عمومی نیست. در گزارش نسخه‌ها، مقیاس مسئله و تلرانس را مشخص کن؛ هیچ ادعای سرعت یا بهینگی همه مدل‌های نامحدب نداریم.
+:::
+
+## مثال حل‌شده
+
+::::example
+اجرای ثبت‌شده: دستگاه برابری x=4,y=2,ν=−8، هزینه 24.
+
+:::solution
+1. SLSQP: x≈1.9999999999999112، هزینه≈4؛ بزرگ‌ترین مانده بررسی‌شده ≈3.553e−13.
+2. LP: x=(2,4)، u=(1,1)، شکاف صفر. PGD: یک به‌روزرسانی، G=0 و g=−4.
+3. برای مثال فقدان Slater، q در λ=1,10,100 برابر −.25،−.025،−.0025؛ شکاف مثال نامحدب 1. همه assertionها موفق.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+success حل‌کننده با گواه تحلیلی یکی نیست؛ مانده کوچک برای یک مدل با واحد مشخص، آستانه جهانی نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch4-l09-q1"
+type: "numeric"
+answer: 24
+tol: 0.000001
+prompt: "هزینه مدل برابری؟"
+explain: "16+8=24."
+```
+
+```quiz
+id: "opt-ch4-l09-q2"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "شکاف LP ثبت‌شده؟"
+explain: "14−14=0."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch4-l09-q3"
+type: "numeric"
+answer: -4
+tol: 0.000001
+prompt: "گرادیان خام در جواب PGD؟"
+explain: "2(2−4)=−4."
+```
+
+:::hint
+از جواب x=2 استفاده کن.
+:::
+
+:::hint
+مشتق 2(x−4) را بخوان.
+:::
+
+:::solution
+2(2−4)=−4.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- SLSQP در هر مسئله نامحدب، کمینه سراسری را تضمین می‌کند. تضمین عمومی نیست.
+- هزینه مدل برابری؟ 16+8=24.
+- گرادیان خام در جواب PGD؟ 2(2−4)=−4.
+:::
+
+```cards
+- id: opt-ch4-l09-c1
+  kind: why
+  q: "SLSQP در هر مسئله نامحدب، کمینه سراسری را تضمین می‌کند."
+  a: "تضمین عمومی نیست."
+- id: opt-ch4-l09-c2
+  kind: apply
+  q: "هزینه مدل برابری؟"
+  a: "16+8=24."
+- id: opt-ch4-l09-c3
+  kind: apply
+  q: "گرادیان خام در جواب PGD؟"
+  a: "2(2−4)=−4."
+```
+
+## منابع و ادامه
+
+- [Stanford EE364A Duality, slides 5.2–5.6](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- [Stanford EE364A Duality, slides 5.10–5.17](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- [Stanford EE364A Duality, slides 5.19–5.25](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- [UW-Madison CS726 Lecture 15, §§1–2](https://pages.cs.wisc.edu/~yudongchen/cs726_sp24/Lecture_15_projected_gradient.pdf)
+- [SciPy minimize](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html)
+- آزمایشگاه: `labs/CH04-KKT.py` و راهنمای `labs/CH04-KKT.md`.
+- درس بعد: فصل ۵: روش‌های تصادفی و عددی.
+
+@@@ en
+title: "Constrained optimization and KKT validation laboratory"
+summary: "How can solver output become a verifiable certificate?"
+objectives: ["Reproduce constrained solves.","Check KKT residuals and gap separately.","Report failure examples and limitations."]
+@@@
+How can solver output become a verifiable certificate?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch4-l09-p1"
+prompt: "SLSQP guarantees global minima for all nonconvex problems."
+explain: "No universal guarantee."
+```
+
+:::reveal
+No universal guarantee.
+:::
+::::
+
+## Intuition and exploration
+
+Compare recorded results to independent certificates and code.
+
+| Model | Solution | Certificate |
+|---|---|---|
+| Equality | (4,2) | cost 24 |
+| Inequality | x≈2 | gap < 4e−13 |
+| LP | (2,4) | zero gap |
+| PGD | x=2 | G=0 |
+
+## Definition and reasoning
+
+:::definition
+In standalone lab first solve equality block system for x²+2y² with x+y=6 and check (4,2,−8) and linear residual against analytic reference. Then SciPy SLSQP for min (x−4)² with x≤2: API ineq uses 2−x≥0, whereas our analysis uses g=x−2≤0. λ=4 comes from analytic solution, not a claimed automatic multiplier output. Independently check primal, dual, stationarity, complementarity and gap residuals. For resource LP, linprog solves primal and dual separately; primal solver objective is negated, dual objective positive. PGD with α=.25 stops using ||G|| rather than ||g||. Slater and nonconvex gap examples have analytic arguments and selected numerical values; sampling is not a general proof. Record versions, problem scale and tolerance; no runtime or universal nonconvex global-optimality claim.
+:::
+
+## Worked example
+
+::::example
+Recorded equality solve x=4,y=2,ν=−8, cost 24.
+
+:::solution
+1. SLSQP: x≈1.9999999999999112, cost≈4; largest checked residual ≈3.553e−13.
+2. LP: x=(2,4),u=(1,1), gap zero. PGD: one update, G=0 and g=−4.
+3. Slater-failure example q at λ=1,10,100 equals −.25,−.025,−.0025; nonconvex gap 1. All assertions passed.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Solver success is not an analytic certificate; small residual for one model and units is not a universal threshold.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch4-l09-q1"
+prompt: "Equality model cost?"
+explain: "16+8=24."
+```
+
+```quiz
+id: "opt-ch4-l09-q2"
+prompt: "Recorded LP gap?"
+explain: "14−14=0."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch4-l09-q3"
+prompt: "Raw gradient at PGD optimum?"
+explain: "2(2−4)=−4."
+```
+
+:::hint
+Use x=2.
+:::
+
+:::hint
+Read derivative 2(x−4).
+:::
+
+:::solution
+2(2−4)=−4.
+:::
+::::
+
+## Active review
+
+:::summary
+- SLSQP guarantees global minima for all nonconvex problems. No universal guarantee.
+- Equality model cost? 16+8=24.
+- Raw gradient at PGD optimum? 2(2−4)=−4.
+:::
+
+```cards
+- id: opt-ch4-l09-c1
+  q: "SLSQP guarantees global minima for all nonconvex problems."
+  a: "No universal guarantee."
+- id: opt-ch4-l09-c2
+  q: "Equality model cost?"
+  a: "16+8=24."
+- id: opt-ch4-l09-c3
+  q: "Raw gradient at PGD optimum?"
+  a: "2(2−4)=−4."
+```
+
+## References and next steps
+
+- [Stanford EE364A Duality, slides 5.2–5.6](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- [Stanford EE364A Duality, slides 5.10–5.17](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- [Stanford EE364A Duality, slides 5.19–5.25](https://web.stanford.edu/class/ee364a/lectures/duality.pdf)
+- [UW-Madison CS726 Lecture 15, §§1–2](https://pages.cs.wisc.edu/~yudongchen/cs726_sp24/Lecture_15_projected_gradient.pdf)
+- [SciPy minimize](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html)
+- Lab: `labs/CH04-KKT.py` and guide `labs/CH04-KKT.md`.
+- Next: Chapter 5: Stochastic and numerical methods.
+
