@@ -2664,3 +2664,525 @@ Huffman merges the two lightest nodes; the exchange lemma establishes existence 
 Glossary: greedy algorithm; priority queue; sibling leaves; weighted path length.
 Sources inspected: [MIT 6.046J, Spring 2012, Lecture 19, §19.2.2, pp. 6–7](https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2012/388115265a456321c4a5d19dc9e05281_MIT6_046JS12_lec19.pdf) (both pages' text and page 6 image inspected; page 7 image inaccessible); [Stanford EE274, Huffman coding](https://stanforddatacompressionclass.github.io/notes/lossless_iid/huffman.html), construction, necessary conditions and decoding. The example, figure, detailed exchange cases and lab are independently authored.
 Next: AEP and Typicality.
+
+@@@ lesson
+slug: aep-and-typicality
+chapter: coding-and-channels
+minutes: 60
+source_ref: "Stanford EE276 lecture 3 (2024), sections 1.1–1.3; Stanford EE274 AEP"
+concepts: [aep, weak-typical-set, fixed-rate-source-coding, block-error-probability, block-coding]
+requires: [shannon-coding-and-entropy-bound]
+@@@
+@@@ fa
+title: خاصیت هم‌تقسیمی مجانبی و مجموعه‌های نوعی
+summary: "قانون اعداد بزرگ، مجموعه نوعی، کران اندازه و فشرده‌سازی ثابت‌نرخ"
+objectives:
+  - "AEP را از قانون ضعیف اعداد بزرگ اثبات کنید."
+  - "احتمال و اندازه مجموعه نوعی را جداگانه کران‌بندی کنید."
+  - "امکان‌پذیری و عکس قضیه کدگذاری ثابت‌نرخ را توضیح دهید."
+  - "مثال برنولی و تفاوت خطای صفر با خطای رو به صفر را تحلیل کنید."
+@@@
+## ۱. چرا بلوک‌های بلند فشرده‌پذیرند؟
+در درس شانون، کد بلوکی هزینه متوسط را به آنتروپی نزدیک کرد. اینجا مسئله متفاوت است: اگر همه بلوک‌ها با تعداد بیت ثابت فرستاده شوند و احتمال خطای کوچکی قابل قبول باشد، چه نرخی ممکن است؟ فرض کنید نمادهای منبع $X_1,\ldots,X_n$ مستقل و هم‌توزیع (IID)، از الفبای متناهی با پشتیبان مثبت $\mathcal X$ و اندازه r هستند. $H=H(X)$ بر حسب بیت بر نماد است. طول بلوک و توزیع برای دو طرف معلوم و کانال بی‌خطاست. پیش‌نیاز: احتمال، لگاریتم، امید، واریانس، قانون اعداد بزرگ، آنتروپی و کدگذاری بلوکی. این درس درباره نوعی بودن ضعیف است؛ نوعی بودن قوی (فراوانی تک‌تک نمادها)، نوعی بودن مشترک و منابع وابسته خارج از اثبات فعلی‌اند.
+:::predict[پیش‌بینی]
+```quiz
+{
+  "id": "ch5-l05-q1",
+  "type": "mcq",
+  "prompt": "برای سکه با احتمال یک برابر 0.25، آیا محتمل‌ترین رشته (همه صفر) الزاماً عضو مجموعه نوعی بلند است؟",
+  "choices": [
+    "بله",
+    "خیر؛ نوعی بودن به اطلاعات متوسط مربوط است",
+    "فقط اگر n زوج باشد"
+  ],
+  "explain": "اطلاعات متوسط همه صفر حدود 0.415 است، نه آنتروپی 0.811.",
+  "answer": 1
+}
+```
+:::reveal
+محتمل‌ترین رشته لزوماً نماینده رفتار معمول یک بلوک تصادفی نیست.
+:::
+:::
+## ۲. قضیه AEP و اثبات آن
+:::definition[اطلاعات متوسط بلوک]
+برای رشته $x^n=(x_1,\ldots,x_n)$ داریم $P(x^n)=\prod_i p(x_i)$. اطلاعات متوسط آن
+$$J_n(x^n)=-\frac1n\log_2 P(x^n)=\frac1n\sum_{i=1}^n[-\log_2 p(x_i)].$$
+برای نمونه تصادفی، $Z_i=-\log_2 p(X_i)$ نیز IID است، $E Z_i=H$ و به دلیل پشتیبان مثبت متناهی واریانس $\sigma^2$ متناهی دارد. نمادهای احتمال صفر را خارج از پشتیبان بگیرید؛ لگاریتم صفر برای رشته ناممکن در این تعریف استفاده نمی‌شود.
+:::
+:::theorem[خاصیت هم‌تقسیمی مجانبی]
+برای هر $\epsilon>0$، $J_n(X^n)\to H$ در احتمال؛ یعنی $\Pr(|J_n-H|>\epsilon)\to0$.
+:::
+:::proof[قانون ضعیف اعداد بزرگ]
+میانگین Z_i امید H و به علت استقلال واریانس $\sigma^2/n$ دارد. از نامساوی چبیشف:
+$$\Pr(|J_n-H|>\epsilon)\le\min(1,\sigma^2/(n\epsilon^2)).$$
+برای ε ثابت، سمت راست به صفر می‌رود. این اثبات همگرایی در احتمال است؛ از آن یکنواختی در تمام رشته‌ها یا تضمین دقیق در n متناهی نتیجه نمی‌گیریم. در منبع قطعی یا یکنواخت، واریانس صفر و اطلاعات متوسط دقیقاً H است.
+:::
+```quiz
+{
+  "id": "ch5-l05-q4",
+  "type": "numeric",
+  "prompt": "اگر واریانس اطلاعات خود 0.25، n=100 و ε=0.25 باشد، کران چبیشف خطا چیست؟",
+  "explain": "0.25/(100×0.25²)=0.04.",
+  "answer": 0.04,
+  "tol": 0.000001
+}
+```
+
+## ۳. مجموعه نوعی و کران اندازه
+:::definition[مجموعه نوعی ضعیف]
+$$T_{n,\epsilon}=\{x^n\in\mathcal X^n:|J_n(x^n)-H|\le\epsilon\}.$$
+با گرفتن توان پایه دو، برای هر عضو:
+$$2^{-n(H+\epsilon)}\le P(x^n)\le 2^{-n(H-\epsilon)}.$$
+:::
+:::proof[جرم احتمال و تعداد اعضا]
+بگذارید $a_n=P(T_{n,\epsilon})$ و $M_n=|T_{n,\epsilon}|$. طبق AEP برای ε ثابت، $a_n\to1$. جمع احتمال‌های تک‌عضو در کران‌های بالا می‌دهد:
+$$M_n2^{-n(H+\epsilon)}\le a_n\le M_n2^{-n(H-\epsilon)}.$$
+بنابراین برای همه n،
+$$a_n2^{n(H-\epsilon)}\le M_n\le a_n2^{n(H+\epsilon)}\le2^{n(H+\epsilon)}.$$
+اگر δ بین صفر و یک باشد، برای n به‌اندازه کافی بزرگ $a_n\ge1-\delta$، و کران پایین $(1-\delta)2^{n(H-\epsilon)}$ برقرار است. ε تلرانس اطلاعات و δ بودجه احتمال خطا هستند؛ لازم نیست برابر باشند.
+:::
+تعبیر «تقریباً $2^{nH}$ رشته» در مقیاس نمایی و با ε کوچک است، نه نسبت دقیق یک یا برابری احتمال‌ها. اگر $H+\epsilon<\log_2 r$، سهم تعداد اعضا از کل $r^n$ حداکثر $2^{-n(\log_2 r-H-\epsilon)}$ و رو به صفر است. در منبع یکنواخت H=log₂r و همه رشته‌ها نوعی‌اند.
+```quiz
+{
+  "id": "ch5-l05-q3",
+  "type": "tf",
+  "prompt": "برای هر n، همه رشته‌های نوعی دقیقاً احتمال یکسان دارند.",
+  "explain": "کران نمایی داریم، نه برابری دقیق احتمال‌ها.",
+  "answer": false
+}
+```
+
+```quiz
+{
+  "id": "ch5-l05-q5",
+  "type": "mcq",
+  "prompt": "برای منبع یکنواخت دودویی، اندازه مجموعه نوعی با ε>0 چیست؟",
+  "choices": [
+    "صفر",
+    "تقریباً n",
+    "2^n"
+  ],
+  "explain": "اطلاعات متوسط هر رشته دقیقاً یک بیت است.",
+  "answer": 2
+}
+```
+
+## ۴. مثال برنولی: جرم احتمال در برابر شمارش
+:::example[سکه نامتوازن]
+برای $p(1)=1/4$ و $p(0)=3/4$، $H\approx0.811278$ بیت است. اگر رشته k عدد یک داشته باشد،
+$$J_n=-(k/n)\log_2(1/4)-(1-k/n)\log_2(3/4),\quad J_n-H=(k/n-1/4)\log_2 3.$$
+با ε=0.25 و n=4، تنها k=1 مجاز است. چهار رشته 1000، 0100، 0010، 0001 هرکدام احتمال 27/256 دارند؛ جرم کل 27/64=0.421875 است، ولی سهم تعداد 4/16=0.25. کوچک بودن n می‌تواند احتمال نوعی بودن را بسیار کمتر از یک کند.
+:::
+برای n دلخواه تعداد رشته‌های هر k برابر $\binom nk$ و جرم آن برابر $\binom nk p^k(1-p)^{n-k}$ است. با جمع روی kهای مجاز، اندازه و جرم مجموعه را جدا محاسبه می‌کنیم. نمودار زیر داده‌های محاسباتی همین مدل است؛ نتیجه تجربی یک حسگر واقعی نیست.
+```chart
+{
+  "id": "ch5-l05-ch1",
+  "kind": "line",
+  "x": [
+    "4",
+    "8",
+    "16",
+    "32",
+    "64",
+    "128"
+  ],
+  "series": [
+    {
+      "name": "جرم احتمال",
+      "values": [
+        0.421875,
+        0.78607178,
+        0.85696631,
+        0.97742746,
+        0.99764517,
+        0.99996324
+      ]
+    },
+    {
+      "name": "سهم تعداد رشته‌ها",
+      "values": [
+        0.25,
+        0.359375,
+        0.22698975,
+        0.18854267,
+        0.08432146,
+        0.02081914
+      ]
+    }
+  ],
+  "y": {
+    "min": 0,
+    "max": 1
+  },
+  "caption": "جمع‌های دوجمله‌ای برای p=1/4 و ε=0.25؛ نقاط نمونه، نه ادعای یکنواختی روند",
+  "alt": "احتمال مجموعه نوعی افزایش می‌یابد و سهم تعداد رشته‌ها کوچک می‌شود؛ نوسان در n متناهی ممکن است."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l05-q2",
+  "type": "numeric",
+  "prompt": "در چهار پرتاب مستقل با p=1/4، احتمال دقیقاً یک عدد یک چیست؟",
+  "explain": "4×(1/4)×(3/4)^3=27/64.",
+  "answer": 0.421875,
+  "tol": 0.000001
+}
+```
+
+فعالیت: n را از :num[16]{#aepn min=4 max=256 step=4} تغییر دهید. برای این منبع $\sigma^2=p(1-p)(\log_2 3)^2$؛ کران چبیشف خطا :out{e="min(1,7.536318386077/aepn)" digits=5} است. پیش‌بینی کنید با چهار برابر شدن n، کران غیر اشباع چه تغییری دارد. برای بازنشانی 16 را وارد کنید؛ در حالت بدون تعامل از $\min(1,7.536318386077/n)$ استفاده کنید. این کران الزاماً احتمال واقعی نیست و جرم مجموعه در n متناهی لزوماً یکنواخت افزایش نمی‌یابد.
+## ۵. قضیه فشرده‌سازی ثابت‌نرخ: امکان‌پذیری
+:::theorem[نرخ بالاتر از آنتروپی]
+اگر R>H، برای n به‌اندازه کافی بزرگ کد ثابت با حداکثر $\lfloor nR\rfloor$ بیت بر بلوک و احتمال خطای رو به صفر وجود دارد.
+:::
+:::proof[شماره‌گذاری مجموعه نوعی]
+ε را طوری انتخاب کنید که $0<\epsilon<R-H$. برای n بزرگ، $n(H+\epsilon)\le\lfloor nR\rfloor$. پس $M_n\le2^{\lfloor nR\rfloor}$. رشته‌های نوعی را با شاخص‌های متمایز در یک جدول مشترک شماره‌گذاری کنید. اگر رشته خارج از مجموعه باشد، یک شاخص دلخواه ارسال کنید؛ گیرنده شاخص را به رشته متناظر (یا خروجی پیش‌فرض) تبدیل می‌کند. تمام رشته‌های نوعی صحیح بازیابی می‌شوند، بنابراین $P_e\le1-a_n\to0$. وقتی مجموعه تهی است، طرح پیش‌فرض کافی است؛ در n بزرگ مجموعه غیرتهی می‌شود.
+:::
+برای مثال چهار رشته نوعی درس را با شاخص‌های دو بیتی شماره‌گذاری کنید. این نمونه در n=4 نرخ 0.5 بیت بر نماد دارد ولی احتمال خطای آن 37/64 است، پس قانون مجانبی را نقض نمی‌کند.
+::::exercise[شاخص و خطا]
+در همین نمونه چهار رشته نوعی، کمترین طول ثابت شاخص را پیدا کنید.
+```quiz
+{
+  "id": "ch5-l05-q7",
+  "type": "mcq",
+  "prompt": "در نمونه n=4، p=1/4، ε=0.25، برای شماره‌گذاری چهار رشته نوعی چند بیت نیاز است؟",
+  "choices": [
+    "یک",
+    "دو",
+    "چهار"
+  ],
+  "explain": "چهار شاخص با دو بیت نمایش داده می‌شوند؛ سایر رشته‌ها الزاماً درست بازیابی نمی‌شوند.",
+  "answer": 1
+}
+```
+:::hint
+تعداد الگوهای شاخص b بیتی برابر 2 به توان b است.
+:::
+:::hint
+چهار رشته نوعی و دوازده رشته دیگر داریم.
+:::
+:::solution
+1. دو بیت چهار شاخص می‌سازد.
+2. همه رشته‌های نوعی بازیابی می‌شوند.
+3. با استفاده از تمام شاخص‌ها برای همین چهار رشته، هیچ رشته غیرنوعی درست بازیابی نمی‌شود و احتمال خطا 37/64 است.
+:::
+::::
+## ۶. عکس قضیه و تفاوت با کد بدون خطا
+:::proof[نرخ کمتر از آنتروپی]
+فرض کنید $0\le R<H$ و کد ثابت با حداکثر $2^{\lfloor nR\rfloor}$ پیام خروجی داریم. مجموعه B_n رشته‌هایی است که درست بازیابی می‌شوند. هر خروجی رمزگشا حداکثر یک رشته درست دارد، پس $|B_n|\le2^{nR}$. ε را بین صفر و $H-R$ بگیرید. با تقسیم B_n به بخش نوعی و غیرنوعی:
+$$P(B_n)\le |B_n|2^{-n(H-\epsilon)}+P(T_{n,\epsilon}^c)\le2^{-n(H-R-\epsilon)}+1-a_n.$$
+هر دو جمله به صفر می‌روند؛ در نتیجه احتمال موفقیت به صفر و خطا به یک میل می‌کند. این عکس برای R<H است و در R=H به‌تنهایی نتیجه‌ای درباره خطای رو به صفر نمی‌دهد.
+:::
+```quiz
+{
+  "id": "ch5-l05-q6",
+  "type": "mcq",
+  "prompt": "برای R<H، احتمال موفقیت بهترین کد ثابت با حداکثر 2^{nR} پیام خروجی در حد چه می‌شود؟",
+  "choices": [
+    "صفر",
+    "یک",
+    "همواره 1/2"
+  ],
+  "explain": "مجموعه رشته‌های درست رمزگشایی‌شده اندازه نمایی کمتر از مقیاس آنتروپی دارد.",
+  "answer": 0
+}
+```
+
+:::pitfall[خطای رو به صفر با خطای صفر یکسان نیست]
+برای نمایش تمام $r^n$ رشته پشتیبان بدون خطا در طول ثابت، حداقل $\lceil n\log_2 r\rceil$ بیت لازم است. یک طرح متغیر بدون خطا می‌تواند یک بیت پرچم و سپس شاخص ثابت مجموعه نوعی یا شاخص ثابت کل الفبا را برای غیرنوعی‌ها بفرستد؛ با $a_n\to1$ هزینه بر نماد حداکثر $H+\epsilon+o(1)$ می‌شود. در منبع قطعی با n معلوم یک خروجی کافی و نرخ صفر ممکن است. ساخت جدول صریح می‌تواند نمایی باشد؛ اثبات وجود کد به معنی الگوریتم فشرده‌ساز عملی نیست.
+:::
+آزمایشگاه بیرونی aep_typicality.py: برای برنولی با احتمال گویا، اندازه را با اعداد صحیح و جرم را با Fraction محاسبه می‌کند؛ عضویت در مجموعه با لگاریتم ممیز شناور تعیین می‌شود و نقاط بسیار نزدیک مرز ممکن است به گردکردن حساس باشند. محدودیت n=256 صرفاً اجرایی است. شمارش کامل برای n≤8 و شبیه‌سازی با seed ثابت 20261209 برای n=32 و 20000 بلوک کنترل مستقل ارائه می‌دهد. شبیه‌سازی جای اثبات را نمی‌گیرد و خطای نمونه‌گیری دارد. فایل هنوز بومی CMS نیست.
+## ۷. جمع‌بندی، مرور و منابع
+:::summary
+AEP تمرکز اطلاعات متوسط حول H را نشان می‌دهد. مجموعه نوعی احتمال نزدیک یک و تعداد اعضا در کران‌های نمایی آنتروپی دارد. نرخ ثابت بالاتر از H خطای رو به صفر را ممکن می‌کند و نرخ پایین‌تر احتمال موفقیت رو به صفر دارد. این گزاره‌ها با کدگذاری بدون خطای همه رشته‌ها متفاوت‌اند.
+:::
+```cards
+[
+  {
+    "id": "ch5-l05-c1",
+    "kind": "why",
+    "q": "AEP چه متغیری را میانگین می‌گیرد؟",
+    "a": "اطلاعات خودِ هر نماد، نه مقدار عددی نماد."
+  },
+  {
+    "id": "ch5-l05-c2",
+    "kind": "why",
+    "q": "مجموعه نوعی ضعیف چگونه تعریف می‌شود؟",
+    "a": "رشته‌هایی با اطلاعات متوسط در فاصله ε از H."
+  },
+  {
+    "id": "ch5-l05-c3",
+    "kind": "why",
+    "q": "آیا احتمال همه رشته‌های نوعی دقیقاً برابر است؟",
+    "a": "خیر؛ فقط کران‌های نمایی پیرامون 2 به توان −nH داریم."
+  },
+  {
+    "id": "ch5-l05-c4",
+    "kind": "why",
+    "q": "چرا اندازه مجموعه نوعی کران بالا دارد؟",
+    "a": "هر رشته نوعی حداقل احتمال 2 به توان −n(H+ε) دارد و مجموع احتمال حداکثر یک است."
+  },
+  {
+    "id": "ch5-l05-c5",
+    "kind": "why",
+    "q": "نرخ کمتر از H چه نتیجه‌ای دارد؟",
+    "a": "در مدل ثابت‌نرخ IID احتمال بازیابی درست به صفر می‌رود."
+  },
+  {
+    "id": "ch5-l05-c6",
+    "kind": "why",
+    "q": "آیا فشرده‌سازی با مجموعه نوعی کاملاً بدون خطاست؟",
+    "a": "خیر؛ طرح شاخص ثابت برای خارج از مجموعه تضمین ندارد. طرح پرچم و مسیر جایگزین می‌تواند بدون خطا باشد."
+  }
+]
+```
+
+واژه‌نامه: AEP = خاصیت هم‌تقسیمی مجانبی؛ weak typical set = مجموعه نوعی ضعیف؛ fixed-rate source coding = کدگذاری منبع ثابت‌نرخ؛ block error probability = احتمال خطای بلوک.
+منابع بررسی‌شده: [Stanford EE276، Tsachy Weissman، جلسه ۳، ۱۶ ژانویه ۲۰۲۴، بخش‌های ۱.۱ تا ۱.۳، صفحات چاپی ۱ تا ۳](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_3.pdf) (متن استخراج‌شده؛ تصاویر صفحات در دسترس نبودند)؛ [Stanford EE274، Asymptotic Equipartition Property](https://stanforddatacompressionclass.github.io/notes/lossless_iid/aep.html)، تعریف مجموعه نوعی و فشرده‌سازی. اثبات چبیشف، تفکیک ε و δ، مثال، نمودار، تمرین و آزمایشگاه تألیف مستقل‌اند.
+درس بعد: Communication Channels.
+
+@@@ en
+title: Asymptotic equipartition property and typicality
+summary: "Law of large numbers, typical sets, cardinality bounds and fixed-rate compression"
+objectives:
+  - "Prove AEP using the weak law of large numbers."
+  - "Bound typical-set mass and cardinality separately."
+  - "Explain fixed-rate source coding achievability and converse."
+  - "Analyze a Bernoulli example and distinguish zero from vanishing error."
+@@@
+## 1. Why are long blocks compressible?
+Shannon block codes approach entropy in expected length. Here we ask a different question: if all blocks have the same encoded length and a small error probability is allowed, what rate is feasible? Let source symbols $X_1,\ldots,X_n$ be independent and identically distributed (IID), with finite positive support $\mathcal X$ of size r. Let $H=H(X)$ in bits per symbol. Both parties know block length and distribution, and the channel is error-free. Prerequisites: probability, logarithms, expectation, variance, law of large numbers, entropy and block coding. This lesson proves weak typicality; strong typicality (individual symbol frequencies), joint typicality and dependent sources are outside the current proof.
+:::predict[Predict]
+```quiz
+{
+  "id": "ch5-l05-q1",
+  "prompt": "For a coin with probability of one 0.25, must the most probable string (all zeros) be typical?",
+  "choices": [
+    "Yes",
+    "No; typicality concerns mean information",
+    "Only for even n"
+  ],
+  "explain": "Its mean information is about 0.415, not entropy 0.811."
+}
+```
+:::reveal
+The most likely string need not represent the usual behavior of a random block.
+:::
+:::
+## 2. AEP theorem and proof
+:::definition[Mean block information]
+For $x^n=(x_1,\ldots,x_n)$, $P(x^n)=\prod_i p(x_i)$. Its mean information is
+$$J_n(x^n)=-\frac1n\log_2 P(x^n)=\frac1n\sum_{i=1}^n[-\log_2 p(x_i)].$$
+For random samples, $Z_i=-\log_2 p(X_i)$ are IID, $E Z_i=H$, and finite positive support implies finite variance $\sigma^2$. Exclude zero-probability symbols from support; we do not take the log of zero for impossible strings in this definition.
+:::
+:::theorem[Asymptotic equipartition property]
+For every $\epsilon>0$, $J_n(X^n)\to H$ in probability, i.e. $\Pr(|J_n-H|>\epsilon)\to0$.
+:::
+:::proof[Weak law of large numbers]
+The mean of the Z_i has expectation H and, by independence, variance $\sigma^2/n$. Chebyshev's inequality gives
+$$\Pr(|J_n-H|>\epsilon)\le\min(1,\sigma^2/(n\epsilon^2)).$$
+For fixed ε the right side tends to zero. This proves convergence in probability, not uniform convergence over strings or exact finite-n guarantees. For deterministic or uniform sources, variance is zero and mean information is exactly H.
+:::
+```quiz
+{
+  "id": "ch5-l05-q4",
+  "prompt": "If self-information variance is 0.25, n=100 and ε=0.25, what is the Chebyshev error bound?",
+  "explain": "0.25/(100×0.25²)=0.04."
+}
+```
+
+## 3. Typical set and cardinality bounds
+:::definition[Weakly typical set]
+$$T_{n,\epsilon}=\{x^n\in\mathcal X^n:|J_n(x^n)-H|\le\epsilon\}.$$
+Exponentiating base two, for every member:
+$$2^{-n(H+\epsilon)}\le P(x^n)\le 2^{-n(H-\epsilon)}.$$
+:::
+:::proof[Probability mass and number of elements]
+Let $a_n=P(T_{n,\epsilon})$ and $M_n=|T_{n,\epsilon}|$. By AEP, for fixed ε, $a_n\to1$. Summing individual probability bounds yields
+$$M_n2^{-n(H+\epsilon)}\le a_n\le M_n2^{-n(H-\epsilon)}.$$
+Hence for every n,
+$$a_n2^{n(H-\epsilon)}\le M_n\le a_n2^{n(H+\epsilon)}\le2^{n(H+\epsilon)}.$$
+For δ between zero and one and sufficiently large n, $a_n\ge1-\delta$, giving lower bound $(1-\delta)2^{n(H-\epsilon)}$. ε is the information tolerance and δ is a probability error budget; they need not coincide.
+:::
+The phrase “about $2^{nH}$ strings” concerns exponential scale with small ε, not a ratio tending exactly to one or equal individual probabilities. If $H+\epsilon<\log_2 r$, the fraction among all $r^n$ strings is at most $2^{-n(\log_2 r-H-\epsilon)}$ and vanishes. For a uniform source H=log₂r and all strings are typical.
+```quiz
+{
+  "id": "ch5-l05-q3",
+  "prompt": "For every n, all typical strings have exactly equal probability.",
+  "explain": "We have exponential bounds, not exact equality."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l05-q5",
+  "prompt": "For a uniform binary source, what is the typical set size for ε>0?",
+  "choices": [
+    "Zero",
+    "Approximately n",
+    "2^n"
+  ],
+  "explain": "Every string has exactly one bit of mean information."
+}
+```
+
+## 4. Bernoulli example: probability mass versus counting
+:::example[Biased coin]
+For $p(1)=1/4$ and $p(0)=3/4$, $H\approx0.811278$ bits. If a string contains k ones,
+$$J_n=-(k/n)\log_2(1/4)-(1-k/n)\log_2(3/4),\quad J_n-H=(k/n-1/4)\log_2 3.$$
+With ε=0.25 and n=4, only k=1 is allowed. The four strings 1000, 0100, 0010, 0001 each have probability 27/256; total mass is 27/64=0.421875 but the count fraction is 4/16=0.25. For small n, typical-set probability may be far below one.
+:::
+For general n there are $\binom nk$ strings with k ones, with aggregate probability $\binom nk p^k(1-p)^{n-k}$. Sum over admissible k to compute cardinality and mass separately. The following chart is calculated from this model, not measured sensor data.
+```chart
+{
+  "id": "ch5-l05-ch1",
+  "kind": "line",
+  "x": [
+    "4",
+    "8",
+    "16",
+    "32",
+    "64",
+    "128"
+  ],
+  "series": [
+    {
+      "name": "Probability mass",
+      "values": [
+        0.421875,
+        0.78607178,
+        0.85696631,
+        0.97742746,
+        0.99764517,
+        0.99996324
+      ]
+    },
+    {
+      "name": "Fraction of all strings",
+      "values": [
+        0.25,
+        0.359375,
+        0.22698975,
+        0.18854267,
+        0.08432146,
+        0.02081914
+      ]
+    }
+  ],
+  "y": {
+    "min": 0,
+    "max": 1
+  },
+  "caption": "Exact binomial sums for p=1/4, ε=0.25; selected block lengths, not a monotone curve theorem",
+  "alt": "Typical probability approaches one while the fraction of all strings becomes small; finite n can fluctuate."
+}
+```
+
+```quiz
+{
+  "id": "ch5-l05-q2",
+  "prompt": "In four IID Bernoulli(1/4) trials, what is the probability of exactly one one?",
+  "explain": "4×(1/4)×(3/4)^3=27/64."
+}
+```
+
+Activity: change n using :num[16]{#aepn min=4 max=256 step=4}. For this source $\sigma^2=p(1-p)(\log_2 3)^2$; the Chebyshev error bound is :out{e="min(1,7.536318386077/aepn)" digits=5}. Predict how quadrupling n affects the unsaturated bound. Enter 16 to reset; fallback formula is $\min(1,7.536318386077/n)$. This bound is not necessarily the actual probability, and finite-n typical mass need not increase monotonically.
+## 5. Fixed-rate source coding: achievability
+:::theorem[Above entropy]
+If R>H, for sufficiently large n a fixed-length code using at most $\lfloor nR\rfloor$ bits per block exists with error probability tending to zero.
+:::
+:::proof[Index the typical set]
+Choose $0<\epsilon<R-H$. For large n, $n(H+\epsilon)\le\lfloor nR\rfloor$. Thus $M_n\le2^{\lfloor nR\rfloor}$. Assign distinct indices to typical strings in a shared table. For atypical strings transmit any index; the decoder outputs the corresponding string (or a default output). All typical strings decode correctly, so $P_e\le1-a_n\to0$. If the set is empty a default scheme suffices; for large n it is nonempty.
+:::
+Index the four typical strings in our example with two-bit words. At n=4 this gives rate 0.5 bits per symbol but error probability 37/64; it does not contradict the asymptotic theorem.
+::::exercise[Index and error]
+Find the shortest fixed index length for the four typical strings in this example.
+```quiz
+{
+  "id": "ch5-l05-q7",
+  "prompt": "For n=4, p=1/4, ε=0.25, how many bits index the four typical strings?",
+  "choices": [
+    "One",
+    "Two",
+    "Four"
+  ],
+  "explain": "Four indices need two bits; other strings need not be recovered correctly."
+}
+```
+:::hint
+A b-bit index has 2 to the power b possible patterns.
+:::
+:::hint
+There are four typical strings and twelve other strings.
+:::
+:::solution
+1. Two bits give four indices.
+2. Every typical string is recovered.
+3. Using all indices for these four strings, no atypical string is recovered correctly and error probability is 37/64.
+:::
+::::
+## 6. Converse and distinction from zero-error coding
+:::proof[Below entropy]
+Assume $0\le R<H$ and a fixed-rate code with at most $2^{\lfloor nR\rfloor}$ outputs. Let B_n be the set of correctly recovered strings. Each decoder output can be correct for at most one string, so $|B_n|\le2^{nR}$. Choose ε between zero and $H-R$. Splitting B_n into typical and atypical parts gives
+$$P(B_n)\le |B_n|2^{-n(H-\epsilon)}+P(T_{n,\epsilon}^c)\le2^{-n(H-R-\epsilon)}+1-a_n.$$
+Both terms vanish; success probability tends to zero and error probability to one. This converse is for R<H and alone does not determine vanishing error at R=H.
+:::
+```quiz
+{
+  "id": "ch5-l05-q6",
+  "prompt": "For R<H, what is the limiting success probability of any fixed-rate code with at most 2^{nR} outputs?",
+  "choices": [
+    "Zero",
+    "One",
+    "Always 1/2"
+  ],
+  "explain": "Its correctly decoded set is exponentially below the entropy scale."
+}
+```
+
+:::pitfall[Vanishing error is not zero error]
+Representing every one of the $r^n$ supported strings without error at fixed length needs at least $\lceil n\log_2 r\rceil$ bits. A lossless variable-length scheme may use one flag bit followed by a fixed typical-set index or a fixed index into the full alphabet of blocks for atypical strings; as $a_n\to1$, its per-symbol expected cost is at most $H+\epsilon+o(1)$. For deterministic sources with known n, one output suffices and rate zero is possible. An explicit table may be exponential; existence of a code does not imply a practical compressor.
+:::
+External lab aep_typicality.py: for rational Bernoulli probabilities, integer arithmetic counts strings and Fraction computes their mass; membership uses floating-point logarithms, so near-boundary cases may be rounding-sensitive. The n=256 cap is an implementation limit only. Exhaustive enumeration for n≤8 and simulation with fixed seed 20261209 at n=32 for 20000 blocks provide independent checks. Simulation is subject to sampling error and does not replace proof. This file is not yet a native CMS lab.
+## 7. Summary, retrieval and references
+:::summary
+AEP establishes concentration of mean information around H. Typical sets have mass approaching one and cardinality within exponential entropy bounds. Fixed rates above H permit vanishing error; rates below H have vanishing success. These statements differ from zero-error encoding of every string.
+:::
+```cards
+[
+  {
+    "id": "ch5-l05-c1",
+    "q": "What does AEP average?",
+    "a": "Self-information of each symbol, not the numerical symbol value."
+  },
+  {
+    "id": "ch5-l05-c2",
+    "q": "How is weak typicality defined?",
+    "a": "Strings whose mean information is within ε of H."
+  },
+  {
+    "id": "ch5-l05-c3",
+    "q": "Are typical strings exactly equiprobable?",
+    "a": "No; their probabilities lie in exponential bounds around 2 to the power −nH."
+  },
+  {
+    "id": "ch5-l05-c4",
+    "q": "Why is typical-set cardinality bounded above?",
+    "a": "Each member has probability at least 2 to the power −n(H+ε), and total mass is at most one."
+  },
+  {
+    "id": "ch5-l05-c5",
+    "q": "What happens below H?",
+    "a": "For fixed-rate IID coding, the probability of correct recovery tends to zero."
+  },
+  {
+    "id": "ch5-l05-c6",
+    "q": "Is fixed-index typical-set compression strictly lossless?",
+    "a": "No; atypical strings may fail. A flag and fallback can make a separate scheme lossless."
+  }
+]
+```
+
+Glossary: asymptotic equipartition property (AEP); weak typical set; fixed-rate source coding; block error probability.
+Sources inspected: [Stanford EE276, Tsachy Weissman, lecture 3, 16 January 2024, sections 1.1–1.3, printed pp. 1–3](https://web.stanford.edu/class/ee276/files/previous_notes/lecture_3.pdf) (extracted text; page images unavailable); [Stanford EE274, Asymptotic Equipartition Property](https://stanforddatacompressionclass.github.io/notes/lossless_iid/aep.html), typical-set definition and compression. The Chebyshev proof, separate ε and δ, example, chart, exercise and lab are independently authored.
+Next: Communication Channels.
