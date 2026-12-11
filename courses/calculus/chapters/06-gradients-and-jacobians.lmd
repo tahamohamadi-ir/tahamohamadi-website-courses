@@ -9,11 +9,11 @@ source_ref: "OpenStax Calculus 3 §§4.5–4.8; MIT 18.02SC Unit 2B; Stewart ET 
 @@@
 @@@ fa
 title: "گرادیان و ژاکوبین"
-summary: "مشتق چندمتغیره، بهینه‌سازی و کاربردهای یادگیری ماشین."
+summary: "از مشتق جهتی و قاعدهٔ زنجیره‌ای چندمتغیره تا ژاکوبین، هسین، ضرایب لاگرانژ، گرادیان کاهشی و پس‌انتشار."
 @@@
 @@@ en
 title: "Gradients and Jacobians"
-summary: "Multivariable derivatives, optimization and machine-learning applications."
+summary: "From directional derivatives and the multivariable chain rule to Jacobians, Hessians, Lagrange multipliers, gradient descent, and backpropagation."
 @@@
 @@@ lesson
 slug: "gradient-directional-derivative"
@@ -25,32 +25,35 @@ requires: ["total-differential","partial-derivatives"]
 @@@
 @@@ fa
 title: "گرادیان و مشتق جهتی"
-summary: "مشتق جهتی را با بردار واحد محاسبه کن. بیشترین نرخ افزایش و رابطه گرادیان با تراز را اثبات کن."
-objectives: ["مشتق جهتی را با بردار واحد محاسبه کن.","بیشترین نرخ افزایش و رابطه گرادیان با تراز را اثبات کن."]
+summary: "چطور نرخ تغییر تابع چندمتغیره را در هر جهت واحد حساب کنی و چرا گرادیان جهت بیشترین افزایش و عمود بر مجموعهٔ تراز است."
+objectives:
+  - "مشتق جهتی را برای توابع مشتق‌پذیر با بردار واحد محاسبه کنی."
+  - "جهت بیشترین افزایش و کمترین تغییر را با نامساوی کوشی–شوارتز اثبات کنی."
+  - "عمود بودن گرادیان ناصفر بر مماس منحنی‌های تراز را نشان دهی."
 @@@
 ## پیش‌بینی
 
-در سطح هزینه دووزنی، کدام جهت در یک گام بسیار کوچک بیشترین کاهش مرتبه اول را ایجاد می‌کند؟
+روی یک سطح هزینه با دو وزن، اگر در یک گام بسیار کوچک حرکت کنی، کدام جهت بیشترین کاهش مرتبهٔ اول را در مقدار هزینه ایجاد می‌کند؟
 
-::::predict
+::::predict[چرا برای مقایسهٔ جهت‌ها به بردار واحد نیاز داریم؟]
 ```quiz
 id: "ch6-l01-p1"
 type: "tf"
 answer: true
 tags: ["gradient"]
-prompt: "برای مقایسه نرخ تغییر به ازای واحد فاصله، جهت باید نرم واحد داشته باشد."
-explain: "وگرنه طول بردار نرخ را مقیاس می‌دهد."
+prompt: "برای مقایسهٔ نرخ تغییر تابع به ازای واحد فاصله در جهت‌های مختلف، بردار جهت باید نرم یک داشته باشد."
+explain: "اگر طول بردار جهت را دو برابر کنی، نرخ تغییر نسبت به پارامتر هم دو برابر می‌شود و مقایسهٔ منصفانه میان جهت‌ها از بین می‌رود."
 ```
 
 :::reveal
-وگرنه طول بردار نرخ را مقیاس می‌دهد.
+وقتی جهت را با بردار غیرواحد $v$ نشان می‌دهی، حرکت $a + tv$ با سرعت $\|v\|$ پیش می‌رود. برای اینکه فقط اثرِ «جهت» را بسنجی نه «سرعت حرکت» را، باید روی :term[بردار واحد]{id=unit-vector} $u = v/\|v\|$ کار کنی.
 :::
 ::::
 
 ## شهود و بررسی بصری
 
-:::intuition
-برای گرادیان (3,4)، مشتق جهتی در زاویه a برابر 3cos(a)+4sin(a) است؛ بازه نرخ [−5,5].
+:::intuition[شهود]
+تصور کن روی دامنهٔ یک کوه ایستاده‌ای و ارتفاع را تابع $f(x,y)$ نشان می‌دهد. به هر سمتی که قدم برداری، شیبِ مسیرت فرق می‌کند: اگر هم‌سطح و روی یک منحنی ارتفاع ثابت (یک :term[مجموعه تراز]{id=level-set}) راه بروی، شیب صفر است؛ اگر مستقیم به سمت قله بروی، بیشترین شیب رو به بالا را تجربه می‌کنی. بردار :term[گرادیان]{id=gradient} $\nabla f(a)$ مثل یک قطب‌نمای محلی دقیقاً همان جهتِ :term[بیشترین افزایش]{id=steepest-ascent} را نشان می‌دهد و طول آن برابر همان حداکثر شیب است.
 :::
 
 :::stage
@@ -61,34 +64,65 @@ x: [-3.1416,3.1416]
 y: [-5.5,5.5]
 params: {"a":[-3,3,0.1,0]}
 points: [["a","3*cos(a)+4*sin(a)","D"]]
-caption: "برای گرادیان (3,4)، مشتق جهتی در زاویه a برابر 3cos(a)+4sin(a) است؛ بازه نرخ [−5,5]."
-alt: "برای گرادیان (3,4)، مشتق جهتی در زاویه a برابر 3cos(a)+4sin(a) است؛ بازه نرخ [−5,5]."
+caption: "اسلایدر زاویهٔ $a$ را جابه‌جا کن تا مقدار مشتق جهتی $D_u f = 3\\cos a + 4\\sin a$ بین دو کران $+5$ و $-5$ (یعنی $\\pm\\|\\nabla f\\|$) تغییر کند."
+alt: "نمودار موج سینوسی 3cos(x)+4sin(x) بین دو خط افقی y=5 و y=-5 همراه با نقطه متحرک D که مقدار مشتق جهتی را در زاویه a نشان می‌دهد."
 ```
-
 :::
+
+برای $\nabla f(a) = (3, 4)$ و زاویهٔ جهت $\theta =$ :num[0.93]{#ang min=-3.14 max=3.14 step=0.05} رادیان، بردار واحد $u = (\cos\theta, \sin\theta)$ است و :term[مشتق جهتی]{id=directional-derivative} برابر $D_u f = 3\cos\theta + 4\sin\theta =$ :out{e="3*cos(ang)+4*sin(ang)" digits=3} می‌شود (حداکثر ممکن برابر $\|\nabla f\| = 5$ در $\theta \approx 0.927$ است).
 
 ## تعریف و روش
 
-:::definition
-برای f مشتق‌پذیر در a و بردار واحد u، $D_u f(a)=\lim_{t\to0}[f(a+tu)-f(a)]/t=\nabla f(a)^Tu$. اثبات: تقریب خطی فصل ۵ را برای h=tu بنویس و بر t تقسیم کن؛ باقیمانده به صفر می‌رود. اگر v ناصفر و غیرواحد باشد، مشتق مسیر a+tv برابر گرادیان ضربدر v است؛ نرخ به ازای فاصله با v/||v|| حساب می‌شود. از کوشی–شوارتز $|D_u f|\le\|\nabla f\|$، و وقتی گرادیان ناصفر است، بیشترین و کمترین نرخ در جهت ±گرادیان نرمال‌شده به دست می‌آید. اگر گرادیان صفر باشد همه مشتق‌های جهتی صفرند، نه لزوماً اکسترمم. برای منحنی تراز هموار r(t) با f(r(t))=c، زنجیره‌ای می‌دهد ∇f·r'=0؛ گرادیان ناصفر بر مماس تراز عمود است. این نتیجه به نرم اقلیدسی و مشتق‌پذیری وابسته است؛ جهت کاهش محلی تضمین کاهش برای هر اندازه گام نیست. در بهینه‌سازی مقید، جهت‌های مجاز ممکن است محدود باشند.
+:::definition[مشتق جهتی و گرادیان]
+فرض کن $f$ در نقطهٔ داخلی $a$ مشتق‌پذیر باشد و $u$ یک :term[بردار واحد]{id=unit-vector} ($\|u\|=1$) باشد. :term[مشتق جهتی]{id=directional-derivative} تابع $f$ در جهت $u$ برابر است با:
+
+$$D_u f(a) = \lim_{t \to 0} \frac{f(a + tu) - f(a)}{t} = \nabla f(a)^T u.$$
+
+اگر بردار ناصفر $v$ واحد نباشد، مشتق در امتداد مسیر $a + tv$ برابر $\nabla f(a)^T v$ است؛ اما برای نرخ تغییر به ازای واحد فاصله، ابتدا آن را نرمال کن ($u = v / \|v\|$).
 :::
+
+::::depth
+:::level[شهودی]
+ضرب داخلی $\nabla f(a)^T u = \|\nabla f(a)\|\,\|u\|\cos\phi = \|\nabla f(a)\|\cos\phi$ تصویرِ گرادیان روی جهت حرکت است. هرچه هم‌راستاتر با گرادیان بروی ($\phi = 0$) شیب بیشتر است، اگر عمود بروی ($\phi = \pi/2$) در ارتفاع ثابت می‌مانی، و اگر دقیقاً برعکس بروی ($\phi = \pi$) سریع‌ترین کاهش محلی را داری.
+:::
+:::level[دقیق]
+از مشتق‌پذیری کل در فصل ۵ داریم $f(a + tu) = f(a) + \nabla f(a)^T(tu) + o(|t|)$ (چون $\|tu\| = |t|$). با کم کردن $f(a)$ و تقسیم بر $t \ne 0$، جملهٔ خطا به صفر میل می‌کند و $D_u f(a) = \nabla f(a)^T u$ نتیجه می‌شود. از نامساوی کوشی–شوارتز داریم $|D_u f(a)| \le \|\nabla f(a)\|\,\|u\| = \|\nabla f(a)\|$، و تساوی برای گرادیان ناصفر دقیقاً در جهت‌های $u = \pm \nabla f(a) / \|\nabla f(a)\|$ رخ می‌دهد. همچنین برای هر منحنی هموار $r(t)$ روی مجموعهٔ تراز $f(r(t)) = c$، قاعدهٔ زنجیره‌ای می‌دهد $\nabla f(r(t))^T r'(t) = 0$؛ پس گرادیان ناصفر بر بردار مماس تراز عمود است.
+:::
+:::level[کاربرد در یادگیری ماشین]
+این خاصیتِ «بیشترین کاهش در جهت $-\nabla f$» به نرم اقلیدسی و مشتق‌پذیری محلی وابسته است و فقط برای گام‌های بسیار کوچک تضمین کاهش می‌دهد؛ اگر اندازهٔ گام بزرگ باشد، ممکن است از دره رد شوی و هزینه حتی بیشتر شود. در بهینه‌سازی مقید نیز ممکن است جهت $-\nabla f$ از ناحیهٔ مجاز خارج شود.
+:::
+::::
+
+```derive
+id: "ch6-l01-d1"
+steps:
+  - tex: "f(a + t u) = f(a) + \\nabla f(a)^T (t u) + o(|t|)"
+    note: "نوشتن تقریب خطی فصل ۵ برای جابه‌جایی h = tu با بردار واحد u"
+  - tex: "D_u f(a) = \\lim_{t \\to 0} \\frac{f(a+tu)-f(a)}{t} = \\hl{\\nabla f(a)^T u}"
+    note: "تقسیم بر t و حذف جملهٔ باقیماندهٔ مرتبهٔ بالاتر"
+  - tex: "|D_u f(a)| = |\\nabla f(a)^T u| \\le \\|\\nabla f(a)\\| \\cdot \\|u\\| = \\|\\nabla f(a)\\|"
+    note: "اعمال نامساوی کوشی–شوارتز با فرض واحد بودن u"
+  - tex: "u^* = \\frac{\\nabla f(a)}{\\|\\nabla f(a)\\|} \\implies D_{u^*} f(a) = \\|\\nabla f(a)\\|"
+    note: "جهت بیشترین افزایش برای گرادیان ناصفر"
+```
 
 ## مثال حل‌شده
 
-::::example
-f=x²+2y² در (1,1)، مشتق در جهت v=(3,4) و بیشترین نرخ؟
+::::example[محاسبهٔ مشتق جهتی و بیشترین نرخ افزایش]
+برای تابع $f(x, y) = x^2 + 2y^2$ در نقطهٔ $(1, 1)$، مشتق جهتی در راستای بردار $v = (3, 4)$ و بیشترین نرخ افزایش را به دست بیاور.
 
 :::solution
-1. ∇f=(2,4)، ||v||=5؛ u=(3/5,4/5).
-2. D_u f=6/5+16/5=22/5.
-3. بیشترین نرخ √20 و جهت (2,4)/√20.
+1. ابتدا گرادیان را حساب می‌کنیم: $\nabla f(x, y) = (2x, 4y)$، پس در نقطهٔ $(1, 1)$ داریم $\nabla f(1, 1) = (2, 4)$.
+2. بردار $v = (3, 4)$ واحد نیست؛ نرم آن $\|v\| = \sqrt{3^2 + 4^2} = 5$ است، پس بردار واحد هم‌جهت برابر $u = \left(\dfrac{3}{5}, \dfrac{4}{5}\right)$ می‌شود.
+3. مشتق جهتی از ضرب داخلی به دست می‌آید: $D_u f(1, 1) = 2\left(\dfrac{3}{5}\right) + 4\left(\dfrac{4}{5}\right) = \dfrac{6 + 16}{5} = \dfrac{22}{5}$.
+4. بیشترین نرخ افزایش برابر $\|\nabla f(1, 1)\| = \sqrt{2^2 + 4^2} = \sqrt{20}$ است و در جهت واحد $\dfrac{(2, 4)}{\sqrt{20}}$ رخ می‌دهد.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-ضرب در بردار غیرواحد نرخ به ازای واحد طول نیست. گرادیان صفر آزمون کافی کمینه نیست.
+:::pitfall[فراموش کردن نرمال‌سازی یا نتیجه‌گیری شتاب‌زده از گرادیان صفر]
+اگر $\nabla f$ را مستقیم در یک بردار غیرواحد $v$ ضرب داخلی کنی، عدد حاصل نرخ تغییر بر واحد طول نیست و به طول $v$ وابسته است. همچنین اگر $\nabla f(a) = 0$ باشد، همهٔ مشتق‌های جهتی صفرند، اما این به‌تنهایی ثابت نمی‌کند که $a$ کمینه یا بیشینه است (می‌تواند نقطهٔ زینی باشد).
 :::
 
 ## سنجش
@@ -99,8 +133,8 @@ type: "numeric"
 answer: 5
 tol: 0.000001
 tags: ["gradient"]
-prompt: "اگر ∇f=(3,4)، بیشترین نرخ؟"
-explain: "نرم گرادیان."
+prompt: "اگر در یک نقطه گرادیان تابع برابر $\\nabla f(a) = (3, 4)$ باشد، بیشترین نرخ افزایش تابع در آن نقطه چقدر است؟"
+explain: "بیشترین نرخ افزایش برابر نرم اقلیدسی گرادیان است: $\\|\\nabla f(a)\\| = \\sqrt{3^2 + 4^2} = 5$."
 ```
 
 ```quiz
@@ -108,158 +142,207 @@ id: "ch6-l01-q2"
 type: "tf"
 answer: true
 tags: ["gradient"]
-prompt: "در نقطه تراز منظم، گرادیان بر مماس تراز عمود است."
-explain: "مشتق f روی تراز صفر است."
+prompt: "در یک نقطهٔ منظم از منحنی تراز ($\\nabla f \\ne 0$)، بردار گرادیان بر بردار مماس منحنی تراز عمود است."
+explain: "چون روی منحنی تراز مقدار $f(r(t))$ ثابت است، مشتق آن برابر $\\nabla f \\cdot r'(t) = 0$ می‌شود."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ مشتق جهتی با بردار پایه]
 ```quiz
 id: "ch6-l01-q3"
 type: "numeric"
 answer: -1
 tol: 0.000001
 tags: ["gradient"]
-prompt: "∇f=(2,−1)، جهت u=(0,1)؛ مشتق جهتی؟"
-explain: "ضرب داخلی."
+prompt: "اگر $\\nabla f(a) = (2, -1)$ باشد، مشتق جهتی $D_u f(a)$ در جهت واحد $u = (0, 1)$ برابر چند است؟"
+explain: "چون $u$ واحد است، کافی است ضرب داخلی را حساب کنی: $2(0) + (-1)(1) = -1$."
 ```
 
 :::hint
-u واحد است.
+ابتدا بررسی کن آیا $u = (0, 1)$ نرم یک دارد یا نیاز به نرمال‌سازی هست.
 :::
 :::hint
-مؤلفه‌ها را ضرب و جمع کن.
+مؤلفه‌های متناظر $\nabla f = (2, -1)$ و $u = (0, 1)$ را در هم ضرب کن و جمع بزن.
 :::
 :::solution
-1. 2×0=0.
-2. −1×1=−1.
-3. حاصل −۱.
+1. نرم بردار $u = (0, 1)$ برابر $\sqrt{0^2 + 1^2} = 1$ است، پس خودش بردار واحد است.
+2. ضرب داخلی می‌دهد: $D_u f(a) = 2 \times 0 + (-1) \times 1 = 0 - 1 = -1$.
+3. توجه کن که این همان مشتق جزئی $f_y(a)$ است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **مشتق جهتی؟** ∇f·u با u واحد.
-- **سریع‌ترین افزایش؟** جهت گرادیان ناصفر.
-- **مماس تراز؟** عمود بر گرادیان.
+- برای هر تابع مشتق‌پذیر، مشتق جهتی در راستای بردار واحد $u$ برابر ضرب داخلی $\nabla f(a)^T u$ است.
+- بیشترین و کمترین نرخ تغییر محلی برابر $\pm\|\nabla f(a)\|$ هستند و برای گرادیان ناصفر در راستای $\pm \nabla f(a)/\|\nabla f(a)\|$ رخ می‌دهند.
+- گرادیان ناصفر همیشه بر بردار مماسِ مجموعهٔ تراز عبوری از آن نقطه عمود است.
 :::
 
 ```cards
-- {"id":"ch6-l01-c1","kind":"why","q":"مشتق جهتی؟","a":"∇f·u با u واحد."}
-- {"id":"ch6-l01-c2","kind":"apply","q":"سریع‌ترین افزایش؟","a":"جهت گرادیان ناصفر."}
-- {"id":"ch6-l01-c3","kind":"apply","q":"مماس تراز؟","a":"عمود بر گرادیان."}
+- id: "ch6-l01-c1"
+  kind: "why"
+  q: "چرا در فرمول مشتق جهتی $D_u f(a) = \\nabla f(a)^T u$ بردار $u$ باید واحد باشد؟"
+  a: "تا عدد به‌دست‌آمده نرخ تغییر به ازای واحد فاصله باشد و با بزرگ‌تر کردن طول بردار جهت، به‌طور مصنوعی مقیاس نگیرد."
+- id: "ch6-l01-c2"
+  kind: "apply"
+  q: "اگر $\\nabla f(a) \\ne 0$ باشد، بیشترین نرخ افزایش و جهت آن چگونه به دست می‌آیند؟"
+  a: "بیشترین نرخ برابر $\\|\\nabla f(a)\\|$ است و در جهت بردار واحد $\\nabla f(a) / \\|\\nabla f(a)\\|$ رخ می‌دهد."
+- id: "ch6-l01-c3"
+  kind: "apply"
+  q: "رابطهٔ هندسی گرادیان ناصفر با منحنی یا سطح تراز چیست؟"
+  a: "گرادیان ناصفر بر بردار مماس هر مسیر هموارِ واقع بر مجموعهٔ تراز عمود است ($\\nabla f \\cdot r' = 0$)."
 ```
 
 @@@ en
 title: "Gradient and directional derivatives"
-summary: "Compute directional derivatives using unit vectors. Prove steepest ascent and gradient-level-set relation."
-objectives: ["Compute directional derivatives using unit vectors.","Prove steepest ascent and gradient-level-set relation."]
+summary: "Compute directional derivatives with unit vectors, prove steepest ascent via Cauchy–Schwarz, and relate gradients to level sets."
+objectives:
+  - "Compute directional derivatives of differentiable functions along unit vectors."
+  - "Prove the steepest ascent and descent directions using the Cauchy–Schwarz inequality."
+  - "Show that a nonzero gradient is orthogonal to tangent vectors of level sets."
 @@@
 ## Predict
 
-On a two-weight loss surface, which direction produces the largest first-order decrease in a tiny step?
+On a two-weight loss surface, which direction yields the largest first-order decrease over an infinitesimally small step?
 
-::::predict
+::::predict[Why must direction vectors have unit length?]
 ```quiz
 id: "ch6-l01-p1"
-prompt: "Comparing rates per unit distance requires unit direction vectors."
-explain: "Otherwise vector length scales the rate."
+prompt: "To compare rates of change per unit distance across different directions, the direction vector must have unit norm."
+explain: "Doubling a direction vector's length doubles the rate with respect to the parameter, breaking any fair comparison across directions."
 ```
 
 :::reveal
-Otherwise vector length scales the rate.
+Moving along $a + tv$ with a non-unit vector $v$ travels at speed $\|v\|$. To isolate the effect of direction rather than travel speed, normalize to the :term[unit vector]{id=unit-vector} $u = v/\|v\|$.
 :::
 ::::
 
 ## Intuition and visual exploration
 
-:::intuition
-For gradient (3,4), directional derivative at angle a is 3cos(a)+4sin(a); rate range [−5,5].
+:::intuition[Intuition]
+Imagine standing on a mountainside whose elevation is $f(x, y)$. Your slope depends on which way you step: walking along a contour of constant height (a :term[level set]{id=level-set}) gives zero slope, while heading straight uphill gives the steepest climb. The :term[gradient]{id=gradient} $\nabla f(a)$ acts as a local compass pointing along :term[steepest ascent]{id=steepest-ascent}, and its length equals that maximum slope.
 :::
 
 :::stage
 ```widget plot
 id: "ch6-l01-s1"
-caption: "For gradient (3,4), directional derivative at angle a is 3cos(a)+4sin(a); rate range [−5,5]."
-alt: "For gradient (3,4), directional derivative at angle a is 3cos(a)+4sin(a); rate range [−5,5]."
+caption: "Drag angle slider $a$ to see how the directional derivative $D_u f = 3\\cos a + 4\\sin a$ oscillates between $+5$ and $-5$, matching $\\pm\\|\\nabla f\\|$."
+alt: "Sinusoidal curve 3cos(x)+4sin(x) bounded between horizontal lines y=5 and y=-5, with a movable point D showing the directional derivative at angle a."
 ```
-
 :::
+
+For $\nabla f(a) = (3, 4)$ and direction angle $\theta =$ :num[0.93]{#ang min=-3.14 max=3.14 step=0.05} radians, the unit vector is $u = (\cos\theta, \sin\theta)$ and the :term[directional derivative]{id=directional-derivative} equals $D_u f = 3\cos\theta + 4\sin\theta =$ :out{e="3*cos(ang)+4*sin(ang)" digits=3} (peaking at $\|\nabla f\| = 5$ near $\theta \approx 0.927$).
 
 ## Definition and method
 
-:::definition
-For differentiable f at a and unit u, $D_u f(a)=\lim_{t\to0}[f(a+tu)-f(a)]/t=\nabla f(a)^Tu$. Proof: substitute h=tu into Chapter 5 linearization and divide by t; remainder tends to zero. A nonunit nonzero v gives path derivative along a+tv equal to gradient dot v; rate per distance uses v/||v||. Cauchy–Schwarz gives $|D_u f|\le\|\nabla f\|$; for nonzero gradient the extreme rates occur along ±normalized gradient. If gradient is zero, all directional derivatives vanish, not necessarily an extremum. For smooth level curve r(t) with f(r(t))=c, chain rule gives ∇f·r'=0; nonzero gradient is normal to the tangent. This uses Euclidean norm and differentiability; local descent direction does not guarantee decrease at arbitrary step sizes. Constraints may restrict feasible directions.
+:::definition[Directional derivative and gradient]
+Let $f$ be differentiable at an interior point $a$ and let $u$ be a :term[unit vector]{id=unit-vector} ($\|u\| = 1$). The :term[directional derivative]{id=directional-derivative} of $f$ in direction $u$ is:
+
+$$D_u f(a) = \lim_{t \to 0} \frac{f(a + tu) - f(a)}{t} = \nabla f(a)^T u.$$
+
+For a nonzero non-unit vector $v$, the derivative along the path $a + tv$ is $\nabla f(a)^T v$; to get the rate per unit distance, normalize first via $u = v / \|v\|$.
 :::
+
+::::depth
+:::level[Intuitive]
+The dot product $\nabla f(a)^T u = \|\nabla f(a)\|\cos\phi$ projects the gradient onto your heading. Aligning with $\nabla f$ ($\phi = 0$) maximizes the slope, moving perpendicular ($\phi = \pi/2$) stays flat to first order, and heading opposite ($\phi = \pi$) gives the steepest local drop.
+:::
+:::level[Rigorous]
+Total differentiability from Chapter 5 gives $f(a + tu) = f(a) + \nabla f(a)^T(tu) + o(|t|)$ since $\|tu\| = |t|$. Subtracting $f(a)$ and dividing by $t \ne 0$ sends the remainder to zero, proving $D_u f(a) = \nabla f(a)^T u$. By Cauchy–Schwarz, $|D_u f(a)| \le \|\nabla f(a)\|\,\|u\| = \|\nabla f(a)\|$, with equality for $\nabla f(a) \ne 0$ at $u = \pm \nabla f(a) / \|\nabla f(a)\|$. Along any smooth level curve $r(t)$ with $f(r(t)) = c$, the chain rule gives $\nabla f(r(t))^T r'(t) = 0$, so a nonzero gradient is orthogonal to the tangent vector.
+:::
+:::level[ML connection]
+Steepest descent along $-\nabla f$ depends on the Euclidean norm and local differentiability, and only guarantees decrease for sufficiently small steps. Overshooting with a large step size can increase the loss, and constraints may forbid moving along $-\nabla f$.
+:::
+::::
+
+```derive
+id: "ch6-l01-d1"
+steps:
+  - tex: "f(a + t u) = f(a) + \\nabla f(a)^T (t u) + o(|t|)"
+    note: "Apply Chapter 5 linearization with increment h = tu and unit vector u"
+  - tex: "D_u f(a) = \\lim_{t \\to 0} \\frac{f(a+tu)-f(a)}{t} = \\hl{\\nabla f(a)^T u}"
+    note: "Divide by t and let the higher-order remainder vanish"
+  - tex: "|D_u f(a)| = |\\nabla f(a)^T u| \\le \\|\\nabla f(a)\\| \\cdot \\|u\\| = \\|\\nabla f(a)\\|"
+    note: "Apply Cauchy–Schwarz using ||u|| = 1"
+  - tex: "u^* = \\frac{\\nabla f(a)}{\\|\\nabla f(a)\\|} \\implies D_{u^*} f(a) = \\|\\nabla f(a)\\|"
+    note: "Steepest ascent direction when the gradient is nonzero"
+```
 
 ## Worked example
 
-::::example
-For f=x²+2y² at (1,1), derivative toward v=(3,4) and maximum rate?
+::::example[Computing a directional derivative and steepest ascent]
+For $f(x, y) = x^2 + 2y^2$ at $(1, 1)$, find the directional derivative toward $v = (3, 4)$ and the maximum rate of increase.
 
 :::solution
-1. ∇f=(2,4), ||v||=5; u=(3/5,4/5).
-2. D_u f=6/5+16/5=22/5.
-3. Maximum rate √20 along (2,4)/√20.
+1. Compute the gradient: $\nabla f(x, y) = (2x, 4y)$, so $\nabla f(1, 1) = (2, 4)$.
+2. Normalize $v = (3, 4)$: since $\|v\| = \sqrt{3^2 + 4^2} = 5$, the unit direction is $u = \left(\dfrac{3}{5}, \dfrac{4}{5}\right)$.
+3. Take the dot product: $D_u f(1, 1) = 2\left(\dfrac{3}{5}\right) + 4\left(\dfrac{4}{5}\right) = \dfrac{22}{5}$.
+4. The maximum rate of increase is $\|\nabla f(1, 1)\| = \sqrt{2^2 + 4^2} = \sqrt{20}$, achieved along $\dfrac{(2, 4)}{\sqrt{20}}$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Dotting with a nonunit vector is not rate per unit length. Zero gradient does not certify a minimum.
+:::pitfall[Skipping normalization or over-reading a zero gradient]
+Dotting $\nabla f$ with a non-unit vector $v$ does not yield the rate per unit distance because $\|v\|$ scales the result. Likewise, $\nabla f(a) = 0$ makes every directional derivative zero, but does not by itself certify a minimum or maximum (the point may be a saddle).
 :::
 
 ## Check
 
 ```quiz
 id: "ch6-l01-q1"
-prompt: "If ∇f=(3,4), maximum rate?"
-explain: "Gradient norm."
+prompt: "If the gradient at a point is $\\nabla f(a) = (3, 4)$, what is the maximum rate of increase at that point?"
+explain: "The maximum rate equals the Euclidean norm of the gradient: $\\|\\nabla f(a)\\| = \\sqrt{3^2 + 4^2} = 5$."
 ```
 
 ```quiz
 id: "ch6-l01-q2"
-prompt: "At a regular level point, gradient is normal to level tangent."
-explain: "Derivative of f along level is zero."
+prompt: "At a regular point of a level curve ($\\nabla f \\ne 0$), the gradient is orthogonal to the curve's tangent vector."
+explain: "Because $f(r(t))$ stays constant along the level curve, differentiating gives $\\nabla f \\cdot r'(t) = 0$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Directional derivative along a coordinate axis]
 ```quiz
 id: "ch6-l01-q3"
-prompt: "∇f=(2,−1), direction u=(0,1); directional derivative?"
-explain: "Dot product."
+prompt: "Given $\\nabla f(a) = (2, -1)$, what is the directional derivative $D_u f(a)$ in the unit direction $u = (0, 1)$?"
+explain: "Since $u$ already has unit length, take the dot product directly: $2(0) + (-1)(1) = -1$."
 ```
 
 :::hint
-u is unit.
+First verify whether $u = (0, 1)$ already has length $1$.
 :::
 :::hint
-Multiply components and sum.
+Multiply corresponding components of $\nabla f = (2, -1)$ and $u = (0, 1)$, then add them.
 :::
 :::solution
-1. 2×0=0.
-2. −1×1=−1.
-3. Result −1.
+1. The vector $u = (0, 1)$ has norm $\sqrt{0^2 + 1^2} = 1$, so no normalization is needed.
+2. Computing the dot product gives $D_u f(a) = 2(0) + (-1)(1) = -1$.
+3. Notice this matches the partial derivative $f_y(a)$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Directional derivative?** ∇f·u for unit u.
-- **Steepest ascent?** Nonzero gradient direction.
-- **Level tangent?** Orthogonal to gradient.
+- For a differentiable function, the directional derivative along any unit vector $u$ is $\nabla f(a)^T u$.
+- The extreme local rates are $\pm\|\nabla f(a)\|$, attained along $\pm \nabla f(a)/\|\nabla f(a)\|$ whenever $\nabla f(a) \ne 0$.
+- A nonzero gradient is always orthogonal to the tangent of the level set passing through that point.
 :::
 
 ```cards
-- {"id":"ch6-l01-c1","q":"Directional derivative?","a":"∇f·u for unit u."}
-- {"id":"ch6-l01-c2","q":"Steepest ascent?","a":"Nonzero gradient direction."}
-- {"id":"ch6-l01-c3","q":"Level tangent?","a":"Orthogonal to gradient."}
+- id: "ch6-l01-c1"
+  q: "Why must $u$ be a unit vector in $D_u f(a) = \\nabla f(a)^T u$?"
+  a: "So that the result measures rate of change per unit distance rather than scaling artificially with the vector's length."
+- id: "ch6-l01-c2"
+  q: "When $\\nabla f(a) \\ne 0$, what are the maximum rate of increase and its direction?"
+  a: "The maximum rate is $\\|\\nabla f(a)\\|$ along the unit vector $\\nabla f(a)/\\|\\nabla f(a)\\|$."
+- id: "ch6-l01-c3"
+  q: "How is a nonzero gradient oriented relative to a level curve or surface?"
+  a: "It is orthogonal to the tangent vector of every smooth path lying inside the level set ($\\nabla f \\cdot r' = 0$)."
 ```
 
 @@@ lesson
@@ -272,32 +355,34 @@ requires: ["gradient-directional-derivative","chain-rule"]
 @@@
 @@@ fa
 title: "قاعده زنجیره‌ای چندمتغیره"
-summary: "زنجیره چندمتغیره را به صورت مؤلفه‌ای محاسبه کن. مسیرهای وابستگی در گراف محاسباتی را جمع کن."
-objectives: ["زنجیره چندمتغیره را به صورت مؤلفه‌ای محاسبه کن.","مسیرهای وابستگی در گراف محاسباتی را جمع کن."]
+summary: "چطور مشتق توابع مرکب چندمتغیره را مؤلفه‌ای حساب کنی و سهم همهٔ مسیرهای وابستگی در گراف محاسباتی را جمع بزنی."
+objectives:
+  - "قاعدهٔ زنجیره‌ای چندمتغیره را برای مسیرها و تغییر متغیرها به صورت مؤلفه‌ای به کار ببری."
+  - "سهم مسیرهای متعدد یک متغیر در گراف محاسباتی بدون دور را تفکیک و جمع کنی."
 @@@
 ## پیش‌بینی
 
-اگر یک پارامتر از دو مسیر متفاوت روی خروجی اثر بگذارد، مشتق نهایی چگونه ترکیب می‌شود؟
+اگر یک پارامتر مثل $t$ از دو مسیر مختلف (مثلاً هم از راه $x(t)$ و هم از راه $y(t)$) روی خروجی $z$ اثر بگذارد، مشتق نهایی $dz/dt$ چگونه ساخته می‌شود؟
 
-::::predict
+::::predict[آیا در تابع دو متغیره تنها یک مسیر کافی است؟]
 ```quiz
 id: "ch6-l02-p1"
 type: "tf"
 answer: false
 tags: ["multivariate-chain-rule"]
-prompt: "برای z=f(x(t),y(t))، مشتق z فقط f_x x' است."
-explain: "مسیر y نیز سهم دارد."
+prompt: "برای تابع مرکب $z = f(x(t), y(t))$، مشتق کل $dz/dt$ فقط برابر $f_x x'(t)$ است."
+explain: "متغیر $t$ از طریق $y(t)$ هم روی $z$ اثر می‌گذارد؛ پس جملهٔ $f_y y'(t)$ نیز باید به آن اضافه شود."
 ```
 
 :::reveal
-مسیر y نیز سهم دارد.
+وقتی $t$ کمی تغییر می‌کند، هم $x(t)$ تکان می‌خورد و هم $y(t)$. تغییر مرتبهٔ اولِ $z$ مجموع اثر هر دو مسیر است: $dz/dt = f_x x' + f_y y'$.
 :::
 ::::
 
 ## شهود و بررسی بصری
 
-:::intuition
-z(t)=x(t)²+3y(t) با x=t² و y=t²؛ تابع مرکب t⁴+3t² و مشتق 4t³+6t.
+:::intuition[شهود]
+به :term[گراف محاسباتی]{id=computational-graph} مثل شبکه‌ای از کانال‌های اثرگذاری نگاه کن. هر یال یک ضریب حساسیت محلی دارد (مشتق جزئیِ خروجیِ آن گره نسبت به ورودی‌اش). در طول یک مسیر، این ضریب‌ها در هم ضرب می‌شوند؛ و اگر یک ورودی از چند شاخه به خروجی برسد، سهم همهٔ شاخه‌ها با هم جمع می‌شود. این دقیقاً قلب :term[قاعده زنجیره‌ای چندمتغیره]{id=multivariate-chain-rule} است.
 :::
 
 :::stage
@@ -306,34 +391,66 @@ id: "ch6-l02-s1"
 fns: ["x^4+3*x^2","4*x^3+6*x"]
 x: [-1.6,1.6]
 y: [-20,20]
-caption: "z(t)=x(t)²+3y(t) با x=t² و y=t²؛ تابع مرکب t⁴+3t² و مشتق 4t³+6t."
-alt: "z(t)=x(t)²+3y(t) با x=t² و y=t²؛ تابع مرکب t⁴+3t² و مشتق 4t³+6t."
+params: {"a":[-1.2,1.2,0.1,1]}
+points: [["a","a^4+3*a^2","z"],["a","4*a^3+6*a","dz/dt"]]
+caption: "برای $z = x^2 + 3y$ با $x(t) = t^2$ و $y(t) = t^2$، تابع مرکب $z(t) = t^4 + 3t^2$ و مشتق آن $4t^3 + 6t$ رسم شده‌اند؛ با اسلایدر $a$ مقدار هر دو را در نقطهٔ دلخواه ببین."
+alt: "نمودار دو منحنی t^4+3t^2 و 4t^3+6t روی بازه [-1.6, 1.6] همراه با دو نقطه متحرک که مقدار تابع مرکب و مشتق کل آن را در t=a نشان می‌دهند."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-اگر f و مسیر g=(x(t),y(t)) در نقاط متناظر مشتق‌پذیر باشند، $dz/dt=f_x x'+f_y y'$. برای x_i=g_i(u_1,…,u_m) و z=f(x_1,…,x_n)، $\partial z/\partial u_j=\sum_{i=1}^n (\partial f/\partial x_i)(\partial g_i/\partial u_j)$. همه مشتق‌های بیرونی در g(u) و درونی در u ارزیابی می‌شوند. اثبات با ترکیب تقریب‌های خطی: g(u+h)=g(u)+Ah+o(||h||)، تغییر g از مرتبه O(||h||) است؛ f(g(u)+k)=f(g(u))+Bk+o(||k||). جایگذاری می‌دهد مشتق ترکیب BA و باقیمانده o(||h||). در گراف بدون دور، مشتق در امتداد هر مسیر حاصل‌ضرب عوامل محلی و در نقاط ادغام جمع سهم‌هاست؛ مشتق‌گیری خودکار با استفاده مجدد از مقادیر میانی این محاسبات را کارآمد می‌کند. مسیر تکراری وابستگی را از شمارش دوباره اشتباه تمیز بده: هر یال واقعی سهم مستقل دارد. مشتق جزئی صرف بدون مشتق‌پذیری کل برای قاعده عمومی کافی نیست.
+:::definition[قاعدهٔ زنجیره‌ای چندمتغیره]
+اگر مسیر $g(t) = (x(t), y(t))$ در $t$ و تابع $f(x, y)$ در $g(t)$ دارای :term[مشتق‌پذیری کل]{id=total-differentiability} باشند، آنگاه برای $z(t) = f(x(t), y(t))$ داریم:
+
+$$\frac{dz}{dt} = \frac{\partial f}{\partial x} x'(t) + \frac{\partial f}{\partial y} y'(t) = \nabla f(g(t))^T g'(t).$$
+
+به‌طور کلی، برای $x_i = g_i(u_1, \dots, u_m)$ و $z = f(x_1, \dots, x_n)$:
+
+$$\frac{\partial z}{\partial u_j} = \sum_{i=1}^{n} \frac{\partial f}{\partial x_i}\big(g(u)\big)\,\frac{\partial g_i}{\partial u_j}(u).$$
 :::
+
+::::depth
+:::level[شهودی]
+هر متغیر میانی $x_i$ مانند یک پل بین $u_j$ و $z$ است. مشتق $\partial g_i / \partial u_j$ می‌گوید اگر $u_j$ کمی تغییر کند، $x_i$ چقدر تکان می‌خورد؛ و $\partial f / \partial x_i$ می‌گوید این تکان در $x_i$ چقدر $z$ را جابه‌جا می‌کند. حاصل‌ضرب این دو سهم پل $i$ام است و جمع روی همهٔ $i$ها اثر کل را می‌دهد.
+:::
+:::level[دقیق]
+اثبات با ترکیب تقریب‌های خطی انجام می‌شود: از مشتق‌پذیری کل داریم $g(u+h) = g(u) + Ah + o(\|h\|)$، پس تغییر $k = g(u+h) - g(u)$ از مرتبهٔ $O(\|h\|)$ است. از مشتق‌پذیری کل $f$ در $g(u)$ داریم $f(g(u)+k) = f(g(u)) + Bk + o(\|k\|)$. با جایگذاری $k$ به دست می‌آید $f(g(u+h)) = f(g(u)) + BAh + o(\|h\|)$؛ بنابراین مشتق ترکیب برابر حاصل‌ضرب $BA$ است. توجه کن که وجود صرفِ مشتق‌های جزئی بدون مشتق‌پذیری کل برای تضمین این قاعده کافی نیست.
+:::
+::::
+
+```derive
+id: "ch6-l02-d1"
+steps:
+  - tex: "k = g(u+h) - g(u) = A h + o(\\|h\\|)"
+    note: "خطی‌سازی تابع درونی g در نقطهٔ u (پس ||k|| = O(||h||))"
+  - tex: "f(g(u) + k) = f(g(u)) + B k + o(\\|k\\|)"
+    note: "خطی‌سازی تابع بیرونی f در نقطهٔ g(u)"
+  - tex: "f(g(u+h)) - f(g(u)) = \\hl{B A h} + o(\\|h\\|)"
+    note: "جایگذاری k و ادغام باقیمانده‌های مرتبهٔ بالاتر"
+  - tex: "\\frac{\\partial z}{\\partial u_j} = \\sum_{i=1}^{n} \\frac{\\partial f}{\\partial x_i}\\frac{\\partial g_i}{\\partial u_j}"
+    note: "خواندن درایهٔ jام از ضرب ماتریسی B A"
+```
+
+در یک :term[گراف محاسباتی]{id=computational-graph} بدون دور، مشتق در امتداد هر مسیر برابر حاصل‌ضرب مشتق‌های محلی آن مسیر و در گره‌های ادغام برابر جمع سهم مسیرهاست. مشتق‌گیری خودکار با ذخیره و استفادهٔ مجدد از مقادیر میانی، این محاسبه را بسیار سریع انجام می‌دهد.
 
 ## مثال حل‌شده
 
-::::example
-z=x²+xy، x=s+t، y=st؛ ∂z/∂s در (s,t)=(2,1)؟
+::::example[محاسبهٔ مشتق جزئی تابع مرکب با دو متغیر]
+اگر $z = x^2 + xy$ و $x = s + t$ و $y = st$ باشند، مقدار $\dfrac{\partial z}{\partial s}$ را در $(s, t) = (2, 1)$ حساب کن.
 
 :::solution
-1. x=3، y=2؛ z_x=2x+y=8، z_y=x=3.
-2. x_s=1، y_s=t=1.
-3. z_s=8×1+3×1=11.
+1. ابتدا مقادیر میانی را در $(s, t) = (2, 1)$ پیدا می‌کنیم: $x = 2 + 1 = 3$ و $y = 2 \times 1 = 2$.
+2. مشتق‌های بیرونی را در $(x, y) = (3, 2)$ حساب می‌کنیم: $z_x = 2x + y = 2(3) + 2 = 8$ و $z_y = x = 3$.
+3. مشتق‌های درونی نسبت به $s$ در $(2, 1)$ برابرند با $x_s = 1$ و $y_s = t = 1$.
+4. با جمع سهم دو مسیر داریم: $\dfrac{\partial z}{\partial s} = z_x x_s + z_y y_s = 8(1) + 3(1) = 11$.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-مشتق‌های بیرونی را در نقطه ورودی تابع بیرونی ارزیابی کن؛ سهم هر شاخه وابستگی را جمع کن.
+:::pitfall[ارزیابی مشتق بیرونی در نقطهٔ اشتباه یا جا انداختن یک شاخه]
+مشتق‌های بیرونی مثل $f_x$ و $f_y$ را باید در نقطهٔ **خروجیِ تابع درونی** یعنی $g(u)$ ارزیابی کنی، نه در خود $u$. همچنین در گراف‌های چندشاخه‌ای، سهم هر مسیر واقعی وابستگی را جمع بزن، اما مواظب باش یک مسیر را دو بار نشماری.
 :::
 
 ## سنجش
@@ -344,8 +461,8 @@ type: "numeric"
 answer: 8
 tol: 0.000001
 tags: ["multivariate-chain-rule"]
-prompt: "z=x+y²، x=t²، y=t؛ dz/dt در t=2؟"
-explain: "z=2t²."
+prompt: "برای تابع $z = x + y^2$ با $x(t) = t^2$ و $y(t) = t$، مقدار مشتق کل $\\dfrac{dz}{dt}$ در $t = 2$ چقدر است؟"
+explain: "داریم $z_x = 1$، $z_y = 2y = 2t$، $x' = 2t$ و $y' = 1$؛ پس $dz/dt = 2t + 2t = 4t$ که در $t=2$ برابر $8$ است (یا مستقیم $z = 2t^2$)."
 ```
 
 ```quiz
@@ -353,158 +470,205 @@ id: "ch6-l02-q2"
 type: "tf"
 answer: true
 tags: ["multivariate-chain-rule"]
-prompt: "در زنجیره‌ای، سهم چند مسیر وابستگی با هم جمع می‌شود."
-explain: "از ضرب ماتریس مشتق‌ها."
+prompt: "در قاعدهٔ زنجیره‌ای چندمتغیره، وقتی یک ورودی از چند مسیر مختلف بر خروجی اثر می‌گذارد، سهم مسیرها با هم جمع می‌شود."
+explain: "این جمع مستقیم از ضرب ماتریس‌های مشتق (ژاکوبین‌ها) و تعریف ضرب داخلی سطر در ستون به دست می‌آید."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[اعمال قاعدهٔ زنجیره‌ای روی یک مسیر پارامتری]
 ```quiz
 id: "ch6-l02-q3"
 type: "numeric"
 answer: 54
 tol: 0.000001
 tags: ["multivariate-chain-rule"]
-prompt: "z=xy، x=2t، y=t²؛ dz/dt در t=3؟"
-explain: "z=2t³؛ مشتق 6t²."
+prompt: "اگر $z = xy$ با $x(t) = 2t$ و $y(t) = t^2$ باشد، مقدار $\\dfrac{dz}{dt}$ در $t = 3$ برابر چند است؟"
+explain: "در $t=3$ داریم $x=6$، $y=9$، $x'=2$ و $y'=6$؛ پس $dz/dt = yx' + xy' = 9(2) + 6(6) = 54$ (معادل مشتق $2t^3$ یعنی $6t^2$)."
 ```
 
 :::hint
-z_x=y و z_y=x.
+مشتق‌های جزئی تابع بیرونی برابر $z_x = y$ و $z_y = x$ هستند.
 :::
 :::hint
-x'=2 و y'=2t.
+مشتق‌های مسیر نسبت به $t$ یعنی $x'(t) = 2$ و $y'(t) = 2t$ را در $t=3$ حساب کن و در فرمول $z_x x' + z_y y'$ بگذار.
 :::
 :::solution
-1. x=6، y=9.
-2. 9×2+6×6.
-3. 54.
+1. در $t = 3$ مقادیر میانی $x = 6$ و $y = 9$ به دست می‌آیند.
+2. مشتق‌های درونی در $t = 3$ برابر $x' = 2$ و $y' = 2(3) = 6$ هستند.
+3. حاصل‌جمع سهم‌ها می‌شود: $z_x x' + z_y y' = 9 \times 2 + 6 \times 6 = 18 + 36 = 54$.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **قاعده چندمتغیره؟** جمع f_{x_i}g_{i,u_j}.
-- **مسیر گراف؟** ضرب مشتق‌های محلی.
-- **ادغام؟** جمع سهم‌ها.
+- در قاعدهٔ زنجیره‌ای چندمتغیره، مشتق $\partial z / \partial u_j$ برابر مجموع $\sum_i (\partial f / \partial x_i)(\partial g_i / \partial u_j)$ است.
+- در هر مسیر از گراف محاسباتی، مشتق‌های محلی در هم ضرب می‌شوند و در نقاط ادغام، سهم شاخه‌ها با هم جمع می‌شود.
+- مشتق‌های بیرونی همیشه در $g(u)$ و مشتق‌های درونی در $u$ ارزیابی می‌شوند، و اعتبار عمومی قاعده نیازمند مشتق‌پذیری کل است.
 :::
 
 ```cards
-- {"id":"ch6-l02-c1","kind":"why","q":"قاعده چندمتغیره؟","a":"جمع f_{x_i}g_{i,u_j}."}
-- {"id":"ch6-l02-c2","kind":"apply","q":"مسیر گراف؟","a":"ضرب مشتق‌های محلی."}
-- {"id":"ch6-l02-c3","kind":"apply","q":"ادغام؟","a":"جمع سهم‌ها."}
+- id: "ch6-l02-c1"
+  kind: "why"
+  q: "فرمول مؤلفه‌ای قاعدهٔ زنجیره‌ای برای $z = f(g_1(u), \\dots, g_n(u))$ چیست؟"
+  a: "$\\dfrac{\\partial z}{\\partial u_j} = \\sum_{i=1}^n \\dfrac{\\partial f}{\\partial x_i}(g(u)) \\dfrac{\\partial g_i}{\\partial u_j}(u)$."
+- id: "ch6-l02-c2"
+  kind: "apply"
+  q: "در یک گراف محاسباتی بدون دور، سهم یک مسیر منفرد چگونه محاسبه می‌شود؟"
+  a: "مشتق‌های محلی در امتداد یال‌های آن مسیر در هم ضرب می‌شوند."
+- id: "ch6-l02-c3"
+  kind: "apply"
+  q: "وقتی یک متغیر از دو شاخهٔ متفاوت روی خروجی اثر می‌گذارد، چه عملی انجام می‌دهیم؟"
+  a: "سهم هر شاخه را جداگانه حساب می‌کنیم و در نقطهٔ ادغام با هم جمع می‌زنیم."
 ```
 
 @@@ en
 title: "Multivariable chain rule"
-summary: "Compute multivariable chain rule componentwise. Sum dependency paths in a computational graph."
-objectives: ["Compute multivariable chain rule componentwise.","Sum dependency paths in a computational graph."]
+summary: "Apply the multivariable chain rule componentwise and sum dependency paths across an acyclic computation graph."
+objectives:
+  - "Compute derivatives of composite multivariable functions componentwise."
+  - "Accumulate contributions across multiple dependency paths in a computation graph."
 @@@
 ## Predict
 
-If one parameter affects output through two paths, how are the derivative contributions combined?
+If a single parameter $t$ influences an output $z$ through two separate paths—say $x(t)$ and $y(t)$—how do those two effects combine in $dz/dt$?
 
-::::predict
+::::predict[Does one path suffice for a two-variable composite?]
 ```quiz
 id: "ch6-l02-p1"
-prompt: "For z=f(x(t),y(t)), derivative of z is only f_x x'."
-explain: "The y path also contributes."
+prompt: "For $z = f(x(t), y(t))$, the total derivative $dz/dt$ equals only $f_x x'(t)$."
+explain: "The parameter $t$ also affects $z$ through $y(t)$, so the term $f_y y'(t)$ must be added."
 ```
 
 :::reveal
-The y path also contributes.
+When $t$ shifts slightly, both $x(t)$ and $y(t)$ move. The first-order change in $z$ is the sum of both channels: $dz/dt = f_x x' + f_y y'$.
 :::
 ::::
 
 ## Intuition and visual exploration
 
-:::intuition
-z(t)=x(t)²+3y(t) with x=t², y=t²; composite t⁴+3t² and derivative 4t³+6t.
+:::intuition[Intuition]
+Picture a :term[computation graph]{id=computational-graph} as a network of sensitivity channels. Each edge carries a local partial derivative; along any single path those factors multiply, and whenever a variable feeds the output through multiple branches, the branch contributions add up. That is the core of the :term[multivariable chain rule]{id=multivariate-chain-rule}.
 :::
 
 :::stage
 ```widget plot
 id: "ch6-l02-s1"
-caption: "z(t)=x(t)²+3y(t) with x=t², y=t²; composite t⁴+3t² and derivative 4t³+6t."
-alt: "z(t)=x(t)²+3y(t) with x=t², y=t²; composite t⁴+3t² and derivative 4t³+6t."
+caption: "For $z = x^2 + 3y$ with $x(t) = t^2$ and $y(t) = t^2$, the composite $z(t) = t^4 + 3t^2$ and its derivative $4t^3 + 6t$ are plotted; drag $a$ to inspect both values."
+alt: "Graphs of t^4+3t^2 and 4t^3+6t on [-1.6, 1.6] with movable points marking z and dz/dt at t=a."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-If f and path g=(x(t),y(t)) are differentiable at corresponding points, $dz/dt=f_x x'+f_y y'$. For x_i=g_i(u_1,…,u_m), z=f(x_1,…,x_n), $\partial z/\partial u_j=\sum_{i=1}^n (\partial f/\partial x_i)(\partial g_i/\partial u_j)$. Evaluate outer derivatives at g(u), inner ones at u. Proof by linearization: g(u+h)=g(u)+Ah+o(||h||), so g increment is O(||h||); f(g(u)+k)=f(g(u))+Bk+o(||k||). Substitute to get composite derivative BA and remainder o(||h||). In an acyclic computation graph, each path multiplies local derivatives and merging contributions are summed; automatic differentiation reuses intermediate values efficiently. Distinguish genuine repeated dependencies from accidental double counting. Mere partial existence without total differentiability does not suffice for the general rule.
+:::definition[Multivariable chain rule]
+If a path $g(t) = (x(t), y(t))$ is differentiable at $t$ and $f(x, y)$ has :term[total differentiability]{id=total-differentiability} at $g(t)$, then for $z(t) = f(x(t), y(t))$:
+
+$$\frac{dz}{dt} = \frac{\partial f}{\partial x} x'(t) + \frac{\partial f}{\partial y} y'(t) = \nabla f(g(t))^T g'(t).$$
+
+More generally, for $x_i = g_i(u_1, \dots, u_m)$ and $z = f(x_1, \dots, x_n)$:
+
+$$\frac{\partial z}{\partial u_j} = \sum_{i=1}^{n} \frac{\partial f}{\partial x_i}\big(g(u)\big)\,\frac{\partial g_i}{\partial u_j}(u).$$
 :::
+
+::::depth
+:::level[Intuitive]
+Each intermediate variable $x_i$ acts as a bridge from $u_j$ to $z$. The inner partial $\partial g_i / \partial u_j$ measures how much $x_i$ moves per unit change in $u_j$, and the outer partial $\partial f / \partial x_i$ converts that movement into a change in $z$. Summing over all bridges gives the total sensitivity.
+:::
+:::level[Rigorous]
+The proof composes local linearizations: total differentiability of $g$ at $u$ gives $k = g(u+h) - g(u) = Ah + o(\|h\|)$, so $\|k\| = O(\|h\|)$. Total differentiability of $f$ at $g(u)$ gives $f(g(u)+k) = f(g(u)) + Bk + o(\|k\|)$. Substituting $k$ yields $f(g(u+h)) = f(g(u)) + BAh + o(\|h\|)$, showing the composite derivative is $BA$. Mere existence of partial derivatives without total differentiability does not suffice for the general rule.
+:::
+::::
+
+```derive
+id: "ch6-l02-d1"
+steps:
+  - tex: "k = g(u+h) - g(u) = A h + o(\\|h\\|)"
+    note: "Linearize the inner map g at u (giving ||k|| = O(||h||))"
+  - tex: "f(g(u) + k) = f(g(u)) + B k + o(\\|k\\|)"
+    note: "Linearize the outer map f at g(u)"
+  - tex: "f(g(u+h)) - f(g(u)) = \\hl{B A h} + o(\\|h\\|)"
+    note: "Substitute k and absorb higher-order remainders into o(||h||)"
+  - tex: "\\frac{\\partial z}{\\partial u_j} = \\sum_{i=1}^{n} \\frac{\\partial f}{\\partial x_i}\\frac{\\partial g_i}{\\partial u_j}"
+    note: "Read off the j-th entry of the matrix product B A"
+```
+
+In an acyclic :term[computation graph]{id=computational-graph}, each path multiplies local derivatives and merging branches sum their contributions; automatic differentiation reuses intermediate values to keep this fast.
 
 ## Worked example
 
-::::example
-z=x²+xy, x=s+t, y=st; ∂z/∂s at (s,t)=(2,1)?
+::::example[Partial derivative of a two-variable composite]
+Given $z = x^2 + xy$ with $x = s + t$ and $y = st$, compute $\dfrac{\partial z}{\partial s}$ at $(s, t) = (2, 1)$.
 
 :::solution
-1. x=3, y=2; z_x=2x+y=8, z_y=x=3.
-2. x_s=1, y_s=t=1.
-3. z_s=8×1+3×1=11.
+1. Evaluate the intermediate variables at $(2, 1)$: $x = 2 + 1 = 3$ and $y = 2 \times 1 = 2$.
+2. Compute the outer partials at $(x, y) = (3, 2)$: $z_x = 2x + y = 8$ and $z_y = x = 3$.
+3. Compute the inner partials with respect to $s$ at $(2, 1)$: $x_s = 1$ and $y_s = t = 1$.
+4. Sum both paths: $\dfrac{\partial z}{\partial s} = z_x x_s + z_y y_s = 8(1) + 3(1) = 11$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Evaluate outer derivatives at their own input point; sum contributions from each dependency branch.
+:::pitfall[Evaluating outer partials at the wrong point or dropping a branch]
+Always evaluate outer partials ($f_x, f_y$) at the **inner output** $g(u)$, never at $u$ itself. In multi-branch graphs, include every genuine dependency edge without accidentally double-counting a single path.
 :::
 
 ## Check
 
 ```quiz
 id: "ch6-l02-q1"
-prompt: "z=x+y², x=t², y=t; dz/dt at t=2?"
-explain: "z=2t²."
+prompt: "For $z = x + y^2$ with $x(t) = t^2$ and $y(t) = t$, what is $\\dfrac{dz}{dt}$ at $t = 2$?"
+explain: "We have $z_x = 1$, $z_y = 2y = 2t$, $x' = 2t$, and $y' = 1$, giving $dz/dt = 4t = 8$ at $t=2$ (matching $z = 2t^2$)."
 ```
 
 ```quiz
 id: "ch6-l02-q2"
-prompt: "In chain rule, contributions of multiple dependency paths are summed."
-explain: "From derivative-matrix multiplication."
+prompt: "In the multivariable chain rule, contributions from multiple dependency paths are summed."
+explain: "Summation comes directly from multiplying derivative matrices (Jacobians)."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Chain rule along a parametric path]
 ```quiz
 id: "ch6-l02-q3"
-prompt: "z=xy, x=2t, y=t²; dz/dt at t=3?"
-explain: "z=2t³; derivative 6t²."
+prompt: "If $z = xy$ with $x(t) = 2t$ and $y(t) = t^2$, what is $\\dfrac{dz}{dt}$ at $t = 3$?"
+explain: "At $t=3$, $x=6$, $y=9$, $x'=2$, and $y'=6$, so $dz/dt = 9(2) + 6(6) = 54$ (matching $(2t^3)' = 6t^2$)."
 ```
 
 :::hint
-z_x=y, z_y=x.
+The outer partial derivatives are $z_x = y$ and $z_y = x$.
 :::
 :::hint
-x'=2, y'=2t.
+Evaluate $x'(t) = 2$ and $y'(t) = 2t$ at $t = 3$, then substitute into $z_x x' + z_y y'$.
 :::
 :::solution
-1. x=6, y=9.
-2. 9×2+6×6.
-3. 54.
+1. At $t = 3$, the intermediate values are $x = 6$ and $y = 9$.
+2. The inner derivatives at $t = 3$ are $x' = 2$ and $y' = 6$.
+3. Summing both paths yields $z_x x' + z_y y' = 9(2) + 6(6) = 18 + 36 = 54$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Multivariable rule?** Sum f_{x_i}g_{i,u_j}.
-- **Graph path?** Multiply local derivatives.
-- **Merge?** Sum contributions.
+- Componentwise, $\partial z / \partial u_j = \sum_i (\partial f / \partial x_i)(\partial g_i / \partial u_j)$.
+- Along a single path in a computation graph, local derivatives multiply; where branches merge, their contributions add.
+- Outer derivatives are evaluated at $g(u)$, inner ones at $u$, and total differentiability is required for the general rule.
 :::
 
 ```cards
-- {"id":"ch6-l02-c1","q":"Multivariable rule?","a":"Sum f_{x_i}g_{i,u_j}."}
-- {"id":"ch6-l02-c2","q":"Graph path?","a":"Multiply local derivatives."}
-- {"id":"ch6-l02-c3","q":"Merge?","a":"Sum contributions."}
+- id: "ch6-l02-c1"
+  q: "Write the componentwise multivariable chain rule for $z = f(g_1(u), \\dots, g_n(u))$."
+  a: "$\\dfrac{\\partial z}{\\partial u_j} = \\sum_{i=1}^n \\dfrac{\\partial f}{\\partial x_i}(g(u)) \\dfrac{\\partial g_i}{\\partial u_j}(u)$."
+- id: "ch6-l02-c2"
+  q: "How do local derivatives combine along a single path in an acyclic computation graph?"
+  a: "They multiply along the edges of the path."
+- id: "ch6-l02-c3"
+  q: "What happens when a variable influences the output through multiple branches?"
+  a: "Each branch's derivative product is computed and summed at the merge."
 ```
 
 @@@ lesson
@@ -517,32 +681,34 @@ requires: ["multivariate-chain-rule","coordinate-change"]
 @@@
 @@@ fa
 title: "ژاکوبین و خطی‌سازی"
-summary: "شکل ژاکوبین و ترکیب ماتریسی مشتق‌ها را تعیین کن. ژاکوبین را در مدل سینماتیک و خطی‌سازی به کار ببر."
-objectives: ["شکل ژاکوبین و ترکیب ماتریسی مشتق‌ها را تعیین کن.","ژاکوبین را در مدل سینماتیک و خطی‌سازی به کار ببر."]
+summary: "چطور ماتریس ژاکوبینِ یک نگاشت برداری را بسازی، ترکیب مشتق‌ها را با ضرب ماتریسی بنویسی و از آن در خطی‌سازی و سینماتیک استفاده کنی."
+objectives:
+  - "شکل ماتریس ژاکوبین و قاعدهٔ ترکیب ماتریسی مشتق‌ها را تعیین کنی."
+  - "از ضرب ژاکوبین در بردار برای خطی‌سازی محلی و مدل سینماتیک ربات استفاده کنی."
 @@@
 ## پیش‌بینی
 
-در ربات دو مفصلی، تغییر کوچک زاویه‌ها چگونه به جابه‌جایی نوک ابزار تبدیل می‌شود؟
+در یک بازوی ربات دو مفصلی، تغییرات بسیار کوچک در زاویهٔ مفصل‌ها چگونه به جابه‌جایی نوک ابزار در صفحه تبدیل می‌شوند؟
 
-::::predict
+::::predict[ابعاد ماتریس ژاکوبین چگونه تعیین می‌شود؟]
 ```quiz
 id: "ch6-l03-p1"
 type: "tf"
 answer: true
 tags: ["jacobian-matrix"]
-prompt: "ژاکوبین نگاشت R³ به R²، ماتریس ۲×۳ است."
-explain: "هر سطر یک خروجی و هر ستون یک ورودی."
+prompt: "ژاکوبین یک نگاشت مشتق‌پذیر از $\\mathbb{R}^3$ به $\\mathbb{R}^2$ ماتریسی با ابعاد $2 \\times 3$ است."
+explain: "در قرارداد استاندارد، هر سطر مربوط به یک مؤلفهٔ خروجی و هر ستون مربوط به یک متغیر ورودی است؛ پس $2$ سطر و $3$ ستون داریم."
 ```
 
 :::reveal
-هر سطر یک خروجی و هر ستون یک ورودی.
+ماتریس ژاکوبینِ نگاشت $F: \mathbb{R}^n \to \mathbb{R}^m$ باید در بردار تغییر ورودی $h \in \mathbb{R}^n$ ضرب شود و بردار تغییر خروجی در $\mathbb{R}^m$ تولید کند؛ بنابراین حتماً ابعاد $m \times n$ دارد.
 :::
 ::::
 
 ## شهود و بررسی بصری
 
-:::intuition
-برای q₂=0، مختصات نوک 2cos(q₁)،2sin(q₁) و تقریب‌های مرتبه اول 2،2q₁ در صفر. a زاویه نمونه است؛ نمودار مسیر فضایی نیست.
+:::intuition[شهود]
+برای یک :term[تابع برداری]{id=vector-valued-function} $F: \mathbb{R}^n \to \mathbb{R}^m$، اگر روی یک نقطهٔ $x$ به اندازهٔ کافی زوم کنی، نگاشت غیرخطیِ $F$ مثل یک تبدیل خطی رفتار می‌کند. ماتریس این تبدیل خطیِ محلی همان :term[ماتریس ژاکوبین]{id=jacobian-matrix} $J_F(x)$ است: به هر جابه‌جایی کوچک $h$، تغییر تقریبی $J_F(x)h$ را نسبت می‌دهد.
 :::
 
 :::stage
@@ -553,10 +719,9 @@ params: {"a":[-0.5,0.5,0.05,0.2]}
 points: [["a","2*cos(a)","px"],["a","2*sin(a)","py"]]
 x: [-0.6,0.6]
 y: [-1.4,2.4]
-caption: "برای q₂=0، مختصات نوک 2cos(q₁)،2sin(q₁) و تقریب‌های مرتبه اول 2،2q₁ در صفر. a زاویه نمونه است؛ نمودار مسیر فضایی نیست."
-alt: "برای q₂=0، مختصات نوک 2cos(q₁)،2sin(q₁) و تقریب‌های مرتبه اول 2،2q₁ در صفر. a زاویه نمونه است؛ نمودار مسیر فضایی نیست."
+caption: "برای $q_2=0$، مختصات دقیق نوک ربات $2\\cos q_1$ و $2\\sin q_1$ با خطی‌سازی آن‌ها ($2$ و $2q_1$) در اطراف صفر مقایسه شده‌اند؛ اسلایدر $a$ زاویهٔ نمونه است و نمودار مسیر فضایی نیست."
+alt: "چهار نمودار شامل 2cos(x)، 2sin(x)، خط ثابت 2 و خط 2x روی بازه [-0.6, 0.6] همراه با نقاط نمونه px و py در زاویه a."
 ```
-
 :::
 
 :::stage
@@ -565,34 +730,54 @@ id: "ch6-l03-s2"
 matrix: [[4,1],[3,2]]
 editable: false
 show: ["grid","unit-square","basis","det"]
-caption: "ژاکوبین مثال در (2,3)، بردارهای تغییر کوچک را با ماتریس [[4,1],[3,2]] نگاشت می‌کند؛ دترمینان ۵ است. نمایش نگاشت خطی موضعی است، نه نگاشت غیرخطی کامل."
-alt: "ژاکوبین مثال در (2,3)، بردارهای تغییر کوچک را با ماتریس [[4,1],[3,2]] نگاشت می‌کند؛ دترمینان ۵ است. نمایش نگاشت خطی موضعی است، نه نگاشت غیرخطی کامل."
+caption: "تصویر مربع واحد تحت ژاکوبینِ مثال در نقطهٔ $(2,3)$ با ماتریس $[[4,1],[3,2]]$ و دترمینان $5$؛ این فقط نگاشت خطی محلی است نه کل نگاشت غیرخطی."
+alt: "تبدیل خطی دوبعدی شبکه و مربع واحد توسط ماتریس [[4,1],[3,2]] که بردارهای پایه را به (4,3) و (1,2) می‌برد و مساحت را ۵ برابر می‌کند."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-برای $F\colon\mathbb{R}^n\to\mathbb{R}^m$، قرارداد سطری $J_F(i,j)=\partial F_i/\partial x_j$ با شکل m×n. اگر مشتق‌پذیر باشد $F(x+h)=F(x)+J_F(x)h+o(||h||)$؛ بردارها ستونی‌اند. برای $G\colon\mathbb{R}^m\to\mathbb{R}^k$، $J_{G\circ F}=J_G(F(x))J_F(x)$ شکل k×n دارد. در تابع اسکالر ژاکوبین 1×n و ترانهاده آن گرادیان است. ضرب Jv تغییر خروجی مرتبه اول در جهت v را می‌دهد؛ ضرب ترانهاده J^T با گرادیان خروجی، گرادیان ورودی را منتقل می‌کند. ژاکوبین لزوماً مربع نیست، دترمینان فقط در حالت مربع. در ربات صفحه‌ای دو پیوند واحد، $F(q_1,q_2)=(\cos q_1+\cos(q_1+q_2),\sin q_1+\sin(q_1+q_2))$. مشتق نسبت به زاویه‌های رادیانی، سرعت نوک را با $\dot p=J(q)\dot q$ می‌دهد. در q=(0,0)، J=[[0,0],[2,1]] رتبه ۱ دارد؛ تغییر افقی مرتبه اول صفر است، نه اینکه جابه‌جایی افقی متناهی ناممکن باشد. محاسبه وارون نزدیک تکینگی نیازمند بررسی رتبه و شرطی بودن است.
+:::definition[ماتریس ژاکوبین و ترکیب نگاشت‌ها]
+برای نگاشت $F: \mathbb{R}^n \to \mathbb{R}^m$، درایهٔ $(i, j)$ از :term[ماتریس ژاکوبین]{id=jacobian-matrix} $J_F(x)$ با شکل $m \times n$ برابر است با:
+
+$$(J_F(x))_{ij} = \frac{\partial F_i}{\partial x_j}(x).$$
+
+اگر $F$ در $x$ مشتق‌پذیر باشد (با بردارهای ستونی):
+
+$$F(x + h) = F(x) + J_F(x) h + o(\|h\|).$$
+
+برای ترکیب $G \circ F$ با $G: \mathbb{R}^m \to \mathbb{R}^k$، قاعدهٔ زنجیره‌ای به ضرب ماتریسی تبدیل می‌شود:
+
+$$J_{G \circ F}(x) = J_G\big(F(x)\big)\, J_F(x) \quad (k \times n).$$
 :::
 
-## مثال حل‌شده
-
-::::example
-F(x,y)=(x²+y,xy)، ژاکوبین در (2,3) و تغییر تقریبی برای h=(.01,−.02)؟
-
-:::solution
-1. J=[[2x,1],[y,x]]؛ در نقطه [[4,1],[3,2]].
-2. Jh=(.04−.02,.03−.04)=(.02,−.01).
-3. تغییر دقیق (.0201,−.0102)؛ تفاوت مرتبه دوم.
+::::depth
+:::level[شهودی]
+در تابع اسکالر ($m=1$)، ژاکوبین یک بردار سطری $1 \times n$ است و ترانهادهٔ آن همان گرادیان ستونی $\nabla f$ است. :term[ضرب ژاکوبین در بردار]{id=jacobian-vector-product} ($J_F v$) می‌گوید تغییر ورودی در جهت $v$ چه تغییر مرتبهٔ اولی در خروجی ایجاد می‌کند؛ و ضرب ترانهاده ($J_F^T u$) حساسیت خروجی را به ورودی برمی‌گرداند (اساس پس‌انتشار).
+:::
+:::level[دقیق]
+ماتریس ژاکوبین لزوماً مربع نیست و :term[دترمینان ژاکوبین]{id=jacobian-determinant} فقط وقتی $m = n$ است تعریف می‌شود؛ در آن حالت $|\det J_F(x)|$ ضریب تغییر مقیاس محلیِ مساحت یا حجم است. در ربات صفحه‌ای دو پیوندِ واحد با $F(q_1, q_2) = (\cos q_1 + \cos(q_1+q_2),\, \sin q_1 + \sin(q_1+q_2))$ (زاویه‌ها بر حسب رادیان)، سرعت نوک ابزار برابر $\dot{p} = J(q)\dot{q}$ است. در پیکربندی $q = (0, 0)$ داریم $J = \begin{pmatrix} 0 & 0 \\ 2 & 1 \end{pmatrix}$ با رتبهٔ $1$ (تکینگی): تغییر افقی مرتبهٔ اول صفر است، هرچند جابه‌جایی افقیِ متناهی غیرممکن نیست؛ نزدیک تکینگی، وارون‌گیری ژاکوبین نیازمند بررسی رتبه و عدد شرطی است.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[خطی‌سازی یک نگاشت دوبعدی با ژاکوبین]
+برای $F(x, y) = (x^2 + y,\; xy)$، ماتریس ژاکوبین را در $(2, 3)$ پیدا کن و تغییر تقریبی خروجی را برای $h = (0.01, -0.02)$ به دست بیاور.
+
+:::solution
+1. مشتق‌های جزئی را سطری می‌چینیم: $J_F(x, y) = \begin{pmatrix} 2x & 1 \\ y & x \end{pmatrix}$. در نقطهٔ $(2, 3)$ داریم $J_F(2, 3) = \begin{pmatrix} 4 & 1 \\ 3 & 2 \end{pmatrix}$.
+2. تغییر مرتبهٔ اول برابر است با $J_F(2, 3)h = \begin{pmatrix} 4(0.01) + 1(-0.02) \\ 3(0.01) + 2(-0.02) \end{pmatrix} = \begin{pmatrix} 0.02 \\ -0.01 \end{pmatrix}$.
+3. تغییر دقیق برابر $F(2.01, 2.98) - F(2, 3) = (0.0201, -0.0102)$ است؛ اختلاف $(0.0001, -0.0002)$ از مرتبهٔ دوم است.
+:::
+::::
+
+اگر جابه‌جایی افقی را $h_1 =$ :num[0.01]{#hx min=-0.2 max=0.2 step=0.01} و $h_2 = -0.02$ بگیری، تقریب خطیِ مؤلفهٔ اول برابر $4 h_1 + (-0.02) =$ :out{e="4*hx-0.02" digits=4} و خطای دقیق مرتبهٔ دوم برابر $h_1^2 =$ :out{e="hx*hx" digits=5} می‌شود.
+
 ## دام رایج
 
-:::pitfall
-ترتیب ماتریس‌ها قابل جابه‌جایی نیست. در نگاشت غیرمربع دترمینان تعریف نشده است.
+:::pitfall[جابه‌جا کردن ترتیب ضرب ژاکوبین‌ها یا گرفتن دترمینان از ماتریس غیرمربع]
+در $J_{G \circ F} = J_G(F(x)) J_F(x)$ ترتیب ماتریس‌ها قابل جابه‌جایی نیست؛ همیشه ژاکوبین تابع بیرونی در سمت چپ قرار می‌گیرد. همچنین برای نگاشت غیرمربع ($m \ne n$) دترمینان تعریف نشده است.
 :::
 
 ## سنجش
@@ -603,8 +788,8 @@ type: "numeric"
 answer: 3
 tol: 0.000001
 tags: ["jacobian-matrix"]
-prompt: "تعداد سطرهای ژاکوبین R⁴→R³؟"
-explain: "تعداد خروجی‌ها."
+prompt: "ماتریس ژاکوبین یک نگاشت از $\\mathbb{R}^4$ به $\\mathbb{R}^3$ چند سطر دارد؟"
+explain: "تعداد سطرهای ژاکوبین برابر تعداد مؤلفه‌های خروجی است که اینجا $3$ است."
 ```
 
 ```quiz
@@ -612,167 +797,203 @@ id: "ch6-l03-q2"
 type: "tf"
 answer: true
 tags: ["jacobian-matrix"]
-prompt: "J^T∇_y L گرادیان ورودی تابع هزینه مرکب را می‌دهد."
-explain: "زنجیره‌ای با قرارداد بردار ستونی."
+prompt: "برای هزینهٔ مرکب $L(F(x))$، حاصل‌ضرب $J_F(x)^T \\nabla_y L$ گرادیان هزینه را نسبت به ورودی $x$ می‌دهد."
+explain: "از قاعدهٔ زنجیره‌ای با قرارداد بردارهای ستونی، $\\nabla_x L = (\\nabla_y L^T J_F)^T = J_F^T \\nabla_y L$ به دست می‌آید."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ یک مؤلفه از ضرب ژاکوبین در بردار]
 ```quiz
 id: "ch6-l03-q3"
 type: "numeric"
 answer: 6
 tol: 0.000001
 tags: ["jacobian-matrix"]
-prompt: "J=[[2,1],[0,3]] و h=(1,2)؛ مؤلفه دوم Jh؟"
-explain: "0+3×2."
+prompt: "اگر $J = \\begin{pmatrix} 2 & 1 \\\\ 0 & 3 \\end{pmatrix}$ و $h = (1, 2)^T$ باشند، مؤلفهٔ دوم بردار $Jh$ چند است؟"
+explain: "سطر دوم ماتریس $(0, 3)$ است و ضرب داخلی آن در $(1, 2)$ برابر $0(1) + 3(2) = 6$ می‌شود."
 ```
 
 :::hint
-سطر دوم را انتخاب کن.
+برای پیدا کردن مؤلفهٔ دوم $Jh$، فقط به سطر دوم ماتریس $J$ نیاز داری.
 :::
 :::hint
-در h ضرب کن.
+سطر دوم یعنی $(0, 3)$ را در بردار ستونی $h = (1, 2)^T$ ضرب داخلی کن.
 :::
 :::solution
-1. سطر (0,3).
-2. 0×1+3×2.
-3. 6.
+1. سطر دوم ماتریس $J$ برابر $(0, 3)$ است.
+2. ضرب داخلی آن در $h = (1, 2)$ برابر $0 \times 1 + 3 \times 2$ است.
+3. حاصل برابر $6$ می‌شود.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **شکل J؟** خروجی × ورودی.
-- **ترکیب؟** J_G J_F.
-- **Jv؟** تغییر مرتبه اول خروجی.
+- ماتریس ژاکوبین نگاشت $F: \mathbb{R}^n \to \mathbb{R}^m$ ابعادی برابر $m \times n$ (خروجی در ورودی) دارد.
+- مشتق ترکیب دو نگاشت برابر ضرب ژاکوبین‌ها به ترتیب $J_G(F(x)) J_F(x)$ است.
+- ضرب $J_F h$ تغییر مرتبهٔ اول خروجی را می‌دهد و ضرب $J_F^T u$ حساسیت را از خروجی به ورودی برمی‌گرداند.
 :::
 
 ```cards
-- {"id":"ch6-l03-c1","kind":"why","q":"شکل J؟","a":"خروجی × ورودی."}
-- {"id":"ch6-l03-c2","kind":"apply","q":"ترکیب؟","a":"J_G J_F."}
-- {"id":"ch6-l03-c3","kind":"apply","q":"Jv؟","a":"تغییر مرتبه اول خروجی."}
+- id: "ch6-l03-c1"
+  kind: "why"
+  q: "شکل ماتریس ژاکوبین برای نگاشت $F: \\mathbb{R}^n \\to \\mathbb{R}^m$ چیست؟"
+  a: "ماتریسی با ابعاد $m \\times n$؛ هر سطر یک خروجی و هر ستون یک ورودی."
+- id: "ch6-l03-c2"
+  kind: "apply"
+  q: "ژاکوبین ترکیب $G \\circ F$ چگونه به دست می‌آید؟"
+  a: "از ضرب ماتریسی $J_G(F(x)) J_F(x)$ با حفظ ترتیب (بیرونی در چپ)."
+- id: "ch6-l03-c3"
+  kind: "apply"
+  q: "ضرب $J_F(x) v$ از نظر هندسی و عددی چه معنایی دارد؟"
+  a: "تغییر مرتبهٔ اول خروجی $F$ هنگام حرکت ورودی در جهت $v$."
 ```
 
 @@@ en
 title: "Jacobian and linearization"
-summary: "Determine Jacobian shapes and matrix composition. Apply Jacobian to kinematics and linearization."
-objectives: ["Determine Jacobian shapes and matrix composition.","Apply Jacobian to kinematics and linearization."]
+summary: "Build the Jacobian matrix of a vector-valued map, compose derivatives via matrix multiplication, and apply linearization to kinematics."
+objectives:
+  - "Determine Jacobian shapes and apply matrix composition for composite maps."
+  - "Use Jacobian-vector products for local linearization and planar robot kinematics."
 @@@
 ## Predict
 
-In a two-joint robot, how do small angle changes translate into tool-tip displacement?
+In a two-link planar robot arm, how do small joint-angle changes translate into displacement of the tool tip?
 
-::::predict
+::::predict[How are the dimensions of a Jacobian matrix determined?]
 ```quiz
 id: "ch6-l03-p1"
-prompt: "Jacobian of a map R³ to R² is a 2×3 matrix."
-explain: "Rows are outputs, columns inputs."
+prompt: "The Jacobian of a differentiable map from $\\mathbb{R}^3$ to $\\mathbb{R}^2$ is a $2 \\times 3$ matrix."
+explain: "Under the standard row convention, each row corresponds to an output component and each column to an input variable."
 ```
 
 :::reveal
-Rows are outputs, columns inputs.
+The Jacobian of $F: \mathbb{R}^n \to \mathbb{R}^m$ must multiply an input increment $h \in \mathbb{R}^n$ to produce an output increment in $\mathbb{R}^m$, so its shape is always $m \times n$.
 :::
 ::::
 
 ## Intuition and visual exploration
 
-:::intuition
-For q₂=0, tip coordinates 2cos(q₁),2sin(q₁) and first-order approximations 2,2q₁ at zero. a is sample angle; plot is not spatial trajectory.
+:::intuition[Intuition]
+Zoom in closely on a point $x$ of a :term[vector-valued function]{id=vector-valued-function} $F: \mathbb{R}^n \to \mathbb{R}^m$, and the nonlinear map looks like a linear transformation. The matrix representing that local linear map is the :term[Jacobian matrix]{id=jacobian-matrix} $J_F(x)$: it sends each small step $h$ to the first-order output change $J_F(x)h$.
 :::
 
 :::stage
 ```widget plot
 id: "ch6-l03-s1"
-caption: "For q₂=0, tip coordinates 2cos(q₁),2sin(q₁) and first-order approximations 2,2q₁ at zero. a is sample angle; plot is not spatial trajectory."
-alt: "For q₂=0, tip coordinates 2cos(q₁),2sin(q₁) and first-order approximations 2,2q₁ at zero. a is sample angle; plot is not spatial trajectory."
+caption: "For $q_2 = 0$, the exact tip coordinates $2\\cos q_1$ and $2\\sin q_1$ are compared with their linearizations $2$ and $2q_1$ near zero; slider $a$ is a sample angle, not a spatial path."
+alt: "Four curves 2cos(x), 2sin(x), constant line 2, and line 2x on [-0.6, 0.6], with sample points px and py at angle a."
 ```
-
 :::
 
 :::stage
 ```widget matrix2d
 id: "ch6-l03-s2"
-caption: "The example Jacobian at (2,3) maps small increments by [[4,1],[3,2]], with determinant 5. This is the local linear map, not the full nonlinear transformation."
-alt: "The example Jacobian at (2,3) maps small increments by [[4,1],[3,2]], with determinant 5. This is the local linear map, not the full nonlinear transformation."
+caption: "Image of the unit square under the example Jacobian $[[4,1],[3,2]]$ at $(2,3)$, whose determinant is $5$; this illustrates only the local linear approximation."
+alt: "Two-dimensional linear transformation of the grid and unit square by matrix [[4,1],[3,2]], mapping basis vectors to (4,3) and (1,2) and scaling area by 5."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-For $F\colon\mathbb{R}^n\to\mathbb{R}^m$, row convention $J_F(i,j)=\partial F_i/\partial x_j$ with shape m×n. Differentiability gives $F(x+h)=F(x)+J_F(x)h+o(||h||)$; vectors are columns. For $G\colon\mathbb{R}^m\to\mathbb{R}^k$, $J_{G\circ F}=J_G(F(x))J_F(x)$ of shape k×n. Scalar Jacobian is 1×n, its transpose the gradient. Jv gives first-order output change; J^T applied to output gradient transports it back to inputs. Jacobian need not be square, determinant only for square matrices. Two-link unit-length planar robot: $F(q_1,q_2)=(\cos q_1+\cos(q_1+q_2),\sin q_1+\sin(q_1+q_2))$. Differentiation in radians gives tool velocity $\dot p=J(q)\dot q$. At q=(0,0), J=[[0,0],[2,1]] has rank 1; first-order horizontal change zero does not mean finite horizontal displacement impossible. Inverse computation near singularities requires rank and conditioning checks.
+:::definition[Jacobian matrix and composition]
+For $F: \mathbb{R}^n \to \mathbb{R}^m$, the $(i, j)$ entry of the $m \times n$ :term[Jacobian matrix]{id=jacobian-matrix} $J_F(x)$ is:
+
+$$(J_F(x))_{ij} = \frac{\partial F_i}{\partial x_j}(x).$$
+
+When $F$ is differentiable at $x$ (with column vectors):
+
+$$F(x + h) = F(x) + J_F(x) h + o(\|h\|).$$
+
+For a composition $G \circ F$ with $G: \mathbb{R}^m \to \mathbb{R}^k$, the chain rule becomes matrix multiplication:
+
+$$J_{G \circ F}(x) = J_G\big(F(x)\big)\, J_F(x) \quad (k \times n).$$
 :::
 
-## Worked example
-
-::::example
-F(x,y)=(x²+y,xy), Jacobian at (2,3) and approximate change for h=(.01,−.02)?
-
-:::solution
-1. J=[[2x,1],[y,x]]; at point [[4,1],[3,2]].
-2. Jh=(.04−.02,.03−.04)=(.02,−.01).
-3. Exact change (.0201,−.0102); second-order difference.
+::::depth
+:::level[Intuitive]
+For a scalar function ($m=1$), the Jacobian is a $1 \times n$ row vector whose transpose is the column gradient $\nabla f$. The :term[Jacobian-vector product]{id=jacobian-vector-product} $J_F v$ pushes an input perturbation forward to the output, while $J_F^T u$ pulls an output sensitivity backward to the input.
+:::
+:::level[Rigorous]
+A Jacobian need not be square; the :term[Jacobian determinant]{id=jacobian-determinant} is defined only when $m = n$, where $|\det J_F(x)|$ gives the local area or volume scaling factor. For a unit-link planar robot $F(q_1, q_2) = (\cos q_1 + \cos(q_1+q_2),\, \sin q_1 + \sin(q_1+q_2))$ in radians, tip velocity obeys $\dot{p} = J(q)\dot{q}$. At $q = (0, 0)$, $J = \begin{pmatrix} 0 & 0 \\ 2 & 1 \end{pmatrix}$ has rank $1$ (a singularity): first-order horizontal velocity vanishes, even though finite horizontal motion is still possible; inverting $J$ near singularities requires checking rank and conditioning.
 :::
 ::::
 
+## Worked example
+
+::::example[Linearizing a 2D map with the Jacobian]
+For $F(x, y) = (x^2 + y,\; xy)$, find $J_F(2, 3)$ and approximate the output change for $h = (0.01, -0.02)$.
+
+:::solution
+1. Assemble the partial derivatives row by row: $J_F(x, y) = \begin{pmatrix} 2x & 1 \\ y & x \end{pmatrix}$, so $J_F(2, 3) = \begin{pmatrix} 4 & 1 \\ 3 & 2 \end{pmatrix}$.
+2. Multiply by $h$: $J_F(2, 3)h = \begin{pmatrix} 4(0.01) + 1(-0.02) \\ 3(0.01) + 2(-0.02) \end{pmatrix} = \begin{pmatrix} 0.02 \\ -0.01 \end{pmatrix}$.
+3. The exact change is $F(2.01, 2.98) - F(2, 3) = (0.0201, -0.0102)$; the discrepancy $(0.0001, -0.0002)$ is second order.
+:::
+::::
+
+With horizontal step $h_1 =$ :num[0.01]{#hx min=-0.2 max=0.2 step=0.01} and $h_2 = -0.02$, the linear approximation to the first component is $4h_1 - 0.02 =$ :out{e="4*hx-0.02" digits=4}, while the exact second-order error is $h_1^2 =$ :out{e="hx*hx" digits=5}.
+
 ## Pitfall
 
-:::pitfall
-Matrix order cannot be swapped. A nonsquare Jacobian has no determinant.
+:::pitfall[Swapping matrix order or taking determinants of rectangular Jacobians]
+Matrix multiplication is not commutative: in $J_{G \circ F} = J_G(F(x)) J_F(x)$, the outer Jacobian always goes on the left. Also, a non-square Jacobian ($m \ne n$) has no determinant.
 :::
 
 ## Check
 
 ```quiz
 id: "ch6-l03-q1"
-prompt: "Number of rows of Jacobian R⁴→R³?"
-explain: "Number of outputs."
+prompt: "How many rows does the Jacobian of a map from $\\mathbb{R}^4$ to $\\mathbb{R}^3$ have?"
+explain: "The number of rows equals the number of output components, which is $3$."
 ```
 
 ```quiz
 id: "ch6-l03-q2"
-prompt: "J^T∇_y L gives input gradient of composite loss."
-explain: "Chain rule with column gradients."
+prompt: "For a composite loss $L(F(x))$, the product $J_F(x)^T \\nabla_y L$ gives the gradient with respect to input $x$."
+explain: "By the chain rule with column gradients, $\\nabla_x L = (\\nabla_y L^T J_F)^T = J_F^T \\nabla_y L$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing one component of a Jacobian-vector product]
 ```quiz
 id: "ch6-l03-q3"
-prompt: "J=[[2,1],[0,3]] and h=(1,2); second component of Jh?"
-explain: "0+3×2."
+prompt: "If $J = \\begin{pmatrix} 2 & 1 \\\\ 0 & 3 \\end{pmatrix}$ and $h = (1, 2)^T$, what is the second component of $Jh$?"
+explain: "Dot the second row $(0, 3)$ with $h = (1, 2)$ to get $0(1) + 3(2) = 6$."
 ```
 
 :::hint
-Choose second row.
+Only the second row of $J$ contributes to the second component of $Jh$.
 :::
 :::hint
-Dot with h.
+Take the dot product of row $(0, 3)$ with $h = (1, 2)$.
 :::
 :::solution
-1. Row (0,3).
-2. 0×1+3×2.
-3. 6.
+1. The second row of $J$ is $(0, 3)$.
+2. Dotting with $h = (1, 2)$ gives $0 \times 1 + 3 \times 2$.
+3. The result is $6$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **J shape?** Outputs × inputs.
-- **Composition?** J_G J_F.
-- **Jv?** First-order output change.
+- The Jacobian of $F: \mathbb{R}^n \to \mathbb{R}^m$ is an $m \times n$ matrix (outputs by inputs).
+- Composing maps multiplies their Jacobians in order: $J_{G \circ F}(x) = J_G(F(x)) J_F(x)$.
+- $J_F h$ gives the first-order output increment, while $J_F^T u$ pulls output gradients back to inputs.
 :::
 
 ```cards
-- {"id":"ch6-l03-c1","q":"J shape?","a":"Outputs × inputs."}
-- {"id":"ch6-l03-c2","q":"Composition?","a":"J_G J_F."}
-- {"id":"ch6-l03-c3","q":"Jv?","a":"First-order output change."}
+- id: "ch6-l03-c1"
+  q: "What is the shape of the Jacobian matrix for $F: \\mathbb{R}^n \\to \\mathbb{R}^m$?"
+  a: "$m \\times n$ (one row per output component, one column per input variable)."
+- id: "ch6-l03-c2"
+  q: "How is the Jacobian of a composition $G \\circ F$ computed?"
+  a: "As the matrix product $J_G(F(x)) J_F(x)$ with the outer Jacobian on the left."
+- id: "ch6-l03-c3"
+  q: "What does the Jacobian-vector product $J_F(x)v$ represent?"
+  a: "The first-order change in the output $F$ caused by perturbing the input along $v$."
 ```
 
 @@@ lesson
@@ -785,32 +1006,34 @@ requires: ["jacobian-and-linearization","taylor-error"]
 @@@
 @@@ fa
 title: "هسین و تقریب مرتبه دوم"
-summary: "هسین و تقریب تیلور مرتبه دوم را بساز. با علامت فرم درجه‌دو نقطه ایستا را طبقه‌بندی کن."
-objectives: ["هسین و تقریب تیلور مرتبه دوم را بساز.","با علامت فرم درجه‌دو نقطه ایستا را طبقه‌بندی کن."]
+summary: "چطور ماتریس هسین و تقریب تیلور مرتبهٔ دوم را بسازی و با علامت فرم درجه‌دو، نقاط ایستا را به کمینه، بیشینه یا زینی طبقه‌بندی کنی."
+objectives:
+  - "ماتریس هسین و بسط تیلور مرتبهٔ دوم یک تابع چندمتغیره را بنویسی."
+  - "نقاط ایستای داخلی را با معین بودن هسین یا آزمون دترمینان دو در دو طبقه‌بندی کنی."
 @@@
 ## پیش‌بینی
 
-دو سطح ممکن است در مبدأ گرادیان صفر داشته باشند؛ چرا یکی کمینه و دیگری نقطه زینی است؟
+دو سطح مختلف می‌توانند هر دو در مبدأ گرادیان صفر داشته باشند؛ چه ویژگی هندسی باعث می‌شود یکی کمینهٔ محلی و دیگری نقطهٔ زینی باشد؟
 
-::::predict
+::::predict[آیا مثبت نیمه‌معین بودن هسین برای کمینه کافی است؟]
 ```quiz
 id: "ch6-l04-p1"
 type: "tf"
 answer: false
 tags: ["hessian"]
-prompt: "اگر هسین در نقطه ایستا مثبت نیمه‌معین باشد، آن نقطه حتماً کمینه است."
-explain: "مثال f=x²−y⁴ در مبدأ."
+prompt: "اگر هسین در یک نقطهٔ ایستا مثبت نیمه‌معین باشد، آن نقطه حتماً کمینهٔ محلی است."
+explain: "مثال نقض $f(x, y) = x^2 - y^4$ در مبدأ است: هسین آن $\\operatorname{diag}(2, 0)$ و مثبت نیمه‌معین است، اما روی محور $y$ مقدار تابع منفی می‌شود."
 ```
 
 :::reveal
-مثال f=x²−y⁴ در مبدأ.
+وقتی یک مقدار ویژهٔ هسین صفر است، انحنای مرتبهٔ دوم در آن جهت صفر می‌شود و رفتار تابع به جمله‌های مرتبهٔ سوم یا چهارم می‌افتد؛ بنابراین در $f(x,y) = x^2 - y^4$ مبدأ یک نقطهٔ زینی است نه کمینه.
 :::
 ::::
 
 ## شهود و بررسی بصری
 
-:::intuition
-برش‌های f=x²−y² روی دو محور، و برش‌های f=x⁴−y⁴؛ هر دو زینی‌اند ولی هسین دومی در صفر صفر است.
+:::intuition[شهود]
+در نقطهٔ ایستا ($\nabla f = 0$)، صفحهٔ مماس کاملاً افقی است و دیگر از روی مشتق اول نمی‌توان فهمید که سطح به سمت بالا خم شده (کاسه)، به سمت پایین خم شده (گنبد) یا در یک جهت بالا و در جهت دیگر پایین رفته (:term[نقطه زینی]{id=saddle-point}). ماتریس :term[هسین]{id=hessian} تمام اطلاعات انحنای مرتبهٔ دوم را در خودش جمع می‌کند.
 :::
 
 :::stage
@@ -819,34 +1042,63 @@ id: "ch6-l04-s1"
 fns: ["x^2","-x^2","x^4","-x^4"]
 x: [-1.4,1.4]
 y: [-4,4]
-caption: "برش‌های f=x²−y² روی دو محور، و برش‌های f=x⁴−y⁴؛ هر دو زینی‌اند ولی هسین دومی در صفر صفر است."
-alt: "برش‌های f=x²−y² روی دو محور، و برش‌های f=x⁴−y⁴؛ هر دو زینی‌اند ولی هسین دومی در صفر صفر است."
+caption: "مقایسهٔ برش‌های محوری $f = x^2 - y^2$ و $f = x^4 - y^4$؛ هر دو در مبدأ زینی‌اند، اما هسین دومی در صفر کاملاً صفر است و آزمون مرتبهٔ دوم آن را تشخیص نمی‌دهد."
+alt: "چهار منحنی x^2، -x^2، x^4 و -x^4 روی بازه [-1.4, 1.4] که رفتار صعودی و نزولی برش‌های دو سطح زینی را در اطراف مبدأ نشان می‌دهند."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-برای f از کلاس C²، هسین H ماتریس مشتق دوم است: H_ij=∂²f/(∂x_i∂x_j)، و با قضیه کلرو متقارن است. با اعمال تیلور یک‌متغیره به g(t)=f(a+th)، $f(a+h)=f(a)+\nabla f(a)^Th+\frac12 h^TH(a)h+o(||h||^2)$. در نقطه ایستای داخلی، اگر H مثبت معین باشد کمینه محلی اکید؛ منفی معین بیشینه محلی اکید؛ نامعین نقطه زینی. دلیل: با قضیه طیفی، در حالت مثبت معین $h^THh\ge\lambda_{min}||h||²$ و باقیمانده مرتبه کوچک‌تر است. در حالت نامعین، جهت‌های ویژه با علامت مخالف وجود دارند. نیمه‌معین بودن آزمون را بی‌نتیجه می‌کند؛ f=x⁴+y⁴ و f=x⁴−y⁴ هسین صفر ولی رفتار متفاوت دارند. برای ۲×۲ متقارن D=f_xx f_yy−f_xy²؛ D>0 و f_xx>0 کمینه، D>0 و f_xx<0 بیشینه، D<0 زینی، D=0 بی‌نتیجه. اگر H روی یک دامنه باز محدب همه جا PSD باشد، f محدب است؛ از مشتق دوم محدودیت روی هر خط. مثبت معین در یک نقطه تضمین کمینه سراسری نیست.
+:::definition[ماتریس هسین و تیلور مرتبهٔ دوم]
+برای تابع $f$ از کلاس $C^2$، ماتریس :term[هسین]{id=hessian} $H(a)$ ماتریس مشتق‌های جزئی مرتبهٔ دوم با درایهٔ $H_{ij} = \dfrac{\partial^2 f}{\partial x_i \partial x_j}(a)$ است که به کمک :term[قضیه کلرو]{id=clairaut-theorem} متقارن است. بسط :term[تیلور مرتبه دوم]{id=second-order-taylor} حول $a$ برابر است با:
+
+$$f(a + h) = f(a) + \nabla f(a)^T h + \frac{1}{2} h^T H(a) h + o(\|h\|^2).$$
+
+عبارت $h^T H(a) h$ یک :term[فرم درجه دو]{id=quadratic-form} است. در نقطهٔ ایستای داخلی ($\nabla f(a) = 0$):
+- اگر $H(a)$ :term[مثبت معین]{id=positive-definite} باشد ($h^T H h > 0$ برای هر $h \ne 0$): کمینهٔ محلی اکید.
+- اگر $H(a)$ منفی معین باشد: بیشینهٔ محلی اکید.
+- اگر $H(a)$ نامعین باشد (هم مقدار مثبت و هم منفی بگیرد): :term[نقطه زینی]{id=saddle-point}.
+- اگر نیمه‌معین باشد: آزمون مرتبهٔ دوم بی‌نتیجه است.
 :::
+
+::::depth
+:::level[شهودی]
+در حالت دو متغیره ($2 \times 2$ متقارن)، مقدار $D = f_{xx}f_{yy} - f_{xy}^2 = \det H$ حاصل‌ضرب دو انحنای اصلی است. اگر $D > 0$ باشد هر دو انحنا هم‌علامت‌اند (پس با علامت $f_{xx}$ کمینه یا بیشینه مشخص می‌شود)، اگر $D < 0$ باشد انحناها مخالف‌علامت‌اند (نقطهٔ زینی)، و اگر $D = 0$ باشد دست‌کم یک جهت تخت است و باید جمله‌های بالاتر را بررسی کنی.
+:::
+:::level[دقیق]
+چون $H$ متقارن است، با قضیهٔ طیفی می‌توانیم آن را با مقادیر ویژهٔ حقیقی تحلیل کنیم. در حالت مثبت معین داریم $h^T H h \ge \lambda_{\min}\|h\|^2$ با $\lambda_{\min} > 0$ که برای $\|h\|$ کوچک بر باقیماندهٔ $o(\|h\|^2)$ غلبه می‌کند. در حالت نامعین، در امتداد بردارهای ویژه با مقادیر ویژهٔ مثبت و منفی، تابع به ترتیب افزایش و کاهش می‌یابد. همچنین اگر $H$ روی یک دامنهٔ بازِ محدب همه‌جا مثبت نیمه‌معین باشد، $f$ محدب است؛ اما مثبت معین بودن در یک نقطه به‌تنهایی کمینهٔ سراسری را تضمین نمی‌کند.
+:::
+::::
+
+```derive
+id: "ch6-l04-d1"
+steps:
+  - tex: "g(t) = f(a + th),\\quad g'(0) = \\nabla f(a)^T h"
+    note: "تعریف برش یک‌متغیره در راستای h و مشتق اول آن"
+  - tex: "g''(0) = \\sum_{i,j} \\frac{\\partial^2 f}{\\partial x_i \\partial x_j}(a)\\, h_i h_j = h^T H(a) h"
+    note: "مشتق‌گیری دوم با قاعدهٔ زنجیره‌ای برای ساخت فرم درجه‌دو"
+  - tex: "f(a+h) = f(a) + \\nabla f(a)^T h + \\hl{\\frac{1}{2} h^T H(a) h} + o(\\|h\\|^2)"
+    note: "جایگذاری در تیلور مرتبهٔ دوم یک‌متغیره در t = 1"
+  - tex: "D = f_{xx}f_{yy} - f_{xy}^2 = \\det H"
+    note: "معیار دترمینان برای طبقه‌بندی نقاط ایستا در حالت دو متغیره"
+```
 
 ## مثال حل‌شده
 
-::::example
-f=2x²+2xy+3y²؛ نقطه ایستا و نوع آن؟
+::::example[طبقه‌بندی نقطهٔ ایستای یک تابع درجه‌دو]
+نقطهٔ ایستای تابع $f(x, y) = 2x^2 + 2xy + 3y^2$ را پیدا کن و نوع آن را مشخص کن.
 
 :::solution
-1. ∇f=(4x+2y,2x+6y)؛ حل دستگاه x=y=0.
-2. H=[[4,2],[2,6]]؛ D=24−4=20>0 و 4>0.
-3. کمینه اکید؛ چون H ثابت مثبت معین است، تابع روی R² اکیداً محدب و کمینه سراسری یکتا است.
+1. گرادیان را صفر می‌گذاریم: $\nabla f(x, y) = (4x + 2y,\, 2x + 6y) = (0, 0)$ که تنها جواب $x = y = 0$ را می‌دهد.
+2. ماتریس هسین برابر $H = \begin{pmatrix} 4 & 2 \\ 2 & 6 \end{pmatrix}$ است؛ پس $D = 4(6) - 2^2 = 20 > 0$ و $f_{xx} = 4 > 0$.
+3. بنابراین مبدأ کمینهٔ محلی اکید است؛ و چون $H$ در کل $\mathbb{R}^2$ ثابت و مثبت معین است، تابع اکیداً محدب است و مبدأ کمینهٔ سراسری یکتاست.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-PSD را با PD و صفر دترمینان را با کمینه قطعی اشتباه نگیر. آزمون هسین نیازمند نقطه ایستا است.
+:::pitfall[خلط مثبت نیمه‌معین با مثبت معین یا اجرای آزمون خارج از نقطهٔ ایستا]
+مثبت نیمه‌معین (:en[PSD]) را با مثبت معین (:en[PD]) اشتباه نگیر؛ صفر شدن دترمینان یعنی آزمون بی‌نتیجه است نه اینکه کمینه داریم. همچنین آزمون هسین فقط در **نقاط ایستا** ($\nabla f = 0$) اعتبار دارد.
 :::
 
 ## سنجش
@@ -857,8 +1109,8 @@ type: "numeric"
 answer: 3
 tol: 0.000001
 tags: ["hessian"]
-prompt: "دترمینان H=[[2,1],[1,2]]؟"
-explain: "4−1."
+prompt: "دترمینان ماتریس هسین $H = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ برابر چند است؟"
+explain: "دترمینان ماتریس دو در دو برابر $2 \\times 2 - 1 \\times 1 = 4 - 1 = 3$ است."
 ```
 
 ```quiz
@@ -866,160 +1118,206 @@ id: "ch6-l04-q2"
 type: "mcq"
 answer: 2
 tags: ["hessian"]
-prompt: "H=diag(2,−2) در نقطه ایستا؟"
-choices: ["کمینه","بیشینه","زینی"]
-explain: "دو علامت مخالف."
+prompt: "اگر در یک نقطهٔ ایستا ماتریس هسین برابر $H = \\operatorname{diag}(2, -2)$ باشد، نوع این نقطه چیست؟"
+choices: ["کمینهٔ محلی", "بیشینهٔ محلی", "نقطهٔ زینی"]
+explain: "مقادیر ویژهٔ $+2$ و $-2$ علامت‌های مخالف دارند (یا $D = -4 < 0$)، پس هسین نامعین و نقطه زینی است."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ جملهٔ درجه‌دوم در بسط تیلور]
 ```quiz
 id: "ch6-l04-q3"
 type: "numeric"
 answer: 13
 tol: 0.000001
 tags: ["hessian"]
-prompt: "برای f=x²+3y² در صفر و h=(1,2)، جمله درجه دوم ½hᵀHh؟"
-explain: "1²+3×2²."
+prompt: "برای تابع $f(x, y) = x^2 + 3y^2$ در مبدأ و بردار $h = (1, 2)^T$، مقدار جملهٔ درجه‌دوم $\\dfrac{1}{2} h^T H h$ چقدر است؟"
+explain: "هسین برابر $\\operatorname{diag}(2, 6)$ است؛ پس $\\dfrac{1}{2}(2\\cdot 1^2 + 6\\cdot 2^2) = 1^2 + 3(4) = 13$."
 ```
 
 :::hint
-H=diag(2,6).
+ابتدا مشتق‌های دوم را حساب کن تا به ماتریس قطری $H = \operatorname{diag}(2, 6)$ برسی.
 :::
 :::hint
-نصف فرم درجه‌دو.
+فرم درجه‌دو $h^T H h$ را حساب کن و در پایان در $\dfrac{1}{2}$ ضرب کن.
 :::
 :::solution
-1. hᵀHh=2+24=26.
-2. ضربدر 1/2.
-3. 13.
+1. داریم $f_{xx} = 2$، $f_{yy} = 6$ و $f_{xy} = 0$؛ پس $H = \operatorname{diag}(2, 6)$.
+2. فرم درجه‌دو برابر $h^T H h = 2(1^2) + 6(2^2) = 2 + 24 = 26$ است.
+3. با ضرب در $\dfrac{1}{2}$ مقدار نهایی $13$ به دست می‌آید.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **هسین؟** ماتریس مشتق‌های دوم.
-- **تقریب درجه دو؟** ½hᵀHh علاوه بر خطی.
-- **هسین نامعین؟** زینی در نقطه ایستا.
+- ماتریس هسین شامل مشتق‌های جزئی مرتبهٔ دوم است و برای توابع $C^2$ متقارن است.
+- بسط تیلور مرتبهٔ دوم جملهٔ $\dfrac{1}{2} h^T H(a) h$ را به تقریب خطی اضافه می‌کند.
+- در نقطهٔ ایستا، هسین مثبت معین کمینه، منفی معین بیشینه، نامعین نقطهٔ زینی و نیمه‌معین بی‌نتیجه است.
 :::
 
 ```cards
-- {"id":"ch6-l04-c1","kind":"why","q":"هسین؟","a":"ماتریس مشتق‌های دوم."}
-- {"id":"ch6-l04-c2","kind":"apply","q":"تقریب درجه دو؟","a":"½hᵀHh علاوه بر خطی."}
-- {"id":"ch6-l04-c3","kind":"apply","q":"هسین نامعین؟","a":"زینی در نقطه ایستا."}
+- id: "ch6-l04-c1"
+  kind: "why"
+  q: "ماتریس هسین چه اطلاعاتی دربارهٔ یک تابع اسکالر می‌دهد؟"
+  a: "ماتریس مشتق‌های جزئی مرتبهٔ دوم است و انحنای موضعی تابع را در همهٔ جهت‌ها توصیف می‌کند."
+- id: "ch6-l04-c2"
+  kind: "apply"
+  q: "جملهٔ درجه‌دوم در تقریب تیلور چندمتغیره حول $a$ چیست؟"
+  a: "عبارت $\\dfrac{1}{2} h^T H(a) h$ که به تقریب خطی $f(a) + \\nabla f(a)^T h$ اضافه می‌شود."
+- id: "ch6-l04-c3"
+  kind: "apply"
+  q: "اگر هسین در یک نقطهٔ ایستا نامعین باشد، رفتار تابع در آن نقطه چگونه است؟"
+  a: "آن نقطه یک نقطهٔ زینی است؛ در یک جهت تابع افزایش و در جهتی دیگر کاهش می‌یابد."
 ```
 
 @@@ en
 title: "Hessian and second-order approximation"
-summary: "Construct Hessian and second-order Taylor approximation. Classify stationary points using quadratic-form signs."
-objectives: ["Construct Hessian and second-order Taylor approximation.","Classify stationary points using quadratic-form signs."]
+summary: "Build the Hessian matrix and second-order Taylor expansion, and classify stationary points using quadratic-form definiteness."
+objectives:
+  - "Construct the Hessian matrix and second-order Taylor approximation of a multivariable function."
+  - "Classify interior stationary points using definiteness or the 2×2 determinant test."
 @@@
 ## Predict
 
-Two surfaces may have zero gradient at origin; why is one a minimum and another a saddle?
+Two surfaces can both have zero gradient at the origin; what geometric feature makes one a local minimum and the other a saddle point?
 
-::::predict
+::::predict[Does a positive semidefinite Hessian guarantee a minimum?]
 ```quiz
 id: "ch6-l04-p1"
-prompt: "Positive semidefinite Hessian at a stationary point guarantees a minimum."
-explain: "Counterexample f=x²−y⁴ at origin."
+prompt: "A positive semidefinite Hessian at a stationary point guarantees a local minimum."
+explain: "The counterexample $f(x, y) = x^2 - y^4$ has Hessian $\\operatorname{diag}(2, 0)$ (positive semidefinite) at the origin, yet drops below zero along the $y$-axis."
 ```
 
 :::reveal
-Counterexample f=x²−y⁴ at origin.
+When an eigenvalue of the Hessian is zero, second-order curvature vanishes in that direction and higher-order terms take over—so the origin for $f(x, y) = x^2 - y^4$ is a saddle, not a minimum.
 :::
 ::::
 
 ## Intuition and visual exploration
 
-:::intuition
-Axis slices of f=x²−y² and f=x⁴−y⁴; both saddles, but the latter has zero Hessian at origin.
+:::intuition[Intuition]
+At a stationary point ($\nabla f = 0$), the tangent plane is completely flat, so first derivatives alone cannot distinguish a bowl (minimum), a dome (maximum), or a pass that curves up in one direction and down in another (a :term[saddle point]{id=saddle-point}). The :term[Hessian]{id=hessian} captures all second-order curvature information at once.
 :::
 
 :::stage
 ```widget plot
 id: "ch6-l04-s1"
-caption: "Axis slices of f=x²−y² and f=x⁴−y⁴; both saddles, but the latter has zero Hessian at origin."
-alt: "Axis slices of f=x²−y² and f=x⁴−y⁴; both saddles, but the latter has zero Hessian at origin."
+caption: "Axis slices of $f = x^2 - y^2$ and $f = x^4 - y^4$; both are saddles at the origin, yet the second has zero Hessian there, leaving the second-order test inconclusive."
+alt: "Four curves x^2, -x^2, x^4, and -x^4 on [-1.4, 1.4] illustrating upward and downward slices of two saddle surfaces near the origin."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-For C² f, Hessian H is second derivative matrix H_ij=∂²f/(∂x_i∂x_j), symmetric by Clairaut. Applying univariate Taylor to g(t)=f(a+th) gives $f(a+h)=f(a)+\nabla f(a)^Th+\frac12 h^TH(a)h+o(||h||^2)$. At interior stationary point, positive definite H gives strict local min, negative definite strict local max, indefinite saddle. Reason: spectral theorem bounds positive form below by $\lambda_{min}||h||²$, dominating smaller-order remainder; indefinite H has opposite-sign eigendirections. Semidefinite case inconclusive: f=x⁴+y⁴ and f=x⁴−y⁴ both have zero Hessian at origin but different behavior. For symmetric 2×2, D=f_xx f_yy−f_xy²; D>0 with f_xx>0 min, D>0 with f_xx<0 max, D<0 saddle, D=0 inconclusive. PSD H everywhere on open convex domain implies convex f by line restriction. Positive definite at one point does not guarantee global minimum.
+:::definition[Hessian matrix and second-order Taylor expansion]
+For a $C^2$ function $f$, the :term[Hessian]{id=hessian} $H(a)$ has entries $H_{ij} = \dfrac{\partial^2 f}{\partial x_i \partial x_j}(a)$ and is symmetric by :term[Clairaut's theorem]{id=clairaut-theorem}. The :term[second-order Taylor]{id=second-order-taylor} expansion around $a$ is:
+
+$$f(a + h) = f(a) + \nabla f(a)^T h + \frac{1}{2} h^T H(a) h + o(\|h\|^2).$$
+
+Here $h^T H(a) h$ is a :term[quadratic form]{id=quadratic-form}. At an interior stationary point ($\nabla f(a) = 0$):
+- :term[Positive definite]{id=positive-definite} $H(a)$ ($h^T H h > 0$ for all $h \ne 0$): strict local minimum.
+- Negative definite $H(a)$: strict local maximum.
+- Indefinite $H(a)$ (takes both positive and negative values): :term[saddle point]{id=saddle-point}.
+- Semidefinite $H(a)$: inconclusive.
 :::
+
+::::depth
+:::level[Intuitive]
+For a symmetric $2 \times 2$ Hessian, $D = f_{xx}f_{yy} - f_{xy}^2 = \det H$ is the product of the two principal curvatures. If $D > 0$, both curvatures share the sign of $f_{xx}$ (min if $f_{xx} > 0$, max if $f_{xx} < 0$); if $D < 0$, they oppose each other (saddle); if $D = 0$, at least one direction is flat and higher-order terms decide.
+:::
+:::level[Rigorous]
+Because $H$ is symmetric, the spectral theorem gives real eigenvalues. When $H$ is positive definite, $h^T H h \ge \lambda_{\min}\|h\|^2$ with $\lambda_{\min} > 0$, dominating the $o(\|h\|^2)$ remainder for small $\|h\|$. When $H$ is indefinite, eigenvectors of opposite-sign eigenvalues produce directions of strict increase and strict decrease. A Hessian that is positive semidefinite everywhere on an open convex domain implies $f$ is convex, whereas positive definiteness at a single point does not guarantee a global minimum.
+:::
+::::
+
+```derive
+id: "ch6-l04-d1"
+steps:
+  - tex: "g(t) = f(a + th),\\quad g'(0) = \\nabla f(a)^T h"
+    note: "Restrict f to a line along h and take the first derivative"
+  - tex: "g''(0) = \\sum_{i,j} \\frac{\\partial^2 f}{\\partial x_i \\partial x_j}(a)\\, h_i h_j = h^T H(a) h"
+    note: "Differentiate a second time via the chain rule to obtain the quadratic form"
+  - tex: "f(a+h) = f(a) + \\nabla f(a)^T h + \\hl{\\frac{1}{2} h^T H(a) h} + o(\\|h\\|^2)"
+    note: "Substitute into the 1D second-order Taylor formula at t = 1"
+  - tex: "D = f_{xx}f_{yy} - f_{xy}^2 = \\det H"
+    note: "Determinant discriminant for classifying 2D stationary points"
+```
 
 ## Worked example
 
-::::example
-f=2x²+2xy+3y²; stationary point and type?
+::::example[Classifying a stationary point of a quadratic]
+Find and classify the stationary point of $f(x, y) = 2x^2 + 2xy + 3y^2$.
 
 :::solution
-1. ∇f=(4x+2y,2x+6y); solve x=y=0.
-2. H=[[4,2],[2,6]]; D=24−4=20>0 and 4>0.
-3. Strict minimum; constant positive definite H makes f strictly convex on R², unique global minimum.
+1. Set the gradient to zero: $\nabla f(x, y) = (4x + 2y,\, 2x + 6y) = (0, 0)$, which yields the unique solution $x = y = 0$.
+2. Compute the Hessian: $H = \begin{pmatrix} 4 & 2 \\ 2 & 6 \end{pmatrix}$, giving $D = 24 - 4 = 20 > 0$ and $f_{xx} = 4 > 0$.
+3. Thus the origin is a strict local minimum; since $H$ is constant and positive definite on all of $\mathbb{R}^2$, $f$ is strictly convex and $(0, 0)$ is the unique global minimum.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Do not confuse PSD with PD, or zero determinant with certain minimum. Hessian test requires stationarity.
+:::pitfall[Confusing PSD with PD or applying the test away from stationary points]
+Do not mistake positive semidefinite (PSD) for positive definite (PD): a zero determinant means the test is inconclusive, not that a minimum is assured. Also, the Hessian classification applies only at **stationary points** where $\nabla f = 0$.
 :::
 
 ## Check
 
 ```quiz
 id: "ch6-l04-q1"
-prompt: "Determinant of H=[[2,1],[1,2]]?"
-explain: "4−1."
+prompt: "What is the determinant of the Hessian $H = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$?"
+explain: "The 2×2 determinant is $2(2) - 1(1) = 4 - 1 = 3$."
 ```
 
 ```quiz
 id: "ch6-l04-q2"
-prompt: "H=diag(2,−2) at a stationary point?"
-choices: ["Minimum","Maximum","Saddle"]
-explain: "Opposite signs."
+prompt: "If a stationary point has Hessian $H = \\operatorname{diag}(2, -2)$, how is it classified?"
+choices: ["Minimum", "Maximum", "Saddle"]
+explain: "The eigenvalues $+2$ and $-2$ have opposite signs ($D = -4 < 0$), so the point is a saddle."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Evaluating the second-order Taylor term]
 ```quiz
 id: "ch6-l04-q3"
-prompt: "For f=x²+3y² at origin, h=(1,2), quadratic term ½hᵀHh?"
-explain: "1²+3×2²."
+prompt: "For $f(x, y) = x^2 + 3y^2$ at the origin and $h = (1, 2)^T$, what is the quadratic term $\\dfrac{1}{2} h^T H h$?"
+explain: "Here $H = \\operatorname{diag}(2, 6)$, so $\\dfrac{1}{2}(2 \\cdot 1^2 + 6 \\cdot 2^2) = 1 + 12 = 13$."
 ```
 
 :::hint
-H=diag(2,6).
+Compute the second partials to obtain the diagonal Hessian $H = \operatorname{diag}(2, 6)$.
 :::
 :::hint
-Half quadratic form.
+Evaluate $h^T H h$ and multiply by $\dfrac{1}{2}$.
 :::
 :::solution
-1. hᵀHh=2+24=26.
-2. Multiply by 1/2.
-3. 13.
+1. We have $f_{xx} = 2$, $f_{yy} = 6$, and $f_{xy} = 0$, so $H = \operatorname{diag}(2, 6)$.
+2. The quadratic form is $h^T H h = 2(1^2) + 6(2^2) = 2 + 24 = 26$.
+3. Multiplying by $\dfrac{1}{2}$ gives $13$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Hessian?** Matrix of second partials.
-- **Quadratic approximation?** Add ½hᵀHh to linear part.
-- **Indefinite Hessian?** Saddle at stationary point.
+- The Hessian collects all second partial derivatives and is symmetric for $C^2$ functions.
+- Second-order Taylor approximation adds $\dfrac{1}{2} h^T H(a) h$ to the linear approximation.
+- At a stationary point, positive definite gives a minimum, negative definite a maximum, indefinite a saddle, and semidefinite is inconclusive.
 :::
 
 ```cards
-- {"id":"ch6-l04-c1","q":"Hessian?","a":"Matrix of second partials."}
-- {"id":"ch6-l04-c2","q":"Quadratic approximation?","a":"Add ½hᵀHh to linear part."}
-- {"id":"ch6-l04-c3","q":"Indefinite Hessian?","a":"Saddle at stationary point."}
+- id: "ch6-l04-c1"
+  q: "What does the Hessian matrix encode for a scalar function?"
+  a: "All second partial derivatives, capturing local curvature in every direction."
+- id: "ch6-l04-c2"
+  q: "What is the quadratic term added in a multivariable second-order Taylor expansion?"
+  a: "$\\dfrac{1}{2} h^T H(a) h$ added to the linear part $f(a) + \\nabla f(a)^T h$."
+- id: "ch6-l04-c3"
+  q: "What does an indefinite Hessian indicate at a stationary point?"
+  a: "A saddle point, where the function rises along some directions and falls along others."
 ```
 
 @@@ lesson
@@ -1032,32 +1330,34 @@ requires: ["hessian-and-second-order","gradient-directional-derivative"]
 @@@
 @@@ fa
 title: "ضرایب لاگرانژ"
-summary: "شرط لازم لاگرانژ برای قید برابری منظم را استخراج کن. نامزدهای منظم، تکین و مرزی را تفکیک و مقایسه کن."
-objectives: ["شرط لازم لاگرانژ برای قید برابری منظم را استخراج کن.","نامزدهای منظم، تکین و مرزی را تفکیک و مقایسه کن."]
+summary: "چطور شرط لازم لاگرانژ را برای قید برابری منظم استخراج کنی و نامزدهای منظم، تکین و مرزی را جداگانه مقایسه کنی."
+objectives:
+  - "شرط لازم لاگرانژ را برای بهینه‌سازی با قید برابری منظم استخراج و حل کنی."
+  - "نقاط تکین قید و مرزهای دامنه را جدا از نامزدهای منظم بررسی و مقایسه کنی."
 @@@
 ## پیش‌بینی
 
-اگر دو وزن باید جمعشان ۶ باشد، کمینه مجموع مربع آن‌ها چگونه تعیین می‌شود؟
+اگر دو وزن باید همیشه شرط $x + y = 6$ را برقرار کنند، چگونه می‌توان کمترین مقدار ممکن برای $x^2 + y^2$ را پیدا کرد؟
 
-::::predict
+::::predict[آیا هر جواب دستگاه لاگرانژ کمینهٔ سراسری است؟]
 ```quiz
 id: "ch6-l05-p1"
 type: "tf"
 answer: false
 tags: ["lagrange-multiplier"]
-prompt: "هر جواب معادلات لاگرانژ کمینه سراسری است."
-explain: "شرط لازم است و بیشینه یا نامزد دیگر ممکن است."
+prompt: "هر جوابی که از حل معادلات ضرایب لاگرانژ به دست می‌آید، حتماً کمینهٔ سراسری مسئله است."
+explain: "معادلات لاگرانژ فقط یک شرط لازم برای نقاط ایستای مقید هستند و می‌توانند بیشینه یا نقاط غیربهینه را هم تولید کنند."
 ```
 
 :::reveal
-شرط لازم است و بیشینه یا نامزد دیگر ممکن است.
+همان‌طور که $\nabla f = 0$ در بهینه‌سازی نامقید ممکن است بیشینه یا زینی باشد، دستگاه لاگرانژ نیز فقط فهرستی از **نامزدها** می‌دهد؛ برای یافتن کمینه یا بیشینه باید نامزدها را مقایسه کنی و وجود بهینه را بررسی کنی.
 :::
 ::::
 
 ## شهود و بررسی بصری
 
-:::intuition
-خط قید x+y=6 و ترازهای x²+y²=c؛ در c=18 مماس‌اند. نقطه (3,3) کمینه است.
+:::intuition[شهود]
+تصور کن مجبوری روی خط :term[قید برابری]{id=equality-constraint} $x + y = 6$ راه بروی و می‌خواهی به کوچک‌ترین دایرهٔ تراز $x^2 + y^2 = c$ برسی. اگر خط قید از یک دایرهٔ تراز عبور عرضی کند، هنوز می‌توانی روی خط حرکت کنی و $c$ را کمتر کنی. لحظه‌ای که دیگر راهی برای کاهش نیست، خط قید و دایرهٔ تراز بر هم **مماس** می‌شوند؛ یعنی بردارهای :term[گرادیان]{id=gradient} آن‌ها ($\nabla f$ و $\nabla g$) هم‌راستا هستند.
 :::
 
 :::stage
@@ -1068,34 +1368,46 @@ params: {"c":[12,36,1,18]}
 x: [-1,7]
 y: [-1,7]
 points: [[3,3,"P"]]
-caption: "خط قید x+y=6 و ترازهای x²+y²=c؛ در c=18 مماس‌اند. نقطه (3,3) کمینه است."
-alt: "خط قید x+y=6 و ترازهای x²+y²=c؛ در c=18 مماس‌اند. نقطه (3,3) کمینه است."
+caption: "اسلایدر $c$ را تغییر بده تا ببینی دایره‌های تراز $x^2 + y^2 = c$ دقیقاً در $c = 18$ و نقطهٔ $P = (3, 3)$ بر خط قید $x + y = 6$ مماس می‌شوند."
+alt: "خط قید y=6-x و نیم‌دایره‌های تراز x^2+y^2=c با نقطه تماس P در (3,3) برای مقدار c=18."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-برای بهینه‌سازی f(x) با قید g(x)=c و توابع C¹، در اکسترمم محلی روی قید منظم (∇g≠0)، $\nabla f=\lambda\nabla g$ و g=c. دلیل: به کمک قضیه تابع ضمنی، جهت‌های مماس قید هسته نگاشت ∇gᵀ هستند؛ مشتق f در هر جهت مماس صفر است، پس گرادیان f در فضای عمود بر هسته و موازی گرادیان g است. با قرارداد $\mathcal L=f-\lambda(g-c)$، شرط ایستایی ∂_x L=0 و ∂_λ L=0 همان دستگاه است. برای چند قید مستقل، گرادیان f ترکیب خطی گرادیان قیود است و استقلال آن‌ها شرط منظم‌بودن است. نقاط ∇g=0 را جدا بررسی کن؛ نامزدهای روی مرز دامنه یا قید نامساوی نیز به روش تکمیلی نیاز دارند. اگر مجموعه مجاز ناتهی و فشرده و f پیوسته باشد، اکسترمم سراسری وجود دارد؛ همه نامزدها را مقایسه کن. در دامنهٔ نامحدود بررسی کنید که مقدار بهینه واقعاً در نقطه‌ای از دامنه به دست می‌آید. در نقطهٔ تکین، معادلهٔ ضرایب لاگرانژ ممکن است نقطهٔ بهینه را پیدا نکند. مثلاً برای $f(x,y)=x$ با قید $g(x,y)=x^2+y^2=0$، مبدأ تنها نقطهٔ مجاز و در نتیجه هم بیشینه و هم کمینه است. در آنجا گرادیان قید صفر و $\nabla f=(1,0)$ است، پس هیچ ضریبی شرط ایستایی را برقرار نمی‌کند. ضریب لاگرانژ تحت شرایط حساسیت مناسب می‌تواند نرخ تغییر مقدار بهینه با c باشد؛ اینجا اثبات حساسیت یا KKT ادعا نمی‌شود.
+:::definition[شرط لازم لاگرانژ و لاگرانژین]
+برای بهینه‌سازی تابع $f(x)$ با :term[قید برابری]{id=equality-constraint} $g(x) = c$ (با توابع $C^1$)، در هر اکسترمم محلیِ روی قید که نقطهٔ منظم باشد ($\nabla g(x) \ne 0$)، عددی به نام :term[ضریب لاگرانژ]{id=lagrange-multiplier} $\lambda \in \mathbb{R}$ وجود دارد که:
+
+$$\nabla f(x) = \lambda \nabla g(x), \qquad g(x) = c.$$
+
+با تعریف :term[لاگرانژین]{id=lagrangian} $\mathcal{L}(x, \lambda) = f(x) - \lambda(g(x) - c)$، این دستگاه دقیقاً برابر شرط ایستایی $\nabla_x \mathcal{L} = 0$ و $\partial_\lambda \mathcal{L} = 0$ است.
 :::
+
+::::depth
+:::level[شهودی]
+روی سطح قید فقط اجازه داری در جهت‌های مماس بر قید حرکت کنی. در نقطهٔ بهینه، نرخ تغییر $f$ در هر جهت مماس باید صفر باشد؛ پس $\nabla f$ بر تمام جهت‌های مماس قید عمود است، یعنی دقیقاً در همان راستای $\nabla g$ قرار می‌گیرد.
+:::
+:::level[دقیق]
+به کمک قضیهٔ تابع ضمنی، در نقطهٔ منظم ($\nabla g \ne 0$) فضای مماس قید برابر هستهٔ $\nabla g^T$ است. صفر شدن مشتق جهتی $f$ روی این هسته نشان می‌دهد $\nabla f$ در مکمل متعامد هسته و بنابراین ضریبی از $\nabla g$ است. برای چند قید مستقل، $\nabla f$ ترکیب خطی گرادیان قیود می‌شود و استقلال خطی آن‌ها شرط منظم‌بودن است. نقاط تکین ($\nabla g = 0$)، مرزهای دامنه و قیود نامساوی را باید جداگانه بررسی کنی. روی مجموعهٔ مجازِ ناتهی و فشرده، تابع پیوسته حتماً اکسترمم سراسری دارد؛ اما در دامنهٔ نامحدود باید بررسی کنی که مقدار بهینه واقعاً در نقطه‌ای از دامنه به دست می‌آید.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-کمینه x²+y² روی x+y=6؟
+::::example[کمینه‌سازی مجموع مربعات روی یک خط]
+کمینهٔ تابع $f(x, y) = x^2 + y^2$ را با قید $g(x, y) = x + y = 6$ به دست بیاور.
 
 :::solution
-1. 2x=λ، 2y=λ و x+y=6؛ x=y=3.
-2. f=18؛ ∇g=(1,1) ناصفر.
-3. جایگذاری y=6−x: f=2(x−3)²+18؛ کمینه سراسری یکتا، بیشینه ندارد.
+1. معادلات لاگرانژ را می‌نویسیم: $2x = \lambda$، $2y = \lambda$ و $x + y = 6$. از دو معادلهٔ اول $x = y$ نتیجه می‌شود و از قید داریم $x = y = 3$.
+2. گرادیان قید $\nabla g = (1, 1)$ همه‌جا ناصفر است، پس نقطهٔ تکین نداریم و مقدار هدف در $(3, 3)$ برابر $f(3, 3) = 18$ است.
+3. برای اطمینان از کمینهٔ سراسری، $y = 6 - x$ را جایگذاری می‌کنیم: $f = x^2 + (6-x)^2 = 2(x-3)^2 + 18 \ge 18$. پس $(3, 3)$ کمینهٔ سراسری یکتاست و تابع بیشینه ندارد.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-برای قید x²+y²=0، تنها نقطه مجاز مبدأ و گرادیان قید صفر است؛ روش منظم ممکن است نامزد را از دست بدهد.
+:::pitfall[نادیده گرفتن نقاط تکین قید]
+در نقطهٔ تکین ($\nabla g = 0$)، معادلهٔ ضرایب لاگرانژ ممکن است نقطهٔ بهینه را پیدا نکند. برای نمونه، در $f(x, y) = x$ با قید $g(x, y) = x^2 + y^2 = 0$، مبدأ تنها نقطهٔ مجاز (و در نتیجه هم بیشینه و هم کمینه) است؛ اما در مبدأ $\nabla g = (0, 0)$ و $\nabla f = (1, 0)$ است و هیچ $\lambda$ای معادلهٔ $\nabla f = \lambda \nabla g$ را برقرار نمی‌کند.
 :::
 
 ## سنجش
@@ -1106,8 +1418,8 @@ type: "numeric"
 answer: 8
 tol: 0.000001
 tags: ["lagrange-multiplier"]
-prompt: "کمینه x²+y² با x+y=4؟"
-explain: "x=y=2."
+prompt: "کمینهٔ تابع $f(x, y) = x^2 + y^2$ با قید برابری $x + y = 4$ برابر چند است؟"
+explain: "از $2x = \\lambda = 2y$ نتیجه می‌شود $x = y = 2$ و مقدار کمینه برابر $2^2 + 2^2 = 8$ است."
 ```
 
 ```quiz
@@ -1115,158 +1427,187 @@ id: "ch6-l05-q2"
 type: "tf"
 answer: true
 tags: ["lagrange-multiplier"]
-prompt: "نقاط تکین قید باید جدا بررسی شوند."
-explain: "شرط منظم لاگرانژ در آن‌ها برقرار نیست."
+prompt: "نقاط تکین قید (جایی که $\\nabla g = 0$ است) باید جدا از معادلات لاگرانژ بررسی شوند."
+explain: "شرط منظم لاگرانژ در نقاطی که گرادیان قید صفر است برقرار نیست و ممکن است بهینه در همان نقطه باشد."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[یافتن بیشینه روی دایره با ضرایب لاگرانژ]
 ```quiz
 id: "ch6-l05-q3"
 type: "numeric"
 answer: 3
 tol: 0.000001
 tags: ["lagrange-multiplier"]
-prompt: "بیشینه f=x روی x²+y²=9؟"
-explain: "نقاط (±3,0)."
+prompt: "بیشینهٔ تابع $f(x, y) = x$ روی دایرهٔ $x^2 + y^2 = 9$ برابر چند است؟"
+explain: "معادلات لاگرانژ نامزدهای $(3, 0)$ و $(-3, 0)$ را می‌دهند که بیشترین مقدار در $(3, 0)$ برابر $3$ است."
 ```
 
 :::hint
-گرادیان f=(1,0).
+گرادیان تابع هدف برابر $\nabla f = (1, 0)$ و گرادیان قید برابر $\nabla g = (2x, 2y)$ است.
 :::
 :::hint
-از قید و معادلات لاگرانژ استفاده کن.
+از $1 = 2\lambda x$ می‌فهمی $\lambda \ne 0$ است؛ پس از $0 = 2\lambda y$ نتیجه می‌شود $y = 0$.
 :::
 :::solution
-1. 1=2λx، 0=2λy؛ λ ناصفر، y=0.
-2. x=±3.
-3. مقایسه دو مقدار؛ بیشینه ۳.
+1. معادلات لاگرانژ: $1 = 2\lambda x$ و $0 = 2\lambda y$. از معادلهٔ اول $\lambda \ne 0$ و از معادلهٔ دوم $y = 0$.
+2. با جایگذاری در قید $x^2 + 0 = 9$ دو نامزد $(3, 0)$ و $(-3, 0)$ به دست می‌آیند.
+3. با مقایسهٔ مقدار $f$ در دو نامزد ($3$ و $-3$)، بیشینه روی این دایرهٔ فشرده برابر $3$ است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **شرط منظم؟** ∇g≠0.
-- **لاگرانژ؟** ∇f=λ∇g و قید.
-- **نامزدها کافی؟** نه؛ بررسی تکین و مقایسه.
+- در نقاط منظم قید ($\nabla g \ne 0$)، هر اکسترمم مقید شرط لازم $\nabla f = \lambda \nabla g$ و $g(x) = c$ را برقرار می‌کند.
+- نقاط تکین قید ($\nabla g = 0$) و مرزهای دامنه باید جداگانه به فهرست نامزدها اضافه شوند.
+- پس از جمع‌آوری همهٔ نامزدها، مقدار تابع را در آن‌ها مقایسه کن و وجود بهینه (مثل فشردگی مجموعهٔ مجاز) را بررسی کن.
 :::
 
 ```cards
-- {"id":"ch6-l05-c1","kind":"why","q":"شرط منظم؟","a":"∇g≠0."}
-- {"id":"ch6-l05-c2","kind":"apply","q":"لاگرانژ؟","a":"∇f=λ∇g و قید."}
-- {"id":"ch6-l05-c3","kind":"apply","q":"نامزدها کافی؟","a":"نه؛ بررسی تکین و مقایسه."}
+- id: "ch6-l05-c1"
+  kind: "why"
+  q: "شرط منظم بودن یک قید برابری $g(x) = c$ چیست؟"
+  a: "ناصفر بودن گرادیان قید ($\\nabla g(x) \\ne 0$) در نقطهٔ مورد نظر."
+- id: "ch6-l05-c2"
+  kind: "apply"
+  q: "دستگاه معادلات لاگرانژ برای یک قید برابری چگونه نوشته می‌شود؟"
+  a: "$\\nabla f(x) = \\lambda \\nabla g(x)$ همراه با خود معادلهٔ قید $g(x) = c$."
+- id: "ch6-l05-c3"
+  kind: "apply"
+  q: "آیا حل معادلات لاگرانژ به‌تنهایی برای پیدا کردن بهینهٔ سراسری کافی است؟"
+  a: "خیر؛ باید نقاط تکین و مرزی را هم جدا بررسی کنی و همهٔ نامزدها را مقایسه کنی."
 ```
 
 @@@ en
 title: "Lagrange multipliers"
-summary: "Derive the necessary Lagrange condition for a regular equality constraint. Separate and compare regular, singular and boundary candidates."
-objectives: ["Derive the necessary Lagrange condition for a regular equality constraint.","Separate and compare regular, singular and boundary candidates."]
+summary: "Derive the necessary Lagrange condition for regular equality constraints, and separate regular, singular, and boundary candidates."
+objectives:
+  - "Derive and solve the Lagrange multiplier equations for regular equality constraints."
+  - "Check singular constraint points and domain boundaries alongside regular candidates."
 @@@
 ## Predict
 
-If two weights must sum to 6, how do we minimize their sum of squares?
+If two weights must satisfy $x + y = 6$, how do you find the smallest possible value of $x^2 + y^2$?
 
-::::predict
+::::predict[Is every solution of the Lagrange equations a global minimum?]
 ```quiz
 id: "ch6-l05-p1"
-prompt: "Every solution of the Lagrange equations is a global minimum."
-explain: "Necessary condition only; maxima or other candidates may occur."
+prompt: "Every solution of the Lagrange multiplier equations is a global minimum."
+explain: "The Lagrange equations are only a necessary stationarity condition and can yield maxima or other candidates."
 ```
 
 :::reveal
-Necessary condition only; maxima or other candidates may occur.
+Just as $\nabla f = 0$ in unconstrained optimization can locate maxima or saddles, the Lagrange system only generates **candidates**; you still need to compare values and verify that a global optimum exists.
 :::
 ::::
 
 ## Intuition and visual exploration
 
-:::intuition
-Constraint line x+y=6 and levels x²+y²=c; tangent at c=18. Point (3,3) is minimum.
+:::intuition[Intuition]
+Imagine walking along the :term[equality constraint]{id=equality-constraint} line $x + y = 6$ while trying to reach the smallest level circle $x^2 + y^2 = c$. Whenever the line crosses a circle transversely, moving along the line still lowers $c$. At the optimal point, the line and circle become **tangent**, meaning their :term[gradient]{id=gradient} vectors $\nabla f$ and $\nabla g$ are parallel.
 :::
 
 :::stage
 ```widget plot
 id: "ch6-l05-s1"
-caption: "Constraint line x+y=6 and levels x²+y²=c; tangent at c=18. Point (3,3) is minimum."
-alt: "Constraint line x+y=6 and levels x²+y²=c; tangent at c=18. Point (3,3) is minimum."
+caption: "Adjust slider $c$ to see the level circles $x^2 + y^2 = c$ become tangent to the constraint line $x + y = 6$ right at $c = 18$ and $P = (3, 3)$."
+alt: "Constraint line y=6-x and level semicircles x^2+y^2=c meeting tangentially at P=(3,3) when c=18."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-For optimizing f(x) subject to g(x)=c with C¹ functions, a constrained local extremum at regular point (∇g≠0) satisfies $\nabla f=\lambda\nabla g$ and g=c. Reason: implicit function theorem gives tangent directions as kernel of ∇gᵀ; f derivative vanishes in every tangent direction, so ∇f lies in orthogonal complement of kernel, parallel to ∇g. Convention $\mathcal L=f-\lambda(g-c)$ yields stationarity ∂_x L=0, ∂_λ L=0. For multiple independent equality constraints ∇f is a linear combination of constraint gradients; independence is regularity condition. Check points ∇g=0 separately; domain boundaries or inequalities require additional methods. On a nonempty compact feasible set continuous f attains global extrema; compare all candidates. For unbounded domains check whether the optimum is attained. At a singular constraint point the multiplier equation may miss an optimum: for $f(x,y)=x$ subject to $g(x,y)=x^2+y^2=0$, the origin is the only feasible point, hence both a maximum and a minimum. Its constraint gradient is zero, while $\nabla f=(1,0)$, so there is no multiplier satisfying stationarity at that point. Multiplier may represent optimal-value sensitivity under suitable assumptions; sensitivity proof and KKT are outside this lesson.
+:::definition[Lagrange condition and Lagrangian]
+To optimize $f(x)$ subject to an :term[equality constraint]{id=equality-constraint} $g(x) = c$ (with $C^1$ functions), any constrained local extremum at a regular point ($\nabla g(x) \ne 0$) satisfies, for some :term[Lagrange multiplier]{id=lagrange-multiplier} $\lambda \in \mathbb{R}$:
+
+$$\nabla f(x) = \lambda \nabla g(x), \qquad g(x) = c.$$
+
+Defining the :term[Lagrangian]{id=lagrangian} $\mathcal{L}(x, \lambda) = f(x) - \lambda(g(x) - c)$, this system is simply $\nabla_x \mathcal{L} = 0$ and $\partial_\lambda \mathcal{L} = 0$.
 :::
+
+::::depth
+:::level[Intuitive]
+Along the constraint set you may move only in tangent directions. At an extremum, the directional derivative of $f$ vanishes along every tangent, forcing $\nabla f$ to be orthogonal to the tangent space and therefore aligned with $\nabla g$.
+:::
+:::level[Rigorous]
+By the implicit function theorem, at a regular point ($\nabla g \ne 0$) the tangent space is $\ker(\nabla g^T)$. Vanishing of $\nabla f$ on this kernel puts $\nabla f$ in its orthogonal complement, namely $\operatorname{span}\{\nabla g\}$. For multiple independent equality constraints, $\nabla f$ is a linear combination of the constraint gradients. Always inspect singular points ($\nabla g = 0$), domain boundaries, and inequality constraints separately. On a nonempty compact feasible set, a continuous $f$ attains global extrema; on unbounded domains, verify attainment explicitly.
+:::
+::::
 
 ## Worked example
 
-::::example
-Minimize x²+y² subject to x+y=6.
+::::example[Minimizing sum of squares on a line]
+Minimize $f(x, y) = x^2 + y^2$ subject to $g(x, y) = x + y = 6$.
 
 :::solution
-1. 2x=λ, 2y=λ, x+y=6; x=y=3.
-2. f=18; ∇g=(1,1) nonzero.
-3. Substitute y=6−x: f=2(x−3)²+18; unique global min, no maximum.
+1. Write the Lagrange system: $2x = \lambda$, $2y = \lambda$, and $x + y = 6$, which gives $x = y = 3$.
+2. Since $\nabla g = (1, 1)$ is never zero, there are no singular points, and $f(3, 3) = 18$.
+3. Substituting $y = 6 - x$ gives $f = 2(x - 3)^2 + 18 \ge 18$, confirming $(3, 3)$ is the unique global minimum and no maximum exists.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-For constraint x²+y²=0, only feasible point is origin and constraint gradient zero; regular method may miss it.
+:::pitfall[Overlooking singular constraint points]
+At a singular point ($\nabla g = 0$), the multiplier equation can miss an optimum. For $f(x, y) = x$ subject to $g(x, y) = x^2 + y^2 = 0$, the origin is the only feasible point (hence both maximum and minimum), yet $\nabla g(0,0) = (0,0)$ while $\nabla f = (1,0)$, so no $\lambda$ satisfies $\nabla f = \lambda \nabla g$.
 :::
 
 ## Check
 
 ```quiz
 id: "ch6-l05-q1"
-prompt: "Minimum x²+y² subject to x+y=4?"
-explain: "x=y=2."
+prompt: "What is the minimum of $f(x, y) = x^2 + y^2$ subject to $x + y = 4$?"
+explain: "From $2x = \\lambda = 2y$ we get $x = y = 2$, so the minimum value is $2^2 + 2^2 = 8$."
 ```
 
 ```quiz
 id: "ch6-l05-q2"
-prompt: "Singular constraint points require separate checks."
-explain: "Regular Lagrange condition does not apply."
+prompt: "Singular constraint points (where $\\nabla g = 0$) must be checked separately from the Lagrange equations."
+explain: "The regular Lagrange condition does not apply where the constraint gradient vanishes."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Maximizing a linear function on a circle]
 ```quiz
 id: "ch6-l05-q3"
-prompt: "Maximum f=x on x²+y²=9?"
-explain: "Points (±3,0)."
+prompt: "What is the maximum value of $f(x, y) = x$ on the circle $x^2 + y^2 = 9$?"
+explain: "The Lagrange equations yield $(3, 0)$ and $(-3, 0)$, giving a maximum of $3$."
 ```
 
 :::hint
-Gradient f=(1,0).
+The gradients are $\nabla f = (1, 0)$ and $\nabla g = (2x, 2y)$.
 :::
 :::hint
-Use constraint and Lagrange equations.
+Since $1 = 2\lambda x$ forces $\lambda \ne 0$, the equation $0 = 2\lambda y$ forces $y = 0$.
 :::
 :::solution
-1. 1=2λx, 0=2λy; λ nonzero, y=0.
-2. x=±3.
-3. Compare values; max 3.
+1. From $1 = 2\lambda x$ and $0 = 2\lambda y$, we have $\lambda \ne 0$ and thus $y = 0$.
+2. Plugging into $x^2 + y^2 = 9$ yields $(3, 0)$ and $(-3, 0)$.
+3. Comparing $f$ at both candidates on this compact circle gives a maximum of $3$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Regularity?** ∇g≠0.
-- **Lagrange?** ∇f=λ∇g and constraint.
-- **Candidates sufficient?** No; check singularities and compare.
+- At regular points ($\nabla g \ne 0$), constrained extrema satisfy $\nabla f = \lambda \nabla g$ and $g(x) = c$.
+- Singular constraint points ($\nabla g = 0$) and boundary points must be checked separately.
+- Compare all candidates and verify existence of global optima (e.g., via compactness).
 :::
 
 ```cards
-- {"id":"ch6-l05-c1","q":"Regularity?","a":"∇g≠0."}
-- {"id":"ch6-l05-c2","q":"Lagrange?","a":"∇f=λ∇g and constraint."}
-- {"id":"ch6-l05-c3","q":"Candidates sufficient?","a":"No; check singularities and compare."}
+- id: "ch6-l05-c1"
+  q: "What is the regularity condition for an equality constraint $g(x) = c$?"
+  a: "The constraint gradient must be nonzero ($\\nabla g(x) \\ne 0$)."
+- id: "ch6-l05-c2"
+  q: "Write the Lagrange multiplier equations for one equality constraint."
+  a: "$\\nabla f(x) = \\lambda \\nabla g(x)$ together with $g(x) = c$."
+- id: "ch6-l05-c3"
+  q: "Is solving the Lagrange equations alone enough to find a global optimum?"
+  a: "No; you must also check singular and boundary points and compare all candidates."
 ```
 
 @@@ lesson
@@ -1279,32 +1620,34 @@ requires: ["hessian-and-second-order","multivariate-chain-rule"]
 @@@
 @@@ fa
 title: "گرادیان کاهشی و پس‌انتشار"
-summary: "گرادیان کاهشی را برای سهمی چندبعدی تحلیل کن. پس‌انتشار را دستی و با تفاضل محدود بررسی کن."
-objectives: ["گرادیان کاهشی را برای سهمی چندبعدی تحلیل کن.","پس‌انتشار را دستی و با تفاضل محدود بررسی کن."]
+summary: "چطور همگرایی گرادیان کاهشی را روی سهمی چندبعدی تحلیل کنی، پس‌انتشار را دستی انجام دهی و گرادیان را با تفاضل محدود بیازمایی."
+objectives:
+  - "شرط نرخ یادگیری برای همگرایی گرادیان کاهشی روی تابع درجه‌دوم مثبت معین را به دست بیاوری."
+  - "گذر پیش‌رو، گذر پس‌رو و آزمون گرادیان با تفاضل مرکزی را روی شبکهٔ اسکالر اجرا کنی."
 @@@
 ## پیش‌بینی
 
-آیا پس‌انتشار و گرادیان کاهشی دو نام برای یک الگوریتم‌اند؟
+آیا «پس‌انتشار» و «گرادیان کاهشی» دو نام متفاوت برای یک الگوریتم واحدند؟
 
-::::predict
+::::predict[نقش پس‌انتشار و گرادیان کاهشی در آموزش شبکه چیست؟]
 ```quiz
 id: "ch6-l06-p1"
 type: "tf"
 answer: true
 tags: ["gradient-descent"]
-prompt: "پس‌انتشار گرادیان را حساب می‌کند و گرادیان کاهشی پارامترها را به‌روزرسانی می‌کند."
-explain: "دو مرحله مجزا هستند."
+prompt: "پس‌انتشار گرادیان تابع هزینه را محاسبه می‌کند و گرادیان کاهشی با استفاده از آن پارامترها را به‌روزرسانی می‌کند."
+explain: "این دو مرحلهٔ متمایزند: اول مشتق‌ها با قاعدهٔ زنجیره‌ای معکوس حساب می‌شوند، سپس بهینه‌ساز گام به‌روزرسانی را برمی‌دارد."
 ```
 
 :::reveal
-دو مرحله مجزا هستند.
+پس‌انتشار (:en[backpropagation]) فقط یک روش کارآمد برای **محاسبهٔ گرادیان** است؛ پس از به دست آمدن گرادیان می‌توانی آن را به گرادیان کاهشی، گرادیان کاهشی با تکانه یا هر بهینه‌ساز دیگری بدهی.
 :::
 ::::
 
 ## شهود و بررسی بصری
 
-:::intuition
-برای H=diag(1,4) و خطای اولیه (1,1)، امتداد مؤلفه‌ها در نرخ‌های ۰٫۰۵ تا ۰٫۲؛ فقط x صحیح تکرار واقعی است. نرخ بزرگ‌تر یا نوسانی را در Python بررسی کن.
+:::intuition[شهود]
+در :term[گرادیان کاهشی]{id=gradient-descent}، هر گام تو را خلاف جهت شیب می‌برد؛ اما اندازهٔ گام یعنی :term[نرخ یادگیری]{id=learning-rate} ($\eta$) تعیین می‌کند که آرام به ته دره برسی، از یک دیوار به دیوار دیگر نوسان کنی یا اصلاً واگرا شوی. در یک سهمی چندبعدی، هر محور ویژه نرخ کوچک‌شدن خودش را دارد و بزرگ‌ترین انحنا ($\lambda_{\max}$) تنگنای اصلی برای انتخاب $\eta$ است.
 :::
 
 :::stage
@@ -1314,34 +1657,65 @@ fns: ["(1-a)^x","(1-4*a)^x"]
 params: {"a":[0.05,0.2,0.05,0.1]}
 x: [0,20]
 y: [0,1.1]
-caption: "برای H=diag(1,4) و خطای اولیه (1,1)، امتداد مؤلفه‌ها در نرخ‌های ۰٫۰۵ تا ۰٫۲؛ فقط x صحیح تکرار واقعی است. نرخ بزرگ‌تر یا نوسانی را در Python بررسی کن."
-alt: "برای H=diag(1,4) و خطای اولیه (1,1)، امتداد مؤلفه‌ها در نرخ‌های ۰٫۰۵ تا ۰٫۲؛ فقط x صحیح تکرار واقعی است. نرخ بزرگ‌تر یا نوسانی را در Python بررسی کن."
+caption: "برای $H = \\operatorname{diag}(1, 4)$ و خطای اولیهٔ $(1, 1)$، افت دو مؤلفهٔ خطا با نرخ یادگیری $a$ نشان داده شده است؛ فقط مقادیر صحیح $x$ تکرارهای واقعی هستند."
+alt: "دو منحنی نمایی کاهشی (1-a)^x و (1-4a)^x روی بازه [0, 20] که سرعت متفاوت افت خطا در دو جهت ویژه با مقادیر ویژه ۱ و ۴ را نشان می‌دهند."
 ```
-
 :::
+
+برای $\lambda_{\max} = 4$ و نرخ یادگیری $\eta =$ :num[0.1]{#eta min=0.05 max=0.6 step=0.05}، ضریب خطا در جهت تندتر برابر $1 - \eta \lambda_{\max} =$ :out{e="1-4*eta" digits=3} است (وقتی قدرمطلق آن از $1$ بزرگ‌تر شود، یعنی $\eta \ge 0.5$، همگرایی از هم می‌پاشد).
 
 ## تعریف و روش
 
-:::definition
-برای هدف مشتق‌پذیر J، $w_{k+1}=w_k-\eta\nabla J(w_k)$. برای $J=\frac12(w-w_*)^TH(w-w_*)$ با H متقارن مثبت معین، خطا $e_{k+1}=(I-\eta H)e_k$؛ در پایه ویژه هر مؤلفه با 1−ηλ_i ضرب می‌شود. همگرایی از همه شروع‌ها دقیقاً برای 0<η<2/λ_max است؛ شرط برای این سهمی ثابت است، نه همه شبکه‌ها. در شبکه اسکالر z=wx+b، a=σ(z)، ŷ=va، $L=\frac12(\hat y-y)^2$. در گذر پیش‌رو، z، a، ŷ و L محاسبه می‌شوند. در گذر پس‌رو: e=ŷ−y، ∂L/∂v=ea، ∂L/∂a=ev، ∂L/∂z=ev a(1−a)، ∂L/∂w=ev a(1−a)x، ∂L/∂b=ev a(1−a). همه گرادیان‌ها در پارامترهای پیش از به‌روزرسانی محاسبه می‌شوند. در گراف عمومی برای خروجی اسکالر، reverse-mode سهم‌ها را با ضرب‌های Jᵀv جمع می‌کند؛ پس‌انتشار کاربرد آن در شبکه‌هاست. آزمون گرادیان مرکزی $(L(w+h)-L(w-h))/(2h)$ برای هر پارامتر، کنترل عددی است نه اثبات؛ h بسیار کوچک خطای گردکردن و در نقاط نامشتق‌پذیر ابهام دارد. تفاضل محدود با مشتق‌گیری خودکار فرق دارد. در یادگیری ماشین بهینه‌سازی خطای آموزش با تعمیم به داده جدید یکسان نیست.
+:::definition[گرادیان کاهشی، پس‌انتشار و کنترل گرادیان]
+برای تابع هزینهٔ مشتق‌پذیر $J(w)$، تکرار :term[گرادیان کاهشی]{id=gradient-descent} برابر است با:
+
+$$w_{k+1} = w_k - \eta \nabla J(w_k).$$
+
+برای سهمی $J(w) = \dfrac{1}{2}(w - w_*)^T H (w - w_*)$ با هسین متقارن مثبت معین $H$، خطای $e_k = w_k - w_*$ از رابطهٔ $e_{k+1} = (I - \eta H) e_k$ پیروی می‌کند و از هر نقطهٔ شروع همگراست اگر و تنها اگر $0 < \eta < \dfrac{2}{\lambda_{\max}}$.
+
+در یک شبکهٔ اسکالر با $z = wx + b$، $a = \sigma(z)$، $\hat{y} = va$ و $L = \dfrac{1}{2}(\hat{y} - y)^2$، :term[پس‌انتشار]{id=backpropagation} (کاربرد :term[حالت معکوس مشتق‌گیری]{id=reverse-mode}) حساسیت را از انتها به ابتدا منتقل می‌کند. برای اطمینان از درستی پیاده‌سازی، از :term[کنترل گرادیان]{id=gradient-check} با تفاضل مرکزی استفاده می‌شود:
+
+$$\frac{L(w + h) - L(w - h)}{2h}.$$
 :::
+
+::::depth
+:::level[شهودی]
+در گذر پیش‌رو مقادیر میانی ($z, a, \hat{y}, L$) را حساب و ذخیره می‌کنی؛ در گذر پس‌رو از خطای نهایی $e = \hat{y} - y$ شروع می‌کنی و در هر لایه فقط یک ضرب محلی انجام می‌دهی تا گرادیان همهٔ پارامترها در یک عبور به دست بیاید.
+:::
+:::level[دقیق]
+شرط $0 < \eta < 2/\lambda_{\max}$ فقط برای سهمیِ با هسین ثابت است، نه برای هر شبکهٔ عصبی غیرخطی. همچنین آزمون تفاضل مرکزی یک کنترل عددی مستقل است نه اثبات تحلیلی و با مشتق‌گیری خودکار فرق دارد: اگر $h$ بیش از حد کوچک باشد خطای گردکردن غالب می‌شود و در نقاط نامشتق‌پذیر نتیجه مبهم است. سرانجام، کاهش خطای آموزش در یادگیری ماشین به معنای تعمیم به دادهٔ جدید نیست.
+:::
+::::
+
+```derive
+id: "ch6-l06-d1"
+steps:
+  - tex: "e = \\frac{\\partial L}{\\partial \\hat{y}} = \\hat{y} - y"
+    note: "شروع گذر پس‌رو از مشتق هزینهٔ مربعی نسبت به پیش‌بینی"
+  - tex: "\\frac{\\partial L}{\\partial v} = e\\,a,\\qquad \\frac{\\partial L}{\\partial a} = e\\,v"
+    note: "تفکیک حساسیت لایهٔ خروجی y_hat = va"
+  - tex: "\\frac{\\partial L}{\\partial z} = e\\,v\\,a(1-a)"
+    note: "ضرب در مشتق سیگموید σ'(z) = a(1-a)"
+  - tex: "\\frac{\\partial L}{\\partial w} = \\hl{e\\,v\\,a(1-a)\\,x},\\qquad \\frac{\\partial L}{\\partial b} = e\\,v\\,a(1-a)"
+    note: "رسیدن به گرادیان وزن و بایاس در z = wx + b"
+```
 
 ## مثال حل‌شده
 
-::::example
-x=2، y=0، w=b=0، v=2؛ گرادیان شبکه اسکالر و یک گام η=.1؟
+::::example[یک گام پس‌انتشار و گرادیان کاهشی روی شبکهٔ اسکالر]
+برای دادهٔ $x = 2$ و $y = 0$ با پارامترهای اولیهٔ $w = 0$، $b = 0$ و $v = 2$، گرادیان‌ها و یک گام همزمان با $\eta = 0.1$ را حساب کن.
 
 :::solution
-1. z=0، a=.5، ŷ=1، e=1، L=.5.
-2. ∂L/∂v=.5، ∂L/∂z=1×2×.25=.5؛ ∂L/∂w=1 و ∂L/∂b=.5.
-3. همزمان w=−.1، b=−.05، v=1.95. در گذر پیش‌روِ جدید $z=-0.25$ و $L<0.5$ است.
+1. **گذر پیش‌رو:** $z = 0(2) + 0 = 0$، $a = \sigma(0) = 0.5$، $\hat{y} = 2(0.5) = 1$، $e = 1 - 0 = 1$ و $L = \dfrac{1}{2}(1)^2 = 0.5$.
+2. **گذر پس‌رو:** $\dfrac{\partial L}{\partial v} = 1(0.5) = 0.5$، $\dfrac{\partial L}{\partial z} = 1(2)(0.5)(0.5) = 0.5$؛ در نتیجه $\dfrac{\partial L}{\partial w} = 0.5(2) = 1$ و $\dfrac{\partial L}{\partial b} = 0.5$.
+3. **به‌روزرسانی همزمان ($\eta = 0.1$):** $w_{\text{new}} = -0.1$، $b_{\text{new}} = -0.05$ و $v_{\text{new}} = 1.95$. در گذر پیش‌رو جدید $z = -0.25$ و هزینه کمتر از $0.5$ می‌شود.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-برای به‌روزرسانی v و سپس محاسبه گرادیان w از v جدید استفاده نکن؛ این دیگر همان گام همزمان نیست. نرخ مناسب سهمی را به شبکه عمومی تعمیم نده.
+:::pitfall[به‌روزرسانی ترتیبی وسط محاسبهٔ گرادیان یا تعمیم نرخ سهمی]
+هرگز $v$ را به‌روزرسانی نکن و سپس با $v$ جدید گرادیان $w$ را حساب کنی؛ همهٔ گرادیان‌ها باید در پارامترهای پیش از به‌روزرسانی محاسبه شوند تا گام همزمان باشد. همچنین کران نرخ یادگیری سهمی را بی‌ملاحظه به شبکه‌های غیرخطی تعمیم نده.
 :::
 
 ## سنجش
@@ -1352,8 +1726,8 @@ type: "numeric"
 answer: 0.5
 tol: 0.000001
 tags: ["gradient-descent"]
-prompt: "برای H=diag(1,4)، حد بالای باز نرخ همگرایی از همه شروع‌ها؟"
-explain: "2/4."
+prompt: "برای سهمی با هسین $H = \\operatorname{diag}(1, 4)$، کران بالای بازِ نرخ یادگیری برای همگرایی از همهٔ نقاط شروع چقدر است؟"
+explain: "بزرگ‌ترین مقدار ویژه $\\lambda_{\\max} = 4$ است؛ پس کران باز برابر $\\dfrac{2}{\\lambda_{\\max}} = \\dfrac{2}{4} = 0.5$ می‌شود."
 ```
 
 ```quiz
@@ -1361,158 +1735,206 @@ id: "ch6-l06-q2"
 type: "tf"
 answer: false
 tags: ["gradient-descent"]
-prompt: "تفاضل محدود مرکزی خودِ پس‌انتشار است."
-explain: "روش عددی مستقل برای بررسی مشتق است."
+prompt: "روش تفاضل محدود مرکزی همان الگوریتم پس‌انتشار است."
+explain: "تفاضل محدود مرکزی یک تقریب عددی مستقل برای کنترل صحت گرادیان است، در حالی که پس‌انتشار مشتق دقیق را با قاعدهٔ زنجیره‌ای معکوس حساب می‌کند."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ مقدار جدید پارامتر پس از یک گام]
 ```quiz
 id: "ch6-l06-q3"
 type: "numeric"
 answer: 1.9
 tol: 0.000001
 tags: ["gradient-descent"]
-prompt: "برای مثال شبکه، مقدار جدید v با η=.2؟"
-explain: "2−.2×.5."
+prompt: "در مثال شبکهٔ اسکالر با مقدار اولیهٔ $v = 2$ و گرادیان $\\partial L / \\partial v = 0.5$، مقدار جدید $v$ پس از یک گام با $\\eta = 0.2$ چند است؟"
+explain: "با فرمول $v_{\\text{new}} = v - \\eta (\\partial L / \\partial v)$ داریم $2 - 0.2(0.5) = 1.9$."
 ```
 
 :::hint
-گرادیان v=.5.
+گرادیان نسبت به $v$ برابر $0.5$ است.
 :::
 :::hint
-گام را از v اولیه کم کن.
+مقدار $\eta \cdot (\partial L / \partial v)$ را از $v = 2$ کم کن.
 :::
 :::solution
-1. v=2.
-2. η∂L/∂v=.1.
-3. v_new=1.9.
+1. مقدار اولیه $v = 2$ است.
+2. اندازهٔ تغییر برابر $\eta \dfrac{\partial L}{\partial v} = 0.2 \times 0.5 = 0.1$ است.
+3. مقدار جدید برابر $v_{\text{new}} = 2 - 0.1 = 1.9$ می‌شود.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **پس‌انتشار؟** محاسبه مشتق با زنجیره معکوس.
-- **GD؟** پارامتر منهای نرخ ضربدر گرادیان.
-- **کنترل گرادیان؟** تفاضل محدود با h مناسب.
+- پس‌انتشار گرادیان‌ها را با قاعدهٔ زنجیره‌ای معکوس و با استفادهٔ مجدد از مقادیر گذر پیش‌رو محاسبه می‌کند.
+- گرادیان کاهشی پارامترها را همزمان با $w_{k+1} = w_k - \eta \nabla J(w_k)$ به‌روزرسانی می‌کند و برای سهمی با $H \succ 0$ در $0 < \eta < 2/\lambda_{\max}$ همگراست.
+- تفاضل محدود مرکزی یک آزمون عددی مستقل برای کشف خطای پیاده‌سازی در گرادیان است.
 :::
 
 ```cards
-- {"id":"ch6-l06-c1","kind":"why","q":"پس‌انتشار؟","a":"محاسبه مشتق با زنجیره معکوس."}
-- {"id":"ch6-l06-c2","kind":"apply","q":"GD؟","a":"پارامتر منهای نرخ ضربدر گرادیان."}
-- {"id":"ch6-l06-c3","kind":"apply","q":"کنترل گرادیان؟","a":"تفاضل محدود با h مناسب."}
+- id: "ch6-l06-c1"
+  kind: "why"
+  q: "تفاوت اصلی پس‌انتشار با گرادیان کاهشی چیست؟"
+  a: "پس‌انتشار گرادیان‌ها را با قاعدهٔ زنجیره‌ای معکوس حساب می‌کند و گرادیان کاهشی با آن گرادیان‌ها پارامترها را به‌روزرسانی می‌کند."
+- id: "ch6-l06-c2"
+  kind: "apply"
+  q: "شرط همگرایی گرادیان کاهشی از همهٔ نقاط شروع برای سهمی با هسین مثبت معین $H$ چیست؟"
+  a: "$0 < \\eta < \\dfrac{2}{\\lambda_{\\max}(H)}$."
+- id: "ch6-l06-c3"
+  kind: "apply"
+  q: "آزمون گرادیان با تفاضل مرکزی چه کاربردی دارد؟"
+  a: "مقایسهٔ گرادیان تحلیلی یا پس‌انتشار با تقریب عددی $(L(w+h)-L(w-h))/(2h)$ برای کشف خطای پیاده‌سازی."
 ```
 
 @@@ en
 title: "Gradient descent and backpropagation"
-summary: "Analyze gradient descent for multivariate quadratic. Perform manual backpropagation and finite-difference gradient checking."
-objectives: ["Analyze gradient descent for multivariate quadratic.","Perform manual backpropagation and finite-difference gradient checking."]
+summary: "Analyze gradient descent on multivariate quadratics, run manual backpropagation on a scalar network, and verify gradients with finite differences."
+objectives:
+  - "Derive the learning-rate bound for gradient descent on a positive definite quadratic."
+  - "Execute forward pass, reverse pass, and centered finite-difference gradient checking on a scalar network."
 @@@
 ## Predict
 
 Are backpropagation and gradient descent two names for the same algorithm?
 
-::::predict
+::::predict[How do backpropagation and gradient descent divide the work?]
 ```quiz
 id: "ch6-l06-p1"
-prompt: "Backprop computes gradients; gradient descent updates parameters."
-explain: "They are distinct operations."
+prompt: "Backpropagation computes gradients, while gradient descent uses those gradients to update parameters."
+explain: "They are distinct steps: reverse-mode differentiation computes derivatives first, and the optimizer then takes a parameter step."
 ```
 
 :::reveal
-They are distinct operations.
+Backpropagation is solely an efficient way to **compute gradients**. Once you have the gradient, you can hand it to gradient descent, momentum, or any other optimizer.
 :::
 ::::
 
 ## Intuition and visual exploration
 
-:::intuition
-For H=diag(1,4) and initial error (1,1), component extensions for rates .05 to .2; only integer x are actual iterations. Explore larger or oscillatory rates in Python.
+:::intuition[Intuition]
+In :term[gradient descent]{id=gradient-descent}, each iteration steps opposite the gradient, while the :term[learning rate]{id=learning-rate} ($\eta$) governs whether you glide smoothly to the minimum, bounce across a valley, or diverge. On a multivariate quadratic, every eigendirection contracts at its own rate, and the steepest curvature ($\lambda_{\max}$) sets the speed limit on $\eta$.
 :::
 
 :::stage
 ```widget plot
 id: "ch6-l06-s1"
-caption: "For H=diag(1,4) and initial error (1,1), component extensions for rates .05 to .2; only integer x are actual iterations. Explore larger or oscillatory rates in Python."
-alt: "For H=diag(1,4) and initial error (1,1), component extensions for rates .05 to .2; only integer x are actual iterations. Explore larger or oscillatory rates in Python."
+caption: "For $H = \\operatorname{diag}(1, 4)$ and initial error $(1, 1)$, error decay along both eigendirections is shown as a function of step size $a$; only integer $x$ are actual iterations."
+alt: "Two decaying exponential curves (1-a)^x and (1-4a)^x on [0, 20] illustrating different contraction rates for eigenvalues 1 and 4."
 ```
-
 :::
+
+For $\lambda_{\max} = 4$ and learning rate $\eta =$ :num[0.1]{#eta min=0.05 max=0.6 step=0.05}, the contraction factor along the steepest axis is $1 - \eta \lambda_{\max} =$ :out{e="1-4*eta" digits=3} (once its magnitude reaches $1$ at $\eta = 0.5$, convergence breaks down).
 
 ## Definition and method
 
-:::definition
-For differentiable objective J, $w_{k+1}=w_k-\eta\nabla J(w_k)$. For $J=\frac12(w-w_*)^TH(w-w_*)$ with symmetric positive definite H, error $e_{k+1}=(I-\eta H)e_k$; each eigencomponent multiplied by 1−ηλ_i. Convergence from all starts exactly for 0<η<2/λ_max; this is for a fixed quadratic, not arbitrary networks. Scalar network z=wx+b, a=σ(z), ŷ=va, $L=\frac12(\hat y-y)^2$. Forward pass computes z,a,ŷ,L. Reverse pass: e=ŷ−y, ∂L/∂v=ea, ∂L/∂a=ev, ∂L/∂z=ev a(1−a), ∂L/∂w=ev a(1−a)x, ∂L/∂b=ev a(1−a). Compute all gradients at pre-update parameters. General scalar-output graph reverse mode accumulates Jᵀv products; backprop applies it to networks. Centered gradient check $(L(w+h)-L(w-h))/(2h)$ per parameter is a numerical check, not proof; very small h has roundoff, and nondifferentiable points are ambiguous. Finite differences differ from automatic differentiation. Training loss optimization is not generalization.
+:::definition[Gradient descent, backpropagation, and gradient checking]
+For a differentiable objective $J(w)$, :term[gradient descent]{id=gradient-descent} iterates:
+
+$$w_{k+1} = w_k - \eta \nabla J(w_k).$$
+
+On a quadratic $J(w) = \dfrac{1}{2}(w - w_*)^T H (w - w_*)$ with symmetric positive definite $H$, the error $e_k = w_k - w_*$ obeys $e_{k+1} = (I - \eta H) e_k$, converging from all starts if and only if $0 < \eta < \dfrac{2}{\lambda_{\max}}$.
+
+In a scalar network $z = wx + b$, $a = \sigma(z)$, $\hat{y} = va$, and $L = \dfrac{1}{2}(\hat{y} - y)^2$, :term[backpropagation]{id=backpropagation} (an instance of :term[reverse-mode differentiation]{id=reverse-mode}) propagates sensitivities backward. A centered :term[gradient check]{id=gradient-check} verifies implementations numerically:
+
+$$\frac{L(w + h) - L(w - h)}{2h}.$$
 :::
+
+::::depth
+:::level[Intuitive]
+The forward pass computes and caches intermediates ($z, a, \hat{y}, L$). The reverse pass starts from the output residual $e = \hat{y} - y$ and multiplies by one local derivative per layer, yielding every parameter gradient in a single backward sweep.
+:::
+:::level[Rigorous]
+The bound $0 < \eta < 2/\lambda_{\max}$ holds for a fixed quadratic, not for arbitrary nonlinear networks. Centered finite differences are an independent numerical sanity check rather than a proof and differ from automatic differentiation: overly small $h$ suffers from roundoff error, and nondifferentiable points are ambiguous. Finally, minimizing training loss does not by itself guarantee generalization to new data.
+:::
+::::
+
+```derive
+id: "ch6-l06-d1"
+steps:
+  - tex: "e = \\frac{\\partial L}{\\partial \\hat{y}} = \\hat{y} - y"
+    note: "Start the reverse pass from the squared-loss derivative"
+  - tex: "\\frac{\\partial L}{\\partial v} = e\\,a,\\qquad \\frac{\\partial L}{\\partial a} = e\\,v"
+    note: "Split sensitivities across the output layer y_hat = va"
+  - tex: "\\frac{\\partial L}{\\partial z} = e\\,v\\,a(1-a)"
+    note: "Multiply by the sigmoid derivative σ'(z) = a(1-a)"
+  - tex: "\\frac{\\partial L}{\\partial w} = \\hl{e\\,v\\,a(1-a)\\,x},\\qquad \\frac{\\partial L}{\\partial b} = e\\,v\\,a(1-a)"
+    note: "Obtain gradients for weight and bias in z = wx + b"
+```
 
 ## Worked example
 
-::::example
-x=2, y=0, w=b=0, v=2; scalar network gradients and one step η=.1?
+::::example[One manual backprop and gradient-descent step]
+Given $x = 2$, $y = 0$, and initial parameters $w = b = 0$, $v = 2$, compute all gradients and perform one simultaneous step with $\eta = 0.1$.
 
 :::solution
-1. z=0, a=.5, ŷ=1, e=1, L=.5.
-2. ∂L/∂v=.5, ∂L/∂z=1×2×.25=.5; ∂L/∂w=1 and ∂L/∂b=.5.
-3. Simultaneous w=−.1, b=−.05, v=1.95. New pass z=−.25; new L below .5.
+1. **Forward pass:** $z = 0$, $a = \sigma(0) = 0.5$, $\hat{y} = 2(0.5) = 1$, $e = 1 - 0 = 1$, and $L = 0.5$.
+2. **Reverse pass:** $\dfrac{\partial L}{\partial v} = 0.5$, $\dfrac{\partial L}{\partial z} = 1(2)(0.25) = 0.5$, so $\dfrac{\partial L}{\partial w} = 1$ and $\dfrac{\partial L}{\partial b} = 0.5$.
+3. **Simultaneous update ($\eta = 0.1$):** $w_{\text{new}} = -0.1$, $b_{\text{new}} = -0.05$, and $v_{\text{new}} = 1.95$. A fresh forward pass gives $z = -0.25$ and a loss strictly below $0.5$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Do not update v then use new v to compute w gradient; that is no longer the same simultaneous step. Do not generalize quadratic rate to arbitrary networks.
+:::pitfall[Mixing updated and old parameters during one step]
+Never update $v$ first and then use the updated $v$ to compute the gradient for $w$; all gradients must be evaluated at the pre-update parameters for a valid simultaneous step. Likewise, do not extrapolate a quadratic step-size bound to arbitrary deep networks.
 :::
 
 ## Check
 
 ```quiz
 id: "ch6-l06-q1"
-prompt: "For H=diag(1,4), open upper endpoint of all-start convergence rates?"
-explain: "2/4."
+prompt: "For a quadratic with Hessian $H = \\operatorname{diag}(1, 4)$, what is the open upper bound on $\\eta$ for all-start convergence?"
+explain: "Since $\\lambda_{\\max} = 4$, the open upper bound is $\\dfrac{2}{4} = 0.5$."
 ```
 
 ```quiz
 id: "ch6-l06-q2"
-prompt: "Centered finite difference is backpropagation itself."
-explain: "Independent numerical derivative check."
+prompt: "Centered finite differences are the same algorithm as backpropagation."
+explain: "Centered finite differences are an independent numerical check, whereas backpropagation computes exact derivatives via the reverse chain rule."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Updating a single parameter]
 ```quiz
 id: "ch6-l06-q3"
-prompt: "For network example, updated v with η=.2?"
-explain: "2−.2×.5."
+prompt: "In the scalar network example ($v = 2$, $\\partial L / \\partial v = 0.5$), what is the updated $v$ after one step with $\\eta = 0.2$?"
+explain: "Using $v_{\\text{new}} = v - \\eta (\\partial L / \\partial v)$ gives $2 - 0.2(0.5) = 1.9$."
 ```
 
 :::hint
-v gradient .5.
+The gradient with respect to $v$ is $0.5$.
 :::
 :::hint
-Subtract step from initial v.
+Subtract $\eta \cdot (\partial L / \partial v)$ from $v = 2$.
 :::
 :::solution
-1. v=2.
-2. η∂L/∂v=.1.
-3. v_new=1.9.
+1. Start from $v = 2$.
+2. Compute the step $\eta \dfrac{\partial L}{\partial v} = 0.2 \times 0.5 = 0.1$.
+3. Subtract to get $v_{\text{new}} = 1.9$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Backprop?** Compute derivatives via reverse chain rule.
-- **GD?** Parameter minus rate times gradient.
-- **Gradient check?** Finite differences with suitable h.
+- Backpropagation computes gradients via the reverse-mode chain rule by reusing forward-pass values.
+- Gradient descent updates parameters simultaneously via $w_{k+1} = w_k - \eta \nabla J(w_k)$, converging on a positive definite quadratic for $0 < \eta < 2/\lambda_{\max}$.
+- Centered finite differences provide an independent numerical check against implementation bugs.
 :::
 
 ```cards
-- {"id":"ch6-l06-c1","q":"Backprop?","a":"Compute derivatives via reverse chain rule."}
-- {"id":"ch6-l06-c2","q":"GD?","a":"Parameter minus rate times gradient."}
-- {"id":"ch6-l06-c3","q":"Gradient check?","a":"Finite differences with suitable h."}
+- id: "ch6-l06-c1"
+  q: "How do backpropagation and gradient descent differ?"
+  a: "Backpropagation computes gradients using the reverse chain rule; gradient descent uses them to update parameters."
+- id: "ch6-l06-c2"
+  q: "What learning-rate range guarantees all-start convergence on a positive definite quadratic with Hessian $H$?"
+  a: "$0 < \\eta < \\dfrac{2}{\\lambda_{\\max}(H)}$."
+- id: "ch6-l06-c3"
+  q: "Why run a centered finite-difference gradient check?"
+  a: "To compare analytical or backprop gradients against $(L(w+h)-L(w-h))/(2h)$ and catch implementation bugs."
 ```
 
 @@@ lesson
@@ -1525,32 +1947,34 @@ requires: ["gradient-descent-and-backprop","numerical-integration","lagrange-mul
 @@@
 @@@ fa
 title: "پروژه نهایی حسابان"
-summary: "مدل کالیبراسیون را با مشتق، هسین و گرادیان کاهشی حل و بازتولید کن. خطای داده آزمون را جدا از خطای آموزش گزارش کن."
-objectives: ["مدل کالیبراسیون را با مشتق، هسین و گرادیان کاهشی حل و بازتولید کن.","خطای داده آزمون را جدا از خطای آموزش گزارش کن."]
+summary: "مدل کالیبراسیون خطی را هم تحلیلی با گرادیان و هسین و هم عددی با گرادیان کاهشی حل کن و خطای آزمون را جدا از آموزش گزارش بده."
+objectives:
+  - "مدل کمترین مربعات کالیبراسیون را با گرادیان، هسین و گرادیان کاهشی حل و بازتولید کنی."
+  - "خطای دادهٔ نگه‌داشته‌شدهٔ آزمون را کاملاً جدا از خطای آموزش گزارش و تفسیر کنی."
 @@@
 ## پیش‌بینی
 
-یک حسگر مصنوعی با رابطه خطی به مرجع کالیبره می‌شود. چگونه نتیجه را هم تحلیلی و هم عددی بررسی کنیم؟
+یک حسگر مصنوعی با رابطهٔ خطی به مرجع کالیبره می‌شود. چگونه می‌توانیم درستی مدل را هم از راه تحلیلی و هم از راه عددی بسنجیم؟
 
-::::predict
+::::predict[آیا صفر شدن خطای آموزش روی دادهٔ مصنوعی دقت آینده را تضمین می‌کند؟]
 ```quiz
 id: "ch6-l07-p1"
 type: "tf"
 answer: false
 tags: ["least-squares"]
-prompt: "صفر شدن خطای آموزش در سه داده مصنوعی، دقت روی همه داده‌های واقعی آینده را تضمین می‌کند."
-explain: "تعمیم و اعتبار اندازه‌گیری نیازمند داده مستقل است."
+prompt: "صفر شدن خطای آموزش روی سه دادهٔ مصنوعی، دقت مدل را روی تمام داده‌های واقعی آینده تضمین می‌کند."
+explain: "خطای صفر روی دادهٔ مصنوعیِ بدون نویز فقط درستی پیاده‌سازی را نشان می‌دهد؛ تعمیم واقعی نیازمند دادهٔ مستقل و سنجش نویز است."
 ```
 
 :::reveal
-تعمیم و اعتبار اندازه‌گیری نیازمند داده مستقل است.
+داده‌های آموزشیِ کنترل‌شده فقط برای آزمایش الگوریتم و پیاده‌سازی مناسب‌اند. برای ارزیابی واقعی باید روی داده‌های نگه‌داشته‌شدهٔ مستقل آزمایش کنی و محدودیت‌های مدل خطی را در برابر حسگر واقعی بشناسی.
 :::
 ::::
 
 ## شهود و بررسی بصری
 
-:::intuition
-خط مرجع مصنوعی 2x+1 و مدل با شیب a و عرض از مبدأ b؛ نقاط آزمون فقط برای ارزیابی‌اند، نه برازش.
+:::intuition[شهود]
+در این پروژهٔ نهایی، ابزارهای کل فصل را یک‌جا به کار می‌گیری: برای یک :term[تابع هزینه]{id=loss-function} از نوع :term[کمترین مربعات]{id=least-squares}، گرادیان و :term[هسین]{id=hessian} را می‌نویسی، جواب تحلیلی یکتا را پیدا می‌کنی، سپس با گرادیان کاهشی به همان جواب همگرا می‌شوی و در پایان روی نقاط آزمون (که هرگز وارد برازش نشده‌اند) خطا را می‌سنجی.
 :::
 
 :::stage
@@ -1561,34 +1985,83 @@ params: {"a":[0,3,0.1,1],"b":[-1,2,0.1,0]}
 points: [[-1,-1,"train"],[0,1,"train"],[1,3,"train"],[2,5,"test"],[3,7,"test"]]
 x: [-1.5,3.5]
 y: [-2,9]
-caption: "خط مرجع مصنوعی 2x+1 و مدل با شیب a و عرض از مبدأ b؛ نقاط آزمون فقط برای ارزیابی‌اند، نه برازش."
-alt: "خط مرجع مصنوعی 2x+1 و مدل با شیب a و عرض از مبدأ b؛ نقاط آزمون فقط برای ارزیابی‌اند، نه برازش."
+caption: "خط مرجع $2x+1$ و مدل $ax+b$؛ اسلایدرهای $a$ و $b$ را تنظیم کن تا خط روی نقاط آموزش بنشیند و سپس عملکرد آن را روی نقاط آزمون ببین."
+alt: "خط مرجع 2x+1، خط مدل ax+b، سه نقطه آموزش در x=-1,0,1 و دو نقطه آزمون در x=2,3."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-داده مصنوعی آموزش (x,y)=(-1,-1),(0,1),(1,3)، داده نگه‌داشته‌شده (2,5),(3,7). مدل ŷ=wx+b، هدف $J=\frac1{2n}\sum_i(wx_i+b-y_i)^2$. گرادیان $(\frac1n\sum r_i x_i,\frac1n\sum r_i)$ با r_i=wx_i+b−y_i. هسین $\frac1n\begin{pmatrix}\sum x_i^2&\sum x_i\\\sum x_i&n\end{pmatrix}=\operatorname{diag}(2/3,1)$؛ PD و J اکیداً محدب. با صفر کردن گرادیان w=2,b=1، کمینه یکتا است. برای η=.5، هر مؤلفه خطا به ترتیب با 2/3 و 1/2 ضرب می‌شود. برنامه پروژه: ۱. داده مصنوعی و واحدهای قراردادی را ثبت کن. ۲. مشتق و هسین را دستی استخراج کن. ۳. گرادیان در (0,0) را با تفاضل مرکزی بسنج. ۴. از (0,0) با نرخ .5، ۶۰ گام همزمان اجرا کن. ۵. تاریخچه J و نرم گرادیان را ذخیره و خطاهای عددی را توضیح بده. ۶. جواب تحلیلی و MAE/RMSE داده نگه‌داشته‌شده را بدون استفاده در برازش مقایسه کن. ۷. نرخ 2.2 را فقط در شبیه‌سازی امتحان کن و رشد مؤلفه خطا را توضیح بده. ۸. محدودیت: مدل خطی بدون نویز، فقط نشان‌دهنده درستی پیاده‌سازی در مثال کنترل‌شده است؛ نه اعتبار حسگر واقعی یا تضمین تعمیم. آزمایشگاه optimization_lab.py و راهنمای پروژه در پوشه labs قرار دارند.
+:::definition[مدل کالیبراسیون و گام‌های پروژه]
+داده‌های مصنوعی آموزش برابر $(-1,-1)$، $(0,1)$ و $(1,3)$ و داده‌های نگه‌داشته‌شدهٔ آزمون برابر $(2,5)$ و $(3,7)$ هستند. برای مدل $\hat{y} = wx + b$، :term[تابع هزینه]{id=loss-function} :term[کمترین مربعات]{id=least-squares} برابر است با:
+
+$$J(w, b) = \frac{1}{2n}\sum_{i=1}^{n} (wx_i + b - y_i)^2.$$
+
+با باقیماندهٔ $r_i = wx_i + b - y_i$، گرادیان برابر $\nabla J = \left(\dfrac{1}{n}\sum r_i x_i,\; \dfrac{1}{n}\sum r_i\right)$ و :term[هسین]{id=hessian} برابر است با:
+
+$$H = \frac{1}{n}\begin{pmatrix} \sum x_i^2 & \sum x_i \\ \sum x_i & n \end{pmatrix} = \operatorname{diag}\!\left(\frac{2}{3},\, 1\right).$$
 :::
 
-## مثال حل‌شده
-
-::::example
-گرادیان در w=b=0 و اولین گام با η=.5؟
-
-:::solution
-1. r=(1,−1,−3)؛ J=(1+1+9)/6=11/6.
-2. ∂J/∂w=(−1+0−3)/3=−4/3؛ ∂J/∂b=−1.
-3. w₁=2/3، b₁=.5؛ J₁= (1/3)(w₁−2)²+(1/2)(b₁−1)²=155/216.
+::::depth
+:::level[شهودی]
+چون هسین قطری و مثبت معین است، سطح هزینه یک کاسهٔ کاملاً محدب با کمینهٔ یکتای $(w_*, b_*) = (2, 1)$ است. با :term[نرخ یادگیری]{id=learning-rate} $\eta = 0.5$، در هر گام خطای $w$ در $1 - 0.5(2/3) = 2/3$ و خطای $b$ در $1 - 0.5(1) = 1/2$ ضرب می‌شود.
+:::
+:::level[دقیق]
+مراحل اجرای پروژه: ۱) داده‌های مصنوعی و واحدهای قراردادی را ثبت کن؛ ۲) گرادیان و هسین را دستی استخراج کن؛ ۳) گرادیان در $(0, 0)$ را با :term[کنترل گرادیان]{id=gradient-check} مرکزی بسنج؛ ۴) از $(0, 0)$ با $\eta = 0.5$ تعداد ۶۰ گام همزمان اجرا کن؛ ۵) تاریخچهٔ $J$ و نرم گرادیان را بررسی کن؛ ۶) جواب تحلیلی و خطای :en[MAE] / :en[RMSE] دادهٔ نگه‌داشته‌شده را بدون استفاده در برازش مقایسه کن؛ ۷) نرخ $\eta = 2.2$ را فقط در شبیه‌سازی بیازما و رشد خطا را توضیح بده. محدودیت: مدل خطی بدون نویز فقط صحت پیاده‌سازی را در محیط کنترل‌شده نشان می‌دهد، نه اعتبار حسگر واقعی یا تضمین تعمیم را.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[محاسبهٔ گرادیان و اولین گام کالیبراسیون]
+در نقطهٔ شروع $(w, b) = (0, 0)$، گرادیان و اولین گام گرادیان کاهشی را با $\eta = 0.5$ به دست بیاور.
+
+:::solution
+1. باقیمانده‌ها روی سه نقطهٔ آموزش برابر $r = (1, -1, -3)$ و مقدار هزینه $J(0, 0) = \dfrac{1 + 1 + 9}{6} = \dfrac{11}{6}$ است.
+2. مؤلفه‌های گرادیان: $\dfrac{\partial J}{\partial w} = \dfrac{1(-1) + (-1)(0) + (-3)(1)}{3} = -\dfrac{4}{3}$ و $\dfrac{\partial J}{\partial b} = \dfrac{1 - 1 - 3}{3} = -1$.
+3. پس از یک گام همزمان با $\eta = 0.5$: $w_1 = \dfrac{2}{3}$ و $b_1 = 0.5$؛ هزینهٔ جدید برابر $J_1 = \dfrac{1}{3}\left(w_1 - 2\right)^2 + \dfrac{1}{2}\left(b_1 - 1\right)^2 = \dfrac{155}{216}$ می‌شود.
+:::
+::::
+
+```pylab
+id: "ch6-last-py1"
+title: "آزمایشگاه گرادیان کاهشی و کنترل گرادیان مرکزی"
+caption: "مقایسهٔ گرادیان تحلیلی با تفاضل مرکزی در $(0,0)$ و اجرای چند گام گرادیان کاهشی با $\\eta = 0.5$؛ نرخ یادگیری را تغییر بده تا همگرایی یا واگرایی را ببینی."
+code: |
+  train = [(-1.0, -1.0), (0.0, 1.0), (1.0, 3.0)]
+  test = [(2.0, 5.0), (3.0, 7.0)]
+
+  def loss(w, b):
+      return sum((w * x + b - y) ** 2 for x, y in train) / (2.0 * len(train))
+
+  def grad(w, b):
+      n = float(len(train))
+      dw = sum((w * x + b - y) * x for x, y in train) / n
+      db = sum((w * x + b - y) for x, y in train) / n
+      return dw, db
+
+  h = 1e-6
+  dw_num = (loss(h, 0.0) - loss(-h, 0.0)) / (2.0 * h)
+  db_num = (loss(0.0, h) - loss(0.0, -h)) / (2.0 * h)
+  dw_ana, db_ana = grad(0.0, 0.0)
+  print(f"grad analytic=({dw_ana:.4f}, {db_ana:.4f}) numeric=({dw_num:.4f}, {db_num:.4f})")
+
+  w, b, eta = 0.0, 0.0, 0.5
+  for step in range(1, 21):
+      dw, db = grad(w, b)
+      w -= eta * dw
+      b -= eta * db
+  mae = sum(abs(w * x + b - y) for x, y in test) / len(test)
+  print(f"after 20 steps: w={w:.4f}, b={b:.4f}, J={loss(w, b):.6f}, test_MAE={mae:.6f}")
+output: |
+  grad analytic=(-1.3333, -1.0000) numeric=(-1.3333, -1.0000)
+  after 20 steps: w=1.9994, b=1.0000, J=0.000000, test_MAE=0.001505
+```
+
 ## دام رایج
 
-:::pitfall
-مقادیر آزمون را در محاسبه گرادیان وارد نکن. موفقیت روی داده مصنوعی فاقد نویز را به محیط واقعی نسبت نده.
+:::pitfall[نشت دادهٔ آزمون به آموزش یا تعمیم بی‌مبنا به دنیای واقعی]
+هرگز نقاط آزمون را وارد محاسبهٔ گرادیان نکن؛ این کار ارزیابی مستقل را از بین می‌برد. همچنین موفقیت کامل روی دادهٔ مصنوعیِ فاقد نویز هیچ تضمینی برای عملکرد در محیط واقعی با نویز و خطای سیستماتیک نیست.
 :::
 
 ## سنجش
@@ -1599,8 +2072,8 @@ type: "numeric"
 answer: 7
 tol: 0.000001
 tags: ["least-squares"]
-prompt: "پیش‌بینی تحلیلی در x=3؟"
-explain: "2×3+1."
+prompt: "با جواب تحلیلی $w = 2$ و $b = 1$، پیش‌بینی مدل خطی در نقطهٔ آزمون $x = 3$ برابر چند است؟"
+explain: "با جایگذاری در $\\hat{y} = 2x + 1$ داریم $2(3) + 1 = 7$."
 ```
 
 ```quiz
@@ -1608,42 +2081,59 @@ id: "ch6-l07-q2"
 type: "tf"
 answer: true
 tags: ["least-squares"]
-prompt: "نرخ 2.2 برای این سهمی از کران همگرایی همه شروع‌ها بیشتر است."
-explain: "λ_max=1، کران باز ۲."
+prompt: "نرخ یادگیری $\\eta = 2.2$ برای این تابع هزینه از کران همگرایی همهٔ نقاط شروع بیشتر است."
+explain: "بزرگ‌ترین مقدار ویژهٔ هسین $\\lambda_{\\max} = 1$ است؛ پس کران باز همگرایی برابر $2 / 1 = 2$ است و $2.2$ باعث واگرایی می‌شود."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ خطای مطلق میانگین روی دادهٔ آزمون]
 ```quiz
 id: "ch6-l07-q3"
 type: "numeric"
 answer: 0.5
 tol: 0.000001
 tags: ["least-squares"]
-prompt: "اگر w=2,b=.5، MAE روی دو داده نگه‌داشته‌شده؟"
-explain: "هر پیش‌بینی .5 کمتر از مرجع است."
+prompt: "اگر پارامترهای مدل $w = 2$ و $b = 0.5$ باشند، خطای مطلق میانگین (MAE) روی دو نقطهٔ آزمون $(2, 5)$ و $(3, 7)$ چقدر است؟"
+explain: "پیش‌بینی‌ها $4.5$ و $6.5$ هستند؛ قدرمطلق هر دو خطا $0.5$ است، پس میانگین نیز $0.5$ می‌شود."
 ```
 
 :::hint
-پیش‌بینی در ۲ و ۳.
+ابتدا مقدار $\hat{y} = 2x + 0.5$ را در $x = 2$ و $x = 3$ حساب کن.
 :::
 :::hint
-قدر مطلق خطاها را میانگین بگیر.
+قدر مطلق اختلاف هر پیش‌بینی با مقدار مرجع را بگیر و میانگین دو عدد را حساب کن.
 :::
 :::solution
-1. پیش‌بینی 4.5 و 6.5.
-2. خطاها −.5 و −.5.
-3. MAE=.5.
+1. پیش‌بینی‌ها در $x = 2$ و $x = 3$ برابر $4.5$ و $6.5$ هستند.
+2. خطاها برابر $4.5 - 5 = -0.5$ و $6.5 - 7 = -0.5$ می‌شوند.
+3. میانگین قدرمطلق خطاها برابر $\dfrac{0.5 + 0.5}{2} = 0.5$ است.
 :::
 ::::
 
 ## جمع‌بندی
 
+```conceptmap
+nodes:
+  - { id: grad, label: "گرادیان و مشتق جهتی" }
+  - { id: chain, label: "زنجیره‌ای چندمتغیره" }
+  - { id: jac, label: "ژاکوبین و خطی‌سازی" }
+  - { id: hess, label: "هسین و تقریب دوم" }
+  - { id: lag, label: "ضرایب لاگرانژ" }
+  - { id: gd, label: "گرادیان کاهشی و پس‌انتشار" }
+edges:
+  - [grad, chain]
+  - [chain, jac]
+  - [jac, hess]
+  - [grad, lag]
+  - [hess, gd]
+  - [chain, gd]
+```
+
 :::summary
-- **هدف؟** نصف میانگین مربع خطا.
-- **جواب تحلیلی؟** w=2,b=1 در داده مصنوعی.
-- **ارزیابی مستقل؟** داده آزمون وارد آموزش نمی‌شود.
+- در کالیبراسیون کمترین مربعات، تابع هدف نصف میانگین مربع خطا و هسین آن در این مثال مثبت معین و ثابت است.
+- جواب تحلیلی $(w, b) = (2, 1)$ را می‌توان با گرادیان کاهشی در محدودهٔ $0 < \eta < 2/\lambda_{\max}$ بازتولید کرد.
+- داده‌های آزمون باید کاملاً جدا از آموزش نگه داشته شوند تا ارزیابی مستقل باقی بماند.
 :::
 
 :::note
@@ -1654,117 +2144,165 @@ explain: "هر پیش‌بینی .5 کمتر از مرجع است."
 - [کد آزمایشگاه پایتون فصل 6](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/blob/4c23c3b568ddf704e25ec1013d55c0bbd4f02bcf/courses/calculus/labs/optimization_lab.py)؛ [راهنمای اجرا و خروجی مرجع](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/blob/4c23c3b568ddf704e25ec1013d55c0bbd4f02bcf/courses/calculus/labs/README.md).
 - [راهنما و معیار ارزیابی پروژه](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/blob/4c23c3b568ddf704e25ec1013d55c0bbd4f02bcf/courses/calculus/labs/CAPSTONE.md).
 
-آزمون تشریحی جداگانه است و نمره آن را دستی ثبت کن.
+آزمون تشریحی جداگانه است و نمرهٔ آن را دستی ثبت کن.
 :::
 
 ```cards
-- {"id":"ch6-l07-c1","kind":"why","q":"هدف؟","a":"نصف میانگین مربع خطا."}
-- {"id":"ch6-l07-c2","kind":"apply","q":"جواب تحلیلی؟","a":"w=2,b=1 در داده مصنوعی."}
-- {"id":"ch6-l07-c3","kind":"apply","q":"ارزیابی مستقل؟","a":"داده آزمون وارد آموزش نمی‌شود."}
+- id: "ch6-l07-c1"
+  kind: "why"
+  q: "تابع هدف در پروژهٔ کالیبراسیون کمترین مربعات چگونه تعریف می‌شود؟"
+  a: "نصف میانگین مربع باقیمانده‌ها روی داده‌های آموزش: $J = \\dfrac{1}{2n}\\sum_i (wx_i + b - y_i)^2$."
+- id: "ch6-l07-c2"
+  kind: "apply"
+  q: "جواب تحلیلی یکتای این مسئله روی داده‌های مصنوعی چیست؟"
+  a: "$w = 2$ و $b = 1$ که از صفر کردن گرادیان و مثبت معین بودن هسین به دست می‌آید."
+- id: "ch6-l07-c3"
+  kind: "apply"
+  q: "چرا داده‌های آزمون نباید وارد محاسبهٔ گرادیان شوند؟"
+  a: "برای حفظ ارزیابی مستقل و جلوگیری از نشت داده به فرایند برازش."
 ```
 
 @@@ en
 title: "Calculus capstone"
-summary: "Solve and reproduce calibration using derivatives, Hessian and gradient descent. Report held-out error separately from training error."
-objectives: ["Solve and reproduce calibration using derivatives, Hessian and gradient descent.","Report held-out error separately from training error."]
+summary: "Solve a linear calibration model analytically via gradient and Hessian, reproduce it with gradient descent, and report held-out error separately."
+objectives:
+  - "Solve and reproduce the least-squares calibration model using gradients, Hessians, and gradient descent."
+  - "Report and interpret held-out test error strictly separately from training error."
 @@@
 ## Predict
 
-A synthetic sensor is calibrated to a reference by a linear relation. How can we check the result analytically and numerically?
+A synthetic sensor is calibrated to a reference by a linear relation. How can you verify the result both analytically and numerically?
 
-::::predict
+::::predict[Does zero training error on synthetic data guarantee real-world accuracy?]
 ```quiz
 id: "ch6-l07-p1"
 prompt: "Zero training loss on three synthetic data points guarantees accuracy on all future real data."
-explain: "Generalization and measurement validity need independent evidence."
+explain: "Zero loss on noiseless synthetic points only checks implementation correctness; real generalization requires independent test evidence."
 ```
 
 :::reveal
-Generalization and measurement validity need independent evidence.
+Controlled synthetic data is great for testing your math and code, not for certifying a physical sensor. Real evaluation requires held-out data and awareness of noise and model limitations.
 :::
 ::::
 
 ## Intuition and visual exploration
 
-:::intuition
-Synthetic reference line 2x+1 and model slope a/intercept b; test points are for evaluation, not fitting.
+:::intuition[Intuition]
+This capstone brings the chapter together: for a :term[least-squares]{id=least-squares} :term[loss function]{id=loss-function}, you derive the gradient and :term[Hessian]{id=hessian}, find the unique analytic minimum, reproduce it with gradient descent, and evaluate error on held-out test points that never enter the fit.
 :::
 
 :::stage
 ```widget plot
 id: "ch6-l07-s1"
-caption: "Synthetic reference line 2x+1 and model slope a/intercept b; test points are for evaluation, not fitting."
-alt: "Synthetic reference line 2x+1 and model slope a/intercept b; test points are for evaluation, not fitting."
+caption: "Reference line $2x + 1$ and model $ax + b$; adjust $a$ and $b$ to fit the training points and inspect how the line performs on the held-out test points."
+alt: "Reference line 2x+1, adjustable line ax+b, three training points at x=-1,0,1, and two test points at x=2,3."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-Synthetic training data (x,y)=(-1,-1),(0,1),(1,3), held-out (2,5),(3,7). Model ŷ=wx+b, objective $J=\frac1{2n}\sum_i(wx_i+b-y_i)^2$. Gradient $(\frac1n\sum r_i x_i,\frac1n\sum r_i)$, r_i=wx_i+b−y_i. Hessian $\frac1n\begin{pmatrix}\sum x_i^2&\sum x_i\\\sum x_i&n\end{pmatrix}=\operatorname{diag}(2/3,1)$, PD so J strictly convex. Set gradient zero: w=2,b=1, unique minimum. For η=.5, error components multiply by 2/3 and 1/2. Project: 1. Record synthetic data and arbitrary units. 2. Derive gradient/Hessian manually. 3. Check gradient at (0,0) by central differences. 4. Start (0,0), rate .5, run 60 simultaneous steps. 5. Save J history and gradient norm; explain numerical errors. 6. Compare analytical answer and held-out MAE/RMSE without fitting on held-out data. 7. Try rate 2.2 only in simulation and explain growing error component. 8. Limitation: noiseless linear model verifies implementation in a controlled example, not real sensor validity or generalization. See optimization_lab.py and project guide in labs.
+:::definition[Calibration model and project workflow]
+Synthetic training points are $(-1,-1)$, $(0,1)$, $(1,3)$, and held-out test points are $(2,5)$, $(3,7)$. For $\hat{y} = wx + b$, the :term[least-squares]{id=least-squares} :term[loss function]{id=loss-function} is:
+
+$$J(w, b) = \frac{1}{2n}\sum_{i=1}^{n} (wx_i + b - y_i)^2.$$
+
+With residuals $r_i = wx_i + b - y_i$, the gradient is $\nabla J = \left(\dfrac{1}{n}\sum r_i x_i,\; \dfrac{1}{n}\sum r_i\right)$ and the :term[Hessian]{id=hessian} is:
+
+$$H = \frac{1}{n}\begin{pmatrix} \sum x_i^2 & \sum x_i \\ \sum x_i & n \end{pmatrix} = \operatorname{diag}\!\left(\frac{2}{3},\, 1\right).$$
 :::
 
-## Worked example
-
-::::example
-Gradient at w=b=0 and first step with η=.5?
-
-:::solution
-1. r=(1,−1,−3); J=(1+1+9)/6=11/6.
-2. ∂J/∂w=(−1+0−3)/3=−4/3; ∂J/∂b=−1.
-3. w₁=2/3, b₁=.5; J₁=(1/3)(w₁−2)²+(1/2)(b₁−1)²=155/216.
+::::depth
+:::level[Intuitive]
+Because $H$ is diagonal and positive definite, $J$ forms a strictly convex bowl with unique minimum $(w_*, b_*) = (2, 1)$. With :term[learning rate]{id=learning-rate} $\eta = 0.5$, each step contracts the $w$-error by $2/3$ and the $b$-error by $1/2$.
+:::
+:::level[Rigorous]
+Project steps: 1) record the synthetic data and arbitrary units; 2) derive the gradient and Hessian by hand; 3) verify the gradient at $(0, 0)$ with a centered :term[gradient check]{id=gradient-check}; 4) run 60 simultaneous steps from $(0, 0)$ at $\eta = 0.5$; 5) inspect the history of $J$ and $\|\nabla J\|$; 6) compare the analytic solution and held-out MAE/RMSE without fitting on held-out points; 7) test $\eta = 2.2$ in simulation only and explain the diverging component. Limitation: a noiseless linear model verifies implementation in a controlled setting, not physical sensor validity or generalization.
 :::
 ::::
 
+## Worked example
+
+::::example[Gradient at the origin and first calibration step]
+At $(w, b) = (0, 0)$, compute the gradient and the first gradient-descent step with $\eta = 0.5$.
+
+:::solution
+1. Training residuals are $r = (1, -1, -3)$, giving $J(0, 0) = \dfrac{1 + 1 + 9}{6} = \dfrac{11}{6}$.
+2. Gradient components: $\dfrac{\partial J}{\partial w} = \dfrac{-1 + 0 - 3}{3} = -\dfrac{4}{3}$ and $\dfrac{\partial J}{\partial b} = -1$.
+3. One simultaneous step at $\eta = 0.5$ gives $w_1 = \dfrac{2}{3}$, $b_1 = 0.5$, and $J_1 = \dfrac{1}{3}(w_1 - 2)^2 + \dfrac{1}{2}(b_1 - 1)^2 = \dfrac{155}{216}$.
+:::
+::::
+
+```pylab
+id: "ch6-last-py1"
+title: "Gradient descent and centered gradient-check lab"
+caption: "Compare analytic and centered finite-difference gradients at $(0,0)$, then run 20 gradient-descent steps at $\\eta = 0.5$; try changing the rate to observe convergence or divergence."
+```
+
 ## Pitfall
 
-:::pitfall
-Exclude test points from gradients. Do not attribute success on noiseless synthetic data to real-world performance.
+:::pitfall[Leaking test data into training or over-claiming real-world validity]
+Never include test points in gradient computations, or you invalidate held-out evaluation. Likewise, zero error on noiseless synthetic data does not imply accuracy on noisy real-world sensors.
 :::
 
 ## Check
 
 ```quiz
 id: "ch6-l07-q1"
-prompt: "Analytical prediction at x=3?"
-explain: "2×3+1."
+prompt: "Using the analytic solution $w = 2$ and $b = 1$, what is the model's prediction at test input $x = 3$?"
+explain: "Evaluating $\\hat{y} = 2x + 1$ at $x = 3$ gives $2(3) + 1 = 7$."
 ```
 
 ```quiz
 id: "ch6-l07-q2"
-prompt: "Rate 2.2 exceeds the all-start convergence threshold for this quadratic."
-explain: "λ_max=1, open bound 2."
+prompt: "A learning rate of $\\eta = 2.2$ exceeds the all-start convergence bound for this quadratic objective."
+explain: "Since $\\lambda_{\\max} = 1$, the open convergence bound is $2 / 1 = 2$, so $\\eta = 2.2$ diverges."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing held-out MAE]
 ```quiz
 id: "ch6-l07-q3"
-prompt: "If w=2,b=.5, MAE on two held-out points?"
-explain: "Each prediction .5 below reference."
+prompt: "If $w = 2$ and $b = 0.5$, what is the mean absolute error (MAE) on the two held-out points $(2, 5)$ and $(3, 7)$?"
+explain: "Predictions are $4.5$ and $6.5$, each $0.5$ below the reference, giving an MAE of $0.5$."
 ```
 
 :::hint
-Predict at 2 and 3.
+Compute $\hat{y} = 2x + 0.5$ at $x = 2$ and $x = 3$.
 :::
 :::hint
-Average absolute errors.
+Average the absolute differences $|\hat{y}_i - y_i|$ across the two test points.
 :::
 :::solution
-1. Predictions 4.5 and 6.5.
-2. Errors −.5, −.5.
-3. MAE=.5.
+1. Predictions at $x = 2$ and $x = 3$ are $4.5$ and $6.5$.
+2. Errors are $-0.5$ and $-0.5$.
+3. Averaging their absolute values gives $\text{MAE} = 0.5$.
 :::
 ::::
 
 ## Summary
 
+```conceptmap
+nodes:
+  - { id: grad, label: "Gradient & directional derivative" }
+  - { id: chain, label: "Multivariable chain rule" }
+  - { id: jac, label: "Jacobian & linearization" }
+  - { id: hess, label: "Hessian & second-order Taylor" }
+  - { id: lag, label: "Lagrange multipliers" }
+  - { id: gd, label: "Gradient descent & backprop" }
+edges:
+  - [grad, chain]
+  - [chain, jac]
+  - [jac, hess]
+  - [grad, lag]
+  - [hess, gd]
+  - [chain, gd]
+```
+
 :::summary
-- **Objective?** Half mean squared error.
-- **Analytic solution?** w=2,b=1 for synthetic data.
-- **Independent evaluation?** Test data excluded from fitting.
+- The least-squares calibration objective is half the mean squared training error, with a constant positive definite Hessian here.
+- The unique analytic solution $(w, b) = (2, 1)$ is reproduced by gradient descent for $0 < \eta < 2/\lambda_{\max}$.
+- Held-out test points must stay strictly outside the fitting loop for independent evaluation.
 :::
 
 :::note
@@ -1779,8 +2317,13 @@ The written assessment is separate and manually scored.
 :::
 
 ```cards
-- {"id":"ch6-l07-c1","q":"Objective?","a":"Half mean squared error."}
-- {"id":"ch6-l07-c2","q":"Analytic solution?","a":"w=2,b=1 for synthetic data."}
-- {"id":"ch6-l07-c3","q":"Independent evaluation?","a":"Test data excluded from fitting."}
+- id: "ch6-l07-c1"
+  q: "How is the objective function defined in the least-squares calibration project?"
+  a: "Half the mean squared residual over training data: $J = \\dfrac{1}{2n}\\sum_i (wx_i + b - y_i)^2$."
+- id: "ch6-l07-c2"
+  q: "What is the unique analytic solution for the synthetic calibration data?"
+  a: "$w = 2$ and $b = 1$, found by setting $\\nabla J = 0$ on a strictly convex objective."
+- id: "ch6-l07-c3"
+  q: "Why must held-out test points be excluded from gradient computations?"
+  a: "To preserve independent evaluation and prevent data leakage into the fit."
 ```
-
