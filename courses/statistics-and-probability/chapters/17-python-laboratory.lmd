@@ -9,11 +9,11 @@ source_ref: "NumPy, SciPy and statsmodels documentation"
 @@@
 @@@ fa
 title: "آزمایشگاه آمار با Python"
-summary: "تحلیل بازتولیدپذیر با NumPy، SciPy و statsmodels روی مثال‌های مشترک."
+summary: "بازتولیدپذیری تحلیل‌های توصیفی، آزمون t، جدول توافقی، ANOVA و رگرسیون با پایتون روی داده‌های مشترک."
 @@@
 @@@ en
 title: "Statistics laboratory with Python"
-summary: "Reproducible NumPy, SciPy and statsmodels analysis on the shared datasets."
+summary: "Reproducible descriptive checks, t-tests, contingency tables, ANOVA, and regression in Python on the shared datasets."
 @@@
 @@@ lesson
 slug: "python-statistical-data-checks"
@@ -26,34 +26,72 @@ requires: ["variables-and-measurement","dispersion-and-quantiles"]
 @@@
 @@@ fa
 title: "بررسی داده و آمار توصیفی در Python"
-summary: "شمارش معتبر، قرارداد شاخص‌ها و ترتیب جفت‌ها بخشی از تحلیل بازتولیدپذیرند."
-objectives: ["نتیجهٔ مثال را بازتولید کنید و تنظیمات نرم‌افزار را توضیح دهید."]
+summary: "کنترل شکل آرایه، داده‌های مفقود، قرارداد `ddof=1` برای واریانس نمونه و حفظ ترتیب جفت‌ها در تحلیل بازتولیدپذیر با پایتون."
+objectives:
+  - "پیش‌بررسی‌های ضروری آرایه‌های عددی (شکل، نوع داده، مقادیر نامتناهی و مفقود) را پیش از محاسبه انجام دهی."
+  - "تفاوت `ddof=0` و `ddof=1` را در محاسبهٔ واریانس نمونه در پایتون توضیح دهی و نتایج ۲۰ مشاهده را بازتولید کنی."
+  - "ترتیب سطرها در داده‌های زوجی را با ماسک واحد بدون برهم‌زدن جفت‌ها فیلتر کنی."
 @@@
-
 ## روش
 
-:::definition
-در core_lab.py، مشاهده‌ها بردار NumPy هستند. قبل از تحلیل، شکل آرایه، شمار ورودی و نوع داده را بررسی کنید. برای واریانس نمونه از np.var(x, ddof=1) استفاده کنید. در فایل واقعی، شناسه‌ها و مقادیر نامتناهی یا گمشده را قبل از انتخاب نمونهٔ تحلیل بررسی کنید. ترتیب سطرهای دادهٔ زوجی را با شناسه تطبیق دهید.
+:::definition[کنترل داده و قراردادهای پایتون]
+در فایل `core_lab.py`، مشاهدات به‌شکل آرایه‌های :en[NumPy] ذخیره می‌شوند. پیش از هر محاسبه، سه بررسی را به عادت همیشگی تبدیل کن:
+
+1. **شکل، تعداد و :term[مقیاس اندازه‌گیری]{id=measurement-scale}:** مطمئن شو آرایه تک‌بعدی و نوع آن عددی معتبر است و شناسه‌های اسمی وارد محاسبهٔ میانگین نشده‌اند.
+2. **مقادیر مفقود یا نامتناهی:** وجود `NaN` یا `inf` را پیش از فیلتر کردن ثبت کن و هرگز مقدار مفقود را با صفر جایگزین نکن.
+3. **قرارداد :term[واریانس نمونه]{id=sample-variance}:** در :en[NumPy] مقدار پیش‌فرض `np.var(x)` با مخرج $N$ (`ddof=0`) حساب می‌شود؛ برای واریانس نمونه با مخرج $n - 1$ باید صریح بنویسی `np.var(x, ddof=1)` (در حالی که در کتابخانهٔ استاندارد `statistics.variance(x)` به‌طور پیش‌فرض $n - 1$ است).
 :::
 
-[راهنمای آزمایشگاه Python](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کنید و برای این تمرین سراغ فایل `core_lab.py` بروید.
+برای اجرای نسخهٔ کامل با NumPy/SciPy، [راهنمای آزمایشگاه Python](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کن و سراغ فایل `core_lab.py` برو.
 
-## اجرای مثال
-
-::::example
-در الگوی آمادهٔ آزمایشگاه، آمار توصیفی ۲۰ نمره را از Python با جواب مرجع مقایسه کنید.
-
-:::solution
-1. np.mean(x) میانگین ۱۳٫۵ و np.median(x) میانهٔ ۱۳ را می‌دهد.
-2. برای واریانس نمونه، تعداد مشاهده‌ها منهای یک یعنی ۱۹ مخرج است. خروجی $255/19$ را با جواب دستی بسنجید.
-3. دادهٔ مثال مرتب است. برای دادهٔ نامرتب، قبل از برش نیمه‌ها یک نسخه را مرتب کنید و تابع چارک را با قرارداد درس عوض نکنید.
+::::depth
+:::level[شهودی]
+چرا `ddof=1` این‌قدر مهم است؟ چون اگر فراموشش کنی، پایتون هیچ خطایی نمی‌دهد—فقط عددی اندکی کوچک‌تر تحویل می‌دهد و همه‌چیز در ظاهر سالم به نظر می‌رسد! بررسی قرارداد مخرج اولین گام ممیزی هر کد آماری است.
+:::
+:::level[دقیق]
+در داده‌های زوجی (قبل و بعد)، اگر روی هر ستون جداگانه `dropna()` یا فیلتر `~np.isnan(...)` بزنی، دو بردار هم‌ترازی سطری خود را از دست می‌دهند. همیشه یک ماسک بولی مشترک `mask = np.isfinite(before) & np.isfinite(after)` بساز و هر دو ستون را هم‌زمان با آن برش بزن.
 :::
 ::::
 
+## اجرای مثال
+
+::::example[بازتولید آمار توصیفی ۲۰ مشاهده و تطبیق با محاسبهٔ دستی]
+روی ۲۰ نمرهٔ مشترک آزمایشگاه، میانگین، میانه، چارک‌ها (به روش میانهٔ نیمه‌ها) و واریانس نمونه را در پایتون محاسبه کن و با جواب دستی بسنج.
+
+:::solution
+1. میانگین برابر $\dfrac{270}{20} = 13.5$ و میانه برابر $13$ به‌دست می‌آید (در NumPy با `np.mean(x)` و `np.median(x)`).
+2. برای واریانس نمونه با $n = 20$ مشاهدهٔ معتبر، مخرج برابر $n - 1 = 19$ است؛ پس $s^2 = \dfrac{255}{19} \approx 13.4211$ (معادل `np.var(x, ddof=1)`).
+3. چون آرایهٔ مثال از پیش مرتب است، نیمهٔ پایین و بالا مستقیماً $Q_1 = 11$ و $Q_3 = 15.5$ می‌دهند؛ در داده‌های نامرتب، همیشه پیش از برش یک نسخهٔ مرتب‌شده (`sorted(x)`) بساز.
+:::
+::::
+
+همین محاسبه را مستقیم در مرورگر با کتابخانهٔ استاندارد پایتون اجرا کن و تفاوت مخرج $n - 1$ (`variance`) و $n$ (`pvariance`) را ببین:
+
+```pylab
+id: "st17-l01-py1"
+title: "بازتولید آمار توصیفی ۲۰ مشاهده و مقایسهٔ ddof=1 با ddof=0"
+caption: "مقایسهٔ واریانس نمونه (مخرج ۱۹) با واریانس جمعیتی (مخرج ۲۰) و بررسی چارک‌های میانهٔ نیمه‌ها."
+timeout: 5
+code: |
+  from statistics import mean, median, variance, pvariance
+
+  x = sorted([8, 9, 10, 10, 11, 11, 12, 12, 12, 13,
+              13, 14, 14, 15, 15, 16, 16, 17, 18, 24])
+  n = len(x)
+  q1, q3 = median(x[:n // 2]), median(x[n // 2:])
+  print(f"n={n}, mean={mean(x):.2f}, median={median(x):.2f}")
+  print(f"sample_var (ddof=1)={variance(x):.4f}, pop_var (ddof=0)={pvariance(x):.4f}")
+  print(f"Q1={q1:.1f}, Q3={q3:.1f}, IQR={q3 - q1:.1f}")
+output: |
+  n=20, mean=13.50, median=13.00
+  sample_var (ddof=1)=13.4211, pop_var (ddof=0)=12.7500
+  Q1=11.0, Q3=15.5, IQR=4.5
+```
+
 ## دام رایج
 
-:::pitfall
-حذف مستقل NA از دو ستون زوجی، می‌تواند ترتیب جفت‌ها را خراب کند. هر جفت را با یک ماسک سطری واحد فیلتر کنید.
+:::pitfall[فیلتر جداگانهٔ مقادیر مفقود در داده‌های زوجی]
+حذف جداگانهٔ `NaN` از ستون «قبل» و ستون «بعد» ممکن است تعداد سطرها را نامساوی کند یا بدتر از آن، سطر نفر اول را روبه‌روی سطر نفر دوم بگذارد! همیشه جفت‌ها را با شناسه تطبیق بده و با یک ماسک سطری واحد فیلتر کن.
 :::
 
 ## سنجش و تمرین
@@ -63,102 +101,150 @@ id: "st17-l01-q1"
 type: "mcq"
 answer: 0
 tags: ["measurement-scale","sample-variance"]
-prompt: "کدام گزینه جهت محاسبهٔ واریانس نمونه در NumPy لازم است؟"
-explain: "ddof=1"
-choices: ["ddof=1","ddof=0"]
+prompt: "برای محاسبهٔ واریانس نمونه (با مخرج $n - 1$) در تابع `np.var` کتابخانهٔ NumPy، کدام تنظیم لازم است؟"
+explain: "در NumPy مقدار پیش‌فرض `ddof=0` است؛ تنظیم `ddof=1` مخرج را به $n - 1$ تغییر می‌دهد."
+choices: ["ddof=1", "ddof=0"]
 ```
 
-::::exercise
+::::exercise[مخرج واریانس نمونه در پایتون]
 ```quiz
 id: "st17-l01-q2"
 type: "numeric"
 answer: 19
 tags: ["measurement-scale","sample-variance"]
 tol: 0.000001
-prompt: "مخرج واریانس نمونه برای ۲۰ مشاهدهٔ معتبر چیست؟"
-explain: "ddof=1 یعنی مخرج $N-1$."
+prompt: "برای یک آرایه با $20$ مشاهدهٔ معتبر، مخرج واریانس نمونه با تنظیم `ddof=1` برابر چه عددی است؟"
+explain: "تنظیم `ddof=1` یک درجهٔ آزادی کم می‌کند، پس مخرج برابر $20 - 1 = 19$ است."
 ```
 
 :::hint
-ddof=1 یعنی مخرج $N-1$.
+گزینهٔ `ddof=1` در NumPy دقیقاً به معنای مخرج $n - 1$ است.
+:::
+:::solution
+1. تعداد مشاهدات معتبر $n = 20$ است.
+2. با `ddof=1` یک واحد از $n$ کم می‌شود، پس مخرج برابر $20 - 1 = 19$ است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-شمارش معتبر، قرارداد شاخص‌ها و ترتیب جفت‌ها بخشی از تحلیل بازتولیدپذیرند.
+- پیش از محاسبهٔ هر شاخص در پایتون، شکل آرایه، نوع داده، تعداد مقادیر معتبر و وجود `NaN`/`inf` را بررسی کن.
+- در `np.var` و `np.std` برای واریانس و انحراف معیار نمونه حتماً `ddof=1` را صریح بنویس.
+- در داده‌های زوجی، فیلتر کردن مقادیر مفقود را فقط با یک ماسک سطری مشترک انجام بده تا هم‌ترازی جفت‌ها حفظ شود.
 :::
 
 ```cards
-- {"id":"st17-l01-c1","kind":"apply","q":"کدام گزینه جهت محاسبهٔ واریانس نمونه در NumPy لازم است؟","a":"ddof=1"}
-- {"id":"st17-l01-c2","kind":"apply","q":"مخرج واریانس نمونه برای ۲۰ مشاهدهٔ معتبر چیست؟","a":"ddof=1 یعنی مخرج $N-1$."}
-- {"id":"st17-l01-c3","kind":"why","q":"در یادداشت تحلیل چه چیزی ثبت می‌شود؟","a":"شمارش معتبر، قرارداد شاخص‌ها و ترتیب جفت‌ها بخشی از تحلیل بازتولیدپذیرند."}
+- id: "st17-l01-c1"
+  kind: "apply"
+  q: "برای گرفتن واریانس نمونه در `np.var(x)` چه آرگومانی باید اضافه کنی؟"
+  a: "`ddof=1` تا مخرج برابر $n - 1$ شود (پیش‌فرض NumPy برابر `ddof=0` است)."
+- id: "st17-l01-c2"
+  kind: "cloze"
+  q: "برای حفظ هم‌ترازی در داده‌های زوجی هنگام وجود `NaN`، باید هر دو ستون را با {{یک ماسک سطری واحد}} فیلتر کرد."
+- id: "st17-l01-c3"
+  kind: "why"
+  q: "چرا ثبت شمارش معتبر و قرارداد چارک بخشی از کد بازتولیدپذیر است؟"
+  a: "چون بدون دانستن تعداد داده‌های حذف‌شده و قرارداد نرم‌افزار، فرد دیگری نمی‌تواند دقیقاً به همان اعداد برسد."
 ```
 
 @@@ en
 title: "Data checks and descriptive statistics in Python"
-summary: "Valid counts, statistic definitions and pair ordering are part of reproducible analysis."
-objectives: ["Reproduce the worked result and explain the software settings."]
+summary: "Verify array shapes, missingness, `ddof=1` for sample variance, and aligned pair filtering for reproducible Python analysis."
+objectives:
+  - "Run essential pre-analysis checks on numeric arrays (shape, dtype, missing, and nonfinite values)."
+  - "Explain `ddof=0` versus `ddof=1` in NumPy and reproduce the 20-observation descriptive summary."
+  - "Filter missing values in paired data with a single shared row mask so pairs stay aligned."
 @@@
-
 ## Method
 
-:::definition
-In core_lab.py the observations are NumPy arrays. Before analysis, check shape, observation count and data type. Use np.var(x, ddof=1) for sample variance. For real data, check identifiers and missing or nonfinite values before choosing the analysis sample. Match the row order of paired data by ID.
+:::definition[Data checks and Python conventions]
+In `core_lab.py`, observations live in NumPy arrays. Build three habits before computing any summary:
+
+1. **Shape, count, and :term[measurement scale]{id=measurement-scale}:** confirm the array is 1D and numeric, and keep nominal IDs out of numeric means.
+2. **Missing and nonfinite entries:** check for `NaN` or `inf` before filtering, and never substitute zero for a missing reading.
+3. **:term[Sample variance]{id=sample-variance} convention:** `np.var(x)` defaults to population denominator $N$ (`ddof=0`); pass `np.var(x, ddof=1)` explicitly for sample variance $n - 1$ (whereas Python's standard library `statistics.variance(x)` defaults to $n - 1$).
 :::
 
-Open the [Python lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and use `core_lab.py` for this exercise.
+For the full NumPy/SciPy script, open the [Python lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and run `core_lab.py`.
 
-## Run the example
-
-::::example
-Compare Python descriptives for the twenty scores against the lab's reference answers.
-
-:::solution
-1. np.mean(x) returns 13.5 and np.median(x) returns 13.
-2. The sample variance uses 19 degrees of freedom in the denominator. Check $255/19$ against the hand calculation.
-3. The example array is sorted. For unsorted data, sort a copy before splitting the halves, and use the course's declared quartile convention.
+::::depth
+:::level[Intuitive]
+Why does `ddof=1` deserve a habit? Because forgetting it raises no error—NumPy silently returns a slightly smaller number that looks plausible until you compare it against a hand check.
+:::
+:::level[Rigorous]
+In paired data (before vs after), filtering `NaN` independently in each column breaks row alignment. Always build one shared boolean mask `mask = np.isfinite(before) & np.isfinite(after)` and slice both columns with it.
 :::
 ::::
 
+## Run the example
+
+::::example[Reproducing the 20-score descriptive summary]
+Compute mean, median, median-of-halves quartiles, and sample variance on the shared 20 scores in Python and verify against the manual key.
+
+:::solution
+1. `np.mean(x)` yields $\dfrac{270}{20} = 13.5$ and `np.median(x)` yields $13$.
+2. With $n = 20$ valid values, the sample variance denominator is $n - 1 = 19$, giving $s^2 = \dfrac{255}{19} \approx 13.4211$ (`np.var(x, ddof=1)`).
+3. Because the example array is sorted, the lower and upper halves give $Q_1 = 11$ and $Q_3 = 15.5$; on unsorted data, sort a copy first and keep the declared quartile rule.
+:::
+::::
+
+Run the standard-library check below to compare `ddof=1` (`variance`) against `ddof=0` (`pvariance`) directly in the browser:
+
+```pylab
+id: "st17-l01-py1"
+title: "Reproduce 20-observation descriptives and compare ddof=1 vs ddof=0"
+caption: "Compares sample variance (denominator 19) against population variance (denominator 20) and checks median-of-halves quartiles."
+```
+
 ## Pitfall
 
-:::pitfall
-Dropping missing entries separately from two paired columns can misalign pairs. Apply one row-level filter to both measurements.
+:::pitfall[Filtering missing entries separately across paired columns]
+Dropping `NaN` independently from the "before" and "after" columns can leave mismatched lengths—or worse, pair one participant's pretest with another's posttest. Always align by ID and apply a single row-level mask.
 :::
 
 ## Check and practice
 
 ```quiz
 id: "st17-l01-q1"
-prompt: "Which setting requests sample variance in NumPy?"
-explain: "ddof=1"
-choices: ["ddof=1","ddof=0"]
+prompt: "Which argument in NumPy's `np.var` computes sample variance with denominator $n - 1$?"
+explain: "NumPy defaults to `ddof=0`; passing `ddof=1` switches the denominator to $n - 1$."
+choices: ["ddof=1", "ddof=0"]
 ```
 
-::::exercise
+::::exercise[Sample-variance denominator in Python]
 ```quiz
 id: "st17-l01-q2"
-prompt: "What is the sample-variance denominator with twenty valid observations?"
-explain: "ddof=1 gives denominator $N-1$."
+prompt: "For an array of $20$ valid observations, what is the sample-variance denominator when `ddof=1` is set?"
+explain: "Setting `ddof=1` subtracts one degree of freedom, giving denominator $20 - 1 = 19$."
 ```
 
 :::hint
-ddof=1 gives denominator $N-1$.
+`ddof=1` sets the denominator to $n - 1$.
+:::
+:::solution
+1. Valid count is $n = 20$.
+2. With `ddof=1`, the denominator is $20 - 1 = 19$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-Valid counts, statistic definitions and pair ordering are part of reproducible analysis.
+- Check array shape, dtype, valid counts, and `NaN`/`inf` entries before computing summaries in Python.
+- Pass `ddof=1` explicitly in `np.var` and `np.std` whenever you need sample variance or sample SD.
+- Filter paired measurements with a single shared row mask so pairs remain aligned.
 :::
 
 ```cards
-- {"id":"st17-l01-c1","q":"Which setting requests sample variance in NumPy?","a":"ddof=1"}
-- {"id":"st17-l01-c2","q":"What is the sample-variance denominator with twenty valid observations?","a":"ddof=1 gives denominator $N-1$."}
-- {"id":"st17-l01-c3","q":"What goes in the analysis record?","a":"Valid counts, statistic definitions and pair ordering are part of reproducible analysis."}
+- id: "st17-l01-c1"
+  q: "Which argument must you pass to `np.var(x)` to get sample variance?"
+  a: "`ddof=1`, which sets the denominator to $n - 1$ instead of NumPy's default `ddof=0`."
+- id: "st17-l01-c2"
+  q: "To keep paired observations aligned when `NaN` values occur, filter both columns with {{one shared row mask}}."
+- id: "st17-l01-c3"
+  q: "Why are valid counts and quartile conventions part of reproducible code?"
+  a: "Without recording what was dropped and which rule was used, another analyst cannot reproduce the exact reported numbers."
 ```
 
 @@@ lesson
@@ -172,34 +258,83 @@ requires: ["paired-independent-tests","chi-square-independence","python-statisti
 @@@
 @@@ fa
 title: "آزمون t و جدول توافقی در Python"
-summary: "در بازتولید نتیجه، جهت اختلاف، فرض واریانس، دفترچهٔ داده و تنظیم اصلاح را ثبت کنید."
-objectives: ["نتیجهٔ مثال را بازتولید کنید و تنظیمات نرم‌افزار را توضیح دهید."]
+summary: "تنظیم صریح `equal_var=False` برای آزمون ولچ، ثبت جهت تفریق در آزمون زوجی و `correction=False` در کای‌دوی $2\\times 2$."
+objectives:
+  - "تفاوت تنظیم پیش‌فرض واریانس مشترک با آزمون ولچ (`equal_var=False`) را در SciPy پیاده‌سازی کنی."
+  - "آزمون t زوجی را با جهت تفریق مشخص و فاصلهٔ اطمینان هم‌جهت اجرا و تفسیر کنی."
+  - "آزمون کای‌دوی پیرسون روی جدول $2\\times 2$ را بدون اصلاح ییتس (`correction=False`) بازتولید کنی."
 @@@
-
 ## روش
 
-:::definition
-برای دو گروه مستقل با واریانس نامشترک، از stats.ttest_ind(a, b, equal_var=False) استفاده کنید. برای دو ستون زوجی از stats.ttest_rel(after, before) استفاده کنید و جهت اختلاف را ثبت کنید. confidence_interval() کران‌های اختلاف را در همان جهت می‌دهد. برای بازتولید سطر کای‌دوی پیرسون روی جدول $2\times2$، correction=False را صریح بگذارید.
+:::definition[تنظیمات کلیدی SciPy برای آزمون t و کای‌دو]
+- **:term[آزمون t ولچ]{id=welch-t} (گروه‌های مستقل):** تابع `stats.ttest_ind(a, b, equal_var=False)` را با `equal_var=False` صدا بزن تا واریانس جداگانه و درجهٔ آزادی کسری ولچ–ساترویت محاسبه شود.
+- **:term[آزمون t زوجی]{id=paired-t}:** از `stats.ttest_rel(after, before)` استفاده کن و همیشه جهت تفریق (`after - before`) را ثبت کن؛ متد `confidence_interval()` نیز کران‌های ۹۵٪ را در همین جهت برمی‌گرداند.
+- **:term[آمارهٔ کای‌دو]{id=chi-square-statistic} روی جدول $2 \times 2$:** تابع `stats.chi2_contingency(table, correction=False)` به‌طور پیش‌فرض اصلاح پیوستگی ییتس را اعمال می‌کند؛ برای بازتولید سطر کای‌دوی کلاسیک پیرسون باید `correction=False` را صریح بنویسی و `expected_freq` را چک کنی.
 :::
 
-[راهنمای آزمایشگاه Python](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کنید و برای این تمرین سراغ فایل `core_lab.py` بروید.
+برای اجرای نسخهٔ SciPy، [راهنمای آزمایشگاه Python](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کن و سراغ فایل `core_lab.py` برو.
 
-## اجرای مثال
-
-::::example
-دو نمونهٔ t را در core_lab.py اجرا کنید. آن‌ها دقیقاً همان داده‌های مصنوعی تمرین SPSS را دارند.
-
-:::solution
-1. در ویلچ، میانگین گروه اول منهای گروه دوم $-6$، آماره حدود $-2.3534$ و p دوطرفه حدود $.0510$ است.
-2. در آزمون زوجی، پنج اختلاف میانگین ۳ دارند. آماره حدود $4.2426$، درجهٔ آزادی ۴ و فاصلهٔ ۹۵٪ حدود $[1.04,4.96]$ است.
-3. آزمون کای‌دو را روی خانه‌های شمارش اجرا کنید. expected_freq را بررسی و نسخهٔ SciPy را ثبت کنید.
+::::depth
+:::level[شهودی]
+پیش‌فرض‌های نرم‌افزارها با هم فرق دارند! در R تابع `t.test()` به‌طور پیش‌فرض ولچ است، اما در SciPy پیش‌فرض `equal_var=True` (واریانس مشترک) است. نوشتن صریحِ گزینه‌ها در کد، جلوی اختلاف‌های مرموز بین نرم‌افزارها را می‌گیرد.
+:::
+:::level[دقیق]
+در آزمون کای‌دو، همیشه جدول فراوانی‌های مورد انتظار (`expected_freq`) و نسخهٔ SciPy را ثبت کن؛ اگر شمارش مورد انتظار خانه‌ها بسیار کوچک باشد، تقریب مجانبی کای‌دو دقت خود را از دست می‌دهد و آزمون دقیق فیشر (`stats.fisher_exact`) ترجیح دارد.
 :::
 ::::
 
+## اجرای مثال
+
+::::example[بازتولید آزمون‌های ولچ، زوجی و جدول $2 \times 2$ روی دادهٔ مشترک]
+دو مثال آزمون t و جدول توافقی $2 \times 2$ مشترک با آزمایشگاه SPSS را در پایتون بازتولید کن.
+
+:::solution
+1. **آزمون ولچ:** برای دو گروه مستقل $\{10,11,12,13,14\}$ و $\{9,12,15,18,21,24,27\}$، اختلاف میانگین‌ها $12 - 18 = -6$، آمارهٔ $t \approx -2.3534$، درجهٔ آزادی $\nu \approx 6.969$ و $p$ دوطرفه نزدیک $0.0510$ است.
+2. **آزمون زوجی:** برای پنج اختلاف $\{4, 1, 3, 2, 5\}$، میانگین اختلاف $3$، آمارهٔ $t \approx 4.2426$، درجهٔ آزادی $df = 4$ و فاصلهٔ اطمینان ۹۵٪ حدود $[1.04, 4.96]$ است.
+3. **کای‌دوی پیرسون:** روی جدول $[[30, 10], [20, 40]]$، فراوانی‌های مورد انتظار $20, 20, 30, 30$ و آمارهٔ پیرسون بدون اصلاح ییتس دقیقاً $X^2 = \dfrac{50}{3} \approx 16.6667$ است.
+:::
+::::
+
+این محاسبات را مستقیم در مرورگر با کتابخانهٔ استاندارد پایتون راستی‌آزمایی کن:
+
+```pylab
+id: "st17-l02-py1"
+title: "راستی‌آزمایی آزمون ولچ، آزمون زوجی و کای‌دوی پیرسون در پایتون"
+caption: "بازتولید دقیق آمارهٔ t ولچ و درجهٔ آزادی آن، t زوجی و آمارهٔ کای‌دوی بدون اصلاح روی داده‌های مشترک آزمایشگاه."
+timeout: 5
+code: |
+  from math import sqrt
+  from statistics import mean, variance
+
+  g1 = [10, 11, 12, 13, 14]
+  g2 = [9, 12, 15, 18, 21, 24, 27]
+  v1, v2 = variance(g1) / len(g1), variance(g2) / len(g2)
+  t_welch = (mean(g1) - mean(g2)) / sqrt(v1 + v2)
+  df_welch = (v1 + v2) ** 2 / (v1 ** 2 / (len(g1) - 1) + v2 ** 2 / (len(g2) - 1))
+
+  diff = [4, 1, 3, 2, 5]
+  se_pair = sqrt(variance(diff) / len(diff))
+  t_pair = mean(diff) / se_pair
+
+  obs = [[30, 10], [20, 40]]
+  tot = sum(sum(r) for r in obs)
+  rsum = [sum(r) for r in obs]
+  csum = [obs[0][j] + obs[1][j] for j in range(2)]
+  chi2 = sum((obs[i][j] - rsum[i] * csum[j] / tot) ** 2 / (rsum[i] * csum[j] / tot)
+             for i in range(2) for j in range(2))
+  print(f"Welch: diff={mean(g1)-mean(g2):.1f}, t={t_welch:.4f}, df={df_welch:.3f}")
+  print(f"Paired: mean={mean(diff):.1f}, t={t_pair:.4f}, df={len(diff)-1}")
+  print(f"Pearson chi2 (no Yates)={chi2:.4f}")
+output: |
+  Welch: diff=-6.0, t=-2.3534, df=6.969
+  Paired: mean=3.0, t=4.2426, df=4
+  Pearson chi2 (no Yates)=16.6667
+```
+
 ## دام رایج
 
-:::pitfall
-اگر برابری واریانس را مشخص نکنید، تابع آزمون مستقل SciPy به‌صورت پیش‌فرض واریانس مشترک فرض می‌کند.
+:::pitfall[فراموش کردن `equal_var=False` در SciPy]
+اگر گزینهٔ `equal_var` را ننویسی، تابع `stats.ttest_ind` به‌طور پیش‌فرض واریانس دو گروه را برابر فرض می‌کند (آزمون Student) که در گروه‌های با اندازه و پراکندگی متفاوت می‌تواند نتیجهٔ گمراه‌کننده بدهد.
 :::
 
 ## سنجش و تمرین
@@ -209,102 +344,148 @@ id: "st17-l02-q1"
 type: "mcq"
 answer: 1
 tags: ["welch-t","paired-t","chi-square-statistic"]
-prompt: "برای بازتولید سطر ولچ در SciPy کدام گزینه درست است؟"
-explain: "equal_var=False"
-choices: ["equal_var=True","equal_var=False"]
+prompt: "برای بازتولید سطر آزمون t ولچ (واریانس‌های جداگانه) در SciPy کدام گزینه درست است؟"
+explain: "تنظیم `equal_var=False` آزمون t ولچ را با درجهٔ آزادی کسری فعال می‌کند."
+choices: ["equal_var=True", "equal_var=False"]
 ```
 
-::::exercise
+::::exercise[درجهٔ آزادی در آزمون t زوجی]
 ```quiz
 id: "st17-l02-q2"
 type: "numeric"
 answer: 4
 tags: ["welch-t","paired-t","chi-square-statistic"]
 tol: 0.000001
-prompt: "آزمون زوجی با پنج جفت کامل چند درجهٔ آزادی دارد؟"
-explain: "یک پارامتر میانگین اختلاف برآورد می‌شود."
+prompt: "در آزمون t زوجی روی پنج جفت کامل، درجهٔ آزادی ($df$) برابر چند است؟"
+explain: "پنج اختلاف داریم و یک پارامتر میانگین اختلاف برآورد می‌شود، پس $df = 5 - 1 = 4$."
 ```
 
 :::hint
-یک پارامتر میانگین اختلاف برآورد می‌شود.
+در آزمون زوجی با $n$ جفت کامل، یک میانگین اختلاف برآورد می‌شود، پس $df = n - 1$.
+:::
+:::solution
+1. تعداد جفت‌های کامل $n = 5$ است.
+2. درجهٔ آزادی برابر $n - 1 = 5 - 1 = 4$ است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-در بازتولید نتیجه، جهت اختلاف، فرض واریانس، دفترچهٔ داده و تنظیم اصلاح را ثبت کنید.
+- در `stats.ttest_ind` برای آزمون ولچ حتماً `equal_var=False` را صریح بنویس.
+- در `stats.ttest_rel` جهت تفریق را ثبت کن تا علامت آماره و فاصلهٔ اطمینان شفاف باشد.
+- در `stats.chi2_contingency` روی جدول $2 \times 2$، برای بازتولید کای‌دوی کلاسیک پیرسون `correction=False` را ذکر کن و فراوانی‌های مورد انتظار را بررسی کن.
 :::
 
 ```cards
-- {"id":"st17-l02-c1","kind":"apply","q":"برای بازتولید سطر ولچ در SciPy کدام گزینه درست است؟","a":"equal_var=False"}
-- {"id":"st17-l02-c2","kind":"apply","q":"آزمون زوجی با پنج جفت کامل چند درجهٔ آزادی دارد؟","a":"یک پارامتر میانگین اختلاف برآورد می‌شود."}
-- {"id":"st17-l02-c3","kind":"why","q":"در یادداشت تحلیل چه چیزی ثبت می‌شود؟","a":"در بازتولید نتیجه، جهت اختلاف، فرض واریانس، دفترچهٔ داده و تنظیم اصلاح را ثبت کنید."}
+- id: "st17-l02-c1"
+  kind: "apply"
+  q: "کدام تنظیم در `stats.ttest_ind` آزمون t ولچ را اجرا می‌کند؟"
+  a: "`equal_var=False` (پیش‌فرض SciPy برابر `equal_var=True` است)."
+- id: "st17-l02-c2"
+  kind: "cloze"
+  q: "برای بازتولید کای‌دوی کلاسیک پیرسون روی جدول $2\\times 2$ در SciPy، باید آرگومان {{`correction=False`}} را تنظیم کنی."
+- id: "st17-l02-c3"
+  kind: "why"
+  q: "چرا در گزارش آزمون t زوجی باید جهت تفریق (مثلاً بعد منهای قبل) را بنویسی؟"
+  a: "چون جابه‌جا کردن ترتیب دو ستون علامت آمارهٔ $t$ و فاصلهٔ اطمینان را قرینه می‌کند."
 ```
 
 @@@ en
-title: "t tests and contingency tables in Python"
-summary: "For reproducibility, record subtraction order, variance model, analysis data and correction settings."
-objectives: ["Reproduce the worked result and explain the software settings."]
+title: "t-tests and contingency tables in Python"
+summary: "Set `equal_var=False` explicitly for Welch's t-test, record paired subtraction order, and use `correction=False` for $2\\times 2$ Pearson chi-square."
+objectives:
+  - "Contrast SciPy's default pooled-variance setting with Welch's t-test (`equal_var=False`)."
+  - "Run a paired t-test with documented subtraction order and matching confidence interval."
+  - "Reproduce uncorrected $2\\times 2$ Pearson chi-square with `correction=False` and inspect expected counts."
 @@@
-
 ## Method
 
-:::definition
-Use stats.ttest_ind(a, b, equal_var=False) for separate-variance independent groups. Use stats.ttest_rel(after, before) for paired data and state the subtraction order. confidence_interval() returns difference bounds in that same order. To match the uncorrected Pearson row in a $2\times2$ table, set correction=False explicitly.
+:::definition[Key SciPy settings for t-tests and chi-square]
+- **:term[Welch's t-test]{id=welch-t} (independent groups):** pass `stats.ttest_ind(a, b, equal_var=False)` so SciPy uses separate variances and Welch–Satterthwaite degrees of freedom.
+- **:term[Paired t-test]{id=paired-t}:** call `stats.ttest_rel(after, before)` and document the subtraction order (`after - before`); `confidence_interval()` returns 95% bounds in that exact direction.
+- **:term[Chi-square statistic]{id=chi-square-statistic} ($2 \times 2$):** `stats.chi2_contingency(table, correction=False)` turns off Yates' continuity correction so the result matches the uncorrected Pearson row; always inspect `expected_freq`.
 :::
 
-Open the [Python lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and use `core_lab.py` for this exercise.
+For the full SciPy script, open the [Python lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and run `core_lab.py`.
 
-## Run the example
-
-::::example
-Run the two t-output examples in core_lab.py. They use the same synthetic observations as the SPSS exercise.
-
-:::solution
-1. Welch gives group 1 minus group 2 of $-6$, statistic about $-2.3534$ and two-sided $p\approx .0510$.
-2. The five paired differences average 3. The statistic is about $4.2426$, with four degrees of freedom and a 95% interval about $[1.04,4.96]$.
-3. Run chi-square on the cell counts. Inspect expected_freq and record the SciPy version.
+::::depth
+:::level[Intuitive]
+Software defaults do not agree! R's `t.test()` defaults to Welch, whereas SciPy's `ttest_ind()` defaults to pooled variance (`equal_var=True`). Writing options explicitly prevents silent cross-tool discrepancies.
+:::
+:::level[Rigorous]
+Always check `expected_freq` and record the SciPy version when reporting chi-square results; when expected cell counts are very small, the asymptotic chi-square approximation degrades and Fisher's exact test (`stats.fisher_exact`) is preferred.
 :::
 ::::
 
+## Run the example
+
+::::example[Reproducing Welch, paired t, and $2 \times 2$ chi-square on the shared data]
+Reproduce the two t-test examples and the $2 \times 2$ contingency table shared with the SPSS lab.
+
+:::solution
+1. **Welch's t-test:** for $\{10,11,12,13,14\}$ vs $\{9,12,15,18,21,24,27\}$, the mean difference is $12 - 18 = -6$, $t \approx -2.3534$, $\nu \approx 6.969$, and two-sided $p \approx 0.0510$.
+2. **Paired t-test:** the five differences $\{4, 1, 3, 2, 5\}$ average $3$, giving $t \approx 4.2426$, $df = 4$, and a 95% CI around $[1.04, 4.96]$.
+3. **Pearson chi-square:** on $[[30, 10], [20, 40]]$, expected counts are $20, 20, 30, 30$ and the uncorrected Pearson statistic is $X^2 = \dfrac{50}{3} \approx 16.6667$.
+:::
+::::
+
+Verify every statistic right in the browser with Python's standard library:
+
+```pylab
+id: "st17-l02-py1"
+title: "Verify Welch t, paired t, and uncorrected Pearson chi-square in Python"
+caption: "Reproduces Welch t and df, paired t, and $2\\times 2$ Pearson chi-square on the shared lab datasets."
+```
+
 ## Pitfall
 
-:::pitfall
-If you omit the variance option, SciPy's independent t test defaults to pooled variance.
+:::pitfall[Omitting `equal_var=False` in SciPy]
+Leaving out `equal_var` makes `stats.ttest_ind` assume equal population variances (pooled Student $t$), which can misstate $p$-values when group sizes and spreads differ.
 :::
 
 ## Check and practice
 
 ```quiz
 id: "st17-l02-q1"
-prompt: "Which SciPy setting reproduces the Welch row?"
-explain: "equal_var=False"
-choices: ["equal_var=True","equal_var=False"]
+prompt: "Which SciPy option runs Welch's separate-variance independent t-test?"
+explain: "`equal_var=False` requests Welch's t-test with fractional degrees of freedom."
+choices: ["equal_var=True", "equal_var=False"]
 ```
 
-::::exercise
+::::exercise[Degrees of freedom in a paired t-test]
 ```quiz
 id: "st17-l02-q2"
-prompt: "What are the degrees of freedom for five complete pairs?"
-explain: "One mean difference is fitted."
+prompt: "How many degrees of freedom ($df$) does a paired t-test have with five complete pairs?"
+explain: "Five paired differences fit one mean difference, leaving $df = 5 - 1 = 4$."
 ```
 
 :::hint
-One mean difference is fitted.
+With $n$ complete pairs, estimating the mean difference uses one degree of freedom ($df = n - 1$).
+:::
+:::solution
+1. Complete pair count is $n = 5$.
+2. Degrees of freedom equal $n - 1 = 5 - 1 = 4$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-For reproducibility, record subtraction order, variance model, analysis data and correction settings.
+- Pass `equal_var=False` explicitly in `stats.ttest_ind` for Welch's t-test.
+- Document subtraction order in `stats.ttest_rel` so the sign of $t$ and its confidence interval stay unambiguous.
+- Pass `correction=False` in `stats.chi2_contingency` to match uncorrected $2 \times 2$ Pearson chi-square and always inspect expected counts.
 :::
 
 ```cards
-- {"id":"st17-l02-c1","q":"Which SciPy setting reproduces the Welch row?","a":"equal_var=False"}
-- {"id":"st17-l02-c2","q":"What are the degrees of freedom for five complete pairs?","a":"One mean difference is fitted."}
-- {"id":"st17-l02-c3","q":"What goes in the analysis record?","a":"For reproducibility, record subtraction order, variance model, analysis data and correction settings."}
+- id: "st17-l02-c1"
+  q: "Which `stats.ttest_ind` argument selects Welch's t-test?"
+  a: "`equal_var=False` (SciPy defaults to `equal_var=True`)."
+- id: "st17-l02-c2"
+  q: "To reproduce uncorrected $2\\times 2$ Pearson chi-square in SciPy, pass {{`correction=False`}}."
+- id: "st17-l02-c3"
+  q: "Why must a paired t-test report state the subtraction order?"
+  a: "Reversing the two columns flips the sign of both the $t$ statistic and the confidence interval."
 ```
 
 @@@ lesson
@@ -318,34 +499,93 @@ requires: ["one-way-anova","simple-linear-regression","prediction-vs-inference",
 @@@
 @@@ fa
 title: "اجرای ANOVA و رگرسیون در Python"
-summary: "با دادهٔ آموزش برازش دهید و ارزیابی را با پیش‌بینی ثابت روی دادهٔ جدا گزارش کنید."
-objectives: ["نتیجهٔ مثال را بازتولید کنید و تنظیمات نرم‌افزار را توضیح دهید."]
+summary: "اجرای ANOVA یک‌طرفه، افزودن صریح ستون ثابت در `statsmodels.OLS` و مقایسهٔ خطای پیش‌بینی روی دادهٔ آزمونِ جدا با خط مبنا."
+objectives:
+  - "آزمون ANOVA یک‌طرفه را روی سه گروه اجرا کنی و آمارهٔ $F$ و فرض صفر کلی آن را تفسیر کنی."
+  - "در ورودی ماتریسی `statsmodels.OLS` ستون ثابت عرض از مبدأ را هم‌تراز برای آموزش و آزمون بسازی."
+  - "خطاهای MAE و RMSE مدل برازش‌شده را روی دادهٔ آزمونِ جدا با خط مبنای میانگین آموزش مقایسه کنی."
 @@@
-
 ## روش
 
-:::definition
-در مثال مشترک، stats.f_oneway برای ANOVA کلاسیک به کار رفته است. برای OLS، statsmodels به‌صورت پیش‌فرض عرض از مبدأ را در ورودی ماتریسی اضافه نمی‌کند. ستون ثابت را در دادهٔ آموزش و ارزیابی با همان ترتیب ویژگی‌ها بسازید. برازش یا انتخاب مدل را با سطرهای ارزیابی انجام ندهید.
+:::definition[ANOVA و رگرسیون OLS در پایتون]
+- **:term[تحلیل واریانس (ANOVA)]{id=anova}:** در مثال مشترک از `stats.f_oneway(g1, g2, g3)` برای آزمون یک‌طرفهٔ برابری میانگین سه گروه استفاده می‌کنیم.
+- **:term[کمترین مربعات معمولی (OLS)]{id=ordinary-least-squares}:** در `statsmodels.OLS(y, X)` وقتی ورودی به‌شکل ماتریس عددی است، کتابخانه **به‌طور خودکار عرض از مبدأ اضافه نمی‌کند**؛ باید با `sm.add_constant(X, has_constant="add")` ستون ثابت را با همان ترتیب ویژگی‌ها به هر دو ماتریس آموزش و آزمون اضافه کنی.
+- **جداسازی :term[مجموعهٔ آزمون]{id=test-set}:** برازش پارامترها و انتخاب مدل فقط روی سطرهای آموزش انجام می‌شود و سطرهای آزمون تنها یک بار برای سنجش خطای بیرون از نمونه (MAE و RMSE) به کار می‌روند.
 :::
 
-[راهنمای آزمایشگاه Python](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کنید و برای این تمرین سراغ فایل `core_lab.py` بروید.
+برای اجرای نسخهٔ کامل با SciPy/statsmodels، [راهنمای آزمایشگاه Python](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کن و سراغ فایل `core_lab.py` برو.
 
-## اجرای مثال
-
-::::example
-در دادهٔ آزمایشگاه، میانگین سه گروه ۳، ۵ و ۷ است. در بخش رگرسیون سه سطر ارزیابی جدا دارید.
-
-:::solution
-1. برای سه گروه، $F=12$ و $p=.008$ را بازیابی کنید. به‌کمک تعریف ANOVA توضیح دهید این آزمون کلی چه فرضی دارد.
-2. روی سطرهای آموزش، intercept=1 و slope=2 می‌شود. از مدل برای سطرهای ارزیابی پیش‌بینی بگیرید.
-3. خطاهای ارزیابی $+1,-1,-1$ و MAE و RMSE هردو ۱ است. با خط مبنای میانگین دادهٔ آموزش مقایسه کنید.
+::::depth
+:::level[شهودی]
+اگر ستون ثابت را در `statsmodels.OLS` فراموش کنی، خط رگرسیون مجبور می‌شود دقیقاً از مبدأ $(0, 0)$ بگذرد—و این یک مدل کاملاً متفاوت با شیب و $R^2$ اشتباه می‌سازد!
+:::
+:::level[دقیق]
+حتی وقتی مدل روی دادهٔ آزمون خطای کوچکی می‌دهد، همیشه آن را در کنار یک **خط مبنای ساده** (مانند پیش‌بینی ثابتِ میانگین آموزش $\bar{y}_{\text{train}}$) گزارش کن تا معلوم شود مدل واقعاً ارزشی فراتر از یک عدد ثابت ایجاد کرده است.
 :::
 ::::
 
+## اجرای مثال
+
+::::example[بازیابی $F = 12$ در ANOVA و ارزیابی بیرون از نمونهٔ OLS]
+در دادهٔ مشترک آزمایشگاه، سه گروه با میانگین‌های $3$، $5$ و $7$ داریم و در بخش رگرسیون پنج سطر آموزش و سه سطر آزمون جداگانه ثبت شده‌اند.
+
+:::solution
+1. در ANOVA یک‌طرفه روی سه گروه $\{2,3,4\}$، $\{4,5,6\}$ و $\{6,7,8\}$، آمارهٔ $F = 12$ و $p = 0.008$ به‌دست می‌آید (رد فرض صفرِ برابری هر سه میانگین).
+2. روی پنج سطر آموزش، خط OLS برابر $\hat{y} = 1 + 2x$ است (عرض از مبدأ $1$ و شیب $2$).
+3. روی سه سطر آزمون، خطاهای پیش‌بینی برابر $+1, -1, -1$ هستند؛ بنابراین $\text{MAE} = 1$ و $\text{RMSE} = 1$ می‌شود که هر دو بهتر از خط مبنای میانگین آموزش ($\text{MAE} \approx 2.333$ و $\text{RMSE} = 3.000$) هستند.
+:::
+::::
+
+```chart
+id: "st17-l03-ch1"
+kind: "bar"
+x: ["MAE", "RMSE"]
+series:
+  - { name: "مدل OLS", values: [1.0, 1.0] }
+  - { name: "خط مبنای میانگین آموزش", values: [2.333, 3.0] }
+y: { min: 0, max: 3.5, unit: "ms" }
+caption: "مقایسهٔ خطای پیش‌بینی روی سه سطر آزمونِ جدا: مدل خطی OLS هر دو معیار MAE و RMSE را نسبت به خط مبنای ثابت کاهش داده است."
+alt: "نمودار میله‌ای مقایسه‌ای MAE و RMSE روی داده آزمون برای مدل OLS (هر دو ۱٫۰) در برابر خط مبنای میانگین آموزش (۲٫۳۳۳ و ۳٫۰)."
+```
+
+هر دو بخش ANOVA و ارزیابی بیرون از نمونهٔ رگرسیون را مستقیم در مرورگر اجرا کن:
+
+```pylab
+id: "st17-l03-py1"
+title: "بازتولید ANOVA یک‌طرفه و ارزیابی بیرون از نمونهٔ OLS در پایتون"
+caption: "محاسبهٔ آمارهٔ F برای سه گروه و مقایسهٔ MAE و RMSE خط رگرسیون با خط مبنا روی دادهٔ آزمون."
+timeout: 5
+code: |
+  from math import sqrt
+  from statistics import mean, linear_regression
+
+  groups = [[2, 3, 4], [4, 5, 6], [6, 7, 8]]
+  grand = mean(v for g in groups for v in g)
+  ssb = sum(len(g) * (mean(g) - grand) ** 2 for g in groups)
+  ssw = sum((v - mean(g)) ** 2 for g in groups for v in g)
+  f_stat = (ssb / (len(groups) - 1)) / (ssw / (sum(len(g) for g in groups) - len(groups)))
+
+  train = [(1, 4), (2, 4), (3, 7), (4, 8), (5, 12)]
+  test = [(2, 6), (4, 8), (6, 12)]
+  tx, ty = zip(*train)
+  fit = linear_regression(tx, ty)
+  errs = [y - (fit.intercept + fit.slope * x) for x, y in test]
+  base = [y - mean(ty) for _, y in test]
+  print(f"ANOVA: SSB={ssb:.1f}, SSW={ssw:.1f}, F={f_stat:.1f}")
+  print(f"OLS: intercept={fit.intercept:.1f}, slope={fit.slope:.1f}")
+  print(f"Test OLS: MAE={mean(abs(e) for e in errs):.3f}, RMSE={sqrt(mean(e*e for e in errs)):.3f}")
+  print(f"Baseline: MAE={mean(abs(e) for e in base):.3f}, RMSE={sqrt(mean(e*e for e in base)):.3f}")
+output: |
+  ANOVA: SSB=24.0, SSW=6.0, F=12.0
+  OLS: intercept=1.0, slope=2.0
+  Test OLS: MAE=1.000, RMSE=1.000
+  Baseline: MAE=2.333, RMSE=3.000
+```
+
 ## دام رایج
 
-:::pitfall
-برازش خوب روی آموزش شاهد عملکرد بیرون از نمونه نیست. پیش از گزارش، باقیمانده‌ها و حدود تعمیم را بررسی کنید.
+:::pitfall[اتکا به خطای آموزش به‌عنوان دلیلِ عملکرد بیرون از نمونه]
+برازش عالی روی دادهٔ آموزش هیچ تضمینی برای پیش‌بینی روی دادهٔ جدید نیست؛ پیش از گزارش نهایی، نمودار باقیمانده‌ها، خطای مجموعهٔ آزمون و مرز تعمیم مدل را بررسی کن.
 :::
 
 ## سنجش و تمرین
@@ -355,100 +595,184 @@ id: "st17-l03-q1"
 type: "mcq"
 answer: 0
 tags: ["anova","ordinary-least-squares","test-set"]
-prompt: "در ورودی ماتریسی OLS، چطور عرض از مبدأ می‌سازید؟"
-explain: "یک ستون ثابت به ماتریس ویژگی اضافه می‌کنیم."
-choices: ["یک ستون ثابت به ماتریس ویژگی اضافه می‌کنیم.","OLS به صورت خودکار آن ستون را اضافه می‌کند."]
+prompt: "در ورودی ماتریسی `statsmodels.OLS`، چطور عرض از مبدأ را وارد مدل می‌کنی؟"
+explain: "باید به‌صورت صریح یک ستون ثابت (یک‌ها) به ماتریس ویژگی‌ها اضافه کنی؛ `statsmodels.OLS` آن را خودکار اضافه نمی‌کند."
+choices: ["یک ستون ثابت به ماتریس ویژگی اضافه می‌کنیم.", "OLS به صورت خودکار آن ستون را اضافه می‌کند."]
 ```
 
-::::exercise
+::::exercise[محاسبهٔ RMSE روی خطاهای آزمون]
 ```quiz
 id: "st17-l03-q2"
 type: "numeric"
 answer: 1
 tags: ["anova","ordinary-least-squares","test-set"]
 tol: 0.000001
-prompt: "اگر خطاهای ارزیابی $1,-1,-1$ باشند، RMSE چیست؟"
-explain: "جذر میانگین مربع خطاها را محاسبه کنید."
+prompt: "اگر خطاهای پیش‌بینی روی سه سطر آزمون برابر $1$، $-1$ و $-1$ باشند، مقدار $\\text{RMSE}$ چقدر است؟"
+explain: "میانگین مربع خطاها $\\dfrac{1^2 + (-1)^2 + (-1)^2}{3} = 1$ و جذر آن $\\sqrt{1} = 1$ است."
 ```
 
 :::hint
-جذر میانگین مربع خطاها را محاسبه کنید.
+هر خطا را به توان دو برسان، میانگین آن‌ها را بگیر و سپس جذر حساب کن.
+:::
+:::solution
+1. مربع خطاها برابر $1, 1, 1$ و میانگینشان $\dfrac{3}{3} = 1$ است.
+2. جذر میانگین مربع خطاها برابر $\text{RMSE} = \sqrt{1} = 1$ می‌شود.
 :::
 ::::
 
 ## جمع‌بندی
 
+```conceptmap
+nodes:
+  - { id: chk, label: "کنترل آرایه و ddof=1" }
+  - { id: ttest, label: "آزمون ولچ (equal_var=False) و زوجی" }
+  - { id: chi, label: "کای‌دوی پیرسون (correction=False)" }
+  - { id: anova, label: "ANOVA یک‌طرفه (f_oneway)" }
+  - { id: ols, label: "OLS با ستون ثابت + دادهٔ آزمون" }
+edges:
+  - [chk, ttest]
+  - [chk, chi]
+  - [ttest, anova]
+  - [anova, ols]
+```
+
 :::summary
-با دادهٔ آموزش برازش دهید و ارزیابی را با پیش‌بینی ثابت روی دادهٔ جدا گزارش کنید.
+- در `statsmodels.OLS` با ورودی ماتریسی، افزودن صریح ستون ثابت در هر دو ماتریس آموزش و آزمون ضروری است.
+- پارامترهای مدل را فقط روی دادهٔ آموزش برازش بده و خطای بیرون از نمونه (MAE و RMSE) را روی دادهٔ آزمونِ جدا در کنار خط مبنا گزارش کن.
+- در ANOVA یک‌طرفه، آمارهٔ $F$ نسبت واریانس بین‌گروهی به درون‌گروهی را می‌سنجد و رد فرض صفر تنها نشان می‌دهد همهٔ میانگین‌ها برابر نیستند.
 :::
 
 ```cards
-- {"id":"st17-l03-c1","kind":"apply","q":"در ورودی ماتریسی OLS، چطور عرض از مبدأ می‌سازید؟","a":"یک ستون ثابت به ماتریس ویژگی اضافه می‌کنیم."}
-- {"id":"st17-l03-c2","kind":"apply","q":"اگر خطاهای ارزیابی $1,-1,-1$ باشند، RMSE چیست؟","a":"جذر میانگین مربع خطاها را محاسبه کنید."}
-- {"id":"st17-l03-c3","kind":"why","q":"در یادداشت تحلیل چه چیزی ثبت می‌شود؟","a":"با دادهٔ آموزش برازش دهید و ارزیابی را با پیش‌بینی ثابت روی دادهٔ جدا گزارش کنید."}
+- id: "st17-l03-c1"
+  kind: "apply"
+  q: "در `statsmodels.OLS` با ورودی ماتریسی، اگر ستون ثابت اضافه نکنی چه رخ می‌دهد؟"
+  a: "مدل بدون عرض از مبدأ برازش می‌شود و خط رگرسیون به‌اجبار از مبدأ مختصات عبور می‌کند."
+- id: "st17-l03-c2"
+  kind: "cloze"
+  q: "معیار {{$\\text{RMSE}$}} از گرفتن جذرِ میانگین مربع خطاهای پیش‌بینی روی مجموعهٔ آزمون به‌دست می‌آید."
+- id: "st17-l03-c3"
+  kind: "why"
+  q: "چرا خطای آزمون مدل را همیشه با یک خط مبنای ساده (مثل میانگین آموزش) مقایسه می‌کنیم؟"
+  a: "تا مشخص شود مدل برازش‌شده واقعاً پیش‌بینی دقیق‌تری از یک عدد ثابتِ ساده ارائه می‌دهد یا نه."
 ```
 
 @@@ en
 title: "Running ANOVA and regression in Python"
-summary: "Fit on training data and report fixed predictions on separate evaluation data."
-objectives: ["Reproduce the worked result and explain the software settings."]
+summary: "Run one-way ANOVA, add an explicit intercept column in `statsmodels.OLS`, and benchmark held-out MAE/RMSE against a baseline."
+objectives:
+  - "Run one-way ANOVA across three groups and interpret the omnibus $F$ statistic."
+  - "Add an explicit constant column consistently to training and evaluation matrices in `statsmodels.OLS`."
+  - "Compare held-out MAE and RMSE of the fitted OLS model against the training-mean baseline."
 @@@
-
 ## Method
 
-:::definition
-The shared example uses stats.f_oneway for classical ANOVA. With matrix inputs, statsmodels OLS does not add an intercept by default. Include a constant in training and evaluation inputs with the same feature order. Keep evaluation rows separate from fitting and model selection.
+:::definition[ANOVA and OLS regression in Python]
+- **:term[Analysis of variance (ANOVA)]{id=anova}:** the shared lab runs `stats.f_oneway(g1, g2, g3)` to test equality of three group means.
+- **:term[Ordinary least squares (OLS)]{id=ordinary-least-squares}:** with matrix inputs, `statsmodels.OLS(y, X)` **does not add an intercept automatically**; call `sm.add_constant(X, has_constant="add")` with identical feature order on both training and test matrices.
+- **Holding out the :term[test set]{id=test-set}:** fit parameters and select models strictly on training rows, then score fixed predictions once on held-out test rows using MAE and RMSE.
 :::
 
-Open the [Python lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and use `core_lab.py` for this exercise.
+For the full SciPy/statsmodels script, open the [Python lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and run `core_lab.py`.
 
-## Run the example
-
-::::example
-The lab's three group means are 3, 5 and 7. The regression example has three separate evaluation rows.
-
-:::solution
-1. Recover $F=12$ and $p=.008$ for the three groups. State the omnibus null using the ANOVA definition.
-2. Fit intercept 1 and slope 2 on training rows. Use the resulting model to predict evaluation rows.
-3. Evaluation errors are $+1,-1,-1$, so MAE and RMSE both equal 1. Compare them against the training-mean baseline.
+::::depth
+:::level[Intuitive]
+Forgetting the constant column in `statsmodels.OLS` silently forces the regression line through the origin $(0, 0)$, changing the slope, residuals, and $R^2$.
+:::
+:::level[Rigorous]
+Even a small test error means little in isolation: always report a simple **baseline** (such as predicting the constant training mean $\bar{y}_{\text{train}}$) so readers can see how much predictive value the model actually adds.
 :::
 ::::
 
+## Run the example
+
+::::example[Recovering $F = 12$ in ANOVA and scoring held-out OLS predictions]
+In the shared dataset, three groups have means $3, 5, 7$, and the regression table splits into five training rows and three held-out evaluation rows.
+
+:::solution
+1. One-way ANOVA on $\{2,3,4\}$, $\{4,5,6\}$, and $\{6,7,8\}$ yields $F = 12$ and $p = 0.008$, rejecting equal group means.
+2. Fitting OLS on the five training rows gives $\hat{y} = 1 + 2x$ (intercept $1$, slope $2$).
+3. Evaluating fixed predictions on the three test rows produces errors $+1, -1, -1$, giving $\text{MAE} = 1$ and $\text{RMSE} = 1$—both improving on the training-mean baseline ($\text{MAE} \approx 2.333$, $\text{RMSE} = 3.000$).
+:::
+::::
+
+```chart
+id: "st17-l03-ch1"
+x: ["MAE", "RMSE"]
+series:
+  - { name: "OLS model" }
+  - { name: "Training-mean baseline" }
+caption: "Held-out test error comparison across the three evaluation rows: OLS lowers both MAE and RMSE relative to the constant baseline."
+alt: "Grouped bar chart comparing test MAE and RMSE for OLS (both 1.0) against the training-mean baseline (2.333 and 3.0)."
+```
+
+Run both ANOVA and held-out OLS evaluation directly in the browser:
+
+```pylab
+id: "st17-l03-py1"
+title: "Reproduce one-way ANOVA and held-out OLS evaluation in Python"
+caption: "Computes the three-group F-statistic and compares OLS test MAE/RMSE against the training-mean baseline."
+```
+
 ## Pitfall
 
-:::pitfall
-Good training fit is not evidence of out-of-sample performance. Inspect residuals and state the scope of generalization.
+:::pitfall[Mistaking training fit for out-of-sample generalization]
+A tight training fit never proves predictive accuracy on new records; inspect residuals, held-out test errors, and scope limits before reporting results.
 :::
 
 ## Check and practice
 
 ```quiz
 id: "st17-l03-q1"
-prompt: "How do you include an intercept in matrix-input OLS?"
-explain: "Add a constant column to the design matrix."
-choices: ["Add a constant column to the design matrix.","OLS adds the constant column automatically."]
+prompt: "How do you include an intercept when passing a numeric matrix to `statsmodels.OLS`?"
+explain: "Add an explicit constant column of ones to the design matrix; `statsmodels.OLS` does not add one automatically."
+choices: ["Add a constant column to the design matrix.", "OLS adds the constant column automatically."]
 ```
 
-::::exercise
+::::exercise[Computing RMSE on held-out errors]
 ```quiz
 id: "st17-l03-q2"
-prompt: "If evaluation errors are $1,-1,-1$, what is the RMSE?"
-explain: "Take the square root of the mean squared errors."
+prompt: "If the prediction errors on three held-out test rows are $1$, $-1$, and $-1$, what is the RMSE?"
+explain: "The mean squared error is $\\dfrac{1^2 + (-1)^2 + (-1)^2}{3} = 1$, and its square root is $\\sqrt{1} = 1$."
 ```
 
 :::hint
-Take the square root of the mean squared errors.
+Square each error, average the squares, and take the square root.
+:::
+:::solution
+1. Squared errors are $1, 1, 1$, averaging $\dfrac{3}{3} = 1$.
+2. Taking the square root gives $\text{RMSE} = \sqrt{1} = 1$.
 :::
 ::::
 
 ## Summary
 
+```conceptmap
+nodes:
+  - { id: chk, label: "Array checks & ddof=1" }
+  - { id: ttest, label: "Welch (equal_var=False) & paired t" }
+  - { id: chi, label: "Pearson chi-square (correction=False)" }
+  - { id: anova, label: "One-way ANOVA (f_oneway)" }
+  - { id: ols, label: "OLS with constant + test set" }
+edges:
+  - [chk, ttest]
+  - [chk, chi]
+  - [ttest, anova]
+  - [anova, ols]
+```
+
 :::summary
-Fit on training data and report fixed predictions on separate evaluation data.
+- With matrix inputs to `statsmodels.OLS`, add an explicit constant column identically to both training and test matrices.
+- Fit parameters strictly on training data and benchmark held-out MAE/RMSE against a simple baseline.
+- One-way ANOVA tests equality of all group means via the between-to-within variance ratio $F$.
 :::
 
 ```cards
-- {"id":"st17-l03-c1","q":"How do you include an intercept in matrix-input OLS?","a":"Add a constant column to the design matrix."}
-- {"id":"st17-l03-c2","q":"If evaluation errors are $1,-1,-1$, what is the RMSE?","a":"Take the square root of the mean squared errors."}
-- {"id":"st17-l03-c3","q":"What goes in the analysis record?","a":"Fit on training data and report fixed predictions on separate evaluation data."}
+- id: "st17-l03-c1"
+  q: "What happens if you omit the constant column in matrix-input `statsmodels.OLS`?"
+  a: "The model fits without an intercept, forcing the regression line through the origin."
+- id: "st17-l03-c2"
+  q: "{{$\\text{RMSE}$}} is the square root of the mean squared prediction errors on the evaluation set."
+- id: "st17-l03-c3"
+  q: "Why should held-out model errors always be reported beside a simple baseline?"
+  a: "To show whether the fitted model genuinely improves on a trivial constant prediction such as the training mean."
 ```

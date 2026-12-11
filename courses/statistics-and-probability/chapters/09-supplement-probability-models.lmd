@@ -9,11 +9,11 @@ source_ref: "Penn State STAT 414, 415, 504, 502; NIST EDA distribution gallery"
 @@@
 @@@ fa
 title: "تکمیلی: توزیع‌ها، بیز، لجستیک و مدل‌های عاملی"
-summary: "توزیع‌های تکمیلی و مدل‌سازی فراتر از رگرسیون ساده."
+summary: "توزیع‌های گسسته و پیوستهٔ تکمیلی، به‌روزرسانی بیزی با پیشین مزدوج، رگرسیون لجستیک دودویی و تحلیل واریانس عاملی با اثر متقابل."
 @@@
 @@@ en
 title: "Supplement: distributions, Bayesian inference, logistic and factorial models"
-summary: "Additional distributions and modeling beyond simple regression."
+summary: "Additional discrete and continuous distributions, conjugate Bayesian updating, binary logistic regression, and factorial ANOVA with interactions."
 @@@
 @@@ lesson
 slug: "geometric-and-hypergeometric"
@@ -25,69 +25,108 @@ requires: ["bernoulli-binomial","counting-and-combinatorics","expectation"]
 @@@
 @@@ fa
 title: "توزیع هندسی و فوق‌هندسی"
-summary: "مدل توقف در اولین موفقیت را از نمونه‌گیری بدون جایگذاری متمایز کن. جرم احتمال و امید دو مدل را محاسبه کن."
-objectives: ["مدل توقف در اولین موفقیت را از نمونه‌گیری بدون جایگذاری متمایز کن.","جرم احتمال و امید دو مدل را محاسبه کن."]
+summary: "توقف در اولین موفقیت را از نمونه‌گیری بدون جایگذاری تفکیک کن، و جرم احتمال، امید و واریانس هر دو مدل را حساب و تفسیر کن."
+objectives:
+  - "مدل توقف در اولین موفقیت (توزیع هندسی) را از شمارش موفقیت بدون جایگذاری در جامعهٔ محدود (توزیع فوق‌هندسی) جدا کنی."
+  - "تابع جرم احتمال، امید ریاضی، واریانس و خاصیت بی‌حافظگی توزیع هندسی را با قرارداد روشن به کار ببری."
+  - "توزیع فوق‌هندسی و نقش ضریب تصحیح جامعهٔ محدود را محاسبه و با تقریب دوجمله‌ای مقایسه کنی."
 @@@
 ## پیش‌بینی
 
-چند بار باید یک آزمایش مستقل را تکرار کنیم تا اولین موفقیت رخ دهد؟ اگر به جای تکرار، قطعات یک جعبه را بدون جایگذاری انتخاب کنیم چه تغییری می‌کند؟
+وقتی قطعه‌ها را یکی‌یکی از یک خط تولید مستقل بررسی می‌کنی، چند آزمایش طول می‌کشد تا نخستین قطعهٔ سالم یا معیوب پیدا شود؟ حالا فرض کن به‌جای آزمون‌های مستقل، یک جعبهٔ ده قطعه‌ای جلویت باشد و سه قطعه را بدون برگرداندن برداری؛ آیا احتمال معیوب بودن قطعهٔ دوم همچنان مستقل از قطعهٔ اول می‌ماند؟
 
-:::predict
+:::predict[آیا در نمونه‌گیری بدون جایگذاری، انتخاب‌ها مستقل می‌مانند؟]
 ```quiz
 id: "st9-l01-p1"
 type: "tf"
 answer: false
 tags: ["geometric-distribution"]
-prompt: "توزیع فوق‌هندسی به استقلال انتخاب‌های بدون جایگذاری نیاز دارد."
-explain: "شمارش با وابستگی ناشی از نمونه‌گیری بدون جایگذاری مدل می‌شود."
+prompt: "در توزیع فوق‌هندسی، انتخاب‌های پیاپی بدون جایگذاری از یک جعبهٔ محدود مستقل از یکدیگر فرض می‌شوند."
+explain: "خیر؛ با بیرون آوردن هر عضو بدون جایگذاری، ترکیب اعضای باقی‌مانده در جعبه عوض می‌شود و همین وابستگی دقیقاً دلیل استفاده از توزیع فوق‌هندسی است."
 ```
 
 :::reveal
-شمارش با وابستگی ناشی از نمونه‌گیری بدون جایگذاری مدل می‌شود.
+وقتی عضوی را برمی‌داری و برنمی‌گردانی، نسبت موفقیت‌های باقی‌مانده در جامعه تغییر می‌کند؛ پس انتخاب‌ها دیگر مستقل نیستند. در نتیجه به دو مدل مجزا نیاز داریم: یکی برای **تکرارهای مستقل تا نخستین موفقیت** (هندسی) و دیگری برای **شمارش موفقیت در نمونهٔ بدون جایگذاری از جامعهٔ محدود** (فوق‌هندسی).
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-شش جرم نخست توزیع هندسی با p=0.25؛ دنباله ادامه دارد و مجموع میله‌های نمایش داده‌شده کمتر از یک است.
+:::intuition[کاهش نمایی جرم احتمال در انتظار نخستین موفقیت]
+در :term[توزیع هندسی]{id=geometric-distribution}، بیشترین شانس همیشه متعلق به نخستین آزمایش ($k = 1$) است، چون برای رسیدن به آزمایش $k$-ام باید پیش از آن دقیقاً $k - 1$ بار پیاپی شکست بخوری. با هر گام جلوتر رفتن، جرم احتمال در عامل ثابت $1 - p$ ضرب می‌شود و به شکل پله‌ای فرو می‌ریزد؛ بنابراین دم توزیع تا بی‌نهایت ادامه دارد و شش میلهٔ نخستِ نمودار زیر تنها بخشی از کل احتمال $1$ را پوشش می‌دهند.
 :::
 
 ```chart
 id: "st9-l01-s1"
 kind: "bar"
 x: ["1","2","3","4","5","6"]
-series: [{"name":"جرم احتمال","values":[0.25,0.1875,0.140625,0.10546875,0.0791015625,0.059326171875]}]
-caption: "شش جرم نخست توزیع هندسی با p=0.25؛ دنباله ادامه دارد و مجموع میله‌های نمایش داده‌شده کمتر از یک است."
-alt: "شش جرم نخست توزیع هندسی با p=0.25؛ دنباله ادامه دارد و مجموع میله‌های نمایش داده‌شده کمتر از یک است."
+series:
+  - { name: "جرم احتمال P(X = k)", values: [0.25, 0.1875, 0.140625, 0.10546875, 0.0791015625, 0.059326171875] }
+y: { min: 0, max: 0.3, unit: "" }
+caption: "برای $p = 0.25$، ارتفاع هر میله دقیقاً $0.75$ برابر میلهٔ قبلی است؛ مجموع این شش میله حدود $0.822$ می‌شود و حدود $0.178$ از جرم در آزمایش هفتم و پس از آن باقی می‌ماند."
+alt: "نمودار میله‌ای شش جرم احتمال نخست توزیع هندسی با پارامتر p=0.25 برای k=1 تا 6 که به صورت نزولی از 0.25 تا حدود 0.059 کاهش می‌یابند."
 ```
+
+ببین با تغییر احتمال موفقیت $p =$ :num[0.25]{#pgeo min=0.05 max=0.95 step=0.05}، انتظار میانگین تعداد آزمایش تا نخستین موفقیت برابر $E[X] = \dfrac{1}{p} =$ :out{e="1/pgeo" digits=2} و انحراف معیار آن برابر $\sqrt{\dfrac{1-p}{p^2}} =$ :out{e="sqrt((1-pgeo)/(pgeo*pgeo))" digits=2} می‌شود؛ هرچه موفقیت کمیاب‌تر باشد، هم انتظار طولانی‌تر و هم پراکندگی آن بسیار بزرگ‌تر می‌شود.
 
 ## تعریف و روش
 
-:::definition
-برای آزمون‌های مستقل برنولی با p مشترک و $0<p\le1$، اگر X شماره نخستین موفقیت باشد، $P(X=k)=(1-p)^{k-1}p$ برای k=1,2,… . از جمع سری هندسی، مجموع جرم‌ها یک است؛ $E[X]=1/p$ و $Var(X)=(1-p)/p^2$. برای p<1، $P(X>s+t\mid X>s)=(1-p)^t$ برای s,t صحیح نامنفی؛ خاصیت بی‌حافظگی. قرارداد دیگر، تعداد شکست‌ها پیش از موفقیت، X−1 است؛ فرمول‌ها را با قرارداد مخلوط نکن. در جامعه N عضوی با K موفقیت و نمونه تصادفی ساده n عضوی بدون جایگذاری، تعداد موفقیت Y فوق‌هندسی است:
+:::definition[توزیع هندسی (:en[Geometric distribution])]
+فرض کن دنباله‌ای از آزمایش‌های مستقل :term[برنولی]{id=bernoulli} با احتمال موفقیت مشترک $0 < p \le 1$ اجرا شود. اگر $X$ **شمارهٔ نخستین آزمایش موفق** باشد، :term[تابع جرم احتمال]{id=pmf} آن برای $k = 1, 2, 3, \dots$ برابر است با:
 
-$$P(Y=k)=\frac{\binom Kk\binom{N-K}{n-k}}{\binom Nn}$$
+$$P(X = k) = (1 - p)^{k - 1} p.$$
 
-برای $\max(0,n-N+K)\le k\le\min(n,K)$ صحیح. صورت تعداد زیرمجموعه‌های دارای k موفقیت و مخرج کل زیرمجموعه‌هاست. $E[Y]=nK/N$ و برای N>1، $Var(Y)=n(K/N)(1-K/N)(N-n)/(N-1)$. ضریب آخر تصحیح جامعه محدود است. تقریب دوجمله‌ای وقتی کسر نمونه‌گیری کوچک است ممکن است مفید باشد، اما اعتبارش را بررسی کن.
+با جمع سری هندسی، مجموع جرم‌ها دقیقاً $1$ می‌شود. :term[امید ریاضی]{id=expected-value} و واریانس این مدل عبارت‌اند از:
+
+$$E[X] = \frac{1}{p}, \qquad \text{Var}(X) = \frac{1 - p}{p^2}.$$
+
+برای $0 < p < 1$ و اعداد صحیح نامنفی $s, t$، خاصیت :term[بی‌حافظگی]{id=memorylessness} (:en[memorylessness]) برقرار است:
+
+$$P(X > s + t \mid X > s) = (1 - p)^t = P(X > t).$$
+
+یعنی اگر $s$ بار پیاپی شکست خورده باشی، توزیع تعداد تلاش‌های باقی‌مانده تا نخستین موفقیت هیچ فرقی با شروع از صفر ندارد.
 :::
+
+:::definition[توزیع فوق‌هندسی (:en[Hypergeometric distribution])]
+در یک جامعهٔ محدود با $N$ عضو که دقیقاً $K$ عضو آن «موفقیت» و $N - K$ عضو دیگر «شکست» هستند، یک نمونهٔ تصادفی ساده به اندازهٔ $n$ **بدون جایگذاری** برمی‌داریم. اگر $Y$ تعداد موفقیت‌های موجود در نمونه باشد، $Y$ دارای :term[توزیع فوق‌هندسی]{id=hypergeometric-distribution} است و جرم احتمال آن برابر است با:
+
+$$P(Y = k) = \frac{\binom{K}{k}\binom{N - K}{n - k}}{\binom{N}{n}}, \qquad \max(0, n - N + K) \le k \le \min(n, K).$$
+
+صورت کسر تعداد زیرمجموعه‌هایی است که دقیقاً $k$ موفقیت و $n - k$ شکست دارند و مخرج کل زیرمجموعه‌های $n$-عضوی جامعه است. امید ریاضی و واریانس (برای $N > 1$) عبارت‌اند از:
+
+$$E[Y] = n\frac{K}{N}, \qquad \text{Var}(Y) = n\frac{K}{N}\left(1 - \frac{K}{N}\right)\frac{N - n}{N - 1}.$$
+:::
+
+::::depth
+:::level[شهودی]
+تفاوت کلیدی واریانس فوق‌هندسی با :term[دوجمله‌ای]{id=binomial} در عامل آخر یعنی $\dfrac{N - n}{N - 1}$ (:term[تصحیح جامعه محدود]{id=finite-population-correction} یا :en[finite-population correction]) است. وقتی بدون جایگذاری برمی‌داری، هر عضو انتخاب‌شده عدم‌قطعیت باقی‌مانده را کم می‌کند؛ در حالت حدی که کل جعبه را برداری ($n = N$)، تعداد موفقیت‌ها کاملاً قطعی ($Y = K$) و واریانس دقیقاً صفر می‌شود.
+:::
+:::level[دقیق]
+دو قرارداد رایج برای توزیع هندسی در کتاب‌ها و نرم‌افزارها وجود دارد: شمارش **کل آزمایش‌ها تا نخستین موفقیت** ($X \in \{1, 2, \dots\}$ با امید $1/p$) و شمارش **تعداد شکست‌های پیش از نخستین موفقیت** ($X - 1 \in \{0, 1, \dots\}$ با امید $(1 - p)/p$). در فوق‌هندسی نیز با ثابت ماندن $p = K/N$ و میل کردن $N \to \infty$ به ازای $n$ ثابت، ضریب $\dfrac{N - n}{N - 1} \to 1$ و جرم فوق‌هندسی به جرم دوجمله‌ای $\text{Binomial}(n, p)$ همگرا می‌شود؛ به‌طور عملی تنها وقتی کسر نمونه‌گیری $n/N$ کوچک است می‌توان اعتبار تقریب دوجمله‌ای را بررسی کرد.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-الف) p=0.25، احتمال نخستین موفقیت در آزمون سوم. ب) از ۱۰ قطعه شامل ۴ معیوب، ۳ قطعه بدون جایگذاری انتخاب می‌کنیم؛ احتمال دقیقاً دو معیوب.
+::::example[مقایسهٔ توقف هندسی و نمونه‌گیری بدون جایگذاری]
+الف) در آزمون‌های مستقل برنولی با احتمال موفقیت $p = 0.25$، احتمال آنکه نخستین موفقیت دقیقاً در آزمایش سوم رخ دهد چقدر است؟ میانگین تعداد آزمایش تا نخستین موفقیت چند است؟
+
+ب) از جعبه‌ای شامل $N = 10$ قطعه که $K = 4$ تای آن معیوب‌اند، $n = 3$ قطعه بدون جایگذاری انتخاب می‌کنیم. احتمال آنکه دقیقاً $2$ قطعه معیوب در نمونه باشد و امید تعداد قطعه‌های معیوب نمونه چقدر است؟
 
 :::solution
-1. الف) دو شکست و یک موفقیت: $0.75^2(0.25)=0.140625$.
-2. ب) $\binom42\binom61/\binom{10}3=36/120=0.3$.
-3. امید هندسی ۴ آزمون؛ امید تعداد معیوب در نمونه ۳×۴/۱۰=۱٫۲.
+1. در بخش (الف)، چون آزمایش‌ها مستقل‌اند و تا نخستین موفقیت ادامه می‌دهیم، مدل هندسی با $p = 0.25$ برقرار است. وقوع نخستین موفقیت در آزمایش سوم یعنی دقیقاً دو شکست پیاپی و سپس یک موفقیت:
+   $$P(X = 3) = (1 - 0.25)^2 (0.25) = 0.75^2 \times 0.25 = 0.140625.$$
+2. امید ریاضی توزیع هندسی برابر $E[X] = \dfrac{1}{0.25} = 4$ آزمایش است؛ یعنی در تکرار بلندمدت، به‌طور میانگین هر $4$ تلاش به یک موفقیت می‌انجامد.
+3. در بخش (ب)، اندازهٔ جعبه محدود است و جایگذاری انجام نمی‌شود؛ پس $Y$ فوق‌هندسی با $N = 10$، $K = 4$ و $n = 3$ است. برای داشتن دقیقاً $2$ قطعهٔ معیوب باید $2$ قطعه از $4$ قطعهٔ معیوب و $1$ قطعه از $6$ قطعهٔ سالم انتخاب کنیم:
+   $$P(Y = 2) = \frac{\binom{4}{2}\binom{6}{1}}{\binom{10}{3}} = \frac{6 \times 6}{120} = \frac{36}{120} = 0.3.$$
+4. امید تعداد قطعه‌های معیوب در نمونه برابر $E[Y] = n\dfrac{K}{N} = 3 \times \dfrac{4}{10} = 1.2$ است (همان امید دوجمله‌ای، اما با واریانس کمتر به دلیل ضریب $\dfrac{10 - 3}{10 - 1} = \dfrac{7}{9}$).
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-هندسی تعداد تلاش تا موفقیت و فوق‌هندسی تعداد موفقیت در نمونه با اندازه ثابت است. هیچ‌یک به شکل خودکار مدل مناسب هر فرایند صنعتی نیست.
+:::pitfall[خلط قرارداد شمارش و فرض خودکار :term[استقلال]{id=independence}]
+دو اشتباه بسیار پرتکرار وجود دارد: اول اینکه برخی نرم‌افزارها (مثل کتابخانه‌های آماری در :en[R] یا :en[Python]) توزیع هندسی را بر پایهٔ «تعداد شکست‌ها پیش از موفقیت» ($X - 1$) تعریف می‌کنند؛ اگر قرارداد را چک نکنی، امید ریاضی را دقیقاً یک واحد اشتباه می‌گیری. دوم اینکه مدل هندسی نیاز به :term[استقلال]{id=independence} و ثابت ماندن $p$ دارد، و فوق‌هندسی نیاز به نمونه‌گیری تصادفی ساده از جامعهٔ محدود؛ هیچ‌یک را بدون بررسی سازوکار واقعی فرایند به‌طور خودکار به کار نبر.
 :::
 
 ## سنجش
@@ -98,8 +137,8 @@ type: "numeric"
 answer: 5
 tol: 0.000001
 tags: ["geometric-distribution"]
-prompt: "اگر p=0.2، امید تعداد آزمون تا اولین موفقیت؟"
-explain: "۱/۰٫۲."
+prompt: "در دنباله‌ای از آزمون‌های مستقل برنولی با احتمال موفقیت $p = 0.2$، امید ریاضی تعداد آزمایش‌ها تا وقوع نخستین موفقیت چند است؟"
+explain: "با قرارداد شمارش کل آزمایش‌ها تا نخستین موفقیت، $E[X] = \\frac{1}{p} = \\frac{1}{0.2} = 5$ است."
 ```
 
 ```quiz
@@ -107,163 +146,214 @@ id: "st9-l01-q2"
 type: "mcq"
 answer: 1
 tags: ["geometric-distribution"]
-prompt: "انتخاب بدون جایگذاری از جعبه محدود با تعداد معیوب معلوم، شمارش معیوب؟"
-choices: ["هندسی","فوق‌هندسی","نرمال دقیق"]
-explain: "اندازه جامعه و نمونه ثابت است."
+prompt: "وقتی از یک جعبهٔ محدود با تعداد معلومی قطعهٔ معیوب، نمونه‌ای با اندازهٔ ثابت و بدون جایگذاری برمی‌داریم، کدام توزیع شمارش قطعه‌های معیوب نمونه را دقیق مدل می‌کند؟"
+choices: ["توزیع هندسی", "توزیع فوق‌هندسی", "توزیع نرمال دقیق"]
+explain: "چون اندازهٔ جامعه ($N$) و اندازهٔ نمونه ($n$) هر دو ثابت‌اند و انتخاب بدون جایگذاری انجام می‌شود، شمارش موفقیت‌ها دقیقاً از توزیع فوق‌هندسی پیروی می‌کند."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ احتمال در نمونه‌گیری بدون جایگذاری]
 ```quiz
 id: "st9-l01-q3"
 type: "numeric"
 answer: 0.107143
 tol: 0.000001
 tags: ["geometric-distribution"]
-prompt: "N=8,K=3,n=2؛ احتمال هر دو موفقیت؟"
-explain: "۳/۲۸≈۰٫۱۰۷۱۴۳."
+prompt: "از جعبه‌ای با $N = 8$ قطعه که دقیقاً $K = 3$ تای آن‌ها موفقیت (سالم ویژه) هستند، $n = 2$ قطعه بدون جایگذاری برمی‌داریم. احتمال آنکه هر دو قطعهٔ انتخابی موفقیت باشند تا شش رقم اعشار چقدر است؟"
+explain: "با فرمول فوق‌هندسی، $P(Y = 2) = \\frac{\\binom{3}{2}\\binom{5}{0}}{\\binom{8}{2}} = \\frac{3 \\times 1}{28} = \\frac{3}{28} \\approx 0.107143$."
 ```
 
 :::hint
-صورت انتخاب دو موفقیت از سه است.
+در صورت کسر باید هر $2$ موفقیت را از میان $K = 3$ موفقیت موجود انتخاب کنی و $0$ عضو از $N - K = 5$ عضو دیگر برداری.
 :::
 :::hint
-مخرج انتخاب دو از هشت است.
+مخرج کسر برابر کل حالت‌های انتخاب نامرتب $2$ قطعه از $8$ قطعه یعنی $\binom{8}{2} = \dfrac{8 \times 7}{2} = 28$ است.
 :::
 :::solution
-1. صورت ۳.
-2. مخرج ۲۸.
-3. احتمال ۳/۲۸.
+1. تعداد انتخاب $2$ موفقیت از $3$ موفقیت و $0$ شکست از $5$ شکست برابر $\binom{3}{2}\binom{5}{0} = 3 \times 1 = 3$ است.
+2. کل زیرمجموعه‌های $2$-عضوی از $8$ قطعه برابر $\binom{8}{2} = 28$ است.
+3. نسبت این دو مقدار، احتمال مطلوب را می‌دهد: $P(Y = 2) = \dfrac{3}{28} \approx 0.107143$.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **هندسی با قرارداد این درس؟** شماره اولین موفقیت.
-- **فوق‌هندسی؟** شمارش موفقیت بدون جایگذاری.
-- **امید هندسی؟** 1/p.
+- توزیع هندسی زمان گسستهٔ انتظار تا نخستین موفقیت در آزمون‌های مستقل برنولی را مدل می‌کند؛ همیشه قرارداد شمارش ($X \in \{1, 2, \dots\}$ در برابر $X - 1$) را صریح بنویس.
+- خاصیت بی‌حافظگی هندسی نشان می‌دهد شکست‌های گذشته هیچ شانس اضافه‌ای برای آزمایش بعدی ایجاد نمی‌کنند.
+- توزیع فوق‌هندسی تعداد موفقیت در نمونهٔ بدون جایگذاری با اندازهٔ ثابت $n$ از جامعهٔ محدود $N$ را می‌دهد و واریانس آن به اندازهٔ عامل $\dfrac{N - n}{N - 1}$ کوچک‌تر از دوجمله‌ای است.
 :::
 
 ```cards
-- {"id":"st9-l01-c1","kind":"why","q":"هندسی با قرارداد این درس؟","a":"شماره اولین موفقیت."}
-- {"id":"st9-l01-c2","kind":"apply","q":"فوق‌هندسی؟","a":"شمارش موفقیت بدون جایگذاری."}
-- {"id":"st9-l01-c3","kind":"apply","q":"امید هندسی؟","a":"1/p."}
+- id: "st9-l01-c1"
+  kind: "why"
+  q: "چرا در توزیع فوق‌هندسی واریانس نسبت به توزیع دوجمله‌ای با همان $n$ و $p = K/N$ کوچک‌تر است؟"
+  a: "چون نمونه‌گیری بدون جایگذاری وابستگی منفی ایجاد می‌کند و ضریب تصحیح جامعهٔ محدود $\\frac{N - n}{N - 1} < 1$ پراکندگی شمارش را کاهش می‌دهد."
+- id: "st9-l01-c2"
+  kind: "cloze"
+  q: "اگر $X$ شمارهٔ نخستین موفقیت در آزمون‌های مستقل برنولی با احتمال $p$ باشد، امید ریاضی برابر {{$\\frac{1}{p}$}} و واریانس برابر $\\frac{1-p}{p^2}$ است."
+- id: "st9-l01-c3"
+  kind: "apply"
+  q: "از $N = 10$ قطعه شامل $K = 4$ معیوب، $n = 3$ قطعه بدون جایگذاری برمی‌داریم. امید تعداد قطعه‌های معیوب نمونه چقدر است؟"
+  a: "$E[Y] = n\\frac{K}{N} = 3 \\times \\frac{4}{10} = 1.2$ قطعه."
 ```
 
 @@@ en
 title: "Geometric and hypergeometric distributions"
-summary: "Distinguish first-success stopping from sampling without replacement. Compute probability masses and means of both models."
-objectives: ["Distinguish first-success stopping from sampling without replacement.","Compute probability masses and means of both models."]
+summary: "Separate first-success stopping from sampling without replacement, and compute and interpret probability masses, means, and variances for both models."
+objectives:
+  - "Distinguish waiting for the first success in independent trials (geometric) from counting successes without replacement in a finite population (hypergeometric)."
+  - "Compute probability masses, means, variances, and memorylessness for the geometric distribution under an explicit counting convention."
+  - "Evaluate hypergeometric probabilities, interpret the finite-population correction factor, and judge when a binomial approximation is reasonable."
 @@@
 ## Predict
 
-How many independent attempts until the first success? What changes if we instead sample parts from a box without replacement?
+When you inspect parts one by one from an independent production line, how many trials does it take to spot the first success? Now replace independent repetition with a finite box of ten parts from which you draw three without putting any back—does the probability of a defect on draw two remain independent of draw one?
 
-:::predict
+:::predict[Do draws stay independent when you sample without replacement?]
 ```quiz
 id: "st9-l01-p1"
-prompt: "The hypergeometric distribution requires independent draws without replacement."
-explain: "It models counts with dependence induced by sampling without replacement."
+prompt: "In a hypergeometric model, consecutive draws without replacement from a finite box are assumed to be independent."
+explain: "False: removing an item without replacement alters the mix left in the box, creating dependence that the hypergeometric distribution captures exactly."
 ```
 
 :::reveal
-It models counts with dependence induced by sampling without replacement.
+Each item removed without replacement shifts the proportion of successes remaining in the box, breaking independence. We therefore need two distinct discrete models: one for **independent trials until the first success** (geometric) and one for **success counts in a fixed-size draw without replacement** (hypergeometric).
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-First six masses of geometric p=0.25; the tail continues and displayed bars sum to less than one.
+:::intuition[Geometrically decaying mass while waiting for the first success]
+Under the :term[geometric distribution]{id=geometric-distribution}, the single most likely outcome is always the very first trial ($k = 1$), because reaching trial $k$ requires $k - 1$ consecutive failures first. Moving one trial to the right multiplies the probability mass by the constant factor $1 - p$. The tail extends forever, so the six bars shown below capture only part of the total probability mass of $1$.
 :::
 
 ```chart
 id: "st9-l01-s1"
 x: ["1","2","3","4","5","6"]
-series: [{"name":"Probability mass"}]
-caption: "First six masses of geometric p=0.25; the tail continues and displayed bars sum to less than one."
-alt: "First six masses of geometric p=0.25; the tail continues and displayed bars sum to less than one."
+series:
+  - { name: "Probability mass P(X = k)" }
+caption: "At $p = 0.25$, every bar is exactly $0.75$ times the height of the bar to its left; these first six bars sum to roughly $0.822$, leaving about $0.178$ in trials $7$ and beyond."
+alt: "Bar chart of the first six probability masses of a geometric distribution with p=0.25 for k=1 through 6, stepping down from 0.25 to roughly 0.059."
 ```
+
+Drag the success probability $p =$ :num[0.25]{#pgeo min=0.05 max=0.95 step=0.05} to watch the expected waiting time $E[X] = \dfrac{1}{p} =$ :out{e="1/pgeo" digits=2} and standard deviation $\sqrt{\dfrac{1-p}{p^2}} =$ :out{e="sqrt((1-pgeo)/(pgeo*pgeo))" digits=2} respond—rarer successes stretch both the average wait and its variability dramatically.
 
 ## Definition and method
 
-:::definition
-For independent Bernoulli trials with common $0<p\le1$, if X is the first-success trial number, $P(X=k)=(1-p)^{k-1}p$ for k=1,2,… . The geometric series normalizes the mass; $E[X]=1/p$ and $Var(X)=(1-p)/p^2$. For p<1 and nonnegative integers s,t, $P(X>s+t\mid X>s)=(1-p)^t$ is memorylessness. Another convention counts failures before success, X−1; do not mix conventions. In a population of N units with K successes, a simple random sample of n without replacement has hypergeometric success count Y:
+:::definition[Geometric distribution]
+Consider independent :term[Bernoulli]{id=bernoulli} trials sharing success probability $0 < p \le 1$. If $X$ counts the **trial number of the first success**, its :term[probability mass function]{id=pmf} on $k = 1, 2, 3, \dots$ is
 
-$$P(Y=k)=\frac{\binom Kk\binom{N-K}{n-k}}{\binom Nn}$$
+$$P(X = k) = (1 - p)^{k - 1} p.$$
 
-for integer $\max(0,n-N+K)\le k\le\min(n,K)$. Numerator counts subsets with k successes, denominator all subsets. $E[Y]=nK/N$; for N>1, $Var(Y)=n(K/N)(1-K/N)(N-n)/(N-1)$. The final factor is the finite-population correction. A binomial approximation may help at small sampling fractions, but check its adequacy.
+Summing the geometric series confirms total probability $1$. Its :term[expected value]{id=expected-value} and variance are
+
+$$E[X] = \frac{1}{p}, \qquad \text{Var}(X) = \frac{1 - p}{p^2}.$$
+
+For $0 < p < 1$ and nonnegative integers $s, t$, the distribution satisfies :term[memorylessness]{id=memorylessness}:
+
+$$P(X > s + t \mid X > s) = (1 - p)^t = P(X > t).$$
+
+After $s$ failures in a row, the remaining wait until the first success has the exact same distribution as starting fresh.
 :::
+
+:::definition[Hypergeometric distribution]
+Suppose a finite population of $N$ items contains $K$ successes and $N - K$ failures, and we draw a simple random sample of size $n$ **without replacement**. The success count $Y$ follows the :term[hypergeometric distribution]{id=hypergeometric-distribution}:
+
+$$P(Y = k) = \frac{\binom{K}{k}\binom{N - K}{n - k}}{\binom{N}{n}}, \qquad \max(0, n - N + K) \le k \le \min(n, K).$$
+
+The numerator counts subsets holding $k$ successes and $n - k$ failures; the denominator counts all size-$n$ subsets. For $N > 1$,
+
+$$E[Y] = n\frac{K}{N}, \qquad \text{Var}(Y) = n\frac{K}{N}\left(1 - \frac{K}{N}\right)\frac{N - n}{N - 1}.$$
+:::
+
+::::depth
+:::level[Intuitive]
+Notice that hypergeometric variance equals the :term[binomial]{id=binomial} variance multiplied by $\dfrac{N - n}{N - 1}$, called the :term[finite population correction]{id=finite-population-correction}. Drawing without replacement removes uncertainty as you exhaust the box; in the extreme case where you sample every item ($n = N$), the count is fixed at $Y = K$ and the variance collapses to zero.
+:::
+:::level[Rigorous]
+Two conventions circulate in textbooks and software for the geometric distribution: total trials until the first success ($X \in \{1, 2, \dots\}$, mean $1/p$) versus failures *before* the first success ($X - 1 \in \{0, 1, \dots\}$, mean $(1 - p)/p$). Always verify which convention a library uses. For the hypergeometric law, holding $p = K/N$ and $n$ fixed while letting $N \to \infty$ sends $\dfrac{N - n}{N - 1} \to 1$ and converges the hypergeometric mass to $\text{Binomial}(n, p)$; in practice, check that the sampling fraction $n/N$ is small before using a binomial approximation.
+:::
+::::
 
 ## Worked example
 
-::::example
-(a) p=0.25, probability of first success on trial three. (b) Draw 3 without replacement from 10 parts with 4 defective; probability of exactly 2 defective.
+::::example[Contrasting geometric stopping and sampling without replacement]
+(a) In independent Bernoulli trials with $p = 0.25$, find the probability that the first success happens on trial $3$, along with the expected number of trials.
+
+(b) A box holds $N = 10$ parts, of which $K = 4$ are defective. You draw $n = 3$ parts without replacement. Find the probability of getting exactly $2$ defectives and the expected number of defectives in the sample.
 
 :::solution
-1. (a) Two failures then success: $0.75^2(0.25)=0.140625$.
-2. (b) $\binom42\binom61/\binom{10}3=36/120=0.3$.
-3. Geometric mean 4 trials; expected defective count 3×4/10=1.2.
+1. In part (a), independent repetition until the first success calls for the geometric model with $p = 0.25$. First success on trial $3$ requires two consecutive failures followed by one success:
+   $$P(X = 3) = (1 - 0.25)^2(0.25) = 0.75^2 \times 0.25 = 0.140625.$$
+2. The expected waiting time is $E[X] = \dfrac{1}{0.25} = 4$ trials.
+3. In part (b), sampling from a finite box without replacement gives a hypergeometric count $Y$ with $N = 10$, $K = 4$, and $n = 3$. Exactly $2$ defectives means choosing $2$ from the $4$ defective parts and $1$ from the $6$ good parts:
+   $$P(Y = 2) = \frac{\binom{4}{2}\binom{6}{1}}{\binom{10}{3}} = \frac{6 \times 6}{120} = \frac{36}{120} = 0.3.$$
+4. The expected defective count is $E[Y] = 3 \times \dfrac{4}{10} = 1.2$ (matching the binomial mean, while its variance is scaled down by $\dfrac{10 - 3}{10 - 1} = \dfrac{7}{9}$).
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Geometric counts trials to success; hypergeometric counts successes in a fixed-size sample. Neither automatically fits every industrial process.
+:::pitfall[Mixing counting conventions or assuming :term[independence]{id=independence} blindly]
+Two traps appear repeatedly. First, many packages (including R and SciPy) default to counting *failures before success* ($X - 1$) rather than *trial number of first success* ($X$), shifting every mean by $1$ if unchecked. Second, neither model applies automatically to an industrial process: geometric requires constant $p$ and independent trials, while hypergeometric requires simple random sampling from a finite lot.
 :::
 
 ## Check
 
 ```quiz
 id: "st9-l01-q1"
-prompt: "If p=0.2, expected trials to first success?"
-explain: "1/0.2."
+prompt: "In independent Bernoulli trials with success probability $p = 0.2$, what is the expected number of trials until the first success?"
+explain: "Under the first-success trial-number convention, $E[X] = \\frac{1}{p} = \\frac{1}{0.2} = 5$."
 ```
 
 ```quiz
 id: "st9-l01-q2"
-prompt: "Sampling without replacement from a finite box with known defective count; count model?"
-choices: ["Geometric","Hypergeometric","Exact normal"]
-explain: "Population and sample sizes are fixed."
+prompt: "You draw a fixed-size sample without replacement from a finite box containing a known number of defective parts. Which distribution models the defective count exactly?"
+choices: ["Geometric distribution", "Hypergeometric distribution", "Exact normal distribution"]
+explain: "Both the population size ($N$) and sample size ($n$) are fixed and draws occur without replacement, so the exact count law is hypergeometric."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing a hypergeometric probability]
 ```quiz
 id: "st9-l01-q3"
-prompt: "N=8,K=3,n=2; probability both successes?"
-explain: "3/28≈0.107143."
+prompt: "From a finite lot of $N = 8$ items containing $K = 3$ successes, you draw $n = 2$ items without replacement. What is the probability that both drawn items are successes (to six decimal places)?"
+explain: "By the hypergeometric PMF, $P(Y = 2) = \\frac{\\binom{3}{2}\\binom{5}{0}}{\\binom{8}{2}} = \\frac{3 \\times 1}{28} = \\frac{3}{28} \\approx 0.107143$."
 ```
 
 :::hint
-Numerator choose two from three.
+Count how many ways you can choose all $2$ drawn items from the $K = 3$ successes (and $0$ from the $5$ remaining items).
 :::
 :::hint
-Denominator choose two from eight.
+Divide by the total number of unordered size-$2$ subsets from $8$ items: $\binom{8}{2} = \dfrac{8 \times 7}{2} = 28$.
 :::
 :::solution
-1. Numerator 3.
-2. Denominator 28.
-3. Probability 3/28.
+1. Choosing $2$ successes from $3$ and $0$ failures from $5$ gives $\binom{3}{2}\binom{5}{0} = 3 \times 1 = 3$ favorable subsets.
+2. Total size-$2$ subsets from $8$ items equal $\binom{8}{2} = 28$.
+3. Dividing gives $P(Y = 2) = \dfrac{3}{28} \approx 0.107143$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Geometric convention?** First-success trial number.
-- **Hypergeometric?** Success count without replacement.
-- **Geometric mean?** 1/p.
+- The geometric distribution models discrete waiting time to the first success in independent Bernoulli trials; always specify whether you count total trials ($X \ge 1$) or prior failures ($X - 1 \ge 0$).
+- Memorylessness means past failures carry zero predictive information about how many more trials remain.
+- The hypergeometric distribution models exact success counts without replacement from a finite population, with variance reduced by the finite-population correction $\dfrac{N - n}{N - 1}$.
 :::
 
 ```cards
-- {"id":"st9-l01-c1","q":"Geometric convention?","a":"First-success trial number."}
-- {"id":"st9-l01-c2","q":"Hypergeometric?","a":"Success count without replacement."}
-- {"id":"st9-l01-c3","q":"Geometric mean?","a":"1/p."}
+- id: "st9-l01-c1"
+  q: "Why is hypergeometric variance smaller than binomial variance for the same $n$ and $p = K/N$?"
+  a: "Sampling without replacement introduces negative dependence across draws, multiplying the variance by the finite-population correction $\\frac{N - n}{N - 1} < 1$."
+- id: "st9-l01-c2"
+  q: "When $X$ counts the trial number of the first success in independent Bernoulli trials with probability $p$, its mean is {{$\\frac{1}{p}$}} and its variance is $\\frac{1 - p}{p^2}$."
+- id: "st9-l01-c3"
+  q: "You draw $n = 3$ parts without replacement from $N = 10$ parts with $K = 4$ defectives. What is the expected defective count?"
+  a: "$E[Y] = n\\frac{K}{N} = 3 \\times \\frac{4}{10} = 1.2$ defectives."
 ```
 
 @@@ lesson
@@ -276,72 +366,108 @@ requires: ["poisson","continuous-density","variance-of-random-variable"]
 @@@
 @@@ fa
 title: "توزیع نمایی، گاما و کای‌دو"
-summary: "پارامتر نرخ و مقیاس را تفکیک کن. رابطه نمایی، گاما و کای‌دو را با فرض‌ها توضیح بده."
-objectives: ["پارامتر نرخ و مقیاس را تفکیک کن.","رابطه نمایی، گاما و کای‌دو را با فرض‌ها توضیح بده."]
+summary: "پارامتر نرخ را از پارامتر مقیاس تفکیک کن و پیوند دقیق توزیع‌های نمایی، گاما و کای‌دو را همراه با فرض‌های هر مدل توضیح بده."
+objectives:
+  - "پارامتر نرخ ($\\lambda$) و پارامتر مقیاس ($\\theta = 1/\\lambda$) را در توزیع نمایی و گاما بدون خطای واحد به کار ببری."
+  - "زمان انتظار نخستین رخداد (نمایی) و $a$-امین رخداد (گاما) را در فرایند پواسون همگن محاسبه و تفسیر کنی."
+  - "رابطهٔ دقیق توزیع کای‌دو با مجموع مربعات نرمال‌های استاندارد و با خانوادهٔ گاما را بیان کنی و آن را از تقریب آمارهٔ پیرسون تفکیک کنی."
 @@@
 ## پیش‌بینی
 
-اگر رخدادهای یک فرایند پواسون همگن را ثبت کنیم، زمان انتظار تا رخداد بعدی چه توزیعی دارد؟
+وقتی رخدادها در طول زمان با نرخ ثابت و مستقل از گذشته طبق یک فرایند :term[پواسون]{id=poisson} همگن اتفاق می‌افتند (مثل رسیدن بسته‌های داده به یک روتر)، زمان انتظار پیوسته تا رخداد بعدی چه توزیعی دارد؟ و اگر کتابخانه‌ای از تو «مقیاس» (:en[scale]) خواست ولی تو «نرخ» (:en[rate]) را داشتی، آیا این دو عدد یکسان‌اند؟
 
-:::predict
+:::predict[آیا نرخ و مقیاس در توزیع نمایی یکسان‌اند؟]
 ```quiz
 id: "st9-l02-p1"
 type: "tf"
 answer: false
 tags: ["exponential-distribution"]
-prompt: "نرخ λ و مقیاس θ در پارامترگذاری نمایی با هم برابرند."
-explain: "مقیاس معکوس نرخ است."
+prompt: "در پارامترگذاری توزیع نمایی، پارامتر نرخ $\\lambda$ و پارامتر مقیاس $\\theta$ همیشه با یکدیگر برابرند."
+explain: "خیر؛ پارامتر مقیاس معکوس پارامتر نرخ است ($\\theta = 1/\\lambda$) و در واقع برابر میانگین زمان انتظار است."
 ```
 
 :::reveal
-مقیاس معکوس نرخ است.
+نرخ $\lambda$ می‌گوید «چند رخداد در واحد زمان» اتفاق می‌افتد (مثلاً $2$ رخداد در دقیقه)، اما مقیاس $\theta = 1/\lambda$ می‌گوید «به‌طور میانگین چند واحد زمان میان دو رخداد می‌گذرد» ($0.5$ دقیقه). این دو عدد فقط در حالت خاص $\lambda = 1$ برابرند؛ جابه‌جا گرفتن آن‌ها در کد یکی از رایج‌ترین خطاهای مدلسازی زمان انتظار است.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-چگالی نمایی نرخ ۰٫۵ و گاما شکل ۲ با همان نرخ. ارتفاع چگالی احتمال نقطه نیست.
+:::intuition[چرا انتظار برای دومین رخداد در مبدأ صفر می‌شود؟]
+:term[توزیع نمایی]{id=exponential-distribution} (شکل $a = 1$) بیشترین چگالی خود را دقیقاً در $t = 0$ دارد؛ یعنی بازه‌های انتظار بسیار کوتاه در یک فرایند پواسون کاملاً رایج‌اند. اما برای وقوع *دومین* رخداد (:term[توزیع گاما]{id=gamma-distribution} با شکل $a = 2$) باید دو بازهٔ نمایی مستقل پشت سر هم بگذرند؛ رخ دادن هر دو تقریباً در لحظهٔ صفر بسیار نامحتمل است، بنابراین چگالی در $t = 0$ برابر صفر است، سپس بالا می‌رود و به اوج می‌رسد. به یاد داشته باش که ارتفاع :term[تابع چگالی احتمال]{id=pdf}، احتمال یک نقطه نیست—احتمال برابر **مساحت زیر منحنی** روی یک بازه است.
 :::
 
 :::stage
 ```widget plot
 id: "st9-l02-s1"
-fns: ["0.5*exp(-0.5*x)","0.25*x*exp(-0.5*x)"]
-x: [0,12]
-y: [0,0.55]
-caption: "چگالی نمایی نرخ ۰٫۵ و گاما شکل ۲ با همان نرخ. ارتفاع چگالی احتمال نقطه نیست."
-alt: "چگالی نمایی نرخ ۰٫۵ و گاما شکل ۲ با همان نرخ. ارتفاع چگالی احتمال نقطه نیست."
+fns:
+  - { f: "lam*exp(-lam*x)", label: "نمایی (شکل ۱)" }
+  - { f: "lam^2*x*exp(-lam*x)", label: "گاما (شکل ۲)" }
+params: { lam: [0.2, 1.5, 0.1, 0.5] }
+x: [0, 12]
+y: [0, 1.6]
+points: [["1/lam", "lam*exp(-1)", "E(Exp)"], ["2/lam", "2*lam*exp(-2)", "E(Gamma2)"]]
+caption: "اسلایدر نرخ $\\lambda$ (پارامتر `lam`) را تغییر بده و ببین با افزایش نرخ، هر دو چگالی به سمت چپ فشرده می‌شوند و میانگین‌های $1/\\lambda$ و $2/\\lambda$ به مبدأ نزدیک‌تر می‌شوند."
+alt: "دو منحنی چگالی هم‌نرخ روی بازه [0, 12]: منحنی نزولی نمایی با بیشینه در مبدأ و منحنی تک‌قله گاما با شکل ۲ که از مبدأ آغاز می‌شود، به همراه نقاط میانگین هر دو توزیع و اسلایدر نرخ."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-در فرایند پواسون همگن با نرخ λ>0، زمان انتظار نخستین رخداد نمایی است؛ برای t≥0، $P(T>t)=P(N(t)=0)=e^{-\lambda t}$ و $f(t)=\lambda e^{-\lambda t}$. $E[T]=1/\lambda$ و $Var(T)=1/\lambda^2$. بی‌حافظگی $P(T>s+t\mid T>s)=e^{-\lambda t}$. مدل نرخ ثابت برای فرایند فرسایشی با نرخ متغیر ممکن است نامناسب باشد. گاما را با شکل a>0 و نرخ λ>0 تعریف می‌کنیم:
+:::definition[توزیع نمایی (:en[Exponential distribution])]
+در یک فرایند :term[پواسون]{id=poisson} همگن با :term[نرخ رویداد]{id=event-rate} ثابت $\lambda > 0$، زمان انتظار $T$ تا نخستین رخداد دارای :term[توزیع نمایی]{id=exponential-distribution} است. برای $t \ge 0$، نبود رخداد تا لحظهٔ $t$ معادل $N(t) = 0$ است، پس تابع بقا و چگالی عبارت‌اند از:
 
-$$f(t)=\frac{\lambda^a}{\Gamma(a)}t^{a-1}e^{-\lambda t},\quad t>0.$$
+$$P(T > t) = P\bigl(N(t) = 0\bigr) = e^{-\lambda t}, \qquad f(t) = \lambda e^{-\lambda t}.$$
 
-$\Gamma(a)=\int_0^\infty u^{a-1}e^{-u}du$؛ این تعریف مسیر تکمیلی حسابان است. امید a/λ و واریانس a/λ²؛ مقیاس θ=1/λ. برای a صحیح مثبت، مجموع a زمان انتظار نمایی مستقل با نرخ مشترک گاما است. نمایی حالت a=1 است. اگر $Z_i$ مستقل نرمال استاندارد باشند، $\sum_{i=1}^{\nu}Z_i^2\sim\chi^2_\nu=Gamma(\nu/2,\text{rate}=1/2)$؛ امید ν و واریانس 2ν. این توزیع مرجع با آماره پیرسون درس ۸ یکسان نیست؛ آن آماره فقط تحت شرایطی تقریب کای‌دو دارد.
+میانگین و واریانس آن برابر $E[T] = \dfrac{1}{\lambda}$ و $\text{Var}(T) = \dfrac{1}{\lambda^2}$ هستند. این توزیع نسخهٔ پیوستهٔ :term[بی‌حافظگی]{id=memorylessness} را دارد: برای هر $s, t \ge 0$،
+
+$$P(T > s + t \mid T > s) = e^{-\lambda t} = P(T > t).$$
 :::
+
+:::definition[توزیع گاما و پیوند آن با :term[توزیع کای‌دو]{id=chi-square-distribution}]
+:term[توزیع گاما]{id=gamma-distribution} با پارامتر شکل $a > 0$ (:en[shape]) و پارامتر نرخ $\lambda > 0$ (:en[rate]) روی $t > 0$ چگالی زیر را دارد:
+
+$$f(t) = \frac{\lambda^a}{\Gamma(a)}\, t^{a - 1} e^{-\lambda t}, \qquad t > 0,$$
+
+که در آن تابع گاما $\Gamma(a) = \int_0^\infty u^{a-1} e^{-u}\,du$ (مسیر تکمیلی حسابان؛ برای $a$ صحیح مثبت برابر $(a-1)!$) ثابت نرمال‌سازی را می‌سازد. امید ریاضی و واریانس آن در قرارداد نرخ عبارت‌اند از:
+
+$$E[T] = \frac{a}{\lambda} = a\theta, \qquad \text{Var}(T) = \frac{a}{\lambda^2} = a\theta^2, \qquad \theta = \frac{1}{\lambda}.$$
+
+سه پیوند بنیادی این خانواده را به هم وصل می‌کند:
+- **نمایی = گامای شکل $1$:** با گذاشتن $a = 1$، چگالی گاما دقیقاً همان $\text{Exp}(\lambda)$ می‌شود.
+- **مجموع انتظارها:** برای $a$ صحیح مثبت، مجموع $a$ زمان انتظار نمایی مستقل با نرخ مشترک $\lambda$ دارای توزیع $\text{Gamma}(a, \text{rate} = \lambda)$ است.
+- **:term[توزیع کای‌دو]{id=chi-square-distribution} ($\chi^2_\nu$):** اگر $Z_1, \dots, Z_\nu$ مستقل و نرمال استاندارد باشند، آنگاه
+  $$\sum_{i=1}^{\nu} Z_i^2 \sim \chi^2_\nu = \text{Gamma}\!\left(\text{shape} = \frac{\nu}{2},\; \text{rate} = \frac{1}{2}\right),$$
+  با :term[درجه آزادی]{id=degrees-of-freedom} $\nu$، امید $E[\chi^2_\nu] = \nu$ و واریانس $\text{Var}(\chi^2_\nu) = 2\nu$.
+:::
+
+::::depth
+:::level[شهودی]
+نرخ ثابت $\lambda$ به معنای «بی‌تفاوت بودن به سن» است: قطعه‌ای که عمرش نمایی است نه فرسوده می‌شود و نه آب‌بندی می‌شود. اگر یک قطعهٔ مکانیکی با گذشت زمان دچار استهلاک و افزایش نرخ خرابی (:en[hazard rate]) شود، مدل نمایی فرض نادرستی است و باید به سراغ مدل‌هایی مثل وایبل یا گاما با $a > 1$ رفت.
+:::
+:::level[دقیق]
+چرا $\chi^2_\nu$ دقیقاً یک گاما است؟ برای یک متغیر $Z \sim N(0, 1)$، تبدیل $W = Z^2$ چگالی $\dfrac{1}{\sqrt{2\pi}}\,w^{-1/2} e^{-w/2}$ دارد که دقیقاً $\text{Gamma}(1/2, \text{rate} = 1/2)$ است (زیرا $\Gamma(1/2) = \sqrt{\pi}$). چون مجموع متغیرهای گامای مستقل با نرخ یکسان، پارامتر شکل‌ها را با هم جمع می‌کند، مجموع $\nu$ متغیر مستقل $Z_i^2$ دقیقاً $\text{Gamma}(\nu/2, 1/2)$ می‌شود. توجه کن که این توزیع مرجع دقیق با :term[آماره کای‌دو پیرسون]{id=chi-square-statistic} فصل ۸ متفاوت است: آمارهٔ پیرسون یک آمارهٔ گسسته از شمارش‌هاست که تنها در شرایط حدی (فراوانی‌های مورد انتظار کافی) به‌طور تقریبی به $\chi^2_\nu$ نزدیک می‌شود.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-نرخ رخداد ۰٫۵ بر دقیقه؛ احتمال انتظار بیشتر از دو دقیقه و امید و واریانس انتظار دومین رخداد.
+::::example[زمان انتظار در یک فرایند پواسون همگن]
+در یک سامانهٔ پشتیبانی، تماس‌ها طبق یک فرایند پواسون همگن با نرخ $\lambda = 0.5$ تماس در دقیقه وارد می‌شوند. الف) احتمال آنکه بیش از $2$ دقیقه منتظر تماس بعدی بمانی چقدر است؟ ب) امید و واریانس زمان انتظار تا دریافت **دومین** تماس چقدر است؟
 
 :::solution
-1. بقا $e^{-0.5(2)}=e^{-1}\approx0.367879$.
-2. زمان دومین رخداد گاما با شکل ۲ و نرخ ۰٫۵؛ امید ۲/۰٫۵=۴ دقیقه.
-3. واریانس ۲/۰٫۲۵=۸ دقیقه مربع.
+1. برای تماس نخست ($T_1 \sim \text{Exp}(\lambda = 0.5)$)، از تابع بقا استفاده می‌کنیم تا از انتگرال‌گیری دوباره بی‌نیاز شویم:
+   $$P(T_1 > 2) = e^{-\lambda t} = e^{-0.5 \times 2} = e^{-1} \approx 0.367879.$$
+2. زمان انتظار تا دومین تماس برابر مجموع دو انتظار نمایی مستقل با نرخ مشترک $0.5$ است، پس $T_2 \sim \text{Gamma}(a = 2, \text{rate} = 0.5)$.
+3. امید ریاضی زمان انتظار تا دومین تماس برابر $E[T_2] = \dfrac{a}{\lambda} = \dfrac{2}{0.5} = 4$ دقیقه است (دقیقاً دو برابر میانگین انتظار یک تماس).
+4. واریانس آن برابر $\text{Var}(T_2) = \dfrac{a}{\lambda^2} = \dfrac{2}{0.5^2} = \dfrac{2}{0.25} = 8$ دقیقهٔ مربع است (بنابراین انحراف معیار $\sqrt{8} \approx 2.83$ دقیقه خواهد بود).
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-کتابخانه‌ها ممکن است پارامتر scale بگیرند نه rate. نرخ رخداد و خطر خرابی را بدون بررسی فرض ثابت بودن یکی ندان.
+:::pitfall[جابه‌جا گرفتن :en[rate] و :en[scale] و تعمیم بی‌بررسی نرخ ثابت]
+در بسیاری از کتابخانه‌ها (مانند `scipy.stats.expon` و `scipy.stats.gamma`) پارامتر ورودی `scale` یعنی $\theta = 1/\lambda$ است، نه نرخ $\lambda$؛ وارد کردن نرخ به‌جای مقیاس تمام احتمال‌ها و صدک‌ها را وارونه می‌کند. همچنین نرخ رخداد یک فرایند تصادفی را بدون بررسی فرض ثابت ماندن خطر خرابی، برابر با مدل استهلاک تجهیزات فرض نکن.
 :::
 
 ## سنجش
@@ -352,8 +478,8 @@ type: "numeric"
 answer: 0.5
 tol: 0.000001
 tags: ["exponential-distribution"]
-prompt: "نمایی با نرخ ۲ بر ثانیه؛ امید بر ثانیه؟"
-explain: "۱/۲."
+prompt: "اگر زمان انتظار از توزیع نمایی با نرخ $\\lambda = 2$ رخداد بر ثانیه پیروی کند، امید ریاضی زمان انتظار بر حسب ثانیه چقدر است؟"
+explain: "در قرارداد نرخ، امید ریاضی توزیع نمایی برابر معکوس نرخ یعنی $E[T] = \\frac{1}{\\lambda} = \\frac{1}{2} = 0.5$ ثانیه است."
 ```
 
 ```quiz
@@ -362,162 +488,210 @@ type: "numeric"
 answer: 12
 tol: 0.000001
 tags: ["exponential-distribution"]
-prompt: "کای‌دو با ۶ درجه آزادی؛ واریانس؟"
-explain: "۲×۶."
+prompt: "واریانس توزیع کای‌دو با $\\nu = 6$ درجهٔ آزادی چقدر است؟"
+explain: "برای $\\chi^2_\\nu$ همیشه $\\text{Var}(\\chi^2_\\nu) = 2\\nu$ است؛ پس برای $\\nu = 6$ داریم $2 \\times 6 = 12$."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ واریانس گاما در قرارداد نرخ]
 ```quiz
 id: "st9-l02-q3"
 type: "numeric"
 answer: 0.75
 tol: 0.000001
 tags: ["exponential-distribution"]
-prompt: "گاما شکل ۳ و نرخ ۲؛ واریانس؟"
-explain: "۳/۴."
+prompt: "متغیر تصادفی $T$ دارای توزیع گاما با پارامتر شکل $a = 3$ و پارامتر نرخ $\\lambda = 2$ است. واریانس $T$ چقدر است؟"
+explain: "در قرارداد نرخ، $\\text{Var}(T) = \\frac{a}{\\lambda^2} = \\frac{3}{2^2} = \\frac{3}{4} = 0.75$."
 ```
 
 :::hint
-قرارداد نرخ است.
+دقت کن که پارامتر دوم به صورت **نرخ** ($\lambda = 2$) داده شده است، نه مقیاس ($\theta = 1/2$).
 :::
 :::hint
-مخرج مربع نرخ است.
+در فرمول واریانس گاما با قرارداد نرخ، شکل $a$ در صورت و **مربع نرخ** ($\lambda^2$) در مخرج قرار می‌گیرد.
 :::
 :::solution
-1. a=3.
-2. λ²=4.
-3. واریانس ۰٫۷۵.
+1. پارامتر شکل $a = 3$ و پارامتر نرخ $\lambda = 2$ است.
+2. مربع نرخ برابر $\lambda^2 = 4$ می‌شود.
+3. پس واریانس برابر $\text{Var}(T) = \dfrac{3}{4} = 0.75$ است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **نمایی؟** گاما با شکل ۱.
-- **مقیاس؟** معکوس نرخ.
-- **کای‌دو ν؟** گاما با شکل ν/2 و نرخ 1/2.
+- در فرایند پواسون همگن با نرخ $\lambda$، انتظار نخستین رخداد نمایی با میانگین $\theta = 1/\lambda$ و انتظار $a$-امین رخداد گاما با شکل $a$ و نرخ $\lambda$ است.
+- همیشه پیش از کدنویسی بررسی کن که کتابخانه پارامتر نرخ ($\lambda$) می‌گیرد یا مقیاس ($\theta = 1/\lambda$).
+- توزیع کای‌دو با $\nu$ درجهٔ آزادی حالت خاص گاما با شکل $\nu/2$ و نرخ $1/2$ است، با میانگین $\nu$ و واریانس $2\nu$؛ و نباید با آمارهٔ تقریبی پیرسون یکی انگاشته شود.
 :::
 
 ```cards
-- {"id":"st9-l02-c1","kind":"why","q":"نمایی؟","a":"گاما با شکل ۱."}
-- {"id":"st9-l02-c2","kind":"apply","q":"مقیاس؟","a":"معکوس نرخ."}
-- {"id":"st9-l02-c3","kind":"apply","q":"کای‌دو ν؟","a":"گاما با شکل ν/2 و نرخ 1/2."}
+- id: "st9-l02-c1"
+  kind: "why"
+  q: "چرا توزیع نمایی حالت خاصی از توزیع گاما به شمار می‌آید؟"
+  a: "با قرار دادن پارامتر شکل $a = 1$ در چگالی گاما، چون $\\Gamma(1) = 1$ و $t^0 = 1$ است، دقیقاً به چگالی نمایی $\\lambda e^{-\\lambda t}$ می‌رسیم."
+- id: "st9-l02-c2"
+  kind: "cloze"
+  q: "در پارامترگذاری توزیع نمایی و گاما، پارامتر مقیاس $\\theta$ برابر {{$\\frac{1}{\\lambda}$}} (معکوس نرخ) است."
+- id: "st9-l02-c3"
+  kind: "apply"
+  q: "توزیع $\\chi^2_\\nu$ معادل کدام عضو از خانوادهٔ گاماست، و میانگین و واریانس آن چند است؟"
+  a: "معادل $\\text{Gamma}(\\text{shape} = \\nu/2, \\text{rate} = 1/2)$ است، با میانگین $\\nu$ و واریانس $2\\nu$."
 ```
 
 @@@ en
 title: "Exponential, gamma and chi-square distributions"
-summary: "Distinguish rate from scale. Explain exponential, gamma and chi-square relationships with assumptions."
-objectives: ["Distinguish rate from scale.","Explain exponential, gamma and chi-square relationships with assumptions."]
+summary: "Separate rate from scale parameterizations and connect exponential, gamma, and chi-square distributions alongside their modeling assumptions."
+objectives:
+  - "Convert cleanly between rate ($\\lambda$) and scale ($\\theta = 1/\\lambda$) parameterizations in exponential and gamma models."
+  - "Model waiting times to the first event (exponential) and the $a$-th event (gamma) in a homogeneous Poisson process."
+  - "Derive the chi-square distribution as a gamma special case and separate it from the asymptotic Pearson chi-square statistic."
 @@@
 ## Predict
 
-In a homogeneous Poisson process, what distribution models waiting time to the next event?
+When events arrive continuously at a constant rate independently of the past—a homogeneous :term[Poisson]{id=poisson} process such as network packets hitting a router—what distribution governs the waiting time until the next arrival? And if a software library asks for a **scale** parameter while you know the **rate**, can you pass the same number?
 
-:::predict
+:::predict[Are rate and scale equal in the exponential distribution?]
 ```quiz
 id: "st9-l02-p1"
-prompt: "Exponential rate λ and scale θ are equal."
-explain: "Scale is reciprocal rate."
+prompt: "In the exponential distribution, the rate parameter $\\lambda$ and the scale parameter $\\theta$ are always equal."
+explain: "False: scale is the reciprocal of rate ($\\theta = 1/\\lambda$) and equals the mean waiting time."
 ```
 
 :::reveal
-Scale is reciprocal rate.
+Rate $\lambda$ counts *events per unit time* (say, $2$ arrivals per minute), whereas scale $\theta = 1/\lambda$ measures the *mean waiting time between events* ($0.5$ minutes). They coincide only when $\lambda = 1$; passing one in place of the other is among the easiest software bugs to introduce in waiting-time analysis.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Densities of exponential rate 0.5 and gamma shape 2 at the same rate. Density height is not point probability.
+:::intuition[Why waiting for the second event drops to zero at the origin]
+The :term[exponential distribution]{id=exponential-distribution} (shape $a = 1$) peaks right at $t = 0$, reflecting how common short gaps are in a memoryless process. Waiting for the *second* arrival (:term[gamma distribution]{id=gamma-distribution}, shape $a = 2$) sums two independent exponential waits; getting two consecutive near-zero waits is vanishingly rare, so the density starts at zero, rises to a mode at $1/\lambda$, and then decays. Keep in mind that the height of a :term[probability density function]{id=pdf} is never a point probability—probabilities come from **areas under the curve**.
 :::
 
 :::stage
 ```widget plot
 id: "st9-l02-s1"
-caption: "Densities of exponential rate 0.5 and gamma shape 2 at the same rate. Density height is not point probability."
-alt: "Densities of exponential rate 0.5 and gamma shape 2 at the same rate. Density height is not point probability."
+fns:
+  - { label: "Exponential (shape 1)" }
+  - { label: "Gamma (shape 2)" }
+caption: "Adjust the rate slider `lam` ($\\lambda$) to see both densities compress toward the left as arrivals speed up, pulling their means $1/\\lambda$ and $2/\\lambda$ closer to zero."
+alt: "Two equal-rate density curves over [0, 12]: a monotonically decreasing exponential curve peaking at t=0 and a unimodal gamma shape-2 curve starting at 0, with both distribution means marked and a rate slider."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-In a homogeneous Poisson process with rate λ>0, first-event waiting time is exponential; for t≥0, $P(T>t)=P(N(t)=0)=e^{-\lambda t}$ and $f(t)=\lambda e^{-\lambda t}$. $E[T]=1/\lambda$ and $Var(T)=1/\lambda^2$. Memorylessness: $P(T>s+t\mid T>s)=e^{-\lambda t}$. Constant-rate models may not fit aging processes. Define gamma with shape a>0 and rate λ>0:
+:::definition[Exponential distribution]
+In a homogeneous :term[Poisson]{id=poisson} process with constant :term[event rate]{id=event-rate} $\lambda > 0$, the waiting time $T$ to the first event follows the :term[exponential distribution]{id=exponential-distribution}. Seeing zero events during $[0, t]$ yields the survival function and density for $t \ge 0$:
 
-$$f(t)=\frac{\lambda^a}{\Gamma(a)}t^{a-1}e^{-\lambda t},\quad t>0.$$
+$$P(T > t) = P\bigl(N(t) = 0\bigr) = e^{-\lambda t}, \qquad f(t) = \lambda e^{-\lambda t}.$$
 
-$\Gamma(a)=\int_0^\infty u^{a-1}e^{-u}du$ is a calculus extension. Mean a/λ and variance a/λ²; scale θ=1/λ. For positive integer a, a sum of a independent exponential waits at a common rate is gamma. Exponential is a=1. For independent standard normals $Z_i$, $\sum_{i=1}^{\nu}Z_i^2\sim\chi^2_\nu=Gamma(\nu/2,\text{rate}=1/2)$; mean ν and variance 2ν. This reference distribution differs from the Chapter 8 Pearson statistic, which is only approximately chi-square under conditions.
+Its mean is $E[T] = \dfrac{1}{\lambda}$ and variance is $\text{Var}(T) = \dfrac{1}{\lambda^2}$. It satisfies continuous :term[memorylessness]{id=memorylessness}: for all $s, t \ge 0$,
+
+$$P(T > s + t \mid T > s) = e^{-\lambda t} = P(T > t).$$
 :::
+
+:::definition[Gamma distribution and its link to :term[chi-square]{id=chi-square-distribution}]
+The :term[gamma distribution]{id=gamma-distribution} with shape $a > 0$ and rate $\lambda > 0$ has density on $t > 0$:
+
+$$f(t) = \frac{\lambda^a}{\Gamma(a)}\, t^{a - 1} e^{-\lambda t}, \qquad t > 0,$$
+
+where the gamma function $\Gamma(a) = \int_0^\infty u^{a-1} e^{-u}\,du$ (a calculus extension equal to $(a-1)!$ for positive integers) normalizes the integral to $1$. Under the rate convention,
+
+$$E[T] = \frac{a}{\lambda} = a\theta, \qquad \text{Var}(T) = \frac{a}{\lambda^2} = a\theta^2, \qquad \theta = \frac{1}{\lambda}.$$
+
+Three exact identities tie the family together:
+- **Exponential = Gamma with shape $1$:** setting $a = 1$ recovers $\text{Exp}(\lambda)$ directly.
+- **Sums of waits:** for integer $a \ge 1$, the sum of $a$ independent $\text{Exp}(\lambda)$ waiting times follows $\text{Gamma}(a, \text{rate} = \lambda)$.
+- **:term[Chi-square distribution]{id=chi-square-distribution} ($\chi^2_\nu$):** for independent standard normals $Z_1, \dots, Z_\nu$,
+  $$\sum_{i=1}^{\nu} Z_i^2 \sim \chi^2_\nu = \text{Gamma}\!\left(\text{shape} = \frac{\nu}{2},\; \text{rate} = \frac{1}{2}\right),$$
+  with :term[degrees of freedom]{id=degrees-of-freedom} $\nu$, mean $E[\chi^2_\nu] = \nu$, and variance $\text{Var}(\chi^2_\nu) = 2\nu$.
+:::
+
+::::depth
+:::level[Intuitive]
+A constant rate $\lambda$ means the process ignores age: an exponentially distributed component never wears out and never breaks in. Whenever physical aging pushes failure hazard upward over time, constant-rate exponential models miss the mechanism and families such as Weibull or gamma ($a > 1$) become more realistic candidates.
+:::
+:::level[Rigorous]
+Why is $\chi^2_\nu$ an exact gamma law? For $Z \sim N(0, 1)$, transforming $W = Z^2$ yields density $\dfrac{1}{\sqrt{2\pi}}\,w^{-1/2} e^{-w/2}$, which is precisely $\text{Gamma}(1/2, \text{rate} = 1/2)$ since $\Gamma(1/2) = \sqrt{\pi}$. Because sums of independent gamma variables sharing a common rate add their shape parameters, $\sum_{i=1}^{\nu} Z_i^2$ has distribution $\text{Gamma}(\nu/2, 1/2)$. Keep this exact reference law distinct from Chapter 8's :term[Pearson chi-square statistic]{id=chi-square-statistic}, which is a discrete count statistic that approaches $\chi^2_\nu$ only asymptotically under large-sample conditions.
+:::
+::::
 
 ## Worked example
 
-::::example
-Event rate 0.5 per minute; probability of waiting beyond two minutes and mean/variance of waiting for second event.
+::::example[Waiting times in a homogeneous Poisson stream]
+Support calls arrive according to a homogeneous Poisson process at rate $\lambda = 0.5$ calls per minute. (a) What is the probability of waiting more than $2$ minutes for the next call? (b) Find the mean and variance of the waiting time until the **second** call arrives.
 
 :::solution
-1. Survival $e^{-0.5(2)}=e^{-1}\approx0.367879$.
-2. Second-event wait is gamma shape 2, rate 0.5; mean 2/0.5=4 minutes.
-3. Variance 2/0.25=8 minutes squared.
+1. For the first call ($T_1 \sim \text{Exp}(\lambda = 0.5)$), the survival function avoids integrating by hand:
+   $$P(T_1 > 2) = e^{-\lambda t} = e^{-0.5 \times 2} = e^{-1} \approx 0.367879.$$
+2. Waiting for the second call sums two independent $\text{Exp}(0.5)$ waits, so $T_2 \sim \text{Gamma}(a = 2, \text{rate} = 0.5)$.
+3. Its mean waiting time is $E[T_2] = \dfrac{a}{\lambda} = \dfrac{2}{0.5} = 4$ minutes—twice the mean wait for one call.
+4. Its variance is $\text{Var}(T_2) = \dfrac{a}{\lambda^2} = \dfrac{2}{0.5^2} = \dfrac{2}{0.25} = 8$ minutes squared (a standard deviation of $\sqrt{8} \approx 2.83$ minutes).
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Libraries may accept scale rather than rate. Do not equate event rate with failure hazard without checking constant-rate assumptions.
+:::pitfall[Confusing rate with scale and assuming constant hazard]
+Libraries such as `scipy.stats.expon` and `scipy.stats.gamma` expect `scale` ($\theta = 1/\lambda$) instead of rate $\lambda$; swapping them silently inverts every quantile and tail probability. Likewise, never equate an arrival rate with a component's failure hazard without checking whether the constant-rate assumption holds.
 :::
 
 ## Check
 
 ```quiz
 id: "st9-l02-q1"
-prompt: "Exponential rate 2 per second; mean in seconds?"
-explain: "1/2."
+prompt: "If waiting time follows an exponential distribution with rate $\\lambda = 2$ events per second, what is its expected value in seconds?"
+explain: "Under the rate parameterization, the exponential mean is the reciprocal of the rate: $E[T] = \\frac{1}{\\lambda} = \\frac{1}{2} = 0.5$ seconds."
 ```
 
 ```quiz
 id: "st9-l02-q2"
-prompt: "Chi-square with 6 degrees of freedom; variance?"
-explain: "2×6."
+prompt: "What is the variance of a chi-square distribution with $\\nu = 6$ degrees of freedom?"
+explain: "A $\\chi^2_\\nu$ distribution always has variance $2\\nu$, so for $\\nu = 6$ the variance is $2 \\times 6 = 12$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing gamma variance under the rate convention]
 ```quiz
 id: "st9-l02-q3"
-prompt: "Gamma shape 3 and rate 2; variance?"
-explain: "3/4."
+prompt: "A random variable $T$ follows a gamma distribution with shape $a = 3$ and rate $\\lambda = 2$. What is its variance?"
+explain: "Under the rate parameterization, $\\text{Var}(T) = \\frac{a}{\\lambda^2} = \\frac{3}{2^2} = \\frac{3}{4} = 0.75$."
 ```
 
 :::hint
-Rate convention.
+Note carefully that the second parameter is given as a **rate** ($\lambda = 2$), not a scale ($\theta = 1/2$).
 :::
 :::hint
-Denominator is rate squared.
+Under the rate convention, gamma variance puts shape $a$ in the numerator and the **squared rate** ($\lambda^2$) in the denominator.
 :::
 :::solution
-1. a=3.
-2. λ²=4.
-3. Variance 0.75.
+1. Identify the parameters: shape $a = 3$ and rate $\lambda = 2$.
+2. Square the rate to get $\lambda^2 = 4$.
+3. Divide to obtain $\text{Var}(T) = \dfrac{3}{4} = 0.75$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Exponential?** Gamma with shape 1.
-- **Scale?** Reciprocal of rate.
-- **Chi-square ν?** Gamma shape ν/2, rate 1/2.
+- In a homogeneous Poisson process with rate $\lambda$, the wait to the first event is exponential (mean $\theta = 1/\lambda$) and the wait to the $a$-th event is gamma with shape $a$ and rate $\lambda$.
+- Always confirm whether software expects rate ($\lambda$) or scale ($\theta = 1/\lambda$) before evaluating densities or quantiles.
+- The chi-square distribution $\chi^2_\nu$ is exactly $\text{Gamma}(\nu/2, \text{rate} = 1/2)$, with mean $\nu$ and variance $2\nu$, distinct from Pearson's asymptotic count statistic.
 :::
 
 ```cards
-- {"id":"st9-l02-c1","q":"Exponential?","a":"Gamma with shape 1."}
-- {"id":"st9-l02-c2","q":"Scale?","a":"Reciprocal of rate."}
-- {"id":"st9-l02-c3","q":"Chi-square ν?","a":"Gamma shape ν/2, rate 1/2."}
+- id: "st9-l02-c1"
+  q: "Why is the exponential distribution a special case of the gamma distribution?"
+  a: "Setting shape $a = 1$ in the gamma density gives $\\Gamma(1) = 1$ and $t^0 = 1$, reducing the formula directly to $\\lambda e^{-\\lambda t}$."
+- id: "st9-l02-c2"
+  q: "In exponential and gamma parameterizations, the scale parameter $\\theta$ equals {{$\\frac{1}{\\lambda}$}}, the reciprocal of the rate."
+- id: "st9-l02-c3"
+  q: "Which gamma distribution equals $\\chi^2_\\nu$, and what are its mean and variance?"
+  a: "$\\chi^2_\\nu = \\text{Gamma}(\\text{shape} = \\nu/2, \\text{rate} = 1/2)$, which has mean $\\nu$ and variance $2\\nu$."
 ```
 
 @@@ lesson
@@ -530,72 +704,121 @@ requires: ["bayes-rule","likelihood","confidence-intervals"]
 @@@
 @@@ fa
 title: "توزیع بتا و استنباط بیزی"
-summary: "پسین بتا–دوجمله‌ای را استخراج کن. فاصله معتبر بیزی و فاصله اطمینان را تمایز بده."
-objectives: ["پسین بتا–دوجمله‌ای را استخراج کن.","فاصله معتبر بیزی و فاصله اطمینان را تمایز بده."]
+summary: "توزیع پسین مدل بتا–دوجمله‌ای را گام‌به‌گام استخراج کن و تفاوت مفهومی فاصلهٔ معتبر بیزی و فاصلهٔ اطمینان فراوانی‌گرا را دقیق بیان کن."
+objectives:
+  - "قاعدهٔ به‌روزرسانی مزدوج بتا–دوجمله‌ای را از ضرب پیشین و درستنمایی استخراج کنی."
+  - "میانگین پسین را به‌عنوان میانگین وزن‌دار باور پیشین و نسبت نمونه تفسیر و محاسبه کنی."
+  - "فاصلهٔ معتبر بیزی را از فاصلهٔ اطمینان فراوانی‌گرا تفکیک کنی و اهمیت تحلیل حساسیت نسبت به پیشین را توضیح دهی."
 @@@
 ## پیش‌بینی
 
-نرخ خرابی نامعلوم است. پس از ده آزمون، چگونه باور پیشین و داده را به‌صورت صریح ترکیب کنیم؟
+نرخ واقعی خرابی یک قطعهٔ تازه نامعلوم است، اما بر پایهٔ تجربهٔ نسل قبلی احتمال می‌دهی حدود $0.4$ باشد. پس از آزمایش $10$ قطعهٔ جدید و دیدن $7$ موفقیت، چطور باید دانش قبلی و دادهٔ تازه را به شکلی صریح و حساب‌پذیر ترکیب کنی؟ و آیا بازه‌ای که $95\%$ احتمال پسین را در بر می‌گیرد، همان معنای «فاصلهٔ اطمینان $95\%$» در آمار فراوانی‌گرا را دارد؟
 
-:::predict
+:::predict[آیا فاصلهٔ معتبر بیزی همان پوشش فراوانی‌گرای اسمی را تضمین می‌کند؟]
 ```quiz
 id: "st9-l03-p1"
 type: "tf"
 answer: false
 tags: ["beta-distribution"]
-prompt: "فاصله معتبر بیزی الزاماً پوشش فراوانی‌گرای اسمی دارد."
-explain: "معنا و تضمین‌ها به چارچوب و مدل وابسته‌اند."
+prompt: "یک فاصلهٔ معتبر بیزی $95\\%$ الزاماً همان نرخ پوشش فراوانی‌گرای اسمی $95\\%$ را در تکرار نمونه‌گیری دارد."
+explain: "خیر؛ فاصلهٔ معتبر بیزی یک گزارهٔ احتمالاتی شرطی بر داده و پیشین در مدل است، در حالی که پوشش فراوانی‌گرا ویژگی بلندمدت یک قاعدهٔ نمونه‌گیری است."
 ```
 
 :::reveal
-معنا و تضمین‌ها به چارچوب و مدل وابسته‌اند.
+در استنباط بیزی، پارامتر ناشناخته را با یک توزیع احتمال مدل می‌کنیم و پس از دیدن داده، توزیع پسین را می‌سازیم؛ بنابراین معنای «فاصلهٔ معتبر» مستقیماً به مدل و انتخاب پیشین وابسته است و به‌طور خودکار با تضمین پوشش تکرار نمونه‌گیری در فاصلهٔ اطمینان یکی نیست.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-چگالی پیشین Beta(2,3) و پسین Beta(9,6) پس از هفت موفقیت از ده؛ هر دو مساحت یک دارند.
+:::intuition[داده چگونه منحنی پیشین را می‌کشد و تیزتر می‌کند؟]
+پیش از دیدن داده، :term[توزیع پیشین]{id=prior-distribution} $\text{Beta}(2, 3)$ پهن است و مرکزش روی $0.4$ قرار دارد—یعنی عدم‌قطعیت ما دربارهٔ $p$ هنوز بالاست. پس از مشاهدهٔ $7$ موفقیت از $10$ آزمایش (نسبت نمونه $0.7$)، :term[توزیع پسین]{id=posterior-distribution} $\text{Beta}(9, 6)$ دو تغییر هم‌زمان نشان می‌دهد: اول اینکه مرکز آن به سمت داده حرکت می‌کند و روی $0.6$ می‌نشیند (میان $0.4$ و $0.7$)؛ دوم اینکه قلهٔ منحنی باریک‌تر و بلندتر می‌شود چون با دریافت اطلاعات تازه، عدم‌قطعیت کاهش یافته است.
 :::
 
 :::stage
 ```widget plot
 id: "st9-l03-s1"
-fns: ["12*x*(1-x)^2","18018*x^8*(1-x)^5"]
-x: [0,1]
-y: [0,3.5]
-caption: "چگالی پیشین Beta(2,3) و پسین Beta(9,6) پس از هفت موفقیت از ده؛ هر دو مساحت یک دارند."
-alt: "چگالی پیشین Beta(2,3) و پسین Beta(9,6) پس از هفت موفقیت از ده؛ هر دو مساحت یک دارند."
+fns:
+  - { f: "12*x*(1-x)^2", label: "پیشین Beta(2,3)" }
+  - { f: "18018*x^8*(1-x)^5", label: "پسین Beta(9,6)" }
+x: [0, 1]
+y: [0, 3.5]
+points: [[0.4, 1.728, "E(prior)=0.4"], [0.6, 3.099, "E(post)=0.6"]]
+shade: { fn: 1, from: 0.351, to: 0.823 }
+caption: "با افزودن $7$ موفقیت و $3$ شکست به پیشین $\\text{Beta}(2, 3)$، چگالی به $\\text{Beta}(9, 6)$ منتقل و باریک‌تر می‌شود؛ ناحیهٔ هاشورخورده $[0.351, 0.823]$ فاصلهٔ معتبر $95\\%$ هم‌دم پسین را نشان می‌دهد."
+alt: "نمودار دو چگالی بتا روی بازه [0, 1]: منحنی پهن‌تر پیشین Beta(2,3) با میانگین 0.4 و منحنی بلندتر و باریک‌تر پسین Beta(9,6) با میانگین 0.6 و ناحیه هاشورخورده بازه معتبر ۹۵ درصدی زیر منحنی پسین."
 ```
-
 :::
+
+با ماشین‌حساب زندهٔ زیر امتحان کن: اگر پارامترهای پیشین $a =$ :num[2]{#a0 min=1 max=20 step=1} و $b =$ :num[3]{#b0 min=1 max=20 step=1} باشند (میانگین پیشین :out{e="a0/(a0+b0)" digits=3})، و در آزمایش $k =$ :num[7]{#ks min=1 max=30 step=1} موفقیت و $n - k =$ :num[3]{#kf min=0 max=30 step=1} شکست ثبت شود (نسبت نمونه :out{e="ks/(ks+kf)" digits=3})، آنگاه میانگین پسین برابر :out{e="(a0+ks)/(a0+b0+ks+kf)" digits=3} و واریانس پسین برابر :out{e="(a0+ks)*(b0+kf)/((a0+b0+ks+kf)^2*(a0+b0+ks+kf+1))" digits=4} می‌شود. ببین هرچه $k$ و $n - k$ بزرگ‌تر شوند، میانگین پسین چقدر به نسبت نمونه نزدیک‌تر می‌شود!
 
 ## تعریف و روش
 
-:::definition
-در مدل بیزی توزیع پیشین $\pi(\theta)$ و درستنمایی $L(\theta;x)$ را با $\pi(\theta\mid x)\propto L(\theta;x)\pi(\theta)$ ترکیب می‌کنیم؛ ثابت نرمال‌سازی باید مثبت و متناهی باشد. بتا روی (0,1) با a,b>0 چگالی $f(p)=p^{a-1}(1-p)^{b-1}/B(a,b)$ دارد؛ B انتگرال نرمال‌سازی است. امید a/(a+b)، واریانس $ab/[(a+b)^2(a+b+1)]$. اگر پیشین Beta(a,b) و n آزمون مستقل برنولی شرطی بر p مشترک داشته باشیم، k موفقیت درستنمایی متناسب با $p^k(1-p)^{n-k}$ دارد. با ضرب توان‌ها و نرمال‌سازی:
+:::definition[توزیع بتا و قاعدهٔ به‌روزرسانی بیزی]
+در چارچوب بیزی با :term[قاعده بیز]{id=bayes-rule}، :term[توزیع پیشین]{id=prior-distribution} $\pi(\theta)$ و :term[تابع درستنمایی]{id=likelihood-function} $L(\theta; x)$ را ترکیب می‌کنیم تا به :term[توزیع پسین]{id=posterior-distribution} برسیم:
 
-$$p\mid x\sim Beta(a+k,b+n-k).$$
+$$\pi(\theta \mid x) \propto L(\theta; x)\,\pi(\theta),$$
 
-این مزدوج بودن است. میانگین پسین $(a+k)/(a+b+n)$ تحت زیان مربع خطا برآورد بیزی است و احتمال پیش‌بینی موفقیت بعدی در همان مدل نیز همین مقدار است. فاصله معتبر ۹۵٪ با احتمال پسین ۰٫۹۵ تحت مدل و پیشین تعریف می‌شود؛ مثلاً صدک‌های ۰٫۰۲۵ و ۰٫۹۷۵. CI فراوانی‌گرا معنای تکرار نمونه‌گیری دارد. حساسیت به پیشین و مدل را بررسی کن؛ پیشین را از همین داده به طور پنهانی انتخاب نکن.
+مشروط بر آنکه انتگرال نرمال‌سازی مثبت و متناهی باشد. :term[توزیع بتا]{id=beta-distribution} روی بازهٔ $(0, 1)$ با دو پارامتر شکل $a > 0$ و $b > 0$ چگالی زیر را دارد:
+
+$$f(p) = \frac{1}{B(a, b)}\, p^{a - 1}(1 - p)^{b - 1}, \qquad 0 < p < 1,$$
+
+که $B(a, b) = \int_0^1 u^{a-1}(1-u)^{b-1}\,du$ ثابت نرمال‌سازی است. امید و واریانس آن برابرند با:
+
+$$E[p] = \frac{a}{a + b}, \qquad \text{Var}(p) = \frac{ab}{(a + b)^2(a + b + 1)}.$$
+
+اگر پیشین $p \sim \text{Beta}(a, b)$ و داده شامل $k$ موفقیت در $n$ آزمون برنولی شرطاً مستقل با احتمال مشترک $p$ باشد، آنگاه بتا یک :term[پیشین مزدوج]{id=conjugate-prior} (:en[conjugate prior]) برای درستنمایی دوجمله‌ای است و پسین در همان خانواده می‌ماند:
+
+$$p \mid (k, n) \sim \text{Beta}(a + k,\; b + n - k).$$
 :::
+
+گام‌به‌گام ببین چرا ضرب چگالی بتا در درستنمایی دوجمله‌ای دوباره یک توزیع بتا می‌سازد و میانگین پسین چطور وزن‌دهی می‌شود:
+
+```derive
+id: "st9-l03-d1"
+steps:
+  - tex: "\\pi(p \\mid k) \\propto L(p; k)\\,\\pi(p) \\propto p^{k}(1 - p)^{n - k} \\cdot p^{a - 1}(1 - p)^{b - 1}"
+    note: "ضرب درستنمایی دوجمله‌ای در هستهٔ پیشین بتا و حذف ثابت‌های مستقل از p"
+  - tex: "\\pi(p \\mid k) \\propto p^{(a + k) - 1}(1 - p)^{(b + n - k) - 1}"
+    note: "جمع توان‌های p و (1-p) دقیقاً هستهٔ یک توزیع بتای تازه را می‌دهد"
+  - tex: "p \\mid k \\sim \\text{Beta}(a', b'), \\qquad a' = a + k,\\quad b' = b + n - k"
+    note: "با نرمال‌سازی توسط B(a', b')، پسین در همان خانوادهٔ بتا قرار می‌گیرد (مزدوج بودن)"
+  - tex: "E[p \\mid k] = \\frac{a + k}{a + b + n} = \\hl{\\frac{a + b}{a + b + n}\\cdot\\frac{a}{a + b} + \\frac{n}{a + b + n}\\cdot\\frac{k}{n}}"
+    note: "میانگین پسین میانگین وزن‌دار میانگین پیشین و برآورد بیشینه درستنمایی (k/n) است"
+```
+
+::::depth
+:::level[شهودی]
+می‌توانی $a$ و $b$ را به‌عنوان **شمارش‌های شبه‌پیشین** (:en[pseudo-counts]) تصور کنی: انگار پیش از شروع آزمایش، $a$ موفقیت و $b$ شکست مجازی در ذهن داشتی (با قدرت $a + b$). وقتی $n$ آزمایش واقعی انجام می‌دهی، موفقیت‌های تازه ($k$) به $a$ و شکست‌های تازه ($n - k$) به $b$ اضافه می‌شوند. اگر $n \gg a + b$ باشد، وزن داده به $1$ نزدیک می‌شود و اثر پیشین کمرنگ می‌گردد.
+:::
+:::level[دقیق]
+میانگین پسین $\dfrac{a + k}{a + b + n}$ هم برآوردگر بیزی بهینه تحت زیان مربع خطا است و هم دقیقاً **احتمال پیش‌بینی پسین** برای موفقیت در آزمایش $(n+1)$-ام در همان مدل:
+$$P(Y_{n+1} = 1 \mid k) = \int_0^1 p\,\pi(p \mid k)\,dp = E[p \mid k].$$
+یک :term[فاصله معتبر بیزی]{id=credible-interval} $95\%$ (:en[credible interval]) بازه‌ای است که تحت توزیع پسین و مدلِ مفروض، $P(p \in [L, U] \mid x) = 0.95$ (مثلاً با صدک‌های $0.025$ و $0.975$). در مقابل، :term[فاصله اطمینان]{id=confidence-interval} فراوانی‌گرا دربارهٔ نرخ پوشش یک قاعده در تکرار نمونه‌گیری سخن می‌گوید، نه احتمال شرطیِ پارامتر پس از مشاهدهٔ یک نمونهٔ ثابت. همیشه :term[تحلیل حساسیت]{id=sensitivity-analysis} نسبت به پیشین‌های معقول دیگر انجام بده و هرگز پیشین را پنهانی از روی همان دادهٔ جاری انتخاب نکن.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-پیشین Beta(2,3)، داده ۷ موفقیت از ۱۰ آزمون. پیش‌بینی موفقیت بعدی؟
+::::example[به‌روزرسانی بتا–دوجمله‌ای و مقایسه با :en[MLE]]
+باور پیشین دربارهٔ احتمال موفقیت یک حسگر را با $\text{Beta}(2, 3)$ مدل کرده‌ایم. در آزمایشی با $n = 10$ آزمون شرطاً مستقل، $k = 7$ موفقیت ثبت می‌شود. پارامترهای پسین، احتمال پیش‌بینی موفقیت بعدی و واریانس پسین را حساب کن و با برآورد :term[بیشینه درستنمایی]{id=maximum-likelihood} مقایسه کن.
 
 :::solution
-1. پارامترهای پسین a'=2+7=9 و b'=3+3=6.
-2. میانگین پسین ۹/۱۵=۰٫۶؛ MLE برابر ۰٫۷ است.
-3. واریانس پسین ۵۴/(۲۲۵×۱۶)=۰٫۰۱۵. اختلاف MLE و پسین از اطلاعات پیشین می‌آید.
+1. چون $k = 7$ موفقیت و $n - k = 3$ شکست دیده‌ایم، پارامترهای پسین با جمع مستقیم به‌دست می‌آیند:
+   $$a' = 2 + 7 = 9, \qquad b' = 3 + 3 = 6 \implies p \mid x \sim \text{Beta}(9, 6).$$
+2. میانگین پسین (که هم برآورد بیزی تحت زیان مربعی و هم احتمال پیش‌بینی موفقیت یازدهم است) برابر است با:
+   $$E[p \mid x] = \frac{9}{9 + 6} = \frac{9}{15} = 0.6.$$
+3. برآورد بیشینه درستنمایی برابر $\hat{p}_{\text{MLE}} = \dfrac{7}{10} = 0.7$ است. میانگین پسین ($0.6$) میان میانگین پیشین ($0.4$) و نسبت نمونه ($0.7$) قرار گرفته است، با وزن $\dfrac{5}{15} = \dfrac{1}{3}$ برای پیشین و $\dfrac{10}{15} = \dfrac{2}{3}$ برای داده.
+4. واریانس پسین برابر است با:
+   $$\text{Var}(p \mid x) = \frac{9 \times 6}{15^2 \times 16} = \frac{54}{225 \times 16} = \frac{54}{3600} = 0.015,$$
+   که نسبت به واریانس پیشین $\dfrac{6}{25 \times 6} = 0.04$ به شکل محسوسی کوچک‌تر شده است.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-بتا–دوجمله‌ای تنها تحت مدل مشخص معتبر است؛ وابستگی، نرخ متغیر یا داده گزینشی نیازمند مدل دیگر است. بازه معتبر را CI ننام.
+:::pitfall[خلط بازهٔ معتبر با :en[CI] و کاربرد بتا–دوجمله‌ای خارج از فرض‌های مدل]
+به‌روزرسانی سادهٔ $\text{Beta}(a + k, b + n - k)$ تنها زمانی معتبر است که آزمون‌ها شرطاً مستقل و دارای احتمال مشترک $p$ باشند؛ در حضور وابستگی میان واحدها، تغییر نرخ در طول زمان یا گردآوری گزینشی داده باید مدل مناسب‌تری ساخت. همچنین هرگز «فاصلهٔ معتبر بیزی» (:en[credible interval]) را «فاصلهٔ اطمینان» (:en[confidence interval]) ننام و پیشین را پس از دیدن داده تنظیم نکن.
 :::
 
 ## سنجش
@@ -606,8 +829,8 @@ type: "numeric"
 answer: 4
 tol: 0.000001
 tags: ["beta-distribution"]
-prompt: "پیشین Beta(1,1) و ۳ موفقیت از ۴؛ پارامتر a پسین؟"
-explain: "۱+۳."
+prompt: "اگر پیشین یکنواخت $\\text{Beta}(1, 1)$ انتخاب شود و در $4$ آزمون مستقل $3$ موفقیت ببینیم، پارامتر اول ($a'$) توزیع پسین بتا چقدر می‌شود؟"
+explain: "در مدل مزدوج بتا–دوجمله‌ای، تعداد موفقیت‌ها به پارامتر اول اضافه می‌شود: $a' = a + k = 1 + 3 = 4$."
 ```
 
 ```quiz
@@ -615,162 +838,223 @@ id: "st9-l03-q2"
 type: "tf"
 answer: true
 tags: ["beta-distribution"]
-prompt: "میانگین پسین به پیشین و داده وابسته است."
-explain: "هر دو در پارامترهای به‌روز حضور دارند."
+prompt: "در مدل بتا–دوجمله‌ای با حجم نمونهٔ متناهی، میانگین پسین هم به پارامترهای پیشین و هم به داده‌های مشاهده‌شده وابسته است."
+explain: "درست است؛ $E[p \\mid k] = \\frac{a + k}{a + b + n}$ ترکیبی وزن‌دار از میانگین پیشین و نسبت نمونه است."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ میانگین پسین بتا–دوجمله‌ای]
 ```quiz
 id: "st9-l03-q3"
 type: "numeric"
 answer: 0.5
 tol: 0.000001
 tags: ["beta-distribution"]
-prompt: "Beta(3,2) و ۲ موفقیت از ۵؛ میانگین پسین؟"
-explain: "(۳+۲)/(۳+۲+۵)=۰٫۵."
+prompt: "با توزیع پیشین $\\text{Beta}(3, 2)$ و مشاهدهٔ $2$ موفقیت در $5$ آزمون برنولی شرطاً مستقل، میانگین توزیع پسین چقدر است؟"
+explain: "پسین $\\text{Beta}(3 + 2, 2 + 3) = \\text{Beta}(5, 5)$ است؛ پس میانگین پسین برابر $\\frac{5}{5 + 5} = 0.5$ می‌شود."
 ```
 
 :::hint
-موفقیت را به a و شکست را به b اضافه کن.
+ابتدا تعداد موفقیت‌ها ($k = 2$) را به $a = 3$ و تعداد شکست‌ها ($n - k = 3$) را به $b = 2$ اضافه کن تا پارامترهای پسین به‌دست آیند.
 :::
 :::hint
-نسبت a جدید به مجموع را بگیر.
+میانگین توزیع $\text{Beta}(a', b')$ برابر $\dfrac{a'}{a' + b'}$ است.
 :::
 :::solution
-1. a'=5.
-2. b'=5.
-3. میانگین ۰٫۵.
+1. پارامتر اول پسین برابر $a' = 3 + 2 = 5$ است.
+2. پارامتر دوم پسین برابر $b' = 2 + (5 - 2) = 5$ است.
+3. بنابراین میانگین پسین برابر $\dfrac{5}{5 + 5} = 0.5$ خواهد بود.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **پسین؟** پیشین ضربدر درستنمایی، نرمال‌شده.
-- **بتا–دوجمله‌ای؟** افزودن موفقیت و شکست به دو پارامتر.
-- **بازه معتبر؟** احتمال پسین تحت مدل و پیشین.
+- استنباط بیزی با ترکیب صریح پیشین و درستنمایی، توزیع پسین پارامتر را می‌سازد و عدم‌قطعیت را به‌صورت یک توزیع احتمال کامل بیان می‌کند.
+- در زوج مزدوج بتا–دوجمله‌ای، به‌روزرسانی به جمع سادهٔ موفقیت‌ها با $a$ و شکست‌ها با $b$ تبدیل می‌شود و میانگین پسین بین میانگین پیشین و نسبت نمونه قرار می‌گیرد.
+- فاصلهٔ معتبر بیزی احتمال پسینِ پارامتر تحت مدل و پیشین است و باید در کنار تحلیل حساسیت نسبت به پیشین گزارش شود، نه به‌جای فاصلهٔ اطمینان فراوانی‌گرا.
 :::
 
 ```cards
-- {"id":"st9-l03-c1","kind":"why","q":"پسین؟","a":"پیشین ضربدر درستنمایی، نرمال‌شده."}
-- {"id":"st9-l03-c2","kind":"apply","q":"بتا–دوجمله‌ای؟","a":"افزودن موفقیت و شکست به دو پارامتر."}
-- {"id":"st9-l03-c3","kind":"apply","q":"بازه معتبر؟","a":"احتمال پسین تحت مدل و پیشین."}
+- id: "st9-l03-c1"
+  kind: "why"
+  q: "چرا توزیع بتا را پیشین مزدوج برای درستنمایی دوجمله‌ای می‌نامند؟"
+  a: "چون حاصل‌ضرب هستهٔ بتا $p^{a-1}(1-p)^{b-1}$ در درستنمایی $p^k(1-p)^{n-k}$ دوباره هستهٔ یک توزیع بتا با پارامترهای $(a+k, b+n-k)$ می‌سازد."
+- id: "st9-l03-c2"
+  kind: "cloze"
+  q: "تحت پیشین $\\text{Beta}(a, b)$ و $k$ موفقیت در $n$ آزمون، میانگین پسین برابر {{$\\frac{a + k}{a + b + n}$}} است که احتمال پیش‌بینی موفقیت بعدی نیز هست."
+- id: "st9-l03-c3"
+  kind: "apply"
+  q: "تفاوت اصلی تفسیر فاصلهٔ معتبر $95\\%$ بیزی با فاصلهٔ اطمینان $95\\%$ فراوانی‌گرا چیست؟"
+  a: "فاصلهٔ معتبر می‌گوید تحت مدل و پیشین مفروض، احتمال پسین قرار گرفتن پارامتر در این بازه $0.95$ است؛ فاصلهٔ اطمینان از نرخ پوشش رویه در تکرار نمونه‌گیری سخن می‌گوید."
 ```
 
 @@@ en
 title: "Beta distribution and Bayesian inference"
-summary: "Derive the beta-binomial posterior. Distinguish credible and confidence intervals."
-objectives: ["Derive the beta-binomial posterior.","Distinguish credible and confidence intervals."]
+summary: "Derive the beta-binomial conjugate posterior step by step and distinguish Bayesian credible intervals from frequentist confidence intervals."
+objectives:
+  - "Derive the beta-binomial conjugate update rule from prior and likelihood."
+  - "Compute and interpret the posterior mean as a weighted average of prior mean and sample proportion."
+  - "Contrast Bayesian credible intervals with frequentist confidence intervals and explain why prior sensitivity checks are essential."
 @@@
 ## Predict
 
-Failure probability is unknown. After ten trials, how can prior information and data be combined explicitly?
+The failure rate of a newly designed component is unknown, though experience with earlier revisions suggests something near $0.4$. After testing $10$ new units and observing $7$ successes, how do you combine prior information with fresh data explicitly? And does an interval holding $95\%$ posterior probability mean the same thing as a frequentist $95\%$ confidence interval?
 
-:::predict
+:::predict[Does a Bayesian credible interval guarantee frequentist coverage?]
 ```quiz
 id: "st9-l03-p1"
-prompt: "A Bayesian credible interval necessarily has nominal frequentist coverage."
-explain: "Interpretation and guarantees depend on framework and model."
+prompt: "A $95\\%$ Bayesian credible interval necessarily achieves nominal $95\\%$ frequentist coverage under repeated sampling."
+explain: "False: a credible interval expresses posterior probability given the data, model, and prior, whereas frequentist coverage is a repeated-sampling property of an estimator rule."
 ```
 
 :::reveal
-Interpretation and guarantees depend on framework and model.
+Bayesian inference models an unknown parameter with a probability distribution and updates it using observed data. Because the resulting credible interval conditions on the specific dataset and chosen prior, its interpretation and guarantees differ fundamentally from repeated-sampling confidence coverage.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Prior Beta(2,3) and posterior Beta(9,6) after seven of ten successes; both densities integrate to one.
+:::intuition[How data shifts and sharpens the prior density]
+Before testing, the :term[prior distribution]{id=prior-distribution} $\text{Beta}(2, 3)$ is wide and centered at $0.4$, reflecting substantial uncertainty about $p$. Observing $7$ successes in $10$ trials (sample proportion $0.7$) moves the curve to the :term[posterior distribution]{id=posterior-distribution} $\text{Beta}(9, 6)$ in two simultaneous ways: the center pulls rightward to $0.6$ (between $0.4$ and $0.7$), and the peak narrows and rises as new information shrinks uncertainty.
 :::
 
 :::stage
 ```widget plot
 id: "st9-l03-s1"
-caption: "Prior Beta(2,3) and posterior Beta(9,6) after seven of ten successes; both densities integrate to one."
-alt: "Prior Beta(2,3) and posterior Beta(9,6) after seven of ten successes; both densities integrate to one."
+fns:
+  - { label: "Prior Beta(2,3)" }
+  - { label: "Posterior Beta(9,6)" }
+caption: "Adding $7$ successes and $3$ failures updates $\\text{Beta}(2, 3)$ to the narrower $\\text{Beta}(9, 6)$ curve; the shaded region $[0.351, 0.823]$ marks the equal-tailed $95\\%$ posterior credible interval."
+alt: "Two Beta density curves on [0, 1]: the wider prior Beta(2,3) centered at 0.4 and the taller, sharper posterior Beta(9,6) centered at 0.6 with its 95% credible interval shaded under the posterior."
 ```
-
 :::
+
+Explore the update live: set prior shapes $a =$ :num[2]{#a0 min=1 max=20 step=1} and $b =$ :num[3]{#b0 min=1 max=20 step=1} (prior mean :out{e="a0/(a0+b0)" digits=3}), then observe $k =$ :num[7]{#ks min=1 max=30 step=1} successes and $n - k =$ :num[3]{#kf min=0 max=30 step=1} failures (sample proportion :out{e="ks/(ks+kf)" digits=3}). The posterior mean updates to :out{e="(a0+ks)/(a0+b0+ks+kf)" digits=3} with posterior variance :out{e="(a0+ks)*(b0+kf)/((a0+b0+ks+kf)^2*(a0+b0+ks+kf+1))" digits=4}. Watch the posterior mean track the sample proportion ever more closely as total trials grow.
 
 ## Definition and method
 
-:::definition
-Bayesian inference combines prior $\pi(\theta)$ with likelihood $L(\theta;x)$ by $\pi(\theta\mid x)\propto L(\theta;x)\pi(\theta)$; normalization must be finite and positive. Beta on (0,1) with a,b>0 has density $f(p)=p^{a-1}(1-p)^{b-1}/B(a,b)$, where B normalizes. Mean a/(a+b), variance $ab/[(a+b)^2(a+b+1)]$. With Beta(a,b) prior and n conditionally independent Bernoulli trials given common p, k successes give likelihood proportional to $p^k(1-p)^{n-k}$. Multiplying powers and normalizing yields:
+:::definition[Beta distribution and Bayesian updating]
+By :term[Bayes rule]{id=bayes-rule}, Bayesian inference combines a :term[prior distribution]{id=prior-distribution} $\pi(\theta)$ with the :term[likelihood function]{id=likelihood-function} $L(\theta; x)$ to obtain the :term[posterior distribution]{id=posterior-distribution}:
 
-$$p\mid x\sim Beta(a+k,b+n-k).$$
+$$\pi(\theta \mid x) \propto L(\theta; x)\,\pi(\theta),$$
 
-This is conjugacy. Posterior mean $(a+k)/(a+b+n)$ is the Bayes estimator under squared loss and also the next-success predictive probability under the same model. A 95% credible interval has posterior probability 0.95 under model and prior, e.g. 0.025 and 0.975 quantiles. Frequentist CI concerns repeated-sampling coverage. Check prior and model sensitivity; do not secretly choose prior from the same observations.
+provided the normalizing integral is positive and finite. The :term[Beta distribution]{id=beta-distribution} on $(0, 1)$ with positive shapes $a, b > 0$ has density
+
+$$f(p) = \frac{1}{B(a, b)}\, p^{a - 1}(1 - p)^{b - 1}, \qquad 0 < p < 1,$$
+
+where $B(a, b) = \int_0^1 u^{a-1}(1-u)^{b-1}\,du$ ensures unit area. Its mean and variance are
+
+$$E[p] = \frac{a}{a + b}, \qquad \text{Var}(p) = \frac{ab}{(a + b)^2(a + b + 1)}.$$
+
+With a $\text{Beta}(a, b)$ prior and $k$ successes in $n$ conditionally independent Bernoulli trials given $p$, the Beta family forms a :term[conjugate prior]{id=conjugate-prior} for the binomial likelihood, keeping the posterior inside the same family:
+
+$$p \mid (k, n) \sim \text{Beta}(a + k,\; b + n - k).$$
 :::
+
+Step through why multiplying the Beta prior by the binomial likelihood stays inside the Beta family and produces a weighted-average mean:
+
+```derive
+id: "st9-l03-d1"
+steps:
+  - tex: "\\pi(p \\mid k) \\propto L(p; k)\\,\\pi(p) \\propto p^{k}(1 - p)^{n - k} \\cdot p^{a - 1}(1 - p)^{b - 1}"
+    note: "Multiply the binomial likelihood by the Beta prior kernel, dropping constants independent of p"
+  - tex: "\\pi(p \\mid k) \\propto p^{(a + k) - 1}(1 - p)^{(b + n - k) - 1}"
+    note: "Combine powers of p and (1 - p) to reveal a new Beta kernel"
+  - tex: "p \\mid k \\sim \\text{Beta}(a', b'), \\qquad a' = a + k,\\quad b' = b + n - k"
+    note: "Normalizing by B(a', b') confirms conjugacy: posterior stays Beta"
+  - tex: "E[p \\mid k] = \\frac{a + k}{a + b + n} = \\hl{\\frac{a + b}{a + b + n}\\cdot\\frac{a}{a + b} + \\frac{n}{a + b + n}\\cdot\\frac{k}{n}}"
+    note: "Posterior mean is a precision-weighted average of the prior mean and the MLE k/n"
+```
+
+::::depth
+:::level[Intuitive]
+Think of $a$ and $b$ as **prior pseudo-counts**: acting as if you brought $a$ virtual successes and $b$ virtual failures (effective prior sample size $a + b$) before running the experiment. Each real success adds $1$ to $a$ and each real failure adds $1$ to $b$. Once $n \gg a + b$, the data weight approaches $1$ and overwhelms the prior.
+:::
+:::level[Rigorous]
+The posterior mean $\dfrac{a + k}{a + b + n}$ is both the Bayes estimator minimizing posterior expected squared error and the exact **posterior predictive probability** that the next trial succeeds under the same model:
+$$P(Y_{n+1} = 1 \mid k) = \int_0^1 p\,\pi(p \mid k)\,dp = E[p \mid k].$$
+A $95\%$ :term[credible interval]{id=credible-interval} satisfies $P(p \in [L, U] \mid x) = 0.95$ under the posterior (for instance, its $0.025$ and $0.975$ quantiles). By contrast, a frequentist :term[confidence interval]{id=confidence-interval} characterizes the long-run coverage rate of a sampling procedure across repeated experiments. Always run a :term[sensitivity analysis]{id=sensitivity-analysis} across reasonable alternative priors, and never peek at the data to craft your prior after the fact.
+:::
+::::
 
 ## Worked example
 
-::::example
-Prior Beta(2,3), data 7 successes in 10 trials. Next-success predictive probability?
+::::example[Beta-binomial updating versus the MLE]
+A $\text{Beta}(2, 3)$ prior represents our initial belief about a sensor's success probability. Testing $n = 10$ conditionally independent units yields $k = 7$ successes. Compute the posterior distribution, next-success predictive probability, and posterior variance, and compare with :term[maximum likelihood estimation]{id=maximum-likelihood}.
 
 :::solution
-1. Posterior a'=2+7=9 and b'=3+3=6.
-2. Posterior mean 9/15=0.6; MLE is 0.7.
-3. Posterior variance 54/(225×16)=0.015. The prior explains the difference from MLE.
+1. Add $k = 7$ successes to $a = 2$ and $n - k = 3$ failures to $b = 3$:
+   $$a' = 2 + 7 = 9, \qquad b' = 3 + 3 = 6 \implies p \mid x \sim \text{Beta}(9, 6).$$
+2. The posterior mean—and the predictive probability of success on trial $11$—is
+   $$E[p \mid x] = \frac{9}{9 + 6} = \frac{9}{15} = 0.6.$$
+3. The MLE is $\hat{p}_{\text{MLE}} = \dfrac{7}{10} = 0.7$. Because the prior carried weight $\dfrac{5}{15} = \dfrac{1}{3}$ centered at $0.4$ and the data carried weight $\dfrac{10}{15} = \dfrac{2}{3}$ at $0.7$, the posterior mean settles at $0.6$.
+4. The posterior variance drops to
+   $$\text{Var}(p \mid x) = \frac{9 \times 6}{15^2 \times 16} = \frac{54}{3600} = 0.015,$$
+   down noticeably from the prior variance of $\dfrac{2 \times 3}{5^2 \times 6} = 0.04$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Beta-binomial updating is model-specific; dependence, changing probabilities or selective data need other models. Do not label credible intervals as CIs.
+:::pitfall[Relabeling credible intervals as CIs or ignoring model assumptions]
+The tidy $\text{Beta}(a + k, b + n - k)$ rule depends strictly on conditionally independent Bernoulli trials with a shared probability $p$; correlated units, drifting rates, or selective stopping require a different likelihood. Never call a Bayesian credible interval a confidence interval, and never tune a prior secretly from the same data you analyze.
 :::
 
 ## Check
 
 ```quiz
 id: "st9-l03-q1"
-prompt: "Beta(1,1) prior, 3 of 4 successes; posterior a?"
-explain: "1+3."
+prompt: "Starting from a uniform $\\text{Beta}(1, 1)$ prior and observing $3$ successes in $4$ independent trials, what is the updated posterior shape parameter $a'$?"
+explain: "Conjugate beta-binomial updating adds observed successes directly to the first shape parameter: $a' = a + k = 1 + 3 = 4$."
 ```
 
 ```quiz
 id: "st9-l03-q2"
-prompt: "Posterior mean depends on prior and data."
-explain: "Both enter updated parameters."
+prompt: "In a beta-binomial model with a finite sample, the posterior mean depends on both the prior parameters and the observed data."
+explain: "True: $E[p \\mid k] = \\frac{a + k}{a + b + n}$ combines prior pseudo-counts $(a, b)$ with observed counts $(k, n - k)$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing a beta-binomial posterior mean]
 ```quiz
 id: "st9-l03-q3"
-prompt: "Beta(3,2) and 2 successes in 5; posterior mean?"
-explain: "(3+2)/(3+2+5)=0.5."
+prompt: "Given a $\\text{Beta}(3, 2)$ prior and $2$ successes in $5$ conditionally independent trials, what is the posterior mean?"
+explain: "Updating yields $\\text{Beta}(3 + 2, 2 + 3) = \\text{Beta}(5, 5)$, whose mean is $\\frac{5}{5 + 5} = 0.5$."
 ```
 
 :::hint
-Add successes to a and failures to b.
+Add observed successes ($k = 2$) to $a = 3$ and observed failures ($n - k = 3$) to $b = 2$.
 :::
 :::hint
-Divide updated a by total.
+The mean of $\text{Beta}(a', b')$ is $\dfrac{a'}{a' + b'}$.
 :::
 :::solution
-1. a'=5.
-2. b'=5.
-3. Mean 0.5.
+1. Updated first shape: $a' = 3 + 2 = 5$.
+2. Updated second shape: $b' = 2 + (5 - 2) = 5$.
+3. Posterior mean: $\dfrac{5}{5 + 5} = 0.5$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Posterior?** Prior times likelihood, normalized.
-- **Beta-binomial?** Add successes and failures to shapes.
-- **Credible interval?** Posterior probability under model and prior.
+- Bayesian inference combines a prior distribution with a likelihood to produce a full posterior distribution over the unknown parameter.
+- Under beta-binomial conjugacy, updating reduces to adding successes to $a$ and failures to $b$, yielding a posterior mean that blends the prior mean and sample proportion.
+- Credible intervals express posterior probability under the assumed model and prior and should be paired with prior sensitivity checks rather than confused with frequentist CIs.
 :::
 
 ```cards
-- {"id":"st9-l03-c1","q":"Posterior?","a":"Prior times likelihood, normalized."}
-- {"id":"st9-l03-c2","q":"Beta-binomial?","a":"Add successes and failures to shapes."}
-- {"id":"st9-l03-c3","q":"Credible interval?","a":"Posterior probability under model and prior."}
+- id: "st9-l03-c1"
+  q: "Why is the Beta family called a conjugate prior for the binomial likelihood?"
+  a: "Multiplying the Beta kernel $p^{a-1}(1-p)^{b-1}$ by the binomial likelihood $p^k(1-p)^{n-k}$ yields another Beta kernel with updated parameters $(a+k, b+n-k)$."
+- id: "st9-l03-c2"
+  q: "With a $\\text{Beta}(a, b)$ prior and $k$ successes in $n$ trials, the posterior mean equals {{$\\frac{a + k}{a + b + n}$}}, which is also the predictive probability of the next success."
+- id: "st9-l03-c3"
+  q: "How does a $95\\%$ Bayesian credible interval differ from a $95\\%$ frequentist confidence interval?"
+  a: "A credible interval states $0.95$ posterior probability for the parameter under the model and prior; a confidence interval refers to long-run coverage across repeated samples."
 ```
 
 @@@ lesson
@@ -783,76 +1067,114 @@ requires: ["likelihood","multiple-linear-regression","prediction-vs-inference"]
 @@@
 @@@ fa
 title: "رگرسیون لجستیک دودویی"
-summary: "احتمال، odds و logit را تبدیل کن. ضریب لجستیک و تابع زیان را به درستنمایی مرتبط کن."
-objectives: ["احتمال، odds و logit را تبدیل کن.","ضریب لجستیک و تابع زیان را به درستنمایی مرتبط کن."]
+summary: "احتمال، شانس (:en[odds]) و لوجیت را به هم تبدیل کن و تفسیر ضرایب لجستیک و تابع زیان آنتروپی متقاطع را به بیشینه درستنمایی پیوند بده."
+objectives:
+  - "احتمال $p$، شانس $p/(1-p)$ و لوجیت $\\log(p/(1-p))$ را به یکدیگر تبدیل کنی و تابع سیگموید را استخراج کنی."
+  - "ضریب $\\beta_1$ را بر حسب تغییر لگاریتم شانس و نسبت شانس ($e^{\\beta_1}$) تفسیر کنی و آن را از نسبت خطر تفکیک کنی."
+  - "رابطهٔ آنتروپی متقاطع دودویی با منفی لگاریتم درستنمایی برنولی و نکات ارزیابی مانند کالیبراسیون و جدایی کامل را بیان کنی."
 @@@
 ## پیش‌بینی
 
-برای پیش‌بینی خرابی صفر یا یک، خط مستقیم می‌تواند احتمال منفی یا بیشتر از یک بدهد. چگونه مدل را در محدوده احتمال نگه داریم؟
+می‌خواهی احتمال خرابی یک قطعه (پاسخ دودویی $Y \in \{0, 1\}$) را بر حسب دما $x$ پیش‌بینی کنی. اگر یک خط مستقیم $\beta_0 + \beta_1 x$ برازش دهی، به‌سادگی به احتمال‌های منفی یا بزرگ‌تر از $1$ می‌رسی! پس به‌جای خودِ احتمال، تبدیلِ لگاریتم شانس (:en[log-odds]) را خطی مدل می‌کنیم. آیا در چنین مدلی، یک واحد افزایش در $x$ همیشه احتمال $p$ را به یک مقدار ثابت تغییر می‌دهد؟
 
-:::predict
+:::predict[آیا ضریب لجستیک برابر تغییر ثابتِ احتمال است؟]
 ```quiz
 id: "st9-l04-p1"
 type: "tf"
 answer: false
 tags: ["logistic-regression"]
-prompt: "ضریب لجستیک برابر تغییر ثابت احتمال در هر واحد x است."
-explain: "ضریب تغییر log-odds است، نه تغییر ثابت احتمال."
+prompt: "در رگرسیون لجستیک ساده، ضریب $\\beta_1$ برابر تغییر ثابت احتمال $p(x)$ به ازای هر واحد افزایش در $x$ است."
+explain: "خیر؛ $\\beta_1$ تغییر ثابتِ لگاریتم شانس (لوجیت) است، اما تغییر خودِ احتمال $p(x)$ به محل قرارگیری روی منحنی $S$-شکل بستگی دارد."
 ```
 
 :::reveal
-ضریب تغییر log-odds است، نه تغییر ثابت احتمال.
+در رگرسیون لجستیک، رابطهٔ خطی روی مقیاس **لگاریتم شانس** تعریف می‌شود، نه روی مقیاس احتمال. روی منحنی $S$-شکل سیگموید، همان یک واحد افزایش در $x$ نزدیک $p = 0.5$ جهش بزرگی در احتمال ایجاد می‌کند، اما نزدیک $0$ یا $1$ احتمال را بسیار اندک تغییر می‌دهد.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-سیگموید با β0=−ln3 و β1=ln3؛ احتمال در x=0،1،2 به‌ترتیب ۰٫۲۵،۰٫۵،۰٫۷۵ است.
+:::intuition[منحنی $S$-شکل سیگموید چگونه پیش‌بین را در $(0, 1)$ نگه می‌دارد؟]
+پیش‌بین خطی $\eta = \beta_0 + \beta_1 x$ می‌تواند هر عدد حقیقی از $-\infty$ تا $+\infty$ بگیرد. تابع سیگموید $p = \dfrac{1}{1 + e^{-\eta}}$ این خط بی‌کران را نرم و یکنواخت درون بازهٔ $(0, 1)$ می‌فشارد: در نقطهٔ میانی $\eta = 0$ دقیقاً $p = 0.5$ است، به سمت راست آرام به $1$ و به سمت چپ آرام به $0$ میل می‌کند. شیب `slope` ($\beta_1$) تندی گذار از $0$ به $1$ را تعیین می‌کند و جابه‌جایی `shift` نقطه‌ای است که احتمال دقیقاً از $0.5$ عبور می‌کند.
 :::
 
 :::stage
 ```widget plot
 id: "st9-l04-s1"
-fns: ["1/(1+exp(-1.09861228866811*(x-1)))"]
-x: [-3,5]
-y: [0,1]
-caption: "سیگموید با β0=−ln3 و β1=ln3؛ احتمال در x=0،1،2 به‌ترتیب ۰٫۲۵،۰٫۵،۰٫۷۵ است."
-alt: "سیگموید با β0=−ln3 و β1=ln3؛ احتمال در x=0،1،2 به‌ترتیب ۰٫۲۵،۰٫۵،۰٫۷۵ است."
+fns:
+  - { f: "1/(1+exp(-slope*(x-shift)))", label: "احتمال p(x)" }
+params: { slope: [-2.5, 2.5, 0.1, 1.1], shift: [-2, 3, 0.5, 1] }
+x: [-3, 5]
+y: [0, 1]
+points: [["shift", 0.5, "p=0.5"]]
+caption: "با تغییر `slope` (شیب $\\beta_1$) تندی منحنی و حتی جهت صعودی/نزولی آن را عوض کن، و با `shift` نقطهٔ $p = 0.5$ را روی محور افقی بلغزان؛ در تنظیم پیش‌فرض (نزدیک $\\ln 3 \\approx 1.1$ و مرکز $1$)، احتمال در $x = 0, 1, 2$ حدود $0.25, 0.5, 0.75$ است."
+alt: "منحنی S-شکل سیگموید روی بازه x در [-3, 5] و y در [0, 1] با نقطه مشخص‌شده در p=0.5 و دو اسلایدر برای تنظیم شیب و جابه‌جایی افقی."
 ```
-
 :::
+
+با ماشین‌حساب زندهٔ لجستیک، اثر پارامترها را مستقیم ببین: برای $\beta_0 =$ :num[-1.1]{#b0 min=-4 max=4 step=0.1}، $\beta_1 =$ :num[1.1]{#b1 min=-3 max=3 step=0.1} و ورودی $x =$ :num[1]{#xv min=-3 max=5 step=0.5}، پیش‌بین خطی برابر $\eta =$ :out{e="b0+b1*xv" digits=2}، شانس برابر $\text{odds} = e^{\eta} =$ :out{e="exp(b0+b1*xv)" digits=3} و احتمال پیش‌بینی‌شده برابر $p =$ :out{e="1/(1+exp(-(b0+b1*xv)))" digits=3} به‌دست می‌آید.
 
 ## تعریف و روش
 
-:::definition
-برای پاسخ دودویی و پیش‌بین x، $p(x)=P(Y=1\mid x)$ و $\eta=\beta_0+\beta_1x$. مدل logit:
+:::definition[مدل :term[رگرسیون لجستیک]{id=logistic-regression} و :term[لوجیت]{id=logit}]
+برای پاسخ دودویی $Y \in \{0, 1\}$ و پیش‌بین $x$، احتمال شرطی را $p(x) = P(Y = 1 \mid x)$ و ترکیب خطی را $\eta = \beta_0 + \beta_1 x$ می‌نامیم. شانس (:en[odds]) برابر $\dfrac{p}{1 - p}$ است و :term[لوجیت]{id=logit} (لگاریتم طبیعی شانس) به صورت خطی مدل می‌شود:
 
-$$\log\frac{p}{1-p}=\eta,\quad p=\frac1{1+e^{-\eta}}.$$
+$$\text{logit}\bigl(p(x)\bigr) = \log\frac{p(x)}{1 - p(x)} = \eta = \beta_0 + \beta_1 x \iff p(x) = \frac{1}{1 + e^{-\eta}}.$$
 
-odds برابر p/(1−p) است. با افزایش یک واحد x، odds در $e^{\beta_1}$ ضرب می‌شود؛ در مدل چند پیش‌بین با ثابت نگه داشتن دیگران. odds ratio با risk ratio و اثر علّی یکسان نیست. برای پاسخ‌های مستقل شرطی، منفی لگاریتم درستنمایی:
-
-$$-\ell=-\sum_i[y_i\log p_i+(1-y_i)\log(1-p_i)].$$
-
-تقسیم بر n زیان میانگین binary cross-entropy است؛ بهینه‌سازی معمولاً عددی انجام می‌شود. در جدایی کامل، MLE متناهی معمول ممکن است وجود نداشته باشد؛ روش منظم‌شده یا مدل دیگر را بررسی کن. logit خطی فرض می‌شود، نه احتمال خطی. برای ارزیابی، جداسازی داده، کالیبراسیون و معیار مناسب (log loss، AUC، حساسیت و ویژگی در آستانه از پیش مشخص) لازم است؛ آستانه ۰٫۵ الزام جهانی نیست.
+در این مدل، با هر یک واحد افزایش در $x$ (و ثابت نگه داشتن سایر پیش‌بین‌ها در مدل چندمتغیره)، لگاریتم شانس به اندازهٔ $\beta_1$ افزایش می‌یابد و خودِ شانس در $e^{\beta_1}$ ضرب می‌شود؛ به $e^{\beta_1}$ :term[نسبت شانس]{id=odds-ratio} (:en[odds ratio]) می‌گوییم.
 :::
+
+چطور از تعریف لوجیت به فرمول سیگموید و تفسیر نسبت شانس می‌رسیم؟ هر گام را دنبال کن:
+
+```derive
+id: "st9-l04-d1"
+steps:
+  - tex: "\\log\\frac{p(x)}{1 - p(x)} = \\eta = \\beta_0 + \\beta_1 x"
+    note: "فرض خطی بودن لوجیت (لگاریتم طبیعی شانس)"
+  - tex: "\\frac{p(x)}{1 - p(x)} = e^{\\eta}"
+    note: "گرفتن نمایی از دو طرف، شانس را مستقیماً به صورت نمایی از پیش‌بین خطی می‌دهد"
+  - tex: "p(x) = e^{\\eta}\\bigl(1 - p(x)\\bigr) \\implies p(x) = \\frac{e^{\\eta}}{1 + e^{\\eta}} = \\hl{\\frac{1}{1 + e^{-\\eta}}}"
+    note: "حل معادله بر حسب p(x) تابع سیگموید را تولید می‌کند که همواره در (0, 1) است"
+  - tex: "\\frac{\\text{odds}(x + 1)}{\\text{odds}(x)} = \\frac{e^{\\beta_0 + \\beta_1(x + 1)}}{e^{\\beta_0 + \\beta_1 x}} = \\hl{e^{\\beta_1}}"
+    note: "یک واحد افزایش در x، شانس را دقیقاً در e به توان β1 ضرب می‌کند (نسبت شانس)"
+```
+
+:::definition[برآورد پارامترها و :term[آنتروپی متقاطع دودویی]{id=binary-cross-entropy}]
+برای مشاهده‌های شرطاً مستقل :term[برنولی]{id=bernoulli} با $y_i \in \{0, 1\}$ و احتمال مدل $p_i = p(x_i)$، منفی :term[لگاریتم درستنمایی]{id=log-likelihood} برابر است با:
+
+$$-\ell(\beta_0, \beta_1) = -\sum_{i=1}^{n} \Bigl[ y_i \log p_i + (1 - y_i)\log(1 - p_i) \Bigr].$$
+
+تقسیم این مقدار بر $n$ دقیقاً تابع زیان میانگین :term[آنتروپی متقاطع دودویی]{id=binary-cross-entropy} (:en[binary cross-entropy] یا :en[log loss]) است. بنابراین کمینه‌سازی زیان :en[BCE] در یادگیری ماشین دقیقاً معادل :term[بیشینه درستنمایی]{id=maximum-likelihood} در آمار است. چون معادلات مشتق صفر شکل بسته ندارند، برآوردگرها با روش‌های بهینه‌سازی عددی (مثل نیوتن–رافسون یا گرادیان) پیدا می‌شوند.
+:::
+
+::::depth
+:::level[شهودی]
+**نسبت شانس (:en[odds ratio]) را با نسبت احتمال یا نسبت خطر (:en[risk ratio]) یکی ندان!** برای مثال، اگر احتمال از $0.25$ به $0.50$ برسد، احتمال $2$ برابر شده (نسبت خطر $2$)، اما شانس از $1/3$ به $1$ رسیده یعنی $3$ برابر شده (نسبت شانس $3$). این دو عدد تنها زمانی نزدیک به هم‌اند که رویداد در هر دو گروه بسیار نادر باشد ($p \ll 1$).
+:::
+:::level[دقیق]
+مشتق احتمال نسبت به $x$ برابر $\dfrac{dp}{dx} = \beta_1\,p(x)\bigl(1 - p(x)\bigr)$ است؛ پس اثر حاشیه‌ای روی احتمال در $p = 0.5$ بیشینه ($\beta_1/4$) و در دم‌ها نزدیک صفر است. دو نکتهٔ فنی مهم در عمل:
+- **جدایی کامل (:en[complete separation]):** اگر یک آستانهٔ خطی داده‌های $y = 0$ و $y = 1$ را بدون هیچ خطایی جدا کند، درستنمایی با میل کردن $|\beta_1| \to \infty$ پیوسته بالا می‌رود و برآوردگر بیشینه درستنمایی متناهی وجود ندارد؛ در این حالت از روش‌های منظم‌شده (:en[regularized]) یا مدل جایگزین استفاده کن.
+- **ارزیابی و آستانه:** برای ارزیابی روی :term[مجموعه آزمون]{id=test-set} جدا، کالیبراسیون (:en[calibration])، زیان لگاریتمی، :en[AUC] و حساسیت/ویژگی را در آستانه‌ای از پیش تعیین‌شده گزارش کن؛ آستانهٔ $0.5$ یک قانون جهانی نیست و باید با هزینهٔ خطاهای دو نوع هماهنگ شود.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-مدل فرضی $\eta=-\ln3+x\ln3$. احتمال خرابی و odds در x=0 و x=1؟
+::::example[تبدیل لوجیت، شانس، احتمال و مقایسهٔ نسبت شانس با نسبت خطر]
+در یک مدل فرضی برای احتمال خرابی بر حسب سطح تنش $x$ داریم: $\eta(x) = -\ln 3 + x \ln 3$. شانس و احتمال خرابی را در $x = 0$ و $x = 1$ محاسبه کن و نسبت شانس را با نسبت احتمال‌ها مقایسه کن.
 
 :::solution
-1. x=0: odds=1/3 و p=1/4.
-2. x=1: odds=1 و p=1/2.
-3. نسبت odds برابر ۳؛ نسبت احتمال‌ها ۲ است. این‌ها یک معیار نیستند.
+1. در $x = 0$، پیش‌بین خطی برابر $\eta(0) = -\ln 3$ است. پس شانس برابر $\text{odds}(0) = e^{-\ln 3} = \dfrac{1}{3}$ و احتمال برابر $p(0) = \dfrac{\text{odds}}{1 + \text{odds}} = \dfrac{1/3}{4/3} = \dfrac{1}{4} = 0.25$ می‌شود.
+2. در $x = 1$، داریم $\eta(1) = -\ln 3 + \ln 3 = 0$. پس $\text{odds}(1) = e^0 = 1$ و $p(1) = \dfrac{1}{1 + 1} = \dfrac{1}{2} = 0.5$.
+3. نسبت شانس برای یک واحد افزایش در $x$ برابر $\dfrac{\text{odds}(1)}{\text{odds}(0)} = \dfrac{1}{1/3} = 3$ است (دقیقاً برابر $e^{\beta_1} = e^{\ln 3} = 3$).
+4. اما نسبت احتمال‌ها (نسبت خطر) برابر $\dfrac{p(1)}{p(0)} = \dfrac{0.5}{0.25} = 2$ است. این مثال روشن می‌کند که نسبت شانس ($3$) و نسبت احتمال ($2$) یک کمیت نیستند و هیچ‌یک به‌تنهایی اثر علّی را ثابت نمی‌کند.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-ضریب یا AUC بالا کالیبراسیون خوب را تضمین نمی‌کند. داده‌های یک فرد را میان آموزش و آزمون پخش نکن.
+:::pitfall[اتکا به :en[AUC] بدون بررسی کالیبراسیون و نشت داده در سطح فرد]
+بزرگ بودن ضریب $\beta_1$ یا بالا بودن :en[AUC] تنها توان رتبه‌بندی مدل را نشان می‌دهد و تضمین نمی‌کند احتمال‌های پیش‌بینی‌شده کالیبره باشند (مثلاً احتمال پیش‌بینی‌شدهٔ $0.8$ واقعاً در $80\%$ موارد رخ دهد). همچنین هنگام تفکیک آموزش و آزمون، اگر از یک فرد یا دستگاه چند ثبت داری، هرگز ثبت‌های یک واحد را میان آموزش و آزمون پخش نکن تا دچار نشت اطلاعات نشوی.
 :::
 
 ## سنجش
@@ -863,8 +1185,8 @@ type: "numeric"
 answer: 4
 tol: 0.000001
 tags: ["logistic-regression"]
-prompt: "اگر p=0.8، odds؟"
-explain: "۰٫۸/۰٫۲."
+prompt: "اگر احتمال وقوع یک پیشامد برابر $p = 0.8$ باشد، مقدار شانس (odds) آن چقدر است؟"
+explain: "شانس برابر نسبت احتمال وقوع به احتمال عدم وقوع است: $\\frac{p}{1 - p} = \\frac{0.8}{0.2} = 4$."
 ```
 
 ```quiz
@@ -872,166 +1194,216 @@ id: "st9-l04-q2"
 type: "tf"
 answer: true
 tags: ["logistic-regression"]
-prompt: "اگر β=0، odds ratio برای یک واحد تغییر ۱ است."
-explain: "exp(0)=1."
+prompt: "در رگرسیون لجستیک، اگر ضریب یک پیش‌بین برابر $\\beta_1 = 0$ باشد، نسبت شانس به ازای یک واحد افزایش در آن پیش‌بین دقیقاً برابر $1$ است."
+explain: "درست است؛ نسبت شانس یک‌واحدی برابر $e^{\\beta_1} = e^0 = 1$ است، یعنی شانس بدون تغییر می‌ماند."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ زیان آنتروپی متقاطع برای یک مشاهده]
 ```quiz
 id: "st9-l04-q3"
 type: "numeric"
 answer: 0.693147
 tol: 0.000001
 tags: ["logistic-regression"]
-prompt: "اگر η=0 و y=1، زیان یک مشاهده با لگاریتم طبیعی تا ۶ رقم؟"
-explain: "−ln(0.5)=ln2."
+prompt: "اگر برای یک مشاهده پیش‌بین خطی مدل برابر $\\eta = 0$ و برچسب واقعی $y = 1$ باشد، زیان آنتروپی متقاطع دودویی آن مشاهده با لگاریتم طبیعی تا شش رقم اعشار چقدر است؟"
+explain: "در $\\eta = 0$ احتمال برابر $p = 0.5$ است و برای $y = 1$ زیان برابر $-\\ln(0.5) = \\ln 2 \\approx 0.693147$ می‌شود."
 ```
 
 :::hint
-ابتدا p=0.5.
+ابتدا از رابطهٔ سیگموید $p = \dfrac{1}{1 + e^{-\eta}}$ مقدار احتمال را برای $\eta = 0$ پیدا کن.
 :::
 :::hint
-چون y=1، فقط جمله −ln p باقی می‌ماند.
+چون $y = 1$ است، جملهٔ دوم در $-\bigl[y\ln p + (1 - y)\ln(1 - p)\bigr]$ صفر می‌شود و فقط $-\ln p$ باقی می‌ماند.
 :::
 :::solution
-1. p=1/(1+1).
-2. زیان −ln(1/2).
-3. تقریب ۰٫۶۹۳۱۴۷.
+1. برای $\eta = 0$ داریم $p = \dfrac{1}{1 + e^0} = \dfrac{1}{2} = 0.5$.
+2. با جایگذاری $y = 1$ در تابع زیان، مقدار زیان برابر $-\ln(0.5) = \ln 2$ می‌شود.
+3. مقدار عددی $\ln 2$ تا شش رقم اعشار برابر $0.693147$ است (این همان زیانِ مرجع یک پیش‌بینی کاملاً بی‌اطلاع با احتمال $50/50$ است).
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **logit؟** log(p/(1−p)).
-- **ضریب؟** تغییر log-odds.
-- **زیان BCE؟** میانگین منفی log-likelihood برنولی.
+- رگرسیون لجستیک به‌جای مدل کردن خطیِ احتمال، لوجیت $\log\dfrac{p}{1 - p}$ را خطی فرض می‌کند و با تابع سیگموید خروجی را درون $(0, 1)$ نگه می‌دارد.
+- ضریب $\beta_1$ تغییر ثابتِ لگاریتم شانس است و $e^{\beta_1}$ نسبت شانس را می‌دهد که با نسبت خطر و اثر علّی تفاوت دارد.
+- کمینه‌سازی آنتروپی متقاطع دودویی دقیقاً همان بیشینه‌سازی درستنمایی برنولی است؛ ارزیابی معتبر نیازمند تفکیک بدون نشت، بررسی کالیبراسیون و انتخاب آستانهٔ متناسب با مسئله است.
 :::
 
 ```cards
-- {"id":"st9-l04-c1","kind":"why","q":"logit؟","a":"log(p/(1−p))."}
-- {"id":"st9-l04-c2","kind":"apply","q":"ضریب؟","a":"تغییر log-odds."}
-- {"id":"st9-l04-c3","kind":"apply","q":"زیان BCE؟","a":"میانگین منفی log-likelihood برنولی."}
+- id: "st9-l04-c1"
+  kind: "why"
+  q: "چرا در رگرسیون لجستیک به‌جای خود احتمال $p(x)$، تابع لوجیت آن را خطی مدل می‌کنیم؟"
+  a: "چون خط مستقیم می‌تواند مقدارهای منفی یا بزرگ‌تر از $1$ بدهد، اما لوجیت بازهٔ $(0, 1)$ را به کل محور حقیقی $(-\\infty, +\\infty)$ می‌نگارد و وارون آن (سیگموید) همیشه احتمال معتبر می‌دهد."
+- id: "st9-l04-c2"
+  kind: "cloze"
+  q: "در رگرسیون لجستیک، یک واحد افزایش در پیش‌بین $x$ شانس (odds) را در {{$e^{\\beta_1}$}} ضرب می‌کند که نسبت شانس نامیده می‌شود."
+- id: "st9-l04-c3"
+  kind: "apply"
+  q: "رابطهٔ تابع زیان آنتروپی متقاطع دودویی (BCE) با استنباط آماری چیست؟"
+  a: "زیان میانگین BCE دقیقاً برابر منفی لگاریتم درستنمایی برنولی تقسیم بر $n$ است، پس کمینه‌سازی آن همان بیشینه درستنمایی است."
 ```
 
 @@@ en
 title: "Binary logistic regression"
-summary: "Convert probability, odds and logit. Relate logistic coefficients and loss to likelihood."
-objectives: ["Convert probability, odds and logit.","Relate logistic coefficients and loss to likelihood."]
+summary: "Convert fluently among probability, odds, and logit, and connect logistic coefficients and cross-entropy loss directly to maximum likelihood."
+objectives:
+  - "Convert between probability $p$, odds $p/(1-p)$, and logit $\\log(p/(1-p))$ and derive the sigmoid inverse."
+  - "Interpret $\\beta_1$ on the log-odds and odds-ratio ($e^{\\beta_1}$) scales without confusing odds ratio with risk ratio."
+  - "Connect binary cross-entropy loss to negative Bernoulli log-likelihood and recognize complete separation, calibration, and threshold choices."
 @@@
 ## Predict
 
-A straight line for binary failure prediction can yield probabilities below zero or above one. How can we keep predictions in the probability range?
+Suppose you want to predict whether a component fails ($Y \in \{0, 1\}$) from operating temperature $x$. Fitting a straight line $\beta_0 + \beta_1 x$ directly to probability quickly overshoots below $0$ or above $1$. Modeling the log-odds linearly solves that boundary problem—but once you do, does a one-unit jump in $x$ still shift the probability $p(x)$ by a constant amount?
 
-:::predict
+:::predict[Does a logistic coefficient represent a constant probability shift?]
 ```quiz
 id: "st9-l04-p1"
-prompt: "A logistic coefficient is the constant probability change per unit x."
-explain: "The coefficient changes log-odds, not probability by a constant amount."
+prompt: "In simple logistic regression, the slope $\\beta_1$ equals the constant change in probability $p(x)$ for every one-unit increase in $x$."
+explain: "False: $\\beta_1$ is the constant change in log-odds (logit), while the shift in probability $p(x)$ varies along the S-shaped sigmoid curve."
 ```
 
 :::reveal
-The coefficient changes log-odds, not probability by a constant amount.
+Logistic regression assumes linearity on the **log-odds** scale, never on raw probability. Along the S-shaped sigmoid curve, a one-unit increase in $x$ moves probability sharply near $p = 0.5$ yet barely nudges it near $0$ or $1$.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Sigmoid with β0=−ln3, β1=ln3; probabilities at x=0,1,2 are 0.25,0.5,0.75.
+:::intuition[How the S-shaped sigmoid keeps predictions inside $(0, 1)$]
+The linear predictor $\eta = \beta_0 + \beta_1 x$ roams freely across $(-\infty, +\infty)$. Applying the sigmoid $p = \dfrac{1}{1 + e^{-\eta}}$ maps that entire line smoothly inside $(0, 1)$: crossing $p = 0.5$ right at $\eta = 0$ and flattening gently toward $0$ and $1$ in the tails. Adjusting `slope` ($\beta_1$) changes steepness—and flips direction if negative—while `shift` slides the $p = 0.5$ midpoint left or right.
 :::
 
 :::stage
 ```widget plot
 id: "st9-l04-s1"
-caption: "Sigmoid with β0=−ln3, β1=ln3; probabilities at x=0,1,2 are 0.25,0.5,0.75."
-alt: "Sigmoid with β0=−ln3, β1=ln3; probabilities at x=0,1,2 are 0.25,0.5,0.75."
+fns:
+  - { label: "Probability p(x)" }
+caption: "Move `slope` ($\\beta_1$) to control steepness or reverse direction, and drag `shift` to relocate the $p = 0.5$ inflection point; at the defaults (near $\\ln 3 \\approx 1.1$, centered at $1$), $p(x)$ passes near $0.25, 0.5, 0.75$ at $x = 0, 1, 2$."
+alt: "S-shaped sigmoid curve plotted for x in [-3, 5] and y in [0, 1] with the midpoint p=0.5 marked and interactive sliders for slope and horizontal shift."
 ```
-
 :::
+
+Test the mapping directly: with intercept $\beta_0 =$ :num[-1.1]{#b0 min=-4 max=4 step=0.1}, slope $\beta_1 =$ :num[1.1]{#b1 min=-3 max=3 step=0.1}, and input $x =$ :num[1]{#xv min=-3 max=5 step=0.5}, the linear predictor is $\eta =$ :out{e="b0+b1*xv" digits=2}, the odds equal $e^{\eta} =$ :out{e="exp(b0+b1*xv)" digits=3}, and the predicted probability is $p =$ :out{e="1/(1+exp(-(b0+b1*xv)))" digits=3}.
 
 ## Definition and method
 
-:::definition
-For binary response and predictor x, $p(x)=P(Y=1\mid x)$ and $\eta=\beta_0+\beta_1x$. Logit model:
+:::definition[:term[Logistic regression]{id=logistic-regression} and the :term[logit]{id=logit} link]
+For a binary response $Y \in \{0, 1\}$ and predictor $x$, let $p(x) = P(Y = 1 \mid x)$ and $\eta = \beta_0 + \beta_1 x$. Defining odds as $\dfrac{p}{1 - p}$, the :term[logit]{id=logit} (natural log of the odds) is modeled linearly:
 
-$$\log\frac{p}{1-p}=\eta,\quad p=\frac1{1+e^{-\eta}}.$$
+$$\text{logit}\bigl(p(x)\bigr) = \log\frac{p(x)}{1 - p(x)} = \eta = \beta_0 + \beta_1 x \iff p(x) = \frac{1}{1 + e^{-\eta}}.$$
 
-Odds are p/(1−p). A one-unit x increase multiplies odds by $e^{\beta_1}$; in multiple-predictor models holding others fixed. Odds ratio differs from risk ratio and causal effect. For conditionally independent responses, negative log likelihood:
-
-$$-\ell=-\sum_i[y_i\log p_i+(1-y_i)\log(1-p_i)].$$
-
-Dividing by n gives mean binary cross-entropy; numerical optimization is typical. Under complete separation the ordinary finite MLE may not exist; consider regularized or alternative models. Logit, not probability, is assumed linear. Evaluate with proper splitting, calibration and suitable metrics (log loss, AUC, sensitivity and specificity at a prespecified threshold); 0.5 is not a universal threshold.
+Increasing $x$ by one unit (holding other predictors fixed in multivariable models) adds $\beta_1$ to the log-odds and multiplies the odds by $e^{\beta_1}$, known as the :term[odds ratio]{id=odds-ratio}.
 :::
+
+Follow the algebraic inversion from logit to sigmoid and the one-unit odds ratio:
+
+```derive
+id: "st9-l04-d1"
+steps:
+  - tex: "\\log\\frac{p(x)}{1 - p(x)} = \\eta = \\beta_0 + \\beta_1 x"
+    note: "Start from the linear model for the natural log-odds (logit)"
+  - tex: "\\frac{p(x)}{1 - p(x)} = e^{\\eta}"
+    note: "Exponentiate both sides to express odds directly"
+  - tex: "p(x) = e^{\\eta}\\bigl(1 - p(x)\\bigr) \\implies p(x) = \\frac{e^{\\eta}}{1 + e^{\\eta}} = \\hl{\\frac{1}{1 + e^{-\\eta}}}"
+    note: "Solve for p(x) to obtain the sigmoid function bounded strictly in (0, 1)"
+  - tex: "\\frac{\\text{odds}(x + 1)}{\\text{odds}(x)} = \\frac{e^{\\beta_0 + \\beta_1(x + 1)}}{e^{\\beta_0 + \\beta_1 x}} = \\hl{e^{\\beta_1}}"
+    note: "A one-unit increase in x multiplies odds by e to the power beta_1 (the odds ratio)"
+```
+
+:::definition[Estimation via :term[binary cross-entropy]{id=binary-cross-entropy}]
+For conditionally independent :term[Bernoulli]{id=bernoulli} observations $y_i \in \{0, 1\}$ with modeled probabilities $p_i = p(x_i)$, the negative :term[log likelihood]{id=log-likelihood} is
+
+$$-\ell(\beta_0, \beta_1) = -\sum_{i=1}^{n} \Bigl[ y_i \log p_i + (1 - y_i)\log(1 - p_i) \Bigr].$$
+
+Dividing by $n$ gives mean :term[binary cross-entropy]{id=binary-cross-entropy} (log loss). Minimizing BCE in machine learning is therefore identical to :term[maximum likelihood estimation]{id=maximum-likelihood} in statistics. Because the score equations have no closed-form solution, software fits $\beta_0, \beta_1$ numerically.
+:::
+
+::::depth
+:::level[Intuitive]
+**Never treat an odds ratio as a risk ratio (ratio of probabilities).** If probability climbs from $0.25$ to $0.50$, the risk doubles (risk ratio $= 2$), whereas odds triple from $1/3$ to $1$ (odds ratio $= 3$). Odds ratios and risk ratios stay close only when the event is rare in both groups ($p \ll 1$).
+:::
+:::level[Rigorous]
+Differentiating the sigmoid gives $\dfrac{dp}{dx} = \beta_1\,p(x)\bigl(1 - p(x)\bigr)$, confirming that the marginal probability slope peaks at $p = 0.5$ (where it equals $\beta_1/4$) and vanishes in both tails. Two practical details matter when fitting and judging models:
+- **Complete separation:** when a linear boundary separates all $y = 0$ from all $y = 1$ cases with zero overlap, the likelihood increases without bound as $|\beta_1| \to \infty$ and no finite unpenalized MLE exists; switch to regularization or an alternative formulation.
+- **Evaluation and thresholds:** on a clean :term[test set]{id=test-set}, assess calibration, log loss, AUC, and sensitivity/specificity at a prespecified threshold—$0.5$ is a convenient default, never a universal rule when false positives and false negatives carry unequal costs.
+:::
+::::
 
 ## Worked example
 
-::::example
-Hypothetical model $\eta=-\ln3+x\ln3$. Fault probability and odds at x=0 and x=1?
+::::example[Converting logit, odds, and probability—and separating odds ratio from risk ratio]
+Consider a hypothetical fault model $\eta(x) = -\ln 3 + x \ln 3$. Find the odds and fault probability at $x = 0$ and $x = 1$, then compare the odds ratio with the risk ratio.
 
 :::solution
-1. x=0: odds=1/3 and p=1/4.
-2. x=1: odds=1 and p=1/2.
-3. Odds ratio 3; risk ratio 2. They are not the same measure.
+1. At $x = 0$, $\eta(0) = -\ln 3$, so $\text{odds}(0) = e^{-\ln 3} = \dfrac{1}{3}$ and $p(0) = \dfrac{1/3}{1 + 1/3} = \dfrac{1}{4} = 0.25$.
+2. At $x = 1$, $\eta(1) = -\ln 3 + \ln 3 = 0$, so $\text{odds}(1) = e^0 = 1$ and $p(1) = \dfrac{1}{1 + 1} = \dfrac{1}{2} = 0.5$.
+3. The one-unit odds ratio is $\dfrac{\text{odds}(1)}{\text{odds}(0)} = \dfrac{1}{1/3} = 3$, matching $e^{\beta_1} = e^{\ln 3} = 3$.
+4. The risk ratio is $\dfrac{p(1)}{p(0)} = \dfrac{0.5}{0.25} = 2$. These two ratios measure different scales, and neither establishes causation on its own.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-A large coefficient or AUC does not guarantee calibration. Do not split one participant's records across training and test.
+:::pitfall[Trusting AUC without calibration and leaking grouped records]
+A large slope or high AUC only measures how well scores rank positives above negatives; it does not guarantee calibrated probabilities (where predicted $0.8$ events occur roughly $80\%$ of the time). Also keep every participant's or device's repeated records on one side of the train/test split to prevent leakage.
 :::
 
 ## Check
 
 ```quiz
 id: "st9-l04-q1"
-prompt: "If p=0.8, odds?"
-explain: "0.8/0.2."
+prompt: "If an event has probability $p = 0.8$, what are its odds?"
+explain: "Odds equal the ratio of occurrence probability to non-occurrence probability: $\\frac{p}{1 - p} = \\frac{0.8}{0.2} = 4$."
 ```
 
 ```quiz
 id: "st9-l04-q2"
-prompt: "If β=0, one-unit odds ratio is 1."
-explain: "exp(0)=1."
+prompt: "In logistic regression, when a predictor has coefficient $\\beta_1 = 0$, its one-unit odds ratio equals $1$."
+explain: "True: the one-unit odds ratio is $e^{\\beta_1} = e^0 = 1$, leaving odds unchanged."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing single-observation binary cross-entropy loss]
 ```quiz
 id: "st9-l04-q3"
-prompt: "If η=0 and y=1, one-observation loss with natural logs to six decimals?"
-explain: "−ln(0.5)=ln2."
+prompt: "For a single observation with linear predictor $\\eta = 0$ and observed label $y = 1$, what is the binary cross-entropy loss using natural logarithms (to six decimal places)?"
+explain: "At $\\eta = 0$ we have $p = 0.5$, and for $y = 1$ the loss reduces to $-\\ln(0.5) = \\ln 2 \\approx 0.693147$."
 ```
 
 :::hint
-First p=0.5.
+First evaluate the sigmoid probability $p = \dfrac{1}{1 + e^{-\eta}}$ at $\eta = 0$.
 :::
 :::hint
-Since y=1, only −ln p remains.
+Because $y = 1$, the $(1 - y)\ln(1 - p)$ term drops out, leaving only $-\ln p$.
 :::
 :::solution
-1. p=1/(1+1).
-2. Loss −ln(1/2).
-3. Approximately 0.693147.
+1. At $\eta = 0$, $p = \dfrac{1}{1 + e^0} = \dfrac{1}{2} = 0.5$.
+2. Substitute $y = 1$ into the loss formula: $-\ln(0.5) = \ln 2$.
+3. Rounding to six decimal places gives $0.693147$—the baseline loss of an uninformative $50/50$ forecast.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Logit?** log(p/(1−p)).
-- **Coefficient?** Log-odds change.
-- **BCE?** Mean negative Bernoulli log likelihood.
+- Logistic regression models log-odds linearly and uses the sigmoid inverse to keep predicted probabilities strictly inside $(0, 1)$.
+- A slope $\beta_1$ gives the additive change in log-odds per unit of $x$, while $e^{\beta_1}$ gives the multiplicative odds ratio—distinct from a risk ratio or causal effect.
+- Minimizing mean binary cross-entropy is identical to maximizing Bernoulli likelihood; reliable evaluation checks calibration, group-safe splitting, and task-appropriate decision thresholds.
 :::
 
 ```cards
-- {"id":"st9-l04-c1","q":"Logit?","a":"log(p/(1−p))."}
-- {"id":"st9-l04-c2","q":"Coefficient?","a":"Log-odds change."}
-- {"id":"st9-l04-c3","q":"BCE?","a":"Mean negative Bernoulli log likelihood."}
+- id: "st9-l04-c1"
+  q: "Why does logistic regression model the logit of $p(x)$ linearly instead of $p(x)$ itself?"
+  a: "A straight line can output probabilities below $0$ or above $1$, whereas the logit maps $(0, 1)$ onto $(-\\infty, +\\infty)$ so its sigmoid inverse stays a valid probability."
+- id: "st9-l04-c2"
+  q: "In logistic regression, increasing $x$ by one unit multiplies the odds by {{$e^{\\beta_1}$}}, called the odds ratio."
+- id: "st9-l04-c3"
+  q: "How does binary cross-entropy (BCE) loss relate to maximum likelihood?"
+  a: "Mean BCE is the negative Bernoulli log-likelihood divided by $n$, so minimizing BCE produces the maximum likelihood estimates."
 ```
 
 @@@ lesson
@@ -1044,70 +1416,152 @@ requires: ["one-way-anova","experimental-design-and-planning","multiple-linear-r
 @@@
 @@@ fa
 title: "ANOVA عاملی و اثر متقابل"
-summary: "اثر اصلی را از اثر متقابل در طرح ۲×۲ تفکیک کن. مجموع مربعات و F را در طرح متوازن محاسبه کن."
-objectives: ["اثر اصلی را از اثر متقابل در طرح ۲×۲ تفکیک کن.","مجموع مربعات و F را در طرح متوازن محاسبه کن."]
+summary: "اثر اصلی را از اثر متقابل در طرح عاملی $2 \\times 2$ تفکیک کن، مجموع مربعات و آماره‌های $F$ را در طرح متوازن محاسبه کن و یافته‌های فصل ۹ را در آزمایشگاه پایتون راستی‌آزمایی کن."
+objectives:
+  - "تفاوت اثر اصلی، اثر ساده و اثر متقابل را از روی نمودار میانگین سلول‌ها و جدول دوطرفه تشخیص دهی."
+  - "مجموع مربعات ($SS_A, SS_B, SS_{AB}, SS_E$)، درجات آزادی و آماره‌های $F$ را در طرح عاملی متوازن محاسبه کنی."
+  - "محدودیت تفسیر اثر اصلی در حضور اثر متقابل و شروط اعتبار تجزیهٔ کلاسیک را بیان کنی و محاسبات کلیدی فصل ۹ را با پایتون راستی‌آزمایی کنی."
 @@@
 ## پیش‌بینی
 
-آیا تأثیر الگوریتم کنترل در سرعت پایین و بالا یکسان است؟ اگر اثر الگوریتم با سرعت تغییر کند، گزارش یک میانگین کلی چه چیزی را پنهان می‌کند؟
+فرض کن اثر دو الگوریتم کنترل ($A_0$ و $A_1$) را در دو سرعت پایین ($B_0$) و بالا ($B_1$) می‌سنجی. اگر برتری الگوریتم $A_1$ در سرعت بالا خیلی بزرگ‌تر از سرعت پایین باشد (یا حتی جهتش برعکس شود)، گزارش تنها یک «میانگین کلی برای $A$» چه واقعیت مهمی را پنهان می‌کند؟
 
-:::predict
+:::predict[معنای دقیق «اثر متقابل» چیست؟]
 ```quiz
 id: "st9-l05-p1"
 type: "tf"
 answer: true
 tags: ["factorial-design"]
-prompt: "وجود اثر متقابل یعنی اثر یک عامل به سطح عامل دیگر وابسته است."
-explain: "این تعریف تعامل در مقیاس پاسخ مدل است."
+prompt: "وجود اثر متقابل میان دو عامل به این معناست که اثر یک عامل بر میانگین پاسخ به سطح عامل دیگر وابسته است."
+explain: "درست است؛ هرگاه تغییر پاسخ ناشی از یک عامل در سطوح مختلف عامل دوم یکسان نباشد، در مقیاس پاسخ مدل اثر متقابل داریم."
 ```
 
 :::reveal
-این تعریف تعامل در مقیاس پاسخ مدل است.
+اگر دو عامل جداگانه و بدون تعامل عمل کنند، اثر عامل $A$ در همهٔ سطوح $B$ یکسان است و خطوط میانگین سلول‌ها موازی می‌مانند. هرگاه اثر $A$ با عوض شدن سطح $B$ تغییر کند، با **اثر متقابل** روبه‌رو هستیم و دیگر نمی‌توان کل داستان را در یک عدد میانگین حاشیه‌ای خلاصه کرد.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-خطوط میانگین سلول‌های مصنوعی موازی نیستند: اختلاف A در B0 برابر ۱ و در B1 برابر ۵ است. شکل عدم‌قطعیت را نمایش نمی‌دهد.
+:::intuition[موازی نبودن خطوط، نشانهٔ بصری اثر متقابل]
+در نمودار زیر، دو خطِ میانگین سلول‌ها برای $A_0$ و $A_1$ موازی نیستند: در سرعت پایین ($B_0$) فاصلهٔ دو خط فقط $4 - 3 = 1$ واحد است، اما در سرعت بالا ($B_1$) این شکاف به $10 - 5 = 5$ واحد جهش می‌کند. تغییر اندازهٔ شکاف از $1$ به $5$ (اختلاف $4$) دقیقاً تصویر :term[اثر متقابل]{id=interaction-effect} است. البته یادت باشد که این نمودار ساده تنها میانگین سلول‌ها را نشان می‌دهد و بدون میله‌های خطا یا بازهٔ اطمینان، به‌تنهایی میزان عدم‌قطعیت نمونه‌ای را آشکار نمی‌کند.
 :::
 
 ```chart
 id: "st9-l05-s1"
 kind: "line"
-x: ["B0","B1"]
-series: [{"name":"A0","values":[3,5]},{"name":"A1","values":[4,10]}]
-caption: "خطوط میانگین سلول‌های مصنوعی موازی نیستند: اختلاف A در B0 برابر ۱ و در B1 برابر ۵ است. شکل عدم‌قطعیت را نمایش نمی‌دهد."
-alt: "خطوط میانگین سلول‌های مصنوعی موازی نیستند: اختلاف A در B0 برابر ۱ و در B1 برابر ۵ است. شکل عدم‌قطعیت را نمایش نمی‌دهد."
+x: ["B0 (سرعت پایین)","B1 (سرعت بالا)"]
+series:
+  - { name: "الگوریتم A0", values: [3, 5] }
+  - { name: "الگوریتم A1", values: [4, 10] }
+y: { min: 0, max: 12, unit: "" }
+caption: "واگرایی دو خط نشان می‌دهد برتری $A_1$ نسبت به $A_0$ در $B_1$ ($5$ واحد) بسیار بزرگ‌تر از $B_0$ ($1$ واحد) است؛ برای قضاوت آماری باید این واگرایی را در برابر پراکندگی درون سلول‌ها سنجید."
+alt: "نمودار خطی تعامل با دو خط غیرموازی بین سطوح B0 و B1: خط A0 از 3 به 5 و خط A1 با شیب تندتر از 4 به 10 افزایش می‌یابد."
 ```
 
 ## تعریف و روش
 
-:::definition
-برای طرح دو عاملی با a و b سطح و r تکرار مستقل در هر سلول، مدل کلاسیک $Y_{ijk}=\mu+\alpha_i+\beta_j+(\alpha\beta)_{ij}+\epsilon_{ijk}$ با قیود مجموع صفر و خطاهای مستقل نرمال با واریانس مشترک. اثر اصلی مقایسه میانگین حاشیه‌ای است؛ تعامل اختلاف اثرهای ساده، مثلاً $(m_{11}-m_{01})-(m_{10}-m_{00})$. در طرح متوازن، با m میانگین سلول و نقطه نشان‌دهنده میانگین روی اندیس:
+:::definition[مدل :term[تحلیل واریانس]{id=anova} دوطرفه در :term[طرح عاملی]{id=factorial-design} متوازن]
+در یک :term[طرح عاملی]{id=factorial-design} دوطرفه با $a$ سطح برای عامل $A$، $b$ سطح برای عامل $B$ و دقیقاً $r$ :term[تکرار مستقل]{id=replication} در هر سلول (:en[balanced design])، مدل کلاسیک عبارت است از:
 
-$$SS_A=br\sum_i(m_{i\cdot}-m_{\cdot\cdot})^2,\quad SS_B=ar\sum_j(m_{\cdot j}-m_{\cdot\cdot})^2,$$
-$$SS_{AB}=r\sum_{ij}(m_{ij}-m_{i\cdot}-m_{\cdot j}+m_{\cdot\cdot})^2.$$
+$$Y_{ijk} = \mu + \alpha_i + \beta_j + (\alpha\beta)_{ij} + \epsilon_{ijk}, \qquad \epsilon_{ijk} \stackrel{\text{iid}}{\sim} N(0, \sigma^2),$$
 
-$SS_E=\sum_{ijk}(y_{ijk}-m_{ij})^2$. df به‌ترتیب a−1، b−1، (a−1)(b−1)، ab(r−1). هر F برابر MS اثر تقسیم بر MS خطا است. مدل کلاسیک برای استنباط به فرض‌ها نیاز دارد. تعامل مهم می‌تواند تفسیر اثر اصلی را محدود کند؛ اثرهای ساده و CI را گزارش کن. در طرح نامتوازن، داده تکرارشونده یا سلول خالی این تجزیه ساده را بدون اصلاح به کار نبر.
+با قیود مجموع صفر روی اثرهای $\alpha_i$، $\beta_j$ و $(\alpha\beta)_{ij}$.
+- **:term[اثر اصلی]{id=main-effect} (:en[main effect]):** مقایسهٔ میانگین‌های حاشیه‌ای یک عامل (با میانگین‌گیری روی سطوح عامل دیگر).
+- **:term[اثر ساده]{id=simple-effect} (:en[simple effect]):** تفاوت سطوح یک عامل در **یک سطح ثابت** از عامل دیگر؛ مثلاً $m_{10} - m_{00}$ (اثر $A$ در $B_0$) و $m_{11} - m_{01}$ (اثر $A$ در $B_1$).
+- **:term[اثر متقابل]{id=interaction-effect} (:en[interaction]):** تفاوت اثرهای ساده، که در طرح $2 \times 2$ به‌صورت «اختلاف اختلاف‌ها» نوشته می‌شود: $(m_{11} - m_{01}) - (m_{10} - m_{00})$.
 :::
 
-## مثال حل‌شده
+:::definition[تجزیهٔ مجموع مربعات و :term[آماره F]{id=f-statistic} در طرح متوازن]
+اگر $m_{ij}$ میانگین سلول $(i, j)$، $m_{i\cdot}$ میانگین ردیف $i$، $m_{\cdot j}$ میانگین ستون $j$ و $m_{\cdot\cdot}$ میانگین کل باشد، مجموع مربعات به شکل متعامد تجزیه می‌شوند:
 
-::::example
-سلول‌ها A0B0=[2,4]، A0B1=[4,6]، A1B0=[3,5]، A1B1=[9,11]، هر سلول دو واحد مستقل فرضی.
+$$SS_A = br\sum_{i=1}^{a}(m_{i\cdot} - m_{\cdot\cdot})^2, \qquad SS_B = ar\sum_{j=1}^{b}(m_{\cdot j} - m_{\cdot\cdot})^2,$$
 
-:::solution
-1. میانگین‌های سلول ۳،۵،۴،۱۰؛ میانگین کل ۵٫۵؛ اثر اصلی A=7−4=3 و B=7.5−3.5=4.
-2. تعامل اختلاف اختلاف‌ها ۵−۱=۴؛ SSA=18، SSB=32، SSAB=8.
-3. SSE=8، dfE=4 و MSE=2؛ Fهای A، B و تعامل ۹،۱۶،۴. نمونه ساختگی برای نتیجه‌گیری واقعی کافی نیست.
+$$SS_{AB} = r\sum_{i=1}^{a}\sum_{j=1}^{b}(m_{ij} - m_{i\cdot} - m_{\cdot j} + m_{\cdot\cdot})^2, \qquad SS_E = \sum_{i,j,k}(y_{ijk} - m_{ij})^2.$$
+
+:term[درجه آزادی]{id=degrees-of-freedom} آن‌ها به‌ترتیب $df_A = a - 1$، $df_B = b - 1$، $df_{AB} = (a - 1)(b - 1)$ و $df_E = ab(r - 1)$ است. میانگین مربعات هر جزء برابر $MS = SS/df$ است و برای هر اثر، :term[آماره F]{id=f-statistic} برابر نسبت $MS$ آن اثر به $MS_E$ می‌شود: $F_A = \dfrac{MS_A}{MS_E}$، $F_B = \dfrac{MS_B}{MS_E}$ و $F_{AB} = \dfrac{MS_{AB}}{MS_E}$.
+:::
+
+::::depth
+:::level[شهودی]
+در **اثر متقابل متقاطع** (:en[crossover interaction])، دو خط در نمودار همدیگر را قطع می‌کنند: مثلاً روش $A_1$ در حالت $B_0$ بدتر از $A_0$ و در حالت $B_1$ بسیار بهتر از $A_0$ است. در این وضعیت، میانگین حاشیه‌ای دو روش ممکن است تقریباً برابر دربیاید و اثر اصلی نزدیک صفر شود، در حالی که عامل $A$ در هر دو شرایط اثر واقعی و قوی دارد! به همین دلیل، نخست اثر متقابل را بررسی کن و سپس اثرهای ساده را با بازهٔ اطمینان گزارش بده.
+:::
+:::level[دقیق]
+زیبایی فرمول‌های بالا وابسته به **متوازن بودن** طرح ($r$ یکسان در همهٔ سلول‌ها) و استقلال مشاهده‌هاست؛ تنها در این حالت مجموع مربعات متعامدند و دقیقاً $SS_T = SS_A + SS_B + SS_{AB} + SS_E$ برقرار است. در طرح نامتوازن (:en[unbalanced])، وجود سلول خالی، یا :term[اندازه‌گیری تکرارشونده]{id=repeated-measures} روی واحدهای یکسان، این تجزیهٔ ساده اعتبار ندارد و باید از مدل خطی عام (با تعریف روشن نوع مجموع مربعات) یا مدل‌های آمیخته استفاده کرد. همچنین صحت استنباط کلاسیک به :term[فرض مدل]{id=model-assumption} (استقلال، نرمال بودن و همسانی واریانس خطاها) وابسته است.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[محاسبهٔ کامل جدول :en[ANOVA] برای یک طرح $2 \times 2$ متوازن]
+فرض کن در یک آزمایش ساختگی با $r = 2$ واحد مستقل در هر سلول، داده‌های زیر ثبت شده‌اند: $A_0 B_0 = [2, 4]$، $A_0 B_1 = [4, 6]$، $A_1 B_0 = [3, 5]$ و $A_1 B_1 = [9, 11]$. میانگین سلول‌ها، اثرهای اصلی و متقابل، مجموع مربعات و آماره‌های $F$ را حساب کن.
+
+:::solution
+1. **میانگین‌های سلول و حاشیه:** میانگین سلول‌ها به‌ترتیب $m_{00} = 3$، $m_{01} = 5$، $m_{10} = 4$ و $m_{11} = 10$ است. میانگین ردیف‌ها $m_{0\cdot} = 4$ و $m_{1\cdot} = 7$؛ میانگین ستون‌ها $m_{\cdot 0} = 3.5$ و $m_{\cdot 1} = 7.5$؛ و میانگین کل $m_{\cdot\cdot} = 5.5$ می‌شود.
+2. **تفسیر اثرها:** اثر اصلی $A$ برابر $7 - 4 = 3$ و اثر اصلی $B$ برابر $7.5 - 3.5 = 4$ است. اثرهای سادهٔ $A$ در $B_0$ برابر $4 - 3 = 1$ و در $B_1$ برابر $10 - 5 = 5$ هستند؛ پس اثر متقابل (اختلاف اختلاف‌ها) برابر $5 - 1 = 4$ است.
+3. **مجموع مربعات اثرها:** با $a = b = r = 2$:
+   $$SS_A = 4\bigl((4 - 5.5)^2 + (7 - 5.5)^2\bigr) = 18, \qquad SS_B = 4\bigl((3.5 - 5.5)^2 + (7.5 - 5.5)^2\bigr) = 32,$$
+   و چون هر چهار جملهٔ انحراف تعاملی برابر $\pm 1$ هستند، $SS_{AB} = 2\bigl((-1)^2 + 1^2 + 1^2 + (-1)^2\bigr) = 8$.
+4. **خطا و آماره‌های $F$:** در هر سلول دو مشاهده دقیقاً به اندازهٔ $\pm 1$ از میانگین سلول فاصله دارند، پس در هر سلول مجموع مربع خطا $2$ و در چهار سلول $SS_E = 8$ است. با $df_E = 2 \times 2 \times (2 - 1) = 4$، داریم $MS_E = 8/4 = 2$. چون $df_A = df_B = df_{AB} = 1$ است، آماره‌های $F$ به‌ترتیب $F_A = 18/2 = 9$، $F_B = 32/2 = 16$ و $F_{AB} = 8/2 = 4$ می‌شوند. *(توجه: این داده‌ها ساختگی و با $df_E = 4$ بسیار کوچکند و هیچ نتیجهٔ تجربی واقعی ثابت نمی‌کنند.)*
+:::
+::::
+
+برای راستی‌آزمایی عددیِ سه مدل محوری فصل ۹ (به‌روزرسانی مزدوج بتا–دوجمله‌ای، تبدیل‌ها و زیان رگرسیون لجستیک، و جدول :en[ANOVA] عاملی $2 \times 2$)، اسکریپت استاندارد زیر را اجرا کن و مقادیر را با حل‌های دستی فصل مقایسه کن:
+
+```pylab
+id: "st9-l05-py1"
+title: "راستی‌آزمایی مدل‌های فصل ۹: بتا–دوجمله‌ای، لجستیک و ANOVA عاملی"
+caption: "محاسبهٔ خودکار پسین بتا–دوجمله‌ای، شانس/احتمال/زیان BCE در رگرسیون لجستیک، و مجموع مربعات و آماره‌های F طرح عاملی ۲×۲."
+timeout: 5
+code: |
+  import math
+
+  # 1) Beta-Binomial conjugate update: Beta(2, 3) + 7 successes in 10 trials
+  a0, b0, k, n = 2, 3, 7, 10
+  a_post, b_post = a0 + k, b0 + (n - k)
+  post_mean = a_post / (a_post + b_post)
+  post_var = (a_post * b_post) / ((a_post + b_post) ** 2 * (a_post + b_post + 1))
+  print(f"Beta-Binomial: Beta({a_post}, {b_post}), mean={post_mean:.4f}, var={post_var:.4f}, MLE={k/n:.4f}")
+
+  # 2) Binary logistic model: eta = -ln(3) + x * ln(3)
+  b0_log, b1_log = -math.log(3), math.log(3)
+  for x_val in (0, 1, 2):
+      eta = b0_log + b1_log * x_val
+      odds = math.exp(eta)
+      p = 1.0 / (1.0 + math.exp(-eta))
+      bce_y1 = -math.log(p)
+      print(f"Logistic x={x_val}: eta={eta:+.4f}, odds={odds:.4f}, p={p:.4f}, BCE(y=1)={bce_y1:.4f}")
+
+  # 3) Balanced 2x2 factorial ANOVA (r=2 replicates per cell)
+  cells = {
+      (0, 0): [2, 4], (0, 1): [4, 6],
+      (1, 0): [3, 5], (1, 1): [9, 11],
+  }
+  r = 2
+  m = {key: sum(vals) / len(vals) for key, vals in cells.items()}
+  grand = sum(m.values()) / 4
+  m_a = [0.5 * (m[(i, 0)] + m[(i, 1)]) for i in (0, 1)]
+  m_b = [0.5 * (m[(0, j)] + m[(1, j)]) for j in (0, 1)]
+  ss_a = 2 * r * sum((v - grand) ** 2 for v in m_a)
+  ss_b = 2 * r * sum((v - grand) ** 2 for v in m_b)
+  ss_ab = r * sum((m[(i, j)] - m_a[i] - m_b[j] + grand) ** 2 for i in (0, 1) for j in (0, 1))
+  ss_e = sum((y - m[key]) ** 2 for key, vals in cells.items() for y in vals)
+  mse = ss_e / (4 * (r - 1))
+  print(f"Factorial SS: A={ss_a:.1f}, B={ss_b:.1f}, AB={ss_ab:.1f}, E={ss_e:.1f}, MSE={mse:.1f}")
+  print(f"Factorial F:  F_A={ss_a/mse:.1f}, F_B={ss_b/mse:.1f}, F_AB={ss_ab/mse:.1f}")
+output: |
+  Beta-Binomial: Beta(9, 6), mean=0.6000, var=0.0150, MLE=0.7000
+  Logistic x=0: eta=-1.0986, odds=0.3333, p=0.2500, BCE(y=1)=1.3863
+  Logistic x=1: eta=+0.0000, odds=1.0000, p=0.5000, BCE(y=1)=0.6931
+  Logistic x=2: eta=+1.0986, odds=3.0000, p=0.7500, BCE(y=1)=0.2877
+  Factorial SS: A=18.0, B=32.0, AB=8.0, E=8.0, MSE=2.0
+  Factorial F:  F_A=9.0, F_B=16.0, F_AB=4.0
+```
+
 ## دام رایج
 
-:::pitfall
-اگر اثرهای ساده متفاوت‌اند، صرفاً به p اثر اصلی اکتفا نکن. نبود معناداری تعامل در نمونه کوچک اثبات نبود تعامل نیست.
+:::pitfall[بسنده کردن به اثر اصلی در حضور تعامل و «اثبات نبود تعامل» با نمونهٔ کوچک]
+وقتی اثرهای ساده تفاوت معنادار یا عملی مهمی دارند، گزارش کردن تنها مقدار $p$ اثر اصلی خواننده را گمراه می‌کند؛ حتماً اثرهای ساده و بازه‌های اطمینان را کنار هم بیاور. از سوی دیگر، معنادار نشدن آزمون تعامل در یک نمونهٔ کوچک (کم‌توان) هرگز اثبات نمی‌کند که اثر متقابل صفر است؛ فقط می‌گوید شواهد کافی برای رد صفر نداشته‌ای.
 :::
 
 ## سنجش
@@ -1118,8 +1572,8 @@ type: "numeric"
 answer: 18
 tol: 0.000001
 tags: ["factorial-design"]
-prompt: "طرح متوازن ۲×۳، هر سلول ۴ واحد؛ df خطا؟"
-explain: "۲×۳×۳."
+prompt: "در یک طرح عاملی متوازن $2 \\times 3$ که در هر سلول آن $r = 4$ واحد مستقل قرار دارد، درجهٔ آزادی خطا ($df_E$) چقدر است؟"
+explain: "در طرح متوازن دوطرفه، $df_E = ab(r - 1) = 2 \\times 3 \\times (4 - 1) = 18$ است."
 ```
 
 ```quiz
@@ -1127,161 +1581,244 @@ id: "st9-l05-q2"
 type: "tf"
 answer: false
 tags: ["factorial-design"]
-prompt: "دو آزمون ANOVA یک‌طرفه مستقل همواره تعامل را می‌سنجند."
-explain: "تعامل به مدل مشترک یا کنتراست مناسب نیاز دارد."
+prompt: "اجرای دو آزمون ANOVA یک‌طرفهٔ جداگانه (یکی برای عامل $A$ و یکی برای عامل $B$) همیشه اثر متقابل میان این دو عامل را می‌سنجد."
+explain: "خیر؛ دو آزمون یک‌طرفهٔ جداگانه ساختار مشترک سلول‌ها را نادیده می‌گیرند و برای سنجش اثر متقابل به مدل مشترک عاملی یا کنتراست مناسب نیاز است."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ اندازهٔ تعامل به روش اختلاف اختلاف‌ها]
 ```quiz
 id: "st9-l05-q3"
 type: "numeric"
 answer: 2
 tol: 0.000001
 tags: ["factorial-design"]
-prompt: "اگر m00=2، m01=4، m10=5، m11=9، اختلاف اختلاف‌ها؟"
-explain: "(۹−۴)−(۵−۲)=۲."
+prompt: "در یک طرح عاملی $2 \\times 2$، میانگین سلول‌ها برابر $m_{00} = 2$، $m_{01} = 4$، $m_{10} = 5$ و $m_{11} = 9$ است. مقدار تعامل (اختلاف اختلاف‌ها، یعنی اثر $A$ در $B_1$ منهای اثر $A$ در $B_0$) چقدر است؟"
+explain: "اثر سادهٔ $A$ در $B_1$ برابر $9 - 4 = 5$ و در $B_0$ برابر $5 - 2 = 3$ است؛ پس اختلاف اختلاف‌ها برابر $5 - 3 = 2$ می‌شود."
 ```
 
 :::hint
-اثر A را در هر سطح B جدا حساب کن.
+نخست اثر سادهٔ عامل $A$ را در هر دو سطح $B_0$ و $B_1$ به‌طور جداگانه محاسبه کن: $m_{10} - m_{00}$ و $m_{11} - m_{01}$.
 :::
 :::hint
-اثر B1 منهای اثر B0.
+اثر ساده در $B_1$ را منهای اثر ساده در $B_0$ کن تا اندازهٔ تعامل به‌دست آید.
 :::
 :::solution
-1. اثر A در B0 برابر ۳.
-2. اثر A در B1 برابر ۵.
-3. تعامل ۲.
+1. اثر سادهٔ $A$ در سطح $B_0$ برابر $m_{10} - m_{00} = 5 - 2 = 3$ است.
+2. اثر سادهٔ $A$ در سطح $B_1$ برابر $m_{11} - m_{01} = 9 - 4 = 5$ است.
+3. اختلاف این دو اثر ساده برابر $5 - 3 = 2$ است که اندازهٔ تعامل در مقیاس پاسخ را نشان می‌دهد.
 :::
 ::::
 
 ## جمع‌بندی
 
+```conceptmap
+nodes:
+  - { id: discrete, label: "توزیع‌های گسسته: هندسی و فوق‌هندسی" }
+  - { id: waiting, label: "انتظار پیوسته: نمایی، گاما و کای‌دو" }
+  - { id: bayes, label: "استنباط بیزی: پیشین مزدوج بتا–دوجمله‌ای" }
+  - { id: logistic, label: "پاسخ دودویی: لوجیت و رگرسیون لجستیک" }
+  - { id: factorial, label: "طرح عاملی: اثر اصلی و اثر متقابل" }
+  - { id: assumptions, label: "بررسی فرض‌ها، حساسیت و اعتبارسنجی" }
+edges:
+  - [discrete, waiting]
+  - [discrete, bayes]
+  - [bayes, logistic]
+  - [waiting, factorial]
+  - [logistic, assumptions]
+  - [factorial, assumptions]
+```
+
 :::summary
-- **اثر اصلی؟** مقایسه میانگین حاشیه‌ای.
-- **تعامل؟** تفاوت اثرهای ساده.
-- **df خطا متوازن؟** ab(r−1).
+- در طرح عاملی دوطرفه، اثر اصلی میانگین‌های حاشیه‌ای را مقایسه می‌کند اما اثر متقابل نشان می‌دهد اثر یک عامل با تغییر سطح عامل دیگر چقدر عوض می‌شود.
+- در طرح متوازن با $a \times b$ سلول و $r$ تکرار مستقل، $SS_A$، $SS_B$، $SS_{AB}$ و $SS_E$ به‌صورت متعامد تجزیه می‌شوند و درجهٔ آزادی خطا $ab(r - 1)$ است.
+- هرگاه اثر متقابل از نظر عملی یا آماری مهم است، تفسیر را بر اثرهای ساده و بازه‌های اطمینان استوار کن و فرمول‌های طرح متوازن را روی داده‌های نامتوازن یا تکرارشونده به کار نبر.
 :::
 
 ```cards
-- {"id":"st9-l05-c1","kind":"why","q":"اثر اصلی؟","a":"مقایسه میانگین حاشیه‌ای."}
-- {"id":"st9-l05-c2","kind":"apply","q":"تعامل؟","a":"تفاوت اثرهای ساده."}
-- {"id":"st9-l05-c3","kind":"apply","q":"df خطا متوازن؟","a":"ab(r−1)."}
+- id: "st9-l05-c1"
+  kind: "why"
+  q: "چرا در حضور اثر متقابل متقاطع، تکیهٔ صرف به اثر اصلی می‌تواند کاملاً گمراه‌کننده باشد؟"
+  a: "چون اثرهای مثبت و منفی عامل در سطوح مختلف عامل دوم ممکن است در میانگین‌گیری حاشیه‌ای همدیگر را خنثی کنند و اثر اصلی نزدیک صفر به نظر برسد."
+- id: "st9-l05-c2"
+  kind: "cloze"
+  q: "در یک طرح عاملی دوطرفهٔ متوازن با $a$ و $b$ سطح و $r$ تکرار مستقل در هر سلول، درجهٔ آزادی خطا برابر {{$ab(r - 1)$}} است."
+- id: "st9-l05-c3"
+  kind: "apply"
+  q: "اگر میانگین‌های سلول $m_{00} = 3, m_{01} = 5, m_{10} = 4, m_{11} = 10$ باشند، دو اثر سادهٔ $A$ و اندازهٔ تعامل چقدرند؟"
+  a: "اثر سادهٔ $A$ در $B_0$ برابر $4 - 3 = 1$ و در $B_1$ برابر $10 - 5 = 5$ است؛ پس تعامل برابر $5 - 1 = 4$ می‌شود."
 ```
 
 @@@ en
 title: "Factorial ANOVA and interactions"
-summary: "Distinguish main effects and interactions in a 2×2 design. Compute sums of squares and F in a balanced design."
-objectives: ["Distinguish main effects and interactions in a 2×2 design.","Compute sums of squares and F in a balanced design."]
+summary: "Separate main effects from interactions in a $2 \\times 2$ factorial design, compute balanced sums of squares and $F$-statistics, and verify Chapter 9 models in Python."
+objectives:
+  - "Distinguish main effects, simple effects, and interactions from interaction plots and two-way cell tables."
+  - "Compute sums of squares ($SS_A, SS_B, SS_{AB}, SS_E$), degrees of freedom, and $F$-statistics in a balanced factorial design."
+  - "Explain how interactions qualify main effects, check balanced-ANOVA assumptions, and verify Chapter 9 calculations in Python."
 @@@
 ## Predict
 
-Is a controller's effect the same at low and high speed? What might an overall average hide if the effect changes with speed?
+Suppose you compare two control algorithms ($A_0$ and $A_1$) at low speed ($B_0$) and high speed ($B_1$). If $A_1$ outperforms $A_0$ dramatically at high speed yet barely differs—or even falls behind—at low speed, what does reporting a single overall average for $A$ conceal?
 
-:::predict
+:::predict[What does an interaction actually mean?]
 ```quiz
 id: "st9-l05-p1"
-prompt: "An interaction means the effect of one factor depends on the other's level."
-explain: "That is interaction on the model response scale."
+prompt: "An interaction between two factors means that the effect of one factor on the mean response depends on the level of the other factor."
+explain: "True: whenever one factor's effect changes across levels of another factor on the model response scale, an interaction is present."
 ```
 
 :::reveal
-That is interaction on the model response scale.
+When two factors act additively without interacting, the gap between levels of $A$ stays constant across all levels of $B$, producing parallel lines. Once that gap widens, shrinks, or reverses across $B$, an **interaction** is present and a single marginal average can hide the real behavior.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Synthetic cell-mean lines are nonparallel: A difference is 1 at B0 and 5 at B1. The chart does not show uncertainty.
+:::intuition[Nonparallel cell-mean lines signal an interaction]
+In the plot below, the two algorithm profiles diverge visibly: at low speed ($B_0$), $A_1$ exceeds $A_0$ by only $4 - 3 = 1$ unit, whereas at high speed ($B_1$), that advantage expands to $10 - 5 = 5$ units. That change in gap from $1$ to $5$ (a difference of $4$) is the visual signature of an :term[interaction effect]{id=interaction-effect}. Keep in mind that cell means alone omit uncertainty—formal inference must compare this divergence against within-cell noise.
 :::
 
 ```chart
 id: "st9-l05-s1"
-x: ["B0","B1"]
-series: [{"name":"A0"},{"name":"A1"}]
-caption: "Synthetic cell-mean lines are nonparallel: A difference is 1 at B0 and 5 at B1. The chart does not show uncertainty."
-alt: "Synthetic cell-mean lines are nonparallel: A difference is 1 at B0 and 5 at B1. The chart does not show uncertainty."
+x: ["B0 (low speed)","B1 (high speed)"]
+series:
+  - { name: "Algorithm A0" }
+  - { name: "Algorithm A1" }
+caption: "The diverging profiles show that $A_1$'s gain over $A_0$ jumps from $1$ unit at $B_0$ to $5$ units at $B_1$; formal testing compares this divergence against within-cell variability."
+alt: "Two-line interaction plot across B0 and B1: Algorithm A0 rises gently from 3 to 5 while Algorithm A1 climbs steeply from 4 to 10, creating nonparallel lines."
 ```
 
 ## Definition and method
 
-:::definition
-For two factors with a and b levels and r independent replicates per cell, classical model $Y_{ijk}=\mu+\alpha_i+\beta_j+(\alpha\beta)_{ij}+\epsilon_{ijk}$ uses sum-to-zero constraints and independent normal common-variance errors. Main effect compares marginal means; interaction is a difference of simple effects, e.g. $(m_{11}-m_{01})-(m_{10}-m_{00})$. In a balanced design with cell means m and dots denoting averaging over indices:
+:::definition[Balanced two-way :term[ANOVA]{id=anova} in a :term[factorial design]{id=factorial-design}]
+In a balanced two-way :term[factorial design]{id=factorial-design} with $a$ levels of factor $A$, $b$ levels of factor $B$, and $r$ :term[independent replicates]{id=replication} per cell, the classical model is
 
-$$SS_A=br\sum_i(m_{i\cdot}-m_{\cdot\cdot})^2,\quad SS_B=ar\sum_j(m_{\cdot j}-m_{\cdot\cdot})^2,$$
-$$SS_{AB}=r\sum_{ij}(m_{ij}-m_{i\cdot}-m_{\cdot j}+m_{\cdot\cdot})^2.$$
+$$Y_{ijk} = \mu + \alpha_i + \beta_j + (\alpha\beta)_{ij} + \epsilon_{ijk}, \qquad \epsilon_{ijk} \stackrel{\text{iid}}{\sim} N(0, \sigma^2),$$
 
-$SS_E=\sum_{ijk}(y_{ijk}-m_{ij})^2$. Degrees of freedom are a−1, b−1, (a−1)(b−1), ab(r−1). Each F is effect MS over error MS. Classical inference needs assumptions. Meaningful interaction can limit interpretation of main effects; report simple effects and intervals. Do not apply this simple partition unchanged to unbalanced, repeated-measures or empty-cell designs.
+subject to sum-to-zero constraints on $\alpha_i$, $\beta_j$, and $(\alpha\beta)_{ij}$.
+- **:term[Main effect]{id=main-effect}:** comparison of marginal means for one factor averaged over the levels of the other.
+- **:term[Simple effect]{id=simple-effect}:** comparison across levels of one factor at a **fixed level** of the other, such as $m_{10} - m_{00}$ (effect of $A$ at $B_0$) and $m_{11} - m_{01}$ (effect of $A$ at $B_1$).
+- **:term[Interaction effect]{id=interaction-effect}:** difference of simple effects—for a $2 \times 2$ layout, the difference of differences $(m_{11} - m_{01}) - (m_{10} - m_{00})$.
 :::
 
-## Worked example
+:::definition[Sums-of-squares partition and :term[F statistics]{id=f-statistic}]
+Let $m_{ij}$ denote the cell mean, $m_{i\cdot}$ the row mean, $m_{\cdot j}$ the column mean, and $m_{\cdot\cdot}$ the grand mean. In a balanced design, variation partitions orthogonally:
 
-::::example
-Cells A0B0=[2,4], A0B1=[4,6], A1B0=[3,5], A1B1=[9,11], two hypothetical independent units per cell.
+$$SS_A = br\sum_{i=1}^{a}(m_{i\cdot} - m_{\cdot\cdot})^2, \qquad SS_B = ar\sum_{j=1}^{b}(m_{\cdot j} - m_{\cdot\cdot})^2,$$
 
-:::solution
-1. Cell means 3,5,4,10; grand mean 5.5; main A=7−4=3, B=7.5−3.5=4.
-2. Interaction difference-of-differences 5−1=4; SSA=18, SSB=32, SSAB=8.
-3. SSE=8, dfE=4 and MSE=2; A, B and interaction F are 9,16,4. Synthetic data do not establish real findings.
+$$SS_{AB} = r\sum_{i=1}^{a}\sum_{j=1}^{b}(m_{ij} - m_{i\cdot} - m_{\cdot j} + m_{\cdot\cdot})^2, \qquad SS_E = \sum_{i,j,k}(y_{ijk} - m_{ij})^2.$$
+
+The corresponding :term[degrees of freedom]{id=degrees-of-freedom} are $df_A = a - 1$, $df_B = b - 1$, $df_{AB} = (a - 1)(b - 1)$, and $df_E = ab(r - 1)$. Each mean square is $MS = SS/df$, and each :term[F statistic]{id=f-statistic} divides its effect mean square by $MS_E$: $F_A = \dfrac{MS_A}{MS_E}$, $F_B = \dfrac{MS_B}{MS_E}$, and $F_{AB} = \dfrac{MS_{AB}}{MS_E}$.
+:::
+
+::::depth
+:::level[Intuitive]
+In a **crossover interaction**, the two profile lines cross: $A_1$ performs worse than $A_0$ under $B_0$ and far better under $B_1$. Averaging across $B$ can cancel the opposing gains and leave the main effect near zero even though factor $A$ strongly influences the outcome in both conditions. Inspect interaction first, then report simple effects with intervals.
+:::
+:::level[Rigorous]
+The clean orthogonal identity $SS_T = SS_A + SS_B + SS_{AB} + SS_E$ relies strictly on balanced cell counts ($r$ equal everywhere) and independent units. Unbalanced layouts, empty cells, or :term[repeated measures]{id=repeated-measures} on the same units break this simple decomposition and require general linear models (with explicit sum-of-squares conventions) or mixed-effects models. Classical $F$-tests also rest on the :term[model assumptions]{id=model-assumption} of independent, normal, equal-variance errors.
 :::
 ::::
 
+## Worked example
+
+::::example[Full balanced $2 \times 2$ ANOVA table]
+Suppose a synthetic experiment with $r = 2$ independent replicates per cell records $A_0 B_0 = [2, 4]$, $A_0 B_1 = [4, 6]$, $A_1 B_0 = [3, 5]$, and $A_1 B_1 = [9, 11]$. Compute the cell means, main and interaction effects, sums of squares, and $F$-statistics.
+
+:::solution
+1. **Cell and marginal means:** cell means are $m_{00} = 3$, $m_{01} = 5$, $m_{10} = 4$, and $m_{11} = 10$. Row means are $m_{0\cdot} = 4$ and $m_{1\cdot} = 7$; column means are $m_{\cdot 0} = 3.5$ and $m_{\cdot 1} = 7.5$; grand mean is $m_{\cdot\cdot} = 5.5$.
+2. **Effects:** main effect of $A$ is $7 - 4 = 3$ and main effect of $B$ is $7.5 - 3.5 = 4$. Simple effects of $A$ are $4 - 3 = 1$ at $B_0$ and $10 - 5 = 5$ at $B_1$, giving an interaction contrast of $5 - 1 = 4$.
+3. **Effect sums of squares:** with $a = b = r = 2$,
+   $$SS_A = 4\bigl((4 - 5.5)^2 + (7 - 5.5)^2\bigr) = 18, \qquad SS_B = 4\bigl((3.5 - 5.5)^2 + (7.5 - 5.5)^2\bigr) = 32,$$
+   and each interaction residual $m_{ij} - m_{i\cdot} - m_{\cdot j} + m_{\cdot\cdot}$ equals $\pm 1$, giving $SS_{AB} = 2(1 + 1 + 1 + 1) = 8$.
+4. **Error and $F$-statistics:** in every cell, the two observations sit at $\pm 1$ from the cell mean, contributing $2$ each for $SS_E = 8$. With $df_E = 2 \times 2 \times (2 - 1) = 4$, $MS_E = 8/4 = 2$. Because $df_A = df_B = df_{AB} = 1$, we obtain $F_A = 18/2 = 9$, $F_B = 32/2 = 16$, and $F_{AB} = 8/2 = 4$. *(Synthetic toy numbers with $df_E = 4$ illustrate the arithmetic only and support no empirical claim.)*
+:::
+::::
+
+Run the standard-library Python lab below to cross-check three core computations from Chapter 9 at once: conjugate Beta–Binomial updating, logistic probabilities/odds/BCE loss, and our balanced $2 \times 2$ factorial ANOVA table:
+
+```pylab
+id: "st9-l05-py1"
+title: "Verify Chapter 9 models: Beta-Binomial, logistic, and factorial ANOVA"
+caption: "Independently checks conjugate Beta-Binomial updating, logistic odds/probability/BCE loss, and balanced 2x2 factorial sums of squares and F-statistics."
+```
+
 ## Pitfall
 
-:::pitfall
-When simple effects differ, do not report only main-effect p. Nonsignificant interaction in a small sample does not prove no interaction.
+:::pitfall[Reporting only main-effect p-values or mistaking low power for zero interaction]
+When simple effects differ materially across levels of a second factor, quoting only the main-effect $p$-value misleads readers—pair it with simple effects and confidence intervals. Conversely, a nonsignificant interaction in a small sample never proves that no interaction exists; small designs often lack power to detect modest interactions.
 :::
 
 ## Check
 
 ```quiz
 id: "st9-l05-q1"
-prompt: "Balanced 2×3 design, 4 units per cell; error df?"
-explain: "2×3×3."
+prompt: "In a balanced $2 \\times 3$ factorial design with $r = 4$ independent units per cell, what are the error degrees of freedom ($df_E$)?"
+explain: "For a balanced two-way design, $df_E = ab(r - 1) = 2 \\times 3 \\times (4 - 1) = 18$."
 ```
 
 ```quiz
 id: "st9-l05-q2"
-prompt: "Two separate one-way ANOVAs always test interaction."
-explain: "Interaction requires a joint model or appropriate contrast."
+prompt: "Running two separate one-way ANOVAs (one for factor $A$ and one for factor $B$) always tests whether the two factors interact."
+explain: "False: separate one-way ANOVAs ignore the joint cell structure; testing an interaction requires a joint factorial model or targeted interaction contrast."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing an interaction via difference of differences]
 ```quiz
 id: "st9-l05-q3"
-prompt: "If m00=2, m01=4, m10=5, m11=9, difference of differences?"
-explain: "(9−4)−(5−2)=2."
+prompt: "In a $2 \\times 2$ factorial layout with cell means $m_{00} = 2$, $m_{01} = 4$, $m_{10} = 5$, and $m_{11} = 9$, what is the interaction contrast (effect of $A$ at $B_1$ minus effect of $A$ at $B_0$)?"
+explain: "The simple effect of $A$ is $9 - 4 = 5$ at $B_1$ and $5 - 2 = 3$ at $B_0$, yielding a difference of differences equal to $5 - 3 = 2$."
 ```
 
 :::hint
-Compute A effect at each B level.
+First compute the simple effect of factor $A$ separately at $B_0$ ($m_{10} - m_{00}$) and at $B_1$ ($m_{11} - m_{01}$).
 :::
 :::hint
-B1 effect minus B0 effect.
+Subtract the simple effect at $B_0$ from the simple effect at $B_1$.
 :::
 :::solution
-1. A effect at B0 is 3.
-2. A effect at B1 is 5.
-3. Interaction 2.
+1. Simple effect of $A$ at $B_0$: $m_{10} - m_{00} = 5 - 2 = 3$.
+2. Simple effect of $A$ at $B_1$: $m_{11} - m_{01} = 9 - 4 = 5$.
+3. Interaction contrast: $5 - 3 = 2$.
 :::
 ::::
 
 ## Summary
 
+```conceptmap
+nodes:
+  - { id: discrete, label: "Discrete laws: Geometric & Hypergeometric" }
+  - { id: waiting, label: "Continuous waits: Exponential, Gamma & Chi-square" }
+  - { id: bayes, label: "Bayesian updating: Beta-Binomial conjugacy" }
+  - { id: logistic, label: "Binary outcomes: Logit & logistic regression" }
+  - { id: factorial, label: "Factorial ANOVA: Main effects & interactions" }
+  - { id: assumptions, label: "Assumptions, sensitivity & validation" }
+edges:
+  - [discrete, waiting]
+  - [discrete, bayes]
+  - [bayes, logistic]
+  - [waiting, factorial]
+  - [logistic, assumptions]
+  - [factorial, assumptions]
+```
+
 :::summary
-- **Main effect?** Marginal mean comparison.
-- **Interaction?** Difference of simple effects.
-- **Balanced error df?** ab(r−1).
+- In a two-way factorial design, main effects compare marginal averages whereas an interaction measures how one factor's effect shifts across levels of the other.
+- Balanced designs ($a \times b$ cells with $r$ independent replicates each) partition $SS_A$, $SS_B$, $SS_{AB}$, and $SS_E$ orthogonally with $df_E = ab(r - 1)$.
+- Whenever an interaction is practically or statistically meaningful, report simple effects with intervals—and never apply balanced formulas unchanged to unbalanced or repeated-measures data.
 :::
 
 ```cards
-- {"id":"st9-l05-c1","q":"Main effect?","a":"Marginal mean comparison."}
-- {"id":"st9-l05-c2","q":"Interaction?","a":"Difference of simple effects."}
-- {"id":"st9-l05-c3","q":"Balanced error df?","a":"ab(r−1)."}
+- id: "st9-l05-c1"
+  q: "Why can reporting only main effects mislead readers in the presence of a crossover interaction?"
+  a: "Positive and negative simple effects across levels of the second factor can cancel when averaged marginally, hiding strong conditional effects behind a near-zero main effect."
+- id: "st9-l05-c2"
+  q: "In a balanced two-way factorial design with $a$ and $b$ levels and $r$ independent replicates per cell, error degrees of freedom equal {{$ab(r - 1)$}}."
+- id: "st9-l05-c3"
+  q: "Given cell means $m_{00} = 3, m_{01} = 5, m_{10} = 4, m_{11} = 10$, find both simple effects of $A$ and the interaction contrast."
+  a: "The simple effect of $A$ is $4 - 3 = 1$ at $B_0$ and $10 - 5 = 5$ at $B_1$, giving an interaction contrast of $5 - 1 = 4$."
 ```
-

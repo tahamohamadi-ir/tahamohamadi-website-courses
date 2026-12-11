@@ -9,11 +9,11 @@ source_ref: "NIST/SEMATECH e-Handbook; Lakens et al. (2018)"
 @@@
 @@@ fa
 title: "استنباط برای تصمیم‌های مهندسی"
-summary: "استنباط واریانس، آزمون هم‌ارزی، حد تحمل و یک مطالعهٔ موردی ترکیبی."
+summary: "از فاصلهٔ اطمینان واریانس و آزمون هم‌ارزی TOST تا حد تحمل آماری و یک مطالعهٔ موردی جامع مهندسی."
 @@@
 @@@ en
 title: "Inference for engineering decisions"
-summary: "Variance inference, equivalence, tolerance limits and an integrated case study."
+summary: "From variance intervals and TOST equivalence testing to statistical tolerance limits and an integrated engineering case study."
 @@@
 @@@ lesson
 slug: "variance-intervals-and-tests"
@@ -26,49 +26,103 @@ requires: ["mean-and-proportion-ci","exponential-gamma-chi-square"]
 @@@
 @@@ fa
 title: "فاصلهٔ اطمینان و آزمون واریانس"
-summary: "محور کای‌دو استنباط دقیق دربارهٔ پراکندگی را در مدل نمونه‌گیری مستقل نرمال ممکن می‌کند."
-objectives: ["فاصلهٔ اطمینان واریانس و محور کای‌دو برای واریانس را توضیح دهید.","روش را اجرا کنید و فرض‌های آن را بیان کنید."]
+summary: "چطور با محور کای‌دو برای واریانس و انحراف معیار جمعیت در نمونهٔ مستقل نرمال فاصلهٔ اطمینان و آزمون دقیق بسازی و حساسیت آن به نرمال‌بودن را بشناسی."
+objectives:
+  - "محور کای‌دو برای واریانس و دلیل نامتقارن بودن فاصلهٔ اطمینان واریانس را توضیح دهی."
+  - "فاصلهٔ اطمینان دوطرفه و آزمون فرض برای واریانس و انحراف معیار جمعیت را محاسبه کنی."
+  - "حساسیت روش کای‌دو به انحراف از نرمال‌بودن و وابستگی داده‌ها را بیان کنی."
 @@@
-
 ## پیش‌بینی
 
-:::predict
+در خط تراشکاری، پراکندگی قطر قطعات به اندازهٔ میانگین قطر مهم است؛ اگر واریانس $\sigma^2$ بالا برود، قطعات با وجود میانگین درست از تلرانس بیرون می‌افتند. برای تبدیل بازهٔ چندک‌های کای‌دو به کران‌های واریانس، یک نسبت را معکوس می‌کنیم—به نظرت کران پایین واریانس از تقسیم بر چندک کوچک‌تر به‌دست می‌آید یا بزرگ‌تر؟
+
+:::predict[کدام چندک در مخرج کران پایین واریانس می‌نشیند؟]
 ```quiz
 id: "st13-l01-p1"
 type: "tf"
 answer: false
 tags: ["variance-confidence-interval","chi-square-variance-pivot"]
-prompt: "برای به‌دست‌آوردن حد پایین واریانس باید بر چندک کوچک‌تر تقسیم کنیم."
-explain: "با صورت مثبت، تقسیم بر چندک بزرگ‌تر عدد کوچک‌تری می‌سازد."
+prompt: "برای به‌دست‌آوردن حد پایین واریانس باید صورت مثبت $(n-1)S^2$ را بر چندک کوچک‌ترِ کای‌دو تقسیم کنی."
+explain: "وقتی صورت مثبت است، تقسیم بر مخرج بزرگ‌تر عدد کوچک‌تری تولید می‌کند؛ بنابراین چندک بالایی در مخرج کران پایین می‌نشیند."
 ```
 
 :::reveal
-با صورت مثبت، تقسیم بر چندک بزرگ‌تر عدد کوچک‌تری می‌سازد.
+معکوس کردن یک نامساوی جهت آن را برمی‌گرداند: اگر $q_L \le \dfrac{(n-1)S^2}{\sigma^2} \le q_U$ باشد، برای جدا کردن $\sigma^2$ باید بخش‌های مثبت را وارونه کنیم. در نتیجه چندک بزرگ‌تر ($q_U$) کران **پایین** و چندک کوچک‌تر ($q_L$) کران **بالا** را می‌سازد.
 :::
 :::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+چون پارامتر مجهول $\sigma^2$ در مخرجِ :term[محور کای‌دو برای واریانس]{id=chi-square-variance-pivot} قرار دارد، هر چندک $q$ روی منحنی نزولی $\sigma^2(q) = \dfrac{(n-1)s^2}{q}$ نگاشت می‌شود. از آنجا که :term[توزیع کای‌دو]{id=chi-square-distribution} راست‌چوله است، چندک پایین $q_L$ به صفر نزدیک‌تر می‌ماند و تقسیم بر آن کران بالایی را خیلی بیشتر از کران پایینی از $s^2$ دور می‌کند؛ به همین دلیل فاصلهٔ واریانس هرگز حول $s^2$ متقارن نیست.
+:::
+
+:::stage
+```widget plot
+id: "st13-l01-s1"
+fns:
+  - { f: "10*s2/x", label: "منحنی کران 10s^2/q" }
+  - { f: "s2", label: "واریانس نمونه s^2" }
+params: { s2: [1, 6, 0.5, 4] }
+x: [2.5, 22]
+y: [0, 20]
+points: [[3.247, "10*s2/3.247", "U"], [20.483, "10*s2/20.483", "L"]]
+caption: "اسلایدر $s^2$ را تغییر بده و ببین با $df=10$، نقطهٔ $U$ (در $q_L=3.247$) چقدر بالاتر از خط $s^2$ می‌ایستد و نقطهٔ $L$ (در $q_U=20.483$) نزدیک‌تر به زیر آن می‌ماند."
+alt: "نمودار منحنی نزولی 10s^2/q همراه با خط افقی s^2 روی بازهٔ q از ۲.۵ تا ۲۲ و دو نقطهٔ مشخص‌شده برای کران بالا در q=3.247 و کران پایین در q=20.483."
+```
+:::
+
+با همین واریانس نمونه $s^2$ از نمودار بالا و $n = 11$ ($df = 10$)، کران پایین ۹۵٪ برابر :out{e="10*s2/20.483" digits=2} و کران بالا برابر :out{e="10*s2/3.247" digits=2} است. اگر بخواهی فرض صفر $\sigma_0^2 =$ :num[5]{#v0 min=1 max=12 step=0.5} را بیازمایی، آمارهٔ کای‌دو برابر $\chi^2_{\text{obs}} =$ :out{e="10*s2/v0" digits=2} می‌شود.
 
 ## تعریف و روش
 
-:::definition
-اگر $X_1,\ldots,X_n$ مستقل و هم‌توزیع نرمال باشند، آنگاه $(n-1)S^2/\sigma^2\sim\chi^2_{n-1}$ که $S^2$ با مخرج $n-1$ تعریف می‌شود. با چندک‌های دُم چپ $q_L,q_U$ در سطح‌های $\alpha/2,1-\alpha/2$، فاصلهٔ $1-\alpha$ برابر $[(n-1)S^2/q_U,(n-1)S^2/q_L]$ است. برای آزمون یک‌طرفهٔ افزایش پراکندگی، در $H_0:\sigma^2=\sigma_0^2$ آماره را با چندک بالای کای‌دو مقایسه کنید. ریشهٔ کران‌ها برای $\sigma$ فاصله می‌دهد.
+:::definition[:term[محور کای‌دو برای واریانس]{id=chi-square-variance-pivot} و :term[فاصلهٔ اطمینان واریانس]{id=variance-confidence-interval}]
+اگر مشاهده‌های $X_1,\ldots,X_n$ به‌صورت :term[مستقل و هم‌توزیع]{id=iid} از یک :term[توزیع نرمال]{id=normal-distribution} با واریانس $\sigma^2 > 0$ آمده باشند و :term[واریانس نمونه]{id=sample-variance} برابر $S^2 = \dfrac{1}{n-1}\sum_{i=1}^{n}(X_i - \bar{X})^2$ باشد، آنگاه کمیت محوری زیر با :term[درجهٔ آزادی]{id=degrees-of-freedom} $\nu = n - 1$ توزیع دقیق کای‌دو دارد:
+$$Q = \frac{(n - 1)S^2}{\sigma^2} \sim \chi^2_{n-1}.$$
+
+- **فاصلهٔ اطمینان دوطرفهٔ $1-\alpha$ برای $\sigma^2$:** اگر $q_L = \chi^2_{n-1,\,\alpha/2}$ و $q_U = \chi^2_{n-1,\,1-\alpha/2}$ چندک‌های دم چپ باشند، فاصله برابر است با:
+  $$\left[\,\frac{(n-1)S^2}{q_U},\;\frac{(n-1)S^2}{q_L}\,\right].$$
+- **فاصله برای :term[انحراف معیار]{id=standard-deviation} $\sigma$:** از هر دو کران ریشهٔ دوم بگیر تا واحد اصلی اندازه‌گیری برگردد.
+- **آزمون فرض $H_0:\sigma^2 = \sigma_0^2$:** آمارهٔ $Q_0 = \dfrac{(n-1)S^2}{\sigma_0^2}$ را تحت :term[فرض صفر]{id=null-hypothesis} محاسبه کن؛ برای آزمون یک‌طرفهٔ افزایش پراکندگی ($H_1:\sigma^2 > \sigma_0^2$)، فرض صفر را وقتی رد کن که $Q_0 > \chi^2_{n-1,\,1-\alpha}$ باشد.
 :::
 
-## مثال حل‌شده
-
-::::example
-برای $n=11$ و $s^2=4$، چندک‌های ۹۵٪ با $df=10$ تقریباً $3.247$ و $20.483$ هستند. فاصلهٔ واریانس چیست؟
-
-:::solution
-1. صورت مشترک $(11-1)4=40$ است.
-2. کران پایین $40/20.483\approx1.95$ است.
-3. کران بالا $40/3.247\approx12.32$ است. واحد کران‌ها مربع واحد اندازه‌گیری است.
+::::depth
+:::level[شهودی]
+توزیع کای‌دو از صفر شروع می‌شود و دم بلندی به سمت راست دارد. به همین دلیل چندک چپِ آن به صفر نزدیک است و وقتی در مخرج می‌نشیند، کران بالای $\sigma^2$ را خیلی دورتر از $s^2$ می‌برد. هرچه حجم نمونه $n$ بیشتر شود، $\chi^2_{n-1}$ متقارن‌تر شده و عدم‌تقارن فاصله کمتر می‌شود.
+:::
+:::level[دقیق]
+قضیهٔ کاکرن (:en[Cochran's theorem]) توزیع دقیق $(n-1)S^2/\sigma^2 \sim \chi^2_{n-1}$ را صرفاً برای جامعهٔ نرمال تضمین می‌کند. برای یک جامعهٔ دلخواه با کشیدگی (:en[kurtosis]) برابر $\kappa$، واریانس مجانبی $S^2$ متناسب با $(\kappa - 1)\sigma^4/n$ است در حالی که مدل نرمال $\kappa = 3$ فرض می‌کند. بنابراین اگر داده‌ها دم‌سنگین باشند ($\kappa > 3$)، حتی برای $n$های بسیار بزرگ نیز پوشش واقعی فاصلهٔ کای‌دو کمتر از سطح اسمی $1-\alpha$ می‌ماند؛ برخلاف آزمون $t$ میانگین، قضیهٔ حد مرکزی اینجا فاصلهٔ کای‌دو را نجات نمی‌دهد.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[ساخت فاصلهٔ اطمینان ۹۵٪ برای واریانس و انحراف معیار]
+از یک فرایند تحت کنترل با توزیع نرمال، $n = 11$ قطعهٔ مستقل اندازه گرفته شده و واریانس نمونه $s^2 = 4\;\text{mm}^2$ به‌دست آمده است. با دانستن اینکه چندک‌های ۲٫۵٪ و ۹۷٫۵٪ توزیع $\chi^2_{10}$ به‌ترتیب حدود $q_L \approx 3.247$ و $q_U \approx 20.483$ هستند، فاصلهٔ اطمینان ۹۵٪ برای $\sigma^2$ و $\sigma$ را محاسبه کن.
+
+:::solution
+1. نخست درجهٔ آزادی را $\nu = n - 1 = 10$ تعیین می‌کنیم تا صورت مشترکِ هر دو کران یعنی مجموع مربعات انحراف‌ها به‌دست آید: $(n-1)s^2 = 10 \times 4 = 40\;\text{mm}^2$.
+2. برای کران پایین واریانس، صورت را بر چندک **بزرگ‌تر** تقسیم می‌کنیم تا کوچک‌ترین مقدار سازگار با داده حاصل شود: $\dfrac{40}{20.483} \approx 1.95\;\text{mm}^2$.
+3. برای کران بالا، صورت را بر چندک **کوچک‌تر** تقسیم می‌کنیم: $\dfrac{40}{3.247} \approx 12.32\;\text{mm}^2$. دقت کن که فاصلهٔ $[1.95,\,12.32]$ حول $s^2 = 4$ کاملاً نامتقارن است و واحد آن میلی‌متر مربع است.
+4. با جذر گرفتن از دو سر بازه، فاصلهٔ اطمینان ۹۵٪ برای انحراف معیار در واحد اصلی به‌دست می‌آید: $[\sqrt{1.95},\,\sqrt{12.32}] \approx [1.40,\,3.51]\;\text{mm}$.
+:::
+::::
+
+```derive
+id: "st13-l01-d1"
+steps:
+  - tex: "P\\!\\left(q_L \\le \\frac{(n-1)S^2}{\\sigma^2} \\le q_U\\right) = 1 - \\alpha"
+    note: "شروع از احتمال پوشش محور کای‌دو میان دو چندک دم چپ و راست"
+  - tex: "P\\!\\left(\\frac{1}{q_U} \\le \\frac{\\sigma^2}{(n-1)S^2} \\le \\frac{1}{q_L}\\right) = 1 - \\alpha"
+    note: "وارونه کردن عبارت‌های مثبت که جهت نامساوی را برمی‌گرداند"
+  - tex: "P\\!\\left(\\hl{\\frac{(n-1)S^2}{q_U}} \\le \\sigma^2 \\le \\hl{\\frac{(n-1)S^2}{q_L}}\\right) = 1 - \\alpha"
+    note: "ضرب در صورت مثبت (n-1)S^2 برای به‌دست آوردن کران‌های واریانس"
+```
+
 ## دام رایج
 
-:::pitfall
-این محور کای‌دو به نرمال‌بودن حساس است. برای داده‌های چوله یا وابسته آن را به‌عنوان روش دقیق به کار نبرید.
+:::pitfall[اتکا به محور کای‌دو برای داده‌های چوله، دم‌سنگین یا وابسته]
+محور کای‌دو به‌شدت به نرمال‌بودن جامعه و استقلال مشاهده‌ها حساس است. در داده‌های چوله، دارای مقادیر دورافتاده یا همبستهٔ زمانی، سطح پوشش واقعی این فاصله می‌تواند بسیار پایین‌تر از ۹۵٪ سقوط کند—حتی وقتی $n$ بزرگ است. پیش از گزارش آن، نمودار چندک-چندک (:en[Q-Q plot]) و ترتیب زمانی را بررسی کن و در صورت نقض نرمال‌بودن به روش‌های مقاوم‌تر مانند :en[bootstrap] یا روش :en[Bonett] رجوع کن.
 :::
 
 ## سنجش
@@ -78,118 +132,203 @@ id: "st13-l01-q2"
 type: "mcq"
 answer: 0
 tags: ["variance-confidence-interval","chi-square-variance-pivot"]
-prompt: "در نمونهٔ نرمال مستقل ۱۱تایی، درجهٔ آزادی محور واریانس چند است؟"
-explain: "گزینهٔ درست: ۱۰."
-choices: ["۱۰.","۱۱."]
+prompt: "در یک نمونهٔ نرمال مستقل با $n = 11$ مشاهده، درجهٔ آزادی محور کای‌دو برای واریانس چند است؟"
+explain: "چون میانگین جامعه نامعلوم است و با میانگین نمونه $\\bar{x}$ برآورد می‌شود، یک درجهٔ آزادی کم شده و $\\nu = 11 - 1 = 10$ می‌شود."
+choices: ["۱۰", "۱۱"]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ آمارهٔ آزمون واریانس تحت فرض صفر]
 ```quiz
 id: "st13-l01-q3"
 type: "numeric"
 answer: 8
 tags: ["variance-confidence-interval","chi-square-variance-pivot"]
 tol: 0.000001
-prompt: "اگر $n=11$ و $s^2=4$ باشد، آمارهٔ کای‌دو تحت $\\sigma_0^2=5$ چیست؟"
-explain: "صورت $40$ را بر واریانس فرضی تقسیم کنید."
+prompt: "اگر در یک نمونهٔ نرمال مستقل $n = 11$ و $s^2 = 4$ باشد، مقدار آمارهٔ کای‌دو تحت فرض صفر $\\sigma_0^2 = 5$ برابر چه عددی است؟"
+explain: "ابتدا $(n - 1)s^2 = 10 \\times 4 = 40$ را حساب می‌کنیم و سپس بر $\\sigma_0^2 = 5$ تقسیم می‌کنیم تا $Q_0 = 8$ حاصل شود."
 ```
 
 :::hint
-صورت $40$ را بر واریانس فرضی تقسیم کنید.
+در آمارهٔ آزمون واریانس، صورت کسر برابر مجموع مربعات انحراف‌ها یعنی $(n - 1)s^2$ است، نه $ns^2$.
+:::
+:::hint
+عدد $(11 - 1) \times 4 = 40$ را بر واریانس فرضی $\sigma_0^2 = 5$ تقسیم کن.
+:::
+:::solution
+1. درجهٔ آزادی نمونه برابر $n - 1 = 10$ و صورت آماره برابر $10 \times 4 = 40$ است.
+2. با تقسیم بر واریانس مفروض در $H_0$ داریم: $Q_0 = \dfrac{40}{5} = 8$.
+3. برای تصمیم‌گیری در سطح $\alpha$، عدد $8$ را با چندک‌های $\chi^2_{10}$ مقایسه می‌کنیم (اینجا چون $8 < 10$ است، شواهدی از افزایش واریانس بالای $5$ دیده نمی‌شود).
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-محور کای‌دو استنباط دقیق دربارهٔ پراکندگی را در مدل نمونه‌گیری مستقل نرمال ممکن می‌کند.
+- در نمونهٔ مستقل نرمال، محور $Q = (n-1)S^2/\sigma^2$ دقیقاً از توزیع $\chi^2_{n-1}$ پیروی می‌کند.
+- هنگام معکوس کردن نامساوی برای یافتن کران‌های $\sigma^2$، چندک بزرگ‌تر ($q_U$) کران پایین و چندک کوچک‌تر ($q_L$) کران بالا را می‌سازد و بازه نامتقارن است.
+- گرفتن جذر از دو کران، فاصلهٔ اطمینان معتبر برای انحراف معیار $\sigma$ را در واحد اصلی داده برمی‌گرداند.
+- برخلاف استنباط میانگین، افزایش حجم نمونه حساسیت روش کای‌دو به کشیدگی غیرنرمال را برطرف نمی‌کند.
 :::
 
 ```cards
-- {"id":"st13-l01-c1","kind":"why","q":"فاصلهٔ اطمینان واریانس چیست؟","a":"فاصله‌ای با پوشش مشخص برای واریانس جمعیت در تکرار نمونه‌گیری."}
-- {"id":"st13-l01-c2","kind":"why","q":"محور کای‌دو برای واریانس چیست؟","a":"آماره‌ای شامل واریانس نمونه و پارامتر که در نمونهٔ مستقل نرمال توزیع کای‌دو دارد."}
-- {"id":"st13-l01-c3","kind":"apply","q":"اگر $n=11$ و $s^2=4$ باشد، آمارهٔ کای‌دو تحت $\\sigma_0^2=5$ چیست؟","a":"صورت $40$ را بر واریانس فرضی تقسیم کنید."}
+- id: "st13-l01-c1"
+  kind: "why"
+  q: "چرا فاصلهٔ اطمینان کای‌دو برای واریانس حول $s^2$ متقارن نیست؟"
+  a: "چون توزیع $\\chi^2_{n-1}$ راست‌چوله است و چندک‌ها در مخرج کسر قرار می‌گیرند؛ چندک کوچکِ سمت چپ باعث کشیده شدن کران بالا می‌شود."
+- id: "st13-l01-c2"
+  kind: "cloze"
+  q: "در نمونه‌گیری مستقل نرمال با اندازهٔ $n$، کمیت محوری $(n-1)S^2/\\sigma^2$ دارای توزیع {{$\\chi^2_{n-1}$}} است."
+- id: "st13-l01-c3"
+  kind: "apply"
+  q: "برای $n = 16$ و $s^2 = 3$، آمارهٔ آزمون واریانس تحت $H_0: \\sigma_0^2 = 2.5$ چه مقداری دارد؟"
+  a: "صورت برابر $(16-1)\\times 3 = 45$ است؛ با تقسیم بر $2.5$، آماره برابر $Q_0 = 18$ با $df = 15$ به‌دست می‌آید."
 ```
 
 @@@ en
 title: "Confidence intervals and tests for a variance"
-summary: "The chi-square pivot supports exact inference on spread under independent normal sampling."
-objectives: ["Explain variance confidence interval and chi-square variance pivot.","Apply the method and state its assumptions."]
+summary: "Build exact confidence intervals and hypothesis tests for population variance and standard deviation under normal sampling, and diagnose non-normality risk."
+objectives:
+  - "Explain the chi-square variance pivot and why the resulting confidence interval is asymmetric."
+  - "Compute confidence intervals and hypothesis tests for population variance and standard deviation."
+  - "Recognize how non-normality and dependence undermine the chi-square procedure even at large sample sizes."
 @@@
-
 ## Predict
 
-:::predict
+On a precision machining line, spread matters as much as the mean: if diameter variance $\sigma^2$ drifts upward, parts fall outside tolerance even when the average stays on target. Turning a chi-square quantile interval for $(n-1)S^2/\sigma^2$ into bounds on $\sigma^2$ requires inverting a fraction—does the lower variance bound divide by the smaller quantile or the larger one?
+
+:::predict[Which quantile goes into the denominator of the lower variance bound?]
 ```quiz
 id: "st13-l01-p1"
-prompt: "To obtain the lower variance bound, divide by the smaller quantile."
-explain: "With a positive numerator, the larger quantile produces the smaller endpoint."
+prompt: "To obtain the lower variance bound, divide the positive numerator $(n-1)S^2$ by the smaller chi-square quantile."
+explain: "For a positive numerator, dividing by a larger denominator yields a smaller value, so the upper quantile defines the lower endpoint."
 ```
 
 :::reveal
-With a positive numerator, the larger quantile produces the smaller endpoint.
+Taking reciprocals of positive quantities reverses inequalities: starting from $q_L \le \dfrac{(n-1)S^2}{\sigma^2} \le q_U$, isolating $\sigma^2$ places the larger quantile $q_U$ beneath the **lower** bound and the smaller quantile $q_L$ beneath the **upper** bound.
 :::
 :::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+Because $\sigma^2$ sits in the denominator of the :term[chi-square variance pivot]{id=chi-square-variance-pivot}, each quantile $q$ maps onto the decreasing curve $\sigma^2(q) = \dfrac{(n-1)s^2}{q}$. Since the :term[chi-square distribution]{id=chi-square-distribution} is right-skewed, $q_L$ hugs zero much more tightly than $q_U$ extends to the right, stretching the upper variance endpoint well past $s^2$.
+:::
+
+:::stage
+```widget plot
+id: "st13-l01-s1"
+fns:
+  - { label: "Bound curve 10s^2/q" }
+  - { label: "Sample variance s^2" }
+caption: "Adjust $s^2$ at $df=10$ and compare how far the upper bound $U$ (at $q_L=3.247$) rises above the horizontal line $s^2$ relative to the lower bound $L$ (at $q_U=20.483$)."
+alt: "Decreasing curve 10s^2/q plotted with a horizontal reference line at s^2 across q from 2.5 to 22, marking the upper bound at q=3.247 and the lower bound at q=20.483."
+```
+:::
+
+With that same $s^2$ and $n = 11$ ($df = 10$), the 95% lower variance bound is :out{e="10*s2/20.483" digits=2} and the upper bound is :out{e="10*s2/3.247" digits=2}. Testing the hypothesized variance $\sigma_0^2 =$ :num[5]{#v0 min=1 max=12 step=0.5} yields the test statistic $\chi^2_{\text{obs}} =$ :out{e="10*s2/v0" digits=2}.
 
 ## Definition and method
 
-:::definition
-For independent identically distributed normal observations, $(n-1)S^2/\sigma^2\sim\chi^2_{n-1}$, with $S^2$ using denominator $n-1$. Let $q_L,q_U$ be the lower-tail quantiles at $\alpha/2,1-\alpha/2$. The $1-\alpha$ interval is $[(n-1)S^2/q_U,(n-1)S^2/q_L]$. For a one-sided test of increasing variation, compare the statistic under $H_0:\sigma^2=\sigma_0^2$ with the upper chi-square quantile. Taking square roots gives an interval for $\sigma$.
+:::definition[The :term[chi-square variance pivot]{id=chi-square-variance-pivot} and :term[variance confidence interval]{id=variance-confidence-interval}]
+When $X_1,\ldots,X_n$ are :term[iid]{id=iid} draws from a :term[normal distribution]{id=normal-distribution} with variance $\sigma^2 > 0$ and :term[sample variance]{id=sample-variance} $S^2 = \dfrac{1}{n-1}\sum_{i=1}^{n}(X_i - \bar{X})^2$, the pivot follows an exact chi-square law with :term[degrees of freedom]{id=degrees-of-freedom} $\nu = n - 1$:
+$$Q = \frac{(n - 1)S^2}{\sigma^2} \sim \chi^2_{n-1}.$$
+
+- **Two-sided $1-\alpha$ interval for $\sigma^2$:** Let $q_L = \chi^2_{n-1,\,\alpha/2}$ and $q_U = \chi^2_{n-1,\,1-\alpha/2}$ be lower-tail quantiles. Then:
+  $$\left[\,\frac{(n-1)S^2}{q_U},\;\frac{(n-1)S^2}{q_L}\,\right].$$
+- **Interval for :term[standard deviation]{id=standard-deviation} $\sigma$:** Take square roots of both endpoints to recover the original measurement units.
+- **Testing $H_0:\sigma^2 = \sigma_0^2$:** Evaluate $Q_0 = \dfrac{(n-1)S^2}{\sigma_0^2}$ under the :term[null hypothesis]{id=null-hypothesis}; for a one-sided test of increased spread ($H_1:\sigma^2 > \sigma_0^2$), reject when $Q_0 > \chi^2_{n-1,\,1-\alpha}$.
 :::
 
-## Worked example
-
-::::example
-With $n=11$ and $s^2=4$, the two 95% interval quantiles at $df=10$ are about $3.247$ and $20.483$. What is the variance interval?
-
-:::solution
-1. The common numerator is $(11-1)4=40$.
-2. The lower endpoint is $40/20.483\approx1.95$.
-3. The upper endpoint is $40/3.247\approx12.32$. The endpoints have squared measurement units.
+::::depth
+:::level[Intuitive]
+A chi-square distribution starts at zero and trails off to the right. Because the lower quantile sits near zero, dividing by it pushes the upper endpoint much farther above $s^2$ than dividing by the upper quantile pulls the lower endpoint below $s^2$. As $n$ grows, $\chi^2_{n-1}$ becomes more symmetric and the interval evens out.
+:::
+:::level[Rigorous]
+Cochran's theorem guarantees $(n-1)S^2/\sigma^2 \sim \chi^2_{n-1}$ strictly under normal sampling. For a general distribution with kurtosis $\kappa$, the asymptotic variance of $S^2$ scales with $(\kappa - 1)\sigma^4/n$, whereas the chi-square formula assumes $\kappa = 3$. Heavy tails ($\kappa > 3$) cause persistent undercoverage that large $n$ never fixes—unlike the $t$-interval for a mean, the central limit theorem does not protect chi-square variance intervals.
 :::
 ::::
 
+## Worked example
+
+::::example[Constructing a 95% interval for variance and standard deviation]
+An independent sample of $n = 11$ parts from a stable normal process has sample variance $s^2 = 4\;\text{mm}^2$. Given the 2.5% and 97.5% quantiles of $\chi^2_{10}$ ($q_L \approx 3.247$ and $q_U \approx 20.483$), find 95% confidence intervals for $\sigma^2$ and $\sigma$.
+
+:::solution
+1. Set degrees of freedom $\nu = n - 1 = 10$ and compute the shared numerator (sum of squared deviations): $(n - 1)s^2 = 10 \times 4 = 40\;\text{mm}^2$.
+2. Divide by the **larger** quantile to get the lower variance endpoint: $\dfrac{40}{20.483} \approx 1.95\;\text{mm}^2$.
+3. Divide by the **smaller** quantile to get the upper variance endpoint: $\dfrac{40}{3.247} \approx 12.32\;\text{mm}^2$. Notice how $[1.95,\,12.32]$ is strongly asymmetric around $s^2 = 4$ and carries squared units.
+4. Take square roots to restore original units for the standard deviation: $[\sqrt{1.95},\,\sqrt{12.32}] \approx [1.40,\,3.51]\;\text{mm}$.
+:::
+::::
+
+```derive
+id: "st13-l01-d1"
+steps:
+  - tex: "P\\!\\left(q_L \\le \\frac{(n-1)S^2}{\\sigma^2} \\le q_U\\right) = 1 - \\alpha"
+    note: "Start from the exact chi-square coverage probability between tail quantiles"
+  - tex: "P\\!\\left(\\frac{1}{q_U} \\le \\frac{\\sigma^2}{(n-1)S^2} \\le \\frac{1}{q_L}\\right) = 1 - \\alpha"
+    note: "Invert all positive terms, which reverses the inequality direction"
+  - tex: "P\\!\\left(\\hl{\\frac{(n-1)S^2}{q_U}} \\le \\sigma^2 \\le \\hl{\\frac{(n-1)S^2}{q_L}}\\right) = 1 - \\alpha"
+    note: "Multiply through by the positive sum of squares (n-1)S^2 to isolate the variance"
+```
+
 ## Pitfall
 
-:::pitfall
-The chi-square pivot is sensitive to normality. Do not treat it as exact for skewed or dependent observations.
+:::pitfall[Treating the chi-square interval as robust to skewness, heavy tails, or dependence]
+The chi-square pivot breaks down quickly when observations are skewed, heavy-tailed, or autocorrelated—and larger sample sizes do not rescue its coverage under excess kurtosis. Always inspect a normal Q-Q plot and time-order plot first, and switch to bootstrap or Bonett intervals whenever normality is doubtful.
 :::
 
 ## Check
 
 ```quiz
 id: "st13-l01-q2"
-prompt: "For 11 independent normal observations, what is the variance pivot's degrees of freedom?"
-explain: "Correct choice: 10."
-choices: ["10.","11."]
+prompt: "For $n = 11$ independent normal observations, what is the degrees of freedom of the chi-square variance pivot?"
+explain: "Estimating the unknown population mean with $\\bar{x}$ uses one degree of freedom, leaving $\\nu = 11 - 1 = 10$."
+choices: ["10", "11"]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Evaluating the chi-square variance test statistic]
 ```quiz
 id: "st13-l01-q3"
-prompt: "If $n=11$ and $s^2=4$, what is the chi-square statistic under $\\sigma_0^2=5$?"
-explain: "Divide the numerator $40$ by the hypothesized variance."
+prompt: "Given $n = 11$ independent normal observations with $s^2 = 4$, what is the chi-square test statistic under $H_0: \\sigma_0^2 = 5$?"
+explain: "Compute the numerator $(n - 1)s^2 = 10 \\times 4 = 40$, then divide by $\\sigma_0^2 = 5$ to get $Q_0 = 8$."
 ```
 
 :::hint
-Divide the numerator $40$ by the hypothesized variance.
+The numerator of the variance pivot uses $n - 1$ times $s^2$ (the sum of squared deviations), not $n$ times $s^2$.
+:::
+:::hint
+Divide $(11 - 1) \times 4 = 40$ by the hypothesized variance $\sigma_0^2 = 5$.
+:::
+:::solution
+1. With $n = 11$, the degrees of freedom is $n - 1 = 10$, so the numerator is $10 \times 4 = 40$.
+2. Dividing by $\sigma_0^2 = 5$ gives $Q_0 = \dfrac{40}{5} = 8$.
+3. Compare $Q_0 = 8$ against $\chi^2_{10}$ quantiles for the chosen alternative (since $8 < 10$, there is no evidence that $\sigma^2$ exceeds $5$).
 :::
 ::::
 
 ## Summary
 
 :::summary
-The chi-square pivot supports exact inference on spread under independent normal sampling.
+- Under i.i.d. normal sampling, $Q = (n-1)S^2/\sigma^2$ follows an exact $\chi^2_{n-1}$ distribution.
+- Inverting the pivot puts the upper quantile $q_U$ beneath the lower variance bound and $q_L$ beneath the upper bound, producing an asymmetric interval.
+- Taking square roots of both endpoints gives a valid confidence interval for $\sigma$ in the original units.
+- Unlike $t$-intervals for the mean, chi-square variance intervals stay sensitive to non-normal kurtosis even at large $n$.
 :::
 
 ```cards
-- {"id":"st13-l01-c1","q":"What is variance confidence interval?","a":"An interval with specified repeated-sampling coverage for a population variance."}
-- {"id":"st13-l01-c2","q":"What is chi-square variance pivot?","a":"A statistic involving sample and population variance with a chi-square law under independent normal sampling."}
-- {"id":"st13-l01-c3","q":"If $n=11$ and $s^2=4$, what is the chi-square statistic under $\\sigma_0^2=5$?","a":"Divide the numerator $40$ by the hypothesized variance."}
+- id: "st13-l01-c1"
+  q: "Why is a chi-square confidence interval for variance asymmetric around $s^2$?"
+  a: "Because $\\chi^2_{n-1}$ is right-skewed and its quantiles appear in the denominator; the small lower quantile stretches the upper bound much farther than the upper quantile pulls down the lower bound."
+- id: "st13-l01-c2"
+  q: "Under independent normal sampling of size $n$, the variance pivot $(n-1)S^2/\\sigma^2$ follows a {{$\\chi^2_{n-1}$}} distribution."
+- id: "st13-l01-c3"
+  q: "For $n = 16$ and $s^2 = 3$, compute the chi-square test statistic under $H_0: \\sigma_0^2 = 2.5$."
+  a: "The numerator is $(16 - 1) \\times 3 = 45$; dividing by $2.5$ gives $Q_0 = 18$ with $15$ degrees of freedom."
 ```
 
 @@@ lesson
@@ -203,49 +342,117 @@ requires: ["paired-independent-tests","confidence-intervals","effect-size-and-mu
 @@@
 @@@ fa
 title: "آزمون هم‌ارزی با TOST"
-summary: "هم‌ارزی ادعایی دربارهٔ کوچک‌بودن اثر نسبت به حاشیهٔ مهندسیِ از پیش تعیین‌شده است."
-objectives: ["آزمون هم‌ارزی و دو آزمون یک‌طرفه را توضیح دهید.","روش را اجرا کنید و فرض‌های آن را بیان کنید."]
+summary: "چطور با رویهٔ دو آزمون یک‌طرفه (TOST) و فاصلهٔ اطمینان متناظر $1-2\\alpha$ نشان دهی یک تغییر مهندسی عملاً در حاشیهٔ قابل قبول قرار دارد."
+objectives:
+  - "تفاوت عدم رد فرض تفاوت ($\\delta=0$) را با احراز هم‌ارزی در حاشیهٔ از پیش تعیین‌شده $(L, U)$ توضیح دهی."
+  - "آزمون هم‌ارزی را هم با دو آزمون یک‌طرفه و هم با قاعدهٔ فاصلهٔ اطمینان $1-2\\alpha$ اجرا کنی."
+  - "جایگاه آزمون یک‌سویهٔ عدم فروتری و خطر تغییر حاشیه پس از دیدن داده را بیان کنی."
 @@@
-
 ## پیش‌بینی
 
-:::predict
+تیم مهندسی یک به‌روزرسانی ارزان‌تر برای میان‌افزار حسگر نوشته و می‌خواهد مطمئن شود میانگین تأخیر بیش از $\pm 3\;\text{ms}$ تغییر نکرده است. آزمون تفاوت معمول ($H_0:\delta = 0$) مقدار $p = 0.28$ می‌دهد و معنادار نمی‌شود. آیا همین نتیجه ثابت می‌کند که دو نسخه هم‌ارزند؟
+
+:::predict[آیا معنادار نشدن آزمون تفاوت برای اثبات هم‌ارزی کافی است؟]
 ```quiz
 id: "st13-l02-p1"
 type: "tf"
 answer: false
 tags: ["equivalence-testing","tost"]
-prompt: "اگر آزمون تفاوت معنادار نباشد، حتماً آزمون هم‌ارزی موفق می‌شود."
-explain: "برای هم‌ارزی باید هر دو آزمون یک‌طرفه رد شوند."
+prompt: "اگر آزمون تفاوت معمول معنادار نشود، هم‌ارزی دو روش به‌طور خودکار ثابت می‌شود."
+explain: "نبود شواهد کافی برای تفاوت ممکن است ناشی از نمونهٔ کوچک یا پرنویز باشد؛ احراز هم‌ارزی نیازمند رد هر دو فرض یک‌طرفهٔ بیرون از حاشیه است."
 ```
 
 :::reveal
-برای هم‌ارزی باید هر دو آزمون یک‌طرفه رد شوند.
+در آمار یک اصل بنیادین داریم: **نبود شواهد برای تفاوت، شواهدی برای نبودِ تفاوت نیست.** یک نمونهٔ کوچک با خطای استاندارد بزرگ به‌راحتی آزمون $\delta = 0$ را رد نمی‌کند، حتی اگر تفاوت واقعی بسیار بزرگ باشد. برای ادعای هم‌ارزی باید بار اثبات را برگردانیم و نشان دهیم اثر واقعی به‌طور معناداری *کوچک‌تر* از حاشیهٔ مهندسی است.
 :::
 :::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+به‌جای پرسیدن «آیا اثر دقیقاً صفر است؟»، در :term[آزمون هم‌ارزی]{id=equivalence-testing} یک کریدور مهندسیِ از پیش تعیین‌شده $(L, U)$ مثل $(-3, +3)\;\text{ms}$ می‌کشیم و می‌پرسیم: «آیا کل :term[فاصلهٔ اطمینان]{id=confidence-interval} $(1-2\alpha)$ ما کاملاً داخل این کریدور جا می‌گیرد؟» اگر برآورد نقطه‌ای $\hat{\delta}$ نزدیک مرکز باشد *و* :term[خطای استاندارد]{id=standard-error} به اندازهٔ کافی کوچک باشد، هر دو سر بازه از مرزها فاصله می‌گیرند و هم‌ارزی احراز می‌شود.
+:::
+
+:::stage
+```widget plot
+id: "st13-l02-s1"
+fns:
+  - { f: "d + 1.645*x", label: "کران بالای فاصله ۹۰٪" }
+  - { f: "d - 1.645*x", label: "کران پایین فاصله ۹۰٪" }
+  - { f: "3", label: "حاشیه بالا (+3)" }
+  - { f: "-3", label: "حاشیه پایین (-3)" }
+params: { d: [-2.5, 2.5, 0.25, 1] }
+x: [0, 2.5]
+y: [-5, 5]
+points: [[0.7, "d+1.645*0.7", "U"], [0.7, "d-1.645*0.7", "L"]]
+caption: "محور افقی خطای استاندارد $\\text{SE}$ است. اسلایدر برآورد $\\hat{\\delta} = d$ را حرکت بده و ببین در $\\text{SE} = 0.7$ چه زمانی هر دو نقطهٔ $L$ و $U$ کاملاً بین دو خط افقی $-3$ و $+3$ می‌مانند."
+alt: "دو خط واگرا برای کران‌های بالا و پایین فاصلهٔ اطمینان ۹۰ درصد بر حسب خطای استاندارد از ۰ تا ۲.۵ همراه با دو خط افقی حاشیهٔ هم‌ارزی در ۳ و منفی ۳ و دو نقطهٔ مشخص در SE=0.7."
+```
+:::
+
+با همین برآورد $d$ از نمودار و خطای استاندارد $\text{SE} =$ :num[0.7]{#se min=0.2 max=2.0 step=0.1} میلی‌ثانیه (در سطح $\alpha = 0.05$)، فاصلهٔ اطمینان ۹۰٪ برابر $[$:out{e="d-1.645*se" digits=2}$,\;$:out{e="d+1.645*se" digits=2}$]$ است. دو آمارهٔ یک‌طرفه نیز برابر $z_1 = \dfrac{d - (-3)}{\text{SE}} =$ :out{e="(d+3)/se" digits=2} (باید از $+1.645$ بزرگ‌تر باشد) و $z_2 = \dfrac{d - 3}{\text{SE}} =$ :out{e="(d-3)/se" digits=2} (باید از $-1.645$ کوچک‌تر باشد) به‌دست می‌آیند.
 
 ## تعریف و روش
 
-:::definition
-اختلاف مورد نظر را $\delta$ بگیرید و پیش از دیدن داده، ناحیهٔ هم‌ارزی $(L,U)$ را به واحد واقعی تعریف کنید. فرض صفر $\delta\le L$ یا $\delta\ge U$ است. در TOST هر دو آزمون یک‌طرفه در سطح $\alpha$ باید رد شوند. برای آزمون‌ها و فاصلهٔ متناظر با خطاهای دُم برابر، این شرط معادل قرار گرفتن فاصلهٔ دوطرفهٔ $1-2\alpha$ کاملاً داخل $(L,U)$ است. در تصمیم یک‌سویهٔ عدم فروتری، فقط کران مربوط به جهت از پیش تعیین‌شده آزموده می‌شود.
+:::definition[رویهٔ :term[دو آزمون یک‌طرفه (TOST)]{id=tost} و قاعدهٔ فاصلهٔ $1-2\alpha$]
+پارامتر تفاوت را $\delta$ بنام و **پیش از دیدن داده** (در :term[پیش‌ثبت]{id=preregistration} مطالعه)، کریدور هم‌ارزی $(L, U)$ را بر حسب واحد واقعی مهندسی مشخص کن.
+
+- **فرض صفرِ ناهم‌ارزی:** $H_0:\; \delta \le L \;\text{ یا }\; \delta \ge U$ (اثر بیرون یا روی مرز حاشیه است).
+- **فرض مقابلِ هم‌ارزی:** $H_1:\; L < \delta < U$ (اثر عملاً در بازهٔ قابل قبول است).
+- **اجرای :en[TOST]:** دو آزمون یک‌طرفه هر دو در سطح :term[سطح معناداری]{id=significance-level} $\alpha$ اجرا می‌شوند:
+  1. $H_{01}:\delta \le L$ در برابر $H_{11}:\delta > L$ با :term[مقدار p]{id=p-value} برابر $p_1$؛
+  2. $H_{02}:\delta \ge U$ در برابر $H_{12}:\delta < U$ با مقدار $p$ برابر $p_2$.
+  هم‌ارزی تنها وقتی احراز می‌شود که **هر دو** رد شوند؛ یعنی $p_{\text{TOST}} = \max(p_1, p_2) < \alpha$.
+- **قاعدهٔ معادل فاصلهٔ اطمینان:** برای آزمون‌ها و فاصلهٔ دُم‌برابر متناظر، رد هر دو آزمون یک‌طرفه در سطح $\alpha$ دقیقاً معادل آن است که فاصلهٔ دوطرفهٔ $1 - 2\alpha$ کاملاً داخل $(L, U)$ قرار گیرد.
+- **عدم فروتری (:en[Noninferiority]):** اگر فقط یک جهت بد مهم باشد (مثلاً تأخیر نباید بیش از $+3\;\text{ms}$ زیاد شود، ولی کاهش تأخیر مطلوب است)، فقط همان یک آزمون یک‌طرفه ($H_{02}:\delta \ge U$) را اجرا کن.
 :::
 
-## مثال حل‌شده
+ترکیب نتیجهٔ آزمون تفاوت سنتی ($\delta = 0$) با :en[TOST] چهار وضعیت متمایز می‌سازد:
 
-::::example
-برای تغییر میانگین تأخیر، حدود هم‌ارزی $(-3,3)$ میلی‌ثانیه‌اند. برآورد $1$ میلی‌ثانیه و SE برابر $0.7$ است. با تقریب نرمال و $\alpha=0.05$ تصمیم بگیرید.
+| آزمون تفاوت ($\delta = 0$) | آزمون هم‌ارزی ($(L, U)$) | تفسیر مهندسی |
+|---|---|---|
+| رد نشد | رد شد | هم‌ارز و بدون شواهد تفاوت معنادار |
+| رد شد | رد شد | از نظر آماری متفاوت اما از نظر مهندسی **عملاً هم‌ارز** (اثر ریز با نمونهٔ بزرگ) |
+| رد شد | رد نشد | تفاوت معنادار و بیرون از حاشیهٔ هم‌ارزی |
+| رد نشد | رد نشد | **نامشخص**؛ نمونه برای هیچ‌کدام :term[توان آماری]{id=statistical-power} کافی نداشته است |
 
-:::solution
-1. چندک یک‌طرفهٔ ۹۵٪ حدود $1.645$ است.
-2. فاصلهٔ ۹۰٪ تقریباً $1\pm1.645(0.7)=[-0.15,2.15]$ است.
-3. هر دو کران داخل ناحیه‌اند. تحت فرض‌های مدل، داده با هم‌ارزی در حدود تعریف‌شده سازگار است و آزمون فرض صفرِ ناهم‌ارزی را رد می‌کند.
+::::depth
+:::level[شهودی]
+چرا برای $\alpha = 0.05$ از فاصلهٔ **۹۰٪** ($1 - 2\alpha$) استفاده می‌کنیم نه ۹۵٪؟ چون هر آزمون یک‌طرفه تمام بودجهٔ خطای $\alpha = 0.05$ را در یک دم قرار می‌دهد: ۵٪ در دم چپ برای رد $\delta \le L$ و ۵٪ در دم راست برای رد $\delta \ge U$. وقتی دو دم ۵ درصدی از دو طرف بریده شوند، دقیقاً ۹۰٪ در وسط می‌ماند!
+:::
+:::level[دقیق]
+بر پایهٔ قضیهٔ آزمون اشتراک–اجتماع برگر (:en[Intersection-Union Test])، چون دو ناحیهٔ صفر $H_{01} = (-\infty, L]$ و $H_{02} = [U, +\infty)$ مجزا هستند، پارامتر واقعی $\delta$ هرگز نمی‌تواند هم‌زمان در هر دو ناحیه باشد. بنابراین اگر هر آزمون یک‌طرفه در سطح $\alpha$ کنترل شود، احتمال کلی :term[خطای نوع اول]{id=type-i-error} (اعلام کاذب هم‌ارزی وقتی $\delta \notin (L, U)$ است) بیش از $\alpha$ نخواهد شد و نیازی به تصحیح بنفرونی $\alpha/2$ نیست.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[تصمیم‌گیری دربارهٔ هم‌ارزی تأخیر میان‌افزار با TOST]
+برای تغییر میانگین تأخیر پس از به‌روزرسانی میان‌افزار، حاشیهٔ مهندسی از پیش تعیین‌شده برابر $(-3, +3)\;\text{ms}$ است. از آزمایش مستقل، برآورد اختلاف $\hat{\delta} = 1\;\text{ms}$ و خطای استاندارد $\text{SE} = 0.7\;\text{ms}$ به‌دست آمده است. با تقریب نرمال در سطح $\alpha = 0.05$ تصمیم بگیر.
+
+:::solution
+1. برای سطح $\alpha = 0.05$، چندک یک‌طرفهٔ ۹۵٪ توزیع نرمال استاندارد برابر $z_{0.95} \approx 1.645$ است و فاصلهٔ متناظر دوطرفهٔ $1 - 2(0.05) = 90\%$ را می‌سازیم.
+2. دو سر فاصلهٔ ۹۰٪ برابر $1 \pm 1.645(0.7) = 1 \pm 1.1515$ یعنی تقریباً $[-0.15,\,2.15]\;\text{ms}$ است.
+3. برای راستی‌آزمایی، دو آمارهٔ یک‌طرفه را هم می‌بینیم: $z_1 = \dfrac{1 - (-3)}{0.7} \approx +5.71 > +1.645$ و $z_2 = \dfrac{1 - 3}{0.7} \approx -2.86 < -1.645$.
+4. چون کل بازهٔ $[-0.15,\,2.15]$ کاملاً داخل $(-3, 3)$ قرار دارد و هر دو آزمون یک‌طرفه رد شده‌اند، تحت فرض‌های مدل، فرض ناهم‌ارزی در سطح ۵٪ رد شده و هم‌ارزی در حاشیهٔ $\pm 3\;\text{ms}$ تأیید می‌شود.
+:::
+::::
+
+```derive
+id: "st13-l02-d1"
+steps:
+  - tex: "\\frac{\\hat{\\delta} - L}{\\text{SE}} > z_{1-\\alpha} \\iff \\hat{\\delta} - z_{1-\\alpha}\\,\\text{SE} > L"
+    note: "شرط رد فرض صفرِ پایین (H_01: delta <= L) در سطح یک‌طرفهٔ آلفا"
+  - tex: "\\frac{\\hat{\\delta} - U}{\\text{SE}} < -z_{1-\\alpha} \\iff \\hat{\\delta} + z_{1-\\alpha}\\,\\text{SE} < U"
+    note: "شرط رد فرض صفرِ بالا (H_02: delta >= U) در سطح یک‌طرفهٔ آلفا"
+  - tex: "L < \\hl{\\hat{\\delta} - z_{1-\\alpha}\\,\\text{SE}} \\le \\hl{\\hat{\\delta} + z_{1-\\alpha}\\,\\text{SE}} < U"
+    note: "هر دو شرط هم‌زمان برقرارند دقیقاً وقتی بازهٔ دوطرفهٔ (1 - 2*alpha) کاملاً درون (L, U) بیفتد"
+```
+
 ## دام رایج
 
-:::pitfall
-عدم رد فرض $\delta=0$ می‌تواند از نمونهٔ کم‌اطلاع بیاید. همچنین حاشیهٔ هم‌ارزی را برای قرار دادن فاصله داخل آن پس از دیدن داده عوض نکنید.
+:::pitfall[تعبیر عدم رد به هم‌ارزی، و گشاد کردن حاشیه پس از دیدن داده]
+دو خطای بسیار رایج در گزارش‌های صنعتی عبارت‌اند از: اول، نتیجه‌گیری «تفاوتی وجود ندارد» صرفاً از یک $p > 0.05$ که شاید فقط به خاطر نمونهٔ کوچک بوده باشد؛ دوم، تغییر دادن حاشیهٔ $(L, U)$ پس از دیدن فاصلهٔ اطمینان برای آنکه بازه داخل آن جا بگیرد! هر دو کار کنترل خطای نوع اول را از بین می‌برند؛ حاشیه باید پیش از جمع‌آوری داده بر اساس محدودیت فنی یا هزینه تعیین و ثبت شود.
 :::
 
 ## سنجش
@@ -255,118 +462,217 @@ id: "st13-l02-q2"
 type: "mcq"
 answer: 1
 tags: ["equivalence-testing","tost"]
-prompt: "فاصلهٔ ۹۰٪ $[-1,4]$ و حاشیهٔ هم‌ارزی $(-3,3)$ است. در سطح ۵٪ چه نتیجه‌ای می‌گیریم؟"
-explain: "گزینهٔ درست: هم‌ارزی احراز نشده است."
-choices: ["هم‌ارزی احراز شده است.","هم‌ارزی احراز نشده است."]
+prompt: "اگر فاصلهٔ اطمینان ۹۰٪ برابر $[-1, 4]$ و حاشیهٔ هم‌ارزی از پیش تعیین‌شده $(-3, 3)$ باشد، نتیجهٔ آزمون TOST در سطح ۵٪ چیست؟"
+explain: "کران بالایی فاصله ($4$) از حاشیهٔ بالای هم‌ارزی ($3$) بیرون زده است؛ پس آزمون یک‌طرفهٔ بالا رد نمی‌شود و هم‌ارزی احراز نشده است."
+choices: ["هم‌ارزی احراز شده است.", "هم‌ارزی احراز نشده است."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[تعیین سطح فاصلهٔ اطمینان متناظر با TOST]
 ```quiz
 id: "st13-l02-q3"
 type: "numeric"
 answer: 95
 tags: ["equivalence-testing","tost"]
 tol: 0.000001
-prompt: "برای TOST با $\\alpha=0.025$، از فاصلهٔ دوطرفهٔ چند درصد استفاده می‌شود؟"
-explain: "سطح فاصلهٔ متناظر $100(1-2\\alpha)$ درصد است."
+prompt: "برای اجرای آزمون هم‌ارزی TOST در سطح معناداری $\\alpha = 0.025$، از فاصلهٔ اطمینان دوطرفهٔ چند درصد استفاده می‌شود؟"
+explain: "هر آزمون یک‌طرفه $\\alpha = 0.025$ را به یک دم اختصاص می‌دهد؛ پس سطح فاصلهٔ دوطرفهٔ متناظر برابر $100(1 - 2 \\times 0.025) = 95$ درصد است."
 ```
 
 :::hint
-سطح فاصلهٔ متناظر $100(1-2\alpha)$ درصد است.
+به یاد بیاور که در TOST، هر دو آزمون یک‌طرفه در سطح $\alpha$ انجام می‌شوند و جمع احتمال دو دم برابر $2\alpha$ است.
+:::
+:::hint
+مقدار $\alpha = 0.025$ را در فرمول $100(1 - 2\alpha)$ جایگذاری کن.
+:::
+:::solution
+1. در سطح یک‌طرفهٔ $\alpha = 0.025$، دم چپ $2.5\%$ و دم راست $2.5\%$ از احتمال را در بر می‌گیرند.
+2. احتمال باقی‌مانده در میانه برابر $1 - 2(0.025) = 0.95$ یا $95\%$ است.
+3. بنابراین هم‌ارزی در سطح $\alpha = 0.025$ زمانی احراز می‌شود که فاصلهٔ اطمینان دوطرفهٔ $95\%$ کاملاً درون $(L, U)$ قرار گیرد.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-هم‌ارزی ادعایی دربارهٔ کوچک‌بودن اثر نسبت به حاشیهٔ مهندسیِ از پیش تعیین‌شده است.
+- آزمون هم‌ارزی جای فرض صفر و مقابل را عوض می‌کند: فرض صفر ناهم‌ارزی ($\delta \le L$ یا $\delta \ge U$) است و بار اثبات بر دوش ادعای هم‌ارزی قرار می‌گیرد.
+- در :en[TOST] با سطح $\alpha$، رد هم‌زمان هر دو آزمون یک‌طرفه دقیقاً معادل قرار گرفتن فاصلهٔ اطمینان دوطرفهٔ $1 - 2\alpha$ کاملاً داخل $(L, U)$ است.
+- حاشیهٔ هم‌ارزی باید پیش از مشاهدهٔ داده و بر پایهٔ مقیاس مهندسی تعیین شود؛ در مسائل عدم فروتری تنها یک سوی حاشیه آزموده می‌شود.
+- ترکیب آزمون تفاوت و :en[TOST] نشان می‌دهد چه زمانی داده برای هر دو پرسش کم‌توان و نامشخص است.
 :::
 
 ```cards
-- {"id":"st13-l02-c1","kind":"why","q":"آزمون هم‌ارزی چیست؟","a":"آزمون قرار داشتن اثر میان دو حاشیهٔ از پیش تعیین‌شده."}
-- {"id":"st13-l02-c2","kind":"why","q":"دو آزمون یک‌طرفه چیست؟","a":"رویه‌ای که برای احراز هم‌ارزی باید هر دو فرض صفر یک‌طرفه را رد کند."}
-- {"id":"st13-l02-c3","kind":"apply","q":"برای TOST با $\\alpha=0.025$، از فاصلهٔ دوطرفهٔ چند درصد استفاده می‌شود؟","a":"سطح فاصلهٔ متناظر $100(1-2\\alpha)$ درصد است."}
+- id: "st13-l02-c1"
+  kind: "why"
+  q: "چرا در TOST با سطح $\\alpha = 0.05$ به‌جای فاصلهٔ ۹۵٪ از فاصلهٔ اطمینان ۹۰٪ استفاده می‌کنیم؟"
+  a: "چون هر آزمون یک‌طرفه خطای $\\alpha = 0.05$ را در یک دم قرار می‌دهد و پارامتر واقعی نمی‌تواند هم‌زمان بیرون هر دو مرز باشد؛ پس دو دم ۵٪ سطح ۹۰٪ را می‌سازند بدون آنکه خطای نوع اول از ۵٪ فراتر رود."
+- id: "st13-l02-c2"
+  kind: "cloze"
+  q: "در رویهٔ TOST، هم‌ارزی در سطح $\\alpha$ تنها وقتی احراز می‌شود که فاصلهٔ اطمینان دوطرفهٔ {{$1 - 2\\alpha$}} کاملاً داخل حاشیهٔ $(L, U)$ قرار گیرد."
+- id: "st13-l02-c3"
+  kind: "apply"
+  q: "فاصلهٔ ۹۵٪ یک تغییر برابر $[0.1, 0.4]\\;\\text{ms}$ و حاشیهٔ هم‌ارزی $(-2, 2)\\;\\text{ms}$ است. چه نتیجه‌ای می‌گیری؟"
+  a: "تفاوت از نظر آماری با صفر فرق دارد (صفر در بازه نیست)، اما کل بازه کاملاً داخل $(-2, 2)$ است؛ پس تغییر از نظر مهندسی عملاً هم‌ارز (ناچیز) است."
 ```
 
 @@@ en
 title: "Equivalence testing with TOST"
-summary: "Equivalence concerns an effect small enough relative to prespecified engineering margins."
-objectives: ["Explain equivalence testing and two one-sided tests.","Apply the method and state its assumptions."]
+summary: "Use two one-sided tests (TOST) and the matching $1-2\\alpha$ confidence interval to establish that an engineering change stays inside prespecified margins."
+objectives:
+  - "Contrast failing to reject zero difference ($\\delta=0$) with establishing equivalence inside prespecified bounds $(L, U)$."
+  - "Execute TOST using both one-sided test statistics and the matched $1-2\\alpha$ confidence interval rule."
+  - "Distinguish two-sided equivalence from one-sided noninferiority and explain why margins must be fixed before inspecting data."
 @@@
-
 ## Predict
 
-:::predict
+A firmware team ships a lower-cost rewrite and wants to verify that mean sensor latency stays within $\pm 3\;\text{ms}$ of the old version. A standard difference test ($H_0:\delta = 0$) returns $p = 0.28$ (not significant). Does that result prove the two versions are equivalent?
+
+:::predict[Does a nonsignificant difference test establish equivalence?]
 ```quiz
 id: "st13-l02-p1"
-prompt: "If the difference test is not significant, equivalence necessarily follows."
-explain: "Establishing equivalence requires rejecting both one-sided nulls."
+prompt: "If a standard difference test is not statistically significant, equivalence automatically follows."
+explain: "Absence of evidence for a difference can stem from a small or noisy sample; equivalence requires rejecting both one-sided nulls outside the margin."
 ```
 
 :::reveal
-Establishing equivalence requires rejecting both one-sided nulls.
+Absence of evidence is not evidence of absence. A noisy or underpowered experiment easily fails to reject $\delta = 0$ even when the true shift is dangerously large. To claim equivalence, flip the burden of proof so the data must actively rule out every unacceptably large shift.
 :::
 :::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+Instead of asking whether the effect is literally zero, :term[equivalence testing]{id=equivalence-testing} sets a prespecified engineering corridor $(L, U)$—say $(-3, +3)\;\text{ms}$—and checks whether the entire $(1-2\alpha)$ :term[confidence interval]{id=confidence-interval} fits strictly inside it. Both proximity to zero and a small enough :term[standard error]{id=standard-error} are required to clear both gates.
+:::
+
+:::stage
+```widget plot
+id: "st13-l02-s1"
+fns:
+  - { label: "90% CI upper bound" }
+  - { label: "90% CI lower bound" }
+  - { label: "Upper margin (+3)" }
+  - { label: "Lower margin (-3)" }
+caption: "Standard error $\\text{SE}$ runs along the horizontal axis. Slide the point estimate $d = \\hat{\\delta}$ and see when both $L$ and $U$ at $\\text{SE} = 0.7$ stay strictly between the $-3$ and $+3$ reference lines."
+alt: "Diverging upper and lower 90% confidence bound lines plotted against standard error from 0 to 2.5, bracketed by horizontal equivalence margins at +3 and -3 with points marked at SE=0.7."
+```
+:::
+
+With the same estimate $d$ and standard error $\text{SE} =$ :num[0.7]{#se min=0.2 max=2.0 step=0.1} ms at $\alpha = 0.05$, the 90% confidence interval is $[$:out{e="d-1.645*se" digits=2}$,\;$:out{e="d+1.645*se" digits=2}$]$. The two one-sided $z$-statistics are $z_1 = \dfrac{d - (-3)}{\text{SE}} =$ :out{e="(d+3)/se" digits=2} (must exceed $+1.645$) and $z_2 = \dfrac{d - 3}{\text{SE}} =$ :out{e="(d-3)/se" digits=2} (must lie below $-1.645$).
 
 ## Definition and method
 
-:::definition
-Define the target difference $\delta$ and choose an equivalence region $(L,U)$ in meaningful units before seeing the data. The null is $\delta\le L$ or $\delta\ge U$. TOST requires both one-sided tests to reject at level $\alpha$. For matched tests and an equal-tailed interval this is equivalent to the two-sided $1-2\alpha$ interval lying strictly inside $(L,U)$. A one-sided noninferiority decision tests only the bound for the prespecified direction.
+:::definition[:term[Two one-sided tests (TOST)]{id=tost} and the $1-2\alpha$ interval rule]
+Define the target difference $\delta$ and commit to an equivalence region $(L, U)$ in real engineering units **before inspecting the data** (via study :term[preregistration]{id=preregistration}).
+
+- **Nonequivalence null:** $H_0:\; \delta \le L \;\text{ or }\; \delta \ge U$ (the effect lies outside or on the margin).
+- **Equivalence alternative:** $H_1:\; L < \delta < U$ (the effect is practically small).
+- **Running TOST:** Perform two one-sided tests, each at :term[significance level]{id=significance-level} $\alpha$:
+  1. $H_{01}:\delta \le L$ vs. $H_{11}:\delta > L$, giving :term[p-value]{id=p-value} $p_1$;
+  2. $H_{02}:\delta \ge U$ vs. $H_{12}:\delta < U$, giving $p$-value $p_2$.
+  Equivalence is declared only when **both** reject, i.e., $p_{\text{TOST}} = \max(p_1, p_2) < \alpha$.
+- **Matched interval rule:** For matched tests and equal-tailed intervals, rejecting both one-sided tests at level $\alpha$ is algebraically identical to the two-sided $1 - 2\alpha$ confidence interval lying strictly inside $(L, U)$.
+- **Noninferiority:** When harm occurs in only one direction (e.g., latency must not worsen past $+3\;\text{ms}$, while faster is better), test only that single bound ($H_{02}:\delta \ge U$).
 :::
 
-## Worked example
+Pairing a standard difference test ($\delta = 0$) with TOST yields four distinct engineering conclusions:
 
-::::example
-For a change in mean delay, equivalence bounds are $(-3,3)$ ms. The estimate is $1$ ms and the SE is $0.7$ ms. Decide using the normal approximation at $\alpha=0.05$.
+| Difference test ($\delta = 0$) | Equivalence test ($(L, U)$) | Engineering interpretation |
+|---|---|---|
+| Not rejected | Rejected | Practically equivalent with no statistical evidence of difference |
+| Rejected | Rejected | Statistically different yet **practically equivalent** (tiny effect, large $n$) |
+| Rejected | Not rejected | Statistically different and outside equivalence margins |
+| Not rejected | Not rejected | **Inconclusive**; the study lacked :term[statistical power]{id=statistical-power} for either claim |
 
-:::solution
-1. The one-sided 95% critical value is about $1.645$.
-2. The 90% interval is approximately $1\pm1.645(0.7)=[-0.15,2.15]$.
-3. Both endpoints lie inside the region. Under the model, the test rejects the nonequivalence null for these margins.
+::::depth
+:::level[Intuitive]
+Why does $\alpha = 0.05$ pair with a **90%** ($1 - 2\alpha$) interval instead of 95%? Because each one-sided test spends its full $\alpha = 0.05$ tail budget on one side: 5% in the lower tail to rule out $\delta \le L$, and 5% in the upper tail to rule out $\delta \ge U$, leaving 90% in the middle.
+:::
+:::level[Rigorous]
+By Berger's Intersection-Union Test principle, because $H_{01} = (-\infty, L]$ and $H_{02} = [U, +\infty)$ are disjoint, the true $\delta$ can belong to at most one of them. Rejecting only when both level-$\alpha$ tests reject bounds the overall :term[type I error]{id=type-i-error} rate by $\alpha$ without needing a Bonferroni $\alpha/2$ split.
 :::
 ::::
 
+## Worked example
+
+::::example[Testing firmware latency equivalence with TOST]
+For a mean latency shift, the prespecified equivalence region is $(-3, +3)\;\text{ms}$. An experiment yields $\hat{\delta} = 1\;\text{ms}$ with $\text{SE} = 0.7\;\text{ms}$. Apply TOST at $\alpha = 0.05$ using the normal approximation.
+
+:::solution
+1. At $\alpha = 0.05$, the one-sided critical value is $z_{0.95} \approx 1.645$, matching a two-sided $1 - 2(0.05) = 90\%$ confidence interval.
+2. Compute the 90% endpoints: $1 \pm 1.645(0.7) = 1 \pm 1.1515$, giving $[-0.15,\,2.15]\;\text{ms}$.
+3. Double-check with the two one-sided statistics: $z_1 = \dfrac{1 - (-3)}{0.7} \approx +5.71 > +1.645$ and $z_2 = \dfrac{1 - 3}{0.7} \approx -2.86 < -1.645$.
+4. Because $[-0.15,\,2.15]$ lies strictly inside $(-3, 3)$ and both one-sided tests reject, the data reject nonequivalence at the 5% level under the model.
+:::
+::::
+
+```derive
+id: "st13-l02-d1"
+steps:
+  - tex: "\\frac{\\hat{\\delta} - L}{\\text{SE}} > z_{1-\\alpha} \\iff \\hat{\\delta} - z_{1-\\alpha}\\,\\text{SE} > L"
+    note: "Condition for rejecting the lower one-sided null H_01: delta <= L at level alpha"
+  - tex: "\\frac{\\hat{\\delta} - U}{\\text{SE}} < -z_{1-\\alpha} \\iff \\hat{\\delta} + z_{1-\\alpha}\\,\\text{SE} < U"
+    note: "Condition for rejecting the upper one-sided null H_02: delta >= U at level alpha"
+  - tex: "L < \\hl{\\hat{\\delta} - z_{1-\\alpha}\\,\\text{SE}} \\le \\hl{\\hat{\\delta} + z_{1-\\alpha}\\,\\text{SE}} < U"
+    note: "Both conditions hold together if and only if the two-sided (1 - 2*alpha) CI lies strictly inside (L, U)"
+```
+
 ## Pitfall
 
-:::pitfall
-Failure to reject $\delta=0$ can reflect an imprecise sample. Do not widen equivalence margins after looking at the data to fit the interval.
+:::pitfall[Equating $p > 0.05$ with equivalence, or widening margins after peeking]
+Two common mistakes corrupt engineering decisions: treating a nonsignificant difference test ($p > 0.05$) as proof of no effect when the sample was simply imprecise, and stretching $(L, U)$ *after* seeing the confidence interval so that it fits inside. Post-hoc margin changes invalidate Type I error control; lock margins to physical tolerances before collecting data.
 :::
 
 ## Check
 
 ```quiz
 id: "st13-l02-q2"
-prompt: "The 90% interval is $[-1,4]$ with equivalence bounds $(-3,3)$. What is the 5% TOST conclusion?"
-explain: "Correct choice: Equivalence is not established."
-choices: ["Equivalence is established.","Equivalence is not established."]
+prompt: "A study produces a 90% confidence interval of $[-1, 4]$ against prespecified equivalence bounds $(-3, 3)$. What is the 5% TOST decision?"
+explain: "The upper endpoint ($4$) crosses past the upper equivalence bound ($3$), so the upper one-sided test fails to reject and equivalence is not established."
+choices: ["Equivalence is established.", "Equivalence is not established."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Matching the two-sided confidence level to TOST]
 ```quiz
 id: "st13-l02-q3"
-prompt: "For TOST with $\\alpha=0.025$, what two-sided confidence level is used, in percent?"
-explain: "The matched interval level is $100(1-2\\alpha)$ percent."
+prompt: "For TOST run at significance level $\\alpha = 0.025$, what two-sided confidence level (in percent) matches the test?"
+explain: "Each one-sided test puts $\\alpha = 0.025$ in one tail, leaving $100(1 - 2 \\times 0.025) = 95\\%$ inside the two-sided interval."
 ```
 
 :::hint
-The matched interval level is $100(1-2\alpha)$ percent.
+In TOST, both one-sided tests run at level $\alpha$, placing a total probability of $2\alpha$ across the two outer tails.
+:::
+:::hint
+Substitute $\alpha = 0.025$ into $100(1 - 2\alpha)$.
+:::
+:::solution
+1. Each one-sided test trims $\alpha = 2.5\%$ from its tail, for $5\%$ across both tails combined.
+2. The central confidence level is therefore $1 - 2(0.025) = 0.95$, or $95\%$.
+3. Thus TOST at $\alpha = 0.025$ rejects nonequivalence whenever the two-sided $95\%$ CI lies strictly inside $(L, U)$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-Equivalence concerns an effect small enough relative to prespecified engineering margins.
+- Equivalence testing reverses the null hypothesis: nonequivalence ($\delta \le L$ or $\delta \ge U$) is assumed until data actively rule out both outer regions.
+- Level-$\alpha$ TOST rejects nonequivalence precisely when the matched two-sided $(1-2\alpha)$ confidence interval sits strictly inside $(L, U)$.
+- Fix equivalence margins in real units before seeing data; for one-sided noninferiority claims, test only the relevant boundary.
+- Combining difference and equivalence tests separates practical equivalence from underpowered, inconclusive data.
 :::
 
 ```cards
-- {"id":"st13-l02-c1","q":"What is equivalence testing?","a":"Test that an effect lies between two prespecified margins."}
-- {"id":"st13-l02-c2","q":"What is two one-sided tests?","a":"An equivalence procedure requiring rejection of both one-sided null hypotheses."}
-- {"id":"st13-l02-c3","q":"For TOST with $\\alpha=0.025$, what two-sided confidence level is used, in percent?","a":"The matched interval level is $100(1-2\\alpha)$ percent."}
+- id: "st13-l02-c1"
+  q: "Why does TOST at $\\alpha = 0.05$ correspond to a 90% confidence interval rather than a 95% interval?"
+  a: "Each one-sided test allocates $\\alpha = 0.05$ to one tail, and the true parameter cannot lie outside both bounds simultaneously, so removing two 5% tails preserves overall Type I error at 5%."
+- id: "st13-l02-c2"
+  q: "Level-$\\alpha$ TOST establishes equivalence if and only if the matched two-sided {{$1 - 2\\alpha$}} confidence interval lies strictly inside $(L, U)$."
+- id: "st13-l02-c3"
+  q: "If a 95% CI for a latency shift is $[0.1, 0.4]\\;\\text{ms}$ and the equivalence region is $(-2, 2)\\;\\text{ms}$, what do you conclude?"
+  a: "The shift is statistically nonzero (0 is excluded) yet practically equivalent because the entire interval sits well inside $(-2, 2)\\;\\text{ms}$."
 ```
 
 @@@ lesson
@@ -380,60 +686,111 @@ requires: ["confidence-intervals","prediction-vs-inference","process-capability"
 @@@
 @@@ fa
 title: "حد تحمل آماری و پوشش جمعیت"
-summary: "گزارش حد تحمل باید محتوای هدف، سطح اطمینان و یک‌طرفه یا دوطرفه بودن را مشخص کند."
-objectives: ["حد تحمل آماری و محتوای جامعه را توضیح دهید.","روش را اجرا کنید و فرض‌های آن را بیان کنید."]
+summary: "تفکیک فاصلهٔ اطمینان، فاصلهٔ پیش‌بینی و حد تحمل آماری، و محاسبهٔ حجم نمونهٔ بدون فرض توزیع برای پوشش کسر هدف از جامعه."
+objectives:
+  - "تفاوت هدف فاصلهٔ اطمینان، فاصلهٔ پیش‌بینی و حد تحمل آماری را با ذکر نقش محتوای جامعه ($p$) و سطح اطمینان ($C$) توضیح دهی."
+  - "حجم نمونهٔ لازم برای حد تحمل یک‌طرفهٔ بدون فرض توزیع ($1 - p^n \\ge C$) را محاسبه کنی."
+  - "حساسیت بیشینهٔ نمونه به مقادیر دورافتاده و تفاوت حد تحمل آماری با حد مشخصات مهندسی را بیان کنی."
 @@@
-
 ## پیش‌بینی
 
-:::predict
+مهندسی می‌خواهد با ۹۵٪ اطمینان ادعا کند که دست‌کم ۹۵٪ قطعات خط تولید، ضخامتی کمتر از بیشینهٔ یک نمونهٔ تصادفی $n$-تایی دارند. رابطهٔ معروف $C = 1 - p^n$ این سه کمیت را به هم گره می‌زند—به نظرت نماد $p$ در این فرمول سطح اطمینان است یا کسر پوششِ جامعه؟
+
+:::predict[نقش $p$ در فرمول $1 - p^n$ چیست؟]
 ```quiz
 id: "st13-l03-p1"
 type: "tf"
 answer: false
 tags: ["statistical-tolerance-limit","population-content"]
-prompt: "در فرمول $1-p^n$، $p$ سطح اطمینان حد تحمل است."
-explain: "$p$ محتوای جامعه است. اطمینان از $1-p^n$ به دست می‌آید."
+prompt: "در فرمول حد تحمل یک‌طرفهٔ $1 - p^n$، نماد $p$ بیانگر سطح اطمینان رویه است."
+explain: "$p$ کسر هدف یا محتوای جامعه است که باید زیر کران قرار بگیرد؛ سطح اطمینان رویه در تکرار نمونه‌گیری از مقدار $1 - p^n$ به‌دست می‌آید."
 ```
 
 :::reveal
-$p$ محتوای جامعه است. اطمینان از $1-p^n$ به دست می‌آید.
+در حد تحمل همیشه **دو درصد مستقل** داریم که نباید قاطی شوند: نخست :term[محتوای جامعه]{id=population-content} ($p$) یعنی چه کسری از کل قطعات تولیدی زیر کران بیفتد، و دوم :term[سطح اطمینان]{id=confidence-level} ($C = 1 - p^n$) یعنی در چند درصد از نمونه‌گیری‌های تکراری، بیشینهٔ نمونه واقعاً به اندازهٔ $p$ از جامعه را پوشش می‌دهد.
 :::
 :::
 
-## تعریف و روش
+## شهود و مفهوم
 
-:::definition
-فاصلهٔ اطمینان دربارهٔ پارامتر، فاصلهٔ پیش‌بینی دربارهٔ مشاهدهٔ آینده، و حد تحمل دربارهٔ کسری از توزیع جامعه است. برای نمونهٔ مستقل با توزیع پیوسته، حد تحمل بالای بدون فرض شکل توزیع را $M=\max_i X_i$ بگیرید. چون $F(X_i)$ مستقل و یکنواخت روی $(0,1)$ هستند، $P(F(M)\ge p)=1-p^n$. این احتمال در تکرار نمونه‌گیری است و $p$ محتوای جامعه است. این ساخت فقط یک‌طرفه است.
+:::intuition[شهود]
+فرض کن $X_1,\ldots,X_n$ مستقل و هم‌توزیع از یک توزیع پیوسته با :term[تابع توزیع تجمعی]{id=cdf} برابر $F$ باشند و بیشینهٔ نمونه را $M = \max_i X_i$ بگیریم. تنها راهی که $M$ نتواند کسر $p$ از جامعه را پوشش دهد این است که **تک‌تک** $n$ مشاهدهٔ تو زیر چندک $p$-ام جامعه بیفتند؛ چون احتمال این اتفاق برای هر مشاهده $p$ است، احتمال شکست کل نمونه دقیقاً $p^n$ می‌شود! همین منطق در آزمون قابلیت اطمینان بدون خرابی (:en[zero-failure reliability]) هم عیناً ظاهر می‌شود: با $n$ قطعه بدون خرابی، اطمینان پوشش قابلیت اطمینان $R$ برابر $1 - R^n$ است.
 :::
 
 :::stage
 ```widget plot
 id: "st13-l03-s1"
-fns: ["1-exp(-0.05129329438755*x)"]
-x: [1,90]
-y: [0,1.05]
-caption: "برای محتوای ۰٫۹۵، اطمینان با حجم نمونه زیاد می‌شود و در ۵۹ مشاهده از ۰٫۹۵ عبور می‌کند."
-alt: "برای محتوای ۰٫۹۵، اطمینان با حجم نمونه زیاد می‌شود و در ۵۹ مشاهده از ۰٫۹۵ عبور می‌کند."
+fns:
+  - { f: "1 - p^x", label: "سطح اطمینان 1 - p^n" }
+  - { f: "0.95", label: "هدف اطمینان 0.95" }
+params: { p: [0.85, 0.97, 0.01, 0.95] }
+x: [1, 110]
+y: [0, 1.05]
+points: [["log(0.05)/log(p)", 0.95, "n*"]]
+caption: "اسلایدر محتوای جامعه $p$ را جابه‌جا کن و ببین منحنی اطمینان $1 - p^n$ در چه حجم نمونه‌ای ($n^*$) از خط افقی $0.95$ عبور می‌کند (برای $p = 0.95$ در $58.4$، یعنی $n = 59$)."
+alt: "منحنی صعودی مقعر 1-p^n بر حسب حجم نمونه از ۱ تا ۱۱۰ همراه با خط افقی هدف اطمینان ۰.۹۵ و نقطهٔ تقاطع مشخص‌شده با n*."
 ```
 :::
 
-## مثال حل‌شده
+با همین محتوای جامعه $p$ از نمودار و سطح اطمینان هدف $C =$ :num[0.95]{#conf min=0.80 max=0.99 step=0.01}، کمترین تعداد مشاهدهٔ لازم برای حد تحمل یک‌طرفه برابر $n = \left\lceil \dfrac{\ln(1-C)}{\ln p} \right\rceil =$ :out{e="ceil(log(1-conf)/log(p))" digits=0} قطعه است.
 
-::::example
-چند مشاهده برای محتوای دست‌کم $p=0.95$ با اطمینان دست‌کم $0.95$ لازم است؟
+## تعریف و روش
 
-:::solution
-1. باید $1-0.95^n\ge0.95$ باشد.
-2. از $0.95^n\le0.05$ و منفی بودن $\log(0.95)$ نتیجه می‌شود $n\ge\log(0.05)/\log(0.95)\approx58.40$.
-3. عدد صحیح لازم $59$ است. بیشینهٔ نمونه کران بالای گزارش می‌شود.
+:::definition[:term[حد تحمل آماری]{id=statistical-tolerance-limit} و مقایسهٔ سه نوع فاصله]
+سه نوع فاصله در آمار مهندسی سه هدف کاملاً متفاوت دارند:
+
+| نوع فاصله | چه چیزی را پوشش می‌دهد؟ | رفتار با افزایش $n \to \infty$ | مثال مهندسی |
+|---|---|---|---|
+| :term[فاصلهٔ اطمینان]{id=confidence-interval} | یک **پارامتر** (مثلاً $\mu$) | عرض آن به صفر میل می‌کند | برآورد میانگین قطر شفت‌ها |
+| :term[فاصلهٔ پیش‌بینی]{id=prediction-interval} | **یک** مشاهدهٔ آینده ($X_{n+1}$) | به بازهٔ چندک‌های جامعه همگرا می‌شود | پیش‌بینی ضخامت قطعهٔ بعدی |
+| :term[حد تحمل آماری]{id=statistical-tolerance-limit} | دست‌کم **کسر $p$ از کل جامعه** با اطمینان $C$ | به چندک(های) واقعی $p$-ام همگرا می‌شود | تضمین پوشش ۹۵٪ تولید با اطمینان ۹۵٪ |
+
+**ساخت یک‌طرفهٔ بدون فرض توزیع (:en[Distribution-free]):** برای نمونهٔ :term[مستقل و هم‌توزیع]{id=iid} از هر توزیع پیوسته با تابع توزیع تجمعی $F$، متغیرهای $U_i = F(X_i)$ مستقل با :term[توزیع یکنواخت پیوسته]{id=uniform-distribution} روی $(0, 1)$ هستند. با انتخاب بیشینهٔ نمونه $M = \max_{1 \le i \le n} X_i$ به‌عنوان کران بالای تحمل، داریم:
+$$P\big(F(M) \ge p\big) = 1 - p^n.$$
+به بیان متقارن، کمینهٔ نمونه $\min_i X_i$ کران پایین تحمل یک‌طرفه را با همین فرمول می‌دهد. در هر گزارش حد تحمل باید هر سه مورد را صریح بنویسی: **محتوای $p$**، **اطمینان $C$** و **یک‌طرفه یا دوطرفه بودن**.
+:::
+
+::::depth
+:::level[شهودی]
+یک خطای رایج این است که تصور کنی با بزرگ‌تر شدن نمونه، حد تحمل هم مثل فاصلهٔ اطمینان میانگین باریک و باریک‌تر می‌شود و به یک نقطه می‌رسد. نه! حتی اگر میلیون‌ها قطعه اندازه بگیری، باز هم ۹۵٪ قطعات در بازه‌ای با پهنای واقعیِ جامعه پخش شده‌اند؛ حجم نمونهٔ بزرگ فقط عدم‌قطعیتِ برآورد ما از آن چندک‌ها را کم می‌کند.
+:::
+:::level[دقیق]
+برای حد تحمل **دوطرفهٔ** بدون فرض توزیع با بازهٔ $[X_{(1)},\,X_{(n)}]$، محتوای واقعی $W = F(X_{(n)}) - F(X_{(1)})$ دارای :term[توزیع بتا]{id=beta-distribution} با پارامترهای $(n-1, 2)$ است و فرمول ویلکس (:en[Wilks' formula]) می‌دهد:
+$$P(W \ge p) = 1 - n p^{n-1} + (n - 1)p^n.$$
+به همین دلیل برای هدف $95/95$، حد یک‌طرفه به $n = 59$ مشاهده نیاز دارد ولی بازهٔ دوطرفهٔ بدون فرض توزیع به $n = 93$ مشاهده نیازمند است.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[تعیین حجم نمونه برای حد تحمل ۹۵/۹۵]
+می‌خواهیم بیشینهٔ نمونهٔ یک ویژگی پیوسته را به‌عنوان کران بالای تحمل گزارش کنیم تا با اطمینان دست‌کم $C = 0.95$، دست‌کم $p = 0.95$ از کل جامعه زیر آن قرار گیرد. حداقل چند مشاهدهٔ مستقل لازم است؟
+
+:::solution
+1. شرط سطح اطمینان برای حد تحمل یک‌طرفهٔ بدون فرض توزیع برابر $1 - 0.95^n \ge 0.95$ است.
+2. با مرتب کردن نامساوی به $0.95^n \le 0.05$ می‌رسیم و از دو طرف لگاریتم طبیعی می‌گیریم: $n \ln(0.95) \le \ln(0.05)$.
+3. چون $\ln(0.95) \approx -0.05129 < 0$ منفی است، تقسیم بر آن جهت نامساوی را برمی‌گرداند: $n \ge \dfrac{\ln(0.05)}{\ln(0.95)} \approx \dfrac{-2.9957}{-0.05129} \approx 58.40$.
+4. چون $n$ باید عدد صحیح باشد و $n = 58$ اطمینان $1 - 0.95^{58} \approx 0.9490 < 0.95$ می‌دهد، کمترین عدد صحیح لازم $n = 59$ است. در پایان بیشینهٔ این $59$ مشاهده را به‌عنوان کران بالای تحمل $95/95$ گزارش می‌کنیم.
+:::
+::::
+
+```derive
+id: "st13-l03-d1"
+steps:
+  - tex: "P(F(M) \\ge p) = 1 - P(F(M) < p) = 1 - P\\!\\left(\\bigcap_{i=1}^{n} \\{F(X_i) < p\\}\\right)"
+    note: "بیشینه کمتر از چندک p-ام است دقیقاً وقتی همهٔ n مشاهده کمتر از آن باشند"
+  - tex: "= 1 - \\prod_{i=1}^{n} P(U_i < p) = 1 - p^n \\ge C"
+    note: "با استقلال و یکنواخت بودن U_i = F(X_i) روی (0, 1)، شرط اطمینان C را می‌نویسیم"
+  - tex: "p^n \\le 1 - C \\implies n\\ln p \\le \\ln(1 - C)"
+    note: "انتقال جمله‌ها و گرفتن لگاریتم طبیعی از دو طرف نامساوی"
+  - tex: "\\ln p < 0 \\implies n \\ge \\frac{\\ln(1 - C)}{\\ln p} \\implies n = \\hl{\\left\\lceil \\frac{\\ln(1 - C)}{\\ln p} \\right\\rceil}"
+    note: "تقسیم بر ln(p) منفی جهت نامساوی را برمی‌گرداند و سقف عدد، کمترین حجم نمونه است"
+```
+
 ## دام رایج
 
-:::pitfall
-بیشینه نسبت به دادهٔ دورافتاده حساس است. طرح نمونه‌گیری و ثبات جامعه را بررسی کنید و حد تحمل را با حد مشخصات محصول یکی نگیرید.
+:::pitfall[حساسیت بیشینه به دورافتاده و خلط حد تحمل با حد مشخصات]
+بیشینهٔ نمونه $M = \max_i X_i$ به‌شدت به یک مقدار دورافتاده یا خطای ثبت حساس است؛ یک قرائت خراب می‌تواند کران تحمل را غیرواقعی بالا ببرد. افزون بر آن، اگر فرایند در زمان پایدار نباشد یا طرح نمونه‌گیری نمایندهٔ جامعه نباشد، تضمین $1 - p^n$ از بین می‌رود. همچنین **حد تحمل آماری** (کرانی که از داده می‌آید و می‌گوید قطعات واقعاً کجا قرار می‌گیرند) را هرگز با **حد مشخصات مهندسی** (الزامی که طراح تعیین می‌کند) یکی نگیر!
 :::
 
 ## سنجش
@@ -443,126 +800,211 @@ id: "st13-l03-q2"
 type: "mcq"
 answer: 0
 tags: ["statistical-tolerance-limit","population-content"]
-prompt: "برای ادعای پوشش ۹۵٪ محصولات جامعه، کدام نوع حد را محاسبه می‌کنید؟"
-explain: "گزینهٔ درست: حد تحمل آماری."
-choices: ["حد تحمل آماری.","حد اطمینان میانگین."]
+prompt: "برای آنکه با اطمینان مشخص ادعا کنی دست‌کم ۹۵٪ محصولات تولیدی جامعه زیر یک کران قرار می‌گیرند، کدام کمیت را محاسبه می‌کنی؟"
+explain: "پوشش کسری مشخص از خودِ توزیع جامعه هدفِ حد تحمل آماری است، در حالی که کران اطمینان میانگین فقط میانگین جامعه را در بر می‌گیرد."
+choices: ["حد تحمل آماری", "کران اطمینان میانگین"]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ حجم نمونه برای حد تحمل ۹۰/۹۵]
 ```quiz
 id: "st13-l03-q3"
 type: "numeric"
 answer: 29
 tags: ["statistical-tolerance-limit","population-content"]
 tol: 0.000001
-prompt: "برای محتوای $0.90$ با اطمینان $0.95$، کمترین $n$ چقدر است؟"
-explain: "نسبت $\\log(0.05)/\\log(0.90)$ را رو به بالا گرد کنید."
+prompt: "برای ساخت حد تحمل یک‌طرفهٔ بدون فرض توزیع با محتوای جامعه $p = 0.90$ و سطح اطمینان $C = 0.95$، کمترین تعداد مشاهدهٔ لازم ($n$) چقدر است؟"
+explain: "مقدار $\\ln(0.05)/\\ln(0.90) \\approx 28.43$ را به سمت بالا گرد می‌کنیم تا کمترین عدد صحیح یعنی $n = 29$ به‌دست آید."
 ```
 
 :::hint
-نسبت $\log(0.05)/\log(0.90)$ را رو به بالا گرد کنید.
+مقدار $p = 0.90$ و $1 - C = 0.05$ را در نامساوی $0.90^n \le 0.05$ قرار بده.
+:::
+:::hint
+کسر $\dfrac{\ln(0.05)}{\ln(0.90)}$ را حساب کن و چون حجم نمونه باید صحیح باشد، نتیجه را رو به بالا (سقف) گرد کن.
+:::
+:::solution
+1. باید $1 - 0.90^n \ge 0.95$ یعنی $0.90^n \le 0.05$ برقرار باشد.
+2. با گرفتن لگاریتم طبیعی و تقسیم بر $\ln(0.90) \approx -0.10536 < 0$ داریم: $n \ge \dfrac{-2.99573}{-0.10536} \approx 28.43$.
+3. با گرد کردن رو به بالا، کمترین حجم نمونه $n = 29$ است (بررسی: $1 - 0.90^{28} \approx 0.9477 < 0.95$ اما $1 - 0.90^{29} \approx 0.9529 \ge 0.95$).
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-گزارش حد تحمل باید محتوای هدف، سطح اطمینان و یک‌طرفه یا دوطرفه بودن را مشخص کند.
+- فاصلهٔ اطمینان دربارهٔ پارامتر، فاصلهٔ پیش‌بینی دربارهٔ یک مشاهدهٔ آینده و حد تحمل آماری دربارهٔ کسر $p$ از کل توزیع جامعه است.
+- در روش یک‌طرفهٔ بدون فرض توزیع با بیشینهٔ نمونه، اطمینان برابر $C = 1 - p^n$ و کمترین حجم نمونه برابر $n = \lceil \ln(1-C)/\ln p \rceil$ است.
+- هر گزارش حد تحمل باید سه ویژگی را دقیق بیان کند: محتوای جامعه ($p$)، سطح اطمینان ($C$) و یک‌طرفه یا دوطرفه بودن.
+- حد تحمل برآوردی از رفتار واقعی جامعه است و باید در مقایسه با حد مشخصات مهندسی (نه به جای آن) تفسیر شود.
 :::
 
 ```cards
-- {"id":"st13-l03-c1","kind":"why","q":"حد تحمل آماری چیست؟","a":"کرانی که با اطمینان مشخص دست‌کم کسری هدف از جامعه را در سوی تعیین‌شده پوشش می‌دهد."}
-- {"id":"st13-l03-c2","kind":"why","q":"محتوای جامعه چیست؟","a":"کسری از توزیع جامعه که یک فاصله یا حد آن را در بر می‌گیرد."}
-- {"id":"st13-l03-c3","kind":"apply","q":"برای محتوای $0.90$ با اطمینان $0.95$، کمترین $n$ چقدر است؟","a":"نسبت $\\log(0.05)/\\log(0.90)$ را رو به بالا گرد کنید."}
+- id: "st13-l03-c1"
+  kind: "why"
+  q: "تفاوت اصلی حد تحمل آماری با فاصلهٔ اطمینان میانگین چیست؟"
+  a: "فاصلهٔ اطمینان میانگین فقط محل پارامتر $\\mu$ را محدود می‌کند و با رشد $n$ به یک نقطه جمع می‌شود، اما حد تحمل دست‌کم کسر $p$ از تک‌تک اعضای جامعه را با اطمینان $C$ پوشش می‌دهد."
+- id: "st13-l03-c2"
+  kind: "cloze"
+  q: "در حد تحمل یک‌طرفهٔ بدون فرض توزیع با بیشینهٔ $n$ مشاهدهٔ مستقل، احتمال پوشش دست‌کم کسر $p$ از جامعه برابر {{$1 - p^n$}} است."
+- id: "st13-l03-c3"
+  kind: "apply"
+  q: "در آزمایش قابلیت اطمینان بدون خرابی، برای اثبات قابلیت اطمینان $R = 0.95$ با اطمینان $C = 0.90$ حداقل چند قطعه باید بدون خرابی آزموده شوند؟"
+  a: "از $n = \\lceil \\ln(0.10)/\\ln(0.95) \\rceil = \\lceil 44.89 \\rceil = 45$ قطعه استفاده می‌کنیم."
 ```
 
 @@@ en
 title: "Statistical tolerance limits and population content"
-summary: "Report target content, confidence and whether the tolerance procedure is one-sided or two-sided."
-objectives: ["Explain statistical tolerance limit and population content.","Apply the method and state its assumptions."]
+summary: "Separate confidence, prediction, and tolerance intervals, and compute distribution-free sample sizes to bound a target fraction of a population."
+objectives:
+  - "Distinguish confidence, prediction, and statistical tolerance limits, clearly separating population content ($p$) from confidence ($C$)."
+  - "Compute the required sample size for a one-sided distribution-free tolerance limit using $1 - p^n \\ge C$."
+  - "Explain why the sample maximum is outlier-sensitive and why statistical tolerance limits differ from engineering specifications."
 @@@
-
 ## Predict
 
-:::predict
+A quality engineer wants 95% confidence that at least 95% of manufactured parts fall below the largest value in a random sample of size $n$. The formula $C = 1 - p^n$ connects all three quantities—does $p$ represent the confidence level or the fraction of the population covered?
+
+:::predict[What does $p$ stand for in $1 - p^n$?]
 ```quiz
 id: "st13-l03-p1"
-prompt: "In $1-p^n$, $p$ is the confidence level of the tolerance limit."
-explain: "$p$ is the population content. Confidence is $1-p^n$."
+prompt: "In the one-sided tolerance formula $1 - p^n$, the symbol $p$ is the confidence level of the procedure."
+explain: "$p$ is the target population content to be covered below the bound; repeated-sampling confidence is given by $1 - p^n$."
 ```
 
 :::reveal
-$p$ is the population content. Confidence is $1-p^n$.
+Tolerance limits always carry **two separate percentages**: :term[population content]{id=population-content} $p$ (how much of the population distribution sits beneath the bound) and :term[confidence level]{id=confidence-level} $C = 1 - p^n$ (how often repeated samples produce a maximum large enough to cover at least $p$).
 :::
 :::
 
-## Definition and method
+## Intuition and exploration
 
-:::definition
-A confidence interval targets a parameter, a prediction interval targets a future observation, and a tolerance limit targets a fraction of the population distribution. For independent observations from a common continuous distribution, take $M=\max_i X_i$ as a distribution-free upper tolerance limit. Since the $F(X_i)$ are independent uniforms on $(0,1)$, $P(F(M)\ge p)=1-p^n$. This probability is over repeated sampling, while $p$ is the population content. This construction is one-sided.
+:::intuition[Intuition]
+Let $X_1,\ldots,X_n$ be i.i.d. draws from a continuous distribution with :term[CDF]{id=cdf} $F$, and set $M = \max_i X_i$. The sample maximum fails to cover fraction $p$ of the population only when **every single** observation lands below the $p$-th quantile—an event of probability $p^n$. The exact same algebra governs **zero-failure reliability demonstration**: testing $n$ units with zero failures demonstrates reliability $R$ at confidence $1 - R^n$.
 :::
 
 :::stage
 ```widget plot
 id: "st13-l03-s1"
-caption: "With content fixed at 0.95, confidence rises with sample size and exceeds 0.95 at 59 observations."
-alt: "With content fixed at 0.95, confidence rises with sample size and exceeds 0.95 at 59 observations."
+fns:
+  - { label: "Confidence level 1 - p^n" }
+  - { label: "0.95 confidence target" }
+caption: "Move the population content slider $p$ and watch where the confidence curve $1 - p^n$ crosses the horizontal $0.95$ target at $n^*$ (for $p = 0.95$, crossing occurs at $58.4$, requiring $n = 59$)."
+alt: "Concave increasing curve 1-p^n plotted over sample size 1 to 110 against a horizontal reference line at 0.95, highlighting their intersection at n*."
 ```
 :::
 
-## Worked example
+With content $p$ from the plot and target confidence $C =$ :num[0.95]{#conf min=0.80 max=0.99 step=0.01}, the minimum sample size for a one-sided distribution-free tolerance limit is $n = \left\lceil \dfrac{\ln(1-C)}{\ln p} \right\rceil =$ :out{e="ceil(log(1-conf)/log(p))" digits=0} units.
 
-::::example
-How many observations are needed for at least 0.95 population content with at least 0.95 confidence?
+## Definition and method
 
-:::solution
-1. Require $1-0.95^n\ge0.95$.
-2. From $0.95^n\le0.05$ and the negative $\log(0.95)$, obtain $n\ge\log(0.05)/\log(0.95)\approx58.40$.
-3. The required integer is $59$. Report the sample maximum as the upper limit.
+:::definition[:term[Statistical tolerance limit]{id=statistical-tolerance-limit} and how the three intervals differ]
+Engineering statistics uses three distinct interval families:
+
+| Interval type | Target covered | Behavior as $n \to \infty$ | Engineering use |
+|---|---|---|---|
+| :term[Confidence interval]{id=confidence-interval} | A **parameter** (e.g., $\mu$) | Shrinks to a point | Estimating average shaft diameter |
+| :term[Prediction interval]{id=prediction-interval} | **One** future observation ($X_{n+1}$) | Converges to population quantile span | Forecasting the next part's thickness |
+| :term[Statistical tolerance limit]{id=statistical-tolerance-limit} | At least **fraction $p$ of the population** at confidence $C$ | Converges to the true $p$-th quantile(s) | Guaranteeing 95% of parts meet a bound at 95% confidence |
+
+**One-sided distribution-free construction:** For :term[iid]{id=iid} observations from any continuous distribution with CDF $F$, the transforms $U_i = F(X_i)$ are independent :term[continuous uniform]{id=uniform-distribution} variables on $(0, 1)$. Taking $M = \max_{1 \le i \le n} X_i$ as the upper tolerance limit gives:
+$$P\big(F(M) \ge p\big) = 1 - p^n.$$
+Symmetrically, $\min_i X_i$ forms a one-sided lower tolerance limit with the same formula. Every tolerance report must state three items: **content $p$**, **confidence $C$**, and **one-sided vs. two-sided**.
+:::
+
+::::depth
+:::level[Intuitive]
+A common misconception is that collecting huge samples shrinks a tolerance interval down to zero width like a mean CI. Even with a million parts, 95% of the population still spans the true process spread; larger $n$ only removes estimation uncertainty around the population quantiles.
+:::
+:::level[Rigorous]
+For a **two-sided** distribution-free interval $[X_{(1)},\,X_{(n)}]$, the covered population fraction $W = F(X_{(n)}) - F(X_{(1)})$ follows a :term[Beta distribution]{id=beta-distribution} with parameters $(n - 1, 2)$, giving Wilks' formula:
+$$P(W \ge p) = 1 - n p^{n-1} + (n - 1)p^n.$$
+Consequently, a $95/95$ target needs $n = 59$ for a one-sided bound but $n = 93$ for a two-sided distribution-free interval.
 :::
 ::::
 
+## Worked example
+
+::::example[Sizing a sample for a 95/95 upper tolerance limit]
+You plan to report the sample maximum of a continuous quality metric as a one-sided upper tolerance limit covering at least $p = 0.95$ of the population with at least $C = 0.95$ confidence. What is the smallest independent sample size required?
+
+:::solution
+1. Set up the confidence requirement: $1 - 0.95^n \ge 0.95$.
+2. Rearrange to $0.95^n \le 0.05$ and take natural logarithms: $n \ln(0.95) \le \ln(0.05)$.
+3. Because $\ln(0.95) \approx -0.05129$ is negative, dividing reverses the inequality: $n \ge \dfrac{\ln(0.05)}{\ln(0.95)} \approx \dfrac{-2.9957}{-0.05129} \approx 58.40$.
+4. Rounding up gives $n = 59$ (since $n = 58$ achieves only $1 - 0.95^{58} \approx 0.9490 < 0.95$). Report the sample maximum of those $59$ parts as the $95/95$ upper tolerance limit.
+:::
+::::
+
+```derive
+id: "st13-l03-d1"
+steps:
+  - tex: "P(F(M) \\ge p) = 1 - P(F(M) < p) = 1 - P\\!\\left(\\bigcap_{i=1}^{n} \\{F(X_i) < p\\}\\right)"
+    note: "The maximum falls below the p-th quantile only when every observation falls below it"
+  - tex: "= 1 - \\prod_{i=1}^{n} P(U_i < p) = 1 - p^n \\ge C"
+    note: "Use independence and U_i = F(X_i) ~ Uniform(0, 1) to write the confidence requirement"
+  - tex: "p^n \\le 1 - C \\implies n\\ln p \\le \\ln(1 - C)"
+    note: "Isolate p^n and take natural logarithms of both sides"
+  - tex: "\\ln p < 0 \\implies n \\ge \\frac{\\ln(1 - C)}{\\ln p} \\implies n = \\hl{\\left\\lceil \\frac{\\ln(1 - C)}{\\ln p} \\right\\rceil}"
+    note: "Dividing by negative ln(p) reverses the inequality; take the ceiling for an integer sample size"
+```
+
 ## Pitfall
 
-:::pitfall
-A maximum is sensitive to extreme values. Check the sampling design and population stability, and distinguish tolerance limits from engineering specifications.
+:::pitfall[Outlier sensitivity of the maximum and confusing tolerance with specification]
+Because $M = \max_i X_i$ relies on the single largest reading, one recording glitch or outlier inflates the bound dramatically. Unstable processes or biased sampling also break the $1 - p^n$ guarantee. Finally, keep **statistical tolerance limits** (data-based bounds on where parts *actually* fall) separate from **engineering specification limits** (design requirements on where parts *must* fall).
 :::
 
 ## Check
 
 ```quiz
 id: "st13-l03-q2"
-prompt: "Which limit targets coverage of 95% of the population of products?"
-explain: "Correct choice: A statistical tolerance limit."
-choices: ["A statistical tolerance limit.","A confidence bound for the mean."]
+prompt: "Which statistical bound targets coverage of at least 95% of all manufactured items in the population at a stated confidence level?"
+explain: "Covering a specified fraction of the population distribution is the job of a statistical tolerance limit, whereas a mean confidence bound covers only the population average."
+choices: ["A statistical tolerance limit", "A confidence bound for the mean"]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Finding minimum sample size for a 90/95 tolerance limit]
 ```quiz
 id: "st13-l03-q3"
-prompt: "Find the minimum $n$ for 0.90 content with 0.95 confidence."
-explain: "Round $\\log(0.05)/\\log(0.90)$ upward."
+prompt: "Find the smallest sample size $n$ needed for a one-sided distribution-free tolerance limit with $0.90$ population content and $0.95$ confidence."
+explain: "Compute $\\ln(0.05)/\\ln(0.90) \\approx 28.43$ and round upward to the next integer, giving $n = 29$."
 ```
 
 :::hint
-Round $\log(0.05)/\log(0.90)$ upward.
+Plug $p = 0.90$ and $1 - C = 0.05$ into the inequality $0.90^n \le 0.05$.
+:::
+:::hint
+Evaluate $\dfrac{\ln(0.05)}{\ln(0.90)}$ and take the ceiling so the confidence requirement is strictly met.
+:::
+:::solution
+1. Require $1 - 0.90^n \ge 0.95$, or $0.90^n \le 0.05$.
+2. Taking logs and dividing by $\ln(0.90) \approx -0.10536 < 0$ yields $n \ge \dfrac{-2.99573}{-0.10536} \approx 28.43$.
+3. Rounding up gives $n = 29$ (checking: $1 - 0.90^{28} \approx 0.9477 < 0.95$, while $1 - 0.90^{29} \approx 0.9529 \ge 0.95$).
 :::
 ::::
 
 ## Summary
 
 :::summary
-Report target content, confidence and whether the tolerance procedure is one-sided or two-sided.
+- Confidence intervals target a parameter, prediction intervals target one future draw, and statistical tolerance limits target a fraction $p$ of the entire population.
+- For a one-sided distribution-free tolerance limit using the sample extreme, confidence is $C = 1 - p^n$ and required sample size is $n = \lceil \ln(1-C)/\ln p \rceil$.
+- Always specify content $p$, confidence $C$, and sidedness when reporting a tolerance limit.
+- Compare statistical tolerance limits against engineering specifications—never mistake one for the other.
 :::
 
 ```cards
-- {"id":"st13-l03-c1","q":"What is statistical tolerance limit?","a":"A bound that covers a target population fraction on a specified side with stated confidence."}
-- {"id":"st13-l03-c2","q":"What is population content?","a":"Fraction of a population distribution captured by an interval or bound."}
-- {"id":"st13-l03-c3","q":"Find the minimum $n$ for 0.90 content with 0.95 confidence.","a":"Round $\\log(0.05)/\\log(0.90)$ upward."}
+- id: "st13-l03-c1"
+  q: "How does a statistical tolerance limit differ from a confidence interval for the population mean?"
+  a: "A mean CI bounds only the parameter $\\mu$ and shrinks toward zero width as $n$ grows, whereas a tolerance limit bounds at least fraction $p$ of individual population units at confidence $C$."
+- id: "st13-l03-c2"
+  q: "For a one-sided distribution-free upper tolerance limit equal to the maximum of $n$ independent observations, the confidence of covering content $p$ is {{$1 - p^n$}}."
+- id: "st13-l03-c3"
+  q: "In a zero-failure reliability test, how many units must pass without failure to demonstrate reliability $R = 0.95$ at confidence $C = 0.90$?"
+  a: "Compute $n = \\lceil \\ln(0.10)/\\ln(0.95) \\rceil = \\lceil 44.89 \\rceil = 45$ units."
 ```
 
 @@@ lesson
@@ -576,49 +1018,149 @@ requires: ["measurement-system-analysis","process-capability","equivalence-with-
 @@@
 @@@ fa
 title: "مطالعهٔ موردی تصمیم مهندسی"
-summary: "گزارش را با هدف، واحد تحلیل، شواهد، فرض‌ها و تصمیمی که شواهد پشتیبانی می‌کند تنظیم کنید."
-objectives: ["مطالعهٔ تصمیم مهندسی و واحد تحلیل را توضیح دهید.","روش را اجرا کنید و فرض‌های آن را بیان کنید."]
+summary: "یکپارچه‌سازی نمودار کنترل، آزمون هم‌ارزی TOST، حد تحمل و تشخیص واحد مستقل تحلیل در یک آزمایشگاه تصمیم‌گیری مهندسی با کد اجرایی."
+objectives:
+  - "سه پرسش مستقلِ پایداری زمانی، هم‌ارزی میانگین و پوشش مشخصات را در یک مطالعهٔ تصمیم مهندسی از هم تفکیک کنی."
+  - "واحد مستقل تحلیل را درست شناسایی کنی و اثر شبه‌تکرار بر خطای استاندارد را با ابزار تعاملی و پایتون بسنجی."
+  - "یک گزارش تصمیم مهندسی شامل هدف، آماره، فرض‌ها، اقدام عملی و مرز تعمیم‌پذیری تنظیم کنی."
 @@@
-
 ## پیش‌بینی
 
-:::predict
+پس از تعویض المنت حرارتی یک کوره، آزمون :en[TOST] نشان می‌دهد میانگین ضخامت لایه‌نشانی نسبت به گذشته تغییر عملی بسیار کوچکی کرده است. آیا همین هم‌ارزی میانگین به تو اطمینان می‌دهد که فرایند در طول زمان پایدار مانده و ۹۵٪ قطعات زیر حد مشخصات بالا هستند؟
+
+:::predict[آیا هم‌ارزی میانگین، پایداری زمانی و پوشش مشخصات را تضمین می‌کند؟]
 ```quiz
 id: "st13-l04-p1"
 type: "tf"
 answer: false
 tags: ["engineering-decision-study","analytical-unit"]
-prompt: "اگر میانگین‌ها هم‌ارز باشند، پوشش مشخصات و پایداری زمانی هم ثابت می‌شود."
-explain: "هم‌ارزی، تغییر میانگین را محدود می‌کند. پایداری و پوشش به شواهد جداگانه نیاز دارند."
+prompt: "اگر آزمون هم‌ارزی میانگین موفق شود، پایداری زمانی فرایند و رعایت حدود مشخصات نیز به‌طور خودکار ثابت می‌شود."
+explain: "هم‌ارزی میانگین فقط جابه‌جایی مرکز را محدود می‌کند؛ تغییرپذیری زمانی و پوشش دم‌های توزیع هرکدام به ابزار و شواهد مستقل نیاز دارند."
 ```
 
 :::reveal
-هم‌ارزی، تغییر میانگین را محدود می‌کند. پایداری و پوشش به شواهد جداگانه نیاز دارند.
+میانگین یک فرایند ممکن است روی کاغذ ثابت بماند، در حالی که پراکندگی دو برابر شده یا در دسته‌های آخر رانش (:en[drift]) شروع شده باشد! یک :term[مطالعهٔ تصمیم مهندسی]{id=engineering-decision-study} معتبر هرگز همهٔ پرسش‌ها را در یک عدد خلاصه نمی‌کند و برای هر هدف، شاهد متناسب با خودش را کنار هم می‌گذارد.
 :::
 :::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+بزرگ‌ترین تله در داده‌های کارخانه‌ای، اشتباه گرفتن تعداد ردیف‌های فایل اکسل با تعداد واحدهای مستقل است. اگر از $B$ دستهٔ مستقل تولیدی، روی هر دسته $m$ خوانش تکراری ثبت کرده باشی و همهٔ $B \cdot m$ عدد را مستقل بشماری (:term[شبه‌تکرار]{id=pseudoreplication})، خطای استاندارد را به ضریب کاذب $\sqrt{m}$ کوچک می‌کنی—در نتیجه فاصلهٔ :en[TOST] به‌دروغ باریک شده و یک مطالعهٔ کم‌اطلاع ممکن است به خطا برچسب «هم‌ارز» بگیرد!
+:::
+
+:::stage
+```widget plot
+id: "st13-l04-s1"
+fns:
+  - { f: "0.8/sqrt(b)", label: "خطای استاندارد درست (واحد دسته)" }
+  - { f: "0.8/sqrt(b*x)", label: "خطای استاندارد کاذب (شبه‌تکرار)" }
+params: { b: [4, 20, 2, 8] }
+x: [1, 10]
+y: [0, 0.5]
+points: [[5, "0.8/sqrt(b)", "valid"], [5, "0.8/sqrt(5*b)", "naive"]]
+caption: "محور افقی تعداد خوانش تکراری در هر دسته ($m$) و اسلایدر $b$ تعداد دسته‌های مستقل است. ببین چطور خطای استاندارد درست با تکرار روی همان قطعه ثابت می‌ماند، اما محاسبهٔ شبه‌تکرار آن را به‌دروغ کوچک می‌کند."
+alt: "خط افقی خطای استاندارد درست در سطح دسته در کنار منحنی نزولی خطای استاندارد کاذب ناشی از شبه‌تکرار بر حسب تعداد تکرار از ۱ تا ۱۰ با دو نقطهٔ مشخص در ۵ تکرار."
+```
+:::
+
+با همین تعداد دستهٔ مستقل $b$ از نمودار و تعداد خوانش تکراری روی هر قطعه برابر $m =$ :num[5]{#rep min=1 max=10 step=1}، خطای استاندارد معتبر در سطح دسته برابر :out{e="0.8/sqrt(b)" digits=3} می‌ماند، اما مدل شبه‌تکرار آن را به :out{e="0.8/sqrt(b*rep)" digits=3} (یعنی $\sqrt{m} =$ :out{e="sqrt(rep)" digits=2} برابر کمتر از واقع) کاهش می‌دهد.
 
 ## تعریف و روش
 
-:::definition
-می‌خواهیم ببینیم پس از تغییر یک کوره، فرایند پایدار است، میانگین تغییر عملی کوچکی کرده، و ضخامت‌ها مشخصات را رعایت می‌کنند. این سه هدف سه کمیت دارند: رفتار زمانی در نمودار کنترل، اختلاف میانگین در آزمون هم‌ارزی، و پوشش جامعه در حد تحمل. قبل از تحلیل، واحد مستقل، مشخصات، حاشیهٔ هم‌ارزی، ترتیب زمانی و قواعد توقف را ثبت کنید. اگر همان قطعه دوبار سنجیده شود، تحلیلِ اختلافِ زوج‌ها مناسب است. مشاهده‌های چندبارهٔ یک قطعه یا قطعات یک دسته لزوماً مستقل نیستند.
+:::definition[معماری :term[مطالعهٔ تصمیم مهندسی]{id=engineering-decision-study} و :term[واحد تحلیل]{id=analytical-unit}]
+وقتی پس از تغییر یک کوره می‌خواهی تصمیم تولیدی بگیری، باید سه پرسش مجزا را با سه خروجی متمایز پاسخ دهی:
+
+| هدف تصمیم | کمیت هدف | ابزار آماری اصلی |
+|---|---|---|
+| **۱. پایداری زمانی** | نبود رانش یا علت ویژه در طول زمان | :term[نمودار کنترل افراد]{id=individuals-control-chart} و :term[دامنهٔ متحرک]{id=moving-range} |
+| **۲. هم‌ارزی میانگین** | کوچک بودن تغییر میانگین نسبت به $(L, U)$ | :term[آزمون هم‌ارزی]{id=equivalence-testing} (:term[TOST]{id=tost}) و فاصلهٔ $1-2\alpha$ |
+| **۳. پوشش مشخصات** | قرار گرفتن کسر $p$ از قطعات در حد مشخصات | :term[حد تحمل آماری]{id=statistical-tolerance-limit} و بررسی :term[قابلیت فرایند]{id=process-capability} |
+
+**چک‌لیست پیش از تحلیل:** پیش از باز کردن داده‌ها، پنج مورد را مکتوب کن: (۱) **واحد مستقل تحلیل**، (۲) **حدود مشخصات**، (۳) **حاشیهٔ هم‌ارزی**، (۴) **ترتیب زمانی ثبت** و (۵) **قواعد توقف و اقدام**. اگر هر قطعه قبل و بعد از تغییر سنجیده شده باشد، تحلیل را روی **اختلاف‌های زوجی** اجرا کن؛ خوانش‌های تکراری از یک قطعه (:term[اندازه‌گیری تکرارشونده]{id=repeated-measures}) یا قطعات هم‌دسته لزوماً مستقل نیستند.
 :::
 
-## مثال حل‌شده
-
-::::example
-در پروندهٔ فرضی، فرایند با یک نقطه بالاتر از حد کنترل علامت داده است. فاصلهٔ ۹۰٪ اختلاف میانگین $[-0.2,0.3]$ و حاشیهٔ معتبر $(-0.5,0.5)$ میلی‌متر است. حد تحمل بالای $95/95$ از حد مشخصات بالا بیشتر است. چه چیزی گزارش می‌کنید؟
-
-:::solution
-1. سیگنال زمانی را با دادهٔ خام و شواهد اندازه‌گیری پیگیری کنید. تا روشن شدن علت، خط پایه را خودکار بازتنظیم نکنید.
-2. اگر طرح مقایسه و خطای معیار معتبر باشند، فاصله از هم‌ارزی میانگین حمایت می‌کند. وابستگی دسته‌ها یا تغییر رژیم می‌تواند اعتبار این استنباط را محدود کند.
-3. حد تحمل ارائه‌شده رعایت حد مشخصات بالا با هدف $95/95$ را تأیید نمی‌کند. تا بررسی پایداری، آن را به کل تولید آینده تعمیم ندهید.
+::::depth
+:::level[شهودی]
+یک قاعدهٔ طلایی برای جلوگیری از شبه‌تکرار: اگر در هر دستهٔ مستقل $5$ خوانش تکراری از همان قطعه گرفته‌ای، ابتدا میانگین آن $5$ خوانش را حساب کن تا هر دسته دقیقاً با **یک** عدد وارد تحلیل مقایسه‌ای شود (و از تکرارهای درونی برای :term[تحلیل سامانهٔ اندازه‌گیری]{id=measurement-system-analysis} استفاده کن).
+:::
+:::level[دقیق]
+در مدل اثر تصادفی دسته‌ای $Y_{ij} = \mu + u_i + \varepsilon_{ij}$ با واریانس بین‌دسته‌ای $\sigma_b^2$ و واریانس خطای تکرارِ درون‌دسته‌ای $\sigma_w^2$، واریانس میانگین کل برابر است با:
+$$\operatorname{Var}(\bar{Y}_{\cdot\cdot}) = \frac{\sigma_b^2}{B} + \frac{\sigma_w^2}{B m}.$$
+زیاد کردن تعداد خوانش $m$ فقط جملهٔ دوم را کوچک می‌کند و کفِ بین‌دسته‌ای $\sigma_b^2 / B$ را دست‌نخورده می‌گذارد. بنابراین تنها افزایش تعداد دسته‌های مستقل $B$ دقت واقعی استنباط دسته‌ای را بالا می‌برد.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[جمع‌بندی شواهد متعارض در پروندهٔ فرضی کوره]
+در یک پروندهٔ آموزشی (داده‌های مصنوعی)، پس از تغییر کوره، ضخامت میانگین ۸ دستهٔ متوالی ثبت شده و دستهٔ هشتم ($10.62\;\text{mm}$) از حد کنترل بالا ($\text{UCL} \approx 10.41\;\text{mm}$) عبور کرده است. هم‌زمان، فاصلهٔ اطمینان ۹۰٪ اختلاف میانگین برابر $[-0.20, 0.30]\;\text{mm}$ در برابر حاشیهٔ معتبر $(-0.50, 0.50)\;\text{mm}$ است، اما حد تحمل بالای $95/95$ از حد مشخصات بالا (:en[USL]) بیشتر شده است. در گزارش مهندسی چه می‌نویسی؟
+
+:::solution
+1. **پیگیری پایداری زمانی:** عبور دستهٔ هشتم از :en[UCL] یک سیگنال علت ویژه است؛ ابتدا دادهٔ خام، ثبت‌های کوره و سلامت گیج اندازه‌گیری را بررسی می‌کنیم و تا روشن شدن علت ریشه‌ای، خط پایهٔ نمودار کنترل را خودکار بازتنظیم نمی‌کنیم.
+2. **ارزیابی هم‌ارزی میانگین:** اگر طرح مقایسه و خطای استاندارد در سطح دسته معتبر باشند، قرار گرفتن $[-0.20, 0.30]$ درون $(-0.50, 0.50)$ از هم‌ارزی میانگین حمایت می‌کند؛ با این حال، تغییر رژیم در دستهٔ آخر اعتبار تعمیم این نتیجه را مشروط و محدود می‌سازد.
+3. **قضاوت پوشش مشخصات:** چون حد تحمل بالای $95/95$ از :en[USL] فراتر رفته است، رعایت مشخصات در سطح هدف تأیید نمی‌شود و تا رفع ناپایداری، تعمیم به کل تولید آینده مجاز نیست.
+:::
+::::
+
+```chart
+id: "st13-l04-ch1"
+kind: "line"
+x: ["دسته ۱", "دسته ۲", "دسته ۳", "دسته ۴", "دسته ۵", "دسته ۶", "دسته ۷", "دسته ۸"]
+series:
+  - { name: "ضخامت دسته (mm)", values: [10.02, 9.98, 10.04, 10.00, 9.97, 10.03, 10.01, 10.62] }
+  - { name: "حد کنترل بالا (UCL)", values: [10.411, 10.411, 10.411, 10.411, 10.411, 10.411, 10.411, 10.411] }
+  - { name: "خط مرکزی (CL)", values: [10.084, 10.084, 10.084, 10.084, 10.084, 10.084, 10.084, 10.084] }
+y: { min: 9.7, max: 10.8, unit: "mm" }
+caption: "نمودار کنترل زمانیِ ۸ دستهٔ مصنوعی: هفت دستهٔ اول کنار خط مرکزی $10.084\\;\\text{mm}$ نوسان می‌کنند اما دستهٔ هشتم با $10.62\\;\\text{mm}$ به‌روشنی از $\\text{UCL} = 10.411\\;\\text{mm}$ عبور می‌کند."
+alt: "نمودار خطی هشت دستهٔ متوالی تولید با خط مرکزی ۱۰.۰۸۴ و حد کنترل بالای ۱۰.۴۱۱ میلی‌متر که هفت دستهٔ اول را نزدیک ۱۰ میلی‌متر و جهش دستهٔ هشتم را بالای حد کنترل نشان می‌دهد."
+```
+
+برای راستی‌آزمایی هم‌زمان هر سه ستون این پرونده—حدود نمودار کنترل افراد، بازهٔ ۹۰٪ :en[TOST] همراه با اثر شبه‌تکرار، و حجم نمونهٔ حد تحمل بدون فرض توزیع—کد پایتون استاندارد زیر را اجرا کن:
+
+```pylab
+id: "st13-l04-py1"
+title: "ممیزی کامل پروندهٔ کوره: نمودار کنترل، TOST و حد تحمل"
+caption: "محاسبهٔ حدود نمودار کنترل افراد، بازهٔ ۹۰٪ TOST، خطای استاندارد معتبر در برابر شبه‌تکرار، و حجم نمونهٔ حد تحمل ۹۵/۹۵ و ۹۰/۹۵ با کتابخانهٔ استاندارد پایتون."
+timeout: 5
+code: |
+  import math
+  from statistics import mean
+
+  # Synthetic 8-batch furnace thickness (mm); sudden drift on Batch 8
+  batches = [10.02, 9.98, 10.04, 10.00, 9.97, 10.03, 10.01, 10.62]
+  cl = mean(batches)
+  mr = [abs(batches[i] - batches[i - 1]) for i in range(1, len(batches))]
+  mr_bar = mean(mr)
+  ucl = cl + 2.66 * mr_bar
+  lcl = cl - 2.66 * mr_bar
+  flags = [i + 1 for i, v in enumerate(batches) if v > ucl or v < lcl]
+
+  # TOST 90% CI for mean shift (estimate=0.05 mm, batch SE=0.152 mm -> [-0.20, 0.30])
+  d_hat, se_batch, m_rep = 0.05, 0.152, 5
+  z_95 = 1.645
+  ci_lo, ci_hi = d_hat - z_95 * se_batch, d_hat + z_95 * se_batch
+  se_naive = se_batch / math.sqrt(m_rep)
+
+  # Distribution-free one-sided tolerance sample sizes
+  n_95_95 = math.ceil(math.log(0.05) / math.log(0.95))
+  n_90_95 = math.ceil(math.log(0.05) / math.log(0.90))
+
+  print(f"CL={cl:.3f}, MR_bar={mr_bar:.3f}, UCL={ucl:.3f}, LCL={lcl:.3f}, flags={flags}")
+  print(f"TOST 90% CI=[{ci_lo:.2f}, {ci_hi:.2f}] inside (-0.50, 0.50): {ci_lo > -0.5 and ci_hi < 0.5}")
+  print(f"Batch SE={se_batch:.3f} vs naive pseudoreplicated SE={se_naive:.3f}")
+  print(f"One-sided tolerance n: 95/95 -> {n_95_95}, 90/95 -> {n_90_95}")
+output: |
+  CL=10.084, MR_bar=0.123, UCL=10.411, LCL=9.757, flags=[8]
+  TOST 90% CI=[-0.20, 0.30] inside (-0.50, 0.50): True
+  Batch SE=0.152 vs naive pseudoreplicated SE=0.068
+  One-sided tolerance n: 95/95 -> 59, 90/95 -> 29
+```
+
 ## دام رایج
 
-:::pitfall
-برای یک پروندهٔ مهندسی، یک p-value پاسخ همهٔ سؤال‌ها نیست. اگر شاخص‌ها دربارهٔ جمعیت‌های متفاوت برآورد شده‌اند این تفاوت را در گزارش بنویسید.
+:::pitfall[خلاصه کردن تصمیم مهندسی در یک p-value و ناهم‌خوانی جامعه‌ها]
+یک :en[p-value] تنها هرگز نمی‌تواند هم‌زمان پایداری، هم‌ارزی میانگین، پراکندگی و پوشش مشخصات را حل کند. علاوه بر آن، اگر هر شاخص روی زیرمجموعه یا بازهٔ زمانی متفاوتی برآورد شده باشد (مثلاً :en[TOST] پیش از تغییر شیفت و حد تحمل پس از آن)، این تفاوت جمعیت را بی‌تعارف در گزارش بنویس و تکرارهای یک قطعه را به‌عنوان واحد مستقل نشمار.
 :::
 
 ## سنجش
@@ -628,120 +1170,256 @@ id: "st13-l04-q2"
 type: "mcq"
 answer: 1
 tags: ["engineering-decision-study","analytical-unit"]
-prompt: "در مطالعهٔ کوره، کدام خروجی برای رصد تغییرات زمان‌مند مناسب است؟"
-explain: "گزینهٔ درست: نمودار کنترل با ترتیب زمانی."
-choices: ["فاصلهٔ اطمینان اختلاف میانگین به‌تنهایی.","نمودار کنترل با ترتیب زمانی."]
+prompt: "در مطالعهٔ تغییرات کوره، کدام خروجی برای پایش رانش و تغییرپذیری زمان‌مند فرایند مناسب است؟"
+explain: "فاصلهٔ اطمینان اختلاف میانگین ترتیب زمانی را از بین می‌برد؛ رصد رانش و علت ویژه به نمودار کنترل مرتب‌شده بر اساس زمان نیاز دارد."
+choices: ["فاصلهٔ اطمینان اختلاف میانگین به‌تنهایی", "نمودار کنترل با ترتیب زمانی"]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[تشخیص تعداد واحدهای مستقل تحلیل در داده‌های خوشه‌ای]
 ```quiz
 id: "st13-l04-q3"
 type: "numeric"
 answer: 8
 tags: ["engineering-decision-study","analytical-unit"]
 tol: 0.000001
-prompt: "اگر در هر یک از ۸ دستهٔ مستقل، ۵ خوانش تکراری از همان قطعه داشته باشیم، چند واحد مستقل برای تحلیلِ دسته‌ای وجود دارد؟"
-explain: "دسته واحد مستقل است. تکرارهای درون دسته را به‌عنوان واحد جدا حساب نکنید."
+prompt: "اگر در هر یک از ۸ دستهٔ مستقل تولیدی، ۵ خوانش تکراری از همان قطعه ثبت کرده باشی، چند واحد مستقل وارد تحلیل در سطح دسته می‌شود؟"
+explain: "واحد مستقل، خودِ دسته است ($8$ واحد)؛ ۵ خوانش تکراری درون هر دسته تکرار اندازه‌گیری‌اند و نباید به عنوان ۴۰ واحد مستقل شمارش شوند."
 ```
 
 :::hint
-دسته واحد مستقل است. تکرارهای درون دسته را به‌عنوان واحد جدا حساب نکنید.
+از خودت بپرس کدام سطح از نمونه‌گیری به‌طور مستقل از کوره تولید شده است: «دسته» یا «تکرار قرائت گیج روی یک قطعه»؟
+:::
+:::hint
+خوانش‌های تکراری روی یک قطعه، فقط خطای ابزار را کم می‌کنند و تعداد دسته‌های مستقل را از $8$ بیشتر نمی‌کنند.
+:::
+:::solution
+1. در این ساختار، $8$ دستهٔ مستقل تولیدی داریم و درون هر دسته $5$ قرائت تکراری از یک قطعه ثبت شده است.
+2. بنابراین واحد مستقل برای استنباط دسته‌ای، خود دسته است و تعداد واحدهای مستقل برابر $8$ است (نه $8 \times 5 = 40$).
+3. گام درست آن است که ۵ خوانش هر دسته را میانگین بگیریم تا ۸ مشاهدهٔ مستقل بسازیم و تغییرپذیری درونی را جداگانه در تحلیل سامانهٔ اندازه‌گیری گزارش کنیم.
 :::
 ::::
 
-**تمرین گزارش‌نویسی.** برای داده‌های فرضی همین پرونده، یک جدول سه‌ردیفی با ستون‌های «سؤال»، «آماره یا نمودار»، «فرض‌ها» و «اقدام» تهیه کنید. بنویسید چه داده‌ای برای بررسی علت ویژه نیاز است و اگر چند خوانش از یک قطعه دارید، واحد تحلیل را چگونه تعریف می‌کنید. هر ردیف را با مثال فصل مقایسه کنید. پاسخ کامل باید یک اقدام مشخص را به هر یافته وصل کند و حدود تعمیم به تولید آینده را بیان کند.
+### تمرین گزارش‌نویسی
+
+برای داده‌های مصنوعی همین پرونده، یک جدول سه‌ردیفی با ستون‌های «سؤال مهندسی»، «آماره یا نمودار»، «فرض‌های کلیدی» و «اقدام مشخص» بنویس. توضیح بده برای ریشه‌یابی علت ویژه در دستهٔ هشتم چه شواهد میدانی لازم داری و وقتی از هر قطعه چند خوانش ثبت می‌شود، :term[واحد تحلیل]{id=analytical-unit} را دقیقاً چگونه تعریف می‌کنی. هر ردیف را با مثال حل‌شده مقایسه کن؛ گزارش کامل باید هر یافته را به یک اقدام قابل اجرا گره بزند و مرز تعمیم به تولید آینده را روشن بیان کند.
 
 ## جمع‌بندی
 
+```conceptmap
+nodes:
+  - { id: unit, label: "واحد تحلیل و طرح نمونه‌گیری" }
+  - { id: stab, label: "پایداری زمانی (نمودار کنترل)" }
+  - { id: varci, label: "فاصله و آزمون واریانس (کای‌دو)" }
+  - { id: tost, label: "آزمون هم‌ارزی میانگین (TOST)" }
+  - { id: tol, label: "حد تحمل آماری و محتوای p" }
+  - { id: dec, label: "گزارش تصمیم مهندسی" }
+edges:
+  - [unit, stab]
+  - [unit, varci]
+  - [unit, tost]
+  - [stab, tol]
+  - [varci, dec]
+  - [tost, dec]
+  - [tol, dec]
+```
+
 :::summary
-گزارش را با هدف، واحد تحلیل، شواهد، فرض‌ها و تصمیمی که شواهد پشتیبانی می‌کند تنظیم کنید.
+- هر گزارش تصمیم مهندسی معتبر باید پنج عنصر را شفاف کنار هم بگذارد: **هدف، واحد مستقل تحلیل، شواهد آماری، فرض‌های مدل و اقدامِ پشتیبانی‌شده**.
+- پایداری زمانی (نمودار کنترل)، هم‌ارزی میانگین (:en[TOST])، پراکندگی (:term[فاصلهٔ اطمینان واریانس]{id=variance-confidence-interval}) و پوشش مشخصات (حد تحمل) چهار پرسش متمایزند که جای یکدیگر را نمی‌گیرند.
+- مستقل شمردن خوانش‌های تکراری یک قطعه (شبه‌تکرار) خطای استاندارد را به خطا کوچک می‌کند و خطر تصمیم کاذب را بالا می‌برد.
+- تا زمانی که علت سیگنال خارج از کنترل روشن نشده، نباید نتایج را به تولید آینده تعمیم داد یا خط پایه را خودکار بازتنظیم کرد.
 :::
 
 ```cards
-- {"id":"st13-l04-c1","kind":"why","q":"مطالعهٔ تصمیم مهندسی چیست؟","a":"تحلیل داده با هدف تصمیم دربارهٔ سنجش، فرایند یا محصول."}
-- {"id":"st13-l04-c2","kind":"why","q":"واحد تحلیل چیست؟","a":"سطحی که اندازه‌گیری یا مقایسه بر مبنای آن در تحلیل تعریف می‌شود."}
-- {"id":"st13-l04-c3","kind":"apply","q":"اگر در هر یک از ۸ دستهٔ مستقل، ۵ خوانش تکراری از همان قطعه داشته باشیم، چند واحد مستقل برای تحلیلِ دسته‌ای وجود دارد؟","a":"دسته واحد مستقل است. تکرارهای درون دسته را به‌عنوان واحد جدا حساب نکنید."}
+- id: "st13-l04-c1"
+  kind: "why"
+  q: "چرا در یک مطالعهٔ تصمیم مهندسی نباید به یک p-value یا یک شاخص بسنده کرد؟"
+  a: "چون پایداری در زمان، جابه‌جایی میانگین، بزرگی واریانس و پوشش حدود مشخصات هرکدام کمیت هدف و شواهد جداگانه می‌خواهند و یکی موفقیت دیگری را تضمین نمی‌کند."
+- id: "st13-l04-c2"
+  kind: "cloze"
+  q: "مستقل شمردنِ خوانش‌های تکراری از یک قطعه یا یک دسته، {{شبه‌تکرار}} نام دارد و خطای استاندارد را به‌طور کاذب کوچک می‌کند."
+- id: "st13-l04-c3"
+  kind: "apply"
+  q: "اگر در پروندهٔ کوره، فاصلهٔ ۹۰٪ TOST داخل حاشیه باشد ولی آخرین دسته از UCL عبور کرده باشد، گام مهندسی درست چیست؟"
+  a: "ابتدا علت ویژهٔ جهش دستهٔ آخر را در دادهٔ خام و تجهیزات بررسی کن، خط پایه را خودکار بازتنظیم نکن و تعمیم نتیجه به تولید آینده را تا برقراری پایداری متوقف نگه دار."
 ```
 
 @@@ en
 title: "Engineering statistics capstone"
-summary: "Report the objective, unit, evidence, assumptions and decision supported by the evidence."
-objectives: ["Explain engineering decision study and analytical unit.","Apply the method and state its assumptions."]
+summary: "Combine control charts, TOST equivalence, statistical tolerance limits, and analytical-unit discipline in an integrated, reproducible engineering decision lab."
+objectives:
+  - "Separate time stability, mean equivalence, and specification coverage in an engineering decision study."
+  - "Identify the independent analytical unit and quantify pseudoreplication distortion interactively and in Python."
+  - "Structure an engineering report linking objectives, metrics, assumptions, actions, and limits of generalization."
 @@@
-
 ## Predict
 
-:::predict
+After replacing a furnace heating element, a TOST check shows that mean coating thickness shifted by a practically negligible amount. Does mean equivalence automatically prove that the furnace is stable over time and that 95% of parts meet the upper specification?
+
+:::predict[Does mean equivalence guarantee stability and specification coverage?]
 ```quiz
 id: "st13-l04-p1"
-prompt: "Equivalent means establish both specification coverage and stability over time."
-explain: "Equivalence bounds the mean change. Stability and coverage need their own evidence."
+prompt: "Passing a mean equivalence test establishes both time stability and specification coverage."
+explain: "Mean equivalence bounds only a shift in average level; stability over time and tail coverage each require separate evidence."
 ```
 
 :::reveal
-Equivalence bounds the mean change. Stability and coverage need their own evidence.
+A process average can look unchanged while spread doubles or a late-stage drift begins on the final batches. A sound :term[engineering decision study]{id=engineering-decision-study} refuses to collapse distinct engineering risks into a single number and pairs each question with its matching evidence.
 :::
 :::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+The most common statistical trap on the factory floor is mistaking spreadsheet rows for independent units. If you measure $B$ independent batches with $m$ repeat gauge readings per batch and treat all $B \cdot m$ rows as independent (:term[pseudoreplication]{id=pseudoreplication}), you shrink the reported standard error by a false factor of $\sqrt{m}$—making an underpowered TOST interval artificially narrow and risking a false pass.
+:::
+
+:::stage
+```widget plot
+id: "st13-l04-s1"
+fns:
+  - { label: "Valid batch-level SE" }
+  - { label: "Naive pseudoreplicated SE" }
+caption: "Repeat readings per batch ($m$) run along the horizontal axis while slider $b$ sets independent batches. Notice that the valid batch SE stays flat as repeats grow, whereas the naive SE falsely plunges."
+alt: "Horizontal line for valid batch-level standard error compared against a downward-sloping naive pseudoreplicated standard error curve across 1 to 10 repeats, with both marked at 5 repeats."
+```
+:::
+
+With $b$ independent batches from the plot and $m =$ :num[5]{#rep min=1 max=10 step=1} repeat readings per part, the valid batch-level standard error stays at :out{e="0.8/sqrt(b)" digits=3}, whereas naive pooling deflates it to :out{e="0.8/sqrt(b*rep)" digits=3}—an understatement factor of $\sqrt{m} =$ :out{e="sqrt(rep)" digits=2}.
 
 ## Definition and method
 
-:::definition
-We want to assess whether a furnace change leaves the process stable, changes the mean by only a practically small amount, and keeps thicknesses within specification. These are three targets: time behavior on a control chart, a mean difference for equivalence, and population coverage for tolerance. Before analysis record the independent unit, specifications, equivalence margin, time order and stopping rules. If each part is measured twice, analyze paired differences. Repeats of one part or parts in one batch need not be independent.
+:::definition[Structuring an :term[engineering decision study]{id=engineering-decision-study} and the :term[analytical unit]{id=analytical-unit}]
+Evaluating a furnace modification requires matching each decision target to its dedicated statistical output:
+
+| Decision pillar | Target quantity | Primary statistical tool |
+|---|---|---|
+| **1. Time stability** | Absence of drift or special causes over time | :term[Individuals control chart]{id=individuals-control-chart} and :term[moving range]{id=moving-range} |
+| **2. Mean equivalence** | Mean shift staying strictly inside $(L, U)$ | :term[Equivalence testing]{id=equivalence-testing} (:term[TOST]{id=tost}) and $1-2\alpha$ CI |
+| **3. Specification coverage** | Fraction $p$ of units meeting specification | :term[Statistical tolerance limit]{id=statistical-tolerance-limit} and :term[process capability]{id=process-capability} |
+
+**Pre-analysis checklist:** Before touching the numbers, record five items: (1) the **independent analytical unit**, (2) **specification limits**, (3) **equivalence margin**, (4) **time order**, and (5) **stopping and action rules**. When the same part is measured before and after a change, analyze **paired differences**; :term[repeated measures]{id=repeated-measures} on one part or parts sharing one batch are generally dependent.
 :::
 
-## Worked example
-
-::::example
-In a synthetic case, one point crosses the upper control limit. The mean-difference 90% interval is $[-0.2,0.3]$ and the justified equivalence margin is $(-0.5,0.5)$ mm. The upper 95/95 tolerance limit exceeds the upper specification. What do you report?
-
-:::solution
-1. Follow up the time signal using raw data and measurement evidence. Do not automatically reset the baseline while the cause is unresolved.
-2. If the comparative design and standard error are valid, the interval supports mean equivalence. Batch dependence or a regime change may limit this inference.
-3. The reported tolerance limit fails to establish upper-specification compliance at the 95/95 target. Avoid generalizing it to future production while stability is unresolved.
+::::depth
+:::level[Intuitive]
+A practical safeguard against pseudoreplication: if each independent batch has 5 repeat readings from one part, average those 5 readings first so each batch enters the comparative analysis as **one** independent value (and route the within-part repeats to :term[measurement system analysis]{id=measurement-system-analysis}).
+:::
+:::level[Rigorous]
+Under a random-batch model $Y_{ij} = \mu + u_i + \varepsilon_{ij}$ with between-batch variance $\sigma_b^2$ and within-batch repeat variance $\sigma_w^2$, the variance of the overall mean is:
+$$\operatorname{Var}(\bar{Y}_{\cdot\cdot}) = \frac{\sigma_b^2}{B} + \frac{\sigma_w^2}{B m}.$$
+Increasing repeat count $m$ shrinks only $\sigma_w^2/(Bm)$ while leaving the between-batch floor $\sigma_b^2/B$ untouched. Real precision gains at the batch level require more independent batches $B$.
 :::
 ::::
 
+## Worked example
+
+::::example[Synthesizing conflicting evidence in the synthetic furnace case]
+In a synthetic case study, eight consecutive furnace batch means are logged after a modification, and Batch 8 ($10.62\;\text{mm}$) crosses the upper control limit ($\text{UCL} \approx 10.41\;\text{mm}$). Meanwhile, the 90% CI for the mean shift is $[-0.20, 0.30]\;\text{mm}$ against the justified margin $(-0.50, 0.50)\;\text{mm}$, yet the upper $95/95$ tolerance limit exceeds the upper specification limit (USL). What should your engineering report state?
+
+:::solution
+1. **Investigate time stability:** Batch 8 crossing the UCL signals a potential special cause. Audit raw furnace logs, process settings, and gauge checks before taking corrective action, and do not auto-reset the control baseline while the cause remains unknown.
+2. **Qualify mean equivalence:** Provided the comparative design and batch-level standard error are valid, $[-0.20, 0.30] \subset (-0.50, 0.50)$ supports mean equivalence; however, an unresolved regime shift at Batch 8 restricts how far that conclusion applies.
+3. **Report specification failure honestly:** Because the upper $95/95$ tolerance limit exceeds the USL, compliance at the $95/95$ target is not established, and projections to future production must wait until stability is restored.
+:::
+::::
+
+```chart
+id: "st13-l04-ch1"
+x: ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8"]
+series:
+  - { name: "Batch thickness (mm)" }
+  - { name: "Upper control limit (UCL)" }
+  - { name: "Center line (CL)" }
+caption: "Time-ordered chart of eight synthetic batches: Batches 1–7 hover around $10.084\\;\\text{mm}$, while Batch 8 jumps to $10.62\\;\\text{mm}$, breaching $\\text{UCL} = 10.411\\;\\text{mm}$."
+alt: "Line chart of eight consecutive batch thickness readings plotted against a center line at 10.084 mm and an upper control limit at 10.411 mm, showing Batch 8 spiking clearly above the UCL."
+```
+
+Run the standard-library Python lab below to audit all three pillars together—individuals control limits, the 90% TOST interval alongside pseudoreplicated SE, and distribution-free tolerance sample sizes:
+
+```pylab
+id: "st13-l04-py1"
+title: "Full furnace decision audit: control chart, TOST, and tolerance sizing"
+caption: "Computes individuals control limits, the 90% TOST interval, valid vs pseudoreplicated SE, and 95/95 & 90/95 tolerance sample sizes in standard-library Python."
+```
+
 ## Pitfall
 
-:::pitfall
-One p-value cannot settle every engineering question. State when metrics were estimated for different populations.
+:::pitfall[Reducing an engineering decision to one p-value or hiding mismatched populations]
+No single p-value settles time stability, mean equivalence, variance control, and specification coverage at once. Whenever metrics come from different sampling frames or time windows (for instance, TOST before a shift change and tolerance limits afterward), flag that mismatch explicitly—and never inflate sample size by counting repeat readings as independent units.
 :::
 
 ## Check
 
 ```quiz
 id: "st13-l04-q2"
-prompt: "Which output tracks changes over time in the furnace study?"
-explain: "Correct choice: The time-ordered control chart."
-choices: ["The confidence interval for the mean difference alone.","The time-ordered control chart."]
+prompt: "In the furnace modification study, which statistical output is designed to detect drifts and special causes over time?"
+explain: "A mean-difference confidence interval collapses time order; tracking drifts and out-of-control spikes requires a time-ordered control chart."
+choices: ["The confidence interval for the mean difference alone", "The time-ordered control chart"]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Counting independent units in clustered repeat measurements]
 ```quiz
 id: "st13-l04-q3"
-prompt: "If each of eight independent batches contains five repeat readings from the same part, how many independent units enter a batch-level analysis?"
-explain: "The batch is the independent unit. Within-batch repeats are not separate units."
+prompt: "If each of eight independent production batches includes five repeat gauge readings from the same part, how many independent units enter a batch-level analysis?"
+explain: "Each production batch is one independent unit ($8$ total); the five within-part repeats measure gauge repeatability rather than adding independent batches."
 ```
 
 :::hint
-The batch is the independent unit. Within-batch repeats are not separate units.
+Ask which level is generated independently by the furnace: a production batch, or repeat gauge readings on the same part?
+:::
+:::hint
+Repeat readings on one part reduce measurement noise but never raise the independent batch count above $8$.
+:::
+:::solution
+1. The design contains $8$ independent batches, each measured $5$ times on the same part.
+2. The independent analytical unit at the batch level is the batch itself, giving $8$ units (not $8 \times 5 = 40$).
+3. Average the $5$ repeats within each batch to obtain $8$ batch summaries for comparative inference, and report within-part variation separately in measurement system analysis.
 :::
 ::::
 
-**Reporting practice.** For the synthetic case, make a three-row table with columns for question, statistic or chart, assumptions, and action. State what evidence you need to investigate the special cause and how you would define the analysis unit if each part has multiple readings. Compare each row with the worked case. A complete answer ties one action to each finding and explains what can be generalized to future production.
+### Reporting practice
+
+Using the synthetic furnace case, build a three-row decision table with columns for *engineering question*, *statistic or chart*, *key assumptions*, and *action*. State what field evidence you need to investigate the special cause at Batch 8, and explain how you define the :term[analytical unit]{id=analytical-unit} when parts receive multiple readings. Compare each row with the worked example; a complete report links every finding to a concrete action and spells out what can—and cannot—be generalized to future production.
 
 ## Summary
 
+```conceptmap
+nodes:
+  - { id: unit, label: "Analytical unit & sampling design" }
+  - { id: stab, label: "Time stability (control chart)" }
+  - { id: varci, label: "Variance CI & test (chi-square)" }
+  - { id: tost, label: "Mean equivalence (TOST)" }
+  - { id: tol, label: "Tolerance limits & content p" }
+  - { id: dec, label: "Engineering decision report" }
+edges:
+  - [unit, stab]
+  - [unit, varci]
+  - [unit, tost]
+  - [stab, tol]
+  - [varci, dec]
+  - [tost, dec]
+  - [tol, dec]
+```
+
 :::summary
-Report the objective, unit, evidence, assumptions and decision supported by the evidence.
+- Every defensible engineering report explicitly connects **objective, independent analytical unit, statistical evidence, model assumptions, and supported action**.
+- Time stability (control chart), mean equivalence (TOST), spread (:term[variance confidence interval]{id=variance-confidence-interval}), and population coverage (tolerance limits) answer separate questions that never substitute for one another.
+- Counting repeat readings as independent units (pseudoreplication) artificially shrinks standard errors and invites false equivalence calls.
+- Never generalize tolerance or equivalence results to future production—or reset control baselines automatically—while an out-of-control signal remains unexplained.
 :::
 
 ```cards
-- {"id":"st13-l04-c1","q":"What is engineering decision study?","a":"Data analysis designed to inform a measurement, process or product decision."}
-- {"id":"st13-l04-c2","q":"What is analytical unit?","a":"Level at which measurements or comparisons enter the analysis."}
-- {"id":"st13-l04-c3","q":"If each of eight independent batches contains five repeat readings from the same part, how many independent units enter a batch-level analysis?","a":"The batch is the independent unit. Within-batch repeats are not separate units."}
+- id: "st13-l04-c1"
+  q: "Why is a single p-value or summary metric insufficient to close an engineering decision study?"
+  a: "Stability over time, mean shift, process spread, and population tail coverage each target a distinct engineering risk and require their own matching evidence."
+- id: "st13-l04-c2"
+  q: "Treating dependent repeat readings from one part or batch as independent observations is called {{pseudoreplication}}, which falsely deflates standard errors."
+- id: "st13-l04-c3"
+  q: "In the furnace case, if the 90% TOST interval fits inside the margin yet Batch 8 breaches the UCL, what is the proper engineering response?"
+  a: "Investigate the Batch 8 special cause using raw logs and gauge checks, avoid auto-resetting the baseline, and hold off generalizing to future production until stability is verified."
 ```

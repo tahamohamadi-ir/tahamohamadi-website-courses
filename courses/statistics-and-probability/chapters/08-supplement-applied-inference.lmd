@@ -9,11 +9,11 @@ source_ref: "NIST Engineering Statistics Handbook; Penn State STAT 500/501; SciP
 @@@
 @@@ fa
 title: "تکمیلی: آزمون‌ها، مدل‌های چندمتغیره و طراحی آزمایش"
-summary: "مسیر تکمیلی پس از هفت فصل پایه؛ فرض‌ها و انتخاب روش."
+summary: "مسیر تکمیلی پس از هفت فصل پایه؛ از آزمون‌های کای‌دو، تحلیل واریانس و روش‌های رتبه‌ای تا رگرسیون چندمتغیره و طراحی آزمایش."
 @@@
 @@@ en
 title: "Supplement: tests, multivariable models and experimental design"
-summary: "Supplement following the seven core chapters; assumptions and method selection."
+summary: "Applied inference beyond the seven core chapters: chi-square tests, one-way ANOVA, rank-based methods, multiple regression, and experimental design."
 @@@
 @@@ lesson
 slug: "chi-square-goodness-of-fit"
@@ -25,69 +25,122 @@ requires: ["distribution-selection","p-value-and-alpha"]
 @@@
 @@@ fa
 title: "آزمون کای‌دو برازش"
-summary: "فراوانی مورد انتظار و آماره پیرسون را محاسبه کن. فرض‌های تقریب کای‌دو را بیان کن."
-objectives: ["فراوانی مورد انتظار و آماره پیرسون را محاسبه کن.","فرض‌های تقریب کای‌دو را بیان کن."]
+summary: "فراوانی مورد انتظار و آمارهٔ کای‌دو پیرسون را محاسبه کن، توزیع مرجع را تفسیر کن و شرط‌های اعتبار تقریب کای‌دو را بسنج."
+objectives:
+  - "برای یک مدل احتمالاتی از پیش مشخص، فراوانی مورد انتظار هر دسته و آمارهٔ کای‌دو پیرسون را محاسبه کنی."
+  - "درجهٔ آزادی، مقدار p و مرز نتیجه‌گیری «عدم رد مدل» را درست تفسیر کنی."
+  - "شرط‌های اعتبار تقریب کای‌دو، اثر برآورد پارامتر از داده و جایگزین‌های دقیق در دسته‌های کم‌شمار را تشخیص دهی."
 @@@
 ## پیش‌بینی
 
-یک دستگاه سه نوع خروجی با احتمال یکسان وعده می‌دهد. آیا شمارش‌های ۱۸،۲۲،۲۰ با مدل سازگارند؟
+یک دستگاه تولید داده سه خروجی $A$، $B$ و $C$ دارد و در دفترچهٔ فنی آن ادعا شده هر سه خروجی هم‌احتمال‌اند. در $60$ اجرای مستقل، شمارش‌های $18$، $22$ و $20$ ثبت شده‌اند. چون هیچ‌کدام دقیقاً برابر $20$ نیستند، آیا باید ادعای دستگاه را رد کنی؟
 
-:::predict
+:::predict[آیا برای پذیرش مدل باید اختلاف مشاهده و انتظار دقیقاً صفر باشد؟]
 ```quiz
 id: "st8-l01-p1"
 type: "tf"
 answer: false
 tags: ["chi-square-statistic"]
-prompt: "اختلاف صفر بین مشاهده و انتظار تنها حالت ممکن برای عدم رد مدل است."
-explain: "نوسان نمونه‌گیری طبیعی است."
+prompt: "تنها زمانی می‌توانیم یک مدل احتمالاتی را رد نکنیم که اختلاف شمارش‌های مشاهده‌شده و مورد انتظار در تمام دسته‌ها دقیقاً صفر باشد."
+explain: "حتی وقتی مدل صفر کاملاً درست باشد، نمونه‌گیری تصادفی باعث نوسان طبیعی شمارش‌ها حول مقدار مورد انتظار می‌شود."
 ```
 
 :::reveal
-نوسان نمونه‌گیری طبیعی است.
+تصور کن یک سکهٔ کاملاً سالم را $60$ بار بیندازی؛ احتمال اینکه دقیقاً $30$ شیر بیاید کم است، اما $28$ یا $32$ شیر کاملاً با سکهٔ سالم سازگارند. هدف آزمون :term[برازش توزیع]{id=goodness-of-fit} (:en[goodness of fit]) این است که بسنجد آیا فاصلهٔ شمارش‌های مشاهده‌شده از پیش‌بینی مدل در حد نوسان عادی نمونه‌گیری است یا آن‌قدر بزرگ شده که علیه مدل شواهد بدهد.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-شمارش‌های سه دسته مصنوعی و انتظار ۲۰ در هر دسته تحت مدل برابر.
+:::intuition[مقایسهٔ شمارش‌ها و دم راست توزیع مرجع]
+اگر دستگاه واقعاً هم‌احتمال باشد، در $60$ اجرا انتظار داریم هر دسته حول $20$ بار رخ بدهد. نمودار میله‌ای زیر شمارش‌های ساختگی $18$، $22$ و $20$ را کنار خط انتظار $20$ نشان می‌دهد؛ انحراف دو واحد در دو دسته نسبت به مقیاس $20$ بسیار کوچک است. برای سنجش رسمی این فاصله، مربع اختلاف هر دسته را بر انتظار همان دسته تقسیم و جمع می‌کنیم تا آمارهٔ $X^2$ به‌دست آید.
 :::
 
 ```chart
 id: "st8-l01-s1"
 kind: "bar"
 x: ["A","B","C"]
-series: [{"name":"مشاهده","values":[18,22,20]},{"name":"انتظار","values":[20,20,20]}]
-caption: "شمارش‌های سه دسته مصنوعی و انتظار ۲۰ در هر دسته تحت مدل برابر."
-alt: "شمارش‌های سه دسته مصنوعی و انتظار ۲۰ در هر دسته تحت مدل برابر."
+series:
+  - { name: "مشاهده‌شده", values: [18, 22, 20] }
+  - { name: "مورد انتظار", values: [20, 20, 20] }
+y: { min: 0, max: 25, unit: "" }
+caption: "انحراف شمارش‌های مشاهده‌شده ($18$، $22$، $20$) از انتظار برابر ($20$) در هر سه دسته ناچیز است و آمارهٔ کوچکی تولید می‌کند."
+alt: "نمودار میله‌ای گروهی برای سه دسته A، B و C که میله‌های مشاهده‌شده با ارتفاع ۱۸، ۲۲ و ۲۰ را در کنار میله‌های مورد انتظار با ارتفاع ۲۰ نشان می‌دهد."
 ```
+
+برای $k = 3$ دسته با احتمال‌های از پیش مشخص، درجهٔ آزادی برابر $2$ است و احتمال دم راست توزیع :term[کای‌دو]{id=chi-square-distribution} فرمول بستهٔ زیبایی دارد: $p(X^2) = e^{-X^2 / 2}$. در نمودار تعاملی زیر، اسلایدر مقدار آمارهٔ $c$ را حرکت بده و ببین با بزرگ‌تر شدن $X^2$، مقدار $p$ چطور به‌سرعت افت می‌کند و پس از آستانهٔ $5.991$ به زیر $0.05$ می‌رسد.
+
+:::stage
+```widget plot
+id: "st8-l01-w1"
+fns:
+  - { f: "exp(-x/2)", label: "احتمال دم راست برای df=2" }
+params:
+  c: [0, 10, 0.2, 0.4]
+x: [0, 10]
+y: [0, 1.05]
+points:
+  - ["c", "exp(-c/2)", "obs"]
+  - [5.991, 0.05, "crit (5.99)"]
+caption: "اسلایدر $c$ را جابه‌جا کن و ببین برای $\\text{df} = 2$، مقدار $p = e^{-c/2}$ از $0.819$ در $c = 0.4$ چگونه تا آستانهٔ $0.05$ در $c = 5.991$ کاهش می‌یابد."
+alt: "نمودار نزولی تابع نمایی exp(-x/2) روی بازه صفر تا ۱۰ که نقطه متحرک آماره مشاهده‌شده و نقطه بحرانی در x=5.991 و y=0.05 را نشان می‌دهد."
+```
+:::
+
+حالا برای دو دستهٔ هم‌احتمال با مجموع $n = 60$ و انتظار $[30, 30]$، شمارش دستهٔ اول را تغییر بده: اگر $O_1 =$ :num[25]{#obs1 min=5 max=55 step=1} باشد، شمارش دستهٔ دوم ناچار برابر $O_2 =$ :out{e="60-obs1" digits=0} است و آمارهٔ پیرسون مقدار $X^2 =$ :out{e="((obs1-30)^2)/30 + ((30-obs1)^2)/30" digits=4} می‌گیرد. دقت کن که هرچه $O_1$ از $30$ دورتر شود، آماره به‌صورت درجه‌دوم رشد می‌کند.
 
 ## تعریف و روش
 
-:::definition
-برای n مشاهده مستقل با k دسته مانعةالجمع و جامع و احتمال‌های مثبت و از پیش مشخص $p_i$، تحت صفر شمارش‌ها توزیع چندجمله‌ای دارند. $E_i=np_i$ و
+:::definition[:term[فراوانی مورد انتظار]{id=expected-frequency} و :term[آمارهٔ کای‌دو پیرسون]{id=chi-square-statistic}]
+فرض کن $n$ مشاهدهٔ مستقل در $k$ دستهٔ دوبه‌دو ناسازگار و جامع قرار می‌گیرند و تحت :term[فرض صفر]{id=null-hypothesis}، احتمال‌های مثبتِ از پیش مشخص $p_1, \dots, p_k$ با $\sum_{i=1}^{k} p_i = 1$ برقرار است. در این حالت بردار شمارش‌ها توزیع چندجمله‌ای (:en[multinomial]) دارد. فراوانی مورد انتظار هر دسته برابر $E_i = n p_i$ و آمارهٔ کای‌دو پیرسون برابر است با:
 
-$$X^2=\sum_{i=1}^{k}\frac{(O_i-E_i)^2}{E_i}.$$
+$$X^2 = \sum_{i=1}^{k} \frac{(O_i - E_i)^2}{E_i}.$$
 
-برای احتمال‌های مشخص و شمارش‌های مورد انتظار کافی، توزیع مرجع تقریبی $\chi^2_{k-1}$ است. آماره نامنفی است و مقادیر بزرگ‌تر علیه مدل شواهد بیشتری می‌دهند. مجموع مشاهده و انتظار باید برابر n باشد. اگر پارامترها از همان داده برآورد شده باشند، df=k−1−q فقط تحت شرایط مناسب برآورد و آزمون معتبر است؛ کورکورانه کم نکن. دسته‌های کوچک، احتمال صفر ساختاری و وابستگی نیازمند روش مناسب دیگری‌اند. قاعده ۵ برای شمارش مورد انتظار راهنمای تجربی است، نه ضمانت؛ آزمون چندجمله‌ای دقیق یا شبیه‌سازی تحت مدل مشخص را بررسی کن. برای df=2، احتمال دم راست $\exp(-X^2/2)$ است.
+- مجموع شمارش‌های مشاهده‌شده و مورد انتظار هر دو باید برابر $n$ باشند: $\sum O_i = \sum E_i = n$.
+- آماره همیشه نامنفی است ($X^2 \ge 0$)؛ مقدار صفر تنها وقتی رخ می‌دهد که همهٔ $O_i = E_i$ باشند، و مقادیر بزرگ‌تر شواهد بیشتری علیه مدل صفر می‌دهند.
+- برای احتمال‌های کاملاً مشخص و فراوانی‌های مورد انتظار کافی، توزیع مرجع تقریبی تحت صفر $\chi^2_{k-1}$ با :term[درجهٔ آزادی]{id=degrees-of-freedom} $\text{df} = k - 1$ است.
+- در حالت ویژهٔ $\text{df} = 2$، :term[مقدار p]{id=p-value} دم راست دقیقاً برابر $\exp(-X^2 / 2)$ است.
 :::
 
-## مثال حل‌شده
-
-::::example
-n=60 و سه دسته هم‌احتمال؛ مشاهده [18,22,20].
-
-:::solution
-1. انتظار [20,20,20].
-2. $X^2=4/20+4/20+0=0.4$؛ df=2.
-3. $p=e^{-0.2}\approx0.81873$؛ در سطح ۵٪ عدم رد. مدل اثبات نشده است.
+::::depth
+:::level[شهودی]
+چرا درجهٔ آزادی برابر $k - 1$ است و نه $k$؟ چون مجموع کل مشاهدات $n$ ثابت است. به محض اینکه شمارش $k - 1$ دسته را بدانی، شمارش دستهٔ آخر دیگر آزاد نیست و از $n - \sum_{i=1}^{k-1} O_i$ به‌دست می‌آید؛ دقیقاً همان‌طور که در ماشین‌حساب بالا دیدی، وقتی $O_1$ را مشخص کردی، $O_2 = 60 - O_1$ خودکار قفل شد. همچنین تقسیم بر $E_i$ در هر جمله ضروری است، زیرا انحراف $2$ واحد وقتی انتظار $20$ است با انحراف $2$ واحد وقتی انتظار $2000$ است یکسان نیست.
+:::
+:::level[دقیق]
+قانون تجربی «دست‌کم $5$ مشاهدهٔ مورد انتظار در هر دسته» فقط یک راهنمای سرانگشتی برای تقریب مجانبی است و تضمین ریاضی نیست؛ در دسته‌های کم‌شمار یا احتمال‌های صفر ساختاری، از آزمون چندجمله‌ای دقیق (:en[exact multinomial test]) یا شبیه‌سازی مونت‌کارلو تحت مدل صفر استفاده کن. اگر $q$ پارامتر مدل را از همان داده برآورد کرده‌ای، رابطهٔ $\text{df} = k - 1 - q$ تنها تحت برآورد بیشینهٔ درستنمایی روی شمارش‌های دسته‌بندی‌شده معتبر است؛ اگر پارامترها از دادهٔ خامِ دسته‌بندی‌نشده برآورد شده باشند (قضیهٔ چرنوف–لهمان)، توزیع حدی میان $\chi^2_{k-1-q}$ و $\chi^2_{k-1}$ قرار می‌گیرد، پس هرگز کورکورانه $q$ را کم نکن.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[بررسی هم‌احتمال بودن سه خروجی با $n = 60$]
+فرض کن $n = 60$ مشاهدهٔ مستقل در سه دسته با احتمال‌های فرضی برابر $p_1 = p_2 = p_3 = \dfrac{1}{3}$ ثبت شده و شمارش‌های مشاهده‌شده برابر $O = [18, 22, 20]$ است. آمارهٔ $X^2$، درجهٔ آزادی و مقدار $p$ را محاسبه کن و در :term[سطح معناداری]{id=significance-level} $\alpha = 0.05$ تصمیم بگیر.
+
+:::solution
+1. **محاسبهٔ فراوانی‌های مورد انتظار:** چون هر سه دسته تحت صفر احتمال $\dfrac{1}{3}$ دارند، برای هر دسته داریم $E_i = 60 \times \dfrac{1}{3} = 20$. پس بردار انتظار $[20, 20, 20]$ است و مجموعش برابر $60$ می‌شود.
+2. **محاسبهٔ سهم هر دسته در $X^2$:** اختلاف‌ها برابر $-2$، $+2$ و $0$ هستند. مربع اختلاف تقسیم بر انتظار برای هر دسته به ترتیب $\dfrac{4}{20} = 0.2$، $\dfrac{4}{20} = 0.2$ و $0$ است؛ بنابراین $X^2 = 0.4$.
+3. **درجهٔ آزادی و مقدار $p$:** چون همهٔ احتمال‌ها از پیش مشخص‌اند و هیچ پارامتری از داده برآورد نشده، $\text{df} = k - 1 = 3 - 1 = 2$. برای $\text{df} = 2$ داریم $p = e^{-0.4 / 2} = e^{-0.2} \approx 0.81873$.
+4. **نتیجه‌گیری:** چون $p \approx 0.81873 > 0.05$ است، فرض صفر در سطح $5\%$ رد نمی‌شود. داده‌ها با مدل هم‌احتمال سازگارند، اما این عدم رد به‌معنای «اثبات قطعی» درستی مدل نیست.
+:::
+::::
+
+```derive
+id: "st8-l01-d1"
+steps:
+  - tex: "E_i = n p_i = 60 \\cdot \\frac{1}{3} = 20 \\quad (i = 1, 2, 3)"
+    note: "محاسبهٔ فراوانی مورد انتظار تحت فرض هم‌احتمال بودن سه دسته"
+  - tex: "X^2 = \\frac{(18 - 20)^2}{20} + \\frac{(22 - 20)^2}{20} + \\frac{(20 - 20)^2}{20} = \\frac{4}{20} + \\frac{4}{20} + 0 = \\hl{0.4}"
+    note: "جمع مربع انحراف هر دسته تقسیم بر فراوانی مورد انتظار همان دسته"
+  - tex: "\\text{df} = k - 1 = 3 - 1 = 2"
+    note: "کسر یک درجهٔ آزادی به‌دلیل قید ثابت بودن مجموع کل n = 60"
+  - tex: "p = P(\\chi^2_2 \\ge 0.4) = e^{-0.4/2} = e^{-0.2} \\approx \\hl{0.81873}"
+    note: "مقدار p بزرگ نشان می‌دهد نوسان مشاهده‌شده کاملاً با مدل صفر سازگار است"
+```
+
 ## دام رایج
 
-:::pitfall
-فراوانی مورد انتظار از مدل صفر می‌آید، نه از تبدیل هر مشاهده به خودش. عدم رد برازش به معنای صحت قطعی مدل نیست.
+:::pitfall[ساخت انتظار از خود داده، و تعبیر «عدم رد» به «اثبات مدل»]
+فراوانی‌های مورد انتظار $E_i$ باید از مدل صفر و قیدهای طرح بیرون بیایند، نه از تبدیل دلخواه مشاهدات به خودشان. همچنین وقتی $p$ بزرگ می‌شود و مدل را رد نمی‌کنی، فقط گفته‌ای شواهد کافی علیه آن در این نمونه دیده نشد؛ با یک نمونهٔ کوچک ممکن است مدل‌های نزدیک به هم هر دو رد نشوند. مراقب وابستگی مشاهدات نیز باش: اگر $60$ ثبت از یک دستگاه در شرایط به‌هم‌پیوسته آمده باشد، فرض استقلال آزمون کای‌دو نقض می‌شود.
 :::
 
 ## سنجش
@@ -98,8 +151,8 @@ type: "numeric"
 answer: 30
 tol: 0.000001
 tags: ["chi-square-statistic"]
-prompt: "اگر n=100 و p_i=0.3، شمارش مورد انتظار؟"
-explain: "۱۰۰×۰٫۳."
+prompt: "در یک آزمون برازش با $n = 100$ مشاهدهٔ مستقل، اگر احتمال فرضی دستهٔ اول $p_1 = 0.3$ باشد، فراوانی مورد انتظار $E_1$ چند است؟"
+explain: "فراوانی مورد انتظار از ضرب تعداد کل مشاهدات در احتمال فرضی دسته به‌دست می‌آید: $E_1 = 100 \\times 0.3 = 30$."
 ```
 
 ```quiz
@@ -107,163 +160,221 @@ id: "st8-l01-q2"
 type: "mcq"
 answer: 1
 tags: ["chi-square-statistic"]
-prompt: "چهار دسته با احتمال‌های کاملاً مشخص؛ df؟"
-choices: ["۲","۳","۴"]
-explain: "k−1=3."
+prompt: "برای یک آزمون برازش کای‌دو با چهار دسته که احتمال همهٔ آن‌ها پیش از دیدن داده کاملاً مشخص است، درجهٔ آزادی توزیع مرجع چند است؟"
+choices: ["۲ درجه آزادی", "۳ درجه آزادی", "۴ درجه آزادی"]
+explain: "وقتی همهٔ احتمال‌ها از پیش مشخص باشند و هیچ پارامتری از داده برآورد نشود، درجهٔ آزادی برابر $k - 1 = 4 - 1 = 3$ است."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ آمارهٔ پیرسون برای دو دستهٔ هم‌احتمال]
 ```quiz
 id: "st8-l01-q3"
 type: "numeric"
 answer: 1.666667
 tol: 0.000001
 tags: ["chi-square-statistic"]
-prompt: "مشاهده [25,35] و انتظار [30,30]؛ X² تا ۶ رقم اعشار؟"
-explain: "۲۵/۳۰+۲۵/۳۰=۵/۳."
+prompt: "در آزمونی با دو دسته، شمارش‌های مشاهده‌شده $[25, 35]$ و شمارش‌های مورد انتظار $[30, 30]$ است؛ مقدار آمارهٔ $X^2$ تا $6$ رقم اعشار چقدر است؟"
+explain: "سهم هر دسته برابر $\\dfrac{5^2}{30} = \\dfrac{25}{30}$ است و مجموع دو دسته برابر $\\dfrac{50}{30} = \\dfrac{5}{3} \\approx 1.666667$ می‌شود."
 ```
 
 :::hint
-اختلاف هر دسته را مربع کن.
+نخست اختلاف $O_i - E_i$ را برای هر دو دسته حساب کن و به توان دو برسان.
 :::
 :::hint
-بر انتظار همان دسته تقسیم کن.
+مربع اختلاف هر دسته را بر فراوانی مورد انتظار همان دسته ($30$) تقسیم کن و سپس دو کسر را با هم جمع بزن.
 :::
 :::solution
-1. اختلاف‌ها −۵ و ۵.
-2. هر سهم ۲۵/۳۰.
-3. مجموع ۵/۳.
+1. اختلاف‌های مشاهده از انتظار برابر $25 - 30 = -5$ و $35 - 30 = +5$ هستند.
+2. سهم هر دسته برابر $\dfrac{(-5)^2}{30} = \dfrac{25}{30}$ و $\dfrac{5^2}{30} = \dfrac{25}{30}$ است.
+3. با جمع دو سهم داریم $X^2 = \dfrac{50}{30} = \dfrac{5}{3} \approx 1.666667$.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **انتظار؟** np_i تحت صفر.
-- **آماره؟** مجموع مربع اختلاف تقسیم بر انتظار.
-- **df برای احتمال‌های مشخص؟** k−1.
+- آزمون برازش کای‌دو شمارش‌های مشاهده‌شدهٔ $n$ واحد مستقل را در $k$ دسته با فراوانی‌های مورد انتظار $E_i = n p_i$ زیر مدل صفر مقایسه می‌کند.
+- آمارهٔ $X^2 = \sum (O_i - E_i)^2 / E_i$ فاصلهٔ کل را نسبت به مقیاس هر دسته می‌سنجد و در حالت احتمال‌های از پیش مشخص با توزیع تقریبی $\chi^2_{k-1}$ مقایسه می‌شود.
+- قاعدهٔ $E_i \ge 5$ فقط راهنمای تجربی است؛ در دسته‌های کم‌شمار یا هنگام برآورد پارامتر از داده باید روش دقیق یا شبیه‌سازی را بررسی کنی و هرگز عدم رد را به‌معنای اثبات قطعی مدل نگیری.
 :::
 
 ```cards
-- {"id":"st8-l01-c1","kind":"why","q":"انتظار؟","a":"np_i تحت صفر."}
-- {"id":"st8-l01-c2","kind":"apply","q":"آماره؟","a":"مجموع مربع اختلاف تقسیم بر انتظار."}
-- {"id":"st8-l01-c3","kind":"apply","q":"df برای احتمال‌های مشخص؟","a":"k−1."}
+- id: "st8-l01-c1"
+  kind: "why"
+  q: "چرا در فرمول آمارهٔ پیرسون، مربع اختلاف $(O_i - E_i)^2$ را بر $E_i$ تقسیم می‌کنیم؟"
+  a: "چون بزرگی یک انحراف باید نسبت به مقیاس مورد انتظار همان دسته سنجیده شود؛ انحراف $5$ از $10$ بسیار شدیدتر از انحراف $5$ از $1000$ است و این تقسیم آماره را با واریانس مدل هم‌مقیاس می‌کند."
+- id: "st8-l01-c2"
+  kind: "cloze"
+  q: "در آزمون برازش با $k$ دسته و احتمال‌های کاملاً مشخص، مجموع کل $n$ یک قید ایجاد می‌کند و درجهٔ آزادی توزیع مرجع کای‌دو برابر {{$k - 1$}} می‌شود."
+- id: "st8-l01-c3"
+  kind: "apply"
+  q: "اگر در سه دسته با احتمال‌های از پیش مشخص، آمارهٔ $X^2 = 0.4$ به‌دست آید، مقدار $p$ دقیق توزیع مرجع $\\chi^2_2$ چگونه محاسبه می‌شود؟"
+  a: "چون $\\text{df} = 2$ است، احتمال دم راست برابر $e^{-X^2/2} = e^{-0.2} \\approx 0.81873$ است که شواهدی علیه مدل صفر نمی‌دهد."
 ```
 
 @@@ en
 title: "Chi-square goodness of fit"
-summary: "Compute expected frequencies and Pearson statistic. State assumptions of the chi-square approximation."
-objectives: ["Compute expected frequencies and Pearson statistic.","State assumptions of the chi-square approximation."]
+summary: "Compute expected counts and Pearson's chi-square statistic, interpret the reference distribution, and verify when the chi-square approximation holds."
+objectives:
+  - "Compute expected category counts and Pearson's chi-square statistic for a prespecified probability model."
+  - "Interpret degrees of freedom, the p-value, and why failing to reject does not prove a model true."
+  - "Check approximation assumptions, parameter-estimation caveats, and exact alternatives for sparse counts."
 @@@
 ## Predict
 
-A device promises three equally likely outputs. Are counts 18,22,20 compatible with that model?
+A signal generator produces three outputs—$A$, $B$, and $C$—and its datasheet claims all three occur with equal probability. Across $60$ independent runs, you observe counts of $18$, $22$, and $20$. None of the categories hit $20$ on the nose; should you reject the datasheet's claim?
 
-:::predict
+:::predict[Must every deviation from expected counts be zero to keep the model?]
 ```quiz
 id: "st8-l01-p1"
-prompt: "Only zero differences between observations and expectations permit nonrejection."
-explain: "Sampling variability is natural."
+prompt: "You can fail to reject a probability model only when the difference between observed and expected counts is exactly zero in every category."
+explain: "Even when the null model holds exactly, random sampling causes counts to fluctuate naturally around their expectations."
 ```
 
 :::reveal
-Sampling variability is natural.
+Flip a fair coin $60$ times and you rarely land on an exact $30$–$30$ split; $28$ or $32$ heads are completely ordinary. A :term[goodness-of-fit]{id=goodness-of-fit} test measures whether observed discrepancies stay within ordinary sampling fluctuation or grow large enough to contradict the proposed model.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Synthetic counts and expectation 20 per category under the equal-probability model.
+:::intuition[Comparing counts and reading the right tail]
+Under an equal-probability model over $60$ runs, each category is expected to appear $20$ times. The bar chart below sets our synthetic counts ($18$, $22$, $20$) beside the expected baseline of $20$; a two-count shift on a baseline of $20$ is tiny. To turn those deviations into a single summary, we square each difference, divide by its expected count, and sum to obtain $X^2$.
 :::
 
 ```chart
 id: "st8-l01-s1"
 x: ["A","B","C"]
-series: [{"name":"Observed"},{"name":"Expected"}]
-caption: "Synthetic counts and expectation 20 per category under the equal-probability model."
-alt: "Synthetic counts and expectation 20 per category under the equal-probability model."
+series:
+  - { name: "Observed" }
+  - { name: "Expected" }
+caption: "Observed counts ($18$, $22$, $20$) sit close to the uniform expectation ($20$) across all three categories, producing a small discrepancy."
+alt: "Grouped bar chart for categories A, B, and C showing observed bars at heights 18, 22, and 20 beside expected bars all at height 20."
 ```
+
+With $k = 3$ fixed-probability categories, $\text{df} = 2$, and the right-tail probability of the :term[chi-square distribution]{id=chi-square-distribution} has a clean closed form: $p(X^2) = e^{-X^2 / 2}$. Drag the slider $c$ in the plot below to watch the p-value drop smoothly as $X^2$ grows, crossing $0.05$ at the critical value $5.991$.
+
+:::stage
+```widget plot
+id: "st8-l01-w1"
+fns:
+  - { label: "Right-tail p-value for df=2" }
+caption: "Move slider $c$ to see how $p = e^{-c/2}$ for $\\text{df} = 2$ falls from $0.819$ at $c = 0.4$ down to the $0.05$ threshold at $c = 5.991$."
+alt: "Decreasing exponential curve exp(-x/2) on [0, 10] with a movable observed marker at c and a fixed critical threshold marker at (5.991, 0.05)."
+```
+:::
+
+Now try a two-category balanced test with $n = 60$ and expected counts $[30, 30]$. Set $O_1 =$ :num[25]{#obs1 min=5 max=55 step=1}; the total forces $O_2 =$ :out{e="60-obs1" digits=0}, yielding Pearson's $X^2 =$ :out{e="((obs1-30)^2)/30 + ((30-obs1)^2)/30" digits=4}. Watch how $X^2$ grows quadratically as $O_1$ pulls away from $30$.
 
 ## Definition and method
 
-:::definition
-For n independent observations in k mutually exclusive exhaustive categories with prespecified positive probabilities $p_i$, the null counts are multinomial. $E_i=np_i$ and
+:::definition[:term[Expected frequency]{id=expected-frequency} and :term[Pearson chi-square statistic]{id=chi-square-statistic}]
+Suppose $n$ independent observations fall into $k$ mutually exclusive, exhaustive categories with prespecified positive probabilities $p_1, \dots, p_k$ ($\sum_{i=1}^{k} p_i = 1$) under the :term[null hypothesis]{id=null-hypothesis}. The count vector follows a multinomial law with expected counts $E_i = n p_i$, and Pearson's chi-square statistic is:
 
-$$X^2=\sum_{i=1}^{k}\frac{(O_i-E_i)^2}{E_i}.$$
+$$X^2 = \sum_{i=1}^{k} \frac{(O_i - E_i)^2}{E_i}.$$
 
-For fixed probabilities and adequate expected counts, the approximate reference is $\chi^2_{k-1}$. The nonnegative statistic increases with evidence against the model. Observed and expected totals must both equal n. If parameters are estimated from the same data, df=k−1−q holds only under appropriate estimation and testing conditions; do not subtract mechanically. Sparse categories, structural zeros and dependence require alternative treatment. Five expected counts is a heuristic, not a guarantee; consider an exact multinomial or null simulation method. For df=2, the right-tail probability is $\exp(-X^2/2)$.
+- Observed and expected totals must both equal $n$: $\sum O_i = \sum E_i = n$.
+- The statistic satisfies $X^2 \ge 0$, hitting zero only when $O_i = E_i$ for every category; larger values indicate stronger evidence against the null model.
+- With fixed probabilities and adequate expected counts, the approximate null reference distribution is $\chi^2_{k-1}$ with :term[degrees of freedom]{id=degrees-of-freedom} $\text{df} = k - 1$.
+- For the special case $\text{df} = 2$, the right-tail :term[p-value]{id=p-value} equals $\exp(-X^2 / 2)$ exactly.
 :::
 
-## Worked example
-
-::::example
-n=60, three equiprobable categories; observed [18,22,20].
-
-:::solution
-1. Expected [20,20,20].
-2. $X^2=4/20+4/20+0=0.4$; df=2.
-3. $p=e^{-0.2}\approx0.81873$; fail to reject at 5%. The model is not proved.
+::::depth
+:::level[Intuitive]
+Why is the degree of freedom $k - 1$ instead of $k$? Because the grand total $n$ is fixed. Once you know $k - 1$ category counts, the final count is locked to $n - \sum_{i=1}^{k-1} O_i$—just as picking $O_1$ in the calculator above locked $O_2 = 60 - O_1$. Dividing each squared deviation by $E_i$ rescales every category properly: being off by $2$ when you expect $20$ is very different from being off by $2$ when you expect $2000$.
+:::
+:::level[Rigorous]
+The rule of thumb requiring $E_i \ge 5$ per category is an empirical heuristic for the asymptotic approximation, never a mathematical guarantee. Sparse categories or structural zeros call for an exact multinomial test or Monte Carlo simulation under the null model. If $q$ parameters are estimated from the same data, $\text{df} = k - 1 - q$ holds only for multinomial MLE computed from the grouped counts; when parameters are estimated from ungrouped raw data (the Chernoff–Lehmann theorem), the limiting law sits between $\chi^2_{k-1-q}$ and $\chi^2_{k-1}$, so avoid subtracting $q$ mechanically.
 :::
 ::::
 
+## Worked example
+
+::::example[Testing three equally likely outputs with $n = 60$]
+Suppose $n = 60$ independent observations fall into three categories with equal null probabilities $p_1 = p_2 = p_3 = \dfrac{1}{3}$, giving observed counts $O = [18, 22, 20]$. Compute $X^2$, the degrees of freedom, and the p-value, and make a decision at :term[significance level]{id=significance-level} $\alpha = 0.05$.
+
+:::solution
+1. **Find expected counts:** Under equal probabilities, each category expects $E_i = 60 \times \dfrac{1}{3} = 20$, giving $[20, 20, 20]$ (summing to $60$).
+2. **Accumulate category contributions:** The deviations are $-2$, $+2$, and $0$. Squaring and dividing by $20$ yields $\dfrac{4}{20} = 0.2$, $\dfrac{4}{20} = 0.2$, and $0$, so $X^2 = 0.4$.
+3. **Determine $\text{df}$ and $p$:** All probabilities were specified beforehand with zero estimated parameters, so $\text{df} = 3 - 1 = 2$. Using the closed form for $\text{df} = 2$, $p = e^{-0.4 / 2} = e^{-0.2} \approx 0.81873$.
+4. **Interpret the outcome:** Because $p \approx 0.81873 > 0.05$, we fail to reject the null at the $5\%$ level. The counts are compatible with equal probabilities, though failing to reject never proves the model is exact.
+:::
+::::
+
+```derive
+id: "st8-l01-d1"
+steps:
+  - tex: "E_i = n p_i = 60 \\cdot \\frac{1}{3} = 20 \\quad (i = 1, 2, 3)"
+    note: "Compute expected counts under the equal-probability null"
+  - tex: "X^2 = \\frac{(18 - 20)^2}{20} + \\frac{(22 - 20)^2}{20} + \\frac{(20 - 20)^2}{20} = \\frac{4}{20} + \\frac{4}{20} + 0 = \\hl{0.4}"
+    note: "Sum each category's squared deviation divided by its expected count"
+  - tex: "\\text{df} = k - 1 = 3 - 1 = 2"
+    note: "Subtract one degree of freedom because the total count n = 60 is fixed"
+  - tex: "p = P(\\chi^2_2 \\ge 0.4) = e^{-0.4/2} = e^{-0.2} \\approx \\hl{0.81873}"
+    note: "A large p-value shows the observed fluctuation matches the null well"
+```
+
 ## Pitfall
 
-:::pitfall
-Expected counts follow the null model, not the observed counts themselves. Failure to reject does not prove the model true.
+:::pitfall[Deriving expectations from observed counts, and equating nonrejection with proof]
+Expected frequencies must come from the null model and design constraints, never by turning observed counts into their own baseline. Equally, a large p-value means the sample did not supply strong evidence against the model—it does not verify that the model is true, especially when $n$ is modest. Check independence too: $60$ correlated readings from a drifting device violate the multinomial independence assumption.
 :::
 
 ## Check
 
 ```quiz
 id: "st8-l01-q1"
-prompt: "n=100 and p_i=0.3; expected count?"
-explain: "100×0.3."
+prompt: "In a goodness-of-fit test with $n = 100$ independent observations and null probability $p_1 = 0.3$ for category 1, what is the expected count $E_1$?"
+explain: "Multiply the total sample size by the null probability: $E_1 = 100 \\times 0.3 = 30$."
 ```
 
 ```quiz
 id: "st8-l01-q2"
-prompt: "Four categories with fully specified probabilities; df?"
-choices: ["2","3","4"]
-explain: "k−1=3."
+prompt: "For a chi-square goodness-of-fit test with four categories whose null probabilities are completely specified beforehand, what are the degrees of freedom?"
+choices: ["2 degrees of freedom", "3 degrees of freedom", "4 degrees of freedom"]
+explain: "With four categories and zero parameters estimated from the data, $\\text{df} = k - 1 = 4 - 1 = 3$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing Pearson's statistic for two equally likely categories]
 ```quiz
 id: "st8-l01-q3"
-prompt: "Observed [25,35], expected [30,30]; X² to six decimals?"
-explain: "25/30+25/30=5/3."
+prompt: "Given observed counts $[25, 35]$ and expected counts $[30, 30]$ across two categories, what is Pearson's $X^2$ to six decimal places?"
+explain: "Each category contributes $\\dfrac{5^2}{30} = \\dfrac{25}{30}$, so $X^2 = \\dfrac{50}{30} = \\dfrac{5}{3} \\approx 1.666667$."
 ```
 
 :::hint
-Square each category deviation.
+Compute the deviation $O_i - E_i$ for each category and square both numbers.
 :::
 :::hint
-Divide by that category's expectation.
+Divide each squared deviation by its expected count ($30$), then add the two fractions.
 :::
 :::solution
-1. Deviations −5 and 5.
-2. Each contribution 25/30.
-3. Sum 5/3.
+1. The deviations from expectation are $25 - 30 = -5$ and $35 - 30 = +5$.
+2. Each category contributes $\dfrac{25}{30}$.
+3. Summing both terms gives $X^2 = \dfrac{50}{30} = \dfrac{5}{3} \approx 1.666667$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Expectation?** np_i under null.
-- **Statistic?** Sum of squared deviations over expected counts.
-- **df for fixed probabilities?** k−1.
+- Pearson's chi-square goodness-of-fit test compares observed counts from $n$ independent observations across $k$ categories against null expected counts $E_i = n p_i$.
+- The statistic $X^2 = \sum (O_i - E_i)^2 / E_i$ scales every squared discrepancy by its expectation and follows an approximate $\chi^2_{k-1}$ law when probabilities are prespecified.
+- The $E_i \ge 5$ guideline is only a heuristic; sparse cells or estimated parameters require exact or simulated references, and nonrejection never proves a model true.
 :::
 
 ```cards
-- {"id":"st8-l01-c1","q":"Expectation?","a":"np_i under null."}
-- {"id":"st8-l01-c2","q":"Statistic?","a":"Sum of squared deviations over expected counts."}
-- {"id":"st8-l01-c3","q":"df for fixed probabilities?","a":"k−1."}
+- id: "st8-l01-c1"
+  q: "Why does Pearson's chi-square statistic divide each squared deviation $(O_i - E_i)^2$ by $E_i$?"
+  a: "Dividing by $E_i$ scales each discrepancy to the size of its category—being off by $5$ from $10$ is far more extreme than being off by $5$ from $1000$—and aligns the sum with the multinomial variance structure."
+- id: "st8-l01-c2"
+  q: "In a goodness-of-fit test with $k$ categories and fixed null probabilities, the fixed sample total imposes one constraint, leaving {{$k - 1$}} degrees of freedom."
+- id: "st8-l01-c3"
+  q: "If a three-category fixed-probability test produces $X^2 = 0.4$, how do you compute its exact $\\chi^2_2$ p-value?"
+  a: "With $\\text{df} = 2$, the right-tail probability is $e^{-X^2/2} = e^{-0.2} \\approx 0.81873$, indicating no evidence against the null model."
 ```
 
 @@@ lesson
@@ -276,73 +387,120 @@ requires: ["chi-square-goodness-of-fit","joint-and-marginal"]
 @@@
 @@@ fa
 title: "کای‌دو استقلال و اندازه ارتباط"
-summary: "از جمع سطر و ستون انتظار استقلال را به دست آور. آماره، df و V کرامر را تفسیر کن."
-objectives: ["از جمع سطر و ستون انتظار استقلال را به دست آور.","آماره، df و V کرامر را تفسیر کن."]
+summary: "فراوانی مورد انتظار استقلال را از حاشیه‌های جدول توافقی حساب کن، آماره و درجهٔ آزادی را بسنج و V کرامر را درست تفسیر کن."
+objectives:
+  - "از جمع سطرها و ستون‌های یک جدول توافقی، فراوانی‌های مورد انتظار تحت فرض استقلال را محاسبه کنی."
+  - "آمارهٔ پیرسون، درجهٔ آزادی $(r-1)(c-1)$ و معنای V کرامر را بدون خلط با علیت تفسیر کنی."
+  - "محدودیت‌های تقریب کای‌دو در جدول‌های کم‌شمار و داده‌های وابسته یا زوجی را تشخیص دهی."
 @@@
 ## پیش‌بینی
 
-دو مدل حسگر نرخ خطای متفاوت دارند. آیا نوع حسگر و وضعیت خطا در جدول ثبت‌ها مستقل‌اند؟
+دو مدل حسگر $A$ و $B$ روی خط تولید تست شده‌اند و در جدول شمارش‌ها، نرخ خطای آن‌ها متفاوت به‌نظر می‌رسد. فرض کن آزمون :term[استقلال]{id=independence} در این جدول فرض صفر را رد کند؛ آیا به‌تنهایی می‌توان نتیجه گرفت که نوع حسگر «علت» افزایش خطاست؟
 
-:::predict
+:::predict[آیا رد استقلال در جدول توافقی به‌معنای اثبات رابطهٔ علّی است؟]
 ```quiz
 id: "st8-l02-p1"
 type: "tf"
 answer: false
 tags: ["contingency-table"]
-prompt: "رد استقلال به تنهایی رابطه علّی را ثابت می‌کند."
-explain: "طرح مشاهده‌ای می‌تواند مخدوش‌کننده داشته باشد."
+prompt: "رد شدن فرض استقلال در یک جدول توافقی به‌تنهایی ثابت می‌کند که متغیر سطری علت تغییر در متغیر ستونی است."
+explain: "آزمون استقلال تنها هم‌بستگی در جدول را می‌سنجد؛ در داده‌های مشاهده‌ای، عوامل مخدوش‌کننده می‌توانند چنین ارتباطی ایجاد کنند."
 ```
 
 :::reveal
-طرح مشاهده‌ای می‌تواند مخدوش‌کننده داشته باشد.
+فرض کن حسگرهای مدل $A$ بیشتر در اتاق گرم و حسگرهای $B$ در اتاق خنک نصب شده باشند. جدول توافقی ارتباط میان نوع حسگر و خطا را نشان می‌دهد، اما ممکن است عامل اصلی دما باشد نه خود حسگر! آزمون کای‌دو استقلال ارتباط آماری را بررسی می‌کند و برای ادعای علّی به طراحی مناسب (مثل تخصیص تصادفی) نیاز داری.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-دو ردیف جدول فرضی؛ مقایسه نرخ‌ها باید مخرج متفاوت ۴۰ و ۶۰ را لحاظ کند.
+:::intuition[مقایسهٔ شمارش خام با نرخ شرطی]
+در جدول ساختگی زیر، حسگر $A$ مجموعاً $40$ واحد ($30$ خطا، $10$ سالم) و حسگر $B$ مجموعاً $60$ واحد ($20$ خطا، $40$ سالم) دارد. اگر فقط به شمارش خام خطاها نگاه کنی، تفاوت $30$ در برابر $20$ به‌چشم می‌آید، اما نکتهٔ مهم‌تر مخرج متفاوت دو سطر است: نرخ خطا در $A$ برابر $75\%$ و در $B$ حدود $33.3\%$ است. آزمون استقلال دقیقاً بررسی می‌کند که آیا تفاوت این نسبت‌ها از نوسان تصادفی فراتر رفته است یا نه.
 :::
 
 ```chart
 id: "st8-l02-s1"
 kind: "bar"
 x: ["A","B"]
-series: [{"name":"خطا","values":[30,20]},{"name":"بدون خطا","values":[10,40]}]
-caption: "دو ردیف جدول فرضی؛ مقایسه نرخ‌ها باید مخرج متفاوت ۴۰ و ۶۰ را لحاظ کند."
-alt: "دو ردیف جدول فرضی؛ مقایسه نرخ‌ها باید مخرج متفاوت ۴۰ و ۶۰ را لحاظ کند."
+series:
+  - { name: "خطا", values: [30, 20] }
+  - { name: "بدون خطا", values: [10, 40] }
+y: { min: 0, max: 45, unit: "" }
+caption: "شمارش خطا و سلامت در دو مدل حسگر با حجم‌های متفاوت ($40$ در برابر $60$)؛ سهم خطای $A$ بسیار بالاتر از سهم خطای $B$ است."
+alt: "نمودار میله‌ای گروهی برای دو حسگر A و B که در A سی خطا و ده سالم، و در B بیست خطا و چهل سالم را نشان می‌دهد."
 ```
+
+یک نکتهٔ حیاتی این است که مقدار $X^2$ به‌طور خطی با حجم کل نمونه $N$ بزرگ می‌شود؛ اگر جدول را عیناً $10$ برابر کنی، آمارهٔ $X^2$ هم $10$ برابر می‌شود در حالی که نسبت‌های جدول هیچ تغییری نکرده‌اند! برای سنجش قدرت ارتباط مستقل از حجم نمونه، از :term[V کرامر]{id=cramers-v} (:en[Cramér's V]) استفاده می‌کنیم. در نمودار زیر، اسلایدر حجم نمونه $n$ را تغییر بده و ببین برای یک مقدار ثابت $X^2 = 50/3 \approx 16.67$ در جدول $2 \times 2$، مقدار $V = \sqrt{X^2 / n}$ چگونه عوض می‌شود.
+
+:::stage
+```widget plot
+id: "st8-l02-w1"
+fns:
+  - { f: "sqrt(x/n)", label: "V کرامر در جدول ۲×۲" }
+params:
+  n: [40, 200, 20, 100]
+x: [0, 40]
+y: [0, 1]
+points:
+  - [16.6667, "sqrt(16.6667/n)", "X2=50/3"]
+caption: "با تغییر حجم نمونه $n$، همان آمارهٔ ثابت $X^2 = 50/3$ در $n = 40$ ارتباط قوی‌تر ($V \\approx 0.65$) و در $n = 200$ ارتباط ملایم‌تر ($V \\approx 0.29$) را نشان می‌دهد."
+alt: "منحنی صعودی ریشه x تقسیم بر n روی بازه صفر تا ۴۰ با اسلایدر حجم نمونه n از ۴۰ تا ۲۰۰ و نقطه مشخص‌شده در X2 برابر پنجاه سوم."
+```
+:::
+
+این اثر را مستقیماً در یک جدول $2 \times 2$ امتحان کن: اگر تعداد کل مشاهدات $N =$ :num[100]{#ntot min=50 max=400 step=10} و آمارهٔ پیرسون $X^2 =$ :num[9]{#x2val min=0 max=40 step=1} باشد، اندازهٔ ارتباط V کرامر برابر $V =$ :out{e="sqrt(x2val/ntot)" digits=4} به‌دست می‌آید.
 
 ## تعریف و روش
 
-:::definition
-در جدول r×c با N مشاهده مستقل و حاشیه‌های مثبت، تحت فرض استقلال $E_{ij}=R_iC_j/N$. آماره پیرسون $X^2=\sum_{ij}(O_{ij}-E_{ij})^2/E_{ij}$ و df=(r−1)(c−1) است. توزیع کای‌دو تقریبی است. در نمونه کوچک جدول ۲×۲، Fisher exact با حاشیه‌های شرطی و تعریف آزمون مشخص گزینه‌ای است؛ اصلاح Yates آماره متفاوتی تولید می‌کند. اندازه ارتباط بدون جهت:
+:::definition[:term[جدول توافقی]{id=contingency-table}، آزمون استقلال و :term[V کرامر]{id=cramers-v}]
+فرض کن $N$ واحد مستقل در یک جدول توافقی $r \times c$ با حاشیه‌های سطری مثبت $R_i$ و حاشیه‌های ستونی مثبت $C_j$ دسته‌بندی شده‌اند. تحت فرض صفرِ استقلال دو متغیر طبقه‌ای، احتمال هر خانه حاصل‌ضرب احتمال‌های حاشیه‌ای است، پس :term[فراوانی مورد انتظار]{id=expected-frequency} هر خانه برابر است با:
 
-$$V=\sqrt{\frac{X^2}{N\min(r-1,c-1)}}.$$
+$$E_{ij} = \frac{R_i C_j}{N}.$$
 
-V از صفر تا یک است؛ مقدار بزرگ‌تر نشان‌دهنده ارتباط قوی‌تر در جدول است، نه علت یا اهمیت عملی قطعی. نسبت‌ها و جدول اصلی را نیز گزارش کن. داده زوجی دودویی برای تغییر حاشیه‌ای به McNemar نیاز دارد، نه آزمون استقلال ساده روی مشاهدات وابسته.
+آمارهٔ :term[کای‌دو پیرسون]{id=chi-square-statistic} روی همهٔ خانه‌ها جمع بسته می‌شود:
+
+$$X^2 = \sum_{i=1}^{r} \sum_{j=1}^{c} \frac{(O_{ij} - E_{ij})^2}{E_{ij}}, \qquad \text{df} = (r - 1)(c - 1).$$
+
+برای گزارش :term[اندازهٔ اثر]{id=effect-size} بدون جهت در بازهٔ $[0, 1]$ از V کرامر استفاده می‌کنیم:
+
+$$V = \sqrt{\frac{X^2}{N \min(r - 1, c - 1)}}.$$
+
+مقدار بزرگ‌تر $V$ نشان‌دهندهٔ ارتباط قوی‌تر درون جدول است، اما جهت رابطه، علیت یا اهمیت عملی را مشخص نمی‌کند؛ همیشه نسبت‌های سطری/ستونی و خود جدول شمارش‌ها را همراه با $V$ گزارش کن.
 :::
+
+::::depth
+:::level[شهودی]
+چرا فرمول $E_{ij} = R_i C_j / N$ منطقی است؟ چون سهم کل ردیف $i$ برابر $R_i / N$ و سهم کل ستون $j$ برابر $C_j / N$ است. اگر سطر و ستون هیچ ربطی به هم نداشته باشند، باید کسر $(R_i / N)(C_j / N)$ از کل $N$ واحد در خانهٔ $(i, j)$ بیفتد که پس از ضرب در $N$ همان $R_i C_j / N$ می‌شود. و چرا $\text{df} = (r - 1)(c - 1)$؟ چون وقتی جمع هر سطر و هر ستون ثابت نگه داشته شود، به محض پر کردن $(r - 1)(c - 1)$ خانهٔ داخلی، بقیهٔ خانه‌های سطر آخر و ستون آخر به‌اجبار تعیین می‌شوند.
+:::
+:::level[دقیق]
+توزیع مرجع $\chi^2_{(r-1)(c-1)}$ تقریبی مجانبی است. در جدول‌های $2 \times 2$ کم‌شمار، آزمون دقیق فیشر (:en[Fisher's exact test]) با شرط حاشیه‌های ثابت و تعریف دقیق دم‌ها گزینهٔ معتبری است؛ همچنین توجه کن که اصلاح پیوستگی ییتس (:en[Yates correction]) آماره و $p$-مقدار متفاوتی تولید می‌کند و باید صریحاً ذکر شود. اگر داده‌هایت دودوییِ **زوجی** باشند (مثلاً قبل و بعد روی همان افراد برای بررسی تغییر نسبت حاشیه‌ای)، آزمون استقلال پیرسون روی جدول حاشیه‌ای نادرست است و باید از آزمون مک‌نمار (:en[McNemar test]) استفاده کنی.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-| حسگر | خطا | سالم | مجموع |
+::::example[آزمون استقلال روی جدول $2 \times 2$ خطای حسگرها]
+جدول زیر نتایج $N = 100$ حسگر مستقل از دو مدل $A$ و $B$ را نشان می‌دهد. فراوانی‌های مورد انتظار، آمارهٔ $X^2$ (بدون اصلاح ییتس)، درجهٔ آزادی و V کرامر را محاسبه و تفسیر کن.
+
+| حسگر | خطا | سالم | مجموع سطر |
 |---|---:|---:|---:|
-| A | 30 | 10 | 40 |
-| B | 20 | 40 | 60 |
-| مجموع | 50 | 50 | 100 |
+| $A$ | $30$ | $10$ | $40$ |
+| $B$ | $20$ | $40$ | $60$ |
+| مجموع ستون | $50$ | $50$ | $100$ |
 
 :::solution
-1. انتظار سطر A برابر [20,20] و B برابر [30,30].
-2. $X^2=5+5+100/30+100/30=50/3$؛ df=1، p≈0.0000446 (بدون اصلاح Yates).
-3. $V=\sqrt{1/6}\approx0.408248$؛ نرخ خطا A برابر ۰٫۷۵ و B برابر ۱/۳. ارتباط با فرض استقلال واحدها، نه علیت.
+1. **محاسبهٔ فراوانی‌های مورد انتظار:** از رابطهٔ $E_{ij} = R_i C_j / N$ برای سطر $A$ داریم $E_{A,\text{fault}} = \dfrac{40 \times 50}{100} = 20$ و $E_{A,\text{ok}} = 20$. برای سطر $B$ نیز $E_{B,\text{fault}} = \dfrac{60 \times 50}{100} = 30$ و $E_{B,\text{ok}} = 30$.
+2. **محاسبهٔ آمارهٔ $X^2$ و درجهٔ آزادی:** قدرمطلق اختلاف در هر چهار خانه دقیقاً $10$ است ($|30-20| = |10-20| = |20-30| = |40-30| = 10$). پس:
+   $$X^2 = \frac{100}{20} + \frac{100}{20} + \frac{100}{30} + \frac{100}{30} = 5 + 5 + \frac{10}{3} + \frac{10}{3} = \frac{50}{3} \approx 16.6667.$$
+   درجهٔ آزادی برابر $\text{df} = (2 - 1)(2 - 1) = 1$ است و مقدار $p$ تقریبی (بدون اصلاح ییتس) برابر $p \approx 0.0000446$ می‌شود.
+3. **محاسبهٔ V کرامر و نرخ‌ها:** چون $\min(r - 1, c - 1) = 1$ است، داریم $V = \sqrt{\dfrac{50/3}{100 \times 1}} = \sqrt{\dfrac{1}{6}} \approx 0.408248$. نرخ خطای حسگر $A$ برابر $\dfrac{30}{40} = 0.75$ و حسگر $B$ برابر $\dfrac{20}{60} \approx 0.333$ است. به شرط استقلال واحدها، شواهد قوی برای وجود ارتباط وجود دارد، نه اثبات علیت.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-اگر هزار ثبت از ده حسگر گرفته شده، مستقل شمردن همه ثبت‌ها ممکن است p را مخدوش کند. واحد مستقل را از طرح تعیین کن.
+:::pitfall[نادیده گرفتن واحد مستقل و :term[شبه‌تکرار]{id=pseudoreplication}]
+اگر $1000$ ثبت خطا را از فقط $10$ حسگر گرفته باشی (هر حسگر $100$ ثبت)، قرار دادن $N = 1000$ در جدول توافقی و مستقل فرض کردن همهٔ ثبت‌ها خطای سنگین :en[pseudoreplication] است که آمارهٔ $X^2$ را مصنوعی متورم و مقدار $p$ را مخدوش می‌کند. همیشه :term[واحد آزمایش]{id=experimental-unit} یا واحد مستقل را از روی طرح مطالعه مشخص کن.
 :::
 
 ## سنجش
@@ -353,8 +511,8 @@ type: "numeric"
 answer: 6
 tol: 0.000001
 tags: ["contingency-table"]
-prompt: "جمع سطر ۳۰، جمع ستون ۲۰ و N=100؛ انتظار خانه؟"
-explain: "۳۰×۲۰/۱۰۰."
+prompt: "در یک جدول توافقی با مجموع کل $N = 100$، اگر جمع یک سطر $30$ و جمع یک ستون $20$ باشد، فراوانی مورد انتظار خانهٔ تقاطع آن‌ها تحت فرض استقلال چقدر است؟"
+explain: "تحت استقلال، فراوانی مورد انتظار برابر حاصل‌ضرب جمع سطر و جمع ستون تقسیم بر کل است: $E_{ij} = \\dfrac{30 \\times 20}{100} = 6$."
 ```
 
 ```quiz
@@ -363,165 +521,218 @@ type: "numeric"
 answer: 6
 tol: 0.000001
 tags: ["contingency-table"]
-prompt: "جدول ۳×۴؛ df استقلال؟"
-explain: "۲×۳."
+prompt: "برای آزمون استقلال کای‌دو روی یک جدول توافقی با $3$ سطر و $4$ ستون، درجهٔ آزادی توزیع مرجع چند است؟"
+explain: "درجهٔ آزادی جدول $r \\times c$ برابر $(r - 1)(c - 1) = (3 - 1)(4 - 1) = 2 \\times 3 = 6$ است."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ V کرامر در یک جدول $2 \times 2$]
 ```quiz
 id: "st8-l02-q3"
 type: "numeric"
 answer: 0.3
 tol: 0.000001
 tags: ["contingency-table"]
-prompt: "جدول ۲×۲ با N=100 و X²=9؛ V؟"
-explain: "ریشه ۹/۱۰۰."
+prompt: "در یک جدول توافقی $2 \\times 2$ با تعداد کل $N = 100$ مشاهده، آمارهٔ کای‌دو پیرسون برابر $X^2 = 9$ به‌دست آمده است؛ مقدار V کرامر چقدر است؟"
+explain: "در جدول $2 \\times 2$ مقدار $\\min(r - 1, c - 1) = 1$ است؛ پس $V = \\sqrt{\\dfrac{9}{100 \\times 1}} = \\sqrt{0.09} = 0.3$."
 ```
 
 :::hint
-min(r−1,c−1)=1.
+ابتدا مقدار $\min(r - 1, c - 1)$ را برای جدول $2 \times 2$ مشخص کن.
 :::
 :::hint
-ریشه نسبت آماره به N را بگیر.
+آمارهٔ $X^2 = 9$ را بر $N \times 1 = 100$ تقسیم کن و سپس جذر آن را بگیر.
 :::
 :::solution
-1. مخرج ۱۰۰.
-2. نسبت ۰٫۰۹.
-3. ریشه ۰٫۳.
+1. برای جدول $2 \times 2$ داریم $\min(2 - 1, 2 - 1) = 1$، بنابراین مخرج فرمول برابر $100 \times 1 = 100$ است.
+2. نسبت درون رادیکال برابر $\dfrac{9}{100} = 0.09$ می‌شود.
+3. با گرفتن جذر داریم $V = \sqrt{0.09} = 0.3$.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **انتظار استقلال؟** جمع سطر × جمع ستون / N.
-- **df؟** (r−1)(c−1).
-- **V؟** اندازه ارتباط بدون جهت.
+- در جدول توافقی $r \times c$ از $N$ واحد مستقل، فراوانی مورد انتظار هر خانه تحت فرض استقلال برابر $E_{ij} = R_i C_j / N$ و درجهٔ آزادی برابر $(r - 1)(c - 1)$ است.
+- چون آمارهٔ $X^2$ با حجم نمونه بزرگ می‌شود، برای سنجش شدت ارتباط بدون جهت از V کرامر در بازهٔ $[0, 1]$ در کنار نسبت‌های واقعی جدول استفاده کن.
+- داده‌های زوجی دودویی (نیازمند مک‌نمار)، جدول‌های کم‌شمار (نیازمند فیشر دقیق) و ثبت‌های تکراری از یک واحد، شرایط آزمون استقلال ساده را نقض می‌کنند.
 :::
 
 ```cards
-- {"id":"st8-l02-c1","kind":"why","q":"انتظار استقلال؟","a":"جمع سطر × جمع ستون / N."}
-- {"id":"st8-l02-c2","kind":"apply","q":"df؟","a":"(r−1)(c−1)."}
-- {"id":"st8-l02-c3","kind":"apply","q":"V؟","a":"اندازه ارتباط بدون جهت."}
+- id: "st8-l02-c1"
+  kind: "why"
+  q: "چرا در آزمون استقلال جدول توافقی، فراوانی مورد انتظار خانهٔ $(i, j)$ برابر $R_i C_j / N$ است؟"
+  a: "چون تحت استقلال، احتمال مشترک برابر حاصل‌ضرب احتمال‌های حاشیه‌ای $(R_i/N)(C_j/N)$ است و ضرب آن در کل $N$ مقدار $R_i C_j / N$ را می‌دهد."
+- id: "st8-l02-c2"
+  kind: "cloze"
+  q: "درجهٔ آزادی آزمون استقلال کای‌دو برای یک جدول توافقی $r \\times c$ برابر {{$(r - 1)(c - 1)$}} است."
+- id: "st8-l02-c3"
+  kind: "apply"
+  q: "چرا گزارش کردن $X^2$ و مقدار $p$ به‌تنهایی برای سنجش شدت ارتباط در یک جدول کافی نیست و چه چیزی باید کنار آن‌ها بیاید؟"
+  a: "چون $X^2$ با حجم نمونه $N$ رشد می‌کند و حتی ارتباط کوچک در نمونهٔ بزرگ $p$ ریز می‌دهد؛ باید V کرامر همراه با نسبت‌های شرطی و جدول شمارش‌ها گزارش شود."
 ```
 
 @@@ en
 title: "Chi-square independence and association"
-summary: "Obtain expected counts from row and column margins. Interpret statistic, df and Cramér's V."
-objectives: ["Obtain expected counts from row and column margins.","Interpret statistic, df and Cramér's V."]
+summary: "Derive expected cell counts from table margins, compute the chi-square statistic and degrees of freedom, and interpret Cramér's V."
+objectives:
+  - "Compute expected cell frequencies under independence from the row and column totals of a contingency table."
+  - "Interpret Pearson's statistic, $(r-1)(c-1)$ degrees of freedom, and Cramér's V without confusing association with causation."
+  - "Recognize when sparse counts, paired binary designs, or dependent records invalidate the standard independence test."
 @@@
 ## Predict
 
-Two sensor models show different error rates. Are sensor type and fault status independent in the table?
+Two sensor models, $A$ and $B$, are inspected on a production line and show noticeably different fault rates in the summary table. If a test of :term[independence]{id=independence} rejects the null hypothesis, does that result alone establish that the sensor model *causes* the extra faults?
 
-:::predict
+:::predict[Does rejecting independence in a table prove causation?]
 ```quiz
 id: "st8-l02-p1"
-prompt: "Rejecting independence alone establishes causality."
-explain: "Observational designs can contain confounding."
+prompt: "Rejecting the null hypothesis of independence in a contingency table alone establishes that the row variable causes changes in the column variable."
+explain: "An independence test detects association in the table; in observational data, confounding variables can produce the same pattern."
 ```
 
 :::reveal
-Observational designs can contain confounding.
+Suppose model $A$ sensors were mostly installed in hot enclosures while model $B$ ran in cool rooms. The table will show a strong link between model and fault status, yet temperature—not hardware design—may be driving the failures. Chi-square tests association; causal claims require an appropriate design such as random assignment.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Two rows of a synthetic table; comparing rates must account for different denominators 40 and 60.
+:::intuition[Raw counts versus conditional rates]
+In the synthetic table below, sensor $A$ has $40$ units ($30$ faults, $10$ healthy) while sensor $B$ has $60$ units ($20$ faults, $40$ healthy). Raw fault counts ($30$ vs. $20$) hide the different row totals: $A$ fails $75\%$ of the time whereas $B$ fails $33.3\%$ of the time. The independence test checks whether that gap in conditional rates exceeds ordinary sampling noise.
 :::
 
 ```chart
 id: "st8-l02-s1"
 x: ["A","B"]
-series: [{"name":"Fault"},{"name":"No fault"}]
-caption: "Two rows of a synthetic table; comparing rates must account for different denominators 40 and 60."
-alt: "Two rows of a synthetic table; comparing rates must account for different denominators 40 and 60."
+series:
+  - { name: "Fault" }
+  - { name: "No fault" }
+caption: "Fault and healthy counts for two sensor models with unequal totals ($40$ vs. $60$); sensor $A$ shows a far higher fault proportion than $B$."
+alt: "Grouped bar chart for sensor models A and B showing 30 faults and 10 healthy units for A, versus 20 faults and 40 healthy units for B."
 ```
+
+One crucial catch: $X^2$ scales linearly with the total count $N$. Multiply every cell in a table by $10$, and $X^2$ jumps tenfold even though every proportion stays identical. To measure association strength on a fixed $[0, 1]$ scale, we use :term[Cramér's V]{id=cramers-v}. Slide sample size $n$ below and watch how the exact same $X^2 = 50/3 \approx 16.67$ in a $2 \times 2$ table corresponds to very different values of $V = \sqrt{X^2 / n}$.
+
+:::stage
+```widget plot
+id: "st8-l02-w1"
+fns:
+  - { label: "Cramér's V in a 2x2 table" }
+caption: "Varying sample size $n$ shows that a fixed $X^2 = 50/3$ implies strong association at $n = 40$ ($V \\approx 0.65$) but milder association at $n = 200$ ($V \\approx 0.29$)."
+alt: "Increasing square-root curve sqrt(x/n) over x in [0, 40] with sample-size slider n from 40 to 200 and a marked point at X2 = 50/3."
+```
+:::
+
+Test this scaling directly for a $2 \times 2$ table: with total count $N =$ :num[100]{#ntot min=50 max=400 step=10} and Pearson statistic $X^2 =$ :num[9]{#x2val min=0 max=40 step=1}, Cramér's $V$ equals :out{e="sqrt(x2val/ntot)" digits=4}.
 
 ## Definition and method
 
-:::definition
-For an r×c table of N independent observations with positive margins, independence implies $E_{ij}=R_iC_j/N$. Pearson statistic $X^2=\sum_{ij}(O_{ij}-E_{ij})^2/E_{ij}$ and df=(r−1)(c−1). The chi-square reference is approximate. For sparse 2×2 tables, Fisher's exact test with conditioned margins and a stated test definition is an option; Yates correction yields a different statistic. A directionless association measure:
+:::definition[:term[Contingency table]{id=contingency-table}, independence test, and :term[Cramér's V]{id=cramers-v}]
+Suppose $N$ independent units are cross-classified into an $r \times c$ contingency table with positive row totals $R_i$ and column totals $C_j$. Under the null hypothesis of independence, each cell probability equals the product of its marginal probabilities, giving :term[expected frequency]{id=expected-frequency}:
 
-$$V=\sqrt{\frac{X^2}{N\min(r-1,c-1)}}.$$
+$$E_{ij} = \frac{R_i C_j}{N}.$$
 
-V ranges from zero to one; larger values indicate stronger association in the table, not causality or assured practical importance. Report proportions and the table too. Paired binary marginal change calls for McNemar rather than treating dependent observations as independent.
+:term[Pearson's chi-square statistic]{id=chi-square-statistic} sums across all cells:
+
+$$X^2 = \sum_{i=1}^{r} \sum_{j=1}^{c} \frac{(O_{ij} - E_{ij})^2}{E_{ij}}, \qquad \text{df} = (r - 1)(c - 1).$$
+
+To quantify directionless :term[effect size]{id=effect-size} on $[0, 1]$, compute Cramér's $V$:
+
+$$V = \sqrt{\frac{X^2}{N \min(r - 1, c - 1)}}.$$
+
+Larger $V$ reflects stronger association within the table, never causality or guaranteed practical importance; always report the conditional proportions and raw counts alongside $V$.
 :::
+
+::::depth
+:::level[Intuitive]
+Why does $E_{ij} = R_i C_j / N$ hold under independence? Row $i$ accounts for proportion $R_i / N$ of the data and column $j$ for $C_j / N$. If row and column classifications are unrelated, the joint cell should capture $(R_i / N)(C_j / N)$ of all $N$ units—which simplifies to $R_i C_j / N$. Similarly, once the row and column totals are fixed, filling in $(r - 1)(c - 1)$ interior cells forces the final row and column automatically, leaving $(r - 1)(c - 1)$ degrees of freedom.
+:::
+:::level[Rigorous]
+The $\chi^2_{(r-1)(c-1)}$ distribution is an asymptotic approximation. For sparse $2 \times 2$ tables, Fisher's exact test (conditioning on both margins with a stated tail rule) avoids the large-sample approximation; note that applying Yates's continuity correction produces a different statistic and p-value and must be reported explicitly. For **paired** binary observations testing marginal change (e.g., before vs. after on the same subjects), Pearson's independence test is invalid—use McNemar's test instead.
+:::
+::::
 
 ## Worked example
 
-::::example
-| Sensor | Fault | Healthy | Total |
+::::example[Testing independence in a $2 \times 2$ sensor table]
+The table below classifies $N = 100$ independent sensors from models $A$ and $B$. Compute expected counts, Pearson's $X^2$ (without Yates correction), degrees of freedom, and Cramér's $V$.
+
+| Sensor | Fault | Healthy | Row total |
 |---|---:|---:|---:|
-| A | 30 | 10 | 40 |
-| B | 20 | 40 | 60 |
-| Total | 50 | 50 | 100 |
+| $A$ | $30$ | $10$ | $40$ |
+| $B$ | $20$ | $40$ | $60$ |
+| Column total | $50$ | $50$ | $100$ |
 
 :::solution
-1. Expected A [20,20], B [30,30].
-2. $X^2=5+5+100/30+100/30=50/3$; df=1, p≈0.0000446 (without Yates correction).
-3. $V=\sqrt{1/6}\approx0.408248$; fault rates A 0.75 and B 1/3. Association conditional on independent units, not causation.
+1. **Compute expected counts:** Applying $E_{ij} = R_i C_j / N$, row $A$ expects $E_{A,\text{fault}} = \dfrac{40 \times 50}{100} = 20$ and $E_{A,\text{ok}} = 20$; row $B$ expects $E_{B,\text{fault}} = \dfrac{60 \times 50}{100} = 30$ and $E_{B,\text{ok}} = 30$.
+2. **Compute $X^2$ and $\text{df}$:** Every cell differs from its expectation by $\pm 10$, so $(O_{ij} - E_{ij})^2 = 100$ in all four cells:
+   $$X^2 = \frac{100}{20} + \frac{100}{20} + \frac{100}{30} + \frac{100}{30} = 5 + 5 + \frac{10}{3} + \frac{10}{3} = \frac{50}{3} \approx 16.6667.$$
+   With $\text{df} = (2 - 1)(2 - 1) = 1$, the approximate p-value (without Yates correction) is $p \approx 0.0000446$.
+3. **Compute Cramér's $V$ and rates:** Since $\min(r - 1, c - 1) = 1$, $V = \sqrt{\dfrac{50/3}{100 \times 1}} = \sqrt{\dfrac{1}{6}} \approx 0.408248$. Sensor $A$ has a $0.75$ fault rate compared with $1/3$ for $B$. Conditional on independent units, this shows strong association—not causation.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-If 1,000 records came from ten sensors, treating every record as independent may invalidate p. Identify independent units from design.
+:::pitfall[Ignoring the independent unit and falling into :term[pseudoreplication]{id=pseudoreplication}]
+If $1000$ fault logs came from just $10$ physical sensors ($100$ records each), entering $N = 1000$ into a chi-square test treats dependent readings as independent units. That inflates $X^2$ artificially and produces a misleadingly tiny p-value. Always identify the true :term[experimental unit]{id=experimental-unit} from the study design.
 :::
 
 ## Check
 
 ```quiz
 id: "st8-l02-q1"
-prompt: "Row total 30, column total 20, N=100; expected cell?"
-explain: "30×20/100."
+prompt: "In a contingency table with total count $N = 100$, if a row sums to $30$ and a column sums to $20$, what is the expected cell count under independence?"
+explain: "Multiply the row and column totals and divide by the grand total: $E_{ij} = \\dfrac{30 \\times 20}{100} = 6$."
 ```
 
 ```quiz
 id: "st8-l02-q2"
-prompt: "3×4 table; independence df?"
-explain: "2×3."
+prompt: "What are the degrees of freedom for a chi-square test of independence on a $3 \\times 4$ contingency table?"
+explain: "For an $r \\times c$ table, $\\text{df} = (r - 1)(c - 1) = (3 - 1)(4 - 1) = 2 \\times 3 = 6$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing Cramér's $V$ for a $2 \times 2$ table]
 ```quiz
 id: "st8-l02-q3"
-prompt: "2×2 table with N=100 and X²=9; V?"
-explain: "Square root of 9/100."
+prompt: "A $2 \\times 2$ contingency table of $N = 100$ independent observations yields Pearson statistic $X^2 = 9$; what is Cramér's $V$?"
+explain: "For a $2 \\times 2$ table, $\\min(r - 1, c - 1) = 1$, so $V = \\sqrt{\\dfrac{9}{100 \\times 1}} = \\sqrt{0.09} = 0.3$."
 ```
 
 :::hint
-min(r−1,c−1)=1.
+First evaluate $\min(r - 1, c - 1)$ for a $2 \times 2$ table.
 :::
 :::hint
-Take square root of statistic/N.
+Divide $X^2 = 9$ by $N \times 1 = 100$, then take the square root.
 :::
 :::solution
-1. Denominator 100.
-2. Ratio 0.09.
-3. Square root 0.3.
+1. With $r = 2$ and $c = 2$, $\min(r - 1, c - 1) = 1$, so the denominator is $100 \times 1 = 100$.
+2. The ratio inside the square root is $\dfrac{9}{100} = 0.09$.
+3. Taking the square root gives $V = \sqrt{0.09} = 0.3$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Expected under independence?** Row total × column total / N.
-- **df?** (r−1)(c−1).
-- **V?** Directionless association measure.
+- In an $r \times c$ contingency table of $N$ independent units, expected counts under independence are $E_{ij} = R_i C_j / N$ with $\text{df} = (r - 1)(c - 1)$.
+- Because $X^2$ scales linearly with $N$, pair the test with Cramér's $V$ on $[0, 1]$, conditional proportions, and the underlying count table.
+- Sparse tables (Fisher's exact test), paired binary designs (McNemar's test), and repeated logs per unit violate the standard independence test.
 :::
 
 ```cards
-- {"id":"st8-l02-c1","q":"Expected under independence?","a":"Row total × column total / N."}
-- {"id":"st8-l02-c2","q":"df?","a":"(r−1)(c−1)."}
-- {"id":"st8-l02-c3","q":"V?","a":"Directionless association measure."}
+- id: "st8-l02-c1"
+  q: "Why does the independence expected count for cell $(i, j)$ equal $R_i C_j / N$?"
+  a: "Under independence, the joint cell probability is the product of marginal proportions $(R_i/N)(C_j/N)$; multiplying by $N$ gives $R_i C_j / N$."
+- id: "st8-l02-c2"
+  q: "A chi-square test of independence on an $r \\times c$ table has {{$(r - 1)(c - 1)$}} degrees of freedom."
+- id: "st8-l02-c3"
+  q: "Why are $X^2$ and a small p-value insufficient by themselves to convey association strength, and what should accompany them?"
+  a: "Because $X^2$ grows with sample size $N$, even weak associations yield tiny p-values in large samples; report Cramér's $V$, conditional proportions, and the count table."
 ```
 
 @@@ lesson
@@ -534,73 +745,126 @@ requires: ["paired-independent-tests","effect-size-and-multiplicity"]
 @@@
 @@@ fa
 title: "تحلیل واریانس یک‌طرفه"
-summary: "مجموع مربعات بین و درون گروه‌ها و F را محاسبه کن. آزمون کلی، مقایسه پسین و اندازه اثر را تفکیک کن."
-objectives: ["مجموع مربعات بین و درون گروه‌ها و F را محاسبه کن.","آزمون کلی، مقایسه پسین و اندازه اثر را تفکیک کن."]
+summary: "مجموع مربعات بین‌گروهی و درون‌گروهی، آمارهٔ F و اتا مربع را حساب کن و آزمون کلی را از مقایسه‌های پسین جدا نگه دار."
+objectives:
+  - "تجزیهٔ پراکندگی کل به بخش بین‌گروهی و درون‌گروهی، آمارهٔ F و اتا مربع را برای چند گروه مستقل محاسبه کنی."
+  - "نتیجهٔ آزمون کلی ANOVA را از مقایسه‌های زوجی پسین و کنترل خطای خانواده تفکیک کنی."
+  - "شرط‌های مدل کلاسیک و جایگزین‌هایی مانند Welch ANOVA یا مدل‌های درون‌فردی را تشخیص دهی."
 @@@
 ## پیش‌بینی
 
-سه روش پردازش سیگنال داریم. به جای سه آزمون جداگانه، چگونه برابری میانگین‌ها را یک‌جا بررسی کنیم؟
+سه روش پردازش سیگنال ($A$، $B$ و $C$) داریم و می‌خواهیم بدانیم آیا میانگین عملکردشان با هم فرق دارد یا نه. به‌جای اجرای سه آزمون $t$ جداگانه که نرخ خطای نوع اول را بالا می‌برد، از یک آزمون کلی به‌نام تحلیل واریانس یک‌طرفه (:en[one-way ANOVA]) استفاده می‌کنیم. اگر این آزمون فرض صفر را رد کند، آیا ثابت کرده هر سه زوج گروه با هم متفاوت‌اند؟
 
-:::predict
+:::predict[آیا رد شدن ANOVA به‌معنای تفاوت میان همهٔ زوج‌های گروهی است؟]
 ```quiz
 id: "st8-l03-p1"
 type: "tf"
 answer: false
 tags: ["anova"]
-prompt: "رد ANOVA ثابت می‌کند تمام زوج‌های گروهی متفاوت‌اند."
-explain: "فقط شواهدی علیه برابری همه میانگین‌هاست."
+prompt: "رد شدن فرض صفر در تحلیل واریانس یک‌طرفه ثابت می‌کند که تمام زوج‌های گروهی به‌صورت دوبه‌دو با یکدیگر تفاوت معنادار دارند."
+explain: "رد شدن آزمون کلی تنها شواهدی علیه برابری هم‌زمان همهٔ میانگین‌ها می‌دهد؛ ممکن است فقط یک گروه با بقیه فرق داشته باشد."
 ```
 
 :::reveal
-فقط شواهدی علیه برابری همه میانگین‌هاست.
+فرض کن میانگین سه گروه در جامعه برابر $5$، $5$ و $9$ باشد. فرض صفرِ «برابری همهٔ میانگین‌ها» نادرست است و :term[تحلیل واریانس]{id=anova} آن را رد می‌کند، اما گروه‌های اول و دوم هیچ تفاوتی با هم ندارند! برای شناختن زوج‌های متفاوت به مقایسه‌های برنامه‌ریزی‌شده یا پسین (:en[post-hoc]) نیاز داری.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-میانگین سه گروه مصنوعی؛ هر گروه سه مشاهده و پراکندگی درون‌گروهی یکسان دارد. ارتفاع میله‌ها عدم‌قطعیت را نمایش نمی‌دهد.
+:::intuition[سیگنال بین‌گروهی در برابر نویز درون‌گروهی]
+در نمودار میله‌ای زیر، میانگین سه گروه ساختگی $A = [2, 3, 4]$، $B = [4, 5, 6]$ و $C = [6, 7, 8]$ برابر $3$، $5$ و $7$ دیده می‌شود. اما ارتفاع میله‌ها به‌تنهایی هیچ اطلاعاتی از پراکندگی درون هر گروه نمی‌دهد! اگر داده‌های درون هر گروه خیلی پراکنده باشند، فاصلهٔ $2$ واحدی میانگین‌ها ممکن است کاملاً زیر نویز گم شود؛ در حالی که با پراکندگی درون‌گروهی کوچک، همان فاصلهٔ میانگین‌ها سیگنال بسیار واضحی می‌سازد.
 :::
 
 ```chart
 id: "st8-l03-s1"
 kind: "bar"
 x: ["A","B","C"]
-series: [{"name":"میانگین","values":[3,5,7]}]
-caption: "میانگین سه گروه مصنوعی؛ هر گروه سه مشاهده و پراکندگی درون‌گروهی یکسان دارد. ارتفاع میله‌ها عدم‌قطعیت را نمایش نمی‌دهد."
-alt: "میانگین سه گروه مصنوعی؛ هر گروه سه مشاهده و پراکندگی درون‌گروهی یکسان دارد. ارتفاع میله‌ها عدم‌قطعیت را نمایش نمی‌دهد."
+series:
+  - { name: "میانگین گروه", values: [3, 5, 7] }
+y: { min: 0, max: 9, unit: "" }
+caption: "میانگین سه گروه برابر $3$، $5$ و $7$ است، اما برای داوری دربارهٔ معناداری باید این فاصله‌ها را با پراکندگی درون‌گروهی مقایسه کرد."
+alt: "نمودار میله‌ای سه ستونه برای گروه‌های A، B و C با ارتفاع‌های ۳، ۵ و ۷ بدون نمایش خطای درون‌گروهی."
 ```
+
+این تقابل «سیگنال بین‌گروهی در برابر نویز درون‌گروهی» دقیقاً قلب :term[آمارهٔ F]{id=f-statistic} است. فرض کن سه گروه متوازن با اندازهٔ $n_i = 3$ و میانگین‌های $5 - x$، $5$ و $5 + x$ داریم؛ در این حالت $MS_B = 3 x^2$ است. در نمودار تعاملی زیر، اسلایدر واریانس درون‌گروهی `msw` را از $0.5$ تا $4$ جابه‌جا کن و ببین حتی وقتی میانگین‌ها روی $3$، $5$ و $7$ ($x = 2$) کاملاً ثابت‌اند، افزایش نویز درون‌گروهی چطور آمارهٔ $F$ را از $24$ به $3$ سقوط می‌دهد!
+
+:::stage
+```widget plot
+id: "st8-l03-w1"
+fns:
+  - { f: "3*x^2/msw", label: "آمارهٔ F بر حسب فاصلهٔ میانگین‌ها" }
+params:
+  msw: [0.5, 4, 0.5, 1]
+x: [0, 3]
+y: [0, 30]
+points:
+  - [2, "12/msw", "x=2"]
+caption: "اسلایدر `msw` (میانگین مربعات درون‌گروهی) را بالا ببر و ببین در فاصلهٔ ثابت $x = 2$، افزایش نویز چگونه آمارهٔ $F$ را کوچک می‌کند."
+alt: "سهمی صعودی 3*x^2/msw روی بازه صفر تا ۳ با نقطه مشخص‌شده در x=2 و اسلایدر msw برای تغییر پراکندگی درون‌گروهی."
+```
+:::
+
+با یک ماشین‌حساب زنده برای $k = 3$ گروه و $N = 9$ مشاهده ($\text{df}_B = 2$ و $\text{df}_W = 6$) این رابطه را بیازما: اگر $SS_B =$ :num[24]{#ssb min=2 max=60 step=2} و $SS_W =$ :num[6]{#ssw min=2 max=60 step=2} باشد، آن‌گاه $MS_B =$ :out{e="ssb/2" digits=2}، $MS_W =$ :out{e="ssw/6" digits=2}، آمارهٔ $F =$ :out{e="(ssb/2)/(ssw/6)" digits=3} و :term[اتا مربع]{id=eta-squared} برابر $\eta^2 =$ :out{e="ssb/(ssb+ssw)" digits=3} خواهد بود.
 
 ## تعریف و روش
 
-:::definition
-مدل یک‌طرفه کلاسیک: $Y_{ij}=\mu_i+\epsilon_{ij}$، خطاهای مستقل نرمال با میانگین صفر و واریانس مشترک. فرض صفر $\mu_1=\cdots=\mu_k$. با N مشاهده و k گروه:
+:::definition[مدل کلاسیک :term[تحلیل واریانس]{id=anova}، آمارهٔ $F$ و :term[اتا مربع]{id=eta-squared}]
+در مدل یک‌طرفهٔ کلاسیک، هر مشاهده به‌شکل $Y_{ij} = \mu_i + \epsilon_{ij}$ مدل می‌شود که خطاهای $\epsilon_{ij}$ مستقل، نرمال، با میانگین صفر و واریانس مشترک $\sigma^2$ هستند. :term[فرض صفر]{id=null-hypothesis} برابری همهٔ میانگین‌هاست: $H_0: \mu_1 = \mu_2 = \cdots = \mu_k$.
 
-$$SS_B=\sum_i n_i(\bar y_i-\bar y)^2,\quad SS_W=\sum_{ij}(y_{ij}-\bar y_i)^2.$$
+با $k$ گروه و مجموع $N = \sum_{i=1}^{k} n_i$ مشاهده، پراکندگی کل به دو بخش بین‌گروهی ($SS_B$) و درون‌گروهی ($SS_W$) تجزیه می‌شود:
 
-با باز کردن مربع و صفر بودن مجموع انحراف در هر گروه، $SS_T=SS_B+SS_W$. برای $k>1,N>k,SS_W>0$:
+$$SS_B = \sum_{i=1}^{k} n_i (\bar{y}_i - \bar{y})^2, \qquad SS_W = \sum_{i=1}^{k} \sum_{j=1}^{n_i} (y_{ij} - \bar{y}_i)^2, \qquad SS_T = SS_B + SS_W.$$
 
-$$F=\frac{SS_B/(k-1)}{SS_W/(N-k)}.$$
+برای $k > 1$، $N > k$ و $SS_W > 0$، هر مجموع مربعات را بر :term[درجهٔ آزادی]{id=degrees-of-freedom} متناظرش تقسیم می‌کنیم تا میانگین مربعات به‌دست آید و نسبت آن‌ها آمارهٔ $F$ را می‌سازد:
 
-توزیع مرجع تحت صفر و فرض‌های کلاسیک $F_{k-1,N-k}$ است. اندازه اثر توصیفی $\eta^2=SS_B/SS_T$ برای SST مثبت. برای مشخص کردن زوج‌ها، مقایسه‌های از پیش تعیین‌شده یا روش Tukey تحت شرایط آن و اصلاح تعدد لازم است؛ اثر و CI را گزارش کن. با ناهمسانی واریانس، Welch ANOVA را بررسی کن. برای طرح درون‌فردی، مدل مستقل یک‌طرفه مناسب نیست.
+$$MS_B = \frac{SS_B}{k - 1}, \qquad MS_W = \frac{SS_W}{N - k}, \qquad F = \frac{MS_B}{MS_W}.$$
+
+تحت فرض صفر و شرط‌های کلاسیک، توزیع مرجع برابر $F_{k-1, N-k}$ است. برای گزارش :term[اندازهٔ اثر]{id=effect-size} توصیفی (هنگامی که $SS_T > 0$)، سهم واریانس توضیح‌داده‌شده توسط عضویت گروهی برابر است با:
+
+$$\eta^2 = \frac{SS_B}{SS_T}.$$
 :::
 
-## مثال حل‌شده
-
-::::example
-A=[2,3,4]، B=[4,5,6]، C=[6,7,8]؛ سه گروه مستقل فرضی.
-
-:::solution
-1. میانگین‌ها ۳،۵،۷ و میانگین کل ۵؛ SSB=3(4+0+4)=24.
-2. SSW=2+2+2=6؛ df بین ۲ و درون ۶؛ MSB=12 و MSW=1.
-3. F=12 و p=0.008 تحت مدل کلاسیک؛ η²=24/30=0.8. داده ساختگی فقط تمرین است.
+::::depth
+:::level[شهودی]
+چرا نام روشی که میانگین‌ها را مقایسه می‌کند «تحلیل واریانس» است؟ چون اگر همهٔ میانگین‌های جامعه واقعاً برابر باشند، هر دو عدد $MS_B$ و $MS_W$ برآوردگرهای مستقلِ همان واریانس خطای $\sigma^2$ هستند و نسبت $F = MS_B / MS_W$ حول $1$ نوسان می‌کند. اما وقتی میانگین‌های گروه‌ها از هم فاصله می‌گیرند، $MS_B$ به‌طور نظام‌مند بزرگ‌تر از $\sigma^2$ می‌شود و $F$ به سمت دم راست می‌رود.
+:::
+:::level[دقیق]
+اتحاد $SS_T = SS_B + SS_W$ از بسط $(y_{ij} - \bar{y})^2 = \bigl((y_{ij} - \bar{y}_i) + (\bar{y}_i - \bar{y})\bigr)^2$ به‌دست می‌آید، زیرا جملهٔ متقاطع $2 \sum_i (\bar{y}_i - \bar{y}) \sum_j (y_{ij} - \bar{y}_i)$ به‌دلیل صفر بودن مجموع انحراف‌ها درون هر گروه ($\sum_j (y_{ij} - \bar{y}_i) = 0$) دقیقاً صفر می‌شود. پس از رد آزمون کلی، برای تعیین زوج‌های متفاوت از مقایسه‌های از پیش تعریف‌شده یا روش توکی (:en[Tukey]) تحت شرط‌هایش استفاده کن تا :term[خطای خانوادهٔ آزمون‌ها]{id=familywise-error} کنترل شود و همراه آن :term[فاصلهٔ اطمینان]{id=confidence-interval} اختلاف‌ها را گزارش کن. در صورت :term[ناهمسانی واریانس]{id=heteroscedasticity} میان گروه‌ها، :en[Welch ANOVA] را بررسی کن؛ و برای طرح‌های :term[اندازه‌گیری تکرارشونده]{id=repeated-measures} (درون‌فردی)، مدل یک‌طرفهٔ مستقل نادرست است.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[محاسبهٔ کامل جدول ANOVA برای سه گروه ساختگی]
+فرض کن سه گروه مستقل ساختگی $A = [2, 3, 4]$، $B = [4, 5, 6]$ و $C = [6, 7, 8]$ داریم ($k = 3$ و $N = 9$). مقادیر $SS_B$، $SS_W$، $MS_B$، $MS_W$، آمارهٔ $F$ و $\eta^2$ را محاسبه کن.
+
+:::solution
+1. **میانگین‌های گروهی و میانگین کل:** میانگین گروه‌ها به ترتیب $\bar{y}_A = 3$، $\bar{y}_B = 5$ و $\bar{y}_C = 7$ است. چون هر گروه $3$ مشاهده دارد، میانگین کل برابر $\bar{y} = \dfrac{3 + 5 + 7}{3} = 5$ می‌شود.
+2. **مجموع مربعات بین‌گروهی ($SS_B$):** فاصلهٔ هر میانگین گروهی از میانگین کل برابر $-2$، $0$ و $+2$ است. با وزن‌دهی بر اساس $n_i = 3$:
+   $$SS_B = 3(-2)^2 + 3(0)^2 + 3(2)^2 = 12 + 0 + 12 = 24.$$
+3. **مجموع مربعات درون‌گروهی ($SS_W$):** درون هر گروه، انحراف‌های سه‌عضو از میانگین همان گروه برابر $-1$، $0$ و $+1$ است که مجموع مربعاتش $2$ می‌شود. پس در کل سه گروه داریم $SS_W = 2 + 2 + 2 = 6$ و در نتیجه $SS_T = 24 + 6 = 30$.
+4. **میانگین مربعات، آمارهٔ $F$ و اندازهٔ اثر:** درجه‌های آزادی برابر $\text{df}_B = 3 - 1 = 2$ و $\text{df}_W = 9 - 3 = 6$ هستند. بنابراین $MS_B = \dfrac{24}{2} = 12$ و $MS_W = \dfrac{6}{6} = 1$ که نسبتشان $F = \dfrac{12}{1} = 12$ می‌شود. تحت مدل کلاسیک، برای $F_{2, 6}$ مقدار دقیق $p = (1 + \frac{2}{6}\cdot 12)^{-3} = 0.008$ است و $\eta^2 = \dfrac{24}{30} = 0.80$. (یادآوری: این اعداد ساختگی فقط برای تمرین محاسبه هستند.)
+:::
+::::
+
+```derive
+id: "st8-l03-d1"
+steps:
+  - tex: "SS_B = 3(3 - 5)^2 + 3(5 - 5)^2 + 3(7 - 5)^2 = 12 + 0 + 12 = 24"
+    note: "محاسبهٔ مجموع مربعات بین‌گروهی حول میانگین کل ۵"
+  - tex: "SS_W = (1 + 0 + 1) + (1 + 0 + 1) + (1 + 0 + 1) = 6, \\qquad SS_T = 24 + 6 = 30"
+    note: "محاسبهٔ مجموع مربعات درون‌گروهی و بررسی اتحاد کل"
+  - tex: "MS_B = \\frac{24}{3 - 1} = 12, \\qquad MS_W = \\frac{6}{9 - 3} = 1"
+    note: "تقسیم هر مجموع مربعات بر درجهٔ آزادی متناظر آن"
+  - tex: "F = \\frac{MS_B}{MS_W} = \\frac{12}{1} = \\hl{12}, \\qquad \\eta^2 = \\frac{SS_B}{SS_T} = \\frac{24}{30} = \\hl{0.8}"
+    note: "نسبت سیگنال به نویز برابر ۱۲ و سهم واریانس توضیح‌داده‌شده ۸۰ درصد است"
+```
+
 ## دام رایج
 
-:::pitfall
-ANOVA مقایسه میانگین است؛ اسم تحلیل واریانس از تجزیه پراکندگی می‌آید. p کوچک درباره همه زوج‌ها حکم نمی‌دهد.
+:::pitfall[برداشت نادرست از نام ANOVA و تعمیم مقدار $p$ کلی به همهٔ زوج‌ها]
+ANOVA در واقع آزمونی دربارهٔ **میانگین‌ها** است؛ واژهٔ «واریانس» از روش تجزیهٔ مجموع مربعات می‌آید. همچنین دیدن یک $p$ کوچک در آزمون کلی مجوز ادعای تفاوت میان هر دو گروه دلخواه نیست و اجرای پشت‌سرهم آزمون‌های $t$ بدون اصلاح تعدد، نرخ خطای کاذب را به‌شدت بالا می‌برد.
 :::
 
 ## سنجش
@@ -611,8 +875,8 @@ type: "numeric"
 answer: 16
 tol: 0.000001
 tags: ["anova"]
-prompt: "k=4 و N=20؛ df درون؟"
-explain: "۲۰−۴."
+prompt: "در یک تحلیل واریانس یک‌طرفه با $k = 4$ گروه مستقل و مجموع $N = 20$ مشاهده، درجهٔ آزادی درون‌گروهی ($\\text{df}_W$) چند است؟"
+explain: "درجهٔ آزادی درون‌گروهی برابر تعداد کل مشاهدات منهای تعداد گروه‌هاست: $\\text{df}_W = N - k = 20 - 4 = 16$."
 ```
 
 ```quiz
@@ -620,165 +884,224 @@ id: "st8-l03-q2"
 type: "tf"
 answer: false
 tags: ["anova"]
-prompt: "در ANOVA مستقل کلاسیک، تکرارهای یک فرد را می‌توان بدون اصلاح مستقل شمرد."
-explain: "وابستگی باید در طرح یا مدل لحاظ شود."
+prompt: "در تحلیل واریانس یک‌طرفهٔ مستقل کلاسیک، می‌توان چند اندازه‌گیری تکراری از یک فرد را بدون تغییر مدل به‌عنوان مشاهدات مستقل در نظر گرفت."
+explain: "اندازه‌گیری‌های تکراری یک فرد به هم وابسته‌اند و فرض استقلال ANOVA مستقل را نقض می‌کنند؛ باید از مدل درون‌فردی یا آمیخته استفاده کرد."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ آمارهٔ $F$ از روی جدول خلاصهٔ ANOVA]
 ```quiz
 id: "st8-l03-q3"
 type: "numeric"
 answer: 7.5
 tol: 0.000001
 tags: ["anova"]
-prompt: "SSB=30، SSW=20، k=3، N=13؛ F؟"
-explain: "(۳۰/۲)/(۲۰/۱۰)=۷٫۵."
+prompt: "در یک ANOVA یک‌طرفه با $k = 3$ گروه و مجموع $N = 13$ مشاهده، مقادیر $SS_B = 30$ و $SS_W = 20$ به‌دست آمده است؛ آمارهٔ $F$ چقدر است؟"
+explain: "ابتدا $MS_B = \\dfrac{30}{3 - 1} = 15$ و $MS_W = \\dfrac{20}{13 - 3} = 2$ را حساب می‌کنیم؛ نسبت آن‌ها برابر $F = \\dfrac{15}{2} = 7.5$ می‌شود."
 ```
 
 :::hint
-هر SS را بر df مناسب تقسیم کن.
+هر مجموع مربعات را بر درجهٔ آزادی خودش تقسیم کن: $\text{df}_B = k - 1$ و $\text{df}_W = N - k$.
 :::
 :::hint
-نسبت میانگین مربعات بین به درون.
+پس از به‌دست آوردن $MS_B$ و $MS_W$، نسبت میانگین مربعات بین‌گروهی به درون‌گروهی را حساب کن.
 :::
 :::solution
-1. MSB=15.
-2. MSW=2.
-3. F=7.5.
+1. درجهٔ آزادی بین‌گروهی $\text{df}_B = 3 - 1 = 2$ است، پس $MS_B = \dfrac{30}{2} = 15$.
+2. درجهٔ آزادی درون‌گروهی $\text{df}_W = 13 - 3 = 10$ است، پس $MS_W = \dfrac{20}{10} = 2$.
+3. آمارهٔ آزمون برابر $F = \dfrac{MS_B}{MS_W} = \dfrac{15}{2} = 7.5$ می‌شود.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **فرض صفر؟** همه میانگین‌ها برابر.
-- **F؟** MS بین تقسیم بر MS درون.
-- **رد کلی؟** حداقل یک تفاوت؛ نه همه زوج‌ها.
+- تحلیل واریانس یک‌طرفه فرض صفر برابری هم‌زمان همهٔ میانگین‌ها ($\mu_1 = \cdots = \mu_k$) را با تجزیهٔ $SS_T = SS_B + SS_W$ می‌سنجد.
+- آمارهٔ $F = MS_B / MS_W$ نسبت پراکندگی بین‌گروهی به درون‌گروهی است و $\eta^2 = SS_B / SS_T$ سهم توصیفی واریانس توضیح‌داده‌شده را نشان می‌دهد.
+- رد آزمون کلی تنها وجود دست‌کم یک تفاوت را نشان می‌دهد؛ تشخیص زوج‌ها نیازمند مقایسه‌های پسین با کنترل تعدد است و ناهمسانی واریانس یا داده‌های درون‌فردی مدل‌های متناسب خود را می‌طلبند.
 :::
 
 ```cards
-- {"id":"st8-l03-c1","kind":"why","q":"فرض صفر؟","a":"همه میانگین‌ها برابر."}
-- {"id":"st8-l03-c2","kind":"apply","q":"F؟","a":"MS بین تقسیم بر MS درون."}
-- {"id":"st8-l03-c3","kind":"apply","q":"رد کلی؟","a":"حداقل یک تفاوت؛ نه همه زوج‌ها."}
+- id: "st8-l03-c1"
+  kind: "why"
+  q: "چرا در تحلیل واریانس یک‌طرفه، وقتی فرض صفر درست باشد آمارهٔ $F$ معمولاً نزدیک به $1$ است؟"
+  a: "چون تحت فرض صفر برابری میانگین‌ها، هم $MS_B$ و هم $MS_W$ برآوردگرهای واریانس خطای مشترک $\\sigma^2$ هستند و نسبتشان حول $1$ نوسان می‌کند."
+- id: "st8-l03-c2"
+  kind: "cloze"
+  q: "در یک ANOVA یک‌طرفه با $k$ گروه و $N$ مشاهده، درجهٔ آزادی بین‌گروهی $k - 1$ و درجهٔ آزادی درون‌گروهی برابر {{$N - k$}} است."
+- id: "st8-l03-c3"
+  kind: "apply"
+  q: "اگر آزمون کلی ANOVA با $4$ گروه مقدار $p = 0.004$ بدهد، آیا می‌توانی نتیجه بگیری گروه ۱ با گروه ۲ متفاوت است؟ گام بعدی چیست؟"
+  a: "خیر؛ رد کلی فقط می‌گوید همهٔ میانگین‌ها یکسان نیستند. برای بررسی زوج‌های خاص باید مقایسه‌های از پیش تعیین‌شده یا روش پسین (مثل توکی) همراه با فاصلهٔ اطمینان اجرا کنی."
 ```
 
 @@@ en
 title: "One-way ANOVA"
-summary: "Compute between/within sums of squares and F. Distinguish omnibus testing, post-hoc comparisons and effect size."
-objectives: ["Compute between/within sums of squares and F.","Distinguish omnibus testing, post-hoc comparisons and effect size."]
+summary: "Compute between- and within-group sums of squares, the F-ratio, and eta squared, while keeping omnibus testing separate from post-hoc comparisons."
+objectives:
+  - "Partition total variation into between- and within-group components and compute $F$ and $\\eta^2$ for independent groups."
+  - "Distinguish an omnibus ANOVA rejection from post-hoc pairwise comparisons and multiplicity control."
+  - "Recognize classical model assumptions and when Welch ANOVA or within-subject models are needed."
 @@@
 ## Predict
 
-Three signal-processing methods: how can we test equality of means jointly rather than using three separate tests?
+You have three signal-processing methods ($A$, $B$, and $C$) and want to check whether their population means differ. Rather than running three separate $t$-tests—which inflates the false-positive rate—you run a single omnibus one-way ANOVA. If that test rejects the null hypothesis, has it proved that every pair of methods differs?
 
-:::predict
+:::predict[Does rejecting ANOVA mean every pair of groups differs?]
 ```quiz
 id: "st8-l03-p1"
-prompt: "Rejecting ANOVA proves every pair of groups differs."
-explain: "It provides evidence against equality of all means."
+prompt: "Rejecting the null hypothesis in one-way ANOVA proves that every pair of groups has significantly different population means."
+explain: "An omnibus rejection gives evidence against all means being equal; even one group differing from the rest is enough to reject."
 ```
 
 :::reveal
-It provides evidence against equality of all means.
+Suppose the true group means are $5$, $5$, and $9$. The omnibus null of equal means is false and :term[ANOVA]{id=anova} can reject it, yet groups one and two are identical. Pinpointing which pairs differ requires prespecified contrasts or post-hoc comparisons.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Means of three synthetic groups, each with three observations and equal within-group spread. Bar heights do not display uncertainty.
+:::intuition[Between-group signal versus within-group noise]
+The bar chart below displays the sample means ($3$, $5$, and $7$) of three synthetic groups: $A = [2, 3, 4]$, $B = [4, 5, 6]$, and $C = [6, 7, 8]$. Bar heights alone hide within-group spread: if observations inside each group scatter widely, a two-unit gap between means can vanish into noise, whereas tight within-group clustering makes the exact same gap stand out sharply.
 :::
 
 ```chart
 id: "st8-l03-s1"
 x: ["A","B","C"]
-series: [{"name":"Mean"}]
-caption: "Means of three synthetic groups, each with three observations and equal within-group spread. Bar heights do not display uncertainty."
-alt: "Means of three synthetic groups, each with three observations and equal within-group spread. Bar heights do not display uncertainty."
+series:
+  - { name: "Group mean" }
+caption: "The three group means sit at $3$, $5$, and $7$, yet deciding whether they differ reliably requires comparing those gaps against within-group spread."
+alt: "Bar chart of three synthetic group means for A, B, and C at heights 3, 5, and 7 without error bars or within-group variation."
 ```
+
+That signal-to-noise ratio is the :term[F statistic]{id=f-statistic}. Imagine three balanced groups of size $n_i = 3$ with means $5 - x$, $5$, and $5 + x$, giving $MS_B = 3 x^2$. Drag the within-group variance slider `msw` from $0.5$ to $4$ in the plot below: even with the group means frozen at $3$, $5$, and $7$ ($x = 2$), increasing within-group noise drives $F$ down from $24$ to $3$.
+
+:::stage
+```widget plot
+id: "st8-l03-w1"
+fns:
+  - { label: "F-ratio versus mean separation" }
+caption: "Raise slider `msw` (within-group mean square) and watch $F$ drop sharply at fixed separation $x = 2$ as within-group noise grows."
+alt: "Upward parabola 3*x^2/msw on [0, 3] with a marked point at x = 2 and a slider adjusting within-group mean square msw from 0.5 to 4."
+```
+:::
+
+Explore the exact ANOVA table ratios for $k = 3$ groups and $N = 9$ observations ($\text{df}_B = 2$, $\text{df}_W = 6$): setting $SS_B =$ :num[24]{#ssb min=2 max=60 step=2} and $SS_W =$ :num[6]{#ssw min=2 max=60 step=2} gives $MS_B =$ :out{e="ssb/2" digits=2}, $MS_W =$ :out{e="ssw/6" digits=2}, $F =$ :out{e="(ssb/2)/(ssw/6)" digits=3}, and :term[eta squared]{id=eta-squared} $\eta^2 =$ :out{e="ssb/(ssb+ssw)" digits=3}.
 
 ## Definition and method
 
-:::definition
-Classical one-way model: $Y_{ij}=\mu_i+\epsilon_{ij}$, independent normal zero-mean errors with common variance. Null $\mu_1=\cdots=\mu_k$. For N observations in k groups:
+:::definition[Classical :term[one-way ANOVA]{id=anova}, $F$-ratio, and :term[eta squared]{id=eta-squared}]
+The classical one-way model writes $Y_{ij} = \mu_i + \epsilon_{ij}$ with independent normal errors having zero mean and common variance $\sigma^2$. The :term[null hypothesis]{id=null-hypothesis} asserts equal group means: $H_0: \mu_1 = \mu_2 = \cdots = \mu_k$.
 
-$$SS_B=\sum_i n_i(\bar y_i-\bar y)^2,\quad SS_W=\sum_{ij}(y_{ij}-\bar y_i)^2.$$
+Across $k$ groups and $N = \sum_{i=1}^{k} n_i$ total observations, total variation splits into between-group ($SS_B$) and within-group ($SS_W$) sums of squares:
 
-Expanding squares and using within-group deviations summing to zero gives $SS_T=SS_B+SS_W$. For $k>1,N>k,SS_W>0$:
+$$SS_B = \sum_{i=1}^{k} n_i (\bar{y}_i - \bar{y})^2, \qquad SS_W = \sum_{i=1}^{k} \sum_{j=1}^{n_i} (y_{ij} - \bar{y}_i)^2, \qquad SS_T = SS_B + SS_W.$$
 
-$$F=\frac{SS_B/(k-1)}{SS_W/(N-k)}.$$
+For $k > 1$, $N > k$, and $SS_W > 0$, dividing each sum of squares by its :term[degrees of freedom]{id=degrees-of-freedom} yields mean squares and the $F$-statistic:
 
-Under the null and classical assumptions the reference is $F_{k-1,N-k}$. Descriptive effect size $\eta^2=SS_B/SS_T$ for positive SST. To identify pairs, use prespecified contrasts or Tukey under its assumptions and account for multiplicity; report effects and intervals. Consider Welch ANOVA under unequal variances. Independent one-way ANOVA is unsuitable for within-person designs.
+$$MS_B = \frac{SS_B}{k - 1}, \qquad MS_W = \frac{SS_W}{N - k}, \qquad F = \frac{MS_B}{MS_W}.$$
+
+Under $H_0$ and the classical assumptions, the null reference distribution is $F_{k-1, N-k}$. For $SS_T > 0$, the descriptive :term[effect size]{id=effect-size} measuring the proportion of total variation accounted for by group membership is:
+
+$$\eta^2 = \frac{SS_B}{SS_T}.$$
 :::
 
-## Worked example
-
-::::example
-A=[2,3,4], B=[4,5,6], C=[6,7,8]; hypothetical independent groups.
-
-:::solution
-1. Means 3,5,7 and grand mean 5; SSB=3(4+0+4)=24.
-2. SSW=2+2+2=6; between df 2, within df 6; MSB=12, MSW=1.
-3. F=12 and p=0.008 under the classical model; η²=24/30=0.8. Synthetic data only illustrate computation.
+::::depth
+:::level[Intuitive]
+Why is a procedure for comparing *means* called "analysis of variance"? Because when all population means are truly equal, both $MS_B$ and $MS_W$ independently estimate the same error variance $\sigma^2$, keeping $F = MS_B / MS_W$ near $1$. When group means pull apart, $MS_B$ absorbs that extra signal while $MS_W$ stays anchored to within-group noise, pushing $F$ into the right tail.
+:::
+:::level[Rigorous]
+Expanding $(y_{ij} - \bar{y})^2 = \bigl((y_{ij} - \bar{y}_i) + (\bar{y}_i - \bar{y})\bigr)^2$ yields $SS_T = SS_B + SS_W$ because the cross term $2\sum_i (\bar{y}_i - \bar{y})\sum_j (y_{ij} - \bar{y}_i)$ vanishes identically—deviations around each group mean sum to zero. After rejecting the omnibus null, identify specific pair differences with prespecified contrasts or Tukey's procedure under its assumptions to control the :term[familywise error rate]{id=familywise-error}, reporting both effect estimates and :term[confidence intervals]{id=confidence-interval}. Under :term[heteroskedasticity]{id=heteroscedasticity}, consider Welch ANOVA; for :term[repeated-measures]{id=repeated-measures} (within-person) designs, independent one-way ANOVA is inappropriate.
 :::
 ::::
 
+## Worked example
+
+::::example[Full ANOVA computation for three synthetic groups]
+Consider three hypothetical independent groups $A = [2, 3, 4]$, $B = [4, 5, 6]$, and $C = [6, 7, 8]$ ($k = 3$, $N = 9$). Compute $SS_B$, $SS_W$, $MS_B$, $MS_W$, $F$, and $\eta^2$.
+
+:::solution
+1. **Group means and grand mean:** The sample means are $\bar{y}_A = 3$, $\bar{y}_B = 5$, and $\bar{y}_C = 7$. Because all groups share $n_i = 3$, the grand mean is $\bar{y} = \dfrac{3 + 5 + 7}{3} = 5$.
+2. **Between-group sum of squares ($SS_B$):** Group deviations from $5$ are $-2$, $0$, and $+2$; weighting by $n_i = 3$ gives:
+   $$SS_B = 3(-2)^2 + 3(0)^2 + 3(2)^2 = 12 + 0 + 12 = 24.$$
+3. **Within-group sum of squares ($SS_W$):** Inside each group, observations deviate from their own group mean by $-1$, $0$, and $+1$, contributing $1 + 0 + 1 = 2$ per group. Hence $SS_W = 2 + 2 + 2 = 6$, and $SS_T = 24 + 6 = 30$.
+4. **Mean squares, $F$, and $\eta^2$:** Degrees of freedom are $\text{df}_B = 3 - 1 = 2$ and $\text{df}_W = 9 - 3 = 6$, giving $MS_B = \dfrac{24}{2} = 12$, $MS_W = \dfrac{6}{6} = 1$, and $F = \dfrac{12}{1} = 12$. Under $F_{2, 6}$, the exact right-tail probability is $p = (1 + \frac{2}{6}\cdot 12)^{-3} = 0.008$, with $\eta^2 = \dfrac{24}{30} = 0.80$. (These synthetic figures are solely for practicing the mechanics.)
+:::
+::::
+
+```derive
+id: "st8-l03-d1"
+steps:
+  - tex: "SS_B = 3(3 - 5)^2 + 3(5 - 5)^2 + 3(7 - 5)^2 = 12 + 0 + 12 = 24"
+    note: "Compute between-group sum of squares around the grand mean 5"
+  - tex: "SS_W = (1 + 0 + 1) + (1 + 0 + 1) + (1 + 0 + 1) = 6, \\qquad SS_T = 24 + 6 = 30"
+    note: "Sum within-group squared deviations and verify the total partition"
+  - tex: "MS_B = \\frac{24}{3 - 1} = 12, \\qquad MS_W = \\frac{6}{9 - 3} = 1"
+    note: "Divide each sum of squares by its respective degrees of freedom"
+  - tex: "F = \\frac{MS_B}{MS_W} = \\frac{12}{1} = \\hl{12}, \\qquad \\eta^2 = \\frac{SS_B}{SS_T} = \\frac{24}{30} = \\hl{0.8}"
+    note: "Signal-to-noise ratio F = 12 with 80% of total variation between groups"
+```
+
 ## Pitfall
 
-:::pitfall
-ANOVA compares means; its name comes from partitioning variation. A small p does not decide every pair.
+:::pitfall[Misreading the ANOVA label and over-interpreting an omnibus p-value]
+ANOVA tests equality of **means**; its name reflects how it partitions variation. Likewise, a tiny omnibus p-value does not identify which pairs differ, and running unadjusted pairwise $t$-tests afterward inflates the chance of false discoveries.
 :::
 
 ## Check
 
 ```quiz
 id: "st8-l03-q1"
-prompt: "k=4, N=20; within df?"
-explain: "20−4."
+prompt: "In a one-way ANOVA with $k = 4$ independent groups and $N = 20$ total observations, what are the within-group degrees of freedom ($\\text{df}_W$)?"
+explain: "Within-group degrees of freedom equal total observations minus the number of groups: $\\text{df}_W = N - k = 20 - 4 = 16$."
 ```
 
 ```quiz
 id: "st8-l03-q2"
-prompt: "In classical independent ANOVA, repeated records from one person may be treated as independent without adjustment."
-explain: "Dependence must be accounted for."
+prompt: "In classical independent one-way ANOVA, repeated measurements collected from the same person may be treated as independent observations without changing the model."
+explain: "Repeated records from the same participant are dependent, violating the independence assumption; use a within-subject or mixed model instead."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing the $F$-ratio from summary sums of squares]
 ```quiz
 id: "st8-l03-q3"
-prompt: "SSB=30, SSW=20, k=3, N=13; F?"
-explain: "(30/2)/(20/10)=7.5."
+prompt: "A one-way ANOVA with $k = 3$ groups and $N = 13$ total observations yields $SS_B = 30$ and $SS_W = 20$; what is the $F$-statistic?"
+explain: "Compute $MS_B = \\dfrac{30}{3 - 1} = 15$ and $MS_W = \\dfrac{20}{13 - 3} = 2$; their ratio is $F = \\dfrac{15}{2} = 7.5$."
 ```
 
 :::hint
-Divide each SS by appropriate df.
+Divide each sum of squares by its own degrees of freedom: $\text{df}_B = k - 1$ and $\text{df}_W = N - k$.
 :::
 :::hint
-Ratio of between to within mean squares.
+Take the ratio of between-group mean square ($MS_B$) to within-group mean square ($MS_W$).
 :::
 :::solution
-1. MSB=15.
-2. MSW=2.
-3. F=7.5.
+1. Between-group degrees of freedom are $3 - 1 = 2$, so $MS_B = \dfrac{30}{2} = 15$.
+2. Within-group degrees of freedom are $13 - 3 = 10$, so $MS_W = \dfrac{20}{10} = 2$.
+3. Dividing gives $F = \dfrac{15}{2} = 7.5$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Null?** All means equal.
-- **F?** Between MS divided by within MS.
-- **Omnibus rejection?** At least one difference, not every pair.
+- One-way ANOVA tests the joint null $\mu_1 = \cdots = \mu_k$ by partitioning total variation into $SS_T = SS_B + SS_W$.
+- The $F$-ratio $MS_B / MS_W$ compares between-group signal against within-group noise, while $\eta^2 = SS_B / SS_T$ reports the descriptive share of variation between groups.
+- An omnibus rejection detects at least one difference rather than every pair; post-hoc comparisons require multiplicity control, and unequal variances or within-person data require alternative models.
 :::
 
 ```cards
-- {"id":"st8-l03-c1","q":"Null?","a":"All means equal."}
-- {"id":"st8-l03-c2","q":"F?","a":"Between MS divided by within MS."}
-- {"id":"st8-l03-c3","q":"Omnibus rejection?","a":"At least one difference, not every pair."}
+- id: "st8-l03-c1"
+  q: "Why does the one-way ANOVA $F$-statistic hover near $1$ when the null hypothesis is true?"
+  a: "When all group means are equal, both $MS_B$ and $MS_W$ estimate the same underlying error variance $\\sigma^2$, so their ratio stays around $1$."
+- id: "st8-l03-c2"
+  q: "For $k$ independent groups totaling $N$ observations, between-group degrees of freedom equal $k - 1$ and within-group degrees of freedom equal {{$N - k$}}."
+- id: "st8-l03-c3"
+  q: "If a four-group ANOVA returns $p = 0.004$, can you conclude that Group 1 differs from Group 2? What should you do next?"
+  a: "No; the omnibus test only rules out all four means being identical. Follow up with prespecified contrasts or a multiplicity-adjusted post-hoc test (such as Tukey) plus confidence intervals."
 ```
 
 @@@ lesson
@@ -791,73 +1114,113 @@ requires: ["assumptions-and-reporting","one-way-anova"]
 @@@
 @@@ fa
 title: "آزمون‌های ناپارامتری مبتنی بر رتبه"
-summary: "آماره U را با رتبه‌ها محاسبه کن. مناسب بودن آزمون رتبه‌ای را به طرح و فرض صفر مرتبط کن."
-objectives: ["آماره U را با رتبه‌ها محاسبه کن.","مناسب بودن آزمون رتبه‌ای را به طرح و فرض صفر مرتبط کن."]
+summary: "آمارهٔ U من–ویتنی را با رتبه‌ها محاسبه کن و انتخاب میان آزمون‌های من–ویتنی، کروسکال–والیس و ویلکاکسون را به طرح و فرض صفر دقیق گره بزن."
+objectives:
+  - "برای دو گروه مستقل، رتبه‌بندی مشترک و آمارهٔ U من–ویتنی را محاسبه و به‌عنوان نسبت پیروزی زوجی تفسیر کنی."
+  - "تفاوت فرض صفر توزیعی در آزمون‌های رتبه‌ای با ادعای برابری میانه‌ها را توضیح دهی."
+  - "بر اساس طرح مطالعه (دو گروه مستقل، چند گروه مستقل یا دادهٔ زوجی)، آزمون رتبه‌ای مناسب را انتخاب کنی."
 @@@
 ## پیش‌بینی
 
-اگر داده دو گروه چوله باشد، آیا آزمون رتبه‌ای بدون هیچ فرضی اختلاف میانه‌ها را می‌سنجد؟
+فرض کن داده‌های دو گروه مستقل چوله هستند و تصمیم می‌گیری به‌جای آزمون $t$ از آزمون :term[U من–ویتنی]{id=mann-whitney-u} (:en[Mann–Whitney]) استفاده کنی. آیا این آزمون بدون هیچ شرط اضافه‌ای دقیقاً برابری :term[میانه]{id=median} دو گروه را می‌سنجد؟
 
-:::predict
+:::predict[آیا آزمون من–ویتنی همیشه آزمون برابری میانه‌هاست؟]
 ```quiz
 id: "st8-l04-p1"
 type: "tf"
 answer: false
 tags: ["mann-whitney-u"]
-prompt: "Mann–Whitney همیشه آزمون برابری میانه‌هاست."
-explain: "فرض صفر عمومی درباره توزیع است؛ تفسیر مکان شرایط اضافی دارد."
+prompt: "آزمون U من–ویتنی بدون نیاز به هیچ فرض اضافه‌ای دربارهٔ شکل توزیع‌ها، همیشه آزمون برابری میانه‌های دو گروه است."
+explain: "فرض صفر عمومی من–ویتنی یکسان بودن توزیع‌ها (یا نبود برتری تصادفی) است؛ تفسیر آن به‌عنوان تفاوت میانه به شرط هم‌شکل بودن توزیع‌ها نیاز دارد."
 ```
 
 :::reveal
-فرض صفر عمومی درباره توزیع است؛ تفسیر مکان شرایط اضافی دارد.
+دو توزیع می‌توانند دقیقاً میانهٔ یکسانی داشته باشند، اما شکل و چولگی متفاوتشان باعث شود مقدارهای یک گروه در بیشتر مقایسه‌های زوجی از گروه دیگر جلو بیفتند! آزمون رتبه‌ای به‌طور طبیعی دربارهٔ ترتیب تصادفی توزیع‌ها سخن می‌گوید و تنها وقتی می‌توان آن را به «اختلاف مکان یا میانه» ترجمه کرد که دو توزیع فقط در یک انتقال مکان فرق داشته باشند.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-جمع رتبه‌های گروه A=[1,2,3] و B=[4,5,6] در نمونه مصنوعی بدون گره.
+:::intuition[تبدیل عددهای خام به رتبه‌های مشترک]
+در آزمون‌های مبتنی بر رتبه، ابتدا همهٔ مشاهدات را بدون توجه به برچسب گروه از کوچک به بزرگ مرتب می‌کنیم و جایگاه آن‌ها را می‌نویسیم. برای دو گروه ساختگی $A = [1, 2, 3]$ و $B = [4, 5, 6]$ که هیچ گره (مقدار مساوی) ندارند، رتبه‌های $A$ برابر $1, 2, 3$ (مجموع $6$) و رتبه‌های $B$ برابر $4, 5, 6$ (مجموع $15$) می‌شود. نمودار زیر همین شکاف کامل میان جمع رتبه‌ها را نشان می‌دهد؛ اما چون نمونه بسیار کوچک است، باید دید این جدایی چقدر نادر است.
 :::
 
 ```chart
 id: "st8-l04-s1"
 kind: "bar"
 x: ["A","B"]
-series: [{"name":"جمع رتبه","values":[6,15]}]
-caption: "جمع رتبه‌های گروه A=[1,2,3] و B=[4,5,6] در نمونه مصنوعی بدون گره."
-alt: "جمع رتبه‌های گروه A=[1,2,3] و B=[4,5,6] در نمونه مصنوعی بدون گره."
+series:
+  - { name: "جمع رتبه‌ها", values: [6, 15] }
+y: { min: 0, max: 18, unit: "" }
+caption: "جمع رتبه‌های گروه $A$ ($6$) کمترین مقدار ممکن و جمع رتبه‌های گروه $B$ ($15$) بیشترین مقدار ممکن برای دو گروه سه‌عضوی بدون هم‌پوشانی است."
+alt: "نمودار میله‌ای دو ستونه برای مجموع رتبه‌های دو گروه A و B با ارتفاع‌های ۶ و ۱۵."
 ```
+
+برای دو گروه مستقل با $n_1 = 3$ و $n_2 = 3$، جمع رتبهٔ گروه اول ($R_1$) تنها می‌تواند بین $6$ و $15$ باشد و آماره‌های $U_1 = R_1 - 6$ و $U_2 = 15 - R_1$ همیشه مجموع ثابت $U_1 + U_2 = n_1 n_2 = 9$ دارند. در نمودار تعاملی زیر، اسلایدر `r1` را از $6$ تا $15$ حرکت بده و ببین چگونه با افزایش جمع رتبهٔ گروه اول، $U_1$ خطی بالا می‌رود و $U_2$ دقیقاً به همان اندازه پایین می‌آید و در $R_1 = 10.5$ با هم برابر ($4.5$) می‌شوند.
+
+:::stage
+```widget plot
+id: "st8-l04-w1"
+fns:
+  - { f: "x - 6", label: "U_1" }
+  - { f: "15 - x", label: "U_2" }
+params:
+  r1: [6, 15, 1, 6]
+x: [6, 15]
+y: [0, 10]
+points:
+  - ["r1", "r1 - 6", "U1"]
+  - ["r1", "15 - r1", "U2"]
+caption: "اسلایدر `r1` (جمع رتبهٔ گروه $A$) را جابه‌جا کن و ببین $U_1$ و $U_2$ چگونه قرینهٔ هم تغییر می‌کنند و همیشه مجموع $n_1 n_2 = 9$ را حفظ می‌کنند."
+alt: "دو خط متقاطع برای U1 = x - 6 و U2 = 15 - x روی بازه ۶ تا ۱۵ که در نقطه (10.5, 4.5) هم را قطع می‌کنند و با اسلایدر r1 دو نقطه متحرک را نشان می‌دهند."
+```
+:::
+
+برای اندازه‌های دلخواه دو گروه مستقل، دامنهٔ جمع رتبه‌ها را امتحان کن: اگر $n_1 =$ :num[4]{#n1g min=2 max=10 step=1} و $n_2 =$ :num[4]{#n2g min=2 max=10 step=1} باشد، کمترین جمع رتبهٔ ممکن برای گروه اول برابر $R_{1,\min} =$ :out{e="n1g*(n1g+1)/2" digits=0}، بیشترین جمع رتبه برابر $R_{1,\max} =$ :out{e="n1g*(n1g+1)/2 + n1g*n2g" digits=0} و تعداد کل مقایسه‌های زوجی میان دو گروه برابر $n_1 n_2 =$ :out{e="n1g*n2g" digits=0} است.
 
 ## تعریف و روش
 
-:::definition
-در دو گروه مستقل با n1,n2، داده‌ها را مشترک رتبه‌بندی کن؛ به گره‌ها میانگین رتبه بده. اگر R1 جمع رتبه گروه اول باشد:
+:::definition[آزمون‌های :term[U من–ویتنی]{id=mann-whitney-u}، :term[کروسکال–والیس]{id=kruskal-wallis} و :term[ویلکاکسون]{id=wilcoxon-signed-rank}]
+**۱) دو گروه مستقل — U من–ویتنی:** همهٔ $n_1 + n_2$ مشاهده را مشترک رتبه‌بندی کن (برای مقادیر مساوی یا گره‌ها، میانگین رتبه‌ها را بده). اگر $R_1$ جمع رتبهٔ گروه اول باشد:
 
-$$U_1=R_1-n_1(n_1+1)/2,\quad U_2=n_1n_2-U_1.$$
+$$U_1 = R_1 - \frac{n_1(n_1 + 1)}{2}, \qquad U_2 = n_1 n_2 - U_1.$$
 
-$U_1/(n_1n_2)$ نسبت تجربی زوج‌هایی است که گروه اول بزرگ‌تر است، با نیم‌وزن برای تساوی. تحت صفر توزیع یکسان و استقلال، تخصیص برچسب‌ها قابل جابه‌جایی است. در حالت بدون گره و نمونه کوچک از توزیع دقیق استفاده کن؛ گره‌ها نیازمند روش مناسب‌اند. برای k گروه مستقل، Kruskal–Wallis با مجموع رتبه R_i:
+نسبت $\dfrac{U_1}{n_1 n_2}$ برابر سهم تجربی زوج‌هایی است که عضو گروه اول از عضو گروه دوم بزرگ‌تر است (با نیم‌امتیاز برای تساوی). تحت :term[فرض صفر]{id=null-hypothesis}ِ یکسان بودن دو توزیع و استقلال مشاهدات، برچسب‌های گروه دارای :term[قابلیت جابه‌جایی]{id=exchangeability} هستند.
 
-$$H=\frac{12}{N(N+1)}\sum_i\frac{R_i^2}{n_i}-3(N+1).$$
+**۲) چند گروه مستقل — کروسکال–والیس (:en[Kruskal–Wallis]):** برای $k$ گروه مستقل با مجموع $N$ مشاهده و جمع رتبه‌های $R_i$:
 
-در حضور گره، H بر $1-\sum_j(t_j^3-t_j)/(N^3-N)$ تقسیم می‌شود؛ اگر همه مقادیر یکسان باشند آزمون تعریف عملی ندارد. تقریب کای‌دو با df=k−1 به اندازه گروه‌ها وابسته است. رد کلی زوج متفاوت را تعیین نمی‌کند. برای داده زوجی، Wilcoxon signed-rank روی رتبه قدرمطلق اختلاف‌ها و علامت کار می‌کند؛ تفسیر مکان معمول به تقارن اختلاف‌ها نیاز دارد و نحوه برخورد با صفر و گره مهم است. آزمون علامت فصل ۶ جایگزین با کمیت هدف متفاوت است.
+$$H = \frac{12}{N(N + 1)} \sum_{i=1}^{k} \frac{R_i^2}{n_i} - 3(N + 1).$$
+
+در نمونه‌های به‌اندازهٔ کافی بزرگ، توزیع تقریبی $H$ تحت صفر :term[کای‌دو]{id=chi-square-distribution} با $\text{df} = k - 1$ است؛ همانند ANOVA، رد آزمون کلی مشخص نمی‌کند کدام زوج‌ها متفاوت‌اند.
+
+**۳) داده‌های زوجی — رتبهٔ علامت‌دار ویلکاکسون (:en[Wilcoxon signed-rank]):** اختلاف هر زوج را حساب کن، قدرمطلق اختلاف‌ها را رتبه‌بندی کن و علامت هر اختلاف را به رتبه‌اش برگردان. این آزمون هم جهت و هم بزرگی نسبی اختلاف‌های زوجی را می‌سنجد و با :term[آزمون علامت]{id=sign-test} که فقط به علامت‌ها توجه دارد، کمیت هدف متفاوتی دارد.
 :::
+
+::::depth
+:::level[شهودی]
+معنای عملی $U_1$ بسیار ملموس است: همهٔ $n_1 n_2$ جفت ممکن (یک عضو از گروه ۱ و یک عضو از گروه ۲) را در نظر بگیر و بشمار در چند جفت عضو گروه ۱ برنده می‌شود. تفریق $n_1(n_1 + 1)/2$ از $R_1$ دقیقاً رقابت‌های درونیِ اعضای گروه اول با خودشان را حذف می‌کند تا فقط پیروزی‌های میان‌گروهی باقی بماند.
+:::
+:::level[دقیق]
+در نمونه‌های کوچک بدون گره، از توزیع جایگشتی دقیق برای من–ویتنی استفاده کن و به تقریب نرمال تکیه نکن؛ در حضور گره‌ها باید روش تصحیح مناسب به‌کار رود. در آزمون کروسکال–والیس هنگام وجود گره‌ها با تعدد $t_j$، آمارهٔ $H$ بر ضریب $1 - \dfrac{\sum_j (t_j^3 - t_j)}{N^3 - N}$ تقسیم می‌شود (و اگر همهٔ مقادیر مساوی باشند مخرج صفر شده و آزمون بی‌معناست). در آزمون ویلکاکسون زوجی، تفسیر معمول به‌عنوان آزمون تقارن حول صفر یا میانهٔ اختلاف‌ها به تقارن توزیع اختلاف‌ها نیاز دارد و قرارداد برخورد با اختلاف‌های دقیقاً صفر و گره‌ها بر نتیجه اثر می‌گذارد.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-A=[1,2,3] و B=[4,5,6]. n1=n2=3؛ صفر توزیع‌های یکسان.
+::::example[محاسبهٔ آمارهٔ $U$ و مقدار $p$ دقیق برای دو گروه سه‌عضوی]
+فرض کن دو گروه مستقل $A = [1, 2, 3]$ و $B = [4, 5, 6]$ با $n_1 = n_2 = 3$ داریم و فرض صفر یکسان بودن توزیع‌هاست. مقادیر $R_1$، $U_1$، $U_2$ و :term[مقدار p]{id=p-value} دقیق دوطرفه را به‌دست بیاور.
 
 :::solution
-1. رتبه‌های A برابر ۱،۲،۳؛ R1=6.
-2. U1=6−6=0 و U2=9؛ هیچ عضو A از B بزرگ‌تر نیست.
-3. از C(6,3)=20 تخصیص هم‌احتمال، دو تخصیص در دو انتهای افراطی‌اند؛ p دوطرفه دقیق ۲/۲۰=۰٫۱. نمونه کوچک است.
+1. **رتبه‌بندی مشترک:** شش عدد به ترتیب صعودی همان $1, 2, 3, 4, 5, 6$ هستند و هیچ گره‌ای وجود ندارد. بنابراین رتبه‌های گروه $A$ برابر $1, 2, 3$ و جمع رتبه‌اش $R_1 = 1 + 2 + 3 = 6$ است.
+2. **تبدیل به $U_1$ و $U_2$:** کمترین جمع رتبهٔ ممکن برای $n_1 = 3$ برابر $\dfrac{3 \times 4}{2} = 6$ است؛ پس $U_1 = 6 - 6 = 0$ و $U_2 = 3 \times 3 - 0 = 9$. یعنی در هیچ‌یک از $9$ جفت ممکن، عضوی از $A$ از عضوی از $B$ بزرگ‌تر نیست.
+3. **مقدار $p$ دقیق جایگشتی:** تحت قابلیت جابه‌جایی برچسب‌ها، $\binom{6}{3} = 20$ تخصیص هم‌احتمال برای انتخاب $3$ رتبهٔ گروه $A$ وجود دارد. تنها دو تخصیص به اندازهٔ مشاهدهٔ ما افراطی‌اند: $\{1, 2, 3\}$ ($U_1 = 0$) و $\{4, 5, 6\}$ ($U_1 = 9$). بنابراین $p$ دقیق دوطرفه برابر $\dfrac{2}{20} = 0.10$ است. حتی با جدایی کامل دو گروه، حجم نمونه آن‌قدر کوچک است که در سطح $5\%$ امکان رد وجود ندارد!
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-ناپارامتری یعنی بدون فرض توزیع پارامتری مشخص، نه بدون فرض استقلال یا قابلیت جابه‌جایی. آزمون را فقط به دلیل p کوچک‌تر انتخاب نکن.
+:::pitfall[«ناپارامتری» به‌معنای «بی‌فرض» نیست، و ممنوعیت شکار $p$ کوچک‌تر]
+ناپارامتری یعنی فرض نکردن یک خانوادهٔ پارامتری مشخص (مثل نرمال)، نه رهایی از فرض استقلال یا قابلیت جابه‌جایی! اگر مشاهدات وابسته باشند، آزمون من–ویتنی نیز نامعتبر است. همچنین هرگز پس از دیدن داده، آزمون $t$ و من–ویتنی را هر دو اجرا نکن که صرفاً آن یکی را گزارش کنی که $p$ کوچک‌تری داده است؛ روش تحلیل باید پیش از آزمون و بر اساس پرسش و طرح تعیین شود.
 :::
 
 ## سنجش
@@ -868,8 +1231,8 @@ type: "numeric"
 answer: 4
 tol: 0.000001
 tags: ["mann-whitney-u"]
-prompt: "n1=4 و R1=14؛ U1؟"
-explain: "۱۴−۱۰."
+prompt: "در آزمون U من–ویتنی، اگر گروه اول دارای $n_1 = 4$ مشاهده و جمع رتبهٔ $R_1 = 14$ باشد، مقدار آمارهٔ $U_1$ چند است؟"
+explain: "از رابطهٔ $U_1 = R_1 - \\dfrac{n_1(n_1 + 1)}{2}$ داریم: $U_1 = 14 - \\dfrac{4 \\times 5}{2} = 14 - 10 = 4$."
 ```
 
 ```quiz
@@ -877,167 +1240,212 @@ id: "st8-l04-q2"
 type: "mcq"
 answer: 1
 tags: ["mann-whitney-u"]
-prompt: "سه گروه مستقل، مقایسه توزیع رتبه‌ای کلی؟"
-choices: ["Wilcoxon زوجی","Kruskal–Wallis","t زوجی"]
-explain: "طرح مستقل چندگروهی."
+prompt: "برای مقایسهٔ کلی توزیع سه گروه مستقل با استفاده از آزمون مبتنی بر رتبه، کدام آزمون مناسب است؟"
+choices: ["آزمون رتبهٔ علامت‌دار ویلکاکسون زوجی", "آزمون کروسکال–والیس", "آزمون t زوجی"]
+explain: "چون سه گروه مستقل داریم و آزمون کلی رتبه‌ای می‌خواهیم، کروسکال–والیس گزینهٔ درست است؛ دو گزینهٔ دیگر مخصوص طرح‌های زوجی هستند."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ گام‌به‌گام $U_1$ برای دو گروه دوعضوی]
 ```quiz
 id: "st8-l04-q3"
 type: "numeric"
 answer: 2
 tol: 0.000001
 tags: ["mann-whitney-u"]
-prompt: "A=[1,4] و B=[2,3]؛ U1؟"
-explain: "R1=5، ۵−۳=۲."
+prompt: "برای دو گروه مستقل $A = [1, 4]$ و $B = [2, 3]$، مقدار آمارهٔ $U_1$ من–ویتنی برای گروه $A$ چند است؟"
+explain: "در رتبه‌بندی مشترک $[1, 2, 3, 4]$، رتبه‌های گروه $A$ برابر $1$ و $4$ است؛ پس $R_1 = 5$ و $U_1 = 5 - \\dfrac{2 \\times 3}{2} = 5 - 3 = 2$."
 ```
 
 :::hint
-چهار مشاهده را مشترک رتبه بده.
+هر چهار عدد را با هم از کوچک به بزرگ مرتب کن و رتبهٔ $1$ تا $4$ بده.
 :::
 :::hint
-جمع رتبه A را به U تبدیل کن.
+جمع رتبه‌های اعضای گروه $A$ را حساب کن ($R_1$) و سپس $\dfrac{n_1(n_1 + 1)}{2} = 3$ را از آن کم کن.
 :::
 :::solution
-1. رتبه A: ۱ و ۴.
-2. R1=5.
-3. U1=5−3=2.
+1. با مرتب کردن مشترک چهار مقدار $1, 2, 3, 4$، اعضای گروه $A$ رتبه‌های $1$ و $4$ را می‌گیرند.
+2. جمع رتبهٔ گروه $A$ برابر $R_1 = 1 + 4 = 5$ است.
+3. بنابراین $U_1 = 5 - \dfrac{2(2 + 1)}{2} = 5 - 3 = 2$ (که دقیقاً برابر تعداد جفت‌هایی است که عضو $A$ از عضو $B$ بزرگ‌تر است: $(4, 2)$ و $(4, 3)$).
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **U؟** مقایسه رتبه‌های دو گروه مستقل.
-- **Kruskal–Wallis؟** آزمون رتبه‌ای چند گروه مستقل.
-- **Wilcoxon signed-rank؟** زوج‌ها و علامت رتبه اختلاف‌ها.
+- آزمون U من–ویتنی رتبه‌های مشترک دو گروه مستقل را مقایسه می‌کند و $U_1 / (n_1 n_2)$ سهم پیروزی زوجی گروه اول را نشان می‌دهد.
+- کروسکال–والیس تعمیم رتبه‌ای آزمون کلی برای $k$ گروه مستقل است و ویلکاکسون علامت‌دار روی قدرمطلق رتبه‌بندی‌شده و علامت اختلاف‌های زوجی کار می‌کند.
+- ناپارامتری بودن به‌معنای نبود فرض نیست: استقلال، قابلیت جابه‌جایی، نحوهٔ برخورد با گره‌ها و تقارن (در ویلکاکسون) باید با طرح و فرض صفر هم‌خوان باشند.
 :::
 
 ```cards
-- {"id":"st8-l04-c1","kind":"why","q":"U؟","a":"مقایسه رتبه‌های دو گروه مستقل."}
-- {"id":"st8-l04-c2","kind":"apply","q":"Kruskal–Wallis؟","a":"آزمون رتبه‌ای چند گروه مستقل."}
-- {"id":"st8-l04-c3","kind":"apply","q":"Wilcoxon signed-rank؟","a":"زوج‌ها و علامت رتبه اختلاف‌ها."}
+- id: "st8-l04-c1"
+  kind: "why"
+  q: "چرا آزمون U من–ویتنی را نباید به‌طور خودکار «آزمون برابری میانه‌ها» نامید؟"
+  a: "چون فرض صفر عمومی آن یکسان بودن توزیع‌ها (و برتری تصادفی) است؛ تنها وقتی دو توزیع شکل یکسان دارند و فقط در مکان جابه‌جا شده‌اند، به آزمون تفاوت میانه تبدیل می‌شود."
+- id: "st8-l04-c2"
+  kind: "cloze"
+  q: "در آزمون من–ویتنی، نسبت $U_1 / (n_1 n_2)$ برابر سهم تجربی زوج‌هایی است که عضو گروه اول از عضو گروه دوم {{بزرگ‌تر}} است (با نیم‌وزن برای تساوی‌ها)."
+- id: "st8-l04-c3"
+  kind: "apply"
+  q: "سه طرح داریم: (الف) دو گروه مستقل چوله، (ب) چهار گروه مستقل، (ج) اندازه‌گیری قبل و بعد روی همان افراد. کدام آزمون رتبه‌ای برای هرکدام مناسب است؟"
+  a: "(الف) من–ویتنی، (ب) کروسکال–والیس، و (ج) رتبهٔ علامت‌دار ویلکاکسون (یا آزمون علامت بسته به فرض تقارن)."
 ```
 
 @@@ en
 title: "Rank-based nonparametric tests"
-summary: "Compute U using ranks. Relate rank-test choice to design and null hypothesis."
-objectives: ["Compute U using ranks.","Relate rank-test choice to design and null hypothesis."]
+summary: "Compute Mann–Whitney U from pooled ranks and match Mann–Whitney, Kruskal–Wallis, and Wilcoxon signed-rank tests to the study design and null hypothesis."
+objectives:
+  - "Rank pooled samples to compute Mann–Whitney U and interpret it as a pairwise dominance proportion."
+  - "Explain how a distributional rank null differs from a pure test of equal medians."
+  - "Choose the appropriate rank test for two independent groups, multiple independent groups, or paired observations."
 @@@
 ## Predict
 
-For skewed data in two groups, does a rank test measure median differences without assumptions?
+When two independent groups have skewed distributions, you might turn to the :term[Mann–Whitney U]{id=mann-whitney-u} test instead of a $t$-test. Without adding extra assumptions, does Mann–Whitney always test whether the two population :term[medians]{id=median} are equal?
 
-:::predict
+:::predict[Is Mann–Whitney always a test of equal medians?]
 ```quiz
 id: "st8-l04-p1"
-prompt: "Mann–Whitney is always a test of equal medians."
-explain: "The general null concerns distributions; location interpretation needs extra conditions."
+prompt: "The Mann–Whitney U test always tests whether two groups have equal medians without requiring extra distributional assumptions."
+explain: "The general null concerns equal distributions (or stochastic equality); interpreting it as a median difference requires assuming the distributions share the same shape."
 ```
 
 :::reveal
-The general null concerns distributions; location interpretation needs extra conditions.
+Two distributions can share the exact same median yet have different shapes or skew, causing one group to beat the other in most pairwise comparisons. Rank tests naturally target stochastic ordering; translating the result into a pure location or median shift requires assuming a location-shift model.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Rank sums for synthetic tie-free groups A=[1,2,3], B=[4,5,6].
+:::intuition[Replacing raw measurements with pooled ranks]
+Rank-based tests pool all observations, sort them from smallest to largest, and replace raw measurements with their positions. For tie-free synthetic groups $A = [1, 2, 3]$ and $B = [4, 5, 6]$, group $A$ receives ranks $1, 2, 3$ (sum $6$) and group $B$ receives ranks $4, 5, 6$ (sum $15$). The bar chart below displays that complete rank separation—yet with only three units per group, even complete separation need not be rare under random labeling.
 :::
 
 ```chart
 id: "st8-l04-s1"
 x: ["A","B"]
-series: [{"name":"Rank sum"}]
-caption: "Rank sums for synthetic tie-free groups A=[1,2,3], B=[4,5,6]."
-alt: "Rank sums for synthetic tie-free groups A=[1,2,3], B=[4,5,6]."
+series:
+  - { name: "Rank sum" }
+caption: "Group $A$ hits the smallest possible rank sum ($6$) and group $B$ the largest ($15$) for two non-overlapping three-unit groups."
+alt: "Two-bar chart displaying pooled rank sums of 6 for group A and 15 for group B."
 ```
+
+For two independent groups of sizes $n_1 = 3$ and $n_2 = 3$, the first group's rank sum $R_1$ ranges from $6$ to $15$, and $U_1 = R_1 - 6$ and $U_2 = 15 - R_1$ always sum to $n_1 n_2 = 9$. Slide `r1` across $[6, 15]$ in the plot below to watch $U_1$ and $U_2$ trade off linearly, crossing at $R_1 = 10.5$ where both equal $4.5$.
+
+:::stage
+```widget plot
+id: "st8-l04-w1"
+fns:
+  - { label: "U_1" }
+  - { label: "U_2" }
+caption: "Move slider `r1` (group $A$'s rank sum) to see $U_1$ and $U_2$ move in opposite directions while preserving $U_1 + U_2 = n_1 n_2 = 9$."
+alt: "Two crossing lines U1 = x - 6 and U2 = 15 - x on [6, 15] intersecting at (10.5, 4.5) with movable markers controlled by slider r1."
+```
+:::
+
+Check how rank bounds scale with group sizes: with $n_1 =$ :num[4]{#n1g min=2 max=10 step=1} and $n_2 =$ :num[4]{#n2g min=2 max=10 step=1}, group 1's rank sum spans from $R_{1,\min} =$ :out{e="n1g*(n1g+1)/2" digits=0} to $R_{1,\max} =$ :out{e="n1g*(n1g+1)/2 + n1g*n2g" digits=0}, across $n_1 n_2 =$ :out{e="n1g*n2g" digits=0} cross-group pairs.
 
 ## Definition and method
 
-:::definition
-For independent groups of sizes n1,n2, rank pooled observations, assigning average ranks to ties. If R1 is the first group's rank sum:
+:::definition[:term[Mann–Whitney U]{id=mann-whitney-u}, :term[Kruskal–Wallis]{id=kruskal-wallis}, and :term[Wilcoxon signed-rank]{id=wilcoxon-signed-rank}]
+**1. Two independent groups — Mann–Whitney $U$:** Pool all $n_1 + n_2$ observations and rank them, giving tied values their average rank. Letting $R_1$ be group 1's rank sum:
 
-$$U_1=R_1-n_1(n_1+1)/2,\quad U_2=n_1n_2-U_1.$$
+$$U_1 = R_1 - \frac{n_1(n_1 + 1)}{2}, \qquad U_2 = n_1 n_2 - U_1.$$
 
-$U_1/(n_1n_2)$ is the empirical fraction of pairs where the first group is larger, with half credit for ties. Under identical distributions and independence, labels are exchangeable. Use the exact reference for small samples without ties; ties require appropriate methods. For k independent groups, Kruskal–Wallis uses rank sums R_i:
+The ratio $\dfrac{U_1}{n_1 n_2}$ is the empirical fraction of cross-group pairs where group 1 exceeds group 2 (counting ties as half). Under the :term[null hypothesis]{id=null-hypothesis} of identical distributions and independence, group labels satisfy :term[exchangeability]{id=exchangeability}.
 
-$$H=\frac{12}{N(N+1)}\sum_i\frac{R_i^2}{n_i}-3(N+1).$$
+**2. Multiple independent groups — Kruskal–Wallis:** For $k$ independent groups totaling $N$ observations with rank sums $R_i$:
 
-For ties, divide H by $1-\sum_j(t_j^3-t_j)/(N^3-N)$; the all-identical case is not a meaningful test. The chi-square approximation with df=k−1 depends on group sizes. Omnibus rejection does not identify pairs. For paired data, Wilcoxon signed-rank uses signed ranks of absolute differences; its usual location interpretation needs symmetry, and handling zeros and ties matters. Chapter 6's sign test targets a different quantity.
+$$H = \frac{12}{N(N + 1)} \sum_{i=1}^{k} \frac{R_i^2}{n_i} - 3(N + 1).$$
+
+For sufficiently large groups, $H$ is referenced against an approximate :term[chi-square distribution]{id=chi-square-distribution} with $\text{df} = k - 1$; as in ANOVA, an omnibus rejection does not identify which specific pairs differ.
+
+**3. Paired data — Wilcoxon signed-rank:** Compute paired differences, rank their absolute magnitudes, and reattach each sign. Unlike Chapter 6's :term[sign test]{id=sign-test}, which uses only directions, Wilcoxon incorporates relative magnitudes of the paired differences.
 :::
+
+::::depth
+:::level[Intuitive]
+Think of $U_1$ as a tournament tally: pair every member of group 1 against every member of group 2 ($n_1 n_2$ matches total) and count how many matches group 1 wins. Subtracting $n_1(n_1 + 1)/2$ from $R_1$ strips out the internal ranks among group 1's own members, leaving pure cross-group wins.
+:::
+:::level[Rigorous]
+For small tie-free samples, use the exact permutation distribution for Mann–Whitney rather than a normal approximation; ties require dedicated handling. In Kruskal–Wallis with tie groups of sizes $t_j$, divide $H$ by $1 - \dfrac{\sum_j (t_j^3 - t_j)}{N^3 - N}$ (if all values are identical, the denominator vanishes and no meaningful test exists). In the Wilcoxon signed-rank test, interpreting the result as a location test for the median difference assumes symmetric differences, and zero-difference and tie conventions directly affect the p-value.
+:::
+::::
 
 ## Worked example
 
-::::example
-A=[1,2,3], B=[4,5,6]. n1=n2=3; identical-distribution null.
+::::example[Exact Mann–Whitney $U$ and p-value for two three-unit groups]
+Suppose two independent groups give $A = [1, 2, 3]$ and $B = [4, 5, 6]$ ($n_1 = n_2 = 3$) under the null hypothesis of identical distributions. Find $R_1$, $U_1$, $U_2$, and the exact two-sided :term[p-value]{id=p-value}.
 
 :::solution
-1. A ranks 1,2,3; R1=6.
-2. U1=6−6=0 and U2=9; no A observation exceeds B.
-3. Of C(6,3)=20 equiprobable allocations, two occupy the extremes; exact two-sided p=2/20=0.1. The sample is small.
+1. **Pool and rank:** Sorting all six tie-free values gives $1, 2, 3, 4, 5, 6$, so group $A$ takes ranks $1, 2, 3$ with rank sum $R_1 = 6$.
+2. **Convert to $U_1$ and $U_2$:** Subtracting the minimum rank sum $\dfrac{3 \times 4}{2} = 6$ gives $U_1 = 6 - 6 = 0$ and $U_2 = 3 \times 3 - 0 = 9$. Zero pairs have an $A$ value exceeding a $B$ value.
+3. **Exact permutation p-value:** Under label exchangeability, $\binom{6}{3} = 20$ rank allocations for $A$ are equally likely. Two allocations are at least as extreme: $\{1, 2, 3\}$ ($U_1 = 0$) and $\{4, 5, 6\}$ ($U_1 = 9$). Thus the exact two-sided p-value is $\dfrac{2}{20} = 0.10$. Even complete separation cannot reach $\alpha = 0.05$ when $n_1 = n_2 = 3$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Nonparametric means no specified parametric family, not freedom from independence or exchangeability. Do not select by smallest p.
+:::pitfall[Equating "nonparametric" with "assumption-free," and p-value shopping]
+Nonparametric means not committing to a specific parametric family (like normality), never dropping independence or exchangeability. Dependent measurements break Mann–Whitney just as badly as a $t$-test. Likewise, never run both a $t$-test and a rank test and report whichever yields the smaller p-value; select the procedure from the design and estimand beforehand.
 :::
 
 ## Check
 
 ```quiz
 id: "st8-l04-q1"
-prompt: "n1=4, R1=14; U1?"
-explain: "14−10."
+prompt: "In a Mann–Whitney U test, if the first group has size $n_1 = 4$ and pooled rank sum $R_1 = 14$, what is $U_1$?"
+explain: "Use $U_1 = R_1 - \\dfrac{n_1(n_1 + 1)}{2} = 14 - \\dfrac{4 \\times 5}{2} = 14 - 10 = 4$."
 ```
 
 ```quiz
 id: "st8-l04-q2"
-prompt: "Three independent groups, omnibus rank comparison?"
-choices: ["Paired Wilcoxon","Kruskal–Wallis","Paired t"]
-explain: "Independent multi-group design."
+prompt: "Which rank-based procedure provides an omnibus comparison across three independent groups?"
+choices: ["Paired Wilcoxon signed-rank", "Kruskal–Wallis", "Paired t-test"]
+explain: "Kruskal–Wallis handles omnibus rank comparisons for multiple independent groups; the other two options require paired designs."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing $U_1$ step by step for two-element groups]
 ```quiz
 id: "st8-l04-q3"
-prompt: "A=[1,4], B=[2,3]; U1?"
-explain: "R1=5, 5−3=2."
+prompt: "Given independent groups $A = [1, 4]$ and $B = [2, 3]$, what is the Mann–Whitney statistic $U_1$ for group $A$?"
+explain: "In the pooled ordering $[1, 2, 3, 4]$, group $A$ holds ranks $1$ and $4$, giving $R_1 = 5$ and $U_1 = 5 - \\dfrac{2 \\times 3}{2} = 2$."
 ```
 
 :::hint
-Pool and rank all four.
+Pool all four values in ascending order and assign ranks $1$ through $4$.
 :::
 :::hint
-Convert A rank sum to U.
+Sum the ranks belonging to group $A$ to get $R_1$, then subtract $\dfrac{n_1(n_1 + 1)}{2} = 3$.
 :::
 :::solution
-1. A ranks 1 and 4.
-2. R1=5.
-3. U1=5−3=2.
+1. Ranking $[1, 2, 3, 4]$ gives group $A$ ranks $1$ and $4$.
+2. Group $A$'s rank sum is $R_1 = 1 + 4 = 5$.
+3. Converting to $U_1$ yields $5 - 3 = 2$, matching the two winning pairs $(4, 2)$ and $(4, 3)$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **U?** Rank comparison for independent groups.
-- **Kruskal–Wallis?** Independent multi-group rank test.
-- **Wilcoxon signed-rank?** Paired signed ranks of differences.
+- Mann–Whitney $U$ compares pooled ranks across two independent groups, with $U_1 / (n_1 n_2)$ measuring the empirical pairwise dominance proportion.
+- Kruskal–Wallis extends rank testing to omnibus comparisons across $k$ independent groups, while Wilcoxon signed-rank uses signed ranks of paired differences.
+- Nonparametric tests still rely on independence, exchangeability, explicit tie handling, and—for Wilcoxon location claims—symmetry of paired differences.
 :::
 
 ```cards
-- {"id":"st8-l04-c1","q":"U?","a":"Rank comparison for independent groups."}
-- {"id":"st8-l04-c2","q":"Kruskal–Wallis?","a":"Independent multi-group rank test."}
-- {"id":"st8-l04-c3","q":"Wilcoxon signed-rank?","a":"Paired signed ranks of differences."}
+- id: "st8-l04-c1"
+  q: "Why should you avoid describing Mann–Whitney U automatically as a test of equal medians?"
+  a: "Its general null concerns identical distributions or stochastic equality; it reduces to a median-shift test only when both distributions share the same shape."
+- id: "st8-l04-c2"
+  q: "In the Mann–Whitney test, $U_1 / (n_1 n_2)$ equals the empirical fraction of pairs where a group-1 observation is {{larger}} than a group-2 observation (with half credit for ties)."
+- id: "st8-l04-c3"
+  q: "Match the rank test to each design: (a) two skewed independent groups, (b) four independent groups, (c) before-and-after measurements on the same subjects."
+  a: "(a) Mann–Whitney U, (b) Kruskal–Wallis, and (c) Wilcoxon signed-rank (or the sign test if difference symmetry fails)."
 ```
 
 @@@ lesson
@@ -1050,74 +1458,123 @@ requires: ["least-squares-and-residuals","regression-diagnostics"]
 @@@
 @@@ fa
 title: "رگرسیون خطی چندمتغیره"
-summary: "مدل چند پیش‌بین را با ماتریس طراحی بنویس. ضرایب شرطی و هم‌خطی چندگانه را تفسیر کن."
-objectives: ["مدل چند پیش‌بین را با ماتریس طراحی بنویس.","ضرایب شرطی و هم‌خطی چندگانه را تفسیر کن."]
+summary: "مدل چند پیش‌بین را با ماتریس طراحی فرمول‌بندی کن، ضرایب شرطی و R² تعدیل‌شده را تفسیر کن و اثر هم‌خطی چندگانه را با VIF بسنج."
+objectives:
+  - "مدل رگرسیون خطی چندمتغیره را به‌شکل ماتریسی بنویسی و معادلات نرمال و درجهٔ آزادی باقیمانده را تعیین کنی."
+  - "ضرایب شرطی، تفاوت R² آموزش با R² تعدیل‌شده و علت ناپایداری ضرایب تحت هم‌خطی چندگانه را تفسیر کنی."
+  - "عامل تورم واریانس (VIF) را محاسبه کنی و هم‌خطی را از مخدوش‌سازی و علیت جدا نگه داری."
 @@@
 ## پیش‌بینی
 
-تأخیر هم به بار پردازشی و هم دما وابسته است. آیا شیب رگرسیون ساده بار، رابطه مستقل از دما را نشان می‌دهد؟
+تأخیر یک سرور هم به بار پردازشی و هم به دمای اتاق وابسته است. اگر بخواهی هر دو متغیر را یک‌جا وارد مدل :term[رگرسیون خطی چندمتغیره]{id=multiple-linear-regression} کنی، یک پرسش کلاسیک پیش می‌آید: آیا افزودن یک پیش‌بین تازه (حتی بی‌ربط!) می‌تواند :term[ضریب تعیین]{id=r-squared} ($R^2$) را روی داده‌های آموزش کاهش دهد؟
 
-:::predict
+:::predict[آیا افزودن پیش‌بین جدید می‌تواند $R^2$ آموزش را کم کند؟]
 ```quiz
 id: "st8-l05-p1"
 type: "tf"
 answer: false
 tags: ["multiple-linear-regression"]
-prompt: "افزودن هر پیش‌بین به مدل OLS با عرض از مبدأ، R² آموزش را کاهش می‌دهد."
-explain: "فضای مدل بزرگ‌تر است و SSE کمینه افزایش نمی‌یابد."
+prompt: "افزودن یک پیش‌بین تازه به مدل کمترین مربعات معمولی (OLS) دارای عرض از مبدأ می‌تواند مقدار $R^2$ روی داده‌های آموزش را کاهش دهد."
+explain: "افزودن ستون جدید فضای مدل را بزرگ‌تر می‌کند، بنابراین کمینهٔ مجموع مربعات خطا (SSE) هرگز افزایش نمی‌یابد و $R^2$ آموزش کم نمی‌شود."
 ```
 
 :::reveal
-فضای مدل بزرگ‌تر است و SSE کمینه افزایش نمی‌یابد.
+بزرگ‌تر شدن مدل همیشه آزادی بیشتری به :term[کمترین مربعات معمولی]{id=ordinary-least-squares} (:en[OLS]) می‌دهد؛ در بدترین حالت می‌تواند ضریب پیش‌بین جدید را صفر بگذارد و دقیقاً به خطای مدل قبلی برسد! به همین دلیل $R^2$ خام روی دادهٔ آموزش به‌تنهایی معیار انتخاب مدل نیست و باید به $R^2$ تعدیل‌شده و ارزیابی روی :term[مجموعهٔ آزمون]{id=test-set} تکیه کرد.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-چهار اجرای مصنوعی طرح متعامد؛ برازش ۱۰+۲x+۳z و باقی‌مانده‌های ±۱. شماره اجرا محور افقی است.
+:::intuition[برازش چندمتغیره و تورم واریانس در هم‌خطی]
+در مثال چهاراجرایی با دو پیش‌بین متعامد $x$ و $z$، صفحهٔ برازش‌شدهٔ $\hat{y} = 10 + 2x + 3z$ به مشاهدات $[6, 10, 8, 16]$ بسیار نزدیک می‌شود و مقادیر برازش‌شدهٔ $[5, 11, 9, 15]$ را می‌دهد (باقیمانده‌های دقیقاً $+1$ و $-1$). نمودار زیر نزدیکی مشاهده و برازش را در هر چهار اجرا نشان می‌دهد. اما وقتی دو پیش‌بین به‌جای متعامد بودن، تقریباً هم‌خط باشند، تشخیص سهم جداگانهٔ هرکدام بسیار دشوار می‌شود و واریانس برآورد ضرایب به شدت بالا می‌رود.
 :::
 
 ```chart
 id: "st8-l05-s1"
 kind: "bar"
 x: ["1","2","3","4"]
-series: [{"name":"مشاهده","values":[6,10,8,16]},{"name":"برازش","values":[5,11,9,15]}]
-caption: "چهار اجرای مصنوعی طرح متعامد؛ برازش ۱۰+۲x+۳z و باقی‌مانده‌های ±۱. شماره اجرا محور افقی است."
-alt: "چهار اجرای مصنوعی طرح متعامد؛ برازش ۱۰+۲x+۳z و باقی‌مانده‌های ±۱. شماره اجرا محور افقی است."
+series:
+  - { name: "مشاهده‌شده", values: [6, 10, 8, 16] }
+  - { name: "برازش‌شده", values: [5, 11, 9, 15] }
+y: { min: 0, max: 18, unit: "" }
+caption: "مقایسهٔ مقادیر مشاهده‌شده و برازش‌شدهٔ $\\hat{y} = 10 + 2x + 3z$ در چهار اجرای متعامد؛ در هر اجرا قدرمطلق باقیمانده برابر $1$ است."
+alt: "نمودار میله‌ای گروهی برای چهار اجرا که مقادیر مشاهده‌شده ۶، ۱۰، ۸ و ۱۶ را در کنار مقادیر برازش‌شده ۵، ۱۱، ۹ و ۱۵ نشان می‌دهد."
 ```
+
+برای سنجش شدت :term[هم‌خطی چندگانه]{id=multicollinearity}، پیش‌بین $j$ را روی بقیهٔ پیش‌بین‌ها رگرسیون می‌کنیم تا $R_j^2$ به‌دست آید و :term[عامل تورم واریانس]{id=variance-inflation-factor} را می‌سازیم: $\text{VIF}_j = \dfrac{1}{1 - R_j^2}$. در نمودار تعاملی زیر، اسلایدر `rj` را از $0$ به سمت $0.9$ ببر و ببین منحنی چطور نزدیک به $1$ سر به فلک می‌کشد: در $R_j^2 = 0.5$ مقدار $\text{VIF} = 2$، در $0.8$ مقدار $5$ و در $0.9$ به $10$ می‌رسد.
+
+:::stage
+```widget plot
+id: "st8-l05-w1"
+fns:
+  - { f: "1/(1-x)", label: "عامل تورم واریانس VIF" }
+params:
+  rj: [0, 0.9, 0.05, 0.8]
+x: [0, 0.92]
+y: [0, 12]
+points:
+  - ["rj", "1/(1-rj)", "VIF"]
+  - [0.8, 5, "R2=0.8"]
+caption: "اسلایدر $R_j^2$ را به سمت $0.9$ حرکت بده و رشد تند $\\text{VIF} = 1/(1 - R_j^2)$ را با نزدیک شدن پیش‌بین به ترکیب خطی بقیهٔ ستون‌ها ببین."
+alt: "منحنی صعودی 1/(1-x) روی بازه صفر تا ۰.۹۲ با نقطه متحرک اسلایدر rj و نقطه مرجع در (0.8, 5)."
+```
+:::
+
+حالا تفاوت $R^2$ خام و $R^2$ تعدیل‌شده را مستقیم بیازما: در مدلی با عرض از مبدأ، تعداد مشاهدات $n =$ :num[20]{#nobs min=10 max=100 step=5}، تعداد پیش‌بین‌ها $p =$ :num[3]{#npred min=1 max=8 step=1} و $R^2 =$ :num[0.75]{#r2tr min=0.1 max=0.95 step=0.05} باشد؛ آن‌گاه درجهٔ آزادی باقیمانده برابر $\text{df} =$ :out{e="nobs-npred-1" digits=0} و $R^2_{\text{adj}} =$ :out{e="1-(1-r2tr)*(nobs-1)/(nobs-npred-1)" digits=4} می‌شود. تعداد پیش‌بین‌ها $p$ را زیاد کن در حالی که $R^2$ ثابت است و ببین $R^2_{\text{adj}}$ چگونه افت می‌کند!
 
 ## تعریف و روش
 
-:::definition
-در مدل $y= X\beta+\epsilon$، ماتریس X شامل ستون ثابت و p پیش‌بین است. اگر n>p+1 و ستون‌ها مستقل خطی باشند، معادلات نرمال $X^TX\hat\beta=X^Ty$ جواب یکتا دارند:
+:::definition[:term[ماتریس طراحی]{id=design-matrix}، معادلات نرمال، $R^2_{\text{adj}}$ و :term[VIF]{id=variance-inflation-factor}]
+مدل :term[رگرسیون خطی چندمتغیره]{id=multiple-linear-regression} با عرض از مبدأ و $p$ پیش‌بین روی $n$ مشاهده به شکل ماتریسی زیر نوشته می‌شود:
 
-$$\hat\beta=(X^TX)^{-1}X^Ty.$$
+$$y = X\beta + \epsilon,$$
 
-این رابطه برای تحلیل است؛ در پیاده‌سازی از QR یا SVD پایدارتر استفاده کن، نه محاسبه مستقیم معکوس. ضریب هر پیش‌بین تغییر میانگین شرطی برازش‌شده با ثابت نگه داشتن دیگر پیش‌بین‌هاست، نه الزاماً اثر علّی. با خطای میانگین شرطی صفر و واریانس ثابت و مستقل، برآورد واریانس خطا $SSE/(n-p-1)$ است. با نرمال بودن، استنباط دقیق کلاسیک ممکن است. $R^2_{adj}=1-(1-R^2)(n-1)/(n-p-1)$ برای مدل دارای عرض از مبدأ و SST مثبت؛ برخلاف R² آموزش ممکن است با افزودن متغیر کاهش یابد. هم‌خطی کامل یکتایی را از بین می‌برد؛ هم‌خطی شدید عدم‌قطعیت ضریب را بالا می‌برد. $VIF_j=1/(1-R_j^2)$، R_j² از رگرسیون پیش‌بین j روی بقیه است؛ آستانه تجربی حکم حذف خودکار نیست.
+که در آن $X$ ماتریس $n \times (p + 1)$ (ستون یک‌ها برای عرض از مبدأ به‌اضافهٔ $p$ ستون پیش‌بین) است. اگر $n > p + 1$ و ستون‌های $X$ مستقل خطی باشند، معادلات نرمال $X^T X \hat{\beta} = X^T y$ جواب یکتا دارند:
+
+$$\hat{\beta} = (X^T X)^{-1} X^T y.$$
+
+- **تفسیر ضریب شرطی:** هر $\hat{\beta}_j$ تغییر میانگین شرطی برازش‌شده به ازای یک واحد افزایش در پیش‌بین $j$ **با ثابت نگه داشتن دیگر پیش‌بین‌های مدل** است و به‌خودیِ خود ادعای علّی نیست.
+- **درجهٔ آزادی و واریانس خطا:** تحت خطاهای مستقل با میانگین شرطی صفر و واریانس ثابت $\sigma^2$، :term[درجهٔ آزادی]{id=degrees-of-freedom} :term[باقیمانده]{id=residual} برابر $n - p - 1$ و برآورد واریانس خطا برابر $s^2 = \dfrac{SSE}{n - p - 1}$ است. با فرض نرمال بودن خطاها، استنباط دقیق کلاسیک ($t$ و $F$) برقرار می‌شود.
+- **ضریب تعیین تعدیل‌شده (برای مدل با عرض از مبدأ و $SST > 0$):**
+  $$R^2_{\text{adj}} = 1 - (1 - R^2)\frac{n - 1}{n - p - 1},$$
+  که برخلاف $R^2$ آموزش، با افزودن پیش‌بین کم‌فایده می‌تواند کاهش یابد.
+- **هم‌خطی و عامل تورم واریانس:** هم‌خطی کامل یکتایی $\hat{\beta}$ را از بین می‌برد (ماتریس $X^T X$ تکین می‌شود). هم‌خطی شدید عدم‌قطعیت ضرایب را بالا می‌برد و با $\text{VIF}_j = \dfrac{1}{1 - R_j^2}$ رصد می‌شود (که $R_j^2$ از رگرسیون پیش‌بین $j$ روی بقیهٔ پیش‌بین‌ها می‌آید).
 :::
+
+::::depth
+:::level[شهودی]
+وقتی دو پیش‌بین تقریباً کپی یکدیگرند (مثلاً دما بر حسب سلسیوس و دما بر حسب فارنهایت به‌اضافهٔ کمی نویز)، مدل همچنان می‌تواند پیش‌بینی خوبی برای $y$ بدهد، اما هزار ترکیب مختلف از ضرایب آن دو تقریباً همان صفحهٔ برازش را می‌سازند! نتیجه این است که خطای استاندارد هر ضریب به‌شدت بزرگ می‌شود و علامت ضریب ممکن است با کوچک‌ترین تغییر داده برگردد.
+:::
+:::level[دقیق]
+فرمول $\hat{\beta} = (X^T X)^{-1} X^T y$ برای تحلیل ریاضی عالی است، اما در محاسبهٔ عددی هرگز معکوس $X^T X$ را صریحاً حساب نکن؛ زیرا تشکیل $X^T X$ عدد شرط ماتریس را به توان دو می‌رساند و دقت ممیز شناور را خراب می‌کند. کتابخانه‌های علمی از تجزیهٔ :en[QR] یا :en[SVD] پایدارتر استفاده می‌کنند. همچنین آستانه‌های تجربی برای :en[VIF] (مثل $5$ یا $10$) حکم حذف خودکار متغیر نیستند؛ تصمیم دربارهٔ حفظ، ترکیب یا منظم‌سازی پیش‌بین‌ها باید به هدف مطالعه (استنباط ضریب در برابر پیش‌بینی) و دانش حوزه تکیه کند.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-| x | z | y |
+::::example[محاسبهٔ دستی OLS برای یک طرح متعامد $2 \times 2$]
+برای چهار اجرای ساختگی زیر، مدل $\hat{y} = \hat{\beta}_0 + \hat{\beta}_1 x + \hat{\beta}_2 z$ را با معادلات نرمال برازش کن و باقیمانده‌ها، $SSE$ و درجهٔ آزادی را به‌دست بیاور.
+
+| $x$ | $z$ | $y$ |
 |---:|---:|---:|
-| −1 | −1 | 6 |
-| −1 | 1 | 10 |
-| 1 | −1 | 8 |
-| 1 | 1 | 16 |
+| $-1$ | $-1$ | $6$ |
+| $-1$ | $1$ | $10$ |
+| $1$ | $-1$ | $8$ |
+| $1$ | $1$ | $16$ |
 
 :::solution
-1. ستون‌های ثابت، x و z متعامد و مربع نرم هرکدام ۴؛ XᵀX=4I.
-2. Xᵀy=[40,8,12]؛ ضرایب [10,2,3].
-3. برازش [5,11,9,15]، باقیمانده [1,−1,−1,1]، SSE=4 و df=1. نمونه کوچک برای نتیجه‌گیری علمی کافی نیست.
+1. **تشکیل $X^T X$:** ماتریس طراحی شامل ستون یک‌ها $[1, 1, 1, 1]^T$، ستون $x = [-1, -1, 1, 1]^T$ و ستون $z = [-1, 1, -1, 1]^T$ است. ضرب داخلی هر دو ستون متمایز صفر و مربع نرم هر ستون برابر $4$ است؛ بنابراین $X^T X = 4 I_3$ که معکوس آن به‌سادگی $\dfrac{1}{4} I_3$ می‌شود.
+2. **محاسبهٔ $X^T y$ و ضرایب:** ضرب داخلی هر ستون در $y = [6, 10, 8, 16]^T$ برابر است با:
+   $$X^T y = \begin{bmatrix} 6 + 10 + 8 + 16 \\ -6 - 10 + 8 + 16 \\ -6 + 10 - 8 + 16 \end{bmatrix} = \begin{bmatrix} 40 \\ 8 \\ 12 \end{bmatrix} \implies \hat{\beta} = \frac{1}{4}\begin{bmatrix} 40 \\ 8 \\ 12 \end{bmatrix} = \begin{bmatrix} 10 \\ 2 \\ 3 \end{bmatrix}.$$
+   پس معادلهٔ برازش‌شده $\hat{y} = 10 + 2x + 3z$ است.
+3. **برازش‌ها، باقیمانده‌ها و درجهٔ آزادی:** با جایگذاری چهار سطر، مقادیر برازش‌شده برابر $[5, 11, 9, 15]$ و باقیمانده‌ها برابر $y - \hat{y} = [1, -1, -1, 1]$ می‌شوند. بنابراین $SSE = 1^2 + (-1)^2 + (-1)^2 + 1^2 = 4$ و $\text{df} = n - p - 1 = 4 - 2 - 1 = 1$. (این نمونهٔ چهارسطری فقط برای تمرین جبر ماتریسی است و برای استنباط علمی کافی نیست.)
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-مدل با پیش‌بین‌های بیشتر ممکن است روی داده آزمون بدتر شود. هم‌خطی و مخدوش‌سازی را یکی ندان؛ ضریب شرطی لزوماً علّی نیست.
+:::pitfall[پربرازش با پیش‌بین‌های اضافی، و خلط هم‌خطی با مخدوش‌سازی]
+افزودن پیش‌بین‌های بیشتر همیشه $R^2$ آموزش را بالا می‌برد اما می‌تواند خطای مدل روی دادهٔ آزمون را بدتر کند. همچنین هم‌خطی (وابستگی میان ستون‌های پیش‌بین) را با مخدوش‌سازی یکی ندان: اگر دو پیش‌بین هم‌خط باشند، حذف یک مخدوش‌کنندهٔ مهم صرفاً برای پایین آوردن VIF می‌تواند برآورد ضریب اصلی را سوگیر کند، و هیچ ضریب شرطی‌ای به‌خودیِ خود رابطهٔ علّی را ثابت نمی‌کند.
 :::
 
 ## سنجش
@@ -1128,8 +1585,8 @@ type: "numeric"
 answer: 16
 tol: 0.000001
 tags: ["multiple-linear-regression"]
-prompt: "مدل با ۳ پیش‌بین، عرض از مبدأ و n=20؛ df باقیمانده؟"
-explain: "۲۰−۳−۱."
+prompt: "در یک مدل رگرسیون خطی چندمتغیره با $3$ پیش‌بین، عرض از مبدأ و $n = 20$ مشاهده، درجهٔ آزادی باقیمانده چند است؟"
+explain: "مدل دارای $p + 1 = 4$ پارامتر (عرض از مبدأ به‌اضافهٔ $3$ شیب) است، پس درجهٔ آزادی باقیمانده برابر $n - p - 1 = 20 - 3 - 1 = 16$ می‌شود."
 ```
 
 ```quiz
@@ -1137,166 +1594,220 @@ id: "st8-l05-q2"
 type: "tf"
 answer: false
 tags: ["multiple-linear-regression"]
-prompt: "اگر ستون‌های X وابسته خطی باشند، معکوس XᵀX همیشه وجود دارد."
-explain: "ماتریس تکین است."
+prompt: "اگر ستون‌های ماتریس طراحی $X$ وابسته خطی باشند، ماتریس $X^T X$ همچنان همیشه معکوس‌پذیر است و جواب OLS یکتا باقی می‌ماند."
+explain: "وقتی ستون‌های $X$ وابسته خطی باشند (هم‌خطی کامل)، رتبهٔ $X$ ناقص است و ماتریس $X^T X$ تکین و غیرقابل‌معکوس می‌شود."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ عامل تورم واریانس از روی $R_j^2$]
 ```quiz
 id: "st8-l05-q3"
 type: "numeric"
 answer: 5
 tol: 0.000001
 tags: ["multiple-linear-regression"]
-prompt: "اگر R_j²=0.8، VIF؟"
-explain: "۱/(۱−۰٫۸)."
+prompt: "اگر در رگرسیون یک پیش‌بین روی سایر پیش‌بین‌های مدل مقدار $R_j^2 = 0.8$ به‌دست آید، عامل تورم واریانس ($\\text{VIF}_j$) چقدر است؟"
+explain: "با جایگذاری در فرمول $\\text{VIF}_j = \\dfrac{1}{1 - R_j^2}$ داریم: $\\dfrac{1}{1 - 0.8} = \\dfrac{1}{0.2} = 5$."
 ```
 
 :::hint
-از رابطه VIF استفاده کن.
+از رابطهٔ $\text{VIF}_j = \dfrac{1}{1 - R_j^2}$ استفاده کن.
 :::
 :::hint
-مخرج ۰٫۲ است.
+ابتدا مخرج $1 - 0.8 = 0.2$ را محاسبه کن و سپس عکس آن را به‌دست بیاور.
 :::
 :::solution
-1. ۱−۰٫۸=۰٫۲.
-2. ۱/۰٫۲.
-3. VIF=5.
+1. مقدار $1 - R_j^2 = 1 - 0.8 = 0.2$ است.
+2. با تقسیم $1$ بر $0.2$ داریم $\text{VIF}_j = \dfrac{1}{0.2} = 5$.
+3. این عدد نشان می‌دهد واریانس برآورد این ضریب نسبت به حالت متعامد $5$ برابر شده است (یعنی خطای استاندارد حدود $\sqrt{5} \approx 2.24$ برابر).
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **ضریب چندمتغیره؟** تغییر برازش با ثابت نگه داشتن دیگر پیش‌بین‌ها.
-- **df؟** n−p−1.
-- **هم‌خطی کامل؟** ضرایب OLS یکتا نیستند.
+- مدل $y = X\beta + \epsilon$ با ستون‌های مستقل خطی و $n > p + 1$ جواب یکتای $\hat{\beta} = (X^T X)^{-1} X^T y$ و درجهٔ آزادی باقیماندهٔ $n - p - 1$ دارد (در کد با QR یا SVD حل کن).
+- هر ضریب چندمتغیره تغییر میانگین شرطی برازش‌شده با ثابت نگه داشتن سایر پیش‌بین‌های مدل را نشان می‌دهد، نه الزاماً اثر علّی.
+- $R^2$ تعدیل‌شده افزودن پیش‌بین‌های غیرضروری را جریمه می‌کند و $\text{VIF}_j = 1 / (1 - R_j^2)$ تورم عدم‌قطعیت ضریب بر اثر هم‌خطی را اندازه می‌گیرد.
 :::
 
 ```cards
-- {"id":"st8-l05-c1","kind":"why","q":"ضریب چندمتغیره؟","a":"تغییر برازش با ثابت نگه داشتن دیگر پیش‌بین‌ها."}
-- {"id":"st8-l05-c2","kind":"apply","q":"df؟","a":"n−p−1."}
-- {"id":"st8-l05-c3","kind":"apply","q":"هم‌خطی کامل؟","a":"ضرایب OLS یکتا نیستند."}
+- id: "st8-l05-c1"
+  kind: "why"
+  q: "چرا در پیاده‌سازی نرم‌افزاری رگرسیون چندمتغیره به‌جای معکوس مستقیم $X^T X$ از QR یا SVD استفاده می‌کنیم؟"
+  a: "چون تشکیل $X^T X$ عدد شرط ماتریس طراحی را به توان دو می‌رساند و در حضور هم‌خطی باعث افت شدید دقت عددی می‌شود؛ QR و SVD مستقیم روی $X$ پایدارترند."
+- id: "st8-l05-c2"
+  kind: "cloze"
+  q: "در مدل رگرسیون خطی با عرض از مبدأ، $p$ پیش‌بین و $n$ مشاهده، درجهٔ آزادی باقیمانده برابر {{$n - p - 1$}} است."
+- id: "st8-l05-c3"
+  kind: "apply"
+  q: "اگر دو ستون ماتریس طراحی دقیقاً مضرب هم باشند (هم‌خطی کامل)، چه اتفاقی برای ضرایب OLS می‌افتد؟"
+  a: "ماتریس $X^T X$ تکین و معکوس‌ناپذیر می‌شود و بی‌نهایت بردار ضریب مختلف دقیقاً یک برازش و یک SSE کمینه می‌سازند؛ پس ضرایب یکتا نیستند."
 ```
 
 @@@ en
 title: "Multiple linear regression"
-summary: "Express a multiple-predictor model with a design matrix. Interpret conditional coefficients and multicollinearity."
-objectives: ["Express a multiple-predictor model with a design matrix.","Interpret conditional coefficients and multicollinearity."]
+summary: "Formulate a multi-predictor model with a design matrix, interpret conditional slopes and adjusted R-squared, and diagnose multicollinearity with VIF."
+objectives:
+  - "Write a multiple linear regression model in matrix form and determine normal equations and residual degrees of freedom."
+  - "Interpret conditional coefficients, contrast raw and adjusted $R^2$, and explain why multicollinearity inflates coefficient uncertainty."
+  - "Compute the variance inflation factor (VIF) and separate collinearity from confounding and causation."
 @@@
 ## Predict
 
-Latency depends on both load and temperature. Does the simple load slope describe the association holding temperature fixed?
+Server latency depends on both CPU load and ambient temperature. When you include multiple predictors in a :term[multiple linear regression]{id=multiple-linear-regression} model, can adding a new predictor—even pure noise—ever lower training :term[R-squared]{id=r-squared}?
 
-:::predict
+:::predict[Can adding another predictor reduce training $R^2$?]
 ```quiz
 id: "st8-l05-p1"
-prompt: "Adding a predictor to OLS with an intercept reduces training R²."
-explain: "The model space expands and minimized SSE cannot increase."
+prompt: "Adding a new predictor to an ordinary least squares (OLS) model with an intercept can reduce the training $R^2$."
+explain: "Adding a column enlarges the model space, so the minimized sum of squared errors (SSE) can never increase and training $R^2$ cannot drop."
 ```
 
 :::reveal
-The model space expands and minimized SSE cannot increase.
+Giving :term[ordinary least squares]{id=ordinary-least-squares} (OLS) an extra column never takes away previous fits—at worst, it can set the new slope to zero and reproduce the old residual sum of squares. That is why raw training $R^2$ rewards bloat and must be paired with adjusted $R^2$ and evaluation on a held-out :term[test set]{id=test-set}.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Four synthetic orthogonal-design runs; fitted 10+2x+3z and residuals ±1. Horizontal axis is run number.
+:::intuition[Orthogonal fit versus collinear inflation]
+In a four-run synthetic orthogonal design with predictors $x$ and $z$, the fitted plane $\hat{y} = 10 + 2x + 3z$ tracks the observed outcomes $[6, 10, 8, 16]$ closely, producing fitted values $[5, 11, 9, 15]$ with residuals of exactly $\pm 1$. When predictors are orthogonal, each slope is cleanly identified; when predictors become nearly collinear, their individual contributions tangle together and standard errors explode.
 :::
 
 ```chart
 id: "st8-l05-s1"
 x: ["1","2","3","4"]
-series: [{"name":"Observed"},{"name":"Fitted"}]
-caption: "Four synthetic orthogonal-design runs; fitted 10+2x+3z and residuals ±1. Horizontal axis is run number."
-alt: "Four synthetic orthogonal-design runs; fitted 10+2x+3z and residuals ±1. Horizontal axis is run number."
+series:
+  - { name: "Observed" }
+  - { name: "Fitted" }
+caption: "Observed outcomes versus fitted values from $\\hat{y} = 10 + 2x + 3z$ across four orthogonal runs, leaving residuals of magnitude $1$ in every run."
+alt: "Grouped bar chart across runs 1 to 4 comparing observed values 6, 10, 8, and 16 against fitted values 5, 11, 9, and 15."
 ```
+
+To track :term[multicollinearity]{id=multicollinearity}, regress predictor $j$ on all remaining predictors to obtain $R_j^2$, then compute the :term[variance inflation factor]{id=variance-inflation-factor}: $\text{VIF}_j = \dfrac{1}{1 - R_j^2}$. Slide `rj` toward $0.9$ in the plot below to watch the curve shoot upward—from $2$ at $R_j^2 = 0.5$, to $5$ at $0.8$, to $10$ at $0.9$.
+
+:::stage
+```widget plot
+id: "st8-l05-w1"
+fns:
+  - { label: "Variance inflation factor (VIF)" }
+caption: "Move slider $R_j^2$ toward $0.9$ and watch $\\text{VIF} = 1/(1 - R_j^2)$ climb steeply as a predictor approaches a linear combination of the others."
+alt: "Steeply rising curve 1/(1-x) on [0, 0.92] with a movable slider point rj and a reference point at (0.8, 5)."
+```
+:::
+
+Compare raw $R^2$ against adjusted $R^2$ live: in an intercept model with $n =$ :num[20]{#nobs min=10 max=100 step=5} observations, $p =$ :num[3]{#npred min=1 max=8 step=1} predictors, and training $R^2 =$ :num[0.75]{#r2tr min=0.1 max=0.95 step=0.05}, residual degrees of freedom are $\text{df} =$ :out{e="nobs-npred-1" digits=0} and $R^2_{\text{adj}} =$ :out{e="1-(1-r2tr)*(nobs-1)/(nobs-npred-1)" digits=4}. Raise $p$ while holding $R^2$ fixed to watch $R^2_{\text{adj}}$ fall.
 
 ## Definition and method
 
-:::definition
-In $y=X\beta+\epsilon$, X contains an intercept column and p predictors. If n>p+1 and columns are linearly independent, normal equations $X^TX\hat\beta=X^Ty$ have a unique solution:
+:::definition[:term[Design matrix]{id=design-matrix}, normal equations, $R^2_{\text{adj}}$, and :term[VIF]{id=variance-inflation-factor}]
+A :term[multiple linear regression]{id=multiple-linear-regression} model with an intercept and $p$ predictors across $n$ observations takes matrix form:
 
-$$\hat\beta=(X^TX)^{-1}X^Ty.$$
+$$y = X\beta + \epsilon,$$
 
-This is analytical; implement with more stable QR or SVD rather than explicitly inverting. Each coefficient is fitted conditional mean change holding other predictors fixed, not necessarily causal. Under zero conditional mean, independent constant-variance errors, estimated error variance is $SSE/(n-p-1)$. Normal errors permit exact classical inference. $R^2_{adj}=1-(1-R^2)(n-1)/(n-p-1)$ for an intercept model and positive SST; unlike training R² it can decrease upon adding a variable. Exact collinearity removes uniqueness; severe collinearity raises coefficient uncertainty. $VIF_j=1/(1-R_j^2)$ uses R² from regressing predictor j on the others; heuristics are not automatic deletion rules.
+where $X$ is the $n \times (p + 1)$ design matrix (a column of ones plus $p$ predictor columns). When $n > p + 1$ and the columns of $X$ are linearly independent, the normal equations $X^T X \hat{\beta} = X^T y$ yield a unique OLS estimate:
+
+$$\hat{\beta} = (X^T X)^{-1} X^T y.$$
+
+- **Conditional slopes:** Each $\hat{\beta}_j$ represents the fitted change in conditional mean response per unit increase in predictor $j$ **holding all other predictors in the model fixed**—not automatically a causal effect.
+- **Residual degrees of freedom and error variance:** Under independent, zero-mean, constant-variance errors, :term[residual]{id=residual} :term[degrees of freedom]{id=degrees-of-freedom} equal $n - p - 1$ and the unbiased error variance estimate is $s^2 = \dfrac{SSE}{n - p - 1}$. Normal errors additionally yield exact classical $t$ and $F$ inference.
+- **Adjusted $R^2$ (for an intercept model with $SST > 0$):**
+  $$R^2_{\text{adj}} = 1 - (1 - R^2)\frac{n - 1}{n - p - 1},$$
+  which can decrease when an uninformative predictor is added.
+- **Collinearity and VIF:** Exact linear dependence destroys uniqueness because $X^T X$ is singular. Near-collinearity inflates coefficient standard errors, diagnosed by $\text{VIF}_j = \dfrac{1}{1 - R_j^2}$ where $R_j^2$ comes from regressing predictor $j$ on the remaining predictors.
 :::
+
+::::depth
+:::level[Intuitive]
+When two predictors nearly duplicate each other (say, temperature in Celsius and temperature in Fahrenheit plus slight sensor noise), the model can still predict $y$ well, yet many wildly different slope pairs yield nearly identical fitted planes. As a result, individual standard errors balloon and slopes can flip sign with minor data changes.
+:::
+:::level[Rigorous]
+The closed form $\hat{\beta} = (X^T X)^{-1} X^T y$ is convenient for algebra, but never invert $X^T X$ explicitly in numerical code: forming $X^T X$ squares the design matrix's condition number and degrades floating-point accuracy. Production software solves least squares via QR decomposition or SVD directly on $X$. Likewise, VIF cutoffs such as $5$ or $10$ are diagnostic prompts rather than automatic deletion rules—whether to keep, combine, or regularize predictors depends on whether your goal is coefficient inference or prediction.
+:::
+::::
 
 ## Worked example
 
-::::example
-| x | z | y |
+::::example[Hand OLS solution for a $2 \times 2$ orthogonal design]
+Fit $\hat{y} = \hat{\beta}_0 + \hat{\beta}_1 x + \hat{\beta}_2 z$ to the four synthetic runs below using the normal equations, and compute fitted values, residuals, $SSE$, and residual degrees of freedom.
+
+| $x$ | $z$ | $y$ |
 |---:|---:|---:|
-| −1 | −1 | 6 |
-| −1 | 1 | 10 |
-| 1 | −1 | 8 |
-| 1 | 1 | 16 |
+| $-1$ | $-1$ | $6$ |
+| $-1$ | $1$ | $10$ |
+| $1$ | $-1$ | $8$ |
+| $1$ | $1$ | $16$ |
 
 :::solution
-1. Intercept, x and z columns orthogonal with squared norms 4; XᵀX=4I.
-2. Xᵀy=[40,8,12]; coefficients [10,2,3].
-3. Fits [5,11,9,15], residuals [1,−1,−1,1], SSE=4 and df=1. Tiny sample cannot establish scientific conclusions.
+1. **Form $X^T X$:** The columns of $X$ are $\mathbf{1} = [1, 1, 1, 1]^T$, $x = [-1, -1, 1, 1]^T$, and $z = [-1, 1, -1, 1]^T$. Distinct columns have inner product zero and every column has squared norm $4$, so $X^T X = 4 I_3$ and $(X^T X)^{-1} = \dfrac{1}{4} I_3$.
+2. **Compute $X^T y$ and $\hat{\beta}$:** Taking dot products with $y = [6, 10, 8, 16]^T$:
+   $$X^T y = \begin{bmatrix} 6 + 10 + 8 + 16 \\ -6 - 10 + 8 + 16 \\ -6 + 10 - 8 + 16 \end{bmatrix} = \begin{bmatrix} 40 \\ 8 \\ 12 \end{bmatrix} \implies \hat{\beta} = \frac{1}{4}\begin{bmatrix} 40 \\ 8 \\ 12 \end{bmatrix} = \begin{bmatrix} 10 \\ 2 \\ 3 \end{bmatrix}.$$
+   The fitted plane is $\hat{y} = 10 + 2x + 3z$.
+3. **Fits, residuals, and $\text{df}$:** Plugging in the four rows gives fits $[5, 11, 9, 15]$ and residuals $y - \hat{y} = [1, -1, -1, 1]$. Thus $SSE = 1 + 1 + 1 + 1 = 4$ and $\text{df} = 4 - 2 - 1 = 1$. (A four-row toy table illustrates matrix mechanics only, never scientific conclusions.)
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-More predictors can worsen test performance. Do not equate collinearity with confounding; conditional coefficients need not be causal.
+:::pitfall[Overfitting with extra predictors, and conflating collinearity with confounding]
+Adding predictors raises training $R^2$ automatically, yet often degrades out-of-sample test performance. Nor should collinearity be equated with confounding: dropping an essential confounder solely to lower a VIF can severely bias the slope of interest, and conditional slopes never establish causality on their own.
 :::
 
 ## Check
 
 ```quiz
 id: "st8-l05-q1"
-prompt: "Model with 3 predictors, intercept, n=20; residual df?"
-explain: "20−3−1."
+prompt: "What are the residual degrees of freedom for a multiple linear regression model with $3$ predictors, an intercept, and $n = 20$ observations?"
+explain: "The model estimates $p + 1 = 4$ parameters (intercept plus three slopes), leaving $\\text{df} = n - p - 1 = 20 - 3 - 1 = 16$."
 ```
 
 ```quiz
 id: "st8-l05-q2"
-prompt: "If X columns are linearly dependent, inverse XᵀX always exists."
-explain: "It is singular."
+prompt: "If the columns of the design matrix $X$ are linearly dependent, the inverse $(X^T X)^{-1}$ still always exists and yields unique OLS coefficients."
+explain: "Linear dependence among columns makes $X$ rank-deficient and $X^T X$ singular, so its inverse does not exist and OLS slopes are non-unique."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing the variance inflation factor from $R_j^2$]
 ```quiz
 id: "st8-l05-q3"
-prompt: "If R_j²=0.8, VIF?"
-explain: "1/(1−0.8)."
+prompt: "If regressing predictor $j$ on all other predictors in an intercept model yields $R_j^2 = 0.8$, what is its variance inflation factor ($\\text{VIF}_j$)?"
+explain: "Substitute into $\\text{VIF}_j = \\dfrac{1}{1 - R_j^2} = \\dfrac{1}{1 - 0.8} = \\dfrac{1}{0.2} = 5$."
 ```
 
 :::hint
-Use the VIF formula.
+Start from the definition $\text{VIF}_j = \dfrac{1}{1 - R_j^2}$.
 :::
 :::hint
-Denominator is 0.2.
+Compute the denominator $1 - 0.8 = 0.2$, then take its reciprocal.
 :::
 :::solution
-1. 1−0.8=0.2.
-2. 1/0.2.
-3. VIF=5.
+1. Subtract from one: $1 - 0.8 = 0.2$.
+2. Invert: $\text{VIF}_j = \dfrac{1}{0.2} = 5$.
+3. This means the coefficient's sampling variance is five times larger than it would be under orthogonality (expanding its standard error by $\sqrt{5} \approx 2.24$).
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Multiple regression coefficient?** Fitted change holding other predictors fixed.
-- **df?** n−p−1.
-- **Exact collinearity?** OLS coefficients not unique.
+- With linearly independent columns and $n > p + 1$, $y = X\beta + \epsilon$ has unique OLS solution $\hat{\beta} = (X^T X)^{-1} X^T y$ and $n - p - 1$ residual degrees of freedom (solve via QR or SVD in code).
+- Each multiple-regression slope measures fitted change holding other included predictors fixed, never automatic causation.
+- Adjusted $R^2$ penalizes unhelpful predictors, while $\text{VIF}_j = 1 / (1 - R_j^2)$ quantifies variance inflation from multicollinearity.
 :::
 
 ```cards
-- {"id":"st8-l05-c1","q":"Multiple regression coefficient?","a":"Fitted change holding other predictors fixed."}
-- {"id":"st8-l05-c2","q":"df?","a":"n−p−1."}
-- {"id":"st8-l05-c3","q":"Exact collinearity?","a":"OLS coefficients not unique."}
+- id: "st8-l05-c1"
+  q: "Why do numerical implementations of OLS prefer QR decomposition or SVD over explicitly inverting $X^T X$?"
+  a: "Forming $X^T X$ squares the condition number of $X$ and magnifies floating-point roundoff under collinearity, whereas QR and SVD work directly on $X$ with far better stability."
+- id: "st8-l05-c2"
+  q: "In a multiple linear regression model with an intercept, $p$ predictors, and $n$ observations, the residual degrees of freedom equal {{$n - p - 1$}}."
+- id: "st8-l05-c3"
+  q: "What happens to OLS coefficients when two columns of the design matrix are exact scalar multiples of each other?"
+  a: "$X^T X$ becomes singular and non-invertible; infinitely many coefficient vectors produce the exact same fitted values and minimum SSE, so slopes are not unique."
 ```
 
 @@@ lesson
@@ -1309,69 +1820,157 @@ requires: ["type-errors-and-power","assumptions-and-reporting","multiple-linear-
 @@@
 @@@ fa
 title: "طراحی آزمایش و برنامه‌ریزی حجم نمونه"
-summary: "واحد آزمایش و تصادفی‌سازی، تکرار و بلوک‌بندی را مشخص کن. برآورد اولیه حجم نمونه را با فرض‌های صریح انجام بده."
-objectives: ["واحد آزمایش و تصادفی‌سازی، تکرار و بلوک‌بندی را مشخص کن.","برآورد اولیه حجم نمونه را با فرض‌های صریح انجام بده."]
+summary: "واحد آزمایش، تخصیص تصادفی، تکرار مستقل و بلوک‌بندی را درست تعریف کن و برآورد اولیهٔ حجم نمونه را با فرض‌های شفاف و کد پایتون راستی‌آزمایی کن."
+objectives:
+  - "واحد آزمایش، تخصیص تصادفی، تکرار مستقل، بلوک‌بندی و طرح عاملی را در مسائل واقعی از هم تفکیک کنی."
+  - "حجم نمونهٔ اولیه برای مقایسهٔ دو میانگین مستقل و تعدیل افت نمونه را با فرض‌های صریح محاسبه کنی."
+  - "محاسبات کلیدی فصل هشتم (کای‌دو، ANOVA و برنامه‌ریزی حجم نمونه) را در آزمایشگاه پایتون استاندارد بازتولید کنی."
 @@@
 ## پیش‌بینی
 
-برای مقایسه دو الگوریتم، ۱۰۰ ثبت از هرکدام داریم اما هر الگوریتم تنها روی یک دستگاه اجرا شده است. آیا اثر الگوریتم از دستگاه جداشدنی است؟
+برای مقایسهٔ سرعت دو الگوریتم، از هر الگوریتم $100$ بار زمان اجرا را ثبت می‌کنیم، اما الگوریتم اول فقط روی لپ‌تاپ $1$ و الگوریتم دوم فقط روی لپ‌تاپ $2$ اجرا شده است. آیا این $100$ ثبت روی هر دستگاه به‌معنای داشتن $100$ واحد آزمایشی مستقل است؟
 
-:::predict
+:::predict[آیا ۱۰۰ بار اندازه‌گیری یک واحد معادل ۱۰۰ واحد آزمایشی مستقل است؟]
 ```quiz
 id: "st8-l06-p1"
 type: "tf"
 answer: false
 tags: ["experimental-unit"]
-prompt: "صد تکرار ثبت روی یک واحد، صد واحد آزمایشی مستقل می‌سازد."
-explain: "تکرار ثبت با تکرار مستقل فرق دارد."
+prompt: "گرفتن صد ثبت تکراری روی یک دستگاه واحد، صد واحد آزمایشی مستقل برای مقایسهٔ دو الگوریتم ایجاد می‌کند."
+explain: "ثبت تکراری از یک واحد، فقط دقت اندازه‌گیری همان واحد را بالا می‌برد و با تکرار مستقل روی واحدهای متفاوت فرق دارد."
 ```
 
 :::reveal
-تکرار ثبت با تکرار مستقل فرق دارد.
+در این سناریو اثر الگوریتم کاملاً با اثر سخت‌افزارِ دو لپ‌تاپ در هم آمیخته است! حتی اگر یک میلیون بار روی همان دو لپ‌تاپ ثبت بگیری، باز هم فقط **دو واحد آزمایشی** داری و نمی‌توانی تفاوت الگوریتم را از تفاوت دو دستگاه جدا کنی. شناخت درست :term[واحد آزمایش]{id=experimental-unit} و :term[تکرار مستقل]{id=replication} ستون اصلی هر آزمایش معتبر است.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-طرح عاملی متوازن فرضی ۲×۲ با دو واحد مستقل در هر سلول؛ این فقط نمایش تخصیص است و کفایت توان را نشان نمی‌دهد.
+:::intuition[ساختار تخصیص متوازن و هزینهٔ تشخیص اثرهای کوچک]
+در یک :term[طرح عاملی]{id=factorial-design} $2 \times 2$ با دو عامل (مثلاً الگوریتم $A/B$ و بار کاری کم/زیاد)، چهار ترکیب ساخته می‌شود. نمودار زیر یک تخصیص متوازنِ فرضی با $2$ واحد مستقل در هر ترکیب را نشان می‌دهد؛ این نمودار فقط تقارن تخصیص را تصویر می‌کند و هرگز به‌معنای کافی بودن توان آماری نیست.
 :::
 
 ```chart
 id: "st8-l06-s1"
 kind: "bar"
 x: ["A/Low","A/High","B/Low","B/High"]
-series: [{"name":"واحد مستقل فرضی","values":[2,2,2,2]}]
-caption: "طرح عاملی متوازن فرضی ۲×۲ با دو واحد مستقل در هر سلول؛ این فقط نمایش تخصیص است و کفایت توان را نشان نمی‌دهد."
-alt: "طرح عاملی متوازن فرضی ۲×۲ با دو واحد مستقل در هر سلول؛ این فقط نمایش تخصیص است و کفایت توان را نشان نمی‌دهد."
+series:
+  - { name: "واحد مستقل فرضی", values: [2, 2, 2, 2] }
+y: { min: 0, max: 4, unit: "" }
+caption: "توزیع متوازن دو واحد مستقل در هر یک از چهار سلول طرح عاملی $2 \\times 2$؛ متوازن بودن طرح به‌تنهایی کفایت توان را تضمین نمی‌کند."
+alt: "نمودار میله‌ای چهار ستونه برای ترکیب‌های A/Low، A/High، B/Low و B/High که همه دارای ارتفاع ۲ هستند."
 ```
+
+چرا برنامه‌ریزی حجم نمونه پیش از شروع جمع‌آوری داده حیاتی است؟ در فرمول تقریبی مقایسهٔ دو میانگین مستقل در $\alpha = 0.05$ دوطرفه و :term[توان آماری]{id=statistical-power} $80\%$ ($z_{0.975} + z_{0.80} \approx 2.802$)، حجم نمونهٔ هر گروه به‌صورت معکوس با **مربع** حداقل تفاوت مهم ($\delta$) تغییر می‌کند: $n_{\text{each}} \approx 2\left(\dfrac{2.802\,\sigma}{\delta}\right)^2$. در نمودار تعاملی زیر، اسلایدر انحراف معیار `s` را عوض کن و ببین با نصف شدن $\delta$ (مثلاً از $4$ به $2$)، تعداد واحدهای مورد نیاز در هر گروه **چهار برابر** می‌شود!
+
+:::stage
+```widget plot
+id: "st8-l06-w1"
+fns:
+  - { f: "2*(2.802*s/x)^2", label: "حجم نمونهٔ هر گروه" }
+params:
+  s: [1, 6, 0.5, 4]
+x: [1, 5]
+y: [0, 160]
+points:
+  - [2, "2*(2.802*s/2)^2", "d=2"]
+caption: "اسلایدر انحراف معیار `s` را تغییر بده و ببین با کوچک شدن تفاوت هدف $x = \\delta$، تعداد واحد لازم در هر گروه به صورت معکوس-مربع اوج می‌گیرد."
+alt: "منحنی نزولی 2*(2.802*s/x)^2 روی بازه ۱ تا ۵ با اسلایدر انحراف معیار s از ۱ تا ۶ و نقطه مشخص‌شده در d=2."
+```
+:::
+
+با ماشین‌حساب برنامه‌ریزی زیر برای $\alpha = 0.05$ دوطرفه و توان $80\%$ ($z_{0.975} + z_{0.80} = 2.802$) سناریوهای مختلف را بسنج: اگر انحراف معیار $\sigma =$ :num[4]{#sig min=1 max=10 step=0.5} و حداقل تفاوت معنادار علمی $\delta =$ :num[2]{#del min=0.5 max=6 step=0.5} باشد، حجم نمونهٔ اولیه در هر گروه برابر $n_{\text{each}} =$ :out{e="ceil(2*(2.802*sig/del)^2)" digits=0} و مجموع کل واحدها (پیش از تعدیل افت) برابر :out{e="2*ceil(2*(2.802*sig/del)^2)" digits=0} خواهد بود.
 
 ## تعریف و روش
 
-:::definition
-واحد آزمایش کوچک‌ترین واحدی است که مداخله به طور مستقل به آن تخصیص می‌یابد. تصادفی‌سازی تخصیص برای کاهش مخدوش‌سازی نظام‌مند و استنباط مبتنی بر طرح است؛ نمونه‌گیری تصادفی هدف متفاوت تعمیم دارد. تکرار مستقل تغییرپذیری را برآورد می‌کند؛ ثبت تکراری وابستگی دارد. بلوک‌بندی واحدهای مشابه و تصادفی‌سازی درون بلوک می‌تواند تغییرپذیری مزاحم را کاهش دهد. عامل متغیر دستکاری‌شده و سطح مقدار آن است. طرح عاملی ۲×۲ چهار ترکیب دارد؛ اثر متقابل یعنی اثر یک عامل به سطح عامل دیگر بستگی دارد. پیشاپیش کمیت هدف، پیامد اصلی، حداقل اثر مهم، α، توان، داده مفقود و روش تحلیل را تعیین کن. برای مقایسه دو میانگین مستقل نرمال با σ مشترک معلوم، گروه‌های هم‌اندازه، تقریب برنامه‌ریزی آزمون z دوطرفه:
+:::definition[اصول سه‌گانهٔ طراحی آزمایش و تقریب حجم نمونه]
+- **:term[واحد آزمایش]{id=experimental-unit}:** کوچک‌ترین واحدی که مداخله به‌طور مستقل به آن تخصیص می‌یابد (مثلاً دستگاه، بیمار یا کلاس درس، نه تک‌تک ثبت‌های درون یک دستگاه).
+- **:term[تخصیص تصادفی]{id=random-assignment}:** نسبت دادن مداخله به واحدها با سازوکار تصادفی از پیش مشخص، برای کنترل مخدوش‌سازی نظام‌مند و پشتیبانی از استنباط علّی مبتنی بر طرح. (این مفهوم با :term[نمونه‌گیری تصادفی]{id=random-sampling} که هدفش تعمیم از نمونه به جامعه است تفاوت دارد.)
+- **:term[تکرار مستقل]{id=replication}:** اجرای شرایط آزمایش روی واحدهای مستقل تازه برای برآورد تغییرپذیری واقعی؛ در مقابل، ثبت‌های تکراری روی یک واحد :term[شبه‌تکرار]{id=pseudoreplication} است.
+- **:term[بلوک‌بندی]{id=blocking} (:en[blocking]):** دسته‌بندی واحدهای مشابه (مثلاً بر اساس روز آزمایش یا نوع سخت‌افزار) و سپس تخصیص تصادفی درون هر بلوک برای حذف تغییرپذیری مزاحم.
+- **عامل، سطح و :term[اثر متقابل]{id=interaction-effect}:** عامل متغیر دستکاری‌شده و سطح مقدار آن است؛ در :term[طرح عاملی]{id=factorial-design} $2 \times 2$، اثر متقابل یعنی اثر یک عامل به سطح عامل دیگر وابسته است.
 
-$$n_{\rm each}\approx\left\lceil2\left(\frac{(z_{1-\alpha/2}+z_{1-\beta})\sigma}{\delta}\right)^2\right\rceil.$$
+پیش از آغاز مطالعه (در چارچوب :term[پیش‌ثبت]{id=preregistration}) کمیت هدف، پیامد اصلی، حداقل اثر مهم، :term[سطح معناداری]{id=significance-level} $\alpha$، توان، راهبرد دادهٔ مفقود و روش تحلیل را ثبت کن. برای مقایسهٔ دو میانگین مستقل نرمال با $\sigma$ مشترک معلوم و گروه‌های هم‌اندازه، تقریب برنامه‌ریزی آزمون $z$ دوطرفه برابر است با:
 
-این تقریب بر اساس دم غالب تحت اثر هدف مثبت است؛ برای n نهایی از محاسبه توان دقیق دوطرفه یا روش متناسب با طرح استفاده کن. داده زوجی، خوشه‌ای، چند پیامد، افت نمونه و σ مجهول نیازمند محاسبه مناسب‌اند. طرح خوب جایگزین مجوز اخلاق، ایمنی یا رضایت آگاهانه در پژوهش انسانی نیست.
+$$n_{\text{each}} \approx \left\lceil 2 \left(\frac{(z_{1-\alpha/2} + z_{1-\beta})\,\sigma}{\delta}\right)^2 \right\rceil.$$
 :::
 
-## مثال حل‌شده
-
-::::example
-دو الگوریتم روی دستگاه‌های مستقل؛ هدف تفاوت ۲ ms، σ=4 ms، α=0.05 دوطرفه و توان ۰٫۸. zهای داده‌شده ۱٫۹۶ و ۰٫۸۴۲.
-
-:::solution
-1. تخصیص تصادفی دستگاه‌ها به دو گروه و ثبت پیامد اصلی؛ واحد دستگاه است.
-2. $2(2.802\times4/2)^2=62.809632$؛ برنامه اولیه ۶۳ دستگاه در هر گروه.
-3. در مجموع ۱۲۶ دستگاه قبل از افت؛ طراحی نهایی با توان دقیق، امکان‌پذیری و ساختار وابستگی بررسی می‌شود.
+::::depth
+:::level[شهودی]
+بلوک‌بندی را مانند مقایسهٔ دو کفش ورزشی تصور کن: اگر هر جفت را به گروه متفاوتی از دوندگان بدهی، تفاوت ذاتی سرعت دوندگان نویز بزرگی می‌سازد؛ اما اگر دوندگان را بر اساس رکورد قبلی در بلوک‌های هم‌سطح بگذاری (یا هر دونده هر دو کفش را با ترتیب تصادفی بیازماید)، بخش بزرگی از نویز مزاحم کنار می‌رود و همان تفاوت واقعی با واحدهای بسیار کمتر آشکار می‌شود.
+:::
+:::level[دقیق]
+فرمول $n_{\text{each}}$ بالا بر پایهٔ دم غالب آزمون $z$ تحت اثر هدف مثبت $\delta > 0$ و $\sigma$ معلوم ساخته شده است؛ برای عدد نهایی، به‌ویژه وقتی $\sigma$ مجهول و حجم نمونه متوسط است، از محاسبهٔ دقیق توان توزیع $t$ نامرکزی یا شبیه‌سازی متناسب با طرح استفاده کن. همچنین طرح‌های زوجی، خوشه‌ای، چندپیامدی و افت نمونه (:en[attrition]) نیازمند فرمول یا تعدیل ویژه هستند. در نهایت به یاد داشته باش که حتی دقیق‌ترین طراحی آماری هرگز جایگزین مجوز اخلاق پژوهش، ایمنی و رضایت آگاهانه در مطالعات انسانی نیست.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[برنامه‌ریزی حجم نمونه برای مقایسهٔ دو الگوریتم روی دستگاه‌های مستقل]
+می‌خواهیم دو الگوریتم را روی دستگاه‌های مستقل مقایسه کنیم. حداقل تفاوت مهم علمی $\delta = 2\;\text{ms}$، انحراف معیار برآوردی $\sigma = 4\;\text{ms}$، سطح معناداری دوطرفه $\alpha = 0.05$ ($z_{0.975} \approx 1.96$) و توان هدف $0.80$ ($z_{0.80} \approx 0.842$) است. حجم نمونهٔ اولیهٔ هر گروه و مجموع کل را حساب کن.
+
+:::solution
+1. **تعریف واحد و تخصیص:** واحد آزمایش «دستگاه» است؛ دستگاه‌ها را با تخصیص تصادفی به دو گروه مساوی تقسیم و پیامد اصلی (میانگین تأخیر هر دستگاه) را ثبت می‌کنیم.
+2. **جایگذاری در تقریب برنامه‌ریزی:** مجموع دو نمرهٔ استاندارد برابر $1.96 + 0.842 = 2.802$ و نسبت $\dfrac{\sigma}{\delta} = \dfrac{4}{2} = 2$ است. پس:
+   $$n_{\text{each}} \approx \left\lceil 2(2.802 \times 2)^2 \right\rceil = \lceil 62.809632 \rceil = 63.$$
+3. **جمع‌بندی پیش از افت:** پیش از در نظر گرفتن افت احتمالی دستگاه‌ها، به $63$ دستگاه در هر گروه و مجموعاً $126$ دستگاه نیاز داریم؛ عدد نهایی با محاسبهٔ دقیق توان $t$، امکان‌پذیری بودجه و ساختار وابستگی بازبینی می‌شود.
+:::
+::::
+
+برای جمع‌بندی عملی فصل هشتم، آزمایشگاه پایتون زیر همهٔ محاسبات کلیدی این فصل—کای‌دو برازش، کای‌دو استقلال و V کرامر، ANOVA یک‌طرفه و برنامه‌ریزی حجم نمونه با تعدیل افت—را تنها با کتابخانهٔ استاندارد بازتولید می‌کند. آن را اجرا کن و ببین مقادیر دقیقاً با حل‌های دستی مطابقت دارند:
+
+```pylab
+id: "st8-l06-py1"
+title: "راستی‌آزمایی محاسبات فصل هشتم با پایتون"
+caption: "بازتولید آمارهٔ کای‌دو برازش، استقلال و V کرامر، ANOVA یک‌طرفه و حجم نمونهٔ دوگروهی با تعدیل افت ۱۰ درصدی."
+timeout: 5
+code: |
+  import math
+
+  # 1. Chi-square goodness of fit (df = 2)
+  obs, exp = [18, 22, 20], [20, 20, 20]
+  x2_gof = sum((o - e) ** 2 / e for o, e in zip(obs, exp))
+  p_gof = math.exp(-x2_gof / 2)
+  print(f"GOF: X^2={x2_gof:.4f}, p(df=2)={p_gof:.5f}")
+
+  # 2. 2x2 independence and Cramer's V
+  table = [[30, 10], [20, 40]]
+  row_t = [sum(r) for r in table]
+  col_t = [sum(table[i][j] for i in range(2)) for j in range(2)]
+  n_tot = sum(row_t)
+  x2_ind = sum(
+      (table[i][j] - row_t[i] * col_t[j] / n_tot) ** 2 / (row_t[i] * col_t[j] / n_tot)
+      for i in range(2) for j in range(2)
+  )
+  cramer_v = math.sqrt(x2_ind / n_tot)
+  print(f"Indep: X^2={x2_ind:.4f}, V={cramer_v:.4f}")
+
+  # 3. One-way ANOVA
+  groups = [[2, 3, 4], [4, 5, 6], [6, 7, 8]]
+  all_y = [y for g in groups for y in g]
+  grand = sum(all_y) / len(all_y)
+  ssb = sum(len(g) * (sum(g) / len(g) - grand) ** 2 for g in groups)
+  ssw = sum((y - sum(g) / len(g)) ** 2 for g in groups for y in g)
+  msb, msw = ssb / (len(groups) - 1), ssw / (len(all_y) - len(groups))
+  f_stat, eta2 = msb / msw, ssb / (ssb + ssw)
+  print(f"ANOVA: SSB={ssb:.1f}, SSW={ssw:.1f}, F={f_stat:.2f}, eta^2={eta2:.2f}")
+
+  # 4. Two-sample z planning and 10% attrition adjustment
+  n_each = math.ceil(2 * ((1.96 + 0.842) * 4 / 2) ** 2)
+  n_recruit = math.ceil(n_each / 0.9)
+  print(f"Design: n_each={n_each}, total={2 * n_each}, recruit_each={n_recruit}")
+output: |
+  GOF: X^2=0.4000, p(df=2)=0.81873
+  Indep: X^2=16.6667, V=0.4082
+  ANOVA: SSB=24.0, SSW=6.0, F=12.00, eta^2=0.80
+  Design: n_each=63, total=126, recruit_each=70
+```
+
 ## دام رایج
 
-:::pitfall
-اندازه اثر همان مطالعه کوچک را به عنوان اثر قطعی برای مطالعه آینده استفاده نکن. کمیت علمی مهم را مستقل از مطلوب بودن p تعریف کن.
+:::pitfall[تکیهٔ خام به اندازهٔ اثر مطالعهٔ مقدماتی کوچک]
+هرگز اندازهٔ اثر مشاهده‌شده در یک مطالعهٔ آزمایشی کوچک (:en[pilot study]) را به‌عنوان اثر قطعی برای تعیین حجم نمونهٔ مطالعهٔ اصلی نگذار؛ برآوردهای نمونه‌های کوچک بسیار پرنوسان‌اند و اغلب بیش‌برآورد می‌شوند که باعث کم‌توان شدن مطالعهٔ اصلی می‌شود. حداقل تفاوت مهم $\delta$ را بر مبنای ارزش علمی یا مهندسی و مستقل از مطلوب بودن مقدار $p$ تعیین کن.
 :::
 
 ## سنجش
@@ -1381,9 +1980,9 @@ id: "st8-l06-q1"
 type: "mcq"
 answer: 0
 tags: ["experimental-unit"]
-prompt: "دو الگوریتم روی همان افراد با ترتیب تصادفی و کنترل اثر دوره؛ طرح پایه؟"
-choices: ["زوجی","مستقل","بدون تکرار"]
-explain: "هر فرد دو وضعیت دارد."
+prompt: "اگر هر دو الگوریتم روی همان افراد با ترتیب تصادفی و کنترل اثر دوره اجرا شوند، ساختار پایهٔ این طرح کدام است؟"
+choices: ["طرح زوجی", "طرح گروه‌های مستقل", "طرح بدون تکرار"]
+explain: "چون هر فرد هر دو وضعیت را تجربه می‌کند، مشاهدات به‌صورت زوجی به همان واحد متصل‌اند و تفاوت درون‌فردی تحلیل می‌شود."
 ```
 
 ```quiz
@@ -1392,161 +1991,245 @@ type: "numeric"
 answer: 24
 tol: 0.000001
 tags: ["experimental-unit"]
-prompt: "طرح ۲×۳ با ۴ واحد مستقل در هر ترکیب؛ تعداد کل؟"
-explain: "۲×۳×۴."
+prompt: "در یک طرح عاملی کامل $2 \\times 3$ که برای هر ترکیب سطح دقیقاً $4$ واحد آزمایشی مستقل تخصیص می‌دهیم، تعداد کل واحدهای مورد نیاز چند است؟"
+explain: "طرح $2 \\times 3$ دارای $6$ ترکیب (سلول) است و با $4$ واحد در هر سلول، در کل به $2 \\times 3 \\times 4 = 24$ واحد نیاز داریم."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[تعدیل حجم نمونه برای جبران افت احتمالی]
 ```quiz
 id: "st8-l06-q3"
 type: "numeric"
 answer: 70
 tol: 0.000001
 tags: ["experimental-unit"]
-prompt: "برای ۶۳ واحد قابل تحلیل در هر گروه و افت مورد انتظار ۱۰٪، تعداد جذب هر گروه با گرد به بالا؟"
-explain: "ceil(63/0.9)=70؛ تضمین نیست."
+prompt: "اگر برای هر گروه به $63$ واحد قابل تحلیل نیاز داشته باشی و انتظار افت $10\\%$ وجود داشته باشد، تعداد جذب اولیه در هر گروه با گرد کردن به بالا چقدر است؟"
+explain: "با نرخ ماندگاری $0.90$، برای رسیدن به $63$ واحد قابل تحلیل باید $\\lceil 63 / 0.9 \\rceil = 70$ واحد جذب کنی (این محاسبه برنامه‌ریزی اولیه است، نه تضمین قطعی)."
 ```
 
 :::hint
-نسبت ماندگاری ۰٫۹ است.
+وقتی افت مورد انتظار $10\%$ است، نسبت ماندگاری برابر $1 - 0.10 = 0.90$ می‌شود.
 :::
 :::hint
-حجم قابل تحلیل را بر آن تقسیم کن.
+تعداد واحد قابل تحلیل مورد نیاز ($63$) را بر نسبت ماندگاری ($0.9$) تقسیم کن و به بالا گرد کن.
 :::
 :::solution
-1. ماندگاری ۹۰٪.
-2. ۶۳/۰٫۹=۷۰.
-3. ۷۰ در هر گروه به عنوان برنامه اولیه.
+1. با افت $10\%$، انتظار داریم $90\%$ واحدهای جذب‌شده تا پایان قابل تحلیل بمانند.
+2. تقسیم حجم هدف بر نرخ ماندگاری می‌دهد: $\dfrac{63}{0.9} = 70$.
+3. بنابراین به‌عنوان برنامهٔ اولیه، $70$ واحد در هر گروه جذب می‌کنیم (با این آگاهی که نرخ افت واقعی ممکن است متفاوت از $10\%$ باشد و سازوکار افت نیز باید پایش شود).
 :::
 ::::
 
 ## جمع‌بندی
 
+```conceptmap
+nodes:
+  - { id: gof, label: "کای‌دو برازش (شمارش و انتظار)" }
+  - { id: indep, label: "کای‌دو استقلال و V کرامر" }
+  - { id: anova, label: "تحلیل واریانس یک‌طرفه (F و اتا مربع)" }
+  - { id: ranks, label: "آزمون‌های رتبه‌ای (U، H، ویلکاکسون)" }
+  - { id: mlr, label: "رگرسیون خطی چندمتغیره و VIF" }
+  - { id: doe, label: "طراحی آزمایش و برنامه‌ریزی حجم نمونه" }
+edges:
+  - [gof, indep]
+  - [anova, ranks]
+  - [anova, mlr]
+  - [mlr, doe]
+  - [indep, doe]
+```
+
 :::summary
-- **واحد آزمایش؟** واحد تخصیص مستقل مداخله.
-- **بلوک‌بندی؟** کنترل تغییرپذیری مزاحم با گروه‌های مشابه.
-- **تکرار مستقل؟** واحد تازه، نه ثبت دوباره همان واحد.
+- واحد آزمایش کوچک‌ترین واحدی است که مداخله مستقل به آن تخصیص می‌یابد؛ تکرار مستقل روی واحدهای تازه تغییرپذیری را برآورد می‌کند و بلوک‌بندی نویز مزاحم را مهار می‌کند.
+- تخصیص تصادفی از استنباط علّی مبتنی بر طرح پشتیبانی می‌کند، در حالی که نمونه‌گیری تصادفی برای تعمیم به جامعهٔ هدف است.
+- برنامه‌ریزی حجم نمونه باید پیشاپیش و بر پایهٔ حداقل اثر علمی مهم، $\alpha$، توان و تعدیل واقع‌بینانهٔ افت انجام شود و با کد استاندارد قابل بازتولید باشد.
 :::
 
 ```cards
-- {"id":"st8-l06-c1","kind":"why","q":"واحد آزمایش؟","a":"واحد تخصیص مستقل مداخله."}
-- {"id":"st8-l06-c2","kind":"apply","q":"بلوک‌بندی؟","a":"کنترل تغییرپذیری مزاحم با گروه‌های مشابه."}
-- {"id":"st8-l06-c3","kind":"apply","q":"تکرار مستقل؟","a":"واحد تازه، نه ثبت دوباره همان واحد."}
+- id: "st8-l06-c1"
+  kind: "why"
+  q: "تفاوت کلیدی «تخصیص تصادفی» با «نمونه‌گیری تصادفی» در یک پژوهش تجربی چیست؟"
+  a: "تخصیص تصادفی واحدهای موجود را به‌صورت تصادفی به مداخله‌ها نسبت می‌دهد تا مخدوش‌سازی کنترل شود (استنباط علّی)، اما نمونه‌گیری تصادفی واحدها را از جامعه انتخاب می‌کند تا تعمیم‌پذیری ممکن شود."
+- id: "st8-l06-c2"
+  kind: "cloze"
+  q: "اگر حداقل تفاوت هدف $\\delta$ در برنامه‌ریزی دوگروهی نصف شود و بقیهٔ فرض‌ها ثابت بمانند، حجم نمونهٔ مورد نیاز در هر گروه {{چهار}} برابر می‌شود."
+- id: "st8-l06-c3"
+  kind: "apply"
+  q: "چرا در یک مطالعهٔ انسانی یا مهندسی، ثبت $50$ اندازه‌گیری از یک دستگاه نمی‌تواند جایگزین $50$ دستگاه مستقل شود؟"
+  a: "چون ثبت‌های یک دستگاه به هم وابسته‌اند و تغییرپذیری میان دستگاه‌ها را نشان نمی‌دهند؛ مستقل شمردن آن‌ها شبه‌تکرار است و خطای نوع اول را متورم می‌کند."
 ```
 
 @@@ en
 title: "Experimental design and sample-size planning"
-summary: "Identify experimental unit, randomization, replication and blocking. Plan preliminary sample size with explicit assumptions."
-objectives: ["Identify experimental unit, randomization, replication and blocking.","Plan preliminary sample size with explicit assumptions."]
+summary: "Identify experimental units, random assignment, independent replication, and blocking, and verify preliminary sample-size plans with runnable Python."
+objectives:
+  - "Distinguish experimental units, random assignment, independent replication, blocking, and factorial designs in applied studies."
+  - "Compute preliminary two-sample sizes and attrition-adjusted recruitment targets under explicit assumptions."
+  - "Reproduce Chapter 8's core chi-square, ANOVA, and sample-size calculations in standard-library Python."
 @@@
 ## Predict
 
-To compare two algorithms, we have 100 records each, but each algorithm ran on only one device. Can algorithm effects be separated from device effects?
+To compare the speed of two algorithms, you record $100$ runtimes for each—but Algorithm 1 runs exclusively on Laptop 1 and Algorithm 2 exclusively on Laptop 2. Do those $100$ logs per laptop give you $100$ independent experimental units per group?
 
-:::predict
+:::predict[Do 100 repeated measurements on one device equal 100 independent units?]
 ```quiz
 id: "st8-l06-p1"
-prompt: "One hundred repeated records on one unit create one hundred independent experimental units."
-explain: "Repeated measurement differs from independent replication."
+prompt: "Collecting one hundred repeated measurements on a single device creates one hundred independent experimental units for comparing two algorithms."
+explain: "Repeated records on one unit refine the measurement of that unit alone; they differ fundamentally from independent replication across separate units."
 ```
 
 :::reveal
-Repeated measurement differs from independent replication.
+Here the algorithm effect is completely confounded with the hardware difference between the two laptops. Even a million logs per machine still leave only **two experimental units**, making it impossible to separate software speed from hardware quirks. Sound experiments rest on identifying the true :term[experimental unit]{id=experimental-unit} and ensuring :term[independent replication]{id=replication}.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Hypothetical balanced 2×2 design with two independent units per cell; allocation illustration only, not adequate-power evidence.
+:::intuition[Balanced allocation versus statistical power]
+A $2 \times 2$ :term[factorial design]{id=factorial-design} crossing two factors (say, algorithm $A/B$ and workload low/high) creates four cells. The bar chart below shows a hypothetical balanced allocation of $2$ independent units per cell; balance clarifies structure, yet never proves that sample size or power is adequate.
 :::
 
 ```chart
 id: "st8-l06-s1"
 x: ["A/Low","A/High","B/Low","B/High"]
-series: [{"name":"Hypothetical independent units"}]
-caption: "Hypothetical balanced 2×2 design with two independent units per cell; allocation illustration only, not adequate-power evidence."
-alt: "Hypothetical balanced 2×2 design with two independent units per cell; allocation illustration only, not adequate-power evidence."
+series:
+  - { name: "Hypothetical independent units" }
+caption: "Balanced allocation of two independent units across each of the four $2 \\times 2$ factorial cells; balance illustrates design symmetry rather than sufficient power."
+alt: "Four-bar chart for factorial cells A/Low, A/High, B/Low, and B/High, each standing at height 2."
 ```
+
+Why plan sample size before touching the data? In the two-sided $\alpha = 0.05$, $80\%$ :term[statistical power]{id=statistical-power} planning approximation ($z_{0.975} + z_{0.80} \approx 2.802$), required group size scales inversely with the **square** of the target difference $\delta$: $n_{\text{each}} \approx 2\left(\dfrac{2.802\,\sigma}{\delta}\right)^2$. Slide standard deviation `s` in the plot below and notice how halving $\delta$ (from $4$ to $2$) quadruples the units needed per group.
+
+:::stage
+```widget plot
+id: "st8-l06-w1"
+fns:
+  - { label: "Required units per group" }
+caption: "Adjust standard deviation `s` and watch required group size climb rapidly as an inverse square when the target difference $x = \\delta$ shrinks."
+alt: "Decreasing inverse-square curve 2*(2.802*s/x)^2 on [1, 5] with standard-deviation slider s from 1 to 6 and a marked point at d = 2."
+```
+:::
+
+Test planning scenarios directly at two-sided $\alpha = 0.05$ and $80\%$ power ($z_{0.975} + z_{0.80} = 2.802$): with $\sigma =$ :num[4]{#sig min=1 max=10 step=0.5} and minimum meaningful difference $\delta =$ :num[2]{#del min=0.5 max=6 step=0.5}, preliminary group size is $n_{\text{each}} =$ :out{e="ceil(2*(2.802*sig/del)^2)" digits=0} and total units before attrition are :out{e="2*ceil(2*(2.802*sig/del)^2)" digits=0}.
 
 ## Definition and method
 
-:::definition
-The experimental unit is the smallest independently assigned intervention unit. Random assignment reduces systematic confounding and supports design-based inference; random sampling instead targets generalization. Independent replication estimates variation; repeated records are dependent. Blocking similar units and randomizing within blocks can reduce nuisance variation. A factor is manipulated and its level is a value. A 2×2 factorial has four combinations; interaction means one factor's effect depends on the other's level. Prespecify estimand, primary endpoint, meaningful effect, α, power, missingness and analysis. For two independent normal means with common known σ, equal group sizes, approximate two-sided z-test planning:
+:::definition[Core principles of experimental design and sample-size planning]
+- **:term[Experimental unit]{id=experimental-unit}:** the smallest unit to which an intervention is independently assigned (e.g., device, patient, or classroom—never individual repeated logs inside one device).
+- **:term[Random assignment]{id=random-assignment}:** allocating interventions by a prespecified random mechanism to control systematic confounding and support design-based causal inference. (Contrast with :term[random sampling]{id=random-sampling}, which targets population generalization.)
+- **:term[Independent replication]{id=replication}:** applying conditions to fresh independent units to estimate true unit-to-unit variability, avoiding :term[pseudoreplication]{id=pseudoreplication}.
+- **:term[Blocking]{id=blocking}:** grouping similar units (by test day, hardware batch, or baseline level) and randomizing within each block to strip out nuisance variation.
+- **Factor, level, and :term[interaction]{id=interaction-effect}:** a factor is a manipulated variable and a level is one of its settings; in a $2 \times 2$ :term[factorial design]{id=factorial-design}, interaction means one factor's effect shifts across levels of the other.
 
-$$n_{\rm each}\approx\left\lceil2\left(\frac{(z_{1-\alpha/2}+z_{1-\beta})\sigma}{\delta}\right)^2\right\rceil.$$
+Before collecting data (ideally via :term[preregistration]{id=preregistration}), specify the estimand, primary endpoint, minimum meaningful effect $\delta$, :term[significance level]{id=significance-level} $\alpha$, power, missing-data strategy, and analysis plan. For two independent normal means with equal group sizes and known common $\sigma$, the two-sided $z$-test planning approximation is:
 
-This approximation uses the dominant tail under a positive target effect; use exact two-sided power or design-appropriate calculation for final n. Pairing, clusters, multiple outcomes, attrition and unknown σ require appropriate calculations. Good design does not replace ethical approval, safety or informed consent in human research.
+$$n_{\text{each}} \approx \left\lceil 2 \left(\frac{(z_{1-\alpha/2} + z_{1-\beta})\,\sigma}{\delta}\right)^2 \right\rceil.$$
 :::
 
-## Worked example
-
-::::example
-Two algorithms on independent devices; target difference 2 ms, σ=4 ms, two-sided α=0.05 and power 0.8. Supplied z values 1.96 and 0.842.
-
-:::solution
-1. Randomly assign devices to two groups and measure primary endpoint; device is the unit.
-2. $2(2.802\times4/2)^2=62.809632$; preliminary 63 devices per group.
-3. 126 total before attrition; finalize using exact power, feasibility and dependence structure.
+::::depth
+:::level[Intuitive]
+Picture comparing two running shoes: assigning each shoe to a different crowd of runners lets huge differences in baseline fitness drown out the shoe effect. Grouping runners into matched speed blocks—or having every runner test both shoes in randomized order—removes baseline noise so the real difference shows up with far fewer participants.
+:::
+:::level[Rigorous]
+The $n_{\text{each}}$ formula above relies on the dominant tail of a two-sided $z$-test with positive target $\delta > 0$ and known $\sigma$. For final study plans—especially with unknown $\sigma$ or modest $n$—use exact noncentral-$t$ power calculations or design-matched simulation. Paired, clustered, multi-endpoint, and high-attrition studies require dedicated adjustments. Finally, statistical rigor never substitutes for ethics review, safety oversight, or informed consent in human research.
 :::
 ::::
 
+## Worked example
+
+::::example[Sizing a two-algorithm benchmark on independent devices]
+You plan to compare two algorithms across independent devices to detect a meaningful latency difference of $\delta = 2\;\text{ms}$, assuming $\sigma = 4\;\text{ms}$, two-sided $\alpha = 0.05$ ($z_{0.975} \approx 1.96$), and $80\%$ power ($z_{0.80} \approx 0.842$). Compute the preliminary group size and total device count.
+
+:::solution
+1. **Define unit and assignment:** The device is the experimental unit. Assign devices randomly to the two algorithms and record each device's primary latency endpoint.
+2. **Apply the planning formula:** Here $z_{0.975} + z_{0.80} = 2.802$ and $\dfrac{\sigma}{\delta} = \dfrac{4}{2} = 2$, yielding:
+   $$n_{\text{each}} \approx \left\lceil 2(2.802 \times 2)^2 \right\rceil = \lceil 62.809632 \rceil = 63.$$
+3. **Summarize before attrition:** Preliminary planning calls for $63$ devices per group ($126$ total) before accounting for attrition; finalize with exact $t$-power, budget feasibility, and any clustering or dependence checks.
+:::
+::::
+
+Run the standard-library Python lab below to reproduce all four signature calculations from Chapter 8—chi-square goodness of fit, $2 \times 2$ independence with Cramér's $V$, one-way ANOVA, and attrition-adjusted sample-size planning:
+
+```pylab
+id: "st8-l06-py1"
+title: "Verify Chapter 8 inference and design calculations in Python"
+caption: "Reproduces chi-square goodness of fit, 2x2 independence with Cramér's V, one-way ANOVA, and two-sample planning with 10% attrition adjustment."
+```
+
 ## Pitfall
 
-:::pitfall
-Do not treat a small pilot's observed effect as the certain future effect. Define a scientifically meaningful quantity independently of desired p.
+:::pitfall[Treating a tiny pilot's observed effect as guaranteed truth]
+Do not plug an observed effect from a small pilot study straight into a sample-size formula as if it were exact; small-sample estimates are noisy and often inflated, leading to underpowered follow-up studies. Anchor $\delta$ to a scientifically or operationally meaningful magnitude independent of chasing a convenient p-value.
 :::
 
 ## Check
 
 ```quiz
 id: "st8-l06-q1"
-prompt: "Two algorithms on the same people with randomized order and period control; basic design?"
-choices: ["Paired","Independent","No replication"]
-explain: "Each participant has both conditions."
+prompt: "When two algorithms are tested on the same participants in randomized order with period control, what is the basic study design?"
+choices: ["Paired", "Independent", "No replication"]
+explain: "Because each participant experiences both conditions, observations are linked within each individual and analyzed as paired differences."
 ```
 
 ```quiz
 id: "st8-l06-q2"
-prompt: "2×3 factorial with 4 independent units per combination; total?"
-explain: "2×3×4."
+prompt: "In a full $2 \\times 3$ factorial design allocating $4$ independent experimental units to every level combination, how many total units are required?"
+explain: "A $2 \\times 3$ design contains $6$ cells; assigning $4$ units to each gives $2 \\times 3 \\times 4 = 24$ total units."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Adjusting recruitment for expected attrition]
 ```quiz
 id: "st8-l06-q3"
-prompt: "For 63 analyzable units per group and expected 10% attrition, recruitment per group rounded up?"
-explain: "ceil(63/0.9)=70; not a guarantee."
+prompt: "If you need $63$ analyzable units per group and anticipate $10\\%$ attrition, how many units per group should you recruit (rounded up)?"
+explain: "With a $0.90$ retention fraction, recruiting $\\lceil 63 / 0.9 \\rceil = 70$ units per group targets $63$ analyzable units (as a planning estimate, not a guarantee)."
 ```
 
 :::hint
-Retention fraction is 0.9.
+An expected $10\%$ dropout rate corresponds to a retention fraction of $1 - 0.10 = 0.90$.
 :::
 :::hint
-Divide analyzable target by retention.
+Divide the analyzable target ($63$) by the retention fraction ($0.9$) and round up to a whole unit.
 :::
 :::solution
-1. 90% retention.
-2. 63/0.9=70.
-3. 70 per group for preliminary planning.
+1. With $10\%$ attrition, expected retention is $90\%$ ($0.9$).
+2. Dividing gives $\dfrac{63}{0.9} = 70$.
+3. Plan to recruit $70$ units per group initially, while remembering that realized attrition can vary and differential dropout must be monitored.
 :::
 ::::
 
 ## Summary
 
+```conceptmap
+nodes:
+  - { id: gof, label: "Chi-square goodness of fit" }
+  - { id: indep, label: "Chi-square independence & Cramér's V" }
+  - { id: anova, label: "One-way ANOVA (F & eta squared)" }
+  - { id: ranks, label: "Rank-based tests (U, H, Wilcoxon)" }
+  - { id: mlr, label: "Multiple linear regression & VIF" }
+  - { id: doe, label: "Experimental design & sample-size planning" }
+edges:
+  - [gof, indep]
+  - [anova, ranks]
+  - [anova, mlr]
+  - [mlr, doe]
+  - [indep, doe]
+```
+
 :::summary
-- **Experimental unit?** Independently assigned intervention unit.
-- **Blocking?** Control nuisance variation with similar groups.
-- **Independent replication?** New unit, not another record from same unit.
+- The experimental unit is the smallest independently assigned unit; independent replication estimates true variability and blocking controls nuisance noise.
+- Random assignment supports design-based causal inference, whereas random sampling supports population generalization.
+- Plan sample size beforehand around a meaningful effect $\delta$, $\alpha$, power, and realistic attrition—and verify calculations reproducibly in code.
 :::
 
 ```cards
-- {"id":"st8-l06-c1","q":"Experimental unit?","a":"Independently assigned intervention unit."}
-- {"id":"st8-l06-c2","q":"Blocking?","a":"Control nuisance variation with similar groups."}
-- {"id":"st8-l06-c3","q":"Independent replication?","a":"New unit, not another record from same unit."}
+- id: "st8-l06-c1"
+  q: "How does random assignment differ from random sampling in an empirical study?"
+  a: "Random assignment allocates interventions randomly across available units to limit confounding (causal validity), whereas random sampling selects units from a target population to support generalization."
+- id: "st8-l06-c2"
+  q: "If the target difference $\\delta$ in two-sample planning is cut in half while $\\sigma$, $\\alpha$, and power stay fixed, the required sample size per group increases by a factor of {{four}}."
+- id: "st8-l06-c3"
+  q: "Why can $50$ repeated measurements from one device not replace $50$ independent devices?"
+  a: "Records from a single device are dependent and hide device-to-device variation; treating them as independent is pseudoreplication and inflates false positives."
 ```
-

@@ -9,11 +9,11 @@ source_ref: "R base and stats documentation"
 @@@
 @@@ fa
 title: "آزمایشگاه آمار با R"
-summary: "تحلیل داده با R پایه، از خلاصه‌سازی تا آزمون t، ANOVA و ارزیابی رگرسیون."
+summary: "تحلیل داده با R پایه، از بررسی ساختار و آمار توصیفی تا آزمون‌های t، جدول توافقی، ANOVA و ارزیابی رگرسیون."
 @@@
 @@@ en
 title: "Statistics laboratory with R"
-summary: "Base R descriptives, t tests, ANOVA and regression evaluation on the shared examples."
+summary: "Base R workflows on the shared course datasets, from data checks and descriptives to t tests, contingency tables, ANOVA, and held-out regression evaluation."
 @@@
 @@@ lesson
 slug: "r-statistical-data-checks"
@@ -26,34 +26,82 @@ requires: ["variables-and-measurement","dispersion-and-quantiles"]
 @@@
 @@@ fa
 title: "بررسی داده و آمار توصیفی در R"
-summary: "نتیجهٔ توصیفی همراه با قرارداد شاخص‌ها و تعداد دادهٔ معتبر معنی پیدا می‌کند."
-objectives: ["نتیجهٔ مثال را بازتولید کنید و تنظیمات نرم‌افزار را توضیح دهید."]
+summary: "وارسی نوع ستون‌ها، مدیریت مقادیر مفقود، بازتولید آمار توصیفی با R پایه و تطبیق قرارداد چارک‌ها."
+objectives:
+  - "ساختار داده، نوع متغیرها و مقادیر مفقود را پیش از محاسبه با توابع R پایه بررسی کنی."
+  - "آمار توصیفی بردار ۲۰ مشاهدهٔ مشترک را در `core_lab.R` بازتولید کنی و مخرج `var()` را توضیح دهی."
+  - "تفاوت قرارداد میانهٔ نیمه‌ها را با خروجی پیش‌فرض `quantile()` تشخیص دهی و حذف مشترک `NA` در داده‌های زوجی را اجرا کنی."
 @@@
 
-## روش
+## شهود و بررسی اولیه
 
-:::definition
-آزمایشگاه R از بسته‌های پایه استفاده می‌کند. ابتدا نوع ستون‌ها، شمار سطرها و وجود NA را با str و is.na بررسی کنید. var مجموع مربع انحراف‌ها از میانگین را بر $n-1$ تقسیم می‌کند. na.rm=TRUE اندازهٔ نمونهٔ مؤثر را عوض می‌کند و لازم است شمار حذف‌ها را گزارش کنید. در دادهٔ زوجی، نمونهٔ کامل را برای هر دو ستون به‌صورت مشترک انتخاب کنید.
+:::intuition[پیش از گرفتن میانگین، ساختار داده را ببین]
+بخش زیادی از خطاهای تحلیل آماری در R نه از فرمول غلط، بلکه از ورودی کنترل‌نشده می‌آید: ستونی که به‌جای عدد به‌صورت متن (:en[character]) خوانده شده، کد عددی دسته‌ای که با :term[مقیاس اندازه‌گیری]{id=measurement-scale} کمی اشتباه گرفته شده، یا مقادیر مفقود (`NA`) که بی‌سر‌وصدا تعداد مشاهده‌های مؤثر را کم می‌کنند. پیش از آنکه `mean()` یا `var()` را صدا بزنی، باید دقیقاً بدانی چند سطر معتبر داری و هر ستون در حافظهٔ R چه نوعی دارد.
 :::
 
-[راهنمای آزمایشگاه R](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کنید و برای این تمرین سراغ فایل `core_lab.R` بروید.
+```chart
+id: "st18-l01-ch1"
+kind: "histogram"
+x: ["[5,10)", "[10,15)", "[15,20)", "[20,25)"]
+series:
+  - { name: "فراوانی", values: [2, 11, 6, 1] }
+y: { min: 0, max: 12, unit: "" }
+caption: "توزیع ۲۰ مشاهدهٔ مشترک `core_lab.R` در بازه‌های پنج‌تایی: بیشترین تراکم میان ۱۰ تا ۱۵ است و یک مشاهدهٔ تنها در دم راست قرار دارد."
+alt: "هیستوگرام چهار ستونه روی بازه‌های [5,10)، [10,15)، [15,20) و [20,25) با ارتفاع‌های ۲، ۱۱، ۶ و ۱."
+```
+
+## تعریف و روش در R پایه
+
+:::definition[توابع پایهٔ R برای وارسی و خلاصه‌سازی]
+این آزمایشگاه تنها بر بسته‌های پایهٔ R (`base` و `stats`) تکیه دارد تا روی هر نصب استانداردی بدون وابستگی اضافه اجرا شود:
+- **وارسی ساختار و مفقودی:** با `str(df)` نوع ستون‌ها و ابعاد جدول را ببین و با `sum(is.na(x))` تعداد مقادیر `NA` را بشمار.
+- **مرکز و پراکندگی:** `mean(x)` و `median(x)` به ترتیب :term[میانگین نمونه]{id=sample-mean} و :term[میانه]{id=median} را می‌دهند. تابع `var(x)` :term[واریانس نمونه]{id=sample-variance} را با مخرج $n - 1$ محاسبه می‌کند:
+  $$s^2 = \frac{1}{n - 1}\sum_{i=1}^{n}(x_i - \bar{x})^2$$
+- **مدیریت `NA`:** افزودن `na.rm = TRUE` مقادیر مفقود را کنار می‌گذارد و اندازهٔ نمونهٔ مؤثر را تغییر می‌دهد؛ پس همیشه تعداد حذف‌شده‌ها را گزارش کن. در داده‌های زوجی (دو ستون متناظر از یک واحد)، برای حفظ هم‌ترازی سطرها باید :term[تحلیل موارد کامل]{id=complete-case-analysis} را به‌صورت مشترک با `complete.cases(before, after)` انجام دهی.
+:::
+
+```r
+# Inspect types, valid counts, and core descriptive summaries in base R
+str(x)
+sum(!is.na(x))
+mean(x)
+median(x)
+var(x)
+
+# Joint complete-case selection for paired columns
+ok <- complete.cases(before, after)
+before_cc <- before[ok]
+after_cc  <- after[ok]
+```
+
+[راهنمای آزمایشگاه R](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کن و فایل `core_lab.R` را با `Rscript core_lab.R` اجرا کن تا خروجی‌های مرجع را در محیط خودت ببینی.
+
+::::depth
+:::level[شهودی]
+اگر در یک مطالعهٔ قبل‌وبعد، ردیف ۳ در ستون «قبل» مفقود و ردیف ۵ در ستون «بعد» مفقود باشد، حذف جداگانهٔ `NA` از هر ستون باعث می‌شود دادهٔ «قبلِ» نفر پنجم روبه‌روی «بعدِ» نفر سوم بنشیند! فیلتر مشترک `complete.cases()` هر دو ردیف ناقص را یک‌جا کنار می‌گذارد تا هر جفت همچنان متعلق به یک نفر بماند.
+:::
+:::level[دقیق]
+تابع `quantile(x)` در R نه الگوریتم مختلف (`type = 1` تا `9`) دارد و پیش‌فرض آن `type = 7` (درونیابی خطی در موقعیت $h = 1 + p(n - 1)$) است. روی بردار ۲۰تایی `core_lab.R`، پیش‌فرض `type = 7` مقدار $Q_1 = 11$ و $Q_3 = 15.25$ می‌دهد، در حالی که قرارداد «میانهٔ نیمه‌ها» در این درس (میانهٔ ۱۰ مشاهدهٔ پایین و ۱۰ مشاهدهٔ بالا پس از مرتب‌سازی) $Q_1 = 11$ و $Q_3 = 15.5$ و در نتیجه :term[دامنهٔ میان‌چارکی]{id=iqr} برابر $\text{IQR} = 4.5$ به‌دست می‌دهد.
+:::
+::::
 
 ## اجرای مثال
 
-::::example
-در core_lab.R، بردار ۲۰ نمرهٔ مشترک را خلاصه کنید و قرارداد چارک درس را بازتولید کنید.
+::::example[خلاصه‌سازی ۲۰ مشاهدهٔ مشترک در `core_lab.R`]
+بردار ۲۰ نمرهٔ مشترک `x` را در `core_lab.R` بررسی کن، شاخص‌های مرکزی و واریانس نمونه را به‌دست آور و چارک‌ها را مطابق قرارداد میانهٔ نیمه‌ها بازتولید کن.
 
 :::solution
-1. mean(x) و median(x) باید ۱۳٫۵ و ۱۳ بدهند.
-2. var(x) برابر $255/19$ است. برای چارک‌ها میانهٔ ده مشاهدهٔ پایین و ده مشاهدهٔ بالا را طبق قرارداد درس بگیرید.
-3. برای دادهٔ نامرتب، قبل از برش نیمه‌ها از sort استفاده کنید. نتیجه را با فایل مرجع مقایسه و نسخهٔ R را ثبت کنید.
+1. **بررسی اولیه:** با `length(x)` و `sum(is.na(x))` مطمئن می‌شویم دقیقاً $n = 20$ مقدار عددی معتبر و صفر مقدار مفقود داریم.
+2. **شاخص‌های مرکزی:** اجرای `mean(x)` مقدار $13.5$ و `median(x)` مقدار $13$ می‌دهد. فاصلهٔ اندک میانگین بالاتر از میانه با وجود مقدار $24$ در دم راست هم‌خوان است.
+3. **واریانس نمونه:** تابع `var(x)` مجموع مربع انحراف‌ها ($255$) را بر $n - 1 = 19$ تقسیم می‌کند و دقیقاً $\dfrac{255}{19} \approx 13.4211$ برمی‌گرداند.
+4. **چارک‌ها و ثبت محیط:** برای اطمینان روی داده‌های نامرتب، ابتدا `xs <- sort(x)` می‌گیریم؛ سپس `median(xs[1:10])` برابر $11$ و `median(xs[11:20])` برابر $15.5$ می‌شود ($\text{IQR} = 4.5$). در پایان خروجی را با مقادیر مرجع مقایسه و رشتهٔ `R.version.string` را در یادداشت تحلیل ثبت می‌کنیم.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-مقایسهٔ مستقیم نتیجهٔ quantile با یک کتاب یا نرم‌افزار، بدون اعلام قرارداد چارک، می‌تواند اختلاف ظاهری بسازد.
+:::pitfall[مقایسهٔ خام `quantile()` و حذف جداگانهٔ `NA` در داده‌های زوجی]
+دو خطای تکراری در کار با R پایه: نخست آنکه خروجی پیش‌فرض `quantile(x)` را بدون ذکر شمارهٔ الگوریتم (`type`) با کتاب درسی یا نرم‌افزار دیگری مقایسه کنی و اختلاف کوچک چارک سوم ($15.25$ در برابر $15.5$) را اشتباهاً خطای کد بدانی؛ دوم آنکه برای داده‌های زوجی روی هر ستون جداگانه `na.omit()` بزنی و ترتیب جفت‌ها را به هم بریزی.
 :::
 
 ## سنجش و تمرین
@@ -63,102 +111,181 @@ id: "st18-l01-q1"
 type: "mcq"
 answer: 0
 tags: ["measurement-scale","sample-variance"]
-prompt: "برای تحلیل زوجی، NA چگونه رسیدگی می‌شود؟"
-explain: "با یک انتخاب مشترک سطرهای کامل برای هر دو سنجش"
+prompt: "در تحلیل یک دادهٔ زوجی با دو ستون متناظر در R، برخورد درست با مقادیر مفقود (`NA`) کدام است؟"
+explain: "با انتخاب مشترک سطرهای کامل (`complete.cases`)، هر دو ستون دقیقاً روی واحدهای یکسان هم‌تراز می‌مانند و جفت‌ها از هم نمی‌پاشند."
 choices: ["با یک انتخاب مشترک سطرهای کامل برای هر دو سنجش","با حذف جداگانهٔ NA از هر ستون و کنار هم گذاشتن دوبارهٔ ستون‌ها"]
 ```
 
-::::exercise
+::::exercise[محاسبهٔ دامنهٔ میان‌چارکی از دو چارک]
 ```quiz
 id: "st18-l01-q2"
 type: "numeric"
 answer: 4.5
 tags: ["measurement-scale","sample-variance"]
 tol: 0.000001
-prompt: "اگر چارک اول ۱۱ و چارک سوم ۱۵٫۵ باشد، دامنهٔ میان‌چارکی چیست؟"
-explain: "چارک اول را از سوم کم کنید."
+prompt: "اگر با قرارداد میانهٔ نیمه‌ها چارک اول $Q_1 = 11$ و چارک سوم $Q_3 = 15.5$ به‌دست آید، دامنهٔ میان‌چارکی ($\text{IQR}$) چقدر است؟"
+explain: "دامنهٔ میان‌چارکی برابر تفاضل چارک سوم و چارک اول است: $15.5 - 11 = 4.5$."
 ```
 
 :::hint
-چارک اول را از سوم کم کنید.
+دامنهٔ میان‌چارکی بازهٔ میانی ۵۰ درصد داده‌ها را می‌سنجد و از کم کردن دو چارک اصلی به‌دست می‌آید.
+:::
+:::hint
+مقدار $Q_1 = 11$ را از $Q_3 = 15.5$ کم کن.
+:::
+:::solution
+1. طبق تعریف، $\text{IQR} = Q_3 - Q_1$.
+2. با جای‌گذاری مقادیر مثال مشترک داریم: $\text{IQR} = 15.5 - 11 = 4.5$.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-نتیجهٔ توصیفی همراه با قرارداد شاخص‌ها و تعداد دادهٔ معتبر معنی پیدا می‌کند.
+- پیش از هر محاسبه در R پایه، نوع ستون‌ها را با `str()` و تعداد داده‌های معتبر و `NA` را با `is.na()` وارسی و گزارش کن.
+- تابع `var(x)` واریانس نمونه را با مخرج $n - 1$ حساب می‌کند، و پیش‌فرض `quantile(x)` (`type = 7`) الزاماً با قرارداد میانهٔ نیمه‌ها یکسان نیست.
+- هنگام کار با سنجش‌های زوجی، حذف `NA` فقط باید با فیلتر سطری مشترک (`complete.cases`) انجام شود تا تناظر واحدها حفظ بماند.
+- ثبت نسخهٔ R (`R.version.string`) و قرارداد هر شاخص، نتایج توصیفی را برای هر خوانندهٔ دیگری بازتولیدپذیر می‌کند.
 :::
 
 ```cards
-- {"id":"st18-l01-c1","kind":"apply","q":"برای تحلیل زوجی، NA چگونه رسیدگی می‌شود؟","a":"با یک انتخاب مشترک سطرهای کامل برای هر دو سنجش"}
-- {"id":"st18-l01-c2","kind":"apply","q":"اگر چارک اول ۱۱ و چارک سوم ۱۵٫۵ باشد، دامنهٔ میان‌چارکی چیست؟","a":"چارک اول را از سوم کم کنید."}
-- {"id":"st18-l01-c3","kind":"why","q":"در یادداشت تحلیل چه چیزی ثبت می‌شود؟","a":"نتیجهٔ توصیفی همراه با قرارداد شاخص‌ها و تعداد دادهٔ معتبر معنی پیدا می‌کند."}
+- id: "st18-l01-c1"
+  kind: "why"
+  q: "چرا در داده‌های زوجی نباید از هر ستون به‌طور جداگانه `NA` را حذف کرد؟"
+  a: "چون طول یا ترتیب سطرهای دو ستون ناهم‌تراز می‌شود و سنجش «قبل» یک واحد روبه‌روی «بعد» واحد دیگری قرار می‌گیرد؛ باید با `complete.cases()` سطرهای کامل را مشترک انتخاب کرد."
+- id: "st18-l01-c2"
+  kind: "cloze"
+  q: "در R پایه، تابع `var(x)` مجموع مربع انحراف‌ها از میانگین را بر {{$n - 1$}} تقسیم می‌کند."
+- id: "st18-l01-c3"
+  kind: "apply"
+  q: "چگونه در R روی یک بردار عددیِ نامرتب `x` با ۲۰ عضو، چارک‌های اول و سوم را با قرارداد میانهٔ نیمه‌ها محاسبه می‌کنی؟"
+  a: "ابتدا `xs <- sort(x)` می‌گیری و سپس `median(xs[1:10])` را برای $Q_1$ و `median(xs[11:20])` را برای $Q_3$ حساب می‌کنی."
 ```
 
 @@@ en
 title: "Data checks and descriptive statistics in R"
-summary: "Descriptive results are interpretable alongside statistic definitions and valid counts."
-objectives: ["Reproduce the worked result and explain the software settings."]
+summary: "Inspect column types, handle missing values safely, reproduce base R descriptives, and reconcile quartile conventions."
+objectives:
+  - "Audit column types, valid counts, and missingness with base R functions before computing summaries."
+  - "Reproduce the 20-observation descriptive results in `core_lab.R` and explain the denominator in `var()`."
+  - "Contrast the median-of-halves quartile rule with R's default `quantile()` algorithm and apply joint complete-case filtering to paired data."
 @@@
 
-## Method
+## Intuition and initial checks
 
-:::definition
-The lab uses base R. Inspect column types, row counts and missingness through str and is.na. var computes the sample variance with denominator $n-1$. Setting na.rm=TRUE changes the effective sample when values are missing, so report exclusions. For paired data select complete cases jointly for both columns.
+:::intuition[Inspect structure before summarizing]
+Most errors in routine R analysis come from unverified inputs rather than broken math: a numeric column parsed as text, an integer group code treated as a quantitative :term[measurement scale]{id=measurement-scale}, or silent `NA` values shrinking the effective sample size. Before calling `mean()` or `var()`, check how many valid observations you actually have and what storage class R assigned to each column.
 :::
 
-Open the [R lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and use `core_lab.R` for this exercise.
+```chart
+id: "st18-l01-ch1"
+x: ["[5,10)", "[10,15)", "[15,20)", "[20,25)"]
+series:
+  - { name: "Count" }
+caption: "Distribution of the 20 shared scores in `core_lab.R` across five-unit intervals, concentrated in $[10, 15)$ with one value in the right tail."
+alt: "Four-bar histogram over intervals [5,10), [10,15), [15,20), and [20,25) with bar heights 2, 11, 6, and 1."
+```
 
-## Run the example
+## Definitions and base R workflow
 
-::::example
-Summarize the shared twenty-score vector in core_lab.R and reproduce the course quartile convention.
+:::definition[Base R functions for data checks and summaries]
+This laboratory relies exclusively on base R (`base` and `stats`) so every command runs on any standard installation without extra packages:
+- **Structure and missingness:** call `str(df)` to inspect column types and dimensions, and `sum(is.na(x))` to count missing entries.
+- **Center and spread:** `mean(x)` and `median(x)` return the :term[sample mean]{id=sample-mean} and :term[median]{id=median}. `var(x)` computes the :term[sample variance]{id=sample-variance} using denominator $n - 1$:
+  $$s^2 = \frac{1}{n - 1}\sum_{i=1}^{n}(x_i - \bar{x})^2$$
+- **Handling `NA`:** passing `na.rm = TRUE` drops missing entries and alters the effective sample size, so always report how many values were excluded. For paired measurements (two columns on the same units), preserve row alignment via joint :term[complete-case analysis]{id=complete-case-analysis} with `complete.cases(before, after)`.
+:::
+
+```r
+# Inspect types, valid counts, and core descriptive summaries in base R
+str(x)
+sum(!is.na(x))
+mean(x)
+median(x)
+var(x)
+
+# Joint complete-case selection for paired columns
+ok <- complete.cases(before, after)
+before_cc <- before[ok]
+after_cc  <- after[ok]
+```
+
+Open the [R lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and run `Rscript core_lab.R` to verify the reference outputs in your own R session.
+
+::::depth
+:::level[Intuitive]
+Suppose participant 3 is missing a `before` score while participant 5 is missing an `after` score. Stripping `NA` values from each column separately slides rows out of register, pairing participant 5's `before` score with participant 3's `after` score. A single `complete.cases()` mask drops both incomplete rows together so every remaining pair still belongs to one unit.
+:::
+:::level[Rigorous]
+Base R's `quantile(x)` implements nine Hyndman–Fan definitions (`type = 1` through `9`), defaulting to `type = 7` (linear interpolation at index $h = 1 + p(n - 1)$). On the 20-score vector in `core_lab.R`, `type = 7` returns $Q_1 = 11$ and $Q_3 = 15.25$, whereas the course median-of-halves rule (medians of the sorted lower 10 and upper 10 observations) yields $Q_1 = 11$, $Q_3 = 15.5$, and an :term[interquartile range]{id=iqr} of $\text{IQR} = 4.5$.
+:::
+::::
+
+## Worked example
+
+::::example[Summarizing the 20 shared scores in `core_lab.R`]
+Inspect the shared 20-score vector `x` in `core_lab.R`, compute its center and sample variance, and reproduce the course quartiles under the median-of-halves rule.
 
 :::solution
-1. mean(x) and median(x) should return 13.5 and 13.
-2. var(x) is $255/19$. Under the course convention take medians of the lower ten and upper ten observations for quartiles.
-3. For unsorted inputs, use sort before slicing the halves. Compare against the reference file and record your R version.
+1. **Audit the vector:** confirm `length(x)` equals $20$ and `sum(is.na(x))` equals $0$, establishing $n = 20$ valid numeric readings.
+2. **Compute centers:** `mean(x)` returns $13.5$ and `median(x)` returns $13$. The mean sits slightly above the median because of the single right-tail observation at $24$.
+3. **Compute sample variance:** `var(x)` divides the sum of squared deviations ($255$) by $n - 1 = 19$, returning $\dfrac{255}{19} \approx 13.4211$.
+4. **Reproduce quartiles and log the environment:** sort first (`xs <- sort(x)`) so unsorted inputs never corrupt the split, then take `median(xs[1:10]) = 11` and `median(xs[11:20]) = 15.5` ($\text{IQR} = 4.5$). Cross-check against the reference values and record `R.version.string`.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Comparing quantile directly with a textbook or another tool without matching quartile conventions can create an apparent discrepancy.
+:::pitfall[Comparing raw `quantile()` outputs or dropping `NA` per column]
+Two recurring mistakes derail base R descriptive checks: comparing default `quantile(x)` output against a textbook or another package without matching quartile definitions (mistaking $15.25$ vs $15.5$ for a coding bug), and running `na.omit()` separately on two paired columns, which silently breaks unit alignment.
 :::
 
 ## Check and practice
 
 ```quiz
 id: "st18-l01-q1"
-prompt: "How should missing paired values be handled?"
-explain: "With one joint selection of complete rows for both measurements"
+prompt: "When analyzing paired measurements stored in two columns in R, how should missing (`NA`) values be handled?"
+explain: "Selecting complete rows jointly via `complete.cases()` keeps both measurements aligned to the exact same units."
 choices: ["With one joint selection of complete rows for both measurements","By dropping NA independently and rejoining the resulting vectors"]
 ```
 
-::::exercise
+::::exercise[Computing the interquartile range from quartiles]
 ```quiz
 id: "st18-l01-q2"
-prompt: "With Q1 of 11 and Q3 of 15.5, what is the interquartile range?"
-explain: "Subtract the first quartile from the third."
+prompt: "Under the median-of-halves convention, if $Q_1 = 11$ and $Q_3 = 15.5$, what is the interquartile range ($\text{IQR}$)?"
+explain: "Subtract the first quartile from the third quartile: $15.5 - 11 = 4.5$."
 ```
 
 :::hint
-Subtract the first quartile from the third.
+The interquartile range measures the width of the middle 50% of the sorted observations.
+:::
+:::hint
+Compute $Q_3 - Q_1$ with $Q_3 = 15.5$ and $Q_1 = 11$.
+:::
+:::solution
+1. By definition, $\text{IQR} = Q_3 - Q_1$.
+2. Substituting the course values gives $\text{IQR} = 15.5 - 11 = 4.5$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-Descriptive results are interpretable alongside statistic definitions and valid counts.
+- Check column types with `str()` and report valid counts alongside missing entries (`is.na()`) before interpreting any summary.
+- `var(x)` uses the sample denominator $n - 1$, and default `quantile(x)` (`type = 7`) can differ from the median-of-halves convention.
+- Always filter paired columns jointly with `complete.cases()` so observations never drift out of alignment across units.
+- Logging `R.version.string` and explicit statistic conventions makes every descriptive table auditable.
 :::
 
 ```cards
-- {"id":"st18-l01-c1","q":"How should missing paired values be handled?","a":"With one joint selection of complete rows for both measurements"}
-- {"id":"st18-l01-c2","q":"With Q1 of 11 and Q3 of 15.5, what is the interquartile range?","a":"Subtract the first quartile from the third."}
-- {"id":"st18-l01-c3","q":"What goes in the analysis record?","a":"Descriptive results are interpretable alongside statistic definitions and valid counts."}
+- id: "st18-l01-c1"
+  q: "Why should you never drop `NA` values independently from two paired columns in R?"
+  a: "Independent deletion misaligns row indices so one unit's pre-test gets paired with another unit's post-test; use `complete.cases()` to keep complete pairs together."
+- id: "st18-l01-c2"
+  q: "In base R, `var(x)` divides the sum of squared deviations from the mean by {{$n - 1$}}."
+- id: "st18-l01-c3"
+  q: "How do you compute median-of-halves quartiles in R for an unsorted 20-element numeric vector `x`?"
+  a: "Sort first with `xs <- sort(x)`, then compute `median(xs[1:10])` for $Q_1$ and `median(xs[11:20])` for $Q_3$."
 ```
 
 @@@ lesson
@@ -172,34 +299,88 @@ requires: ["paired-independent-tests","chi-square-independence","r-statistical-d
 @@@
 @@@ fa
 title: "آزمون t و جدول توافقی در R"
-summary: "در R و Python پیش‌فرض آزمون مستقل متفاوت است. انتخاب صریح مدل، مقایسه را بازتولیدپذیر می‌کند."
-objectives: ["نتیجهٔ مثال را بازتولید کنید و تنظیمات نرم‌افزار را توضیح دهید."]
+summary: "اجرای صریح آزمون مستقل ولچ، آزمون t زوجی و آمارهٔ کای‌دوی پیرسون در R پایه و خواندن دقیق اجزای شیء خروجی."
+objectives:
+  - "آرگومان‌های `var.equal = FALSE` و `paired = TRUE` را در `t.test()` متناسب با طرح پژوهش تنظیم کنی."
+  - "مقادیر `statistic`، `parameter`، `p.value` و `conf.int` را از خروجی `t.test()` استخراج و تفسیر کنی."
+  - "آزمون استقلال پیرسون را با `chisq.test(..., correct = FALSE)` اجرا کنی و اثر اصلاح پیوستگی ییتس را در جدول $2 \times 2$ توضیح دهی."
 @@@
 
-## روش
+## شهود و پیش‌فرض‌های نرم‌افزار
 
-:::definition
-در R پایه، t.test(a, b, var.equal=FALSE) آزمون مستقل ولچ را اجرا می‌کند. برای اندازه‌گیری تکراری از t.test(after, before, paired=TRUE) روی بردارهای هم‌تراز استفاده کنید. از شیء نتیجه statistic، parameter، p.value و conf.int را بخوانید. برای کای‌دوی پیرسون بدون اصلاح پیوستگی، مقدار correct=FALSE را صریح بگذارید.
+:::intuition[چرا تنظیمات صریح از پیش‌فرض‌های پنهان مهم‌ترند؟]
+اگر یک مجموعه دادهٔ یکسان را در دو نرم‌افزار مختلف وارد کنی، ممکن است اعداد متفاوتی ببینی—نه به این دلیل که یکی اشتباه حساب کرده، بلکه چون پیش‌فرض‌ها فرق دارند. در R پایه، `t.test(a, b)` به‌صورت پیش‌فرض :term[آزمون t ولچ]{id=welch-t} (`var.equal = FALSE`) را اجرا می‌کند، در حالی که برخی ابزارها واریانس برابر را فرض می‌گیرند. همچنین `chisq.test()` روی جدول‌های $2 \times 2$ به‌طور خودکار اصلاح پیوستگی ییتس (`correct = TRUE`) را اعمال می‌کند. نوشتن صریح آرگومان‌ها در کد، ابهام را از بین می‌برد و تحلیل تو را میان ابزارها قابل تطبیق می‌کند.
 :::
 
-[راهنمای آزمایشگاه R](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کنید و برای این تمرین سراغ فایل `core_lab.R` بروید.
+```chart
+id: "st18-l02-ch1"
+kind: "bar"
+x: ["حسگر ۱ / خطا", "حسگر ۱ / سالم", "حسگر ۲ / خطا", "حسگر ۲ / سالم"]
+series:
+  - { name: "مشاهده‌شده", values: [30, 10, 20, 40] }
+  - { name: "مورد انتظار", values: [20, 20, 30, 30] }
+y: { min: 0, max: 45, unit: "" }
+caption: "مقایسهٔ فراوانی مشاهده‌شده و مورد انتظار در جدول $2 \times 2$ حسگر و خطا: اختلاف ۱۰تایی در هر چهار خانه، آمارهٔ پیرسون $\\chi^2 = 50/3 \\approx 16.67$ را می‌سازد."
+alt: "نمودار میله‌ای گروهی چهار خانه‌ای که فراوانی‌های مشاهده‌شده ۳۰، ۱۰، ۲۰، ۴۰ را در کنار فراوانی‌های مورد انتظار ۲۰، ۲۰، ۳۰، ۳۰ نمایش می‌دهد."
+```
+
+## تعریف و فراخوانی در R پایه
+
+:::definition[ساختار `t.test()` و `chisq.test()` در بستهٔ `stats`]
+برای آزمون‌های میانگین و :term[جدول توافقی]{id=contingency-table} در R پایه از سه الگوی روشن استفاده کن:
+- **آزمون مستقل ولچ:** دستور `t.test(a, b, var.equal = FALSE)` اختلاف میانگین $\bar{a} - \bar{b}$ را بدون فرض برابری واریانس دو گروه می‌آزماید و :term[درجهٔ آزادی ولچ]{id=welch-degrees-of-freedom} را محاسبه می‌کند.
+- **:term[آزمون t زوجی]{id=paired-t}:** دستور `t.test(after, before, paired = TRUE)` روی دو بردار هم‌تراز، ابتدا تفاضل‌های درون‌واحدی $d_i = \text{after}_i - \text{before}_i$ را می‌سازد و سپس آزمون $t$ تک‌نمونه‌ای روی $d$ در برابر صفر اجرا می‌کند.
+- **:term[آمارهٔ کای‌دو پیرسون]{id=chi-square-statistic}:** برای جدول‌های $2 \times 2$ بدون اصلاح پیوستگی، دستور `chisq.test(tab, correct = FALSE)` را بنویس و :term[فراوانی مورد انتظار]{id=expected-frequency} هر خانه را از `chi$expected` بخوان.
+:::
+
+| جزء شیء خروجی در R | معنای آماری در `t.test()` | معنای آماری در `chisq.test()` |
+|---|---|---|
+| `$statistic` | مقدار آمارهٔ $t$ | مقدار آمارهٔ $\chi^2$ |
+| `$parameter` | درجهٔ آزادی ($\text{df}$ یا $\nu$ ولچ) | درجهٔ آزادی $(r - 1)(c - 1)$ |
+| `$p.value` | مقدار $p$ دوطرفه (در حالت پیش‌فرض) | مقدار $p$ آزمون استقلال |
+| `$conf.int` / `$expected` | :term[فاصلهٔ اطمینان]{id=confidence-interval} ۹۵٪ اختلاف میانگین‌ها | ماتریس فراوانی‌های مورد انتظار خانه‌ها |
+
+```r
+# Explicit Welch independent t test, paired t test, and uncorrected chi-square
+welch <- t.test(c(10, 11, 12, 13, 14),
+                c(9, 12, 15, 18, 21, 24, 27),
+                var.equal = FALSE)
+paired_out <- t.test(c(14, 13, 14, 11, 18),
+                     c(10, 12, 11, 9, 13),
+                     paired = TRUE)
+tab <- matrix(c(30, 10, 20, 40), nrow = 2, byrow = TRUE)
+chi <- chisq.test(tab, correct = FALSE)
+```
+
+[راهنمای آزمایشگاه R](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کن و بخش‌های `welch`، `paired_output` و `chi` را در `core_lab.R` دنبال کن.
+
+::::depth
+:::level[شهودی]
+در مثال مستقل، گروه اول پنج عدد فشرده با واریانس $s_1^2 = 2.5$ و گروه دوم هفت عدد پراکنده با واریانس $s_2^2 = 42$ دارد. تجمیع این دو واریانس بسیار متفاوت زیر یک عدد مشترک، عدم‌قطعیت را بد تقریب می‌زند؛ اما تنظیم `var.equal = FALSE` به هر گروه اجازه می‌دهد سهم پراکندگی خودش را حفظ کند. در مثال زوجی نیز با گرفتن تفاضل هر فرد از خودش، تفاوت پایهٔ بین افراد حذف می‌شود و دقت مقایسه بالا می‌رود.
+:::
+:::level[دقیق]
+در `t.test(a, b, var.equal = FALSE)`، خطای استاندارد اختلاف برابر $\sqrt{s_1^2/n_1 + s_2^2/n_2} = \sqrt{0.5 + 6} \approx 2.5495$ و درجهٔ آزادی ولچ–ساترویت از فرمول زیر به عدد غیرصحیح $\nu \approx 6.9691$ می‌رسد:
+$$\nu = \frac{(s_1^2/n_1 + s_2^2/n_2)^2}{\dfrac{(s_1^2/n_1)^2}{n_1 - 1} + \dfrac{(s_2^2/n_2)^2}{n_2 - 1}}$$
+در `chisq.test()` برای جدول $2 \times 2$، گزینهٔ `correct = FALSE` آمارهٔ دقیق پیرسون $\sum (O - E)^2 / E = 50/3 \approx 16.6667$ را می‌دهد، ولی با پیش‌فرض `correct = TRUE`، از قدر مطلق هر تفاضل $0.5$ کم می‌شود و آماره به $\chi^2_{\text{Yates}} \approx 15.0417$ کاهش می‌یابد (این اصلاح تنها در جدول‌های $2 \times 2$ عمل می‌کند).
+:::
+::::
 
 ## اجرای مثال
 
-::::example
-نمونهٔ ولچ و مثال زوجی آزمایشگاه را اجرا کنید. نتیجه را با مقادیر مشترک Python و SPSS تطبیق دهید.
+::::example[تطبیق خروجی `t.test()` و `chisq.test()` با مقادیر مرجع `core_lab.R`]
+مثال‌های ولچ، زوجی و جدول $2 \times 2$ را در `core_lab.R` اجرا کن و اجزای هر خروجی را با مقادیر مرجع آزمایشگاه تطبیق بده.
 
 :::solution
-1. در آزمون مستقل، t حدود $-2.3534$، df حدود $6.9691$ و p دوطرفه حدود $.0510$ است.
-2. در آزمون زوجی، اختلاف ۳ پاسخ است. فاصلهٔ ۹۵٪ تقریبی $[1.04,4.96]$ و p دوطرفه حدود $.0132$ است.
-3. در مثال حسگر و خطا، خانه‌های مورد انتظار را از نتیجه بخوانید. تفاوت رفتار correct=TRUE و FALSE را فقط برای جدول $2\times2$ بررسی کنید.
+1. **آزمون مستقل ولچ:** گروه اول میانگین $12$ و گروه دوم میانگین $18$ دارد؛ بنابراین اختلاف برآوردی $-6$ است. خروجی `welch` مقدار $t \approx -2.3534$، درجهٔ آزادی $\text{df} \approx 6.9691$، مقدار $p$ دوطرفه حدود $0.0510$ و فاصلهٔ اطمینان ۹۵٪ تقریباً $[-12.03, 0.03]$ می‌دهد.
+2. **آزمون زوجی:** بردار تفاضل‌های «بعد منهای قبل» برابر $(4, 1, 3, 2, 5)$ با میانگین $3$ و خطای استاندارد $\sqrt{2.5/5} \approx 0.7071$ است. خروجی `paired_output` مقدار $t \approx 4.2426$ با $\text{df} = 4$، فاصلهٔ اطمینان ۹۵٪ تقریبی $[1.04, 4.96]$ و مقدار $p$ دوطرفه حدود $0.0132$ برمی‌گرداند.
+3. **جدول توافقی حسگر و خطا:** با خواندن `chi$expected` می‌بینیم فراوانی‌های مورد انتظار $(20, 20)$ در سطر اول و $(30, 30)$ در سطر دوم هستند (همه بزرگ‌تر از ۵). با `correct = FALSE` آماره دقیقاً $\chi^2 = \dfrac{50}{3} \approx 16.6667$ با $\text{df} = 1$ می‌شود، و مقایسه با `correct = TRUE` کاهش آن به $15.0417$ را نشان می‌دهد.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-در t.test فرمول گروه‌بندی مستقل را برای دو ستون زوجی به کار نبرید. مقدار NA، ترتیب و جهت تفریق را قبل از مقایسه ثبت کنید.
+:::pitfall[استفاده از فرمول گروه مستقل برای دادهٔ زوجی و نادیده گرفتن جهت تفریق]
+اگر دو ستون زوجی را بدون `paired = TRUE` به `t.test()` بدهی، وابستگی درون‌واحدی نادیده گرفته می‌شود و خطای استاندارد و درجهٔ آزادی غلط به‌دست می‌آیند. همچنین پیش از تفسیر علامت آمارهٔ $t$ و بازهٔ اطمینان، همیشه جهت تفریق (`after - before` در برابر `before - after`) و وجود `NA` را ثبت کن.
 :::
 
 ## سنجش و تمرین
@@ -209,102 +390,189 @@ id: "st18-l02-q1"
 type: "mcq"
 answer: 1
 tags: ["welch-t","paired-t","chi-square-statistic"]
-prompt: "برای همان مقایسهٔ زوجی کدام آرگومان لازم است؟"
-explain: "paired=TRUE"
+prompt: "برای اجرای مقایسهٔ زوجی روی دو بردار هم‌تراز در تابع `t.test()` کدام آرگومان را باید صریح قرار دهی؟"
+explain: "آرگومان `paired = TRUE` به `t.test()` می‌گوید ابتدا تفاضل زوج‌های متناظر را حساب کند و سپس آزمون تک‌نمونه‌ای روی اختلاف‌ها اجرا کند."
 choices: ["var.equal=TRUE","paired=TRUE"]
 ```
 
-::::exercise
+::::exercise[اثر معکوس کردن ترتیب تفریق در آزمون زوجی]
 ```quiz
 id: "st18-l02-q2"
 type: "numeric"
 answer: -3
 tags: ["welch-t","paired-t","chi-square-statistic"]
 tol: 0.000001
-prompt: "در مثال زوجی، اگر جهت تفریق از «بعد منهای قبل» به «قبل منهای بعد» عوض شود، برآورد اختلاف چند است؟"
-explain: "عوض شدن ترتیب تفریق علامت اختلاف را برمی‌گرداند."
+prompt: "در مثال زوجی `core_lab.R`، میانگین اختلاف «بعد منهای قبل» برابر $+3$ است؛ اگر ترتیب تفریق به «قبل منهای بعد» عوض شود، برآورد اختلاف میانگین چند می‌شود؟"
+explain: "عوض کردن ترتیب تفریق علامت برآورد و آمارهٔ $t$ را قرینه می‌کند؛ پس $+3$ به $-3$ تبدیل می‌شود، در حالی که مقدار $p$ دوطرفه ثابت می‌ماند."
 ```
 
 :::hint
-عوض شدن ترتیب تفریق علامت اختلاف را برمی‌گرداند.
+هر تفاضل $d_i = \text{after}_i - \text{before}_i$ با جابه‌جایی دو بردار به $-d_i$ تبدیل می‌شود.
+:::
+:::hint
+قرینهٔ میانگین اولیه ($+3$) را به دست آور.
+:::
+:::solution
+1. در حالت اصلی داریم $\overline{\text{after} - \text{before}} = +3$.
+2. با معکوس کردن ترتیب تفریق، هر عدد در $-1$ ضرب می‌شود؛ پس $\overline{\text{before} - \text{after}} = -3$.
+3. آمارهٔ $t$ به $-4.2426$ و فاصلهٔ اطمینان به $[-4.96, -1.04]$ قرینه می‌شوند، اما مقدار $p$ دوطرفه همچنان $0.0132$ می‌ماند.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-در R و Python پیش‌فرض آزمون مستقل متفاوت است. انتخاب صریح مدل، مقایسه را بازتولیدپذیر می‌کند.
+- در R پایه، آرگومان‌های `var.equal = FALSE`، `paired = TRUE` و `correct = FALSE` را صریح بنویس تا نتیجهٔ تو به پیش‌فرض‌های پنهان وابسته نباشد.
+- همیشه چهار خروجی کلیدی (`statistic`، `parameter`، `p.value` و `conf.int`) را همراه با جهت تفریق و تعداد جفت یا گروه گزارش کن.
+- برعکس کردن ترتیب تفریق تنها علامت برآورد، آمارهٔ $t$ و کران‌های فاصلهٔ اطمینان را قرینه می‌کند و بر مقدار $p$ دوطرفه اثری ندارد.
+- در آزمون استقلال روی جدول $2 \times 2$، بررسی `chi$expected` و اعلام صریح وضعیت اصلاح پیوستگی ییتس (`correct`) برای مقایسهٔ منصفانه میان نرم‌افزارها ضروری است.
 :::
 
 ```cards
-- {"id":"st18-l02-c1","kind":"apply","q":"برای همان مقایسهٔ زوجی کدام آرگومان لازم است؟","a":"paired=TRUE"}
-- {"id":"st18-l02-c2","kind":"apply","q":"در مثال زوجی، اگر جهت تفریق از «بعد منهای قبل» به «قبل منهای بعد» عوض شود، برآورد اختلاف چند است؟","a":"عوض شدن ترتیب تفریق علامت اختلاف را برمی‌گرداند."}
-- {"id":"st18-l02-c3","kind":"why","q":"در یادداشت تحلیل چه چیزی ثبت می‌شود؟","a":"در R و Python پیش‌فرض آزمون مستقل متفاوت است. انتخاب صریح مدل، مقایسه را بازتولیدپذیر می‌کند."}
+- id: "st18-l02-c1"
+  kind: "why"
+  q: "چرا در `chisq.test()` برای جدول $2 \\times 2$ لازم است آرگومان `correct = FALSE` را صریح بنویسی؟"
+  a: "چون R به‌صورت پیش‌فرض روی جدول‌های $2 \\times 2$ اصلاح پیوستگی ییتس را اعمال می‌کند و مقدار آماره را نسبت به آمارهٔ پیرسون بدون اصلاح کاهش می‌دهد."
+- id: "st18-l02-c2"
+  kind: "cloze"
+  q: "برای اجرای آزمون مستقل ولچ بدون فرض برابری واریانس‌ها در R از `t.test(a, b, {{var.equal = FALSE}})` استفاده می‌کنیم."
+- id: "st18-l02-c3"
+  kind: "apply"
+  q: "اگر در `t.test(after, before, paired = TRUE)` برآورد اختلاف $+3$ و فاصلهٔ اطمینان $[1.04, 4.96]$ باشد، خروجی `t.test(before, after, paired = TRUE)` چیست؟"
+  a: "برآورد اختلاف $-3$ و فاصلهٔ اطمینان $[-4.96, -1.04]$ می‌شود و مقدار $p$ دوطرفه بدون تغییر باقی می‌ماند."
 ```
 
 @@@ en
 title: "t tests and contingency tables in R"
-summary: "R and Python have different independent-test defaults. Explicit settings make the comparison reproducible."
-objectives: ["Reproduce the worked result and explain the software settings."]
+summary: "Run Welch independent t tests, paired t tests, and Pearson chi-square tests explicitly in base R and read every field of the output object."
+objectives:
+  - "Configure `var.equal = FALSE` and `paired = TRUE` in `t.test()` to match the study design."
+  - "Extract and interpret `statistic`, `parameter`, `p.value`, and `conf.int` from a base R test object."
+  - "Run uncorrected Pearson independence tests with `chisq.test(..., correct = FALSE)` and explain Yates' continuity correction on $2 \times 2$ tables."
 @@@
 
-## Method
+## Intuition and software defaults
 
-:::definition
-In base R, t.test(a, b, var.equal=FALSE) runs independent Welch inference. For repeated measurements, use t.test(after, before, paired=TRUE) on aligned vectors. Read statistic, parameter, p.value and conf.int from the result object. For uncorrected Pearson chi-square, state correct=FALSE explicitly.
+:::intuition[Explicit arguments prevent silent software discrepancies]
+Feeding the same numbers into two packages can yield different test statistics—not because either program made an arithmetic mistake, but because their defaults disagree. Base R's `t.test(a, b)` defaults to the :term[Welch t test]{id=welch-t} (`var.equal = FALSE`), whereas other tools may assume equal variances. Likewise, `chisq.test()` automatically applies Yates' continuity correction (`correct = TRUE`) on $2 \times 2$ tables. Stating those arguments explicitly in code removes guesswork and makes cross-tool verification straightforward.
 :::
 
-Open the [R lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and use `core_lab.R` for this exercise.
+```chart
+id: "st18-l02-ch1"
+x: ["Sensor 1 / Fault", "Sensor 1 / OK", "Sensor 2 / Fault", "Sensor 2 / OK"]
+series:
+  - { name: "Observed" }
+  - { name: "Expected" }
+caption: "Observed versus expected counts in the $2 \times 2$ sensor-by-fault table: a 10-count deviation in every cell produces uncorrected Pearson $\\chi^2 = 50/3 \\approx 16.67$."
+alt: "Grouped bar chart across four contingency table cells comparing observed counts 30, 10, 20, 40 against expected counts 20, 20, 30, 30."
+```
 
-## Run the example
+## Definitions and base R calls
 
-::::example
-Run the lab's Welch and paired examples and match their results to the shared Python and SPSS reference values.
+:::definition[Using `t.test()` and `chisq.test()` in `stats`]
+Match each inferential task on means or a :term[contingency table]{id=contingency-table} to one explicit call:
+- **Independent Welch test:** `t.test(a, b, var.equal = FALSE)` tests $\bar{a} - \bar{b}$ without assuming equal group variances and calculates :term[Welch degrees of freedom]{id=welch-degrees-of-freedom}.
+- **:term[Paired t test]{id=paired-t}:** `t.test(after, before, paired = TRUE)` computes within-unit differences $d_i = \text{after}_i - \text{before}_i$ on aligned vectors and runs a one-sample $t$ test against zero.
+- **:term[Pearson chi-square statistic]{id=chi-square-statistic}:** for an uncorrected $2 \times 2$ test, call `chisq.test(tab, correct = FALSE)` and inspect every cell's :term[expected frequency]{id=expected-frequency} via `chi$expected`.
+:::
+
+| R result field | Meaning in `t.test()` | Meaning in `chisq.test()` |
+|---|---|---|
+| `$statistic` | $t$ test statistic | $\chi^2$ test statistic |
+| `$parameter` | Degrees of freedom ($\text{df}$ or Welch $\nu$) | Degrees of freedom $(r - 1)(c - 1)$ |
+| `$p.value` | Two-sided $p$-value (default) | Independence test $p$-value |
+| `$conf.int` / `$expected` | 95% :term[confidence interval]{id=confidence-interval} for the mean difference | Matrix of expected cell counts |
+
+```r
+# Explicit Welch independent t test, paired t test, and uncorrected chi-square
+welch <- t.test(c(10, 11, 12, 13, 14),
+                c(9, 12, 15, 18, 21, 24, 27),
+                var.equal = FALSE)
+paired_out <- t.test(c(14, 13, 14, 11, 18),
+                     c(10, 12, 11, 9, 13),
+                     paired = TRUE)
+tab <- matrix(c(30, 10, 20, 40), nrow = 2, byrow = TRUE)
+chi <- chisq.test(tab, correct = FALSE)
+```
+
+Open the [R lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and follow the `welch`, `paired_output`, and `chi` sections of `core_lab.R`.
+
+::::depth
+:::level[Intuitive]
+In the independent example, group 1 has five tightly clustered values ($s_1^2 = 2.5$) while group 2 has seven widely spread values ($s_2^2 = 42$). Pooling such unequal spreads into one variance distorts uncertainty; keeping `var.equal = FALSE` lets each group retain its own variance estimate. In the paired example, subtracting each unit's baseline from its follow-up cancels between-unit baseline noise and sharpens precision.
+:::
+:::level[Rigorous]
+In `t.test(a, b, var.equal = FALSE)`, the standard error is $\sqrt{s_1^2/n_1 + s_2^2/n_2} = \sqrt{0.5 + 6} \approx 2.5495$, and the Welch–Satterthwaite formula yields fractional degrees of freedom $\nu \approx 6.9691$:
+$$\nu = \frac{(s_1^2/n_1 + s_2^2/n_2)^2}{\dfrac{(s_1^2/n_1)^2}{n_1 - 1} + \dfrac{(s_2^2/n_2)^2}{n_2 - 1}}$$
+In `chisq.test()` on a $2 \times 2$ table, `correct = FALSE` returns exact Pearson $\sum (O - E)^2 / E = 50/3 \approx 16.6667$, whereas R's default `correct = TRUE` subtracts $0.5$ from each $|O - E|$ before squaring, lowering the statistic to $\chi^2_{\text{Yates}} \approx 15.0417$ (applied only to $2 \times 2$ tables).
+:::
+::::
+
+## Worked example
+
+::::example[Matching `t.test()` and `chisq.test()` against `core_lab.R` reference values]
+Run the Welch, paired, and $2 \times 2$ contingency examples in `core_lab.R` and verify each component against the lab reference numbers.
 
 :::solution
-1. The independent test has $t\approx-2.3534$, $df\approx6.9691$ and two-sided $p\approx .0510$.
-2. The paired estimate is 3 responses, the 95% interval is approximately $[1.04,4.96]$ and two-sided $p\approx .0132$.
-3. Read expected counts from the sensor-by-fault result. Compare correct=TRUE and FALSE on the $2\times2$ table.
+1. **Welch independent test:** group 1 has mean $12$ and group 2 has mean $18$, giving an estimated difference of $-6$. Inspecting `welch` confirms $t \approx -2.3534$, $\text{df} \approx 6.9691$, two-sided $p \approx 0.0510$, and 95% confidence interval approximately $[-12.03, 0.03]$.
+2. **Paired test:** subtracting `before` from `after` yields differences $(4, 1, 3, 2, 5)$ with mean $3$ and standard error $\sqrt{2.5/5} \approx 0.7071$. `paired_output` returns $t \approx 4.2426$ on $\text{df} = 4$, 95% CI approximately $[1.04, 4.96]$, and two-sided $p \approx 0.0132$.
+3. **Sensor-by-fault contingency table:** `chi$expected` gives expected counts $(20, 20)$ in row 1 and $(30, 30)$ in row 2 (all well above 5). With `correct = FALSE`, the statistic is $\chi^2 = \dfrac{50}{3} \approx 16.6667$ ($\text{df} = 1$); switching to `correct = TRUE` drops it to $15.0417$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Do not apply the independent grouping formula to two paired columns. Check missingness, alignment and subtraction order before comparison.
+:::pitfall[Treating paired columns as independent groups or forgetting subtraction order]
+Calling `t.test()` on two repeated-measures columns without `paired = TRUE` ignores within-unit correlation and produces the wrong standard error and degrees of freedom. Always log missingness, alignment, and subtraction order (`after - before` vs `before - after`) before interpreting the sign of $t$ or its confidence interval.
 :::
 
 ## Check and practice
 
 ```quiz
 id: "st18-l02-q1"
-prompt: "Which argument requests the paired comparison?"
-explain: "paired=TRUE"
+prompt: "Which argument must you specify in `t.test()` to run a paired comparison on two aligned vectors?"
+explain: "Setting `paired = TRUE` instructs `t.test()` to compute element-wise differences first and run a one-sample $t$ test on those differences."
 choices: ["var.equal=TRUE","paired=TRUE"]
 ```
 
-::::exercise
+::::exercise[Reversing subtraction order in a paired test]
 ```quiz
 id: "st18-l02-q2"
-prompt: "In the paired example, what is the estimate if before minus after replaces after minus before?"
-explain: "Swapping subtraction order reverses the estimate's sign."
+prompt: "In the paired example from `core_lab.R`, `after - before` gives a mean difference of $+3$. What estimate do you get if you reverse the order to `before - after`?"
+explain: "Reversing subtraction negates every pair difference, so the point estimate flips from $+3$ to $-3$ while the two-sided $p$-value stays unchanged."
 ```
 
 :::hint
-Swapping subtraction order reverses the estimate's sign.
+Swapping the two vectors multiplies every difference $d_i = \text{after}_i - \text{before}_i$ by $-1$.
+:::
+:::hint
+Negate the original mean difference of $+3$.
+:::
+:::solution
+1. With `after - before`, the sample mean difference is $+3$.
+2. Reversing the order to `before - after` negates every term, yielding $-3$.
+3. The $t$ statistic flips to $-4.2426$ and the 95% interval reflects to $[-4.96, -1.04]$, while the two-sided $p$-value remains $0.0132$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-R and Python have different independent-test defaults. Explicit settings make the comparison reproducible.
+- Write `var.equal = FALSE`, `paired = TRUE`, and `correct = FALSE` explicitly in base R so results never depend on silent defaults.
+- Report `$statistic`, `$parameter`, `$p.value`, and `$conf.int` together with valid counts and subtraction direction.
+- Reversing subtraction order negates the estimate, $t$ statistic, and confidence bounds without changing the two-sided $p$-value.
+- On $2 \times 2$ tables, inspect `chi$expected` and state whether Yates' continuity correction (`correct`) was applied before comparing across tools.
 :::
 
 ```cards
-- {"id":"st18-l02-c1","q":"Which argument requests the paired comparison?","a":"paired=TRUE"}
-- {"id":"st18-l02-c2","q":"In the paired example, what is the estimate if before minus after replaces after minus before?","a":"Swapping subtraction order reverses the estimate's sign."}
-- {"id":"st18-l02-c3","q":"What goes in the analysis record?","a":"R and Python have different independent-test defaults. Explicit settings make the comparison reproducible."}
+- id: "st18-l02-c1"
+  q: "Why should you pass `correct = FALSE` explicitly to `chisq.test()` when reproducing an uncorrected $2 \\times 2$ Pearson test?"
+  a: "Because base R applies Yates' continuity correction by default on $2 \\times 2$ tables, which reduces the test statistic relative to uncorrected Pearson chi-square."
+- id: "st18-l02-c2"
+  q: "In base R, an independent two-sample Welch test without equal-variance assumptions is called with `t.test(a, b, {{var.equal = FALSE}})`."
+- id: "st18-l02-c3"
+  q: "If `t.test(after, before, paired = TRUE)` reports estimate $+3$ and 95% CI $[1.04, 4.96]$, what does `t.test(before, after, paired = TRUE)` report?"
+  a: "Estimate $-3$ and 95% CI $[-4.96, -1.04]$, with the exact same two-sided $p$-value."
 ```
 
 @@@ lesson
@@ -318,34 +586,147 @@ requires: ["one-way-anova","simple-linear-regression","prediction-vs-inference",
 @@@
 @@@ fa
 title: "اجرای ANOVA و رگرسیون در R"
-summary: "ساختار فرمول، نوع ستون‌ها و جداسازی دادهٔ ارزیابی مشخص می‌کنند خروجی چه معنایی دارد."
-objectives: ["نتیجهٔ مثال را بازتولید کنید و تنظیمات نرم‌افزار را توضیح دهید."]
+summary: "ساخت فرمول‌های `aov()` و `lm()` در R پایه، خواندن `summary()` و `confint()`، پیش‌بینی روی مجموعهٔ آزمون و راستی‌آزمایی عددی کل فصل."
+objectives:
+  - "متغیر گروه را با `factor()` به `aov(y ~ g)` معرفی کنی و جدول آمارهٔ $F$ و درجات آزادی را بخوانى."
+  - "مدل رگرسیون خطی را با `lm(y ~ x, data = train)` برازش دهی و خروجی‌های `coef()`، `summary()` و `confint()` را تفسیر کنی."
+  - "عملکرد مدل تثبیت‌شده را با `predict(fit, newdata = held)` روی دادهٔ آزمون در برابر خط مبنای میانگین آموزش بسنجی."
 @@@
 
-## روش
+## شهود و کاوش خط برازش
 
-:::definition
-در فرمول ANOVA، متغیر گروه را به factor تبدیل کنید تا کدهای عددی آن شیب کمی فرض نشوند. برای رگرسیون خطی، lm به‌صورت پیش‌فرض عرض از مبدأ دارد. predict روی newdata به نام و نوع ستون‌ها وابسته است. برای ارزیابی، مدل ثابت را روی سطرهایی اجرا کنید که در آموزش دخیل نبوده‌اند.
+:::intuition[فرمول‌های R چطور به مدل تبدیل می‌شوند؟]
+زبان فرمول در R (`y ~ x` یا `y ~ g`) فشرده و قدرتمند است، اما معنای دقیق آن به **نوع ستون** سمت راست وابسته است: اگر `g` یک `factor` باشد، R :term[تحلیل واریانس]{id=anova} یک‌طرفه می‌سازد و میانگین گروه‌ها را مقایسه می‌کند؛ اگر `g` عددی بماند، R یک شیب خطی تنها می‌کشد! در رگرسیون خطی نیز برازش روی دادهٔ آموزش با :term[کمترین مربعات معمولی]{id=ordinary-least-squares} فقط آغاز کار است؛ برای داوری دربارهٔ پیش‌بینی، باید خط تثبیت‌شده را روی نقاط جداگانهٔ :term[مجموعهٔ آزمون]{id=test-set} بسنجی و ببینی آیا واقعاً بهتر از خط افقیِ :term[مدل مبنا]{id=baseline-model} عمل می‌کند یا نه.
 :::
 
-[راهنمای آزمایشگاه R](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کنید و برای این تمرین سراغ فایل `core_lab.R` بروید.
+:::stage
+```widget plot
+id: "st18-l03-s1"
+fns:
+  - { f: "b0 + b1*x", label: "خط رگرسیون" }
+  - { f: "7", label: "میانگین آموزش" }
+params: { b0: [-2, 4, 0.5, 1], b1: [0, 4, 0.5, 2] }
+labels: { b0: "عرض از مبدأ b0", b1: "شیب b1" }
+x: [0, 6]
+y: [0, 14]
+points: [[2, 6, "(2,6)"], [4, 8, "(4,8)"], [5, 10, "(5,10)"]]
+caption: "با اسلایدرهای $b_0$ و $b_1$ شیب و عرض از مبدأ را جابه‌جا کن و فاصلهٔ عمودی خط را تا سه نقطهٔ آزمون $(2,6)$، $(4,8)$ و $(5,10)$ با خط افقی $y=7$ بسنج."
+alt: "نمودار دو خطی شامل خط رگرسیون قابل تنظیم b0 + b1*x و خط افقی میانگین آموزش y=7 به همراه سه نقطهٔ آزمون مشخص‌شده در (2,6)، (4,8) و (5,10)."
+```
+:::
 
-## اجرای مثال
+## تعریف و فرمول‌های R پایه
 
-::::example
-بخش‌های ANOVA و lm را در core_lab.R دنبال کنید و پیش‌بینی‌ها را با ستون جواب واقعی دادهٔ ارزیابی مقایسه کنید.
+:::definition[چهار تابع کلیدی مدل‌سازی و ارزیابی در بستهٔ `stats`]
+- **تحلیل واریانس یک‌طرفه (`aov`):** با تبدیل کد گروه به `factor(g)`، دستور `summary(aov(y ~ g, data = df))` جدول تجزیهٔ واریانس، درجات آزادی بین‌گروهی و درون‌گروهی و :term[آمارهٔ F]{id=f-statistic} را تولید می‌کند.
+- **رگرسیون خطی (`lm`):** دستور `lm(y ~ x, data = train)` به‌صورت پیش‌فرض عرض از مبدأ را در مدل نگه می‌دارد (برای حذف عرض از مبدأ باید `y ~ 0 + x` نوشت).
+- **خلاصه و بازهٔ اطمینان ضرایب (`summary` و `confint`):** `summary(fit)` برآورد ضرایب، خطای استاندارد، آمارهٔ $t$، خطای استاندارد باقیمانده و :term[ضریب تعیین]{id=r-squared} آموزش را می‌دهد؛ `confint(fit)` فاصلهٔ اطمینان ۹۵٪ ضرایب را بر پایهٔ توزیع $t$ با درجهٔ آزادی $n - 2$ محاسبه می‌کند.
+- **پیش‌بینی روی دادهٔ جدا (`predict`):** `predict(fit, newdata = held)` مدل تثبیت‌شده را روی ستون‌های هم‌نام و هم‌نوع جدول `held` اعمال می‌کند تا :term[میانگین خطای مطلق]{id=mae} (MAE) و :term[ریشهٔ میانگین مربع خطا]{id=rmse} (RMSE) روی مجموعهٔ آزمون سنجیده شوند.
+:::
 
-:::solution
-1. از جدول aov، مقدار $F=12$ و $p=.008$ را بخوانید. درجات آزادی بین گروه ۲ و درون گروه ۶ است.
-2. از coef، عرض از مبدأ ۱ و شیب ۲ را بخوانید. تابع predict برای $x=2,4,5$، پیش‌بینی $5,9,11$ می‌دهد.
-3. MAE مدل ۱ و MAE خط مبنای میانگین آموزش $5/3$ است. این اختلاف را به همان دادهٔ ارزیابی محدود کنید.
+```r
+# One-way ANOVA with explicit factor encoding
+df_aov <- data.frame(y = c(2, 3, 4, 4, 5, 6, 6, 7, 8),
+                     g = factor(rep(1:3, each = 3)))
+summary(aov(y ~ g, data = df_aov))
+
+# OLS linear regression, coefficient CIs, and held-out prediction
+train <- data.frame(x = 1:5, y = c(4, 4, 7, 8, 12))
+held  <- data.frame(x = c(2, 4, 5), y = c(6, 8, 10))
+fit   <- lm(y ~ x, data = train)
+summary(fit)
+confint(fit)
+pred  <- predict(fit, newdata = held)
+```
+
+[راهنمای آزمایشگاه R](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کن و بخش‌های `anova`، `fit` و `held` را در `core_lab.R` بررسی کن.
+
+::::depth
+:::level[شهودی]
+چرا فراموش کردن `factor()` در `aov(y ~ g)` خطرناک است؟ اگر گروه‌های ۱، ۲ و ۳ را به‌صورت عدد معمولی بگذاری، R فرض می‌کند فاصلهٔ گروه ۲ تا ۱ دقیقاً برابر فاصلهٔ گروه ۳ تا ۲ است و تنها یک شیب خطی با $1$ درجهٔ آزادی برازش می‌دهد، به‌جای آنکه سه میانگین آزاد را با $2$ درجهٔ آزادی بسنجد. در `predict(fit, newdata = held)` نیز اگر نام ستون `x` در `held` حتی یک حرف فرق داشته باشد، R خطا می‌دهد یا به‌طور ناخواسته پیش‌بینی‌های دادهٔ آموزش را برمی‌گرداند.
+:::
+:::level[دقیق]
+در پس‌زمینه، هم `aov()` و هم `lm()` از `model.matrix()` برای ساخت ماتریس طراحی (:en[design matrix]) استفاده می‌کنند. برای `train` با $n = 5$ و $p = 2$ پارامتر، مجموع مربع :term[باقیمانده]{id=residual} برابر $\text{SSE} = 4$ و درجهٔ آزادی باقیمانده $n - 2 = 3$ است؛ در نتیجه خطای استاندارد باقیمانده $\sqrt{4/3} \approx 1.1547$، خطای استاندارد شیب $\text{SE}(\hat{\beta}_1) = \sqrt{(4/3)/10} \approx 0.3651$ و آمارهٔ آزمون شیب $t = 2 / \text{SE}(\hat{\beta}_1) = \sqrt{30} \approx 5.4772$ می‌شود. با مقدار بحرانی $t_{0.975, 3} \approx 3.1824$، دستور `confint(fit)` بازهٔ ۹۵٪ شیب را $[0.838, 3.162]$ و بازهٔ ۹۵٪ عرض از مبدأ را $[-2.854, 4.854]$ می‌دهد.
 :::
 ::::
 
+## اجرای مثال و راستی‌آزمایی عددی
+
+::::example[بازتولید خروجی‌های `aov()`، `lm()` و ارزیابی روی `held` در `core_lab.R`]
+مراحل ANOVA و رگرسیون را در `core_lab.R` اجرا کن، ضرایب مدل و $R^2$ آموزش را بخوان و خطای پیش‌بینی را روی جدول `held` در برابر میانگین آموزش مقایسه کن.
+
+:::solution
+1. **تحلیل واریانس یک‌طرفه:** سه گروه `c(2,3,4)`، `c(4,5,6)` و `c(6,7,8)` میانگین‌های $3, 5, 7$ و میانگین کل $5$ دارند. جدول `summary(aov(y ~ g))` مقدار $\text{SS}_{\text{between}} = 24$ ($\text{df}_1 = 2$)، $\text{SS}_{\text{within}} = 6$ ($\text{df}_2 = 6$)، آمارهٔ $F(2, 6) = 12$ و مقدار $p = 0.008$ نشان می‌دهد.
+2. **برازش رگرسیون روی `train`:** از `coef(fit)` عرض از مبدأ $\hat{\beta}_0 = 1$ و شیب $\hat{\beta}_1 = 2$ به‌دست می‌آید، و `summary(fit)$r.squared` برابر $\dfrac{10}{11} \approx 0.9091$ است.
+3. **پیش‌بینی روی `held`:** اجرای `predict(fit, newdata = held)` برای $x = 2, 4, 5$ به ترتیب مقادیر $5, 9, 11$ را برمی‌گرداند. خطاهای $y - \hat{y}$ برابر $(+1, -1, -1)$ هستند؛ پس برای مدل داریم $\text{MAE} = 1$ و $\text{RMSE} = 1$.
+4. **مقایسه با مدل مبنا:** میانگین پاسخ در دادهٔ آموزش برابر $\bar{y}_{\text{train}} = 7$ است و روی `held` خطاهای $(-1, +1, +3)$ می‌سازد؛ در نتیجه خط مبنا $\text{MAE} = \dfrac{5}{3} \approx 1.6667$ و $\text{RMSE} = \sqrt{\dfrac{11}{3}} \approx 1.9149$ دارد. این برتری را دقیقاً به همین مجموعهٔ آزمون محدود کن.
+:::
+::::
+
+برای اطمینان مستقل از همهٔ اعداد کلیدی فصل ۱۸، برنامهٔ زیر را با کتابخانهٔ استاندارد پایتون اجرا کن تا تمام خروجی‌های `core_lab.R` از آمار توصیفی و آزمون‌های $t$ تا ANOVA، رگرسیون و خطای آزمون یک‌جا راستی‌آزمایی شوند:
+
+```pylab
+id: "st18-l03-py1"
+title: "راستی‌آزمایی عددی خروجی‌های core_lab.R با پایتون استاندارد"
+caption: "محاسبهٔ مستقل آمار توصیفی، آزمون ولچ، آزمون زوجی، کای‌دو بدون اصلاح، ANOVA یک‌طرفه و خطای آزمون OLS روی داده‌های مشترک."
+timeout: 5
+code: |
+  import math
+  from statistics import linear_regression, mean, median, variance
+
+  # 1. Shared 20-score descriptive check
+  x = sorted([8, 9, 10, 10, 11, 11, 12, 12, 12, 13,
+              13, 14, 14, 15, 15, 16, 16, 17, 18, 24])
+  q1, q3 = median(x[:10]), median(x[10:])
+  print(f"desc: mean={mean(x):.1f}, median={median(x):.1f}, var={variance(x):.4f}, IQR={q3 - q1:.1f}")
+
+  # 2. Welch t, paired t, and uncorrected Pearson chi-square
+  g1, g2 = [10, 11, 12, 13, 14], [9, 12, 15, 18, 21, 24, 27]
+  v1, v2 = variance(g1) / len(g1), variance(g2) / len(g2)
+  t_w = (mean(g1) - mean(g2)) / math.sqrt(v1 + v2)
+  df_w = (v1 + v2) ** 2 / (v1 ** 2 / (len(g1) - 1) + v2 ** 2 / (len(g2) - 1))
+  d = [a - b for a, b in zip([14, 13, 14, 11, 18], [10, 12, 11, 9, 13])]
+  t_p = mean(d) / math.sqrt(variance(d) / len(d))
+  obs, exp = [30, 10, 20, 40], [20, 20, 30, 30]
+  chi2 = sum((o - e) ** 2 / e for o, e in zip(obs, exp))
+  print(f"tests: welch_t={t_w:.4f} (df={df_w:.4f}), paired_t={t_p:.4f} (df={len(d)-1}), chi2={chi2:.4f}")
+
+  # 3. One-way ANOVA (df1=2, df2=6)
+  groups = [[2, 3, 4], [4, 5, 6], [6, 7, 8]]
+  grand = mean(v for g in groups for v in g)
+  ssb = sum(len(g) * (mean(g) - grand) ** 2 for g in groups)
+  ssw = sum((v - mean(g)) ** 2 for g in groups for v in g)
+  f_val = (ssb / 2) / (ssw / 6)
+  p_val = (1 + f_val / 3) ** -3
+  print(f"anova: F(2,6)={f_val:.1f}, p={p_val:.3f}")
+
+  # 4. OLS training fit and held-out MAE/RMSE vs training-mean baseline
+  tx, ty = [1, 2, 3, 4, 5], [4, 4, 7, 8, 12]
+  hx, hy = [2, 4, 5], [6, 8, 10]
+  fit = linear_regression(tx, ty)
+  sse = sum((y - (fit.intercept + fit.slope * v)) ** 2 for v, y in zip(tx, ty))
+  sst = sum((y - mean(ty)) ** 2 for y in ty)
+  preds = [fit.intercept + fit.slope * v for v in hx]
+  err = [y - p for y, p in zip(hy, preds)]
+  base = [y - mean(ty) for y in hy]
+  mae_m = mean(abs(e) for e in err)
+  rmse_m = math.sqrt(mean(e * e for e in err))
+  mae_b = mean(abs(e) for e in base)
+  rmse_b = math.sqrt(mean(e * e for e in base))
+  print(f"ols: b0={fit.intercept:.1f}, b1={fit.slope:.1f}, R2={1 - sse / sst:.4f}, preds={[int(p) for p in preds]}")
+  print(f"held: model_MAE={mae_m:.1f}, model_RMSE={rmse_m:.1f}, base_MAE={mae_b:.4f}, base_RMSE={rmse_b:.4f}")
+output: |
+  desc: mean=13.5, median=13.0, var=13.4211, IQR=4.5
+  tests: welch_t=-2.3534 (df=6.9691), paired_t=4.2426 (df=4), chi2=16.6667
+  anova: F(2,6)=12.0, p=0.008
+  ols: b0=1.0, b1=2.0, R2=0.9091, preds=[5, 9, 11]
+  held: model_MAE=1.0, model_RMSE=1.0, base_MAE=1.6667, base_RMSE=1.9149
+```
+
 ## دام رایج
 
-:::pitfall
-ضریب $R^2$ گزارش‌شده در summary مربوط به دادهٔ برازش است. آن را به‌عنوان معیار عملکرد روی دادهٔ جدا گزارش نکنید.
+:::pitfall[گزارش $R^2$ درون‌نمونه‌ای به‌جای خطای روی دادهٔ آزمون]
+مقدار `summary(fit)$r.squared` ($10/11 \approx 0.9091$) تنها میزان تبیین پراکندگی را روی همان سطرهای `train` می‌سنجد که ضرایب روی آن‌ها برازش شده‌اند. هرگز این عدد را به‌عنوان کیفیت پیش‌بینی روی داده‌های تازه گزارش نکن؛ معیار ارزیابی پیش‌بینی، خطای مدل تثبیت‌شده روی `held` در کنار مقایسه با مدل مبنا است.
 :::
 
 ## سنجش و تمرین
@@ -355,100 +736,228 @@ id: "st18-l03-q1"
 type: "mcq"
 answer: 0
 tags: ["anova","ordinary-least-squares","test-set"]
-prompt: "برای ANOVA یک‌طرفه، چگونه کد گروه را به R معرفی می‌کنید؟"
-explain: "factor"
+prompt: "برای اجرای ANOVA یک‌طرفه با `aov(y ~ g)` در R، ستون کد گروه `g` را باید با چه نوعی به مدل معرفی کنی؟"
+explain: "تبدیل کدهای گروه به `factor` باعث می‌شود R هر سطح را یک دستهٔ مستقل با $k - 1$ درجهٔ آزادی مدل کند، نه یک متغیر کمی با شیب خطی."
 choices: ["factor","متغیر کمی با ترتیب عددی"]
 ```
 
-::::exercise
+::::exercise[محاسبهٔ پیش‌بینی مدل خطی برازش‌شده]
 ```quiz
 id: "st18-l03-q2"
 type: "numeric"
 answer: 5
 tags: ["anova","ordinary-least-squares","test-set"]
 tol: 0.000001
-prompt: "در مدل $\\hat y=1+2x$، در $x=2$ چه پیش‌بینی می‌شود؟"
-explain: "شیب را در ۲ ضرب و ۱ را اضافه کنید."
+prompt: "در مدل برازش‌شدهٔ $\\hat{y} = 1 + 2x$ از `lm(y ~ x, train)`، مقدار پیش‌بینی‌شده در $x = 2$ برابر با چه عددی است؟"
+explain: "با جای‌گذاری $x = 2$ در معادلهٔ خط داریم $\\hat{y} = 1 + 2(2) = 5$."
 ```
 
 :::hint
-شیب را در ۲ ضرب و ۱ را اضافه کنید.
+عرض از مبدأ $\hat{\beta}_0 = 1$ و شیب $\hat{\beta}_1 = 2$ را در فرمول خطی $\hat{y} = \hat{\beta}_0 + \hat{\beta}_1 x$ قرار بده.
+:::
+:::hint
+عدد $2$ را در شیب ($2$) ضرب کن و سپس با عرض از مبدأ ($1$) جمع بزن.
+:::
+:::solution
+1. معادلهٔ خط برازش‌شده از `coef(fit)` برابر $\hat{y} = 1 + 2x$ است.
+2. در نقطهٔ آزمون $x = 2$ داریم: $\hat{y} = 1 + 2 \times 2 = 5$.
+3. چون مقدار واقعی در `held` برابر $6$ است، خطای این نقطه $6 - 5 = +1$ می‌شود.
 :::
 ::::
 
 ## جمع‌بندی
 
+```conceptmap
+nodes:
+  - { id: inspect, label: "وارسی داده (str, is.na, factor)" }
+  - { id: desc, label: "آمار توصیفی (mean, var, چارک‌ها)" }
+  - { id: ttest, label: "آزمون t (ولچ و زوجی)" }
+  - { id: chisq, label: "جدول توافقی (chisq.test)" }
+  - { id: anova, label: "ANOVA یک‌طرفه (aov)" }
+  - { id: lm, label: "رگرسیون خطی (lm, summary, confint)" }
+  - { id: eval, label: "ارزیابی آزمون (predict, MAE/RMSE)" }
+edges:
+  - [inspect, desc]
+  - [inspect, ttest]
+  - [inspect, chisq]
+  - [inspect, anova]
+  - [desc, lm]
+  - [lm, eval]
+```
+
 :::summary
-ساختار فرمول، نوع ستون‌ها و جداسازی دادهٔ ارزیابی مشخص می‌کنند خروجی چه معنایی دارد.
+- در فرمول‌های R، نوع ستون مدل را می‌سازد: متغیر گروه در `aov(y ~ g)` باید `factor` باشد تا کدهای عددی به‌عنوان شیب کمی تفسیر نشوند.
+- تابع `lm(y ~ x, data = train)` به‌صورت پیش‌فرض عرض از مبدأ دارد؛ `summary(fit)` شاخص‌های برازش آموزش و `confint(fit)` بازه‌های اطمینان ضرایب را می‌دهند.
+- برای سنجش توان پیش‌بینی، مدل تثبیت‌شده را با `predict(fit, newdata = held)` روی سطرهای جدا اجرا کن و MAE و RMSE آن را کنار خط مبنای میانگین آموزش گزارش بده.
+- بازتولید خروجی‌های R با یک راستی‌آزمایی مستقل عددی در پایتون استاندارد، اطمینان می‌دهد قراردادها، درجات آزادی و نوع ستون‌ها دقیقاً درست تنظیم شده‌اند.
 :::
 
 ```cards
-- {"id":"st18-l03-c1","kind":"apply","q":"برای ANOVA یک‌طرفه، چگونه کد گروه را به R معرفی می‌کنید؟","a":"factor"}
-- {"id":"st18-l03-c2","kind":"apply","q":"در مدل $\\hat y=1+2x$، در $x=2$ چه پیش‌بینی می‌شود؟","a":"شیب را در ۲ ضرب و ۱ را اضافه کنید."}
-- {"id":"st18-l03-c3","kind":"why","q":"در یادداشت تحلیل چه چیزی ثبت می‌شود؟","a":"ساختار فرمول، نوع ستون‌ها و جداسازی دادهٔ ارزیابی مشخص می‌کنند خروجی چه معنایی دارد."}
+- id: "st18-l03-c1"
+  kind: "why"
+  q: "چرا در `aov(y ~ g)` اگر کدهای گروه ۱، ۲ و ۳ را به `factor` تبدیل نکنی نتیجهٔ ANOVA خراب می‌شود؟"
+  a: "چون R ستون عددی را متغیر کمی فرض می‌کند و به‌جای مقایسهٔ سه میانگین آزاد با ۲ درجهٔ آزادی، یک رگرسیون خطی با ۱ درجهٔ آزادی برازش می‌دهد."
+- id: "st18-l03-c2"
+  kind: "cloze"
+  q: "برای به‌دست آوردن فاصلهٔ اطمینان ۹۵٪ ضرایب یک شیء `lm` در R پایه، تابع {{`confint(fit)`}} را صدا می‌زنیم."
+- id: "st18-l03-c3"
+  kind: "apply"
+  q: "اگر `summary(fit)$r.squared` روی دادهٔ آموزش برابر $0.909$ باشد، آیا می‌توانی آن را معیار دقت روی دادهٔ جدید گزارش کنی؟"
+  a: "خیر؛ $R^2$ داخل `summary()` مربوط به دادهٔ برازش است. برای دادهٔ جدید باید از `predict(fit, newdata = held)` خطای آزمون (مثل MAE و RMSE) را حساب و با مدل مبنا مقایسه کنی."
 ```
 
 @@@ en
 title: "Running ANOVA and regression in R"
-summary: "Formula structure, column types and held-out evaluation determine how to interpret the output."
-objectives: ["Reproduce the worked result and explain the software settings."]
+summary: "Build `aov()` and `lm()` formulas in base R, interpret `summary()` and `confint()`, score held-out predictions, and verify every chapter value numerically."
+objectives:
+  - "Encode categorical group codes with `factor()` before passing `y ~ g` to `aov()`, and read the $F$ table and degrees of freedom."
+  - "Fit OLS regression with `lm(y ~ x, data = train)` and interpret `coef()`, `summary()`, and `confint()` outputs."
+  - "Evaluate a frozen model on held-out rows via `predict(fit, newdata = held)` against the training-mean baseline."
 @@@
 
-## Method
+## Intuition and exploring the fitted line
 
-:::definition
-In the ANOVA formula, convert numeric group codes to a factor so they are not modeled as a quantitative slope. For linear regression, lm includes an intercept by default. Prediction on newdata depends on matching column names and types. Evaluate the fixed fitted model on rows excluded from training.
+:::intuition[How R formulas translate column classes into models]
+R's formula notation (`y ~ x` or `y ~ g`) is concise, yet its mathematical meaning hinges on the **class** of the predictor column. When `g` is a `factor`, R fits one-way :term[analysis of variance]{id=anova} comparing distinct group means; when `g` remains numeric, R fits a single straight slope instead. In linear regression, fitting training rows by :term[ordinary least squares]{id=ordinary-least-squares} is only step one: to judge predictive accuracy, freeze the fitted line, score it on an unseen :term[test set]{id=test-set}, and check whether it beats a simple horizontal :term[baseline model]{id=baseline-model}.
 :::
 
-Open the [R lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and use `core_lab.R` for this exercise.
+:::stage
+```widget plot
+id: "st18-l03-s1"
+fns:
+  - { label: "Regression line" }
+  - { label: "Training mean" }
+labels: { b0: "Intercept b0", b1: "Slope b1" }
+caption: "Adjust sliders $b_0$ and $b_1$ and compare vertical errors from the line to held-out points $(2,6)$, $(4,8)$, and $(5,10)$ against the flat baseline $y = 7$."
+alt: "Two-line interactive plot showing the adjustable regression line b0 + b1*x and the horizontal training-mean line y=7 alongside three held-out points at (2,6), (4,8), and (5,10)."
+```
+:::
 
-## Run the example
+## Definitions and base R formulas
 
-::::example
-Follow the ANOVA and lm sections in core_lab.R and compare predictions with the evaluation outcomes.
+:::definition[Four core modeling and evaluation functions in `stats`]
+- **One-way ANOVA (`aov`):** convert numeric group labels with `factor(g)` so `summary(aov(y ~ g, data = df))` partitions variation into between- and within-group sums of squares and reports the :term[F statistic]{id=f-statistic}.
+- **Linear regression (`lm`):** `lm(y ~ x, data = train)` includes an intercept term by default (write `y ~ 0 + x` only when omitting the intercept deliberately).
+- **Model summary and intervals (`summary`, `confint`):** `summary(fit)` prints coefficient estimates, standard errors, $t$ statistics, residual standard error, and training :term[R-squared]{id=r-squared}; `confint(fit)` builds 95% confidence intervals for coefficients using the $t$ distribution on $n - 2$ degrees of freedom.
+- **Held-out prediction (`predict`):** `predict(fit, newdata = held)` applies the frozen training coefficients to matching column names and classes in `held`, letting you compute held-out :term[mean absolute error]{id=mae} (MAE) and :term[root mean squared error]{id=rmse} (RMSE).
+:::
 
-:::solution
-1. Read $F=12$ and $p=.008$ from the aov summary. Between- and within-group degrees of freedom are 2 and 6.
-2. Read intercept 1 and slope 2 from coef. For $x=2,4,5$, predict returns $5,9,11$.
-3. Model MAE is 1 and the training-mean baseline has MAE $5/3$. Restrict that comparison to the evaluation data used.
+```r
+# One-way ANOVA with explicit factor encoding
+df_aov <- data.frame(y = c(2, 3, 4, 4, 5, 6, 6, 7, 8),
+                     g = factor(rep(1:3, each = 3)))
+summary(aov(y ~ g, data = df_aov))
+
+# OLS linear regression, coefficient CIs, and held-out prediction
+train <- data.frame(x = 1:5, y = c(4, 4, 7, 8, 12))
+held  <- data.frame(x = c(2, 4, 5), y = c(6, 8, 10))
+fit   <- lm(y ~ x, data = train)
+summary(fit)
+confint(fit)
+pred  <- predict(fit, newdata = held)
+```
+
+Open the [R lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and follow the `anova`, `fit`, and `held` sections in `core_lab.R`.
+
+::::depth
+:::level[Intuitive]
+Forgetting `factor()` inside `aov(y ~ g)` silently changes the question you are asking: leaving codes `1, 2, 3` numeric tells R that the step from group 1 to 2 equals the step from 2 to 3, spending 1 degree of freedom on a linear trend rather than 2 degrees of freedom comparing three unrestricted group means. Similarly, in `predict(fit, newdata = held)`, a mismatched column name in `held` triggers an error or silently returns training-row predictions instead of test predictions.
+:::
+:::level[Rigorous]
+Under the hood, both `aov()` and `lm()` call `model.matrix()` to build the design matrix. For `train` ($n = 5$, two parameters), the sum of squared :term[residual]{id=residual} values is $\text{SSE} = 4$ on $n - 2 = 3$ residual degrees of freedom, giving residual standard error $\sqrt{4/3} \approx 1.1547$, slope standard error $\text{SE}(\hat{\beta}_1) = \sqrt{(4/3)/10} \approx 0.3651$, and $t = 2 / \text{SE}(\hat{\beta}_1) = \sqrt{30} \approx 5.4772$. With critical value $t_{0.975, 3} \approx 3.1824$, `confint(fit)` returns 95% intervals $[0.838, 3.162]$ for the slope and $[-2.854, 4.854]$ for the intercept.
 :::
 ::::
 
+## Worked example and numerical verification
+
+::::example[Reproducing `aov()`, `lm()`, and held-out evaluation from `core_lab.R`]
+Run the ANOVA and regression blocks in `core_lab.R`, record fitted coefficients and training $R^2$, and compare held-out prediction errors against the training-mean baseline.
+
+:::solution
+1. **One-way ANOVA:** the three groups `c(2,3,4)`, `c(4,5,6)`, and `c(6,7,8)` have means $3, 5, 7$ and grand mean $5$. `summary(aov(y ~ g))` reports $\text{SS}_{\text{between}} = 24$ ($\text{df}_1 = 2$), $\text{SS}_{\text{within}} = 6$ ($\text{df}_2 = 6$), $F(2, 6) = 12$, and $p = 0.008$.
+2. **Training OLS fit:** `coef(fit)` yields intercept $\hat{\beta}_0 = 1$ and slope $\hat{\beta}_1 = 2$, while `summary(fit)$r.squared` equals $\dfrac{10}{11} \approx 0.9091$.
+3. **Held-out scoring:** `predict(fit, newdata = held)` evaluates $x = 2, 4, 5$ to predictions $5, 9, 11$. Held-out errors $y - \hat{y}$ are $(+1, -1, -1)$, giving model $\text{MAE} = 1$ and $\text{RMSE} = 1$.
+4. **Baseline comparison:** the training mean $\bar{y}_{\text{train}} = 7$ produces held-out errors $(-1, +1, +3)$, giving baseline $\text{MAE} = \dfrac{5}{3} \approx 1.6667$ and $\text{RMSE} = \sqrt{\dfrac{11}{3}} \approx 1.9149$. Keep that comparison scoped strictly to this held-out set.
+:::
+::::
+
+Run the standard-library Python script below to independently verify every reference value computed by `core_lab.R` across Chapter 18—from descriptives and $t$ tests to ANOVA, OLS, and held-out error metrics:
+
+```pylab
+id: "st18-l03-py1"
+title: "Numerical cross-check of core_lab.R outputs in standard-library Python"
+caption: "Independently verifies descriptives, Welch and paired t tests, uncorrected Pearson chi-square, one-way ANOVA, and held-out OLS metrics on the shared dataset."
+```
+
 ## Pitfall
 
-:::pitfall
-The summary reports training $R^2$. Do not present it as a metric on separate evaluation data.
+:::pitfall[Reporting in-sample $R^2$ as held-out predictive accuracy]
+The $R^2$ printed by `summary(fit)` ($10/11 \approx 0.9091$) measures goodness of fit strictly on the training rows that generated the slope and intercept. Never report training $R^2$ as out-of-sample performance; score the frozen model on `held` and compare its MAE and RMSE against a clear baseline.
 :::
 
 ## Check and practice
 
 ```quiz
 id: "st18-l03-q1"
-prompt: "How do you represent group codes for one-way ANOVA in R?"
-explain: "factor"
+prompt: "How should numeric group codes be encoded before passing `y ~ g` to `aov()` for one-way ANOVA in R?"
+explain: "Encoding group codes as a `factor` tells R to estimate distinct group means on $k - 1$ degrees of freedom instead of a single quantitative slope."
 choices: ["factor","A quantitative variable with numeric spacing"]
 ```
 
-::::exercise
+::::exercise[Evaluating a fitted regression line at a test point]
 ```quiz
 id: "st18-l03-q2"
-prompt: "In $\\hat y=1+2x$, what is predicted at $x=2$?"
-explain: "Multiply the slope by 2 and add 1."
+prompt: "Using the fitted line $\\hat{y} = 1 + 2x$ from `lm(y ~ x, train)`, what value does `predict()` return at $x = 2$?"
+explain: "Substituting $x = 2$ into the fitted equation gives $\\hat{y} = 1 + 2(2) = 5$."
 ```
 
 :::hint
-Multiply the slope by 2 and add 1.
+Plug the intercept $\hat{\beta}_0 = 1$ and slope $\hat{\beta}_1 = 2$ into $\hat{y} = \hat{\beta}_0 + \hat{\beta}_1 x$.
+:::
+:::hint
+Multiply the slope ($2$) by $x = 2$, then add the intercept ($1$).
+:::
+:::solution
+1. From `coef(fit)`, the fitted equation is $\hat{y} = 1 + 2x$.
+2. Evaluating at $x = 2$ yields $\hat{y} = 1 + 2(2) = 5$.
+3. Because the observed held-out value is $6$, the prediction error at $x = 2$ is $6 - 5 = +1$.
 :::
 ::::
 
 ## Summary
 
+```conceptmap
+nodes:
+  - { id: inspect, label: "Data checks (str, is.na, factor)" }
+  - { id: desc, label: "Descriptives (mean, var, quartiles)" }
+  - { id: ttest, label: "t tests (Welch & paired)" }
+  - { id: chisq, label: "Contingency table (chisq.test)" }
+  - { id: anova, label: "One-way ANOVA (aov)" }
+  - { id: lm, label: "Linear regression (lm, summary, confint)" }
+  - { id: eval, label: "Held-out evaluation (predict, MAE/RMSE)" }
+edges:
+  - [inspect, desc]
+  - [inspect, ttest]
+  - [inspect, chisq]
+  - [inspect, anova]
+  - [desc, lm]
+  - [lm, eval]
+```
+
 :::summary
-Formula structure, column types and held-out evaluation determine how to interpret the output.
+- Column classes determine model structure in R formulas: encode group labels with `factor()` before running `aov(y ~ g)`.
+- `lm(y ~ x, data = train)` includes an intercept by default; read in-sample fit details from `summary(fit)` and coefficient intervals from `confint(fit)`.
+- Measure predictive error by running `predict(fit, newdata = held)` on unseen rows and reporting MAE and RMSE alongside the training-mean baseline.
+- Cross-checking R outputs with a self-contained standard-library calculation confirms conventions, degrees of freedom, and column types match end to end.
 :::
 
 ```cards
-- {"id":"st18-l03-c1","q":"How do you represent group codes for one-way ANOVA in R?","a":"factor"}
-- {"id":"st18-l03-c2","q":"In $\\hat y=1+2x$, what is predicted at $x=2$?","a":"Multiply the slope by 2 and add 1."}
-- {"id":"st18-l03-c3","q":"What goes in the analysis record?","a":"Formula structure, column types and held-out evaluation determine how to interpret the output."}
+- id: "st18-l03-c1"
+  q: "Why does omitting `factor()` on numeric group codes 1, 2, 3 distort `aov(y ~ g)` in R?"
+  a: "R treats the numeric column as a quantitative predictor and fits a 1-df straight slope instead of comparing three free group means on 2 degrees of freedom."
+- id: "st18-l03-c2"
+  q: "To obtain 95% confidence intervals for the coefficients of an `lm` object in base R, call {{`confint(fit)`}}."
+- id: "st18-l03-c3"
+  q: "If `summary(fit)$r.squared` is $0.909$ on training data, can you cite it as predictive accuracy on unseen observations?"
+  a: "No; `summary()` reports in-sample training $R^2$. Evaluate out-of-sample accuracy with `predict(fit, newdata = held)` and compare MAE/RMSE against a baseline."
 ```
