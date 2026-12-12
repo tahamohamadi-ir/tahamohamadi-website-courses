@@ -26,49 +26,102 @@ requires: ["variables-and-measurement","variance-of-random-variable"]
 @@@
 @@@ fa
 title: "تحلیل سامانهٔ اندازه‌گیری"
-summary: "تکرارپذیری، بازتولیدپذیری و بایاس جنبه‌های جداگانهٔ کیفیت اندازه‌گیری‌اند."
-objectives: ["تحلیل سامانهٔ اندازه‌گیری و تکرارپذیری و بازتولیدپذیری ابزار را توضیح دهید.","روش را اجرا کنید و فرض‌های آن را بیان کنید."]
+summary: "تکرارپذیری، بازتولیدپذیری و بایاس جنبه‌های جداگانهٔ کیفیت اندازه‌گیری‌اند و سهم واقعی ابزار را پیش از داوری دربارهٔ فرایند روشن می‌کنند."
+objectives:
+  - "تفاوت تکرارپذیری، بازتولیدپذیری و بایاس را در تحلیل سامانهٔ اندازه‌گیری توضیح دهی."
+  - "واریانس سامانهٔ سنجش، سهم واریانس و نسبت انحراف معیار ابزار را در مطالعهٔ متقاطع حساب کنی."
+  - "پیش‌فرض‌های طرح تکرارشونده و مرز تفسیر معیارهای کیفیت اندازه‌گیری را بیان کنی."
 @@@
 
 ## پیش‌بینی
 
-:::predict
+فرض کن می‌خواهی دقت یک کولیس دیجیتال را روی قطعات خط تولید بسنجی. از مطالعهٔ ابزار، انحراف معیار تکرار یک اپراتور $1\;\mu\text{m}$ و انحراف معیار اختلاف میان اپراتورها $\sqrt{3}\;\mu\text{m}$ به‌دست آمده است. آیا برای یافتن انحراف معیار کل ابزار کافی است این دو عدد را مستقیم با هم جمع کنی؟
+
+:::predict[آیا انحراف معیارهای ابزار مستقیم با هم جمع می‌شوند؟]
 ```quiz
 id: "st12-l01-p1"
 type: "tf"
 answer: false
 tags: ["measurement-system-analysis","gage-repeatability-reproducibility"]
-prompt: "برای محاسبهٔ واریانس ابزار باید انحراف معیارهای تکرار و اپراتور را مستقیم جمع کرد."
-explain: "برای مؤلفه‌های ناهمبسته باید واریانس‌ها را جمع کرد."
+prompt: "برای محاسبهٔ پراکندگی کل ابزار باید انحراف معیارهای تکرارپذیری و بازتولیدپذیری را مستقیم با هم جمع کرد."
+explain: "وقتی مؤلفه‌های تصادفی ناهمبسته‌اند، واریانس‌ها جمع می‌شوند نه انحراف معیارها؛ پس $\\sigma_{\\mathrm{gage}}=\\sqrt{\\sigma^2_{\\mathrm{repeat}}+\\sigma^2_{\\mathrm{repro}}}$."
 ```
 
 :::reveal
-برای مؤلفه‌های ناهمبسته باید واریانس‌ها را جمع کرد.
+در جمع کردن منابع مستقل تغییرپذیری، قانون فیثاغورس برقرار است: **واریانس‌ها** با هم جمع می‌شوند و بعد از جمع، ریشهٔ دوم می‌گیریم. جمع مستقیم انحراف معیارها خطای ابزار را بیش از مقدار واقعی نشان می‌دهد.
 :::
+:::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+هر عدد ثبت‌شده در کارخانه آمیزه‌ای از دو چیز است: تغییر واقعی میان خود قطعات، و خطایی که سامانهٔ اندازه‌گیری به آن اضافه می‌کند. اگر خطای ابزار خیلی بزرگ باشد، ممکن است قطعات سالم را مردود کنی یا تغییرات واقعی خط تولید در نویز اندازه‌گیری گم شوند.
+
+در نمودار زیر، سهم ابزار از **واریانس کل** ($100\,\sigma^2_{\mathrm{gage}}/\sigma^2_{\mathrm{total}}$) را با سهم آن از **انحراف معیار کل** ($100\,\sigma_{\mathrm{gage}}/\sigma_{\mathrm{total}}$) مقایسه کن. چون ریشهٔ دوم عددهای بین صفر و یک بزرگ‌تر از خود آن‌هاست، نسبت انحراف معیار همیشه بسیار بزرگ‌تر از درصد سهم واریانس دیده می‌شود—مثلاً سهم $25\%$ از واریانس دقیقاً معادل $50\%$ از انحراف معیار است.
+:::
+
+:::stage
+```widget plot
+id: "st12-l01-s1"
+fns:
+  - { f: "100*x/(x+vp)", label: "سهم واریانس ابزار (%)" }
+  - { f: "100*sqrt(x/(x+vp))", label: "نسبت انحراف معیار ابزار (%)" }
+params: { vp: [4, 24, 2, 12] }
+x: [0, 16]
+y: [0, 100]
+points: [[4, "100*4/(4+vp)", "Var%"], [4, "100*sqrt(4/(4+vp))", "SD%"]]
+caption: "واریانس قطعات `vp` را تغییر بده و ببین چگونه به ازای یک واریانس ابزار ثابت (مثلاً $4$)، منحنی نسبت انحراف معیار همیشه بالاتر از منحنی سهم واریانس قرار می‌گیرد."
+alt: "دو منحنی صعودی بر حسب واریانس ابزار از ۰ تا ۱۶ با اسلایدر واریانس قطعه؛ منحنی بالایی نسبت درصدی انحراف معیار و منحنی پایینی سهم درصدی واریانس را با دو نقطهٔ مشخص در x=4 نشان می‌دهد."
+```
 :::
 
 ## تعریف و روش
 
-:::definition
-در مطالعهٔ متقاطع، چند اپراتور همان قطعات را با چند تکرار و ترتیب تصادفی می‌سنجند. تغییرپذیری تکرارهای یک اپراتور و یک قطعه، تکرارپذیری است. تفاوت اپراتورها و در صورت لحاظ‌شدن در مدل، برهم‌کنش قطعه و اپراتور در بازتولیدپذیری سهم دارد. اگر مؤلفه‌های تصادفی ناهمبسته باشند، واریانس‌ها جمع می‌شوند. درصد سهم واریانس ابزار $100\sigma^2_{\mathrm{gage}}/\sigma^2_{\mathrm{total}}$ با درصد نسبت انحراف معیار فرق دارد. بایاس را با مرجع کالیبره بررسی کنید.
+:::definition[اجزای تحلیل سامانهٔ اندازه‌گیری]
+در :term[تحلیل سامانهٔ اندازه‌گیری]{id=measurement-system-analysis} (:en[MSA])، پیش از قضاوت دربارهٔ محصول بررسی می‌کنیم خود فرایند سنجش چقدر قابل اعتماد است. در یک مطالعهٔ متقاطع (:en[crossed Gage R&R])، چند اپراتور یک مجموعهٔ مشترک از قطعات نماینده را چندین بار و با ترتیب تصادفی اندازه می‌گیرند تا سه ویژگی جداگانه ارزیابی شود:
+
+- **تکرارپذیری (:en[repeatability]):** پراکندگی اندازه‌گیری‌های مکررِ یک اپراتورِ ثابت روی یک قطعهٔ یکسان در شرایط ثابت ($\sigma^2_{\mathrm{repeat}}$).
+- **بازتولیدپذیری (:en[reproducibility]):** پراکندگی ناشی از تغییر اپراتور (و در صورت وجود در مدل، برهم‌کنش قطعه و اپراتور) روی همان قطعات ($\sigma^2_{\mathrm{repro}}$). این دو مؤلفه روی‌هم :term[تکرارپذیری و بازتولیدپذیری ابزار]{id=gage-repeatability-reproducibility} را می‌سازند.
+- **بایاس (:en[bias]):** فاصلهٔ نظام‌مند میانگین قرائت‌های ابزار از مقدار مرجع کالیبره.
+
+تحت فرض ناهمبستگی مؤلفه‌های تصادفی، واریانس‌ها جمع می‌شوند:
+
+$$\sigma^2_{\mathrm{gage}} = \sigma^2_{\mathrm{repeat}} + \sigma^2_{\mathrm{repro}}, \qquad \sigma^2_{\mathrm{total}} = \sigma^2_{\mathrm{gage}} + \sigma^2_{\mathrm{part}}$$
+
+سهم واریانس ابزار برابر $100\,\sigma^2_{\mathrm{gage}}/\sigma^2_{\mathrm{total}}$ و نسبت :term[انحراف معیار]{id=standard-deviation} آن برابر $100\,\sigma_{\mathrm{gage}}/\sigma_{\mathrm{total}}$ است.
 :::
+
+محاسبهٔ زنده را امتحان کن: اگر واریانس تکرارپذیری $\sigma^2_{\mathrm{repeat}} =$ :num[1]{#vrep min=0.5 max=6 step=0.5}، واریانس بازتولیدپذیری $\sigma^2_{\mathrm{repro}} =$ :num[3]{#vrepro min=0.5 max=8 step=0.5} و واریانس قطعات $\sigma^2_{\mathrm{part}} =$ :num[12]{#vpart min=4 max=30 step=2} باشد، آنگاه واریانس ابزار برابر $\sigma^2_{\mathrm{gage}} =$ :out{e="vrep+vrepro" digits=2}، واریانس کل برابر $\sigma^2_{\mathrm{total}} =$ :out{e="vrep+vrepro+vpart" digits=2}، سهم واریانس ابزار برابر :out{e="100*(vrep+vrepro)/(vrep+vrepro+vpart)" digits=1} درصد و نسبت انحراف معیار ابزار برابر :out{e="100*sqrt((vrep+vrepro)/(vrep+vrepro+vpart))" digits=1} درصد می‌شود.
+
+::::depth
+:::level[شهودی]
+ترازویی را تصور کن که همیشه $200$ گرم بیشتر نشان می‌دهد اما هر بار روی یک بستهٔ ثابت عدد یکسانی می‌خواند: تکرارپذیری آن عالی است، ولی بایاس ثابت دارد. حالا اگر دو تکنسین هرکدام بسته را به شیوهٔ متفاوتی روی کفه بگذارند و میانگین قرائت‌هایشان فرق کند، مشکل از بازتولیدپذیری است.
+:::
+:::level[دقیق]
+در مدل تحلیل واریانس دوطرفه با اثرهای تصادفی (:en[two-way random-effects ANOVA]) می‌نویسیم:
+
+$$Y_{ijk} = \mu + P_i + O_j + (PO)_{ij} + \varepsilon_{ijk}$$
+
+که در آن $P_i$ اثر قطعه، $O_j$ اثر اپراتور، $(PO)_{ij}$ برهم‌کنش قطعه و اپراتور و $\varepsilon_{ijk}$ خطای تکرار است. در این صورت $\sigma^2_{\mathrm{repro}} = \sigma^2_O + \sigma^2_{PO}$ و $\sigma^2_{\mathrm{repeat}} = \sigma^2_\varepsilon$. اگر هدف، تصمیم‌گیری برای پذیرش محصول در برابر تلرانس طراحی باشد، علاوه بر درصد واریانس کل باید نسبت دقت به تلرانس ($P/T = 6\sigma_{\mathrm{gage}}/(USL - LSL)$) را نیز گزارش کنی؛ زیرا انتخاب قطعاتی با دامنهٔ خیلی تنگ یا خیلی باز می‌تواند سهم واریانس را به‌شکل مصنوعی تغییر دهد.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-در یک مطالعهٔ فرضی مؤلفه‌های واریانس تکرار، اپراتور و قطعه به‌ترتیب $1,3,12$ هستند و برهم‌کنش صفر فرض شده است. سهم سامانهٔ سنجش را پیدا کنید.
+::::example[تفکیک سهم واریانس و نسبت انحراف معیار در مطالعهٔ ابزار]
+در یک مطالعهٔ متقاطع روی یک ابزار سنجش، مؤلفه‌های واریانس تکرارپذیری، اپراتور و قطعه به‌ترتیب $1$، $3$ و $12$ برآورد شده‌اند و برهم‌کنش قطعه و اپراتور ناچیز (صفر) در نظر گرفته شده است. سهم سامانهٔ اندازه‌گیری را هم بر حسب واریانس و هم بر حسب انحراف معیار محاسبه کن.
 
 :::solution
-1. واریانس سامانهٔ سنجش $1+3=4$ است.
-2. واریانس کل $4+12=16$ است.
-3. سهم واریانس $25\%$ است. نسبت انحراف معیار $2/4=50\%$ است.
+1. **واریانس ابزار:** چون تکرارپذیری و تغییرپذیری اپراتور ناهمبسته مدل شده‌اند، واریانس‌هایشان را جمع می‌زنیم: $\sigma^2_{\mathrm{gage}} = 1 + 3 = 4$.
+2. **واریانس کل:** واریانس ابزار را به واریانس واقعی میان قطعات اضافه می‌کنیم: $\sigma^2_{\mathrm{total}} = 4 + 12 = 16$.
+3. **سهم واریانس و نسبت انحراف معیار:** سهم ابزار از واریانس کل برابر $\dfrac{4}{16} \times 100 = 25\%$ است. برای نسبت انحراف معیار، از دو واریانس ریشهٔ دوم می‌گیریم: $\sigma_{\mathrm{gage}} = \sqrt{4} = 2$ و $\sigma_{\mathrm{total}} = \sqrt{16} = 4$، پس نسبت انحراف معیار برابر $\dfrac{2}{4} \times 100 = 50\%$ است.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-تکرارپذیری خوب می‌تواند همراه با بایاس ثابت باشد. برای برآورد مؤلفه‌ها به طرح تکرارشونده و نماینده نیاز دارید.
+:::pitfall[نادیده گرفتن بایاس و انتخاب نمونهٔ غیرنماینده]
+تکرارپذیری عالی هیچ تضمینی دربارهٔ نبود بایاس ثابت یا رانش کالیبراسیون (:en[calibration drift]) نمی‌دهد؛ بایاس را باید همیشه با استاندارد مرجع کالیبره بسنجی. همچنین اگر قطعات انتخاب‌شده در مطالعه دامنهٔ واقعی تولید را پوشش ندهند یا ترتیب اندازه‌گیری‌ها تصادفی نشود، برآورد مؤلفه‌های واریانس گمراه‌کننده خواهد بود.
 :::
 
 ## سنجش
@@ -78,118 +131,200 @@ id: "st12-l01-q2"
 type: "mcq"
 answer: 0
 tags: ["measurement-system-analysis","gage-repeatability-reproducibility"]
-prompt: "چند اپراتور همان قطعه را می‌سنجند و میانگین‌های متفاوت دارند. ابتدا کدام مؤلفه را بررسی می‌کنید؟"
-explain: "گزینهٔ درست: بازتولیدپذیری بین اپراتورها."
-choices: ["بازتولیدپذیری بین اپراتورها.","تغییرپذیری بین قطعه‌ها."]
+prompt: "وقتی چند اپراتور یک قطعهٔ یکسان را اندازه می‌گیرند و میانگین قرائت‌هایشان به‌طور نظام‌مند با هم فرق دارد، نخست باید کدام مؤلفه را بررسی کنی؟"
+explain: "اختلاف میانگین قرائت‌ها میان اپراتورها روی قطعهٔ یکسان مستقیماً به بازتولیدپذیری بین اپراتورها (مانند شیوهٔ جای‌گذاری قطعه یا آموزش متفاوت) مربوط است."
+choices: ["بازتولیدپذیری بین اپراتورها.","تغییرپذیری واقعی بین قطعه‌ها."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ درصد سهم ابزار از واریانس کل]
 ```quiz
 id: "st12-l01-q3"
 type: "numeric"
 answer: 20
 tags: ["measurement-system-analysis","gage-repeatability-reproducibility"]
 tol: 0.000001
-prompt: "اگر واریانس ابزار ۲ و واریانس قطعه ۸ باشد، سهم ابزار از واریانس کل چند درصد است؟"
-explain: "مخرج برابر $2+8=10$ است."
+prompt: "اگر واریانس سامانهٔ ابزار برابر $2$ و واریانس واقعی قطعات برابر $8$ باشد، سهم ابزار از واریانس کل چند درصد است؟"
+explain: "واریانس کل برابر $2 + 8 = 10$ است؛ بنابراین سهم ابزار برابر $(2 / 10) \\times 100 = 20$ درصد می‌شود."
 ```
 
 :::hint
-مخرج برابر $2+8=10$ است.
+نخست واریانس کل را با جمع کردن واریانس ابزار و واریانس واقعی قطعات به‌دست آور.
+:::
+:::hint
+واریانس ابزار ($2$) را بر واریانس کل ($10$) تقسیم کن و نتیجه را در $100$ ضرب کن تا به درصد تبدیل شود.
+:::
+:::solution
+1. واریانس کل مجموع دو مؤلفهٔ ناهمبسته است: $\sigma^2_{\mathrm{total}} = 2 + 8 = 10$.
+2. سهم واریانس ابزار برابر $\dfrac{2}{10} = 0.20$ است.
+3. بر حسب درصد، سهم ابزار دقیقاً برابر $20\%$ است (در حالی که نسبت انحراف معیار آن $\sqrt{0.20} \approx 44.7\%$ خواهد بود).
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-تکرارپذیری، بازتولیدپذیری و بایاس جنبه‌های جداگانهٔ کیفیت اندازه‌گیری‌اند.
+- کیفیت سامانهٔ اندازه‌گیری سه بُعد مستقل دارد: تکرارپذیری (درون‌اپراتور)، بازتولیدپذیری (بین‌اپراتور) و بایاس (فاصله از مرجع کالیبره).
+- برای مؤلفه‌های تصادفی ناهمبسته، واریانس‌ها جمع می‌شوند ($\sigma^2_{\mathrm{total}} = \sigma^2_{\mathrm{repeat}} + \sigma^2_{\mathrm{repro}} + \sigma^2_{\mathrm{part}}$)؛ جمع مستقیم انحراف معیارها خطا است.
+- همیشه روشن کن معیار گزارش‌شده «درصد واریانس» است یا «نسبت انحراف معیار»، زیرا ریشهٔ دوم اعداد کوچک به‌مراتب بزرگ‌تر از خود آن‌هاست.
 :::
 
 ```cards
-- {"id":"st12-l01-c1","kind":"why","q":"تحلیل سامانهٔ اندازه‌گیری چیست؟","a":"بررسی اعتبار و تغییرپذیری فرایند اندازه‌گیری."}
-- {"id":"st12-l01-c2","kind":"why","q":"تکرارپذیری و بازتولیدپذیری ابزار چیست؟","a":"مؤلفه‌های تغییرپذیری تکرار در شرایط ثابت و تغییر اپراتور یا شرایط سنجش."}
-- {"id":"st12-l01-c3","kind":"apply","q":"اگر واریانس ابزار ۲ و واریانس قطعه ۸ باشد، سهم ابزار از واریانس کل چند درصد است؟","a":"مخرج برابر $2+8=10$ است."}
+- id: "st12-l01-c1"
+  kind: "why"
+  q: "چرا یک ابزار با تکرارپذیری عالی همچنان ممکن است برای تصمیم‌گیری مهندسی نامناسب باشد؟"
+  a: "چون تکرارپذیری فقط پراکندگی قرائت‌های یک اپراتور را می‌سنجد و نه بایاس ثابت نسبت به مرجع کالیبره را آشکار می‌کند و نه اختلاف میان اپراتورها (بازتولیدپذیری) را."
+- id: "st12-l01-c2"
+  kind: "cloze"
+  q: "در مطالعهٔ متقاطع، پراکندگی ناشی از تفاوت میان اپراتورها هنگام سنجش همان قطعات، {{بازتولیدپذیری}} نامیده می‌شود."
+- id: "st12-l01-c3"
+  kind: "apply"
+  q: "اگر سهم ابزار از واریانس کل برابر $16\\%$ باشد، نسبت انحراف معیار ابزار به انحراف معیار کل چند درصد است؟"
+  a: "چون $\\sigma_{\\mathrm{gage}}/\\sigma_{\\mathrm{total}} = \\sqrt{0.16} = 0.40$، نسبت انحراف معیار برابر $40\\%$ است."
 ```
 
 @@@ en
 title: "Measurement system analysis"
-summary: "Repeatability, reproducibility and bias describe different aspects of measurement quality."
-objectives: ["Explain measurement system analysis and gauge repeatability and reproducibility.","Apply the method and state its assumptions."]
+summary: "Repeatability, reproducibility, and bias capture distinct dimensions of measurement quality before you judge the underlying process."
+objectives:
+  - "Distinguish repeatability, reproducibility, and bias within a measurement system analysis."
+  - "Compute gauge variance, variance contribution, and standard-deviation ratio in a crossed study."
+  - "State the design assumptions and reporting limits of measurement-quality metrics."
 @@@
 
 ## Predict
 
-:::predict
+Suppose you evaluate a digital caliper on production parts. The repeatability standard deviation for a single operator is $1\;\mu\text{m}$, and the operator-to-operator standard deviation is $\sqrt{3}\;\mu\text{m}$. Can you find the total gauge standard deviation simply by adding those two numbers?
+
+:::predict[Do gauge standard deviations add directly?]
 ```quiz
 id: "st12-l01-p1"
-prompt: "Gauge variance is obtained by directly adding repeatability and operator standard deviations."
-explain: "Add variances for uncorrelated components."
+prompt: "Total gauge spread is obtained by directly adding repeatability and reproducibility standard deviations."
+explain: "For uncorrelated random components, variances add rather than standard deviations, so $\\sigma_{\\mathrm{gage}}=\\sqrt{\\sigma^2_{\\mathrm{repeat}}+\\sigma^2_{\\mathrm{repro}}}$."
 ```
 
 :::reveal
-Add variances for uncorrelated components.
+Independent noise sources combine by the Pythagorean rule: add the **variances** first, then take the square root. Adding standard deviations directly overstates measurement error.
 :::
+:::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+Every recorded measurement mixes two ingredients: genuine part-to-part variation and noise injected by the measurement system. If gauge error dominates, good parts look defective and real process shifts disappear inside measurement scatter.
+
+In the interactive plot below, compare the gauge's **variance share** ($100\,\sigma^2_{\mathrm{gage}}/\sigma^2_{\mathrm{total}}$) with its **standard-deviation ratio** ($100\,\sigma_{\mathrm{gage}}/\sigma_{\mathrm{total}}$). Because the square root of any number between $0$ and $1$ is larger than the number itself, the SD percentage always sits well above the variance percentage—a $25\%$ variance share already equals a $50\%$ SD ratio.
+:::
+
+:::stage
+```widget plot
+id: "st12-l01-s1"
+fns:
+  - { label: "Gauge variance share (%)" }
+  - { label: "Gauge SD ratio (%)" }
+caption: "Move the part-variance slider `vp` and see how, at any fixed gauge variance (such as $4$), the SD ratio curve always stays far above the variance-share curve."
+alt: "Two rising curves plotted against gauge variance from 0 to 16 with a part-variance slider; the upper curve shows the percentage SD ratio and the lower curve shows the percentage variance share, with marked points at x=4."
+```
 :::
 
 ## Definition and method
 
-:::definition
-In a crossed study, several operators measure the same parts with replicates in randomized order. Variation across measurements by one operator on one part is repeatability. Operator differences, including part-by-operator interaction when modeled, contribute to reproducibility. Uncorrelated random component variances add. The gauge variance contribution $100\sigma^2_{\mathrm{gage}}/\sigma^2_{\mathrm{total}}$ differs from the percentage ratio of standard deviations. Check bias against a calibrated reference.
+:::definition[Components of measurement system analysis]
+In :term[measurement system analysis]{id=measurement-system-analysis} (MSA), you audit the measuring process itself before drawing conclusions about production. In a crossed Gage R&R study, several operators measure the same representative parts multiple times in randomized order to separate three properties:
+
+- **Repeatability:** variation across repeated measurements by one operator on one part under fixed conditions ($\sigma^2_{\mathrm{repeat}}$).
+- **Reproducibility:** variation across different operators (plus part-by-operator interaction when included in the model) measuring the same parts ($\sigma^2_{\mathrm{repro}}$). Together they define :term[gauge repeatability and reproducibility]{id=gage-repeatability-reproducibility}.
+- **Bias:** systematic offset between the average gauge reading and a calibrated reference standard.
+
+When random components are uncorrelated, their variances add:
+
+$$\sigma^2_{\mathrm{gage}} = \sigma^2_{\mathrm{repeat}} + \sigma^2_{\mathrm{repro}}, \qquad \sigma^2_{\mathrm{total}} = \sigma^2_{\mathrm{gage}} + \sigma^2_{\mathrm{part}}$$
+
+The gauge variance contribution is $100\,\sigma^2_{\mathrm{gage}}/\sigma^2_{\mathrm{total}}$, whereas the :term[standard deviation]{id=standard-deviation} ratio is $100\,\sigma_{\mathrm{gage}}/\sigma_{\mathrm{total}}$.
 :::
+
+Try the live calculator: set repeatability variance $\sigma^2_{\mathrm{repeat}} =$ :num[1]{#vrep min=0.5 max=6 step=0.5}, reproducibility variance $\sigma^2_{\mathrm{repro}} =$ :num[3]{#vrepro min=0.5 max=8 step=0.5}, and part variance $\sigma^2_{\mathrm{part}} =$ :num[12]{#vpart min=4 max=30 step=2}. Then gauge variance is $\sigma^2_{\mathrm{gage}} =$ :out{e="vrep+vrepro" digits=2}, total variance is $\sigma^2_{\mathrm{total}} =$ :out{e="vrep+vrepro+vpart" digits=2}, variance share is :out{e="100*(vrep+vrepro)/(vrep+vrepro+vpart)" digits=1}%, and the SD ratio is :out{e="100*sqrt((vrep+vrepro)/(vrep+vrepro+vpart))" digits=1}%.
+
+::::depth
+:::level[Intuitive]
+Think of a scale that reads $200\;\text{g}$ too high every single time on the same parcel: its repeatability is tight, yet it carries constant bias. If two technicians place parcels differently and get systematically different averages, that discrepancy is reproducibility error.
+:::
+:::level[Rigorous]
+In a two-way random-effects ANOVA model, each observation decomposes as
+
+$$Y_{ijk} = \mu + P_i + O_j + (PO)_{ij} + \varepsilon_{ijk}$$
+
+where $P_i$ is the part effect, $O_j$ the operator effect, $(PO)_{ij}$ their interaction, and $\varepsilon_{ijk}$ the replicate error. Then $\sigma^2_{\mathrm{repro}} = \sigma^2_O + \sigma^2_{PO}$ and $\sigma^2_{\mathrm{repeat}} = \sigma^2_\varepsilon$. When judging whether a gauge is adequate for product acceptance against design tolerances, report the precision-to-tolerance ratio $P/T = 6\sigma_{\mathrm{gage}}/(USL - LSL)$ alongside variance percentages, because selecting parts with an artificially narrow or wide range distorts variance shares.
+:::
+::::
 
 ## Worked example
 
-::::example
-In a hypothetical study, repeatability, operator and part variances are $1,3,12$, with zero interaction assumed. Find the gauge contribution.
+::::example[Separating variance contribution and SD ratio in a gauge study]
+In a crossed gauge study, estimated repeatability, operator, and part variances are $1$, $3$, and $12$, with part-by-operator interaction assumed negligible ($0$). Find the gauge contribution as both a variance percentage and a standard-deviation ratio.
 
 :::solution
-1. Gauge variance is $1+3=4$.
-2. Total variance is $4+12=16$.
-3. The variance contribution is $25\%$. The standard deviation ratio is $2/4=50\%$.
+1. **Gauge variance:** because repeatability and operator variation are modeled as uncorrelated components, add their variances: $\sigma^2_{\mathrm{gage}} = 1 + 3 = 4$.
+2. **Total variance:** add gauge variance to true part-to-part variance: $\sigma^2_{\mathrm{total}} = 4 + 12 = 16$.
+3. **Variance share vs. SD ratio:** the variance contribution is $\dfrac{4}{16} \times 100 = 25\%$. Taking square roots gives $\sigma_{\mathrm{gage}} = \sqrt{4} = 2$ and $\sigma_{\mathrm{total}} = \sqrt{16} = 4$, so the standard-deviation ratio is $\dfrac{2}{4} \times 100 = 50\%$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Good repeatability can coexist with constant bias. Component estimation needs a replicated, representative design.
+:::pitfall[Overlooking bias and non-representative part selection]
+Tight repeatability never rules out constant bias or calibration drift; always verify accuracy against a calibrated reference standard. Likewise, if sampled parts fail to span real production variation or if measurement order is not randomized, variance-component estimates become misleading.
 :::
 
 ## Check
 
 ```quiz
 id: "st12-l01-q2"
-prompt: "Operators measuring the same part produce different means. Which component should you investigate first?"
-explain: "Correct choice: Between-operator reproducibility."
+prompt: "When several operators measure the same part and obtain systematically different averages, which component should you investigate first?"
+explain: "Systematic mean differences across operators on the same part point directly to between-operator reproducibility (such as differing technique or fixture setup)."
 choices: ["Between-operator reproducibility.","Between-part variability."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing gauge variance share]
 ```quiz
 id: "st12-l01-q3"
-prompt: "If gauge variance is 2 and part variance is 8, what percentage of total variance comes from the gauge?"
-explain: "The denominator is $2+8=10$."
+prompt: "If gauge variance is $2$ and true part variance is $8$, what percentage of total variance comes from the gauge?"
+explain: "Total variance is $2 + 8 = 10$, so the gauge accounts for $(2 / 10) \\times 100 = 20\\%$ of total variance."
 ```
 
 :::hint
-The denominator is $2+8=10$.
+First find total variance by summing the gauge variance and the part-to-part variance.
+:::
+:::hint
+Divide the gauge variance ($2$) by total variance ($10$), then multiply by $100$ to express the share as a percentage.
+:::
+:::solution
+1. Sum the uncorrelated components to obtain total variance: $\sigma^2_{\mathrm{total}} = 2 + 8 = 10$.
+2. Compute the gauge fraction: $\dfrac{2}{10} = 0.20$.
+3. Convert to a percentage: $20\%$ (note that the corresponding SD ratio is $\sqrt{0.20} \approx 44.7\%$).
 :::
 ::::
 
 ## Summary
 
 :::summary
-Repeatability, reproducibility and bias describe different aspects of measurement quality.
+- Measurement quality rests on three distinct properties: repeatability (within-operator precision), reproducibility (between-operator agreement), and bias (offset from a calibrated reference).
+- Uncorrelated variance components add ($\sigma^2_{\mathrm{total}} = \sigma^2_{\mathrm{repeat}} + \sigma^2_{\mathrm{repro}} + \sigma^2_{\mathrm{part}}$); standard deviations combine via the square root of summed variances.
+- Always state whether a reported percentage is a variance contribution or a standard-deviation ratio, since square roots inflate small fractions dramatically.
 :::
 
 ```cards
-- {"id":"st12-l01-c1","q":"What is measurement system analysis?","a":"Assessment of measurement-process validity and variation."}
-- {"id":"st12-l01-c2","q":"What is gauge repeatability and reproducibility?","a":"Repeat measurement variability under fixed and changed operators or measurement conditions."}
-- {"id":"st12-l01-c3","q":"If gauge variance is 2 and part variance is 8, what percentage of total variance comes from the gauge?","a":"The denominator is $2+8=10$."}
+- id: "st12-l01-c1"
+  q: "Why can a gauge with excellent repeatability still be unfit for engineering decisions?"
+  a: "Repeatability captures only one operator's replicate scatter; the gauge can still suffer from constant bias relative to a reference standard or large operator-to-operator reproducibility error."
+- id: "st12-l01-c2"
+  q: "In a crossed MSA study, variability arising from differences among operators measuring the same parts is called {{reproducibility}}."
+- id: "st12-l01-c3"
+  q: "If a gauge accounts for $16\\%$ of total variance, what is its standard-deviation ratio as a percentage?"
+  a: "Since $\\sigma_{\\mathrm{gage}}/\\sigma_{\\mathrm{total}} = \\sqrt{0.16} = 0.40$, the standard-deviation ratio is $40\\%$."
 ```
 
 @@@ lesson
@@ -203,58 +338,114 @@ requires: ["measurement-system-analysis","sampling-distributions"]
 @@@
 @@@ fa
 title: "نمودار کنترل داده‌های پیوسته"
-summary: "حفظ ترتیب زمانی و ساخت خط پایهٔ نماینده برای تفسیر سیگنال لازم است."
-objectives: ["نمودار کنترل افراد و دامنهٔ متحرک را توضیح دهید.","روش را اجرا کنید و فرض‌های آن را بیان کنید."]
+summary: "پایش ترتیب زمانی با خط پایهٔ نماینده، تغییرپذیری عادی فرایند را از علت‌های ویژه جدا می‌کند و حدود کنترل را از حدود مشخصات متمایز می‌سازد."
+objectives:
+  - "ساختار نمودار کنترل افراد و دامنهٔ متحرک (I-MR) و تفاوت آن با نمودارهای زیرگروهی را توضیح دهی."
+  - "حدود کنترل سه‌سیگما را از خط پایهٔ پایدار حساب کنی و سیگنال خروج از کنترل را تفسیر کنی."
+  - "تفاوت حد کنترل با حد مشخصات و اثر خودهمبستگی زمانی را بر برآورد پراکندگی بیان کنی."
 @@@
 
 ## پیش‌بینی
 
-:::predict
+فرض کن مهندس طراحی تلرانس یک قطعه را دو برابر بازتر می‌کند تا تولید ساده‌تر شود، اما دستگاه و فرایند تولید هیچ تغییری نکرده‌اند. آیا حدود کنترلِ نمودار پایش که از همان خط پایهٔ قبلی برآورد شده است، خودبه‌خود بازتر می‌شود؟
+
+:::predict[آیا بازتر شدن تلرانس طراحی، حدود کنترل را جابه‌جا می‌کند؟]
 ```quiz
 id: "st12-l02-p1"
 type: "tf"
 answer: false
 tags: ["individuals-control-chart","moving-range"]
-prompt: "اگر مشخصات محصول بازتر شوند، حدود کنترلِ برآوردشده از همان خط پایه خودبه‌خود بازتر می‌شوند."
-explain: "حدود کنترل به خط پایه وابسته‌اند. با تغییر مشخصات، خط پایه تغییری نمی‌کند."
+prompt: "اگر مشخصات طراحی محصول بازتر شوند، حدود کنترلِ برآوردشده از همان خط پایه خودبه‌خود بازتر می‌شوند."
+explain: "حدود کنترل فقط از داده‌های خط پایهٔ فرایند محاسبه می‌شوند و تغییر حدود مشخصات طراحی هیچ تأثیری بر خط پایه ندارد."
 ```
 
 :::reveal
-حدود کنترل به خط پایه وابسته‌اند. با تغییر مشخصات، خط پایه تغییری نمی‌کند.
+نمودار کنترل به صدای خود **فرایند** گوش می‌دهد، نه به خواستهٔ **طراح**. حدود کنترل از میانگین و پراکندگی خط پایه به‌دست می‌آیند تا ببینیم آیا فرایند پایدار مانده است یا دچار شوک شده؛ مقایسه با مشخصات طراحی، گام بعدی (قابلیت فرایند) است.
 :::
+:::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+هر فرایند پایدار نوسان تصادفیِ ذاتاً گریزناپذیری دارد (علت‌های مشترک). نمودار کنترل باندی حول میانگین خط پایه می‌کشد که تقریباً همهٔ نوسان‌های عادی درون آن می‌افتند؛ هرگاه نقطه‌ای از این باند بیرون بزند، نشانهٔ یک **علت ویژه** (مانند سایش ناگهانی ابزار یا خطای حسگر) است که باید ریشه‌یابی شود.
+
+در نمودار تعاملی زیر، میانگین خط پایه `mbar` و میانگین دامنهٔ متحرک `mrbar` را تغییر بده و ببین پهنای باند سه‌سیگما ($\bar{X} \pm 3\overline{MR}/1.128$) چطور نسبت به قرائت تازهٔ $X_6 = 57$ واکنش نشان می‌دهد.
+:::
+
+:::stage
+```widget plot
+id: "st12-l02-s0"
+fns:
+  - { f: "mbar + 3*mrbar/1.128", label: "حد کنترل بالا (UCL)" }
+  - { f: "mbar", label: "خط مرکزی (CL)" }
+  - { f: "mbar - 3*mrbar/1.128", label: "حد کنترل پایین (LCL)" }
+params: { mbar: [45, 55, 1, 50], mrbar: [0.564, 4.512, 0.564, 2.256] }
+x: [1, 10]
+y: [35, 65]
+points: [[6, 57, "X6=57"]]
+caption: "میانگین خط پایه (`mbar`) و میانگین دامنهٔ متحرک (`mrbar`) را تغییر بده تا ببینی چه زمانی قرائت $X_6 = 57$ از حد کنترل بالا عبور می‌کند و سیگنال می‌دهد."
+alt: "سه خط افقی برای خط مرکزی و حدود کنترل بالا و پایین روی محور زمان از ۱ تا ۱۰ با اسلایدرهای mbar و mrbar و یک نقطهٔ نشان‌دار در (6, 57)."
+```
 :::
 
 ## تعریف و روش
 
-:::definition
-برای اندازه‌گیری‌های منفردِ زمان‌مند، $MR_i=\lvert X_i-X_{i-1}\rvert$ است. در خط پایهٔ پایدار و تقریباً نرمال با استقلال زمانی، $\bar{MR}/1.128$ برآورد انحراف معیار از دامنه‌های دوتایی است. نمودار افراد با خط مرکزی $\bar X$ و حدود $\bar X\pm 3\bar{MR}/1.128$ همراه با نمودار دامنهٔ متحرک خوانده می‌شود. در زیرگروه‌های منطقی با چند اندازه‌گیری هم‌شرایط، نمودارهای $\bar X$–$R$ یا $\bar X$–$S$ تغییر در میانگین و پراکندگی را جدا رصد می‌کنند. حدود از خط پایه برآورد و برای پایش بعدی ثابت می‌شوند.
+:::definition[نمودار کنترل افراد، دامنهٔ متحرک و نمودارهای زیرگروهی]
+وقتی در هر زمان تنها یک اندازه‌گیری پیوسته ثبت می‌شود، از :term[نمودار کنترل افراد]{id=individuals-control-chart} در کنار نمودار :term[دامنهٔ متحرک]{id=moving-range} (:en[I-MR chart]) استفاده می‌کنیم. دامنهٔ متحرکِ دوتایی برابر قدر مطلق اختلاف دو قرائت پیاپی است:
+
+$$MR_i = |X_i - X_{i-1}| \qquad (i = 2, \dots, m)$$
+
+در یک خط پایهٔ پایدار با مشاهدات مستقل و تقریباً :term[توزیع نرمال]{id=normal-distribution}، برآورد :term[انحراف معیار]{id=standard-deviation} کوتاه‌مدت از میانگین دامنه‌های متحرک برابر است با:
+
+$$\hat{\sigma} = \frac{\overline{MR}}{d_2} = \frac{\overline{MR}}{1.128}$$
+
+پس خط مرکزی و حدود کنترل سه‌سیگمای نمودار افراد عبارت‌اند از:
+
+$$\mathrm{CL} = \bar{X}, \qquad \mathrm{LCL} = \bar{X} - 3\hat{\sigma}, \qquad \mathrm{UCL} = \bar{X} + 3\hat{\sigma}$$
+
+نمودار افراد را همیشه کنار نمودار دامنهٔ متحرک ($\mathrm{UCL}_{MR} = 3.267\,\overline{MR}$، $\mathrm{LCL}_{MR} = 0$) بخوان تا تغییر در پراکندگی نیز از دیدت پنهان نماند. هرگاه در هر مقطع زمانی یک **زیرگروه منطقی** (:en[rational subgroup]) شامل چند قرائت هم‌شرایط داری، از زوج نمودارهای $\bar{X}$–$R$ (برای زیرگروه‌های کوچک) یا $\bar{X}$–$S$ (برای زیرگروه‌های بزرگ‌تر) استفاده کن تا مرکز و پراکندگی جداگانه پایش شوند. حدود کنترل در فاز اول (:en[Phase I]) از خط پایه برآورد و برای پایش آینده (:en[Phase II]) ثابت نگه داشته می‌شوند.
 :::
+
+ماشین‌حساب زندهٔ حدود کنترل افراد را امتحان کن: با میانگین خط پایه $\bar{X} =$ :num[50]{#xbar min=10 max=100 step=5} و میانگین دامنهٔ متحرک $\overline{MR} =$ :num[2.256]{#mr min=0.564 max=5.64 step=0.564}، برآورد انحراف معیار $\hat{\sigma} =$ :out{e="mr/1.128" digits=2}، حد پایین $\mathrm{LCL} =$ :out{e="xbar - 3*mr/1.128" digits=2} و حد بالا $\mathrm{UCL} =$ :out{e="xbar + 3*mr/1.128" digits=2} به‌دست می‌آید.
+
+::::depth
+:::level[شهودی]
+اگر هر روز حدود کنترل را با داده‌های همان روز دوباره حساب کنی، یک رانش آرام در دستگاه کم‌کم خودِ حدود را هم با خود می‌کشد و هیچ‌وقت زنگ خطر به صدا درنمی‌آید. ثابت نگه داشتن حدود خط پایه دقیقاً برای همین است که انحراف‌های بعدی آشکار شوند.
+:::
+:::level[دقیق]
+عدد $1.128$ قراردادی نیست: اگر $X_{i-1}$ و $X_i$ مستقل با توزیع $\mathcal{N}(\mu, \sigma^2)$ باشند، آنگاه $X_i - X_{i-1} \sim \mathcal{N}(0, 2\sigma^2)$. از آنجا که برای نرمال استاندارد $E[|Z|] = \sqrt{2/\pi}$ است، داریم:
+
+$$E[MR_i] = \sigma\sqrt{2}\sqrt{\frac{2}{\pi}} = \frac{2}{\sqrt{\pi}}\,\sigma \approx 1.12838\,\sigma$$
+
+توجه کن که اگر مشاهدات پیاپی همبستگی مثبت زمانی (:en[positive autocorrelation]) داشته باشند، اختلاف‌های متوالی $|X_i - X_{i-1}|$ به‌طور مصنوعی کوچک می‌شوند، $\hat{\sigma}$ دست‌کم گرفته می‌شود و نرخ هشدارهای کاذب بالا می‌رود.
+:::
+::::
+
+## مثال حل‌شده
+
+::::example[تفسیر یک قرائت تازه با حدود کنترل خط پایه]
+خط پایهٔ پایدار یک حسگر دما میانگین $\bar{X} = 50$ و میانگین دامنهٔ متحرک $\overline{MR} = 2.256$ دارد. پس از پنج قرائت درون باند، قرائت ششم برابر $57$ ثبت می‌شود. بر پایهٔ قاعدهٔ تک‌نقطه‌ای چه تصمیمی می‌گیری؟
+
+:::solution
+1. **برآورد پراکندگی کوتاه‌مدت:** میانگین دامنهٔ متحرک را بر ثابت $d_2 = 1.128$ تقسیم می‌کنیم تا انحراف معیار برآورد شود: $\hat{\sigma} = \dfrac{2.256}{1.128} = 2$.
+2. **محاسبهٔ حدود سه‌سیگما:** سه برابر $\hat{\sigma}$ برابر $6$ است؛ پس $\mathrm{LCL} = 50 - 6 = 44$ و $\mathrm{UCL} = 50 + 6 = 56$.
+3. **ارزیابی سیگنال:** قرائت ششم ($57$) از حد بالا ($56$) فراتر رفته است. این یک سیگنال خروج از کنترل است؛ نخست علت ویژه در فرایند یا اختلال در خود حسگر را بررسی کن و پیش از یافتن علت، حدود خط پایه را تغییر نده.
+:::
+::::
 
 ```chart
 id: "st12-l02-s1"
 kind: "line"
 x: ["1","2","3","4","5","6"]
 series: [{"name":"خوانش","values":[49,52,48,51,50,57]},{"name":"حد پایین","values":[44,44,44,44,44,44]},{"name":"حد بالا","values":[56,56,56,56,56,56]}]
-caption: "پنج خوانش درون حدود و خوانش ششم بالاتر از حد ۵۶ است. حدود از خط پایهٔ مثال می‌آیند."
-alt: "پنج خوانش درون حدود و خوانش ششم بالاتر از حد ۵۶ است. حدود از خط پایهٔ مثال می‌آیند."
+caption: "پنج قرائت نخست درون باند خط پایهٔ $[44, 56]$ نوسان می‌کنند، اما قرائت ششم با مقدار $57$ از حد بالا می‌گذرد و هشدار علت ویژه می‌دهد."
+alt: "نمودار خطی شش قرائت زمانی ۴۹، ۵۲، ۴۸، ۵۱، ۵۰ و ۵۷ در مقایسه با دو خط افقی ثابت در ۴۴ و ۵۶ که نقطهٔ ششم را بالای خط ۵۶ نشان می‌دهد."
 ```
-
-## مثال حل‌شده
-
-::::example
-خط پایهٔ یک حسگر میانگین $50$ و میانگین دامنهٔ متحرک $2.256$ دارد. مقدار بعدی $57$ است. قاعدهٔ تک‌نقطه‌ای چه می‌گوید؟
-
-:::solution
-1. انحراف معیار تخمینی $2.256/1.128=2$ است.
-2. حدود کنترل $50\pm6$ یعنی $[44,56]$ هستند.
-3. عدد $57$ از حد بالا عبور می‌کند. ابتدا علت ویژه یا اختلال در سنجش را بررسی کنید.
-:::
-::::
 
 ## دام رایج
 
-:::pitfall
-حد کنترل از رفتار فرایند می‌آید و حد مشخصات از الزام طراحی. خودهمبستگی خط پایه نیز می‌تواند برآورد مبتنی بر دامنه را تغییر دهد.
+:::pitfall[خلط حد کنترل با حد مشخصات و غفلت از خودهمبستگی]
+حد کنترل رفتار واقعیِ فرایند پایدار را توصیف می‌کند، در حالی که حد مشخصات (تلرانس) خواستهٔ مهندسی یا مشتری است؛ یک فرایند می‌تواند کاملاً تحت کنترل آماری باشد اما هنوز خارج از مشخصات تولید کند، یا برعکس. همچنین در داده‌های بسیار پرتواتر، خودهمبستگی زمانی برآورد مبتنی بر دامنهٔ متحرک را مخدوش می‌کند و ممکن است به مدل سری زمانی و نمودار کنترل روی باقیمانده‌ها نیاز داشته باشی.
 :::
 
 ## سنجش
@@ -264,126 +455,211 @@ id: "st12-l02-q2"
 type: "mcq"
 answer: 1
 tags: ["individuals-control-chart","moving-range"]
-prompt: "وقتی چند نمونهٔ هم‌شرایط در هر زمان دارید، کدام نمودارها مرکز و پراکندگی زیرگروه را جدا رصد می‌کنند؟"
-explain: "گزینهٔ درست: میانگین و دامنهٔ زیرگروه."
+prompt: "وقتی در هر مقطع زمانی چند نمونهٔ هم‌شرایط (یک زیرگروه منطقی) داری، کدام زوج نمودار مرکز و پراکندگی فرایند را جداگانه پایش می‌کنند؟"
+explain: "برای زیرگروه‌های منطقیِ داده‌های پیوسته، نمودار میانگین زیرگروه ($\\bar{X}$) تغییر مرکز و نمودار دامنه ($R$) یا انحراف معیار ($S$) تغییر پراکندگی را جداگانه رصد می‌کنند."
 choices: ["نمودار نسبت معیوب‌ها به‌تنهایی.","میانگین و دامنهٔ زیرگروه."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ حد کنترل بالا در نمودار افراد]
 ```quiz
 id: "st12-l02-q3"
 type: "numeric"
 answer: 13
 tags: ["individuals-control-chart","moving-range"]
 tol: 0.000001
-prompt: "اگر $\\bar X=10$ و $\\bar{MR}=1.128$ باشد، حد کنترل بالا چیست؟"
-explain: "ابتدا $\\hat\\sigma=1.128/1.128=1$ را حساب کنید."
+prompt: "اگر در یک خط پایهٔ پایدار $\\bar{X} = 10$ و $\\overline{MR} = 1.128$ باشد، حد کنترل بالای نمودار افراد ($\\mathrm{UCL}$) چه عددی است؟"
+explain: "ابتدا $\\hat{\\sigma} = 1.128 / 1.128 = 1$ به‌دست می‌آید؛ سپس $\\mathrm{UCL} = 10 + 3(1) = 13$."
 ```
 
 :::hint
-ابتدا $\hat\sigma=1.128/1.128=1$ را حساب کنید.
+برای تبدیل میانگین دامنهٔ متحرک به برآورد انحراف معیار، $\overline{MR}$ را بر ثابت $d_2 = 1.128$ تقسیم کن.
+:::
+:::hint
+پس از یافتن $\hat{\sigma} = 1$، سه برابر آن را به میانگین خط پایه ($\bar{X} = 10$) اضافه کن.
+:::
+:::solution
+1. برآورد انحراف معیار از دامنهٔ متحرک: $\hat{\sigma} = \dfrac{1.128}{1.128} = 1$.
+2. محاسبهٔ حد کنترل بالا: $\mathrm{UCL} = \bar{X} + 3\hat{\sigma} = 10 + 3(1) = 13$.
+3. (برای مقایسه، حد کنترل پایین نیز برابر $10 - 3(1) = 7$ خواهد بود.)
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-حفظ ترتیب زمانی و ساخت خط پایهٔ نماینده برای تفسیر سیگنال لازم است.
+- حفظ ترتیب زمانی داده‌ها و ساخت خط پایهٔ پایدار پیش‌شرط تفسیر درست هر سیگنال کنترل آماری است.
+- در نمودار افراد ($I$–$MR$)، انحراف معیار کوتاه‌مدت از $\overline{MR}/1.128$ برآورد می‌شود و حدود سه‌سیگما روی $\bar{X} \pm 3\hat{\sigma}$ قرار می‌گیرند.
+- برای زیرگروه‌های منطقی از نمودارهای زوجی $\bar{X}$–$R$ یا $\bar{X}$–$S$ استفاده کن و هرگز حدود کنترل را با حدود مشخصات طراحی یکی نگیر.
 :::
 
 ```cards
-- {"id":"st12-l02-c1","kind":"why","q":"نمودار کنترل افراد چیست؟","a":"نمودار کنترل مقادیر منفرد در ترتیب زمانی."}
-- {"id":"st12-l02-c2","kind":"why","q":"دامنهٔ متحرک چیست؟","a":"قدر مطلق اختلاف دو اندازه‌گیری متوالی."}
-- {"id":"st12-l02-c3","kind":"apply","q":"اگر $\\bar X=10$ و $\\bar{MR}=1.128$ باشد، حد کنترل بالا چیست؟","a":"ابتدا $\\hat\\sigma=1.128/1.128=1$ را حساب کنید."}
+- id: "st12-l02-c1"
+  kind: "why"
+  q: "چرا در نمودار کنترل افراد از میانگین دامنهٔ متحرک ($\\overline{MR}/1.128$) به‌جای انحراف معیار کل نمونه برای حدود کنترل استفاده می‌شود؟"
+  a: "چون دامنهٔ متحرک، تغییرپذیری کوتاه‌مدت میان قرائت‌های مجاور را می‌گیرد و از رانش‌ها یا جهش‌های بلندمدت خط پایه کمتر آسیب می‌بیند."
+- id: "st12-l02-c2"
+  kind: "cloze"
+  q: "در پایش پیوسته، حدود کنترل از رفتار {{فرایند}} برآورد می‌شوند، اما حدود مشخصات از الزامات {{طراحی}} می‌آیند."
+- id: "st12-l02-c3"
+  kind: "apply"
+  q: "اگر $\\bar{X} = 20$ و $\\overline{MR} = 2.256$ باشد، بازهٔ حدود کنترل $[\\mathrm{LCL}, \\mathrm{UCL}]$ نمودار افراد چیست؟"
+  a: "چون $\\hat{\\sigma} = 2.256 / 1.128 = 2$ است، حدود کنترل برابر $20 \\pm 3(2)$ یعنی $[14, 26]$ می‌شوند."
 ```
 
 @@@ en
 title: "Control charts for continuous measurements"
-summary: "Preserve time order and establish a representative baseline before interpreting signals."
-objectives: ["Explain individuals control chart and moving range.","Apply the method and state its assumptions."]
+summary: "Time-ordered monitoring against a stable baseline separates routine process noise from special causes and keeps control limits distinct from design specifications."
+objectives:
+  - "Explain the individuals and moving-range (I-MR) chart and contrast it with subgroup charts."
+  - "Compute three-sigma control limits from a baseline and interpret out-of-control signals."
+  - "Distinguish control limits from specification limits and explain how autocorrelation affects range-based spread estimates."
 @@@
 
 ## Predict
 
-:::predict
+Suppose a design engineer doubles the allowable product tolerance to ease manufacturing, while the machine and operating process stay untouched. Do the control limits estimated from the existing process baseline automatically widen?
+
+:::predict[Does widening design tolerances move control limits?]
 ```quiz
 id: "st12-l02-p1"
 prompt: "Widening product specifications automatically widens control limits estimated from the same baseline."
-explain: "The limits depend on the baseline, which is unaffected by a specification change."
+explain: "Control limits come solely from the process baseline, so changing engineering specifications leaves the baseline limits unchanged."
 ```
 
 :::reveal
-The limits depend on the baseline, which is unaffected by a specification change.
+A control chart listens to the voice of the **process**, not the voice of the **customer**. Control limits reflect historical stability so you can spot sudden disturbances; comparing the process against design tolerances comes next, in capability analysis.
 :::
+:::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+Even a well-behaved process exhibits unavoidable background scatter (common-cause variation). A control chart draws a band around the baseline center that captures almost all routine swings; when a point breaks outside that band, it signals a **special cause**—such as tool wear or sensor drift—worth investigating.
+
+In the interactive scene below, adjust the baseline mean `mbar` and average moving range `mrbar` to see how the three-sigma band ($\bar{X} \pm 3\overline{MR}/1.128$) moves relative to a new reading at $X_6 = 57$.
+:::
+
+:::stage
+```widget plot
+id: "st12-l02-s0"
+fns:
+  - { label: "Upper control limit (UCL)" }
+  - { label: "Center line (CL)" }
+  - { label: "Lower control limit (LCL)" }
+caption: "Adjust baseline mean (`mbar`) and average moving range (`mrbar`) to see when the reading $X_6 = 57$ breaches the upper control limit."
+alt: "Three horizontal lines showing center line, upper control limit, and lower control limit across time index 1 to 10 with sliders for mbar and mrbar and a marked point at (6, 57)."
+```
 :::
 
 ## Definition and method
 
-:::definition
-For time-ordered individual values, $MR_i=\lvert X_i-X_{i-1}\rvert$. For a stable, approximately normal baseline with temporal independence, $\bar{MR}/1.128$ estimates the standard deviation from ranges of length two. Read the individuals chart, with center $\bar X$ and limits $\bar X\pm 3\bar{MR}/1.128$, alongside the moving-range chart. For rational subgroups of multiple observations taken under comparable conditions, $\bar X$–$R$ or $\bar X$–$S$ charts monitor changes in center and spread separately. Estimate limits from the baseline and hold them fixed for later monitoring.
+:::definition[Individuals chart, moving range, and subgroup charts]
+When you collect one continuous reading per time point, pair an :term[individuals control chart]{id=individuals-control-chart} with a :term[moving range]{id=moving-range} chart (an I-MR chart). Each two-point moving range is the absolute gap between consecutive readings:
+
+$$MR_i = |X_i - X_{i-1}| \qquad (i = 2, \dots, m)$$
+
+For a stable, independent, approximately :term[normal distribution]{id=normal-distribution} baseline, the short-term :term[standard deviation]{id=standard-deviation} estimate from moving ranges is:
+
+$$\hat{\sigma} = \frac{\overline{MR}}{d_2} = \frac{\overline{MR}}{1.128}$$
+
+The individuals chart center line and three-sigma control limits are then:
+
+$$\mathrm{CL} = \bar{X}, \qquad \mathrm{LCL} = \bar{X} - 3\hat{\sigma}, \qquad \mathrm{UCL} = \bar{X} + 3\hat{\sigma}$$
+
+Always inspect the moving-range chart ($\mathrm{UCL}_{MR} = 3.267\,\overline{MR}$, $\mathrm{LCL}_{MR} = 0$) alongside the individuals chart so dispersion shifts do not go unnoticed. When you observe a **rational subgroup** of multiple comparable readings at each time point, use paired $\bar{X}$–$R$ (small subgroups) or $\bar{X}$–$S$ (larger subgroups) charts to monitor center and spread separately. Estimate limits during Phase I and hold them fixed during Phase II monitoring.
 :::
+
+Try the live individuals-chart calculator: with baseline mean $\bar{X} =$ :num[50]{#xbar min=10 max=100 step=5} and average moving range $\overline{MR} =$ :num[2.256]{#mr min=0.564 max=5.64 step=0.564}, the estimated spread is $\hat{\sigma} =$ :out{e="mr/1.128" digits=2}, giving $\mathrm{LCL} =$ :out{e="xbar - 3*mr/1.128" digits=2} and $\mathrm{UCL} =$ :out{e="xbar + 3*mr/1.128" digits=2}.
+
+::::depth
+:::level[Intuitive]
+If you recompute control limits every day using that day's new numbers, a gradual machine drift quietly pulls the limits along with it and suppresses alarms. Freezing Phase I baseline limits is what lets Phase II signals stand out.
+:::
+:::level[Rigorous]
+The constant $1.128$ follows directly from normal theory: if $X_{i-1}, X_i \stackrel{\text{iid}}{\sim} \mathcal{N}(\mu, \sigma^2)$, then $X_i - X_{i-1} \sim \mathcal{N}(0, 2\sigma^2)$. Since $E[|Z|] = \sqrt{2/\pi}$ for standard normal $Z$, we obtain
+
+$$E[MR_i] = \sigma\sqrt{2}\sqrt{\frac{2}{\pi}} = \frac{2}{\sqrt{\pi}}\,\sigma \approx 1.12838\,\sigma$$
+
+If consecutive observations are positively autocorrelated, $|X_i - X_{i-1}|$ shrinks artificially, underestimating $\sigma$ and inflating the false-alarm rate.
+:::
+::::
+
+## Worked example
+
+::::example[Evaluating a new reading against baseline control limits]
+A stable temperature-sensor baseline has $\bar{X} = 50$ and average moving range $\overline{MR} = 2.256$. After five in-control readings, the sixth value jumps to $57$. What does the single-point rule indicate?
+
+:::solution
+1. **Estimate short-term spread:** divide $\overline{MR}$ by $d_2 = 1.128$ to obtain $\hat{\sigma} = \dfrac{2.256}{1.128} = 2$.
+2. **Compute three-sigma limits:** add and subtract $3\hat{\sigma} = 6$ around the center line to get $\mathrm{LCL} = 44$ and $\mathrm{UCL} = 56$.
+3. **Interpret the point:** reading 6 ($57$) crosses the upper limit ($56$). Treat this as an out-of-control signal—investigate special causes or sensor faults before adjusting the process or baseline.
+:::
+::::
 
 ```chart
 id: "st12-l02-s1"
 x: ["1","2","3","4","5","6"]
 series: [{"name":"Reading"},{"name":"Lower limit"},{"name":"Upper limit"}]
-caption: "Five readings lie within the limits and the sixth exceeds 56. The limits come from the separate baseline."
-alt: "Five readings lie within the limits and the sixth exceeds 56. The limits come from the separate baseline."
+caption: "Readings 1 through 5 stay inside the baseline band $[44, 56]$, whereas reading 6 climbs to $57$ and triggers a special-cause alarm."
+alt: "Line chart of six sequential readings 49, 52, 48, 51, 50, and 57 compared against flat horizontal limit lines at 44 and 56, with the sixth point above 56."
 ```
-
-## Worked example
-
-::::example
-A sensor baseline has mean $50$ and average moving range $2.256$. The next value is $57$. What does the single-point rule say?
-
-:::solution
-1. Estimated standard deviation is $2.256/1.128=2$.
-2. Control limits are $50\pm6$, or $[44,56]$.
-3. The value $57$ crosses the upper limit. Investigate special causes or measurement issues first.
-:::
-::::
 
 ## Pitfall
 
-:::pitfall
-Control limits come from process behavior, while specification limits come from requirements. Autocorrelation can also change the range-based estimate.
+:::pitfall[Confusing control limits with specification limits and ignoring autocorrelation]
+Control limits describe how a stable process actually behaves, whereas specification limits state what engineering design requires; a stable process can still fail specifications, and an unstable process can temporarily sit inside wide tolerances. With high-frequency sensors, positive autocorrelation also biases moving-range estimates downward, often requiring residual control charts from a time-series model.
 :::
 
 ## Check
 
 ```quiz
 id: "st12-l02-q2"
-prompt: "With several comparable measurements per time point, which paired charts can track subgroup center and spread?"
-explain: "Correct choice: Subgroup mean and range."
+prompt: "When you collect several comparable measurements at each time point (a rational subgroup), which paired charts track center and spread separately?"
+explain: "For rational subgroups of continuous measurements, the subgroup mean ($\\bar{X}$) chart tracks center while the subgroup range ($R$) or SD ($S$) chart tracks dispersion."
 choices: ["The defective-proportion chart alone.","Subgroup mean and range."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing the upper control limit on an individuals chart]
 ```quiz
 id: "st12-l02-q3"
-prompt: "With $\\bar X=10$ and $\\bar{MR}=1.128$, what is the upper control limit?"
-explain: "First obtain $\\hat\\sigma=1.128/1.128=1$."
+prompt: "With a stable baseline of $\\bar{X} = 10$ and $\\overline{MR} = 1.128$, what is the upper control limit ($\\mathrm{UCL}$) on the individuals chart?"
+explain: "First divide by $d_2 = 1.128$ to obtain $\\hat{\\sigma} = 1$; adding $3\\hat{\\sigma}$ to $10$ gives $\\mathrm{UCL} = 13$."
 ```
 
 :::hint
-First obtain $\hat\sigma=1.128/1.128=1$.
+Convert the average moving range into an estimated standard deviation by dividing $\overline{MR}$ by $d_2 = 1.128$.
+:::
+:::hint
+Once you have $\hat{\sigma} = 1$, add $3\hat{\sigma}$ to the baseline center line $\bar{X} = 10$.
+:::
+:::solution
+1. Estimate short-term spread: $\hat{\sigma} = \dfrac{1.128}{1.128} = 1$.
+2. Compute the upper control limit: $\mathrm{UCL} = \bar{X} + 3\hat{\sigma} = 10 + 3(1) = 13$.
+3. (For completeness, the symmetric lower control limit is $10 - 3(1) = 7$.)
 :::
 ::::
 
 ## Summary
 
 :::summary
-Preserve time order and establish a representative baseline before interpreting signals.
+- Preserving time order and building a stable Phase I baseline are essential before reading any control-chart signal.
+- On an I-MR chart, short-term spread is estimated by $\hat{\sigma} = \overline{MR}/1.128$, yielding three-sigma limits $\bar{X} \pm 3\hat{\sigma}$.
+- Use paired $\bar{X}$–$R$ or $\bar{X}$–$S$ charts for rational subgroups, and keep process control limits strictly separate from design tolerances.
 :::
 
 ```cards
-- {"id":"st12-l02-c1","q":"What is individuals control chart?","a":"Time-ordered control chart for individual measurements."}
-- {"id":"st12-l02-c2","q":"What is moving range?","a":"Absolute difference between adjacent measurements."}
-- {"id":"st12-l02-c3","q":"With $\\bar X=10$ and $\\bar{MR}=1.128$, what is the upper control limit?","a":"First obtain $\\hat\\sigma=1.128/1.128=1$."}
+- id: "st12-l02-c1"
+  q: "Why does an individuals chart estimate $\\sigma$ from $\\overline{MR}/1.128$ instead of the overall sample standard deviation?"
+  a: "Adjacent differences capture short-term local variation and stay far less inflated by gradual drifts or step shifts across the baseline."
+- id: "st12-l02-c2"
+  q: "In process monitoring, control limits come from observed {{process}} behavior, whereas specification limits come from {{design}} requirements."
+- id: "st12-l02-c3"
+  q: "Given $\\bar{X} = 20$ and $\\overline{MR} = 2.256$, find the individuals-chart control interval $[\\mathrm{LCL}, \\mathrm{UCL}]$."
+  a: "Here $\\hat{\\sigma} = 2.256 / 1.128 = 2$, so the control limits are $20 \\pm 3(2)$, giving $[14, 26]$."
 ```
 
 @@@ lesson
@@ -397,58 +673,124 @@ requires: ["bernoulli-binomial","poisson","variables-control-charts"]
 @@@
 @@@ fa
 title: "نمودار کنترل اقلام معیوب و تعداد نقص"
-summary: "قلم معیوب پاسخ صفر و یک دارد. تعداد نقص‌ها می‌تواند بیشتر از تعداد اقلام باشد."
-objectives: ["نمودار کنترل نسبت اقلام معیوب و تعداد نقص در واحد را توضیح دهید.","روش را اجرا کنید و فرض‌های آن را بیان کنید."]
+summary: "پایش داده‌های وصفی میان نسبت اقلام معیوب (مدل دوجمله‌ای) و تعداد نقص در واحد (مدل پواسون) تمایز می‌گذارد و عرض حدود را با اندازهٔ گروه تنظیم می‌کند."
+objectives:
+  - "تفاوت قلم معیوب (پاسخ دودویی) و تعداد نقص در واحد (شمارش رویدادها) را توضیح دهی."
+  - "حدود کنترل سه‌سیگمای نمودار p را برای اندازه‌های مختلف گروه استخراج و محاسبه کنی."
+  - "نمودار مناسب ($p$، $c$ یا $u$) را بر پایهٔ نوع داده و ثابت یا متغیر بودن مواجهه انتخاب کنی."
 @@@
 
 ## پیش‌بینی
 
-:::predict
+فرض کن در یک خط تولید، امروز به‌جای بازرسی $100$ برد الکترونیکی، $400$ برد را در هر دسته بازرسی می‌کنی. اگر نرخ پایهٔ خرابی ثابت بماند، فاصلهٔ حد کنترل بالا تا خط مرکزی در نمودار $p$ چه تغییری می‌کند؟
+
+:::predict[چهار برابر شدن اندازهٔ گروه چه اثری بر عرض باند نمودار $p$ دارد؟]
 ```quiz
 id: "st12-l03-p1"
 type: "tf"
 answer: false
 tags: ["p-control-chart","defects-per-unit"]
-prompt: "با چهار برابر شدن اندازهٔ گروه در نمودار $p$، فاصلهٔ حد بالای برش‌نخورده از خط مرکز دو برابر می‌شود."
-explain: "عرضِ بدون برش با $1/\\sqrt{n_i}$ متناسب است. چهار برابر شدن اندازه، عرض را نصف می‌کند."
+prompt: "با چهار برابر شدن اندازهٔ گروه در نمودار $p$، فاصلهٔ حد بالای برش‌نخورده از خط مرکزی دو برابر می‌شود."
+explain: "نیم‌عرض برش‌نخورده با $1/\\sqrt{n_i}$ متناسب است؛ بنابراین چهار برابر شدن $n_i$ فاصلهٔ حد کنترل تا خط مرکزی را نصف می‌کند، نه دو برابر."
 ```
 
 :::reveal
-عرضِ بدون برش با $1/\sqrt{n_i}$ متناسب است. چهار برابر شدن اندازه، عرض را نصف می‌کند.
+نمونهٔ بزرگ‌تر، برآورد نسبت معیوب را پایدارتر می‌کند و نوسان تصادفی اطراف $\bar{p}$ را کاهش می‌دهد. چون خطای استاندارد در مخرج $\sqrt{n_i}$ دارد، هرچه گروه بزرگ‌تر شود، قیف حدود کنترل به خط مرکزی نزدیک‌تر می‌شود.
 :::
+:::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+بسیاری از بازرسی‌های صنعتی عدد پیوسته ثبت نمی‌کنند، بلکه فقط می‌شمارند: یا هر قطعه را «سالم/معیوب» برچسب می‌زنند، یا تعداد نقص‌ها (مثلاً خط‌وخش یا لحیم سرد) را روی هر واحد می‌شمارند. این دو موقعیت مدل‌های احتمالاتی متفاوتی دارند و نمودار کنترل هرکدام باید متناسب با ساختار شمارش آن ساخته شود.
+
+در نمودار تعاملی زیر، نرخ پایهٔ خرابی `pbar` را تغییر بده و ببین چگونه با افزایش اندازهٔ گروه $n$ از $50$ به $500$، حدود کنترل بالا و پایین نمودار $p$ مثل یک قیف باریک‌تر می‌شوند و به خط مرکزی $\bar{p}$ نزدیک می‌گردند.
+:::
+
+:::stage
+```widget plot
+id: "st12-l03-s0"
+fns:
+  - { f: "min(1, pbar + 3*sqrt(pbar*(1-pbar)/x))", label: "حد کنترل بالا (UCL)" }
+  - { f: "pbar", label: "خط مرکزی (p̄)" }
+  - { f: "max(0, pbar - 3*sqrt(pbar*(1-pbar)/x))", label: "حد کنترل پایین (LCL)" }
+params: { pbar: [0.05, 0.30, 0.05, 0.10] }
+x: [50, 500]
+y: [0, 0.45]
+points: [[100, "pbar + 3*sqrt(pbar*(1-pbar)/100)", "n=100"], [400, "pbar + 3*sqrt(pbar*(1-pbar)/400)", "n=400"]]
+caption: "نرخ پایهٔ `pbar` را تغییر بده و دو نقطهٔ $n = 100$ و $n = 400$ را مقایسه کن: چهار برابر شدن اندازهٔ گروه، فاصلهٔ حد بالا از خط مرکزی را دقیقاً نصف می‌کند."
+alt: "سه منحنی قیف‌شکل روی محور افقی اندازهٔ گروه از ۵۰ تا ۵۰۰ شامل حد کنترل بالا، خط مرکزی افقی و حد کنترل پایین برش‌خورده در صفر با اسلایدر pbar و دو نقطه روی منحنی بالا در n=100 و n=400."
+```
 :::
 
 ## تعریف و روش
 
-:::definition
-نمودار $p$ سهم اقلام معیوب را در هر گروه رسم می‌کند. اگر گروه $i$ دارای $d_i$ قلم معیوب از $n_i$ قلم باشد، خط مرکز $\bar p=\sum d_i/\sum n_i$ و حدود تقریبی $\bar p\pm3\sqrt{\bar p(1-\bar p)/n_i}$ با برش به $[0,1]$ است. در مدل دوجمله‌ایِ پایدار، تغییر اندازهٔ گروه عرض حد را تغییر می‌دهد. برای تعداد نقص‌هایی که می‌توانند چند بار در یک قلم رخ دهند، از نمودار $c$ با فرصت ثابت یا نمودار $u$ با فرصت متغیر تحت مدل پواسون استفاده کنید.
+:::definition[انتخاب میان نمودارهای $p$، $c$ و $u$]
+در پایش داده‌های وصفی، ابتدا روشن کن «قلم معیوب» می‌شماری یا «تعداد نقص»:
+
+- **:term[نمودار کنترل نسبت اقلام معیوب]{id=p-control-chart} (نمودار $p$):** هر واحد یا سالم است ($0$) یا معیوب ($1$). اگر در گروه $i$ از میان $n_i$ قلم، $d_i$ قلم معیوب باشد، تحت مدل :term[دوجمله‌ای]{id=binomial} پایدار خط مرکزی $\bar{p} = \sum d_i / \sum n_i$ و حدود تقریبی سه‌سیگما برابرند با:
+
+$$\mathrm{UCL}_i = \min\!\left(1,\; \bar{p} + 3\sqrt{\frac{\bar{p}(1-\bar{p})}{n_i}}\right), \qquad \mathrm{LCL}_i = \max\!\left(0,\; \bar{p} - 3\sqrt{\frac{\bar{p}(1-\bar{p})}{n_i}}\right)$$
+
+- **نمودار $c$ و نمودار $u$ برای :term[تعداد نقص در واحد]{id=defects-per-unit}:** یک قطعه می‌تواند هم‌زمان چند نقص مستقل داشته باشد (بنابراین شمار نقص‌ها می‌تواند از تعداد اقلام بیشتر شود). تحت مدل :term[پواسون]{id=poisson}، اگر اندازهٔ مواجهه (مثلاً یک برد یا یک متر پارچه) ثابت باشد از نمودار $c$ با حدود $\bar{c} \pm 3\sqrt{\bar{c}}$، و اگر تعداد واحدهای بازرسی‌شده $n_i$ متغیر باشد از نمودار $u$ با $u_i = c_i/n_i$ و حدود $\bar{u} \pm 3\sqrt{\bar{u}/n_i}$ (با برش حد پایین به صفر) استفاده کن.
 :::
+
+| نوع داده | مدل پایه | مواجهه ثابت | مواجهه متغیر |
+|---|---|---|---|
+| نسبت اقلام معیوب (صفر و یک) | دوجمله‌ای | نمودار $p$ یا $np$ | نمودار $p$ با حدود پله‌ای |
+| شمارش نقص‌ها در هر واحد | پواسون | نمودار $c$ | نمودار $u$ با حدود پله‌ای |
+
+گام‌به‌گام ببین چگونه حدود نمودار $p$ از واریانس دوجمله‌ای به‌دست می‌آیند:
+
+```derive
+id: "st12-l03-d1"
+steps:
+  - tex: "D_i \\sim \\mathrm{Binomial}(n_i, p), \\qquad \\hat{p}_i = \\frac{D_i}{n_i}"
+    note: "مدل‌سازی تعداد اقلام معیوب در گروه i با توزیع دوجمله‌ای"
+  - tex: "\\mathrm{Var}(\\hat{p}_i) = \\frac{\\mathrm{Var}(D_i)}{n_i^2} = \\frac{n_i p(1-p)}{n_i^2} = \\frac{p(1-p)}{n_i}"
+    note: "محاسبهٔ واریانس نسبت نمونه با تقسیم واریانس شمارش بر مربع اندازهٔ گروه"
+  - tex: "\\mathrm{SE}(\\hat{p}_i) = \\sqrt{\\frac{\\bar{p}(1-\\bar{p})}{n_i}}"
+    note: "جایگذاری خط پایهٔ برآوردشده برای یافتن خطای استاندارد هر گروه"
+  - tex: "\\mathrm{UCL}_i = \\min\\!\\left(1,\\; \\hl{\\bar{p} + 3\\sqrt{\\frac{\\bar{p}(1-\\bar{p})}{n_i}}}\\right), \\quad \\mathrm{LCL}_i = \\max\\!\\left(0,\\; \\bar{p} - 3\\sqrt{\\frac{\\bar{p}(1-\\bar{p})}{n_i}}\\right)"
+    note: "ساخت حدود سه‌سیگما و برش آن‌ها درون بازهٔ مجاز احتمال [0, 1]"
+```
+
+ماشین‌حساب زندهٔ نمودار $p$ را امتحان کن: با نرخ پایه $\bar{p} =$ :num[0.10]{#p0 min=0.02 max=0.40 step=0.02} و اندازهٔ گروه $n_i =$ :num[100]{#nsub min=25 max=500 step=25}، :term[خطای استاندارد]{id=standard-error} برابر $\mathrm{SE} =$ :out{e="sqrt(p0*(1-p0)/nsub)" digits=4}، حد پایین $\mathrm{LCL} =$ :out{e="max(0, p0 - 3*sqrt(p0*(1-p0)/nsub))" digits=4} و حد بالا $\mathrm{UCL} =$ :out{e="min(1, p0 + 3*sqrt(p0*(1-p0)/nsub))" digits=4} می‌شود.
+
+::::depth
+:::level[شهودی]
+روی یک برد الکترونیکی ممکن است پنج لحیم سرد وجود داشته باشد: در نمودار $p$ آن برد فقط «یک برد معیوب» شمرده می‌شود، ولی در نمودار $u$ هر پنج نقص ثبت می‌شوند تا افت کیفیت جزئی پیش از تبدیل شدن به ضایعات گسترده دیده شود.
+:::
+:::level[دقیق]
+حدود سه‌سیگمای نرمال در نمودار $p$ زمانی تقریب قابل اعتمادی می‌دهند که $n_i \bar{p} \ge 5$ و $n_i(1-\bar{p}) \ge 5$ باشد. اگر اندازهٔ گروه بسیار بزرگ باشد و تغییرپذیری واقعی میان دسته‌ها (:en[overdispersion]) وجود داشته باشد، حدود دوجمله‌ایِ خالص بیش از حد باریک می‌شوند و هشدارهای کاذب زیاد تولید می‌کنند؛ در این موارد از نمودار اصلاح‌شدهٔ لینی (:en[Laney] $p'$ یا $u'$) یا حدود دقیق دوجمله‌ای استفاده می‌شود.
+:::
+::::
+
+## مثال حل‌شده
+
+::::example[سنجش یک دستهٔ ۱۰۰تایی برد الکترونیکی با نمودار $p$]
+خط پایهٔ مستقلِ پایش بردهای الکترونیکی نرخ معیوبی $\bar{p} = 0.10$ دارد. در دستهٔ جدیدی شامل $n_i = 100$ برد، دقیقاً $20$ برد معیوب گزارش شده‌اند. حدود کنترل و وضعیت این دسته را بررسی کن.
+
+:::solution
+1. **محاسبهٔ خطای استاندارد دوجمله‌ای:** با $\bar{p} = 0.10$ و $n_i = 100$ داریم $\mathrm{SE} = \sqrt{\dfrac{0.10(0.90)}{100}} = \sqrt{0.0009} = 0.03$.
+2. **تعیین حدود سه‌سیگما:** سه برابر خطای استاندارد برابر $0.09$ است؛ پس $\mathrm{LCL} = 0.10 - 0.09 = 0.01$ و $\mathrm{UCL} = 0.10 + 0.09 = 0.19$ (هر دو درون $[0, 1]$ قرار دارند).
+3. **داوری دربارهٔ دسته:** نسبت معیوب مشاهده‌شده برابر $\hat{p}_i = \dfrac{20}{100} = 0.20$ است که از $\mathrm{UCL} = 0.19$ عبور می‌کند؛ بنابراین باید به‌دنبال علت ویژه (مثلاً تغییر مواد اولیه یا خطای مونتاژ در آن نوبت کاری) بگردی.
+:::
+::::
 
 ```chart
 id: "st12-l03-s1"
 kind: "line"
 x: ["100","200","400"]
 series: [{"name":"حد بالا","values":[0.19,0.16364,0.145]},{"name":"خط مرکز","values":[0.1,0.1,0.1]},{"name":"حد پایین","values":[0.01,0.03636,0.055]}]
-caption: "با افزایش اندازهٔ گروه از ۱۰۰ تا ۴۰۰، حدود به خط مرکز نزدیک‌تر می‌شوند."
-alt: "با افزایش اندازهٔ گروه از ۱۰۰ تا ۴۰۰، حدود به خط مرکز نزدیک‌تر می‌شوند."
+caption: "برای نرخ پایهٔ $\\bar{p} = 0.10$، افزایش اندازهٔ گروه در گام‌های $100$، $200$ و $400$ حدود کنترل را از $[0.01, 0.19]$ تا $[0.055, 0.145]$ جمع‌تر می‌کند."
+alt: "نمودار سه خط برای اندازه‌های گروه ۱۰۰، ۲۰۰ و ۴۰۰ که همگرا شدن حد بالا از ۰.۱۹ به ۰.۱۴۵ و حد پایین از ۰.۰۱ به ۰.۰۵۵ به سمت خط افقی ۰.۱ را نشان می‌دهد."
 ```
-
-## مثال حل‌شده
-
-::::example
-خط پایهٔ مستقلِ کنترل برد الکترونیکی $\bar p=0.10$ دارد. در یک گروه ۱۰۰تایی، ۲۰ برد معیوب‌اند. حد بالا را حساب کنید.
-
-:::solution
-1. خطای معیار دوجمله‌ای $\sqrt{0.1(0.9)/100}=0.03$ است.
-2. حدود تقریبی $0.01$ و $0.19$ هستند.
-3. سهم مشاهده‌شده $0.20$ از حد بالا بیشتر است. بررسی کنید آیا علت ویژه وجود دارد.
-:::
-::::
 
 ## دام رایج
 
-:::pitfall
-در شمارهای بسیار کم یا سطح خطای دقیق، حدود نرمال دقت کافی ندارند. حدود دوجمله‌ای دقیق یا مدلی برای پراکندگی اضافی را بررسی کنید.
+:::pitfall[کاربرد تقریب نرمال در شمارش‌های بسیار کم و نادیده گرفتن پراکندگی اضافی]
+وقتی نرخ خرابی بسیار ناچیز است ($n_i \bar{p}$ خیلی کوچک)، تقریب نرمال متقارنِ $\pm 3\mathrm{SE}$ دقت خود را از دست می‌دهد و باید به حدود دقیق دوجمله‌ای یا پواسون تکیه کنی. از سوی دیگر، اگر واریانس واقعی بین دسته‌ها از واریانس اسمی دوجمله‌ای بزرگ‌تر باشد (پراکندگی اضافی)، حدود استاندارد بیش از اندازه تنگ می‌شوند و علت عادی را به اشتباه سیگنال نشان می‌دهند.
 :::
 
 ## سنجش
@@ -458,126 +800,221 @@ id: "st12-l03-q2"
 type: "mcq"
 answer: 0
 tags: ["p-control-chart","defects-per-unit"]
-prompt: "هر برد می‌تواند چند نقص داشته باشد و تعداد بردهای بررسی‌شده متغیر است. با فرض مدل پواسون کدام نمودار مناسب است؟"
-explain: "گزینهٔ درست: نمودار $u$."
+prompt: "هر برد الکترونیکی می‌تواند چند نقص هم‌زمان داشته باشد و تعداد بردهای بازرسی‌شده در هر شیفت متغیر است. تحت مدل پواسون کدام نمودار مناسب است؟"
+explain: "چون تعداد نقص در هر واحد شمرده می‌شود و اندازهٔ نمونه (مواجهه) میان شیفت‌ها تغییر می‌کند، نمودار $u$ نرخ نقص در واحد را با حدود متناسب با $1/\\sqrt{n_i}$ پایش می‌کند."
 choices: ["نمودار $u$.","نمودار $p$."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ حد کنترل بالای نمودار $p$ با گروه چهاربرابری]
 ```quiz
 id: "st12-l03-q3"
 type: "numeric"
 answer: 0.145
 tags: ["p-control-chart","defects-per-unit"]
 tol: 0.000001
-prompt: "با همان $\\bar p=0.10$ و $n_i=400$ حد کنترل بالا چیست؟"
-explain: "خطای معیار $0.015$ است. سه برابر آن را به $0.10$ اضافه کنید."
+prompt: "با همان نرخ پایهٔ $\\bar{p} = 0.10$ و اندازهٔ گروه $n_i = 400$، حد کنترل بالای نمودار $p$ چه عددی است؟"
+explain: "خطای استاندارد برابر $\\sqrt{0.10 \\times 0.90 / 400} = 0.015$ است؛ با افزودن $3(0.015) = 0.045$ به $0.10$، حد کنترل بالا برابر $0.145$ می‌شود."
 ```
 
 :::hint
-خطای معیار $0.015$ است. سه برابر آن را به $0.10$ اضافه کنید.
+ابتدا خطای استاندارد دوجمله‌ای $\mathrm{SE} = \sqrt{\bar{p}(1-\bar{p})/n_i}$ را برای $\bar{p} = 0.10$ و $n_i = 400$ حساب کن (دقت کن که نسبت به $n_i = 100$ نصف می‌شود).
+:::
+:::hint
+عدد به‌دست‌آمده ($0.015$) را در $3$ ضرب کن و با خط مرکزی $0.10$ جمع بزن.
+:::
+:::solution
+1. خطای استاندارد برابر $\mathrm{SE} = \sqrt{\dfrac{0.10 \times 0.90}{400}} = \sqrt{0.000225} = 0.015$ است.
+2. نیم‌عرض سه‌سیگما برابر $3 \times 0.015 = 0.045$ می‌شود.
+3. حد کنترل بالا برابر $\mathrm{UCL} = 0.10 + 0.045 = 0.145$ است (دقیقاً نصف فاصلهٔ قبلی $0.09$ از مرکز).
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-قلم معیوب پاسخ صفر و یک دارد. تعداد نقص‌ها می‌تواند بیشتر از تعداد اقلام باشد.
+- قلم معیوب پاسخ صفر و یک دارد و با مدل دوجمله‌ای (نمودار $p$) پایش می‌شود؛ تعداد نقص می‌تواند از تعداد واحدها بیشتر باشد و با مدل پواسون (نمودار $c$ یا $u$) مدل می‌شود.
+- عرض حدود کنترل در نمودارهای $p$ و $u$ متناسب با $1/\sqrt{n_i}$ است؛ بنابراین گروه‌های بزرگ‌تر حدود تنگ‌تر و حساسیت بیشتر به جابه‌جایی کوچک می‌دهند.
+- برای شمارش‌های بسیار نادر یا داده‌های دارای پراکندگی اضافی، تقریب نرمال سه‌سیگما را با حدود دقیق یا مدل‌های سازگار با پراکندگی اضافی جایگزین کن.
 :::
 
 ```cards
-- {"id":"st12-l03-c1","kind":"why","q":"نمودار کنترل نسبت اقلام معیوب چیست؟","a":"نمودار کنترل برای سهم اقلام معیوب تحت مدل دوجمله‌ای."}
-- {"id":"st12-l03-c2","kind":"why","q":"تعداد نقص در واحد چیست؟","a":"تعداد نقص‌ها تقسیم بر تعداد واحدهای هم‌فرصت یا میزان مواجههٔ قابل مقایسه."}
-- {"id":"st12-l03-c3","kind":"apply","q":"با همان $\\bar p=0.10$ و $n_i=400$ حد کنترل بالا چیست؟","a":"خطای معیار $0.015$ است. سه برابر آن را به $0.10$ اضافه کنید."}
+- id: "st12-l03-c1"
+  kind: "why"
+  q: "چه تفاوت کلیدی میان نمودار $c$ و نمودار $u$ در پایش تعداد نقص وجود دارد؟"
+  a: "نمودار $c$ زمانی به کار می‌رود که اندازهٔ مواجهه (تعداد واحدهای بازرسی‌شده) در همهٔ گروه‌ها ثابت باشد، اما نمودار $u$ نرخ نقص در واحد را برای مواجهه‌های متغیر پایش می‌کند."
+- id: "st12-l03-c2"
+  kind: "cloze"
+  q: "در نمودار $p$، اگر اندازهٔ گروه $9$ برابر شود، نیم‌عرض برش‌نخوردهٔ حدود کنترل به {{یک‌سوم}} مقدار قبلی کاهش می‌یابد."
+- id: "st12-l03-c3"
+  kind: "apply"
+  q: "اگر در یک خط تولید نرخ پایهٔ نقص برابر $\\bar{u} = 0.25$ نقص بر برد باشد و در یک شیفت $n_i = 100$ برد بررسی شود، $\\mathrm{UCL}$ نمودار $u$ چقدر است؟"
+  a: "خطای استاندارد پواسون $\\sqrt{0.25/100} = 0.05$ است؛ پس $\\mathrm{UCL} = 0.25 + 3(0.05) = 0.40$ نقص بر برد."
 ```
 
 @@@ en
 title: "Attribute charts for defectives and defects"
-summary: "A defective-unit indicator is binary. Defect counts can exceed the number of units."
-objectives: ["Explain proportion control chart and defects per unit.","Apply the method and state its assumptions."]
+summary: "Attribute monitoring separates binary defective proportions (binomial model) from defect counts per unit (Poisson model) and scales limits with subgroup size."
+objectives:
+  - "Distinguish a defective unit (binary pass/fail) from defects per unit (count per exposure)."
+  - "Derive and compute three-sigma p-chart limits across varying subgroup sizes."
+  - "Select the right chart (p, c, or u) based on count structure and whether exposure is constant or varying."
 @@@
 
 ## Predict
 
-:::predict
+Suppose an electronics line increases its inspection batch size from $100$ boards to $400$ boards while the baseline defective rate stays unchanged. How does the distance from the center line to the upper control limit change on a $p$ chart?
+
+:::predict[How does quadrupling subgroup size affect the $p$-chart band?]
 ```quiz
 id: "st12-l03-p1"
-prompt: "Quadrupling group size on a $p$ chart doubles the distance from the center to the unclipped upper limit."
-explain: "Unclipped width is proportional to $1/\\sqrt{n_i}$. Quadrupling size halves the width."
+prompt: "Quadrupling subgroup size on a $p$ chart doubles the distance from the center line to the unclipped upper limit."
+explain: "The unclipped half-width scales as $1/\\sqrt{n_i}$, so quadrupling $n_i$ cuts the distance from center to limit in half rather than doubling it."
 ```
 
 :::reveal
-Unclipped width is proportional to $1/\sqrt{n_i}$. Quadrupling size halves the width.
+Larger samples stabilize the observed fraction defective and dampen random swings around $\bar{p}$. Because $\sqrt{n_i}$ sits in the denominator of the standard error, larger groups narrow the control funnel toward the center line.
 :::
+:::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+Many quality inspections record counts rather than continuous measurements: either each item receives a binary pass/fail verdict, or you count individual defects (such as scratches or cold solder joints) per unit. Each structure follows a different probability law and needs matching control limits.
+
+In the interactive scene below, move the baseline rate `pbar` and watch how increasing subgroup size $n$ from $50$ to $500$ pulls both limits inward like a funnel around $\bar{p}$.
+:::
+
+:::stage
+```widget plot
+id: "st12-l03-s0"
+fns:
+  - { label: "Upper control limit (UCL)" }
+  - { label: "Center line (p̄)" }
+  - { label: "Lower control limit (LCL)" }
+caption: "Move baseline fraction `pbar` and compare the two marked points at $n = 100$ and $n = 400$: quadrupling group size halves the upper half-width."
+alt: "Three funnel-shaped curves over subgroup size 50 to 500 showing the upper control limit, flat center line, and lower control limit clipped at zero, with a slider for pbar and markers at n=100 and n=400."
+```
 :::
 
 ## Definition and method
 
-:::definition
-A $p$ chart displays the fraction of defective units per group. With $d_i$ defectives among $n_i$ units in group $i$, the center is $\bar p=\sum d_i/\sum n_i$ and approximate limits are $\bar p\pm3\sqrt{\bar p(1-\bar p)/n_i}$ clipped to $[0,1]$. Under a stable binomial model, group size changes the width. For defect counts that can occur multiple times per unit, use a $c$ chart with constant exposure or a $u$ chart with varying exposure under a Poisson model.
+:::definition[Choosing among $p$, $c$, and $u$ charts]
+Before building an attribute chart, decide whether you are counting **defective items** or **individual defects**:
+
+- **:term[Proportion control chart]{id=p-control-chart} ($p$ chart):** each unit is binary ($0$ conforming, $1$ defective). If group $i$ contains $d_i$ defectives out of $n_i$ units under a stable :term[binomial]{id=binomial} model, the center line is $\bar{p} = \sum d_i / \sum n_i$ and the approximate three-sigma limits are:
+
+$$\mathrm{UCL}_i = \min\!\left(1,\; \bar{p} + 3\sqrt{\frac{\bar{p}(1-\bar{p})}{n_i}}\right), \qquad \mathrm{LCL}_i = \max\!\left(0,\; \bar{p} - 3\sqrt{\frac{\bar{p}(1-\bar{p})}{n_i}}\right)$$
+
+- **$c$ and $u$ charts for :term[defects per unit]{id=defects-per-unit}:** one item can carry multiple independent defects, so defect counts can exceed the number of units. Under a :term[Poisson]{id=poisson} model, use a $c$ chart ($\bar{c} \pm 3\sqrt{\bar{c}}$) when inspection exposure is fixed, or a $u$ chart ($u_i = c_i/n_i$, limits $\bar{u} \pm 3\sqrt{\bar{u}/n_i}$ clipped below at $0$) when the number of inspected units $n_i$ varies.
 :::
+
+| Recorded quantity | Base model | Constant exposure | Varying exposure |
+|---|---|---|---|
+| Fraction of defective units (binary) | Binomial | $p$ or $np$ chart | $p$ chart with step limits |
+| Count of defects per unit | Poisson | $c$ chart | $u$ chart with step limits |
+
+Walk through how the $p$-chart limits follow directly from the binomial variance:
+
+```derive
+id: "st12-l03-d1"
+steps:
+  - tex: "D_i \\sim \\mathrm{Binomial}(n_i, p), \\qquad \\hat{p}_i = \\frac{D_i}{n_i}"
+    note: "Model the defective count in group i as binomial"
+  - tex: "\\mathrm{Var}(\\hat{p}_i) = \\frac{\\mathrm{Var}(D_i)}{n_i^2} = \\frac{n_i p(1-p)}{n_i^2} = \\frac{p(1-p)}{n_i}"
+    note: "Divide the count variance by n_i^2 to get the variance of the sample proportion"
+  - tex: "\\mathrm{SE}(\\hat{p}_i) = \\sqrt{\\frac{\\bar{p}(1-\\bar{p})}{n_i}}"
+    note: "Plug in the baseline proportion to obtain the group standard error"
+  - tex: "\\mathrm{UCL}_i = \\min\\!\\left(1,\\; \\hl{\\bar{p} + 3\\sqrt{\\frac{\\bar{p}(1-\\bar{p})}{n_i}}}\\right), \\quad \\mathrm{LCL}_i = \\max\\!\\left(0,\\; \\bar{p} - 3\\sqrt{\\frac{\\bar{p}(1-\\bar{p})}{n_i}}\\right)"
+    note: "Form three-sigma limits and clip them to the valid probability interval [0, 1]"
+```
+
+Test the live $p$-chart calculator: with baseline rate $\bar{p} =$ :num[0.10]{#p0 min=0.02 max=0.40 step=0.02} and subgroup size $n_i =$ :num[100]{#nsub min=25 max=500 step=25}, the :term[standard error]{id=standard-error} is $\mathrm{SE} =$ :out{e="sqrt(p0*(1-p0)/nsub)" digits=4}, giving $\mathrm{LCL} =$ :out{e="max(0, p0 - 3*sqrt(p0*(1-p0)/nsub))" digits=4} and $\mathrm{UCL} =$ :out{e="min(1, p0 + 3*sqrt(p0*(1-p0)/nsub))" digits=4}.
+
+::::depth
+:::level[Intuitive]
+A single circuit board might hold five cold solder joints: a $p$ chart counts it simply as "one defective board," whereas a $u$ chart records all five flaws, catching early quality degradation before scrap rates surge.
+:::
+:::level[Rigorous]
+The normal approximation behind $\pm 3\mathrm{SE}$ limits works well when $n_i \bar{p} \ge 5$ and $n_i(1-\bar{p}) \ge 5$. When subgroup sizes are very large and genuine lot-to-lot variation creates overdispersion, pure binomial or Poisson limits shrink too tightly and trigger excessive false alarms; in that setting, consider exact probability limits or Laney $p'$/$u'$ charts that incorporate between-group dispersion.
+:::
+::::
+
+## Worked example
+
+::::example[Checking a 100-board lot on a $p$ chart]
+An independent circuit-board baseline gives $\bar{p} = 0.10$. In a new batch of $n_i = 100$ boards, $20$ are defective. Find the control limits and interpret the batch.
+
+:::solution
+1. **Compute the binomial standard error:** with $\bar{p} = 0.10$ and $n_i = 100$, $\mathrm{SE} = \sqrt{\dfrac{0.10(0.90)}{100}} = \sqrt{0.0009} = 0.03$.
+2. **Form three-sigma limits:** adding and subtracting $3(0.03) = 0.09$ yields $\mathrm{LCL} = 0.01$ and $\mathrm{UCL} = 0.19$ (both inside $[0, 1]$).
+3. **Evaluate the signal:** the observed fraction defective is $\hat{p}_i = \dfrac{20}{100} = 0.20$, which exceeds $\mathrm{UCL} = 0.19$. Investigate potential special causes such as a material batch change or assembly fault.
+:::
+::::
 
 ```chart
 id: "st12-l03-s1"
 x: ["100","200","400"]
 series: [{"name":"Upper limit"},{"name":"Center"},{"name":"Lower limit"}]
-caption: "The limits move closer to the center as subgroup size rises from 100 to 400."
-alt: "The limits move closer to the center as subgroup size rises from 100 to 400."
+caption: "At baseline $\\bar{p} = 0.10$, stepping subgroup size from $100$ to $200$ and $400$ tightens the limits from $[0.01, 0.19]$ to $[0.055, 0.145]$."
+alt: "Three-series line chart over group sizes 100, 200, and 400 showing the upper limit falling from 0.19 to 0.145 and the lower limit rising from 0.01 to 0.055 toward the flat center line at 0.1."
 ```
-
-## Worked example
-
-::::example
-An independent baseline for circuit boards gives $\bar p=0.10$. In a group of 100, 20 boards are defective. Find the upper limit.
-
-:::solution
-1. The binomial standard error is $\sqrt{0.1(0.9)/100}=0.03$.
-2. The approximate limits are $0.01$ and $0.19$.
-3. The observed fraction $0.20$ is above the upper limit. Investigate a possible special cause.
-:::
-::::
 
 ## Pitfall
 
-:::pitfall
-For rare counts or strict false-alarm calibration, normal limits can be inaccurate. Consider exact binomial limits or a model for overdispersion.
+:::pitfall[Using normal limits for rare counts or overdispersed lots]
+When defect rates are very low ($n_i \bar{p}$ small), symmetric $\pm 3\mathrm{SE}$ limits lose calibration and exact binomial or Poisson limits are safer. Conversely, if true lot-to-lot scatter exceeds nominal binomial variance (overdispersion), standard limits look too narrow and flag normal variation as special causes.
 :::
 
 ## Check
 
 ```quiz
 id: "st12-l03-q2"
-prompt: "Each board can contain several defects and the number inspected varies. Under a Poisson model, which chart fits?"
-explain: "Correct choice: A $u$ chart."
+prompt: "Each board can contain several defects and the number of inspected boards varies across shifts. Under a Poisson model, which chart fits?"
+explain: "Because you count defects per unit and the number of units inspected changes from shift to shift, a $u$ chart tracks defect rate per unit with limits scaling as $1/\\sqrt{n_i}$."
 choices: ["A $u$ chart.","A $p$ chart."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing the upper $p$-chart limit after quadrupling batch size]
 ```quiz
 id: "st12-l03-q3"
-prompt: "With $\\bar p=0.10$ and $n_i=400$, what is the upper control limit?"
-explain: "The standard error is $0.015$. Add three times it to $0.10$."
+prompt: "With the same baseline $\\bar{p} = 0.10$ and subgroup size $n_i = 400$, what is the upper control limit on the $p$ chart?"
+explain: "The standard error drops to $\\sqrt{0.10 \\times 0.90 / 400} = 0.015$; adding $3(0.015) = 0.045$ to $0.10$ gives $\\mathrm{UCL} = 0.145$."
 ```
 
 :::hint
-The standard error is $0.015$. Add three times it to $0.10$.
+Compute the binomial standard error $\mathrm{SE} = \sqrt{\bar{p}(1-\bar{p})/n_i}$ for $\bar{p} = 0.10$ and $n_i = 400$ (notice it is half of the $n_i = 100$ value).
+:::
+:::hint
+Multiply that standard error ($0.015$) by $3$ and add it to the center line $0.10$.
+:::
+:::solution
+1. Standard error: $\mathrm{SE} = \sqrt{\dfrac{0.10 \times 0.90}{400}} = \sqrt{0.000225} = 0.015$.
+2. Three-sigma half-width: $3 \times 0.015 = 0.045$.
+3. Upper control limit: $\mathrm{UCL} = 0.10 + 0.045 = 0.145$ (half the $0.09$ distance seen at $n_i = 100$).
 :::
 ::::
 
 ## Summary
 
 :::summary
-A defective-unit indicator is binary. Defect counts can exceed the number of units.
+- Defective units are binary and monitored with a binomial $p$ chart; defect counts per unit can exceed the unit count and use Poisson $c$ (fixed exposure) or $u$ (varying exposure) charts.
+- Control-limit half-widths scale as $1/\sqrt{n_i}$, so larger subgroups produce tighter bands and stronger sensitivity to small shifts.
+- Replace symmetric normal limits with exact probability limits for rare counts, and check for overdispersion when subgroup sizes are large.
 :::
 
 ```cards
-- {"id":"st12-l03-c1","q":"What is proportion control chart?","a":"Control chart for fraction defective under a binomial model."}
-- {"id":"st12-l03-c2","q":"What is defects per unit?","a":"Count of defects divided by the number of comparable units or exposure."}
-- {"id":"st12-l03-c3","q":"With $\\bar p=0.10$ and $n_i=400$, what is the upper control limit?","a":"The standard error is $0.015$. Add three times it to $0.10$."}
+- id: "st12-l03-c1"
+  q: "What distinguishes a $c$ chart from a $u$ chart when monitoring defect counts?"
+  a: "A $c$ chart requires a constant inspection area or unit count per subgroup, whereas a $u$ chart divides counts by a varying exposure $n_i$ and scales limits accordingly."
+- id: "st12-l03-c2"
+  q: "Increasing subgroup size ninefold on a $p$ chart reduces the unclipped control-limit half-width to {{one-third}} of its previous value."
+- id: "st12-l03-c3"
+  q: "With baseline rate $\\bar{u} = 0.25$ defects per board and $n_i = 100$ inspected boards, find the $u$-chart $\\mathrm{UCL}$."
+  a: "The Poisson standard error is $\\sqrt{0.25/100} = 0.05$, so $\\mathrm{UCL} = 0.25 + 3(0.05) = 0.40$ defects per board."
 ```
 
 @@@ lesson
@@ -591,49 +1028,109 @@ requires: ["variables-control-charts","normal-and-z-scores"]
 @@@
 @@@ fa
 title: "قابلیت فرایند و شاخص‌های Cp و Cpk"
-summary: "ابتدا پایداری را بررسی کنید، سپس قابلیت را نسبت به الزامات طراحی بسنجید."
-objectives: ["قابلیت فرایند و شاخص‌های قابلیت فرایند را توضیح دهید.","روش را اجرا کنید و فرض‌های آن را بیان کنید."]
+summary: "پس از احراز پایداری فرایند، شاخص $C_p$ ظرفیت بالقوهٔ پراکندگی و $C_{pk}$ عملکرد واقعی با لحاظ جابه‌جایی مرکز را در برابر مشخصات طراحی می‌سنجند."
+objectives:
+  - "تفاوت شاخص قابلیت بالقوه ($C_p$) و شاخص قابلیت واقعی ($C_{pk}$) را توضیح دهی."
+  - "شاخص‌های $C_p$ و $C_{pk}$ را محاسبه کنی و رابطهٔ $C_{pk} \\le C_p$ را استنتاج کنی."
+  - "پیش‌شرط‌های پایداری، برآورد پراکندگی درون‌فرایندی و فرض توزیع را پیش از گزارش قابلیت بیان کنی."
 @@@
 
 ## پیش‌بینی
 
-:::predict
+فرض کن یک فرایند پایدار با انحراف معیار ثابت در حال تولید است و ناگهان میانگین آن به‌تدریج به حد بالای مشخصات طراحی نزدیک می‌شود. آیا شاخص $C_p$ این جابه‌جایی مرکز را حس می‌کند و کاهش می‌یابد؟
+
+:::predict[آیا جابه‌جایی میانگین باعث کاهش $C_p$ می‌شود؟]
 ```quiz
 id: "st12-l04-p1"
 type: "tf"
 answer: false
 tags: ["process-capability","cp-cpk"]
-prompt: "اگر میانگین به حد بالای مشخصات نزدیک شود و پراکندگی ثابت بماند، $C_p$ کاهش می‌یابد."
-explain: "$C_p$ تنها به عرض مشخصات و پراکندگی وابسته است."
+prompt: "اگر میانگین فرایند به حد بالای مشخصات نزدیک شود و پراکندگی ثابت بماند، شاخص $C_p$ کاهش می‌یابد."
+explain: "فرمول $C_p = (USL - LSL)/(6\\sigma)$ اصلاً شامل میانگین $\\mu$ نیست و تنها عرض پنجرهٔ مشخصات را با پراکندگی مقایسه می‌کند."
 ```
 
 :::reveal
-$C_p$ تنها به عرض مشخصات و پراکندگی وابسته است.
+$C_p$ فقط می‌پرسد «اگر فرایند را درست در مرکز تنظیم کنیم، چقدر جا در بازهٔ مشخصات دارد؟»؛ بنابراین نسبت به خروج از مرکز کاملاً کور است. برای دیدن آسیبِ جابه‌جایی میانگین به $C_{pk}$ نیاز داری.
 :::
+:::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+تصور کن می‌خواهی خودرویی را در یک پارکینگ پارک کنی. شاخص $C_p$ عرض پارکینگ را با عرض خودرو مقایسه می‌کند—فقط می‌گوید آیا خودرو *اصولاً* در پارکینگ جا می‌شود یا نه. اما شاخص $C_{pk}$ فاصلهٔ خودرو تا نزدیک‌ترین دیوار را می‌سنجد: حتی یک خودروی باریک هم اگر کج و چسبیده به دیوار راست پارک شود، به دیوار برخورد می‌کند!
+
+در نمودار تعاملی زیر، حدود مشخصات روی $[9.4, 10.6]$ ثابت است (مرکز $10.0$). خط افقی ثابت $C_p$ و منحنی خیمه‌شکل $C_{pk}$ را بر حسب میانگین فرایند $\mu$ ببین و اسلایدر پراکندگی `sig` را تغییر بده.
+:::
+
+:::stage
+```widget plot
+id: "st12-l04-s1"
+fns:
+  - { f: "1.2/(6*sig)", label: "شاخص Cp (مستقل از میانگین)" }
+  - { f: "min(10.6-x, x-9.4)/(3*sig)", label: "شاخص Cpk (حساس به مرکز)" }
+params: { sig: [0.05, 0.25, 0.05, 0.10] }
+x: [9.4, 10.6]
+y: [0, 4.2]
+points: [[10.0, "1.2/(6*sig)", "mu=10.0"], [10.2, "0.4/(3*sig)", "mu=10.2"]]
+caption: "انحراف معیار `sig` را عوض کن و ببین $C_p$ خطی کاملاً افقی است، ولی $C_{pk}$ تنها در نقطهٔ وسط ($\\mu = 10.0$) به $C_p$ می‌رسد و با نزدیک شدن به مرزها تا صفر سقوط می‌کند."
+alt: "نمودار دو تابع روی بازهٔ میانگین ۹.۴ تا ۱۰.۶ با اسلایدر انحراف معیار sig؛ یک خط افقی برای Cp و یک منحنی مثلثی برای Cpk که در x=10 به خط Cp مماس می‌شود، همراه با دو نقطهٔ مشخص در ۱۰.۰ و ۱۰.۲."
+```
 :::
 
 ## تعریف و روش
 
-:::definition
-برای فرایند پایدار با حدود مشخصات $LSL,USL$ و انحراف معیار $\sigma>0$، $C_p=(USL-LSL)/(6\sigma)$ و $C_{pk}=\min(USL-\mu,\mu-LSL)/(3\sigma)$ است. $C_p$ عرض مشخصات را با پراکندگی مقایسه می‌کند و $C_{pk}$ جابه‌جایی مرکز را هم لحاظ می‌کند. برآوردها را با تعریف صریحِ پراکندگی درون‌فرایندی گزارش کنید. در کاربرد رایج $P_p,P_{pk}$ با انحراف معیار کلی محاسبه می‌شوند. تبدیل شاخص‌ها به نرخ خرابی نیازمند مدل توزیعِ مورد دفاع است.
+:::definition[قابلیت فرایند و شاخص‌های $C_p$ و $C_{pk}$]
+:term[قابلیت فرایند]{id=process-capability} میزان انطباق خروجی یک فرایندِ **تحت کنترل آماری** را با حدود مشخصات طراحی ($LSL$ و $USL$) می‌سنجد. برای فرایند پایدار با میانگین $\mu$ و انحراف معیار درون‌فرایندی $\sigma > 0$، :term[شاخص‌های قابلیت فرایند]{id=cp-cpk} چنین تعریف می‌شوند:
+
+$$C_p = \frac{USL - LSL}{6\sigma}, \qquad C_{pk} = \min\!\left(\frac{USL - \mu}{3\sigma},\; \frac{\mu - LSL}{3\sigma}\right)$$
+
+- $C_p$ **قابلیت بالقوه** را نشان می‌دهد (پهنای مجاز تقسیم بر پهنای طبیعی $6\sigma$).
+- $C_{pk}$ **قابلیت واقعی** را بر پایهٔ نزدیک‌ترین مرز مشخصات می‌سنجد؛ بنابراین همیشه $C_{pk} \le C_p$ است و تساوی تنها زمانی رخ می‌دهد که $\mu$ دقیقاً در وسط بازهٔ $[LSL, USL]$ باشد.
+- هنگام گزارش برآوردهای $\hat{C}_p$ و $\hat{C}_{pk}$، حتماً شیوهٔ برآورد $\hat{\sigma}$ درون‌فرایندی (مثلاً از $\overline{MR}/1.128$ یا $\bar{R}/d_2$) را بنویس. در عمل، شاخص‌های $P_p$ و $P_{pk}$ همان فرمول‌ها را با انحراف معیار کلی نمونه (:en[overall SD]) حساب می‌کنند.
 :::
+
+در استنتاج زیر ببین چرا انحراف مرکز فرایند از نقطهٔ وسط $m$، دقیقاً $C_{pk}$ را نسبت به $C_p$ کوچک‌تر می‌کند:
+
+```derive
+id: "st12-l04-d1"
+steps:
+  - tex: "C_p = \\frac{USL - LSL}{6\\sigma}"
+    note: "نسبت کل پهنای مشخصات به پهنای ۶-سیگمای فرایند"
+  - tex: "C_{pu} = \\frac{USL - \\mu}{3\\sigma}, \\qquad C_{pl} = \\frac{\\mu - LSL}{3\\sigma}"
+    note: "تعریف دو شاخص یک‌طرفه نسبت به حد بالا و حد پایین مشخصات"
+  - tex: "C_{pk} = \\min(C_{pu}, C_{pl}) = \\frac{\\min(USL - \\mu,\\; \\mu - LSL)}{3\\sigma}"
+    note: "انتخاب مرز محدودکننده‌تر برای سنجش عملکرد واقعی"
+  - tex: "m = \\frac{USL + LSL}{2} \\implies C_{pk} = \\hl{C_p}\\!\\left(1 - \\frac{|\\mu - m|}{(USL - LSL)/2}\\right) \\le C_p"
+    note: "بازنویسی بر حسب فاصله از وسط بازه: هر جابه‌جایی مرکز، Cpk را به‌طور خطی زیر Cp می‌آورد"
+```
+
+ماشین‌حساب زنده برای مشخصات $[9.4, 10.6]$ میلی‌متر: اگر میانگین فرایند $\hat{\mu} =$ :num[10.2]{#muproc min=9.5 max=10.5 step=0.1} و انحراف معیار درون‌فرایندی $\hat{\sigma} =$ :num[0.10]{#sdproc min=0.05 max=0.25 step=0.05} باشد، آنگاه $\hat{C}_p =$ :out{e="1.2/(6*sdproc)" digits=2}، شاخص بالایی $\hat{C}_{pu} =$ :out{e="(10.6-muproc)/(3*sdproc)" digits=2}، شاخص پایینی $\hat{C}_{pl} =$ :out{e="(muproc-9.4)/(3*sdproc)" digits=2} و در نتیجه $\hat{C}_{pk} =$ :out{e="min(10.6-muproc, muproc-9.4)/(3*sdproc)" digits=2} می‌شود.
+
+::::depth
+:::level[شهودی]
+وقتی $\hat{C}_p = 2$ ولی $\hat{C}_{pk} = 1.33$ است، یک پیام مهندسی روشن داری: دستگاه تو ذاتاً کم‌پراکندگی و بسیار توانمند است؛ برای بهبود کیفیت، لازم نیست دستگاه را عوض کنی—کافی است تنظیم مرکز فرایند را به میانهٔ بازهٔ مشخصات برگردانی.
+:::
+:::level[دقیق]
+تبدیل $C_{pk}$ به نرخ خرابی بر حسب قطعه در میلیون (:en[PPM]) کاملاً به فرض :term[توزیع نرمال]{id=normal-distribution} وابسته است. برای یک فرایند نرمالِ هم‌مرکز، فاصلهٔ هر مرز بر حسب :term[نمره استاندارد]{id=z-score} برابر $3C_p$ است؛ پس $C_p = C_{pk} = 1$ معادل $P(|Z| > 3) \approx 2700\;\text{PPM}$ و $C_p = C_{pk} = 1.33$ معادل $P(|Z| > 4) \approx 63\;\text{PPM}$ است. اگر توزیع واقعی چوله یا دم‌سنگین باشد، این تبدیل به‌شدت گمراه‌کننده است و باید مدل توزیعِ قابل دفاع یا روش‌های صدکی را به کار ببری. همچنین $\hat{C}_{pk}$ یک برآورد نمونه‌ای است و در گزارش حرفه‌ای همراه با فاصلهٔ اطمینان ارائه می‌شود.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-ضخامت قطعه بین $9.4$ و $10.6$ میلی‌متر مجاز است. برای فرایند پایدار، $\hat\mu=10.2$ و $\hat\sigma=0.10$ است. دو شاخص را حساب کنید.
+::::example[محاسبهٔ $\hat{C}_p$ و $\hat{C}_{pk}$ برای ضخامت قطعه]
+ضخامت مجاز یک قطعه بین $LSL = 9.4$ و $USL = 10.6$ میلی‌متر تعیین شده است. پس از تأیید پایداری با نمودار کنترل، برآوردهای فرایند برابر $\hat{\mu} = 10.2$ و $\hat{\sigma} = 0.10$ میلی‌متر به‌دست آمده‌اند. هر دو شاخص قابلیت را حساب کن.
 
 :::solution
-1. عرض مشخصات $1.2$ است. $\hat C_p=1.2/0.6=2$.
-2. فاصله از حد بالا $0.4$ و فاصله از حد پایین $0.8$ است.
-3. حد بالا محدودکننده است و $\hat C_{pk}=0.4/0.3\approx 1.33$.
+1. **شاخص قابلیت بالقوه ($\hat{C}_p$):** پهنای مشخصات برابر $10.6 - 9.4 = 1.2$ و پهنای شش‌سیگمای فرایند برابر $6(0.10) = 0.6$ است؛ پس $\hat{C}_p = \dfrac{1.2}{0.6} = 2$.
+2. **فاصله تا دو مرز مشخصات:** فاصلهٔ میانگین از حد بالا برابر $10.6 - 10.2 = 0.4$ و از حد پایین برابر $10.2 - 9.4 = 0.8$ میلی‌متر است.
+3. **شاخص قابلیت واقعی ($\hat{C}_{pk}$):** حد بالا نزدیک‌تر و محدودکننده است؛ با تقسیم $0.4$ بر $3\hat{\sigma} = 0.3$ داریم $\hat{C}_{pk} = \dfrac{0.4}{0.3} \approx 1.33$. اختلاف میان $2$ و $1.33$ نشان می‌دهد مرکز فرایند به سمت حد بالا رانده شده است.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-شاخص بزرگ، نبود خرابی را تضمین نمی‌کند. پیش از گزارش، پایداری، حجم نمونه، کیفیت اندازه‌گیری و شکل توزیع را بررسی کنید.
+:::pitfall[گزارش قابلیت برای فرایند ناپایدار یا بدون بررسی شکل توزیع]
+یک شاخص $\hat{C}_{pk}$ بزرگ به‌تنهایی صفر بودن ضایعات را تضمین نمی‌کند. اگر فرایند هنوز از نظر آماری پایدار نباشد، پیش‌بینی رفتار آینده از روی $C_{pk}$ بی‌معناست. پیش از انتشار گزارش، حتماً پایداری روی نمودار کنترل، کفایت حجم نمونه، کیفیت سامانهٔ اندازه‌گیری و سازگاری داده‌ها با فرض توزیع را بررسی کن.
 :::
 
 ## سنجش
@@ -643,118 +1140,207 @@ id: "st12-l04-q2"
 type: "mcq"
 answer: 1
 tags: ["process-capability","cp-cpk"]
-prompt: "اگر مشخصات دوطرفه‌اند و میانگین در نقطهٔ وسط است، رابطهٔ شاخص‌ها چیست؟"
-explain: "گزینهٔ درست: $C_{pk}=C_p$."
-choices: ["$C_{pk}=2C_p$.","$C_{pk}=C_p$."]
+prompt: "وقتی حدود مشخصات دوطرفه‌اند و میانگین فرایند دقیقاً در نقطهٔ وسط بازهٔ $[LSL, USL]$ قرار دارد، رابطهٔ $C_{pk}$ و $C_p$ چگونه است؟"
+explain: "در حالت هم‌مرکز، فاصله تا هر دو مرز برابر $(USL - LSL)/2$ است؛ با تقسیم بر $3\\sigma$ دقیقاً به $(USL - LSL)/(6\\sigma) = C_p$ می‌رسیم."
+choices: ["$C_{pk} = 2C_p$.","$C_{pk} = C_p$."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ $\hat{C}_{pk}$ پس از تنظیم مرکز فرایند]
 ```quiz
 id: "st12-l04-q3"
 type: "numeric"
 answer: 2
 tags: ["process-capability","cp-cpk"]
 tol: 0.000001
-prompt: "با همان حدود و پراکندگی، اگر $\\hat\\mu=10$ باشد، $\\hat C_{pk}$ چقدر است؟"
-explain: "فاصله تا هر مرز $0.6$ است. آن را بر $0.3$ تقسیم کنید."
+prompt: "با همان حدود مشخصات $[9.4, 10.6]$ و همان پراکندگی $\\hat{\\sigma} = 0.10$، اگر مرکز فرایند به $\\hat{\\mu} = 10$ تنظیم شود، مقدار $\\hat{C}_{pk}$ چقدر می‌شود؟"
+explain: "در $\\hat{\\mu} = 10$، فاصله تا هر دو مرز برابر $0.6$ است؛ با تقسیم بر $3\\hat{\\sigma} = 0.3$ مقدار $\\hat{C}_{pk} = 2$ به‌دست می‌آید."
 ```
 
 :::hint
-فاصله تا هر مرز $0.6$ است. آن را بر $0.3$ تقسیم کنید.
+ببین $\hat{\mu} = 10$ چقدر با حد پایین ($9.4$) و حد بالا ($10.6$) فاصله دارد.
+:::
+:::hint
+کمترین فاصله تا مرزها ($0.6$) را بر $3\hat{\sigma} = 0.3$ تقسیم کن.
+:::
+:::solution
+1. فاصله از حد بالا $10.6 - 10 = 0.6$ و فاصله از حد پایین $10 - 9.4 = 0.6$ است (فرایند کاملاً هم‌مرکز است).
+2. مخرج $C_{pk}$ برابر $3\hat{\sigma} = 3(0.10) = 0.3$ است.
+3. بنابراین $\hat{C}_{pk} = \dfrac{0.6}{0.3} = 2$ که دقیقاً برابر $\hat{C}_p$ شده است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-ابتدا پایداری را بررسی کنید، سپس قابلیت را نسبت به الزامات طراحی بسنجید.
+- همیشه نخست پایداری فرایند را روی نمودار کنترل تأیید کن و سپس قابلیت را در برابر حدود مشخصات طراحی بسنج.
+- $C_p$ ظرفیت بالقوهٔ پراکندگی و $C_{pk}$ عملکرد واقعی با لحاظ جابه‌جایی مرکز است؛ همواره $C_{pk} \le C_p$ و تساوی فقط در حالت هم‌مرکز برقرار است.
+- تعریف $\hat{\sigma}$ (درون‌فرایندی برای $C_p/C_{pk}$ یا کلی برای $P_p/P_{pk}$)، عدم‌قطعیت نمونه‌ای و فرض توزیع را صریح گزارش کن.
 :::
 
 ```cards
-- {"id":"st12-l04-c1","kind":"why","q":"قابلیت فرایند چیست؟","a":"مقایسهٔ پراکندگی فرایند پایدار با حدود مشخصات."}
-- {"id":"st12-l04-c2","kind":"why","q":"شاخص‌های قابلیت فرایند چیست؟","a":"معیارهایی مانند Cp و Cpk برای سنجش عرض و فاصلهٔ مرکز فرایند از مشخصات."}
-- {"id":"st12-l04-c3","kind":"apply","q":"با همان حدود و پراکندگی، اگر $\\hat\\mu=10$ باشد، $\\hat C_{pk}$ چقدر است؟","a":"فاصله تا هر مرز $0.6$ است. آن را بر $0.3$ تقسیم کنید."}
+- id: "st12-l04-c1"
+  kind: "why"
+  q: "چرا نباید پیش از تأیید پایداری فرایند با نمودار کنترل، شاخص $C_{pk}$ را به نرخ ضایعات آینده تعمیم داد؟"
+  a: "چون در فرایند ناپایدار میانگین یا پراکندگی در زمان جابه‌جا می‌شوند و برآورد لحظه‌ای $\\mu$ و $\\sigma$ الگوی قابل پیش‌بینی برای آینده نمی‌سازد."
+- id: "st12-l04-c2"
+  kind: "cloze"
+  q: "شاخص $C_p$ از انحراف معیار {{درون‌فرایندی}} استفاده می‌کند، در حالی که شاخص عملکرد $P_p$ بر پایهٔ انحراف معیار {{کلی}} نمونه محاسبه می‌شود."
+- id: "st12-l04-c3"
+  kind: "apply"
+  q: "اگر $C_p = 1.50$ باشد ولی مرکز فرایند به‌اندازهٔ $20\\%$ نیم‌عرض مشخصات از وسط جابه‌جا شده باشد، $C_{pk}$ چقدر است؟"
+  a: "از رابطهٔ $C_{pk} = C_p(1 - k)$ داریم $C_{pk} = 1.50 \\times (1 - 0.20) = 1.20$."
 ```
 
 @@@ en
 title: "Process capability with Cp and Cpk"
-summary: "Establish stability before measuring capability against design requirements."
-objectives: ["Explain process capability and process capability indices.","Apply the method and state its assumptions."]
+summary: "Verify statistical stability first, then measure potential spread ($C_p$) and actual centered performance ($C_{pk}$) against engineering tolerances."
+objectives:
+  - "Distinguish potential capability ($C_p$) from actual centered capability ($C_{pk}$)."
+  - "Compute $C_p$ and $C_{pk}$ and derive why $C_{pk} \\le C_p$ always holds."
+  - "State the stability, spread-estimation, and distributional checks required before reporting capability."
 @@@
 
 ## Predict
 
-:::predict
+Suppose a stable manufacturing process holds its spread constant while its mean drifts closer to the upper specification limit. Does $C_p$ detect that off-centering and drop?
+
+:::predict[Does shifting the mean reduce $C_p$?]
 ```quiz
 id: "st12-l04-p1"
-prompt: "Moving the mean toward the upper specification with fixed spread reduces $C_p$."
-explain: "$C_p$ depends only on specification width and spread."
+prompt: "Moving the process mean toward the upper specification limit with fixed spread reduces $C_p$."
+explain: "The formula $C_p = (USL - LSL)/(6\\sigma)$ does not contain the mean $\\mu$ at all; it compares specification width solely against spread."
 ```
 
 :::reveal
-$C_p$ depends only on specification width and spread.
+$C_p$ asks only whether the process *could* fit inside the tolerance window if perfectly centered—so it is blind to mean drift. Capturing the penalty of off-centering requires $C_{pk}$.
 :::
+:::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+Picture parking a car inside a garage. $C_p$ compares the garage width to the car width: it checks whether the car fits in principle. $C_{pk}$ checks the clearance to the nearer wall: even a narrow car scrapes the garage if you park too far to one side.
+
+In the interactive plot below, specifications stay fixed at $[9.4, 10.6]$ (midpoint $10.0$). Watch the flat line for $C_p$ alongside the tent-shaped curve for $C_{pk}$ as a function of the mean $\mu$, and drag the spread slider `sig`.
+:::
+
+:::stage
+```widget plot
+id: "st12-l04-s1"
+fns:
+  - { label: "Cp (insensitive to mean)" }
+  - { label: "Cpk (penalizes off-centering)" }
+caption: "Move the spread slider `sig` and note that $C_p$ stays completely flat across $\\mu$, while $C_{pk}$ touches $C_p$ only at the midpoint ($\\mu = 10.0$) and falls to zero at both specification walls."
+alt: "Graph of two functions over mean values 9.4 to 10.6 with a standard-deviation slider sig; a flat horizontal line for Cp and a triangular curve for Cpk peaking at x=10, with marked points at 10.0 and 10.2."
+```
 :::
 
 ## Definition and method
 
-:::definition
-For a stable process with specification limits $LSL,USL$ and standard deviation $\sigma>0$, $C_p=(USL-LSL)/(6\sigma)$ and $C_{pk}=\min(USL-\mu,\mu-LSL)/(3\sigma)$. $C_p$ compares specification width with spread. $C_{pk}$ also accounts for off-centering. State how within-process spread was estimated. Common practice computes $P_p,P_{pk}$ using overall standard deviation. Mapping indices to defect rates requires a defensible distribution model.
+:::definition[Process capability and the indices $C_p$ and $C_{pk}$]
+:term[Process capability]{id=process-capability} compares the output of a **statistically stable** process against design specification limits ($LSL$ and $USL$). For a stable process with mean $\mu$ and within-process standard deviation $\sigma > 0$, the :term[process capability indices]{id=cp-cpk} are:
+
+$$C_p = \frac{USL - LSL}{6\sigma}, \qquad C_{pk} = \min\!\left(\frac{USL - \mu}{3\sigma},\; \frac{\mu - LSL}{3\sigma}\right)$$
+
+- $C_p$ quantifies **potential capability** (tolerance width divided by the natural $6\sigma$ process spread).
+- $C_{pk}$ quantifies **actual capability** using the closer specification limit, so $C_{pk} \le C_p$ always, with equality only when $\mu$ sits at the exact midpoint of $[LSL, USL]$.
+- When reporting estimates $\hat{C}_p$ and $\hat{C}_{pk}$, state explicitly how within-process $\hat{\sigma}$ was estimated (such as $\overline{MR}/1.128$ or $\bar{R}/d_2$). By contrast, $P_p$ and $P_{pk}$ plug in the overall sample standard deviation.
 :::
+
+See step by step how off-centering scales $C_{pk}$ down below $C_p$:
+
+```derive
+id: "st12-l04-d1"
+steps:
+  - tex: "C_p = \\frac{USL - LSL}{6\\sigma}"
+    note: "Ratio of full tolerance width to the 6-sigma natural process span"
+  - tex: "C_{pu} = \\frac{USL - \\mu}{3\\sigma}, \\qquad C_{pl} = \\frac{\\mu - LSL}{3\\sigma}"
+    note: "Define one-sided capability toward the upper and lower specification walls"
+  - tex: "C_{pk} = \\min(C_{pu}, C_{pl}) = \\frac{\\min(USL - \\mu,\\; \\mu - LSL)}{3\\sigma}"
+    note: "Take the tighter wall to capture actual performance"
+  - tex: "m = \\frac{USL + LSL}{2} \\implies C_{pk} = \\hl{C_p}\\!\\left(1 - \\frac{|\\mu - m|}{(USL - LSL)/2}\\right) \\le C_p"
+    note: "Express in terms of distance from midpoint m: any off-centering lowers Cpk linearly below Cp"
+```
+
+Try the live capability calculator for specifications $[9.4, 10.6]\;\text{mm}$: set mean $\hat{\mu} =$ :num[10.2]{#muproc min=9.5 max=10.5 step=0.1} and within-process SD $\hat{\sigma} =$ :num[0.10]{#sdproc min=0.05 max=0.25 step=0.05} to obtain $\hat{C}_p =$ :out{e="1.2/(6*sdproc)" digits=2}, $\hat{C}_{pu} =$ :out{e="(10.6-muproc)/(3*sdproc)" digits=2}, $\hat{C}_{pl} =$ :out{e="(muproc-9.4)/(3*sdproc)" digits=2}, and $\hat{C}_{pk} =$ :out{e="min(10.6-muproc, muproc-9.4)/(3*sdproc)" digits=2}.
+
+::::depth
+:::level[Intuitive]
+Seeing $\hat{C}_p = 2$ alongside $\hat{C}_{pk} = 1.33$ gives a clear operational diagnosis: the machine's inherent spread is already very tight, so you do not need new hardware—re-centering the mean to the midpoint recovers the missing capability.
+:::
+:::level[Rigorous]
+Converting $C_{pk}$ into parts-per-million (PPM) nonconforming relies heavily on the :term[normal distribution]{id=normal-distribution} assumption. For a centered normal process, each specification wall lies $3C_p$ standard deviations away (its :term[z-score]{id=z-score}), giving $P(|Z| > 3) \approx 2700\;\text{PPM}$ at $C_p = C_{pk} = 1$ and $P(|Z| > 4) \approx 63\;\text{PPM}$ at $C_p = C_{pk} = 1.33$. Under skewed or heavy-tailed distributions, normal PPM tables fail badly and percentile-based or non-normal models are required. Always pair point estimates $\hat{C}_{pk}$ with confidence intervals to reflect sampling uncertainty.
+:::
+::::
 
 ## Worked example
 
-::::example
-A part's allowable thickness is $9.4$ to $10.6$ mm. In a stable process, $\hat\mu=10.2$ and $\hat\sigma=0.10$. Calculate both indices.
+::::example[Computing $\hat{C}_p$ and $\hat{C}_{pk}$ for part thickness]
+Allowable part thickness runs from $LSL = 9.4$ to $USL = 10.6\;\text{mm}$. After confirming statistical control, within-process estimates are $\hat{\mu} = 10.2$ and $\hat{\sigma} = 0.10\;\text{mm}$. Calculate both capability indices.
 
 :::solution
-1. The specification width is $1.2$, giving $\hat C_p=1.2/0.6=2$.
-2. The distances to the upper and lower limits are $0.4$ and $0.8$.
-3. The upper specification is limiting, so $\hat C_{pk}=0.4/0.3\approx1.33$.
+1. **Potential capability ($\hat{C}_p$):** the tolerance width is $10.6 - 9.4 = 1.2$ and the six-sigma spread is $6(0.10) = 0.6$, giving $\hat{C}_p = \dfrac{1.2}{0.6} = 2$.
+2. **Clearance to each wall:** distance to the upper specification is $10.6 - 10.2 = 0.4\;\text{mm}$, and distance to the lower specification is $10.2 - 9.4 = 0.8\;\text{mm}$.
+3. **Actual capability ($\hat{C}_{pk}$):** the upper wall is tighter, so dividing $0.4$ by $3\hat{\sigma} = 0.3$ yields $\hat{C}_{pk} = \dfrac{0.4}{0.3} \approx 1.33$. The gap between $2$ and $1.33$ shows the process is shifted upward.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-A high index cannot guarantee zero defects. Check stability, sample size, measurement quality and distributional shape before reporting.
+:::pitfall[Reporting capability on an unstable or unchecked distribution]
+A high $\hat{C}_{pk}$ never guarantees zero defects by itself. If the process is out of control, current parameters will not predict future runs. Before publishing capability numbers, verify control-chart stability, adequate sample size, gauge quality, and distributional shape.
 :::
 
 ## Check
 
 ```quiz
 id: "st12-l04-q2"
-prompt: "With two specification limits and a centered mean, how do the indices compare?"
-explain: "Correct choice: $C_{pk}=C_p$."
-choices: ["$C_{pk}=2C_p$.","$C_{pk}=C_p$."]
+prompt: "With two-sided specification limits and a process mean centered at the exact midpoint, how do $C_{pk}$ and $C_p$ compare?"
+explain: "When centered, both walls lie $(USL - LSL)/2$ from the mean; dividing by $3\\sigma$ yields $(USL - LSL)/(6\\sigma) = C_p$."
+choices: ["$C_{pk} = 2C_p$.","$C_{pk} = C_p$."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing $\hat{C}_{pk}$ after re-centering the process]
 ```quiz
 id: "st12-l04-q3"
-prompt: "With the same limits and spread, what is $\\hat C_{pk}$ if $\\hat\\mu=10$?"
-explain: "The distance to either limit is $0.6$. Divide by $0.3$."
+prompt: "With the same specifications $[9.4, 10.6]$ and spread $\\hat{\\sigma} = 0.10$, what is $\\hat{C}_{pk}$ once the process is re-centered at $\\hat{\\mu} = 10$?"
+explain: "At $\\hat{\\mu} = 10$, the clearance to either wall is $0.6$; dividing by $3\\hat{\\sigma} = 0.3$ gives $\\hat{C}_{pk} = 2$."
 ```
 
 :::hint
-The distance to either limit is $0.6$. Divide by $0.3$.
+Find the distance from $\hat{\mu} = 10$ to both the lower limit ($9.4$) and the upper limit ($10.6$).
+:::
+:::hint
+Divide the smaller clearance ($0.6$) by $3\hat{\sigma} = 0.3$.
+:::
+:::solution
+1. Clearances are $10.6 - 10 = 0.6$ above and $10 - 9.4 = 0.6$ below (centered process).
+2. The denominator is $3\hat{\sigma} = 3(0.10) = 0.3$.
+3. Dividing gives $\hat{C}_{pk} = \dfrac{0.6}{0.3} = 2$, matching $\hat{C}_p$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-Establish stability before measuring capability against design requirements.
+- Establish statistical stability on a control chart before evaluating capability against engineering specifications.
+- $C_p$ gauges potential capability from spread alone, whereas $C_{pk}$ incorporates off-centering; $C_{pk} \le C_p$ always, with equality only at the midpoint.
+- State whether spread is within-process ($C_p/C_{pk}$) or overall ($P_p/P_{pk}$), note sample uncertainty, and defend any distribution model used for PPM estimates.
 :::
 
 ```cards
-- {"id":"st12-l04-c1","q":"What is process capability?","a":"Comparison of stable-process variation against specification limits."}
-- {"id":"st12-l04-c2","q":"What is process capability indices?","a":"Measures such as Cp and Cpk comparing process spread and center with specifications."}
-- {"id":"st12-l04-c3","q":"With the same limits and spread, what is $\\hat C_{pk}$ if $\\hat\\mu=10$?","a":"The distance to either limit is $0.6$. Divide by $0.3$."}
+- id: "st12-l04-c1"
+  q: "Why should you not project future defect rates from $C_{pk}$ before confirming control-chart stability?"
+  a: "An unstable process has shifting center or spread, so a snapshot of $\\mu$ and $\\sigma$ cannot reliably describe future output."
+- id: "st12-l04-c2"
+  q: "The capability index $C_p$ uses {{within-process}} standard deviation, whereas the performance index $P_p$ uses {{overall}} standard deviation."
+- id: "st12-l04-c3"
+  q: "If $C_p = 1.50$ and the mean sits $20\\%$ of the half-tolerance away from the midpoint, what is $C_{pk}$?"
+  a: "Using $C_{pk} = C_p(1 - k)$ gives $C_{pk} = 1.50 \\times (1 - 0.20) = 1.20$."
 ```
 
 @@@ lesson
@@ -768,49 +1354,109 @@ requires: ["experimental-design-and-planning","factorial-anova-and-interactions"
 @@@
 @@@ fa
 title: "طراحی عاملی کسری و هم‌اثری"
-summary: "طرح کسری اجراها را کم می‌کند. رابطهٔ مولد نشان می‌دهد کدام اثرها از هم قابل تفکیک‌اند."
-objectives: ["طرح عاملی کسری و ساختار هم‌اثری را توضیح دهید.","روش را اجرا کنید و فرض‌های آن را بیان کنید."]
+summary: "طرح عاملی کسری شمار اجراها را با انتخاب ساختاریافته کاهش می‌دهد و رابطهٔ مولد دقیقاً مشخص می‌کند کدام اثرها با هم درآمیخته (هم‌اثر) شده‌اند."
+objectives:
+  - "ساخت نیم‌کسر $2^{3-1}$ و استخراج ساختار هم‌اثری آن از رابطهٔ مولد را توضیح دهی."
+  - "کنتراست اثرهای اصلی را در طرح کسری حساب کنی و معنی هم‌اثری آن را با برهم‌کنش‌ها تفسیر کنی."
+  - "تفاوت تکرار همان کسر با افزودن کسر مکمل (تاشدگی) را در رفع هم‌اثری بیان کنی."
 @@@
 
 ## پیش‌بینی
 
-:::predict
+فرض کن برای صرفه‌جویی در هزینه، یک آزمایش نیم‌کسر $2^{3-1}$ با مولد $C = AB$ اجرا کرده‌ای که در آن ستون عامل $A$ دقیقاً با ستون برهم‌کنش $BC$ یکسان است. اگر بودجهٔ اضافی پیدا کنی و همین ۴ ترکیب را دوباره تکرار کنی، آیا تکرار به‌تنهایی می‌تواند اثر $A$ را از $BC$ جدا کند؟
+
+:::predict[آیا تکرار همان نیم‌کسر، هم‌اثری $A$ و $BC$ را می‌شکند؟]
 ```quiz
 id: "st12-l05-p1"
 type: "tf"
 answer: false
 tags: ["fractional-factorial-design","alias-structure"]
-prompt: "در همین نیم‌کسر، تکرار اجراها به‌تنهایی ستون‌های $A$ و $BC$ را از هم جدا می‌کند."
-explain: "ستون‌ها در نیم‌کسر یکسان‌اند و تکرار همین رابطه را حفظ می‌کند."
+prompt: "در همین نیم‌کسر با مولد $C = AB$، تکرار اجراها به‌تنهایی ستون‌های $A$ و $BC$ را از هم جدا می‌کند."
+explain: "چون در هر تکرارِ همین نیم‌کسر ستون‌های $A$ و $BC$ همچنان کاملاً یکسان‌اند، تکرار فقط خطای خالص را کم می‌کند و هم‌اثری ساختاری را نمی‌شکند."
 ```
 
 :::reveal
-ستون‌ها در نیم‌کسر یکسان‌اند و تکرار همین رابطه را حفظ می‌کند.
+تکرار روی همان زیرمجموعه فقط دقت برآورد را بالا می‌برد و برآوردی از خطای تصادفی می‌دهد؛ اما دو ستون یکسان را متمایز نمی‌کند. برای جدا کردن $A$ از $BC$ به ترکیب‌های جدیدی از **کسر مکمل** ($C = -AB$) نیاز داری که علامت هم‌اثری را وارونه می‌کنند.
 :::
+:::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+در یک :term[طرح عاملی]{id=factorial-design} کامل با $k$ عاملِ دوحالته به $2^k$ اجرا نیاز داری؛ برای $k = 7$ این عدد به $128$ اجرای پرهزینه می‌رسد! ایدهٔ طرح کسری این است که به‌جای اجرای همهٔ ترکیب‌ها، نیمی یا یک‌چهارم از آن‌ها را هوشمندانه انتخاب کنی. بهای این صرفه‌جویی **هم‌اثری** است: هر کنتراست به‌جای یک اثر تنها، مجموع یک اثر اصلی و یک برهم‌کنش را اندازه می‌گیرد.
+
+در نمودار تعاملی زیر، ببین در نیم‌کسر اصلی ($C = +AB$) کنتراست ستون $A$ برابر $L_A^+ = \beta_A + \beta_{BC}$ و در کسر مکمل ($C = -AB$) برابر $L_A^- = \beta_A - \beta_{BC}$ است. با تغییر اثر واقعی `ba` ببین چگونه یک نیم‌کسر به‌تنهایی بین $\beta_A$ و $\beta_{BC}$ تمایزی نمی‌گذارد، اما میانگین دو کسر دقیقاً $\beta_A$ را بازیابی می‌کند.
+:::
+
+:::stage
+```widget plot
+id: "st12-l05-s1"
+fns:
+  - { f: "ba + x", label: "نیم‌کسر اصلی (C = +AB): A + BC" }
+  - { f: "ba - x", label: "کسر مکمل (C = -AB): A - BC" }
+  - { f: "ba", label: "اثر واقعی A (میانگین دو کسر)" }
+params: { ba: [-6, 8, 1, 4] }
+x: [-6, 6]
+y: [-10, 14]
+points: [[2, "ba+2", "C=+AB"], [2, "ba-2", "C=-AB"], [2, "ba", "A"]]
+caption: "اثر واقعی `ba` را عوض کن و در محور افقی (برهم‌کنش $\\beta_{BC}$) ببین چگونه خط $C = +AB$ و خط $C = -AB$ با زاویهٔ قرینه از اثر واقعی $A$ فاصله می‌گیرند، ولی میانگینشان همیشه دقیقاً روی خط افقی $A$ می‌افتد."
+alt: "سه خط روی محور افقی برهم‌کنش BC از ۶- تا ۶ با اسلایدر اثر اصلی ba؛ یک خط صعودی برای نیم‌کسر اصلی، یک خط نزولی برای کسر مکمل و یک خط افقی وسط برای اثر خالص A همراه با سه نقطه در x=2."
+```
 :::
 
 ## تعریف و روش
 
-:::definition
-در طرح کامل $2^3$ تمامی ترکیب‌های سه عاملِ دودویی اجرا می‌شوند. نیم‌کسر $2^{3-1}$ را می‌توان با سطح‌های کدگذاری‌شدهٔ $\pm1$ و مولد $C=AB$ ساخت. آنگاه $I=ABC$ و ستون‌ها به‌صورت $A=BC$، $B=AC$ و $C=AB$ هم‌اثرند. این طرح وضوح III دارد. اثر اصلی با اختلاف میانگین سطح بالا و پایین سنجیده می‌شود، اما مقدار به‌دست‌آمده سهم اثر هم‌نام را هم دارد. کسرِ مکمل با $C=-AB$ علامت هم‌اثری را برمی‌گرداند و ترکیب دو کسر آن را می‌شکند.
+:::definition[طرح عاملی کسری، مولد و ساختار هم‌اثری]
+:term[طرح عاملی کسری]{id=fractional-factorial-design} زیرمجموعه‌ای منظم از ترکیب‌های طرح کامل است. برای سه عامل دودویی با سطح‌های کدگذاری‌شدهٔ $-1$ و $+1$، طرح کامل $2^3$ شامل $8$ اجراست. نیم‌کسر $2^{3-1}$ تنها با $4$ اجرا و با انتخاب **مولد** $C = AB$ ساخته می‌شود. چون برای هر ستون کدگذاری‌شده داریم $C^2 = I$ (ستون یک‌ها)، ضرب دو طرف در $C$ **رابطهٔ تعریف‌کننده** (:en[defining relation]) را می‌دهد:
+
+$$I = ABC$$
+
+از ضرب این رابطه در هر عامل، :term[ساختار هم‌اثری]{id=alias-structure} به‌دست می‌آید:
+
+$$A = BC, \qquad B = AC, \qquad C = AB$$
+
+چون کوتاه‌ترین کلمه در رابطهٔ تعریف‌کننده طول $3$ دارد ($ABC$)، این طرح **وضوح III** (:en[Resolution III]) نامیده می‌شود: هر :term[اثر اصلی]{id=main-effect} با یک :term[اثر متقابل]{id=interaction-effect} دوعاملی هم‌اثر است. کنتراست هر ستون (میانگین پاسخ در سطح $+1$ منهای میانگین در سطح $-1$) در واقع مجموع اثر آن ستون و اثر هم‌نام آن را برآورد می‌کند. افزودن کسر مکمل با $C = -AB$ (عملیات تاشدگی یا :en[foldover]) علامت برهم‌کنش هم‌اثر را برمی‌گرداند و ترکیب دو کسر هم‌اثری را می‌شکند.
 :::
+
+چهار اجرای نیم‌کسر اصلی $2^{3-1}$ با مولد $C = AB$ و پاسخ‌های مثال عددی چنین‌اند:
+
+| شمارهٔ اجرا | $A$ | $B$ | $C = AB$ | پاسخ ($y$) |
+|---|---|---|---|---|
+| 1 | $-1$ | $-1$ | $+1$ | $14$ |
+| 2 | $-1$ | $+1$ | $-1$ | $10$ |
+| 3 | $+1$ | $-1$ | $-1$ | $12$ |
+| 4 | $+1$ | $+1$ | $+1$ | $24$ |
+
+ماشین‌حساب زندهٔ شکستن هم‌اثری با کسر مکمل: فرض کن در نیم‌کسر اصلی ($C = +AB$) کنتراست ستون $A$ برابر $L_A^+ =$ :num[6]{#lap min=-10 max=16 step=1} و در کسر مکمل ($C = -AB$) برابر $L_A^- =$ :num[2]{#lam min=-10 max=16 step=1} ثبت شود. با ترکیب دو کسر، برآورد جداشدهٔ اثر اصلی $\hat{A} = \dfrac{L_A^+ + L_A^-}{2} =$ :out{e="(lap+lam)/2" digits=2} و برآورد جداشدهٔ برهم‌کنش $\widehat{BC} = \dfrac{L_A^+ - L_A^-}{2} =$ :out{e="(lap-lam)/2" digits=2} به‌دست می‌آید.
+
+::::depth
+:::level[شهودی]
+طرح‌های کسری معمولاً در مرحلهٔ غربالگری (:en[screening]) به کار می‌روند، وقتی فرض می‌کنی از میان چند عامل زیاد، فقط تعداد اندکی واقعاً اثرگذارند و برهم‌کنش‌های مرتبهٔ بالا ناچیزند (اصل تنکی اثرها یا :en[sparsity of effects]).
+:::
+:::level[دقیق]
+مفهوم **وضوح** (:en[Resolution]) مرز ایمنی طرح کسری را نشان می‌دهد:
+- **وضوح III** (مانند $2^{3-1}$ با $I = ABC$): اثرهای اصلی با برهم‌کنش‌های دوعاملی هم‌اثرند؛ پس فقط وقتی برای غربالگری مناسب است که برهم‌کنش‌های دوعاملی کوچک باشند.
+- **وضوح IV** (مانند $2^{4-1}$ با $I = ABCD$): اثرهای اصلی با برهم‌کنش‌های دوعاملی هم‌اثر نمی‌شوند، ولی برهم‌کنش‌های دوعاملی با هم هم‌اثرند ($AB = CD$).
+- **وضوح V** (مانند $2^{5-1}$ با $I = ABCDE$): هم اثرهای اصلی و هم برهم‌کنش‌های دوعاملی از یکدیگر قابل تفکیک‌اند و تنها با برهم‌کنش‌های سه‌عاملی و بالاتر هم‌اثر می‌شوند.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-در چهار اجرا با زوج‌های $(A,B)$ به ترتیب $(-1,-1),(-1,1),(1,-1),(1,1)$ و $C=AB$، پاسخ‌ها $14,10,12,24$ هستند. کنتراست $A$ را پیدا کنید.
+::::example[محاسبه و تفسیر کنتراست ستون $A$ در نیم‌کسر $2^{3-1}$]
+در چهار اجرای جدول بالا با زوج‌های $(A, B)$ به‌ترتیب $(-1, -1)$، $(-1, +1)$، $(+1, -1)$ و $(+1, +1)$ و مولد $C = AB$، پاسخ‌ها برابر $14$، $10$، $12$ و $24$ هستند. کنتراست ستون $A$ را حساب کن و بگو در مدل کامل چه چیزی را برآورد می‌کند.
 
 :::solution
-1. میانگین در سطح بالای $A$ برابر $(12+24)/2=18$ است.
-2. میانگین در سطح پایین $A$ برابر $(14+10)/2=12$ است.
-3. کنتراست $6$ است. در مدل کامل این کنتراست اثر $A$ و برهم‌کنش $BC$ را با هم می‌بیند.
+1. **میانگین در سطح بالای $A$ ($A = +1$):** اجراهای سوم و چهارم پاسخ‌های $12$ و $24$ دارند، پس میانگین برابر $\dfrac{12 + 24}{2} = 18$ است.
+2. **میانگین در سطح پایین $A$ ($A = -1$):** اجراهای اول و دوم پاسخ‌های $14$ و $10$ دارند، پس میانگین برابر $\dfrac{14 + 10}{2} = 12$ است.
+3. **کنتراست و تفسیر هم‌اثری:** اختلاف دو میانگین برابر $18 - 12 = 6$ است. از آنجا که $I = ABC \implies A = BC$، این عدد $6$ در مدل کامل مجموع اثر اصلی $A$ و برهم‌کنش $BC$ را با هم نشان می‌دهد و بدون اطلاعات بیشتر یا کسر مکمل قابل تفکیک نیست.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-چند تکرار از همان نیم‌کسر برای برآورد خطای خالص مفید است، اما هم‌اثری ساختاری را رفع نمی‌کند. ترتیب واقعی اجراها را تصادفی کنید.
+:::pitfall[اشتباه گرفتن تکرار با رفع هم‌اثری و فراموش کردن تصادفی‌سازی ترتیب]
+:term[تکرار مستقل]{id=replication} همان نیم‌کسر برای برآورد خطای خالص بسیار ارزشمند است، اما هیچ تغییری در ساختار هم‌اثری نمی‌دهد چون همان ستون‌های همسان را دوباره می‌سازد. همچنین برای جلوگیری از آمیختگی با رانش زمانی دستگاه، ترتیب واقعی اجرای آزمایش‌ها را همیشه تصادفی کن.
 :::
 
 ## سنجش
@@ -820,118 +1466,207 @@ id: "st12-l05-q2"
 type: "mcq"
 answer: 0
 tags: ["fractional-factorial-design","alias-structure"]
-prompt: "در طرح نیم‌کسر مثال، برای جدا کردن اثر $A$ از $BC$ چه اجراهایی لازم است؟"
-explain: "گزینهٔ درست: کسر مکمل با $C=-AB$."
-choices: ["کسر مکمل با $C=-AB$.","تکرار همان کسر $C=AB$."]
+prompt: "در طرح نیم‌کسر مثال با مولد $C = AB$، برای جدا کردن اثر اصلی $A$ از برهم‌کنش $BC$ به کدام اجراها نیاز داری؟"
+explain: "کسر مکمل با مولد $C = -AB$ رابطهٔ $A = -BC$ را می‌سازد و با ترکیب دو کسر (تاشدگی)، اثر $A$ و برهم‌کنش $BC$ از هم جدا می‌شوند."
+choices: ["کسر مکمل با $C = -AB$.","تکرار همان کسر $C = AB$."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ کنتراست ستون $C$ در نیم‌کسر $2^{3-1}$]
 ```quiz
 id: "st12-l05-q3"
 type: "numeric"
 answer: 8
 tags: ["fractional-factorial-design","alias-structure"]
 tol: 0.000001
-prompt: "با پاسخ‌های مثال، کنتراست ستون $C$ چند است؟"
-explain: "میانگین پاسخ‌های $14,24$ را منهای میانگین $10,12$ کنید."
+prompt: "با همان چهار اجرای مثال (پاسخ‌های $14, 10, 12, 24$ و مولد $C = AB$)، کنتراست ستون $C$ چه عددی است؟"
+explain: "در ستون $C = AB$، سطح $+1$ مربوط به اجراهای ۱ و ۴ با میانگین $(14 + 24)/2 = 19$ و سطح $-1$ مربوط به اجراهای ۲ و ۳ با میانگین $(10 + 12)/2 = 11$ است؛ پس کنتراست برابر $19 - 11 = 8$ می‌شود."
 ```
 
 :::hint
-میانگین پاسخ‌های $14,24$ را منهای میانگین $10,12$ کنید.
+ابتدا علامت $C = AB$ را برای هر چهار اجرا مشخص کن: در اجراهای $(-1, -1)$ و $(+1, +1)$ مقدار $C = +1$ است، و در دو اجرای دیگر $C = -1$.
+:::
+:::hint
+میانگین پاسخ‌های سطح بالای $C$ (اعداد $14$ و $24$) را حساب کن و میانگین پاسخ‌های سطح پایین $C$ (اعداد $10$ و $12$) را از آن کم کن.
+:::
+:::solution
+1. در سطح بالای $C$ ($C = +1$)، اجراهای ۱ و ۴ قرار دارند با میانگین $\dfrac{14 + 24}{2} = 19$.
+2. در سطح پایین $C$ ($C = -1$)، اجراهای ۲ و ۳ قرار دارند با میانگین $\dfrac{10 + 12}{2} = 11$.
+3. کنتراست ستون $C$ برابر $19 - 11 = 8$ است (که در این نیم‌کسر با برهم‌کنش $AB$ هم‌اثر است).
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-طرح کسری اجراها را کم می‌کند. رابطهٔ مولد نشان می‌دهد کدام اثرها از هم قابل تفکیک‌اند.
+- طرح عاملی کسری با اجرای زیرمجموعه‌ای منظم از ترکیب‌های طرح کامل، هزینهٔ آزمایش را در مرحلهٔ غربالگری به‌شدت کم می‌کند.
+- رابطهٔ تعریف‌کننده (مانند $I = ABC$) ساختار هم‌اثری و وضوح طرح را مشخص می‌کند و نشان می‌دهد کدام اثرها در کنتراست‌ها با هم آمیخته‌اند.
+- تکرار همان کسر فقط خطای خالص را برآورد می‌کند؛ برای شکستن هم‌اثری ساختاری باید کسر مکمل را بیفزایی و ترتیب اجراها را تصادفی کنی.
 :::
 
 ```cards
-- {"id":"st12-l05-c1","kind":"why","q":"طرح عاملی کسری چیست؟","a":"زیرمجموعهٔ ساخت‌یافته‌ای از ترکیب‌های یک طرح عاملی کامل."}
-- {"id":"st12-l05-c2","kind":"why","q":"ساختار هم‌اثری چیست؟","a":"روابطی که نشان می‌دهند کدام اثرها در یک طرح از هم جداشدنی نیستند."}
-- {"id":"st12-l05-c3","kind":"apply","q":"با پاسخ‌های مثال، کنتراست ستون $C$ چند است؟","a":"میانگین پاسخ‌های $14,24$ را منهای میانگین $10,12$ کنید."}
+- id: "st12-l05-c1"
+  kind: "why"
+  q: "در طرح $2^{3-1}$ با مولد $C = AB$، چرا به آن طرح با «وضوح III» می‌گویند و این چه محدودیتی دارد؟"
+  a: "چون طول کلمه در رابطهٔ تعریف‌کنندهٔ $I = ABC$ برابر $3$ است؛ در نتیجه هر اثر اصلی با یک برهم‌کنش دوعاملی هم‌اثر می‌شود و بدون فرض ناچیز بودن برهم‌کنش یا افزودن کسر مکمل قابل تفکیک نیست."
+- id: "st12-l05-c2"
+  kind: "cloze"
+  q: "برای شکستن هم‌اثری میان $A$ و $BC$ در نیم‌کسر $C = AB$، باید {{کسر مکمل}} با مولد $C = -AB$ را به آزمایش اضافه کرد."
+- id: "st12-l05-c3"
+  kind: "apply"
+  q: "در یک طرح $2^{4-1}$ با رابطهٔ تعریف‌کنندهٔ $I = ABCD$، اثر اصلی $A$ و برهم‌کنش $AB$ به‌ترتیب با کدام جمله‌ها هم‌اثرند؟"
+  a: "با ضرب دو طرف در $A$ داریم $A = BCD$ (اثر اصلی از برهم‌کنش‌های دوعاملی جداست)، و با ضرب در $AB$ داریم $AB = CD$."
 ```
 
 @@@ en
 title: "Fractional factorial designs and aliasing"
-summary: "A fractional design reduces runs. The generator determines which effects can be distinguished."
-objectives: ["Explain fractional factorial design and alias structure.","Apply the method and state its assumptions."]
+summary: "A fractional factorial cuts run count systematically while its generator tells you exactly which effects are aliased together."
+objectives:
+  - "Construct a $2^{3-1}$ half fraction and derive its alias structure from the generator."
+  - "Compute main-effect contrasts in a fractional design and interpret their confounding with interactions."
+  - "Distinguish replicating the same fraction from adding the complementary foldover fraction."
 @@@
 
 ## Predict
 
-:::predict
+To stay within budget, you run a $2^{3-1}$ half fraction using generator $C = AB$, making column $A$ identical to the $BC$ interaction column. If extra budget arrives and you replicate those same four runs, can replication alone separate the $A$ effect from $BC$?
+
+:::predict[Does replicating the same half fraction break aliasing between $A$ and $BC$?]
 ```quiz
 id: "st12-l05-p1"
-prompt: "Replication alone separates the $A$ and $BC$ columns in this half fraction."
-explain: "The columns match in the half fraction and replication preserves that equality."
+prompt: "Replicating the runs of this $C = AB$ half fraction alone separates the $A$ and $BC$ columns."
+explain: "In every replicate of the same half fraction, columns $A$ and $BC$ remain identical; replication estimates pure error but cannot break structural aliasing."
 ```
 
 :::reveal
-The columns match in the half fraction and replication preserves that equality.
+Replicating the same design points tightens precision and estimates experimental noise, yet identical columns stay identical. Separating $A$ from $BC$ requires new combinations from the **complementary fraction** ($C = -AB$), which flips the sign of the aliased interaction.
 :::
+:::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+A full two-level :term[factorial design]{id=factorial-design} with $k$ factors needs $2^k$ runs—already $128$ runs at $k = 7$. A fractional design runs a structured subset (such as one-half or one-quarter) to screen factors cheaply. The price of fewer runs is **aliasing**: each contrast estimates a combination of a main effect and an interaction.
+
+In the interactive scene below, the principal fraction ($C = +AB$) estimates $L_A^+ = \beta_A + \beta_{BC}$, while the complementary fraction ($C = -AB$) estimates $L_A^- = \beta_A - \beta_{BC}$. Move the true effect `ba` and notice that one fraction alone cannot untangle $\beta_A$ from $\beta_{BC}$, whereas averaging the two fractions recovers $\beta_A$ exactly at every interaction level.
+:::
+
+:::stage
+```widget plot
+id: "st12-l05-s1"
+fns:
+  - { label: "Principal fraction (C = +AB): A + BC" }
+  - { label: "Complementary fraction (C = -AB): A - BC" }
+  - { label: "True A effect (average of both)" }
+caption: "Move true effect `ba` and see how $C = +AB$ and $C = -AB$ diverge symmetrically with interaction $\\beta_{BC}$ on the horizontal axis, while their midpoint always lands on the true horizontal line $A$."
+alt: "Three lines plotted against interaction BC from -6 to 6 with a slider for true main effect ba; an upward line for the principal fraction, a downward line for the complementary fraction, and a flat middle line for pure A, with three points marked at x=2."
+```
 :::
 
 ## Definition and method
 
-:::definition
-A full $2^3$ design runs all combinations of three two-level factors. Construct a $2^{3-1}$ half fraction with coded levels $\pm1$ and generator $C=AB$. Then $I=ABC$ and the columns alias as $A=BC$, $B=AC$, $C=AB$. This is a resolution III design. A main-effect contrast is the high-level mean minus the low-level mean, but the result includes the aliased interaction. The complementary fraction $C=-AB$ reverses the alias sign, so combining the fractions breaks that aliasing.
+:::definition[Fractional factorial design, generator, and alias structure]
+A :term[fractional factorial design]{id=fractional-factorial-design} executes a structured subset of a full factorial. For three two-level factors coded at $-1$ and $+1$, a full $2^3$ needs $8$ runs. A $2^{3-1}$ half fraction cuts this to $4$ runs via the **generator** $C = AB$. Because every coded column squares to the all-ones column ($C^2 = I$), multiplying both sides by $C$ produces the **defining relation**:
+
+$$I = ABC$$
+
+Multiplying through by each factor reveals the :term[alias structure]{id=alias-structure}:
+
+$$A = BC, \qquad B = AC, \qquad C = AB$$
+
+Because the shortest word in the defining relation has length $3$ ($ABC$), this is a **Resolution III** design: every :term[main effect]{id=main-effect} is aliased with a two-factor :term[interaction effect]{id=interaction-effect}. A column contrast (high-level mean minus low-level mean) estimates the sum of that effect and its alias. Running the complementary fraction $C = -AB$ (a **foldover**) reverses the alias sign so combining both halves cleanly separates them.
 :::
+
+Here are the four runs of the principal $2^{3-1}$ fraction ($C = AB$) with the worked-example responses:
+
+| Run | $A$ | $B$ | $C = AB$ | Response ($y$) |
+|---|---|---|---|---|
+| 1 | $-1$ | $-1$ | $+1$ | $14$ |
+| 2 | $-1$ | $+1$ | $-1$ | $10$ |
+| 3 | $+1$ | $-1$ | $-1$ | $12$ |
+| 4 | $+1$ | $+1$ | $+1$ | $24$ |
+
+Try the live foldover de-aliasing calculator: if the principal fraction ($C = +AB$) yields contrast $L_A^+ =$ :num[6]{#lap min=-10 max=16 step=1} and the complementary fraction ($C = -AB$) yields $L_A^- =$ :num[2]{#lam min=-10 max=16 step=1}, combining both fractions separates $\hat{A} = \dfrac{L_A^+ + L_A^-}{2} =$ :out{e="(lap+lam)/2" digits=2} and $\widehat{BC} = \dfrac{L_A^+ - L_A^-}{2} =$ :out{e="(lap-lam)/2" digits=2}.
+
+::::depth
+:::level[Intuitive]
+Engineers rely on fractional factorials during early **screening**, guided by the sparsity-of-effects heuristic: among many candidate knobs, usually only a few main effects drive the response while higher-order interactions are minor.
+:::
+:::level[Rigorous]
+Design **resolution** classifies how cleanly effects separate:
+- **Resolution III** (e.g., $2^{3-1}$ with $I = ABC$): main effects alias with two-factor interactions; safe only when two-factor interactions are negligible or follow-up foldover runs are planned.
+- **Resolution IV** (e.g., $2^{4-1}$ with $I = ABCD$): main effects are clear of two-factor interactions, though two-factor interactions alias with one another ($AB = CD$).
+- **Resolution V** (e.g., $2^{5-1}$ with $I = ABCDE$): both main effects and two-factor interactions stay clear of each other, aliasing only with three-factor or higher interactions.
+:::
+::::
 
 ## Worked example
 
-::::example
-In four runs with $(A,B)$ ordered $(-1,-1),(-1,1),(1,-1),(1,1)$ and $C=AB$, responses are $14,10,12,24$. Find the $A$ contrast.
+::::example[Computing and interpreting the $A$ contrast in a $2^{3-1}$ half fraction]
+In the four runs above with $(A, B)$ ordered $(-1, -1)$, $(-1, +1)$, $(+1, -1)$, $(+1, +1)$ and generator $C = AB$, the responses are $14$, $10$, $12$, and $24$. Compute the $A$ contrast and state what it estimates in the full model.
 
 :::solution
-1. At the high level of $A$ the mean is $(12+24)/2=18$.
-2. At the low level of $A$ the mean is $(14+10)/2=12$.
-3. The contrast is $6$. In the full model it combines the $A$ effect and the $BC$ interaction.
+1. **High-$A$ mean ($A = +1$):** runs 3 and 4 give $12$ and $24$, with mean $\dfrac{12 + 24}{2} = 18$.
+2. **Low-$A$ mean ($A = -1$):** runs 1 and 2 give $14$ and $10$, with mean $\dfrac{14 + 10}{2} = 12$.
+3. **Contrast and alias meaning:** the contrast is $18 - 12 = 6$. Since $I = ABC \implies A = BC$, this single number estimates the combined effect of main effect $A$ plus the $BC$ interaction; separating them requires domain knowledge or the complementary fraction.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Replicating the same fraction can estimate pure error, but cannot undo structural aliasing. Randomize the actual run order.
+:::pitfall[Mistaking replication for de-aliasing and skipping run-order randomization]
+:term[Independent replication]{id=replication} of the same half fraction gives a solid estimate of pure experimental error, but it never undoes structural aliasing because it repeats identical design columns. Always randomize actual run order so time drift does not confound with your factors.
 :::
 
 ## Check
 
 ```quiz
 id: "st12-l05-q2"
-prompt: "Which runs separate $A$ from $BC$ in the example half fraction?"
-explain: "Correct choice: The complementary fraction with $C=-AB$."
-choices: ["The complementary fraction with $C=-AB$.","Replicates of the same $C=AB$ fraction."]
+prompt: "In the example half fraction ($C = AB$), which follow-up runs separate main effect $A$ from the $BC$ interaction?"
+explain: "Adding the complementary fraction ($C = -AB$) flips the alias to $A = -BC$, so combining the two halves separates $A$ and $BC$."
+choices: ["The complementary fraction with $C = -AB$.","Replicates of the same $C = AB$ fraction."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing the contrast for column $C$]
 ```quiz
 id: "st12-l05-q3"
-prompt: "For the example responses, what is the contrast for column $C$?"
-explain: "Subtract the mean of $10,12$ from the mean of $14,24$."
+prompt: "For the four example runs (responses $14, 10, 12, 24$ with generator $C = AB$), what is the contrast for column $C$?"
+explain: "Under $C = AB$, $C = +1$ in runs 1 and 4 (mean $(14 + 24)/2 = 19$) and $C = -1$ in runs 2 and 3 (mean $(10 + 12)/2 = 11$), giving contrast $19 - 11 = 8$."
 ```
 
 :::hint
-Subtract the mean of $10,12$ from the mean of $14,24$.
+Compute the sign of $C = AB$ for each run: runs $(-1, -1)$ and $(+1, +1)$ have $C = +1$, while the other two have $C = -1$.
+:::
+:::hint
+Subtract the mean of the $C = -1$ responses ($10$ and $12$) from the mean of the $C = +1$ responses ($14$ and $24$).
+:::
+:::solution
+1. At $C = +1$ (runs 1 and 4), the mean response is $\dfrac{14 + 24}{2} = 19$.
+2. At $C = -1$ (runs 2 and 3), the mean response is $\dfrac{10 + 12}{2} = 11$.
+3. Subtracting gives the $C$ contrast: $19 - 11 = 8$ (which aliases with the $AB$ interaction in this half fraction).
 :::
 ::::
 
 ## Summary
 
 :::summary
-A fractional design reduces runs. The generator determines which effects can be distinguished.
+- Fractional factorials cut experimental run count systematically during screening by running a structured subset of the full design.
+- The defining relation (such as $I = ABC$) fixes the alias structure and resolution, telling you which effects mix inside each contrast.
+- Replicating the same fraction estimates pure error without breaking aliasing; use a complementary foldover fraction to de-alias effects and randomize run order.
 :::
 
 ```cards
-- {"id":"st12-l05-c1","q":"What is fractional factorial design?","a":"A structured subset of a full factorial design."}
-- {"id":"st12-l05-c2","q":"What is alias structure?","a":"Relationships showing which effects cannot be separated in a design."}
-- {"id":"st12-l05-c3","q":"For the example responses, what is the contrast for column $C$?","a":"Subtract the mean of $10,12$ from the mean of $14,24$."}
+- id: "st12-l05-c1"
+  q: "Why is the $2^{3-1}$ design with $C = AB$ classified as Resolution III, and what limitation does that impose?"
+  a: "Its defining word $I = ABC$ has length $3$, meaning every main effect is aliased with a two-factor interaction and cannot be isolated without assuming negligible interactions or adding foldover runs."
+- id: "st12-l05-c2"
+  q: "To break the aliasing between $A$ and $BC$ in a $C = AB$ half fraction, you run the {{complementary}} fraction defined by $C = -AB$."
+- id: "st12-l05-c3"
+  q: "In a $2^{4-1}$ design with defining relation $I = ABCD$, what are the aliases of $A$ and of $AB$?"
+  a: "Multiplying by $A$ gives $A = BCD$ (main effects clear of two-factor interactions), and multiplying by $AB$ gives $AB = CD$."
 ```
 
 @@@ lesson
@@ -945,60 +1680,115 @@ requires: ["exponential-gamma-chi-square","likelihood"]
 @@@
 @@@ fa
 title: "قابلیت اطمینان، وایبل و سانسور"
-summary: "در تحلیل عمر، وضعیت خرابی و زمان پیگیری هر دو برای ساخت درست‌نمایی لازم‌اند."
-objectives: ["قابلیت اطمینان وایبل و راست‌سانسوری را توضیح دهید.","روش را اجرا کنید و فرض‌های آن را بیان کنید."]
+summary: "در تحلیل عمر مهندسی، تابع بقا و نرخ خطر وایبل الگوی فرسودگی را توصیف می‌کنند و مشاهدات راست‌سانسور با سهم $R(t)$ در درست‌نمایی حفظ می‌شوند."
+objectives:
+  - "رابطهٔ تابع قابلیت اطمینان، چگالی و نرخ خطر لحظه‌ای را در مدل‌های نمایی و وایبل توضیح دهی."
+  - "تأثیر پارامتر شکل $k$ را بر روند نرخ خطر (افت، ثابت یا فرسودگی) تفسیر کنی."
+  - "تابع درست‌نمایی و برآورد بیشینهٔ درست‌نمایی نرخ خرابی را در حضور مشاهدات راست‌سانسور بسازی و با پایتون راستی‌آزمایی کنی."
 @@@
 
 ## پیش‌بینی
 
-:::predict
+فرض کن دو قطعه را وارد آزمون عمر کرده‌ای: قطعهٔ اول در ساعت $40$ خراب می‌شود، اما قطعهٔ دوم تا پایان آزمون در ساعت $60$ سالم کار می‌کند و سپس از آزمون خارج می‌شود. آیا می‌توانی قطعهٔ دوم را کنار بگذاری چون زمان خرابی‌اش را ندیده‌ای؟
+
+:::predict[آیا قطعه‌ای که تا پایان آزمون سالم می‌ماند بی‌اطلاعات است؟]
 ```quiz
 id: "st12-l06-p1"
 type: "tf"
 answer: false
 tags: ["weibull-reliability","right-censoring"]
-prompt: "قطعه‌ای که تا پایان آزمون کار می‌کند هیچ اطلاعاتی برای برآورد نرخ خرابی نمی‌دهد."
-explain: "ادامهٔ کار تا لحظهٔ پایان، عامل $S(t)$ را به درست‌نمایی اضافه می‌کند."
+prompt: "قطعه‌ای که تا پایان آزمون عمر سالم کار می‌کند هیچ اطلاعاتی برای برآورد نرخ خرابی نمی‌دهد."
+explain: "سالم ماندن قطعه تا لحظهٔ خروج $t$ یعنی $T > t$؛ این رویداد عامل بقای $R(t)$ (یا $S(t)$) را وارد تابع درست‌نمایی می‌کند و زمان در معرض خرابی را افزایش می‌دهد."
 ```
 
 :::reveal
-ادامهٔ کار تا لحظهٔ پایان، عامل $S(t)$ را به درست‌نمایی اضافه می‌کند.
+حذف قطعات سالمی که تا پایان آزمون دوام آورده‌اند، دقیقاً خوش‌عمرترین قطعات را از داده پاک می‌کند و نرخ خرابی را به‌شدت بیش از واقعیت نشان می‌دهد. دانستن اینکه قطعه‌ای دست‌کم $60$ ساعت دوام آورده، اطلاعات آماری ارزشمندی است.
 :::
 :::
 
-## تعریف و روش
+## شهود و مفهوم
 
-:::definition
-برای زمان خرابی $T$، قابلیت اطمینان در زمان $t$ برابر $S(t)=P(T>t)$ و خطر لحظه‌ای برای مدل پیوسته $h(t)=f(t)/S(t)$ است. مدل وایبل با مقیاس $\eta>0$ و شکل $k>0$، $S(t)=\exp[-(t/\eta)^k]$ و $h(t)=(k/\eta)(t/\eta)^{k-1}$ دارد. $k=1$ خطر ثابت می‌دهد. وقتی قطعه تا پایان آزمون خراب نشده، مشاهده راست‌سانسور است و در صورت سازوکار سانسور مستقل و بی‌اطلاع از پارامتر خرابی، عامل آن در درست‌نمایی $S(t)$ است. خرابی مشاهده‌شده عامل $f(t)$ دارد.
+:::intuition[شهود]
+در مهندسی قابلیت اطمینان، پرسش اصلی این است: «احتمال سالم ماندن قطعه پس از زمان $t$ چقدر است؟» و «اگر قطعه تا لحظهٔ $t$ دوام آورده، خطر خرابی آن در لحظهٔ بعد در حال افزایش است (فرسودگی)، ثابت است (تصادفی)، یا کاهش می‌یابد (عیوب اولیه)؟»
+
+در نمودار تعاملی زیر، پارامتر شکل `k` و مقیاس عمر مشخصه `eta` را در مدل وایبل تغییر بده و آن را با منحنی مرجع نمایی ($k = 1$) مقایسه کن. نکتهٔ شگفت‌انگیز را ببین: صرف‌نظر از مقدار $k$، همهٔ منحنی‌های وایبل در زمان $t = \eta$ دقیقاً از ارتفاع $e^{-1} \approx 0.368$ می‌گذرند!
 :::
 
 :::stage
 ```widget plot
 id: "st12-l06-s1"
-fns: ["exp(-x)","exp(-x*x)"]
-x: [0,3]
-y: [0,1.05]
-caption: "منحنی وایبل با شکل ۲ و منحنی نمایی با شکل ۱ در زمان مقیاس‌شدهٔ ۱ برابرند و پس از آن وایبل سریع‌تر افت می‌کند."
-alt: "منحنی وایبل با شکل ۲ و منحنی نمایی با شکل ۱ در زمان مقیاس‌شدهٔ ۱ برابرند و پس از آن وایبل سریع‌تر افت می‌کند."
+fns:
+  - { f: "exp(-(x/eta)^k)", label: "قابلیت اطمینان وایبل R(t)" }
+  - { f: "exp(-x/eta)", label: "قابلیت اطمینان نمایی (k=1)" }
+params: { k: [0.5, 3.0, 0.5, 2.0], eta: [0.5, 2.5, 0.5, 1.0] }
+x: [0.01, 3]
+y: [0, 1.05]
+points: [["eta", "exp(-1)", "t=eta"]]
+caption: "پارامتر شکل `k` را از $0.5$ تا $3$ تغییر بده و ببین برای $k > 1$ منحنی وایبل ابتدا کندتر از نمایی افت می‌کند، در $t = \\eta$ به آن می‌رسد و پس از آن با شتاب فرسودگی سقوط می‌کند."
+alt: "دو منحنی نزولی قابلیت اطمینان روی بازهٔ زمانی ۰ تا ۳ با اسلایدرهای شکل k و مقیاس eta؛ منحنی وایبل و منحنی نمایی که در نقطهٔ مشخص‌شدهٔ (eta, 0.368) یکدیگر را قطع می‌کنند."
 ```
 :::
 
+## تعریف و روش
+
+:::definition[قابلیت اطمینان وایبل، نرخ خطر و راست‌سانسوری]
+برای زمان خرابی نامنفی $T$ با چگالی $f(t)$، **تابع قابلیت اطمینان** (یا بقا) برابر $R(t) = S(t) = P(T > t)$ و **نرخ خطر لحظه‌ای** (:en[hazard rate]) برابر $h(t) = f(t)/R(t)$ است.
+
+در مدل :term[قابلیت اطمینان وایبل]{id=weibull-reliability} با پارامتر مقیاس $\eta > 0$ (عمر مشخصه یا :en[characteristic life]) و پارامتر شکل $k > 0$:
+
+$$R(t) = \exp\!\left[-\left(\frac{t}{\eta}\right)^k\right], \qquad h(t) = \frac{k}{\eta}\left(\frac{t}{\eta}\right)^{k-1}$$
+
+- $k < 1$: نرخ خطر کاهشی (خرابی‌های اولیه یا :en[infant mortality]).
+- $k = 1$: نرخ خطر ثابت $h(t) = 1/\eta = \lambda$، که همان :term[توزیع نمایی]{id=exponential-distribution} با ویژگی :term[بی‌حافظگی]{id=memorylessness} است.
+- $k > 1$: نرخ خطر افزایشی (فرسودگی و پیری یا :en[wear-out]).
+
+وقتی قطعه‌ای تا لحظهٔ پایان مشاهده $c_j$ هنوز سالم است، با :term[راست‌سانسوری]{id=right-censoring} روبه‌روییم. تحت فرض سانسور مستقل و غیرآگاهی‌بخش (که سازوکار خروج به پارامتر خرابی وابسته نباشد)، در ساخت :term[تابع درستنمایی]{id=likelihood-function} هر خرابیِ مشاهده‌شده در $t_i$ با عامل $f(t_i)$ و هر مشاهدهٔ راست‌سانسور در $c_j$ با عامل $R(c_j)$ وارد می‌شود:
+
+$$L(\theta) = \left(\prod_{i \in \text{failed}} f(t_i; \theta)\right)\left(\prod_{j \in \text{censored}} R(c_j; \theta)\right)$$
+:::
+
+در استنتاج زیر ببین چگونه در مدل نمایی ($k = 1$)، :term[بیشینه درستنمایی]{id=maximum-likelihood} به یک فرمول شگفت‌انگیز و ساده ختم می‌شود:
+
+```derive
+id: "st12-l06-d1"
+steps:
+  - tex: "R(t) = e^{-\\lambda t}, \\qquad f(t) = \\lambda e^{-\\lambda t}, \\qquad h(t) = \\frac{f(t)}{R(t)} = \\lambda"
+    note: "تابع بقا، چگالی و نرخ خطر ثابت در مدل نمایی"
+  - tex: "L(\\lambda) = \\left(\\prod_{i=1}^{r} \\lambda e^{-\\lambda t_i}\\right)\\left(\\prod_{j=1}^{m} e^{-\\lambda c_j}\\right) = \\lambda^r \\exp(-\\lambda T_{\\mathrm{tot}})"
+    note: "ضرب عامل‌های خرابی و سانسور با مجموع زمان در معرض خرابی T_tot = Σt_i + Σc_j"
+  - tex: "\\ell(\\lambda) = \\ln L(\\lambda) = r \\ln\\lambda - \\lambda T_{\\mathrm{tot}}"
+    note: "نوشتن لگاریتم درست‌نمایی برای ساده کردن مشتق‌گیری"
+  - tex: "\\frac{d\\ell}{d\\lambda} = \\frac{r}{\\lambda} - T_{\\mathrm{tot}} = 0 \\implies \\hat{\\lambda} = \\hl{\\frac{r}{T_{\\mathrm{tot}}}}"
+    note: "صفر کردن مشتق: برآورد بیشینهٔ درست‌نمایی برابر تعداد خرابی تقسیم بر کل زمان آزمون است"
+```
+
+ماشین‌حساب زندهٔ وایبل را امتحان کن: در زمان $t =$ :num[100]{#tt min=10 max=300 step=10} ساعت، با عمر مشخصه $\eta =$ :num[200]{#etav min=50 max=400 step=50} ساعت و پارامتر شکل $k =$ :num[2]{#kv min=0.5 max=3.5 step=0.5}، قابلیت اطمینان برابر $R(t) =$ :out{e="exp(-(tt/etav)^kv)" digits=4} و نرخ خطر لحظه‌ای برابر $h(t) =$ :out{e="(kv/etav)*(tt/etav)^(kv-1)" digits=5} بر ساعت است.
+
+::::depth
+:::level[شهودی]
+منحنی معروف وان حمام (:en[bathtub curve]) در مهندسی قابلیت اطمینان سه دورهٔ زندگی قطعه را نشان می‌دهد: اوایل عمر با $k < 1$ (عیوب ساخت)، عمر مفید با $k = 1$ (خرابی‌های تصادفی با نرخ ثابت)، و دوران فرسودگی با $k > 1$ (خستگی مکانیکی و پیری).
+:::
+:::level[دقیق]
+تابع خطر تجمعی برابر $H(t) = \int_0^t h(u)\,du = (t/\eta)^k$ است و همیشه رابطهٔ $R(t) = \exp(-H(t))$ برقرار است. در زمان $t = \eta$ داریم $R(\eta) = e^{-1} \approx 0.3679$، یعنی فارغ از مقدار $k$، تا زمان عمر مشخصه حدود $63.2\%$ از قطعات خراب شده‌اند. در برآورد بیشینهٔ درست‌نمایی، فرض **سانسور غیرآگاهی‌بخش** (:en[non-informative censoring]) حیاتی است: اگر قطعاتی که نشانه‌های خرابی نزدیک دارند پیشاپیش از آزمون خارج شوند، عامل سانسور دیگر از پارامتر عمر مستقل نیست و برآورد $\hat{\lambda}$ اریب می‌شود.
+:::
+::::
+
 ## مثال حل‌شده
 
-::::example
-در مدل نمایی، یک قطعه در ساعت ۴۰ خراب می‌شود و قطعهٔ دیگر در ساعت ۶۰ سالم از آزمون خارج می‌شود. نرخ خرابی $\lambda$ را برآورد کنید.
+::::example[برآورد نرخ خرابی نمایی با یک مشاهدهٔ راست‌سانسور]
+در یک آزمون عمر تحت مدل نمایی، قطعهٔ نخست در ساعت $40$ خراب می‌شود و قطعهٔ دوم در ساعت $60$ در حالی که هنوز سالم است از آزمون خارج می‌شود. برآورد بیشینهٔ درست‌نمایی نرخ خرابی $\lambda$ را پیدا کن.
 
 :::solution
-1. عامل خرابی $\lambda e^{-40\lambda}$ و عامل سانسور $e^{-60\lambda}$ است.
-2. لگاریتم درست‌نمایی $\log\lambda-100\lambda$ است. مشتق را صفر کنید.
-3. حداکثر در $\hat\lambda=1/100=0.01$ بر ساعت است. این نمونهٔ کوچک برای ادعای دقیق دربارهٔ عمر کافی نیست.
+1. **ساخت عامل‌های درست‌نمایی:** قطعهٔ خراب‌شده در $t_1 = 40$ عامل چگالی $f(40) = \lambda e^{-40\lambda}$ و قطعهٔ سالمِ راست‌سانسور در $c_1 = 60$ عامل بقای $R(60) = e^{-60\lambda}$ را می‌دهد.
+2. **تشکیل :term[لگاریتم درستنمایی]{id=log-likelihood}:** حاصل‌ضرب دو عامل برابر $L(\lambda) = \lambda e^{-100\lambda}$ است (مجموع زمان در معرض خرابی $T_{\mathrm{tot}} = 40 + 60 = 100$ ساعت)؛ پس $\ell(\lambda) = \ln\lambda - 100\lambda$.
+3. **بیشینه‌سازی:** مشتق را صفر می‌کنیم: $\dfrac{1}{\lambda} - 100 = 0 \implies \hat{\lambda} = \dfrac{1}{100} = 0.01$ خرابی در ساعت (و میانگین عمر برآوردی $1/\hat{\lambda} = 100$ ساعت). البته با تنها یک خرابی، عدم‌قطعیت این برآورد بسیار بزرگ است.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-حذف قطعات سالمِ سانسورشده، زمانِ در معرض خرابی را حذف می‌کند. اگر خروج از مطالعه به خرابی آینده وابسته باشد، مدل سانسور مستقل نیاز به بازبینی دارد.
+:::pitfall[حذف مشاهدات راست‌سانسور و نقض استقلال سانسور]
+کنار گذاشتن قطعات سالمی که تا پایان آزمون خراب نشده‌اند، زمان ارزشمند در معرض خرابی (:en[Time on Test]) را حذف می‌کند و نرخ خرابی را به‌طور نظام‌مند بیش‌برآورد می‌کند. همچنین اگر خروج قطعه از مطالعه به احتمال خرابی قریب‌الوقوع آن وابسته باشد، مدل سانسور مستقل دیگر معتبر نیست و باید سازوکار خروج را بازبینی کنی.
 :::
 
 ## سنجش
@@ -1008,124 +1798,311 @@ id: "st12-l06-q2"
 type: "mcq"
 answer: 1
 tags: ["weibull-reliability","right-censoring"]
-prompt: "در مدل وایبل با $k>1$، خطر لحظه‌ای با افزایش زمان چه می‌شود؟"
-explain: "گزینهٔ درست: افزایش می‌یابد."
+prompt: "در مدل وایبل با پارامتر شکل $k > 1$، نرخ خطر لحظه‌ای $h(t)$ با گذشت زمان چه رفتاری دارد؟"
+explain: "در رابطهٔ $h(t) = (k/\\eta)(t/\\eta)^{k-1}$، وقتی $k > 1$ باشد توان $k - 1$ مثبت است؛ بنابراین با افزایش زمان $t$ نرخ خطر افزایش می‌یابد (الگوی فرسودگی)."
 choices: ["ثابت می‌ماند.","افزایش می‌یابد."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ برآورد بیشینهٔ درست‌نمایی نرخ خرابی از کل زمان آزمون]
 ```quiz
 id: "st12-l06-q3"
 type: "numeric"
 answer: 0.004
 tags: ["weibull-reliability","right-censoring"]
 tol: 0.000001
-prompt: "در مدل نمایی، دو خرابی و ۵۰۰ ساعت مجموع زمان در معرض خرابی ثبت شده‌اند. برآورد نرخ در واحد ساعت چیست؟"
-explain: "تعداد خرابی را بر کل زمان در معرض خرابی تقسیم کنید."
+prompt: "در یک مطالعهٔ عمر تحت مدل نمایی، مجموعاً $2$ خرابی و $500$ ساعت زمان کل در معرض خرابی (شامل قطعات خراب‌شده و راست‌سانسور) ثبت شده است. برآورد بیشینهٔ درست‌نمایی نرخ خرابی در واحد ساعت چقدر است؟"
+explain: "در مدل نمایی تحت سانسور مستقل، $\\hat{\\lambda} = r / T_{\\mathrm{tot}} = 2 / 500 = 0.004$ خرابی بر ساعت است."
 ```
 
 :::hint
-تعداد خرابی را بر کل زمان در معرض خرابی تقسیم کنید.
+در مدل نمایی با سانسور راست مستقل، آمارهٔ کافی برای برآورد $\lambda$ تنها دو عدد است: تعداد کل خرابی‌ها ($r$) و مجموع کل زمان آزمون همهٔ قطعات ($T_{\mathrm{tot}}$).
+:::
+:::hint
+تعداد خرابی ($2$) را بر کل زمان در معرض خرابی ($500$ ساعت) تقسیم کن.
+:::
+:::solution
+1. داده‌های خلاصه برابر $r = 2$ خرابی و $T_{\mathrm{tot}} = 500$ ساعت-قطعه هستند.
+2. از نتیجهٔ بیشینهٔ درست‌نمایی داریم $\hat{\lambda} = \dfrac{r}{T_{\mathrm{tot}}} = \dfrac{2}{500} = 0.004$ خرابی بر ساعت.
+3. (معکوس آن یعنی میانگین زمان برآوردی تا خرابی برابر $1 / 0.004 = 250$ ساعت است.)
 :::
 ::::
 
+## آزمایشگاه عددی فصل
+
+کد زیر با کتابخانهٔ استاندارد پایتون، همهٔ محاسبات کلیدی فصل آمار مهندسی—حدود کنترل نمودارهای $I$–$MR$ و $p$، شاخص‌های قابلیت $C_p$ و $C_{pk}$، برآورد بیشینهٔ درست‌نمایی در حضور سانسور و قابلیت اطمینان وایبل—را یکجا راستی‌آزمایی می‌کند. اجرا کن و با تغییر پارامترها حساسیت هر شاخص را ببین:
+
+```pylab
+id: "st12-l06-py1"
+title: "راستی‌آزمایی حدود کنترل، قابلیت فرایند و قابلیت اطمینان فصل ۱۲"
+caption: "محاسبهٔ خودکار حدود کنترل I-MR و p، شاخص‌های Cp/Cpk، برآورد نرخ خرابی سانسورشده و منحنی وایبل با کتابخانهٔ استاندارد پایتون."
+timeout: 5
+code: |
+  import math
+
+  # 1. Control charts (I-MR and p-chart)
+  d2 = 1.128
+  xbar, mrbar = 50.0, 2.256
+  sigma_hat = mrbar / d2
+  lcl_i, ucl_i = xbar - 3 * sigma_hat, xbar + 3 * sigma_hat
+  print(f"I-MR: sigma={sigma_hat:.2f}, LCL={lcl_i:.2f}, UCL={ucl_i:.2f}")
+
+  pbar = 0.10
+  for n in (100, 400):
+      se = math.sqrt(pbar * (1 - pbar) / n)
+      lcl_p = max(0.0, pbar - 3 * se)
+      ucl_p = min(1.0, pbar + 3 * se)
+      print(f"p-chart (n={n}): SE={se:.4f}, LCL={lcl_p:.4f}, UCL={ucl_p:.4f}")
+
+  # 2. Process capability (Cp and Cpk)
+  lsl, usl, sig = 9.4, 10.6, 0.10
+  cp = (usl - lsl) / (6 * sig)
+  for mu in (10.2, 10.0):
+      cpk = min(usl - mu, mu - lsl) / (3 * sig)
+      print(f"Capability (mu={mu:.1f}): Cp={cp:.2f}, Cpk={cpk:.2f}")
+
+  # 3. Censored exponential MLE and Weibull reliability
+  for r, t_tot in ((1, 100), (2, 500)):
+      lam = r / t_tot
+      print(f"Exp MLE (r={r}, T={t_tot}): lambda={lam:.4f}/h")
+
+  t, eta = 100.0, 200.0
+  for k in (0.5, 1.0, 2.0):
+      rel = math.exp(-((t / eta) ** k))
+      haz = (k / eta) * ((t / eta) ** (k - 1))
+      print(f"Weibull (k={k:.1f}, t=100, eta=200): R(t)={rel:.4f}, h(t)={haz:.5f}/h")
+output: |
+  I-MR: sigma=2.00, LCL=44.00, UCL=56.00
+  p-chart (n=100): SE=0.0300, LCL=0.0100, UCL=0.1900
+  p-chart (n=400): SE=0.0150, LCL=0.0550, UCL=0.1450
+  Capability (mu=10.2): Cp=2.00, Cpk=1.33
+  Capability (mu=10.0): Cp=2.00, Cpk=2.00
+  Exp MLE (r=1, T=100): lambda=0.0100/h
+  Exp MLE (r=2, T=500): lambda=0.0040/h
+  Weibull (k=0.5, t=100, eta=200): R(t)=0.4931, h(t)=0.00354/h
+  Weibull (k=1.0, t=100, eta=200): R(t)=0.6065, h(t)=0.00500/h
+  Weibull (k=2.0, t=100, eta=200): R(t)=0.7788, h(t)=0.00500/h
+```
+
 ## جمع‌بندی
 
+```conceptmap
+nodes:
+  - { id: msa, label: "تحلیل سامانهٔ اندازه‌گیری (Gage R&R)" }
+  - { id: spc_var, label: "نمودار کنترل پیوسته (I-MR، میانگین)" }
+  - { id: spc_attr, label: "نمودار کنترل وصفی (p، c، u)" }
+  - { id: cap, label: "قابلیت فرایند (Cp و Cpk)" }
+  - { id: doe, label: "طرح عاملی کسری و هم‌اثری" }
+  - { id: rel, label: "قابلیت اطمینان وایبل و سانسور" }
+edges:
+  - [msa, spc_var]
+  - [msa, spc_attr]
+  - [spc_var, cap]
+  - [cap, doe]
+  - [doe, rel]
+  - [spc_attr, rel]
+```
+
 :::summary
-در تحلیل عمر، وضعیت خرابی و زمان پیگیری هر دو برای ساخت درست‌نمایی لازم‌اند.
+- در تحلیل عمر، هر دو جزءِ «وضعیت خرابی یا بقا» و «مدت زمان پیگیری» برای ساخت درست‌نمایی معتبر ضروری‌اند.
+- مدل وایبل با پارامتر شکل $k$ رفتارهای خرابی اولیه ($k < 1$)، نرخ ثابت نمایی ($k = 1$) و فرسودگی ($k > 1$) را زیر یک چتر واحد مدل می‌کند.
+- تحت راست‌سانسوری مستقل، هر خرابی عامل $f(t)$ و هر قطعهٔ سالمِ خارج‌شده عامل $R(t)$ را وارد درست‌نمایی می‌کند؛ در حالت نمایی این ساختار به $\hat{\lambda} = r / T_{\mathrm{tot}}$ می‌رسد.
 :::
 
 ```cards
-- {"id":"st12-l06-c1","kind":"why","q":"قابلیت اطمینان وایبل چیست؟","a":"تابع بقای وایبل با پارامترهای مثبت شکل و مقیاس."}
-- {"id":"st12-l06-c2","kind":"why","q":"راست‌سانسوری چیست؟","a":"اطلاع از گذشتن زمان خرابی از زمان مشاهده بدون دانستن زمان دقیق."}
-- {"id":"st12-l06-c3","kind":"apply","q":"در مدل نمایی، دو خرابی و ۵۰۰ ساعت مجموع زمان در معرض خرابی ثبت شده‌اند. برآورد نرخ در واحد ساعت چیست؟","a":"تعداد خرابی را بر کل زمان در معرض خرابی تقسیم کنید."}
+- id: "st12-l06-c1"
+  kind: "why"
+  q: "چرا کنار گذاشتن قطعات راست‌سانسور (سالم تا پایان آزمون) برآورد نرخ خرابی را خراب می‌کند؟"
+  a: "چون زمان سالم ماندن آن‌ها از کل زمان در معرض خرابی حذف می‌شود و در نتیجه نرخ خرابی به‌طور نظام‌مند بیش از مقدار واقعی برآورد خواهد شد."
+- id: "st12-l06-c2"
+  kind: "cloze"
+  q: "در توزیع وایبل با هر پارامتر شکل $k > 0$، مقدار قابلیت اطمینان در زمان عمر مشخصه $t = \\eta$ همیشه برابر {{$e^{-1} \\approx 0.368$}} است."
+- id: "st12-l06-c3"
+  kind: "apply"
+  q: "در آزمون عمر نمایی، ۳ قطعه در ساعت‌های $50$، $80$ و $120$ خراب می‌شوند و ۵ قطعه در ساعت $150$ سالم خارج می‌شوند. $\\hat{\\lambda}$ چقدر است؟"
+  a: "مجموع زمان آزمون برابر $50 + 80 + 120 + 5(150) = 1000$ ساعت و $r = 3$ است؛ پس $\\hat{\\lambda} = 3 / 1000 = 0.003$ بر ساعت."
 ```
 
 @@@ en
 title: "Reliability, Weibull and censoring"
-summary: "Lifetime analysis uses both failure status and follow-up time to construct the likelihood."
-objectives: ["Explain weibull reliability and right censoring.","Apply the method and state its assumptions."]
+summary: "In engineering lifetime analysis, Weibull survival and hazard curves model aging regimes while right-censored units enter the likelihood through $R(t)$."
+objectives:
+  - "Relate the reliability function, density, and hazard rate for exponential and Weibull lifetime models."
+  - "Interpret how the Weibull shape parameter $k$ governs decreasing, constant, and wear-out hazard."
+  - "Construct right-censored likelihoods, derive the exponential MLE, and verify Chapter 12 formulas in Python."
 @@@
 
 ## Predict
 
-:::predict
+Suppose two units enter a life test: the first fails at $40$ hours, while the second is still running when the test ends at $60$ hours. Should you discard the second unit because you never observed its failure time?
+
+:::predict[Does a unit that survives the test carry zero information?]
 ```quiz
 id: "st12-l06-p1"
-prompt: "A unit that is still operating at the end of the test contributes no information about failure rate."
-explain: "Survival until observation ends contributes $S(t)$ to the likelihood."
+prompt: "A unit that is still operating at the end of a life test contributes no information about the failure rate."
+explain: "Surviving until withdrawal time $t$ tells us $T > t$, which contributes the survival factor $R(t)$ (or $S(t)$) to the likelihood and adds to total exposure time."
 ```
 
 :::reveal
-Survival until observation ends contributes $S(t)$ to the likelihood.
+Throwing away surviving units discards the longest-lived hardware in your test and biases the estimated failure rate sharply upward. Knowing a unit ran trouble-free for $60$ hours is genuine statistical evidence.
 :::
 :::
 
-## Definition and method
+## Intuition and exploration
 
-:::definition
-For failure time $T$, reliability at time $t$ is $S(t)=P(T>t)$, and continuous-time hazard is $h(t)=f(t)/S(t)$. A Weibull model with scale $\eta>0$ and shape $k>0$ has $S(t)=\exp[-(t/\eta)^k]$ and $h(t)=(k/\eta)(t/\eta)^{k-1}$. With $k=1$ the hazard is constant. A unit still operating at the end of observation is right-censored. Under independent censoring with failure-parameter-free censoring factors, its likelihood contribution is $S(t)$, whereas an observed failure contributes $f(t)$.
+:::intuition[Intuition]
+Reliability engineering asks two linked questions: "What is the probability this unit survives past time $t$?" and "Given it has lasted until $t$, is its instantaneous failure risk rising (wear-out), flat (random shocks), or falling (early defects)?"
+
+In the interactive plot below, move the Weibull shape `k` and characteristic life `eta` to compare against the exponential reference ($k = 1$). Notice one invariant anchor: regardless of $k$, every Weibull survival curve passes straight through $(\eta, e^{-1} \approx 0.368)$.
 :::
 
 :::stage
 ```widget plot
 id: "st12-l06-s1"
-caption: "In scaled time, Weibull shape 2 and exponential shape 1 agree at time 1. Beyond that point, the Weibull survival falls faster."
-alt: "In scaled time, Weibull shape 2 and exponential shape 1 agree at time 1. Beyond that point, the Weibull survival falls faster."
+fns:
+  - { label: "Weibull reliability R(t)" }
+  - { label: "Exponential reliability (k=1)" }
+caption: "Sweep shape `k` from $0.5$ to $3$: when $k > 1$, Weibull reliability starts flatter than the exponential, crosses it at $t = \\eta$, and then drops faster as wear-out sets in."
+alt: "Two decreasing reliability curves over time 0 to 3 with sliders for shape k and scale eta; the Weibull and exponential curves intersect at the marked point (eta, 0.368)."
 ```
 :::
 
+## Definition and method
+
+:::definition[Weibull reliability, hazard rate, and right censoring]
+For a nonnegative failure time $T$ with density $f(t)$, the **reliability (survival) function** is $R(t) = S(t) = P(T > t)$ and the **instantaneous hazard rate** is $h(t) = f(t)/R(t)$.
+
+In a :term[Weibull reliability]{id=weibull-reliability} model with scale $\eta > 0$ (characteristic life) and shape $k > 0$:
+
+$$R(t) = \exp\!\left[-\left(\frac{t}{\eta}\right)^k\right], \qquad h(t) = \frac{k}{\eta}\left(\frac{t}{\eta}\right)^{k-1}$$
+
+- $k < 1$: decreasing hazard (infant mortality / early manufacturing defects).
+- $k = 1$: constant hazard $h(t) = 1/\eta = \lambda$, recovering the :term[exponential distribution]{id=exponential-distribution} with :term[memorylessness]{id=memorylessness}.
+- $k > 1$: increasing hazard (wear-out and aging).
+
+A unit still operating at withdrawal time $c_j$ is subject to :term[right censoring]{id=right-censoring}. Under independent, non-informative censoring (where withdrawal carries no parameter-dependent information about failure), the :term[likelihood function]{id=likelihood-function} multiplies $f(t_i)$ for each observed failure and $R(c_j)$ for each right-censored unit:
+
+$$L(\theta) = \left(\prod_{i \in \text{failed}} f(t_i; \theta)\right)\left(\prod_{j \in \text{censored}} R(c_j; \theta)\right)$$
+:::
+
+Walk through how :term[maximum likelihood estimation]{id=maximum-likelihood} simplifies in the exponential case ($k = 1$):
+
+```derive
+id: "st12-l06-d1"
+steps:
+  - tex: "R(t) = e^{-\\lambda t}, \\qquad f(t) = \\lambda e^{-\\lambda t}, \\qquad h(t) = \\frac{f(t)}{R(t)} = \\lambda"
+    note: "Survival, density, and constant hazard under the exponential model"
+  - tex: "L(\\lambda) = \\left(\\prod_{i=1}^{r} \\lambda e^{-\\lambda t_i}\\right)\\left(\\prod_{j=1}^{m} e^{-\\lambda c_j}\\right) = \\lambda^r \\exp(-\\lambda T_{\\mathrm{tot}})"
+    note: "Combine failure and censored terms using total time on test T_tot = Σt_i + Σc_j"
+  - tex: "\\ell(\\lambda) = \\ln L(\\lambda) = r \\ln\\lambda - \\lambda T_{\\mathrm{tot}}"
+    note: "Take the log likelihood for differentiation"
+  - tex: "\\frac{d\\ell}{d\\lambda} = \\frac{r}{\\lambda} - T_{\\mathrm{tot}} = 0 \\implies \\hat{\\lambda} = \\hl{\\frac{r}{T_{\\mathrm{tot}}}}"
+    note: "Set the derivative to zero: the MLE is failure count divided by total exposure time"
+```
+
+Try the live Weibull calculator: at time $t =$ :num[100]{#tt min=10 max=300 step=10} hours, scale $\eta =$ :num[200]{#etav min=50 max=400 step=50} hours, and shape $k =$ :num[2]{#kv min=0.5 max=3.5 step=0.5}, reliability is $R(t) =$ :out{e="exp(-(tt/etav)^kv)" digits=4} and instantaneous hazard is $h(t) =$ :out{e="(kv/etav)*(tt/etav)^(kv-1)" digits=5} per hour.
+
+::::depth
+:::level[Intuitive]
+The classic engineering bathtub curve tracks three life phases: early burn-in failures with $k < 1$, steady useful life with $k = 1$ (random constant-rate failures), and late wear-out with $k > 1$ (fatigue and degradation).
+:::
+:::level[Rigorous]
+The cumulative hazard is $H(t) = \int_0^t h(u)\,du = (t/\eta)^k$, and $R(t) = \exp(-H(t))$ holds for every continuous lifetime law. At $t = \eta$, $R(\eta) = e^{-1} \approx 0.3679$, meaning roughly $63.2\%$ of units fail by the characteristic life regardless of $k$. Validity of the factored likelihood hinges on **non-informative censoring**: if units showing early warning signs of imminent failure are selectively pulled from the test, the censoring mechanism depends on failure risk and $\hat{\lambda}$ becomes biased.
+:::
+::::
+
 ## Worked example
 
-::::example
-Under an exponential model, one unit fails at 40 hours and another is still operating when withdrawn at 60 hours. Estimate the failure rate $\lambda$.
+::::example[Estimating exponential failure rate with one right-censored unit]
+Under an exponential lifetime model, one unit fails at $40$ hours and a second unit is still working when withdrawn at $60$ hours. Find the maximum likelihood estimate of the hourly failure rate $\lambda$.
 
 :::solution
-1. The failure factor is $\lambda e^{-40\lambda}$ and the censoring factor is $e^{-60\lambda}$.
-2. The log likelihood is $\log\lambda-100\lambda$. Set the derivative to zero.
-3. The maximum occurs at $\hat\lambda=1/100=0.01$ per hour. This small sample gives limited precision about lifetime.
+1. **Write both likelihood factors:** the failure at $t_1 = 40$ contributes density $f(40) = \lambda e^{-40\lambda}$, while the censored survivor at $c_1 = 60$ contributes survival $R(60) = e^{-60\lambda}$.
+2. **Form the :term[log likelihood]{id=log-likelihood}:** multiplying gives $L(\lambda) = \lambda e^{-100\lambda}$ (total time on test $T_{\mathrm{tot}} = 40 + 60 = 100$ hours), so $\ell(\lambda) = \ln\lambda - 100\lambda$.
+3. **Maximize:** setting $\dfrac{1}{\lambda} - 100 = 0$ yields $\hat{\lambda} = \dfrac{1}{100} = 0.01$ failures per hour (estimated mean life $100$ hours). With only one failure, sampling uncertainty remains very wide.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Dropping censored working units discards exposure time. If withdrawal depends on future failure, revisit the independent censoring model.
+:::pitfall[Dropping right-censored survivors or ignoring informative withdrawal]
+Dropping censored working units throws away real exposure time (Time on Test) and systematically overestimates the failure rate. Equally, if units are withdrawn because operators suspect imminent failure, independent censoring is violated and the likelihood model must be revisited.
 :::
 
 ## Check
 
 ```quiz
 id: "st12-l06-q2"
-prompt: "For Weibull shape $k>1$, what happens to hazard as time increases?"
-explain: "Correct choice: It increases."
+prompt: "For a Weibull lifetime model with shape parameter $k > 1$, how does the instantaneous hazard rate $h(t)$ behave as time increases?"
+explain: "In $h(t) = (k/\\eta)(t/\\eta)^{k-1}$, $k > 1$ makes the exponent $k - 1$ positive, so the hazard grows with time (wear-out behavior)."
 choices: ["It remains constant.","It increases."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing the exponential MLE from total time on test]
 ```quiz
 id: "st12-l06-q3"
-prompt: "In an exponential model with two failures and 500 total unit-hours of exposure, what is the estimated hourly rate?"
-explain: "Divide the failure count by total time on test."
+prompt: "In an exponential life study with $2$ observed failures and $500$ total unit-hours of exposure (including both failed and right-censored units), what is the estimated hourly failure rate?"
+explain: "Under independent right censoring in an exponential model, $\\hat{\\lambda} = r / T_{\\mathrm{tot}} = 2 / 500 = 0.004$ failures per hour."
 ```
 
 :::hint
-Divide the failure count by total time on test.
+Under independent right censoring, the exponential MLE depends only on two totals: failure count $r$ and combined time on test $T_{\mathrm{tot}}$.
+:::
+:::hint
+Divide the number of failures ($2$) by the total exposure time ($500$ unit-hours).
+:::
+:::solution
+1. Identify the sufficient totals: $r = 2$ failures and $T_{\mathrm{tot}} = 500$ unit-hours.
+2. Apply the exponential MLE: $\hat{\lambda} = \dfrac{r}{T_{\mathrm{tot}}} = \dfrac{2}{500} = 0.004$ per hour.
+3. (The corresponding estimated mean time to failure is $1 / 0.004 = 250$ hours.)
 :::
 ::::
 
+## Chapter numerical lab
+
+Run the standard-library Python script below to independently verify Chapter 12's core calculations—I-MR and $p$-chart control limits, process capability indices $C_p$ and $C_{pk}$, right-censored exponential MLEs, and Weibull reliability and hazard values:
+
+```pylab
+id: "st12-l06-py1"
+title: "Verify Chapter 12 control limits, capability indices, and reliability"
+caption: "Reproduces I-MR and p-chart limits, Cp/Cpk values, censored exponential MLEs, and Weibull survival/hazard curves with Python's standard library."
+```
+
 ## Summary
 
+```conceptmap
+nodes:
+  - { id: msa, label: "Measurement system analysis (Gage R&R)" }
+  - { id: spc_var, label: "Variables control charts (I-MR, X-bar)" }
+  - { id: spc_attr, label: "Attribute control charts (p, c, u)" }
+  - { id: cap, label: "Process capability (Cp & Cpk)" }
+  - { id: doe, label: "Fractional factorials & aliasing" }
+  - { id: rel, label: "Weibull reliability & censoring" }
+edges:
+  - [msa, spc_var]
+  - [msa, spc_attr]
+  - [spc_var, cap]
+  - [cap, doe]
+  - [doe, rel]
+  - [spc_attr, rel]
+```
+
 :::summary
-Lifetime analysis uses both failure status and follow-up time to construct the likelihood.
+- Reliable lifetime inference needs both event status (failed vs. censored) and follow-up exposure time for every unit.
+- The Weibull shape parameter $k$ unifies early-failure ($k < 1$), constant-rate exponential ($k = 1$), and wear-out ($k > 1$) hazard regimes.
+- Under independent right censoring, failures enter the likelihood via $f(t)$ and survivors via $R(t)$, giving $\hat{\lambda} = r / T_{\mathrm{tot}}$ in the exponential model.
 :::
 
 ```cards
-- {"id":"st12-l06-c1","q":"What is weibull reliability?","a":"Weibull survival with positive shape and scale parameters."}
-- {"id":"st12-l06-c2","q":"What is right censoring?","a":"Observation that failure occurred after a recorded time without knowing its exact time."}
-- {"id":"st12-l06-c3","q":"In an exponential model with two failures and 500 total unit-hours of exposure, what is the estimated hourly rate?","a":"Divide the failure count by total time on test."}
+- id: "st12-l06-c1"
+  q: "Why does discarding right-censored surviving units distort failure-rate estimates?"
+  a: "Removing survivors strips valid exposure time from the denominator of the likelihood, biasing the estimated failure rate systematically upward."
+- id: "st12-l06-c2"
+  q: "For any Weibull shape $k > 0$, reliability evaluated at the characteristic life $t = \\eta$ always equals {{$e^{-1} \\approx 0.368$}}."
+- id: "st12-l06-c3"
+  q: "In an exponential life test, 3 units fail at $50$, $80$, and $120$ hours while 5 units survive to withdrawal at $150$ hours. Find $\\hat{\\lambda}$."
+  a: "Total time on test is $50 + 80 + 120 + 5(150) = 1000$ unit-hours with $r = 3$, so $\\hat{\\lambda} = 3 / 1000 = 0.003$ per hour."
 ```

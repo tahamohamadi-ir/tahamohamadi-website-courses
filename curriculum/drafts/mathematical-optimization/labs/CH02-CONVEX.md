@@ -8,7 +8,7 @@ Tested CPU Python 3.13.5, NumPy 2.3.5. In isolated environment: `python -m pip i
 | rank-deficient PSD | 0,2 | .5 |
 | indefinite | -1,3 | -11.5 |
 
-Jensen gap on square 6.75 and negative square -6.75. The finite examples are diagnostic, not general proofs. For the constant symmetric quadratic model, derive half dᵀHd exactly; use analytic eigenvalues. Ridge A=[[1,1],[2,2]], b=[1,2], λ=.5: H eigenvalues 0,10; H_r eigenvalues .5,10.5; condition 21, w=(10/21,10/21). Residual checked, all assertions pass. This is a different penalized objective, not an unchanged-model preconditioner. Boundary example x*=2, g=-4: min g(y-x*) over [0,2] equals zero (linear expression, endpoint test exact). 
+Jensen gap on square 6.75 and negative square -6.75. The finite examples are diagnostic, not general proofs. For the constant symmetric quadratic model, derive half dᵀHd exactly; use analytic eigenvalues. Ridge A=[[1,1],[2,2]], b=[1,2], λ=.5: H eigenvalues 0,10; H_r eigenvalues .5,10.5; condition 21, w=(10/21,10/21). Residual checked, all assertions pass. This is a different penalized objective, not an unchanged-model preconditioner. Boundary example x*=2, g=-4: min g(y-x*) over [0,2] equals zero (linear expression, endpoint test exact).
 
 ## Independent extension / تمرین مستقل
 1. For f=x^4, show strict convexity by strictly increasing derivative and give a counterexample to uniform positive Hessian bound.

@@ -9,11 +9,11 @@ source_ref: "OpenStax Introductory Statistics 2e Ch. 12; Penn State STAT 501 Les
 @@@
 @@@ fa
 title: "رگرسیون و مدل‌سازی"
-summary: "رابطه خطی، کمترین مربعات، تشخیص مدل، پیش‌بینی و پروژه نهایی."
+summary: "از خواندن نمودار پراکندگی و همبستگی تا برازش کمترین مربعات، تشخیص فرض‌ها، تفکیک پیش‌بینی از استنباط و پروژهٔ نهایی."
 @@@
 @@@ en
 title: "Regression and modeling"
-summary: "Linear association, least squares, diagnostics, prediction and capstone."
+summary: "From scatterplots and correlation to least-squares fitting, diagnostics, prediction versus inference, and the data-analysis capstone."
 @@@
 @@@ lesson
 slug: "scatter-and-correlation"
@@ -25,71 +25,107 @@ requires: ["assumptions-and-reporting"]
 @@@
 @@@ fa
 title: "نمودار پراکندگی و همبستگی"
-summary: "نمودار زوج‌های عددی را بخوان و همبستگی نمونه را محاسبه کن. ارتباط خطی را از رابطه غیرخطی و علیت تفکیک کن."
-objectives: ["نمودار زوج‌های عددی را بخوان و همبستگی نمونه را محاسبه کن.","ارتباط خطی را از رابطه غیرخطی و علیت تفکیک کن."]
+summary: "زوج‌های عددی را روی نمودار پراکندگی بخوان، همبستگی پیرسون نمونه را محاسبه کن و ارتباط خطی را از الگوی غیرخطی و علیت جدا کن."
+objectives:
+  - "جهت، شکل، شدت و نقاط غیرعادی یک نمودار پراکندگی را پیش از محاسبهٔ عددی تشخیص دهی."
+  - "مجموع‌های $S_{xx}$، $S_{yy}$، $S_{xy}$ و ضریب همبستگی نمونه $r$ را محاسبه و تفسیر کنی."
+  - "تفاوت همبستگی خطی صفر را با استقلال و تفاوت همبستگی قوی را با رابطهٔ علّی توضیح دهی."
 @@@
 ## پیش‌بینی
 
-با افزایش بار پردازشی، تأخیر یک سامانه افزایش می‌یابد. آیا همبستگی به تنهایی ثابت می‌کند بار علت افزایش تأخیر است؟
+وقتی بار پردازشی روی یک سرور بالا می‌رود، تأخیر پاسخ هم بیشتر می‌شود. آیا همین هم‌جهت بودن دو متغیر ثابت می‌کند که افزایش بار **علت** بالا رفتن تأخیر است، یا اگر همبستگی صفر شود حتماً هیچ رابطه‌ای وجود ندارد؟
 
-:::predict
+:::predict[آیا همبستگی صفر به معنای نبودِ هرگونه رابطه است؟]
 ```quiz
 id: "st7-l01-p1"
 type: "tf"
 answer: false
 tags: ["scatterplot"]
-prompt: "همبستگی صفر همیشه به معنی نبود هر نوع رابطه است."
-explain: "رابطه غیرخطی ممکن است همبستگی صفر داشته باشد."
+prompt: "اگر ضریب همبستگی پیرسون میان دو متغیر برابر صفر باشد، حتماً هیچ رابطه‌ای میان آن‌ها وجود ندارد."
+explain: "همبستگی پیرسون تنها شدت و جهتِ رابطهٔ خطی را می‌سنجد؛ یک رابطهٔ غیرخطیِ دقیق و متقارن می‌تواند همبستگی دقیقاً صفر داشته باشد."
 ```
 
 :::reveal
-رابطه غیرخطی ممکن است همبستگی صفر داشته باشد.
+ضریب همبستگی پیرسون مثل یک خط‌کش است: فقط می‌بیند نقاط چقدر نزدیک به یک **خط راست** نشسته‌اند. اگر نقاط دقیقاً روی یک سهمی متقارن قرار بگیرند، خط‌کش هیچ روندِ صعودی یا نزولیِ یک‌دستی پیدا نمی‌کند و عدد $r = 0$ برمی‌گرداند—در حالی که رابطهٔ میان دو متغیر کاملاً قطعی است! به همین دلیل، نخستین گام تحلیل همیشه **نگاه کردن به نمودار** است، نه خواندن یک عدد تنها.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-پنج زوج ساختگی بار و تأخیر؛ روند مثبت اما غیرکامل است. هر نقطه واحد مستقلی در مثال آموزشی است.
+:::intuition[شهود]
+پیش از آنکه سراغ فرمول بروی، زوج‌های عددی $(x_i, y_i)$ را روی صفحهٔ مختصات بگذار تا :term[نمودار پراکندگی]{id=scatterplot} شکل بگیرد. در پنج ثبت ساختگیِ بار پردازشی و تأخیر زیر، با حرکت به راست نقاط به‌وضوح بالا می‌روند، ولی کاملاً روی یک خط راست قرار نمی‌گیرند. در این مثال آموزشی، هر نقطه یک اجرای مستقل است.
 :::
 
 ```chart
 id: "st7-l01-s1"
 kind: "scatter"
-x: ["1","2","3","4","5"]
-series: [{"name":"داده","values":[4,4,7,8,12]}]
-caption: "پنج زوج ساختگی بار و تأخیر؛ روند مثبت اما غیرکامل است. هر نقطه واحد مستقلی در مثال آموزشی است."
-alt: "پنج زوج ساختگی بار و تأخیر؛ روند مثبت اما غیرکامل است. هر نقطه واحد مستقلی در مثال آموزشی است."
+x: ["1", "2", "3", "4", "5"]
+series:
+  - { name: "تأخیر مشاهده‌شده (ms)", values: [4, 4, 7, 8, 12] }
+y: { min: 0, max: 14, unit: "ms" }
+caption: "پنج زوج ساختگی $(x, y)$ از $(1, 4)$ تا $(5, 12)$: روند کلی صعودی و تقریباً خطی است، اما نوسان‌هایی حول خط دیده می‌شود."
+alt: "نمودار پراکندگی پنج نقطه با محور افقی ۱ تا ۵ و مقادیر عمودی ۴، ۴، ۷، ۸ و ۱۲ میلی‌ثانیه که روند صعودی مثبتی را نشان می‌دهد."
 ```
+
+اگر پراکندگی دو متغیر روی $S_{xx} = 10$ و $S_{yy} = 44$ ثابت بماند و مجموع حاصل‌ضرب انحراف‌ها برابر $S_{xy} =$ :num[20]{#sxy min=-20 max=20 step=2} شود، آنگاه همبستگی نمونه برابر $r =$ :out{e="sxy/sqrt(440)" digits=3} خواهد شد. عدد را به منفی و صفر ببر و ببین علامت و بزرگی $r$ چطور جهت و شدت ارتباط خطی را خلاصه می‌کند.
 
 ## تعریف و روش
 
-:::definition
-هر نقطه نمودار پراکندگی یک زوج $(x_i,y_i)$ است؛ محور x متغیر توضیحی و y پاسخ است، بدون ادعای علیت. برای نمونه با پراکندگی مثبت هر دو متغیر، تعریف کن:
+:::definition[:term[نمودار پراکندگی]{id=scatterplot} و :term[همبستگی نمونه]{id=sample-correlation}]
+هر نقطه در نمودار پراکندگی یک زوج مشاهده $(x_i, y_i)$ است؛ معمولاً $x$ را متغیر توضیحی (:en[explanatory variable]) و $y$ را متغیر پاسخ (:en[response variable]) می‌نامیم، اما این نام‌گذاری به خودی خود هیچ ادعای علّی ایجاد نمی‌کند.
 
-$$S_{xx}=\sum_i(x_i-\bar x)^2,\quad S_{yy}=\sum_i(y_i-\bar y)^2,\quad S_{xy}=\sum_i(x_i-\bar x)(y_i-\bar y).$$
+برای نمونه‌ای که هر دو متغیر آن تغییرپذیری مثبت دارند ($S_{xx} > 0$ و $S_{yy} > 0$)، سه مجموع مربعات و حاصل‌ضرب انحراف‌ها را چنین تعریف می‌کنیم:
 
-$$r=\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}}.$$
+$$S_{xx} = \sum_{i=1}^{n} (x_i - \bar{x})^2, \qquad S_{yy} = \sum_{i=1}^{n} (y_i - \bar{y})^2, \qquad S_{xy} = \sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y}).$$
 
-این همان کوواریانس نمونه تقسیم بر حاصل‌ضرب انحراف معیارها با قرارداد مخرج یکسان است. از کوشی–شوارتز، $|r|\le1$. علامت، جهت ارتباط خطی و قدرمطلق، شدت آن را نشان می‌دهد. اگر یکی ثابت باشد r تعریف نمی‌شود. انتقال ثابت یا تغییر مقیاس مثبت r را عوض نمی‌کند؛ تغییر علامت یکی، علامت r را معکوس می‌کند. نقاط پرت و دامنه محدود می‌توانند r را شدیداً تغییر دهند. قبل از عدد، شکل، خوشه‌ها و نقاط دورافتاده را ببین. همبستگی علت، توافق اندازه‌گیری یا دقت پیش‌بینی را اثبات نمی‌کند.
+آنگاه ضریب :term[همبستگی پیرسون]{id=pearson-correlation} نمونه برابر است با:
+
+$$r = \frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}.$$
 :::
+
+:::definition[ویژگی‌های کلیدی و مرزهای تفسیر $r$]
+- **ارتباط با :term[کوواریانس]{id=covariance} و :term[انحراف معیار]{id=standard-deviation}:** اگر صورت و مخرج $r$ را بر $n - 1$ تقسیم کنی، دقیقاً نسبت کوواریانس نمونه به حاصل‌ضرب انحراف معیارهای نمونه ($s_{xy} / (s_x s_y)$) به دست می‌آید؛ بنابراین $r$ یک عدد **بدون واحد** است.
+- **کران‌پذیری و علامت:** از نامساوی کوشی–شوارتز همیشه $-1 \le r \le 1$ است. علامت $r$ جهت روند خطی را می‌گوید و $|r|$ نزدیکی نقاط به یک خط راست غیر‌افقی و غیر‌عمودی را نشان می‌دهد.
+- **حالت ثابت:** اگر همهٔ مقادیر $x$ (یا همهٔ مقادیر $y$) برابر باشند، $S_{xx} = 0$ (یا $S_{yy} = 0$) می‌شود و مخرج صفر می‌گردد؛ در این حالت $r$ **تعریف نشده** است، نه صفر.
+- **ناوردایی نسبت به تغییر واحد:** جمع کردن عدد ثابت یا ضرب کردن در عدد مثبت ($a + bx$ با $b > 0$) مقدار $r$ را عوض نمی‌کند؛ اما ضرب کردن یکی از متغیرها در عدد منفی، علامت $r$ را قرینه می‌کند.
+- **هشدارهای تفسیر:** نقاط دورافتاده و محدود شدن دامنهٔ مشاهده (:en[restricted range]) می‌توانند $r$ را به‌شدت بالا یا پایین بکشند. علاوه بر این، همبستگی بالا نه علت را ثابت می‌کند، نه توافق دو دستگاه اندازه‌گیری را می‌سنجد و نه به تنهایی دقت پیش‌بینی را تضمین می‌کند.
+:::
+
+::::depth
+:::level[شهودی]
+انحراف هر نقطه را به زبان نمرهٔ استاندارد ببین: $z_{x,i} = (x_i - \bar{x})/s_x$ و $z_{y,i} = (y_i - \bar{y})/s_y$. وقتی $x$ و $y$ با هم بالا می‌روند، بیشتر حاصل‌ضرب‌های $z_{x,i} z_{y,i}$ مثبت‌اند و میانگینشان نزدیک $+1$ می‌شود؛ وقتی خلاف هم حرکت می‌کنند، حاصل‌ضرب‌ها منفی‌اند و $r$ به $-1$ نزدیک می‌شود.
+:::
+:::level[دقیق]
+اگر بردارهای مرکزشدهٔ $\mathbf{u} = (x_1 - \bar{x}, \dots, x_n - \bar{x})$ و $\mathbf{v} = (y_1 - \bar{y}, \dots, y_n - \bar{y})$ را در $\mathbb{R}^n$ در نظر بگیری، ضریب همبستگی دقیقاً کسینوس زاویهٔ میان این دو بردار است:
+$$r = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|\,\|\mathbf{v}\|} = \cos\theta.$$
+از همین رو $|r| = 1$ دقیقاً زمانی رخ می‌دهد که $\mathbf{v}$ مضرب اسکالر غیرصفرِ $\mathbf{u}$ باشد، یعنی همهٔ نقاط بدون استثنا روی یک خط راست غیر‌افقی و غیر‌عمودی بیفتند.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-x=[1,2,3,4,5] و y=[4,4,7,8,12] (میلی‌ثانیه).
+::::example[محاسبه و تفسیر همبستگی برای پنج زوج بار و تأخیر]
+برای پنج ثبت آموزشی $x = [1, 2, 3, 4, 5]$ (بار پردازشی) و $y = [4, 4, 7, 8, 12]$ (تأخیر بر حسب میلی‌ثانیه)، مقدار $S_{xx}$، $S_{yy}$، $S_{xy}$ و ضریب همبستگی نمونه $r$ را حساب کن و معنای آن را بگو.
 
 :::solution
-1. میانگین‌ها ۳ و ۷؛ Sxx=10 و Syy=44.
-2. Sxy=20؛ حاصل جمع ضرب انحراف‌ها.
-3. $r=20/\sqrt{440}\approx0.953463$؛ ارتباط خطی مثبت قوی، نه علت.
+1. نخست میانگین هر دو متغیر را می‌گیریم تا نقطهٔ مرکز داده مشخص شود: $\bar{x} = \dfrac{1+2+3+4+5}{5} = 3$ و $\bar{y} = \dfrac{4+4+7+8+12}{5} = 7$.
+2. انحراف‌ها از میانگین را برای هر متغیر می‌نویسیم: $x_i - \bar{x} = (-2, -1, 0, +1, +2)$ و $y_i - \bar{y} = (-3, -3, 0, +1, +5)$. چون جمع انحراف‌های هر ستون صفر است، مطمئن می‌شویم خطای محاسباتی نداریم.
+3. مجموع مربعات هر متغیر را حساب می‌کنیم تا مقیاس پراکندگی آن‌ها مشخص شود:
+   $$S_{xx} = (-2)^2 + (-1)^2 + 0^2 + 1^2 + 2^2 = 10, \qquad S_{yy} = (-3)^2 + (-3)^2 + 0^2 + 1^2 + 5^2 = 44.$$
+4. حاصل‌ضرب‌های متقابل را جمع می‌زنیم تا میزان هم‌حرکتی دو متغیر اندازه‌گیری شود:
+   $$S_{xy} = (-2)(-3) + (-1)(-3) + (0)(0) + (1)(1) + (2)(5) = 6 + 3 + 0 + 1 + 10 = 20.$$
+5. در پایان با تقسیم $S_{xy}$ بر $\sqrt{S_{xx} S_{yy}}$ مقیاس واحدها را حذف می‌کنیم:
+   $$r = \frac{20}{\sqrt{10 \times 44}} = \frac{20}{\sqrt{440}} \approx 0.9535.$$
+   این عدد نشان می‌دهد میان بار و تأخیر در این پنج نقطه ارتباط خطی مثبت و بسیار قوی وجود دارد، اما به تنهایی ثابت نمی‌کند که افزایش بار **علت** تأخیر است (مثلاً ممکن است یک متغیر مخدوش‌گر مانند ترافیک شبکه هر دو را هم‌زمان بالا برده باشد).
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-برای x=[−1,0,1] و y=x²، همبستگی صفر است اما y کاملاً از x تعیین می‌شود. از صفر بودن r نتیجه استقلال نگیر.
+:::pitfall[خلط همبستگی صفر با استقلال، و همبستگی قوی با علیت]
+سه زوج $x = [-1, 0, 1]$ و $y = x^2 = [1, 0, 1]$ را در نظر بگیر: میانگین $x$ برابر $0$ است، پس
+$$S_{xy} = (-1)(1 - \tfrac{2}{3}) + (0)(0 - \tfrac{2}{3}) + (1)(1 - \tfrac{2}{3}) = 0 \implies r = 0.$$
+با وجود $r = 0$، مقدار $y$ کاملاً از روی $x$ تعیین می‌شود و هیچ :term[استقلالی]{id=independence} در کار نیست! از طرف دیگر، حتی اگر $r = 0.95$ باشد، همبستگی هرگز به تنهایی رابطهٔ علّی را ثابت نمی‌کند و همیشه پیش از اعتماد به $r$ باید نمودار پراکندگی را از نظر خمیدگی، خوشه‌بندی و نقاط دورافتاده بررسی کنی.
 :::
 
 ## سنجش
@@ -100,8 +136,8 @@ type: "numeric"
 answer: 1
 tol: 0.000001
 tags: ["scatterplot"]
-prompt: "اگر Sxy=6 و Sxx=4 و Syy=9 باشد، r؟"
-explain: "$6/\\sqrt{36}=1$."
+prompt: "اگر در یک نمونه $S_{xy} = 6$، $S_{xx} = 4$ و $S_{yy} = 9$ باشد، ضریب همبستگی پیرسون نمونه $r$ برابر چه عددی است؟"
+explain: "با جایگذاری مستقیم در فرمول همبستگی داریم: $r = \\dfrac{6}{\\sqrt{4 \\times 9}} = \\dfrac{6}{\\sqrt{36}} = 1$، یعنی نقاط دقیقاً روی یک خط راست با شیب مثبت قرار دارند."
 ```
 
 ```quiz
@@ -109,163 +145,211 @@ id: "st7-l01-q2"
 type: "tf"
 answer: false
 tags: ["scatterplot"]
-prompt: "اگر همه xها برابر باشند r برابر صفر است."
-explain: "مخرج صفر و r تعریف نشده است."
+prompt: "اگر تمام مقادیر مشاهده‌شدهٔ متغیر $x$ در یک نمونه با هم برابر باشند، ضریب همبستگی پیرسون $r$ برابر صفر می‌شود."
+explain: "وقتی همهٔ مقادیر $x$ یکسان باشند، $S_{xx} = 0$ است و مخرج فرمول $r$ صفر می‌شود؛ بنابراین $r$ تعریف نشده است، نه برابر صفر."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ همبستگی منفی از روی مجموع انحراف‌ها]
 ```quiz
 id: "st7-l01-q3"
 type: "numeric"
 answer: -0.6
 tol: 0.000001
 tags: ["scatterplot"]
-prompt: "اگر Sxy=−12، Sxx=16 و Syy=25، r؟"
-explain: "$-12/\\sqrt{400}=-0.6$."
+prompt: "برای یک نمونه از زوج‌های $(x_i, y_i)$ مقادیر $S_{xy} = -12$، $S_{xx} = 16$ و $S_{yy} = 25$ محاسبه شده است. ضریب همبستگی نمونه $r$ چقدر است؟"
+explain: "مخرج برابر $\\sqrt{16 \\times 25} = \\sqrt{400} = 20$ است و با حفظ علامت صورت، $r = \\dfrac{-12}{20} = -0.6$ به دست می‌آید."
 ```
 
 :::hint
-ابتدا حاصل‌ضرب Sxx و Syy.
+نخست حاصل‌ضرب $S_{xx} \cdot S_{yy}$ را حساب کن و جذر آن را به عنوان مخرج نگه دار.
 :::
 :::hint
-علامت صورت را حفظ کن.
+علامت منفی $S_{xy}$ را در صورت حفظ کن؛ مخرج $\sqrt{S_{xx} S_{yy}}$ همیشه مثبت است.
 :::
 :::solution
-1. ۱۶×۲۵=۴۰۰.
-2. ریشه ۲۰.
-3. −۱۲/۲۰=−۰٫۶.
+1. حاصل‌ضرب دو مجموع مربعات برابر $S_{xx} \cdot S_{yy} = 16 \times 25 = 400$ است.
+2. جذر مخرج را می‌گیریم: $\sqrt{400} = 20$.
+3. صورت منفی را بر مخرج تقسیم می‌کنیم: $r = \dfrac{-12}{20} = -0.6$ که یک ارتباط خطی منفی متوسط را نشان می‌دهد.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **r چه می‌سنجد؟** ارتباط خطی استانداردشده.
-- **متغیر ثابت؟** r تعریف نشده.
-- **آیا r علیت است؟** خیر.
+- همیشه پیش از محاسبهٔ همبستگی، نمودار پراکندگی را ببین تا خمیدگی، خوشه‌های جدا و نقاط پرت را تشخیص دهی.
+- ضریب همبستگی پیرسون $r = S_{xy} / \sqrt{S_{xx} S_{yy}}$ کمیتی بدون واحد در بازهٔ $[-1, 1]$ است که با تغییر مقیاس مثبت و انتقال ثابت تغییر نمی‌کند، اما برای متغیر ثابت تعریف نشده است.
+- $r = 0$ تنها نبودِ روند خطی را می‌گوید (نه استقلال را)، و $|r|$ نزدیک به $1$ به تنهایی علت یا دقت پیش‌بینی را اثبات نمی‌کند.
 :::
 
 ```cards
-- {"id":"st7-l01-c1","kind":"why","q":"r چه می‌سنجد؟","a":"ارتباط خطی استانداردشده."}
-- {"id":"st7-l01-c2","kind":"apply","q":"متغیر ثابت؟","a":"r تعریف نشده."}
-- {"id":"st7-l01-c3","kind":"apply","q":"آیا r علیت است؟","a":"خیر."}
+- id: "st7-l01-c1"
+  kind: "why"
+  q: "چرا ضریب همبستگی پیرسون $r$ با تغییر واحدهای اندازه‌گیری (مثلاً میلی‌ثانیه به ثانیه) تغییر نمی‌کند؟"
+  a: "چون هر ضریب مقیاس مثبت $b > 0$ در صورت ($S_{xy}$) و در جذر مخرج ($\\sqrt{S_{xx}S_{yy}}$) یکسان ظاهر می‌شود و ساده می‌گردد."
+- id: "st7-l01-c2"
+  kind: "cloze"
+  q: "اگر همهٔ مقادیر $x_i$ در نمونه برابر باشند، $S_{xx} = 0$ می‌شود و ضریب همبستگی $r$ {{تعریف نشده}} است."
+- id: "st7-l01-c3"
+  kind: "apply"
+  q: "روی سه نقطهٔ $(-1, 1)$، $(0, 0)$ و $(1, 1)$ که از رابطهٔ $y = x^2$ می‌آیند، مقدار $r$ چقدر است و چه درسی می‌گیریم؟"
+  a: "$r = 0$ می‌شود با آنکه $y$ کاملاً تابع $x$ است؛ پس همبستگی صفر به معنای استقلال یا نبود رابطه نیست."
 ```
 
 @@@ en
 title: "Scatterplots and correlation"
-summary: "Read paired numerical points and compute sample correlation. Distinguish linear association, nonlinear association and causation."
-objectives: ["Read paired numerical points and compute sample correlation.","Distinguish linear association, nonlinear association and causation."]
+summary: "Read paired numeric points on a scatterplot, compute sample Pearson correlation, and separate linear association from nonlinear patterns and causation."
+objectives:
+  - "Diagnose direction, form, strength, and unusual points from a scatterplot before computing summary numbers."
+  - "Compute and interpret $S_{xx}$, $S_{yy}$, $S_{xy}$, and the sample Pearson correlation $r$."
+  - "Explain why zero correlation does not imply independence and strong correlation does not prove causation."
 @@@
 ## Predict
 
-Latency rises with processing load. Does correlation alone prove that load causes latency?
+When processing load climbs on a server, response latency rises too. Does seeing the two variables move together prove that load **causes** higher latency—or if correlation turns out to be zero, can you conclude there is no relationship at all?
 
-:::predict
+:::predict[Does zero correlation mean no relationship?]
 ```quiz
 id: "st7-l01-p1"
-prompt: "Zero correlation always implies no relationship."
-explain: "A nonlinear relationship can have zero correlation."
+prompt: "If the Pearson correlation between two variables equals zero, there cannot be any relationship between them."
+explain: "Pearson correlation measures only linear association; an exact symmetric nonlinear curve can have a correlation of zero."
 ```
 
 :::reveal
-A nonlinear relationship can have zero correlation.
+Pearson correlation works like a straightedge: it asks only how tightly the points hug a **straight line**. If points trace a symmetric parabola, no single upward or downward line captures them, so $r = 0$ even though $y$ is completely determined by $x$. Always look at the scatterplot before trusting a single summary number.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Five synthetic load–latency pairs show a positive but imperfect trend. Each point is an independent unit in the teaching example.
+:::intuition[Intuition]
+Before reaching for formulas, plot every pair $(x_i, y_i)$ on the plane to inspect the :term[scatterplot]{id=scatterplot}. In the five synthetic load–latency readings below, latency rises clearly as load increases from $1$ to $5$, though the points do not fall on an exact line. Each point represents an independent run in this teaching dataset.
 :::
 
 ```chart
 id: "st7-l01-s1"
-x: ["1","2","3","4","5"]
-series: [{"name":"Data"}]
-caption: "Five synthetic load–latency pairs show a positive but imperfect trend. Each point is an independent unit in the teaching example."
-alt: "Five synthetic load–latency pairs show a positive but imperfect trend. Each point is an independent unit in the teaching example."
+x: ["1", "2", "3", "4", "5"]
+series:
+  - { name: "Observed latency (ms)" }
+caption: "Five synthetic $(x, y)$ pairs from $(1, 4)$ to $(5, 12)$: the overall trend is upward and roughly linear, with modest scatter around a line."
+alt: "Scatterplot of five points at x = 1 through 5 with vertical values 4, 4, 7, 8, and 12 ms showing a strong upward pattern."
 ```
+
+Holding the marginal spreads fixed at $S_{xx} = 10$ and $S_{yy} = 44$, drag the cross-product sum $S_{xy} =$ :num[20]{#sxy min=-20 max=20 step=2} and watch the sample correlation respond live: $r =$ :out{e="sxy/sqrt(440)" digits=3}. Try pushing $S_{xy}$ to zero and negative values to see how sign and magnitude encode direction and linear tightness.
 
 ## Definition and method
 
-:::definition
-Each scatterplot point is a pair $(x_i,y_i)$; x is explanatory and y response, without a causal claim. For a sample with positive variation in both variables, define:
+:::definition[:term[Scatterplot]{id=scatterplot} and :term[sample correlation]{id=sample-correlation}]
+Each point on a scatterplot displays one observed pair $(x_i, y_i)$. By convention, $x$ is the explanatory variable and $y$ the response variable, without asserting causation.
 
-$$S_{xx}=\sum_i(x_i-\bar x)^2,\quad S_{yy}=\sum_i(y_i-\bar y)^2,\quad S_{xy}=\sum_i(x_i-\bar x)(y_i-\bar y).$$
+When both variables vary across the sample ($S_{xx} > 0$ and $S_{yy} > 0$), define the centered sums of squares and cross-products:
 
-$$r=\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}}.$$
+$$S_{xx} = \sum_{i=1}^{n} (x_i - \bar{x})^2, \qquad S_{yy} = \sum_{i=1}^{n} (y_i - \bar{y})^2, \qquad S_{xy} = \sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y}).$$
 
-This equals sample covariance divided by the product of SDs using matching denominators. Cauchy–Schwarz gives $|r|\le1$. Sign indicates direction and magnitude strength of linear association. A constant variable makes r undefined. Shifts or positive rescaling preserve r; reversing one variable's sign reverses r. Outliers and restricted range may strongly affect r. Inspect shape, clusters and extremes before the number. Correlation does not establish cause, measurement agreement or predictive accuracy.
+The sample :term[Pearson correlation]{id=pearson-correlation} is then:
+
+$$r = \frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}.$$
 :::
+
+:::definition[Core properties and limits of $r$]
+- **Link to :term[covariance]{id=covariance} and :term[standard deviation]{id=standard-deviation}:** dividing numerator and denominator by $n - 1$ yields $s_{xy} / (s_x s_y)$, making $r$ completely **unitless**.
+- **Bounds and sign:** by Cauchy–Schwarz, $-1 \le r \le 1$. The sign gives the direction of linear trend; $|r|$ gauges how closely the cloud clusters around a non-horizontal, non-vertical line.
+- **Constant variable:** if all $x_i$ (or all $y_i$) are identical, then $S_{xx} = 0$ (or $S_{yy} = 0$) and the denominator vanishes—$r$ is **undefined**, not zero.
+- **Affine invariance:** shifting either variable or multiplying by a positive constant ($a + bx$ with $b > 0$) leaves $r$ unchanged; reversing the sign of one variable flips the sign of $r$.
+- **Interpretation limits:** outliers and restricted predictor ranges can distort $r$ dramatically. Moreover, high correlation proves neither causation, nor measurement agreement, nor out-of-sample predictive accuracy.
+:::
+
+::::depth
+:::level[Intuitive]
+Rewrite each observation in z-score units: $z_{x,i} = (x_i - \bar{x})/s_x$ and $z_{y,i} = (y_i - \bar{y})/s_y$. When $x$ and $y$ rise together, most products $z_{x,i} z_{y,i}$ are positive, pushing their average toward $+1$; when one rises as the other drops, negative products dominate and pull $r$ toward $-1$.
+:::
+:::level[Rigorous]
+View the centered vectors $\mathbf{u} = (x_1 - \bar{x}, \dots, x_n - \bar{x})$ and $\mathbf{v} = (y_1 - \bar{y}, \dots, y_n - \bar{y})$ in $\mathbb{R}^n$. Sample correlation is the cosine of the angle between them:
+$$r = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|\,\|\mathbf{v}\|} = \cos\theta.$$
+Equality $|r| = 1$ holds if and only if $\mathbf{v}$ is a nonzero scalar multiple of $\mathbf{u}$, meaning every point lies on a single straight line with finite nonzero slope.
+:::
+::::
 
 ## Worked example
 
-::::example
-x=[1,2,3,4,5], y=[4,4,7,8,12] (ms).
+::::example[Computing and interpreting correlation for five load–latency pairs]
+For the five teaching pairs $x = [1, 2, 3, 4, 5]$ (load) and $y = [4, 4, 7, 8, 12]$ (latency in ms), compute $S_{xx}$, $S_{yy}$, $S_{xy}$, and $r$, and interpret the result.
 
 :::solution
-1. Means 3 and 7; Sxx=10 and Syy=44.
-2. Sxy=20, the sum of cross-deviations.
-3. $r=20/\sqrt{440}\approx0.953463$; strong positive linear association, not causation.
+1. Find the center of the cloud first: $\bar{x} = \dfrac{1+2+3+4+5}{5} = 3$ and $\bar{y} = \dfrac{4+4+7+8+12}{5} = 7$.
+2. Compute centered deviations: $x_i - \bar{x} = (-2, -1, 0, +1, +2)$ and $y_i - \bar{y} = (-3, -3, 0, +1, +5)$. Both deviation vectors sum to $0$, confirming our arithmetic.
+3. Sum the squared deviations to measure each variable's spread:
+   $$S_{xx} = (-2)^2 + (-1)^2 + 0^2 + 1^2 + 2^2 = 10, \qquad S_{yy} = (-3)^2 + (-3)^2 + 0^2 + 1^2 + 5^2 = 44.$$
+4. Sum the cross-products to capture how the two variables move together:
+   $$S_{xy} = (-2)(-3) + (-1)(-3) + (0)(0) + (1)(1) + (2)(5) = 6 + 3 + 0 + 1 + 10 = 20.$$
+5. Divide by $\sqrt{S_{xx} S_{yy}}$ to remove units:
+   $$r = \frac{20}{\sqrt{10 \times 44}} = \frac{20}{\sqrt{440}} \approx 0.9535.$$
+   This shows a strong positive linear association across the five observations, without proving that load causes latency (a confounder such as background traffic could raise both simultaneously).
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-For x=[−1,0,1] and y=x², correlation is zero though y is completely determined by x. Do not infer independence from zero r.
+:::pitfall[Mistaking zero correlation for independence, or strong correlation for causation]
+Take $x = [-1, 0, 1]$ and $y = x^2 = [1, 0, 1]$. Here $\bar{x} = 0$, so
+$$S_{xy} = (-1)(1 - \tfrac{2}{3}) + (0)(0 - \tfrac{2}{3}) + (1)(1 - \tfrac{2}{3}) = 0 \implies r = 0.$$
+Yet $y$ is completely determined by $x$—there is zero :term[independence]{id=independence}. Conversely, even $r = 0.95$ does not prove causation. Always inspect the scatterplot for curvature, clusters, and outliers before reading $r$.
 :::
 
 ## Check
 
 ```quiz
 id: "st7-l01-q1"
-prompt: "If Sxy=6, Sxx=4 and Syy=9, r?"
-explain: "$6/\\sqrt{36}=1$."
+prompt: "In a sample with $S_{xy} = 6$, $S_{xx} = 4$, and $S_{yy} = 9$, what is the sample Pearson correlation $r$?"
+explain: "Substituting directly gives $r = \\dfrac{6}{\\sqrt{4 \\times 9}} = \\dfrac{6}{\\sqrt{36}} = 1$, indicating an exact upward-sloping line."
 ```
 
 ```quiz
 id: "st7-l01-q2"
-prompt: "If all x values are equal, r is zero."
-explain: "Denominator is zero; r is undefined."
+prompt: "If every observed value of $x$ in a sample is identical, the Pearson correlation $r$ equals zero."
+explain: "Identical $x$ values make $S_{xx} = 0$, so the denominator vanishes and $r$ is undefined rather than zero."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing a negative correlation from centered sums]
 ```quiz
 id: "st7-l01-q3"
-prompt: "If Sxy=−12, Sxx=16 and Syy=25, r?"
-explain: "$-12/\\sqrt{400}=-0.6$."
+prompt: "A sample of pairs $(x_i, y_i)$ yields $S_{xy} = -12$, $S_{xx} = 16$, and $S_{yy} = 25$. What is the sample correlation $r$?"
+explain: "The denominator is $\\sqrt{16 \\times 25} = \\sqrt{400} = 20$, and keeping the negative sign in the numerator gives $r = \\dfrac{-12}{20} = -0.6$."
 ```
 
 :::hint
-Multiply Sxx and Syy.
+Multiply $S_{xx}$ and $S_{yy}$ first, then take the square root to form the denominator.
 :::
 :::hint
-Keep the numerator sign.
+Keep the minus sign on $S_{xy}$; the square root in the denominator is always positive.
 :::
 :::solution
-1. 16×25=400.
-2. Square root 20.
-3. −12/20=−0.6.
+1. Multiply the two sums of squares: $S_{xx} \cdot S_{yy} = 16 \times 25 = 400$.
+2. Take the square root: $\sqrt{400} = 20$.
+3. Divide the signed cross-product by $20$: $r = \dfrac{-12}{20} = -0.6$, a moderate negative linear association.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **What does r measure?** Standardized linear association.
-- **Constant variable?** r undefined.
-- **Does r imply causality?** No.
+- Inspect the scatterplot before computing $r$ so curvature, distinct clusters, and outliers never hide behind a single number.
+- Pearson's $r = S_{xy} / \sqrt{S_{xx} S_{yy}}$ is unitless, bounded in $[-1, 1]$, invariant to shifts and positive rescaling, and undefined whenever either variable is constant.
+- $r = 0$ rules out linear trend only (not dependence), and a large $|r|$ never establishes causation or predictive accuracy on its own.
 :::
 
 ```cards
-- {"id":"st7-l01-c1","q":"What does r measure?","a":"Standardized linear association."}
-- {"id":"st7-l01-c2","q":"Constant variable?","a":"r undefined."}
-- {"id":"st7-l01-c3","q":"Does r imply causality?","a":"No."}
+- id: "st7-l01-c1"
+  q: "Why does changing measurement units (for example, milliseconds to seconds) leave Pearson correlation $r$ unchanged?"
+  a: "Any positive scale factor $b > 0$ multiplies both the numerator ($S_{xy}$) and the denominator ($\\sqrt{S_{xx}S_{yy}}$) by $b$, canceling out cleanly."
+- id: "st7-l01-c2"
+  q: "When every observed $x_i$ takes the same value, $S_{xx} = 0$ and the sample correlation $r$ is {{undefined}}."
+- id: "st7-l01-c3"
+  q: "What is $r$ for the three points $(-1, 1)$, $(0, 0)$, and $(1, 1)$ on $y = x^2$, and what does that demonstrate?"
+  a: "$r = 0$ even though $y$ is an exact function of $x$, proving that zero correlation does not imply independence."
 ```
 
 @@@ lesson
@@ -278,72 +362,125 @@ requires: ["scatter-and-correlation"]
 @@@
 @@@ fa
 title: "رگرسیون خطی ساده"
-summary: "مدل میانگین شرطی و خط برازش را متمایز کن. شیب، عرض از مبدأ و مقدار برازش را تفسیر کن."
-objectives: ["مدل میانگین شرطی و خط برازش را متمایز کن.","شیب، عرض از مبدأ و مقدار برازش را تفسیر کن."]
+summary: "تفاوت مدل میانگین شرطی جامعه و خط برازش نمونه را بشناس، و شیب، عرض از مبدأ و مقدار برازش‌شده را دقیق تفسیر کن."
+objectives:
+  - "مدل جامعهٔ $Y_i = \\beta_0 + \\beta_1 x_i + \\varepsilon_i$ را از خط برازش نمونهٔ $\\hat{y}_i = b_0 + b_1 x_i$ متمایز کنی."
+  - "شیب $b_1$ و عرض از مبدأ $b_0$ را از روی $S_{xy}$، $S_{xx}$، $\\bar{x}$ و $\\bar{y}$ محاسبه و با واحد صحیح تفسیر کنی."
+  - "خطر برون‌یابی خارج از دامنهٔ داده و نامتقارن بودن رگرسیون $y$ روی $x$ در برابر $x$ روی $y$ را توضیح دهی."
 @@@
 ## پیش‌بینی
 
-اگر یک واحد بار بیشتر شود، مدل خطی چه تغییری در تأخیر متوسط پیش‌بینی می‌کند؟
+فرض کن در مدل خطیِ تأخیر بر حسب بار، شیب برابر $2\;\text{ms}$ به ازای هر واحد بار است و عرض از مبدأ برابر $1\;\text{ms}$ شده است. اگر بار صفر هیچ‌وقت در سیستم واقعی رخ ندهد، آیا عرض از مبدأ هنوز یک مقدار فیزیکی قابل مشاهده است؟
 
-:::predict
+:::predict[آیا عرض از مبدأ همیشه معنای فیزیکی مستقیم دارد؟]
 ```quiz
 id: "st7-l02-p1"
 type: "tf"
 answer: false
 tags: ["linear-regression"]
-prompt: "عرض از مبدأ همیشه یک مقدار فیزیکی قابل مشاهده است."
-explain: "x=0 ممکن است خارج از دامنه داده یا ناممکن باشد."
+prompt: "عرض از مبدأ در یک خط رگرسیون همیشه بیانگر یک مقدار فیزیکی قابل مشاهده در جهان واقعی است."
+explain: "عرض از مبدأ مقدار پیش‌بینی‌شده در $x = 0$ است؛ هرگاه صفر خارج از دامنهٔ مشاهده یا از نظر فیزیکی ناممکن باشد، این عدد فقط لنگر هندسی خط است."
 ```
 
 :::reveal
-x=0 ممکن است خارج از دامنه داده یا ناممکن باشد.
+همبستگی جهت و شدت خطی بودن را گفت، اما به ما **فرمول پیش‌بینی** نداد. :term[رگرسیون خطی]{id=linear-regression} یک خط صریح $\hat{y} = b_0 + b_1 x$ می‌سازد تا تغییر متوسط $y$ به ازای هر واحد تغییر $x$ را بخوانیم—مشروط بر آنکه یادمان بماند $b_0$ فقط در صورتی تفسیر عملی دارد که $x = 0$ درون دامنهٔ معنادار مسئله باشد.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-خط برازش y=1+2x در دامنه داده ۱ تا ۵؛ شیب ۲ ms به ازای واحد بار.
+:::intuition[شهود]
+خط رگرسیون مثل تیری است که از میان ابر نقاط می‌گذرد و توازن عمودی آن‌ها را نگه می‌دارد؛ به همین دلیل همیشه دقیقاً از مرکز ثقل داده‌ها یعنی $(\bar{x}, \bar{y}) = (3, 7)$ عبور می‌کند. در نمودار تعاملی زیر، اسلایدرهای عرض از مبدأ و شیب را تکان بده و ببین خط پیشنهادی تو در مقایسه با خط برازش $\hat{y} = 1 + 2x$ چطور از کنار پنج نقطهٔ آموزشی می‌گذرد.
 :::
 
 :::stage
 ```widget plot
 id: "st7-l02-s1"
-fns: ["1+2*x"]
-x: [1,5]
-y: [0,13]
-caption: "خط برازش y=1+2x در دامنه داده ۱ تا ۵؛ شیب ۲ ms به ازای واحد بار."
-alt: "خط برازش y=1+2x در دامنه داده ۱ تا ۵؛ شیب ۲ ms به ازای واحد بار."
+fns:
+  - { f: "b0 + b1*x", label: "خط پیشنهادی" }
+  - { f: "1 + 2*x", label: "خط OLS (1 + 2x)" }
+params:
+  b0: [-2, 4, 0.5, 1]
+  b1: [0, 4, 0.5, 2]
+labels:
+  b0: "عرض از مبدأ b0"
+  b1: "شیب b1"
+x: [0.5, 5.5]
+y: [0, 14]
+points:
+  - [1, 4, "(1,4)"]
+  - [2, 4, "(2,4)"]
+  - [3, 7, "(3,7)"]
+  - [4, 8, "(4,8)"]
+  - [5, 12, "(5,12)"]
+caption: "اسلایدرهای $b_0$ و $b_1$ را تغییر بده و ببین چطور با تنظیم $b_0 = 1$ و $b_1 = 2$ خط پیشنهادی دقیقاً روی خط بهینهٔ OLS می‌نشیند و از مرکز $(3, 7)$ می‌گذرد."
+alt: "نمودار دو خط روی بازه x از ۰.۵ تا ۵.۵ همراه با پنج نقطه مشخص‌شده (1,4)، (2,4)، (3,7)، (4,8) و (5,12) و دو اسلایدر برای تنظیم شیب و عرض از مبدأ."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-مدل ساده $Y_i=\beta_0+\beta_1 x_i+\varepsilon_i$ با $E[\varepsilon_i\mid x_i]=0$، میانگین شرطی را خطی فرض می‌کند. βها پارامتر ناشناخته‌اند؛ $\hat y_i=b_0+b_1x_i$ خط برازش است. وقتی $S_{xx}>0$، ضرایب OLS با عرض از مبدأ:
+:::definition[مدل جامعه در برابر خط برازش :term[رگرسیون خطی]{id=linear-regression}]
+در مدل رگرسیون خطی ساده برای جامعه فرض می‌کنیم :term[امید ریاضی]{id=expected-value} شرطیِ پاسخ به‌صورت خطی به $x$ وابسته است:
 
-$$b_1=S_{xy}/S_{xx},\qquad b_0=\bar y-b_1\bar x.$$
+$$Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i, \qquad E[\varepsilon_i \mid x_i] = 0 \implies E[Y_i \mid x_i] = \beta_0 + \beta_1 x_i.$$
 
-شیب تغییر میانگین برازش‌شده y به ازای یک واحد x است، نه الزاماً اثر علّی مداخله. عرض از مبدأ پیش‌بینی x=0 است؛ اگر صفر خارج از دامنه باشد تفسیر عملی محدود است. خط از $(\bar x,\bar y)$ می‌گذرد. خط توصیفی بدون فرض نرمال هم قابل محاسبه است؛ برای استنباط و پیش‌بینی قابل تعمیم، فرض‌های اضافه لازم‌اند. برون‌یابی در خارج دامنه آموزش ممکن است به شدت نامعتبر باشد.
+اینجا $\beta_0$ و $\beta_1$ پارامترهای ناشناختهٔ جامعه هستند و $\varepsilon_i$ نوسان تصادفی مشاهدهٔ $i$-ام حول میانگین شرطی است. از روی داده‌های نمونه، **خط برازش** (:en[fitted line]) را به شکل زیر می‌سازیم:
+
+$$\hat{y}_i = b_0 + b_1 x_i.$$
+
+هرگاه $S_{xx} > 0$ باشد، ضرایب کمترین مربعات (:en[OLS]) برای مدل دارای عرض از مبدأ یکتا هستند و برابرند با:
+
+$$b_1 = \frac{S_{xy}}{S_{xx}}, \qquad b_0 = \bar{y} - b_1 \bar{x}.$$
 :::
+
+:::definition[تفسیر :term[شیب رگرسیون]{id=regression-slope}، :term[عرض از مبدأ رگرسیون]{id=regression-intercept} و برون‌یابی]
+- **شیب ($b_1$):** تغییر میانگین برازش‌شدهٔ $y$ به ازای افزایش یک واحد در $x$. واحد آن «واحد $y$ تقسیم بر واحد $x$» است. در داده‌های مشاهده‌ای، شیب یک مقایسهٔ توصیفی بین واحدهایی با $x$ متفاوت است و لزوماً اثر علّی مداخله را نمی‌رساند.
+- **عرض از مبدأ ($b_0$):** مقدار پیش‌بینی‌شدهٔ $\hat{y}$ در $x = 0$. اگر $x = 0$ بیرون از دامنهٔ داده‌ها یا غیرممکن باشد (مثل قد صفر یا بار صفر در سامانه‌ای با حداقل بار)، از تفسیر فیزیکی $b_0$ خودداری کن.
+- **عبور از نقطهٔ میانگین‌ها:** با جایگذاری $x = \bar{x}$ در $\hat{y} = (\bar{y} - b_1 \bar{x}) + b_1 x$ دقیقاً $\hat{y} = \bar{y}$ به دست می‌آید؛ پس خط برازش همیشه از $(\bar{x}, \bar{y})$ می‌گذرد.
+- **برون‌یابی (:en[extrapolation]):** به کار بردن خط برای مقادیر $x$ خارج از دامنهٔ مشاهده‌شده بسیار پرخطر است، زیرا رابطه ممکن است بیرون از این بازه خمیده شود یا به اشباع برسد.
+:::
+
+```derive
+id: "st7-l02-d1"
+steps:
+  - tex: "b_1 = \\frac{S_{xy}}{S_{xx}} = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2}"
+    note: "تعریف شیب OLS از نسبت هم‌تغییری به پراکندگی پیش‌بین"
+  - tex: "b_1 = \\frac{S_{xy}}{\\sqrt{S_{xx} S_{yy}}} \\cdot \\frac{\\sqrt{S_{yy}}}{\\sqrt{S_{xx}}} = r \\cdot \\frac{s_y}{s_x}"
+    note: "پیوند مستقیم شیب رگرسیون با همبستگی پیرسون و نسبت انحراف معیارها"
+  - tex: "b_0 = \\bar{y} - b_1 \\bar{x} \\implies \\hat{y}(\\bar{x}) = b_0 + b_1 \\bar{x} = \\hl{\\bar{y}}"
+    note: "عرض از مبدأ طوری تنظیم می‌شود که خط دقیقاً از نقطهٔ میانگین‌ها بگذرد"
+```
+
+::::depth
+:::level[شهودی]
+رابطهٔ $b_1 = r \dfrac{s_y}{s_x}$ یک نکتهٔ ظریف را آشکار می‌کند: وقتی $x$ یک انحراف معیار بالاتر از میانگین است ($z_x = 1$)، پیش‌بینی خط رگرسیون برای $y$ فقط $r$ انحراف معیار بالاتر از $\bar{y}$ است ($z_{\hat{y}} = r$). چون معمولاً $|r| < 1$ است، پیش‌بینی نسبت به $x$ به سمت میانگین کشیده می‌شود—پدیده‌ای که در آمار به آن «رگرسیون به سمت میانگین» (:en[regression toward the mean]) می‌گویند.
+:::
+:::level[دقیق]
+محاسبهٔ خط توصیفی $\hat{y} = b_0 + b_1 x$ هیچ نیازی به فرض نرمال بودن داده‌ها یا خطاها ندارد و صرفاً شرط $S_{xx} > 0$ کافی است. اما برای آنکه $b_1$ برآوردگر نااریبِ شیب جامعه $\beta_1$ باشد و بتوانیم بازهٔ اطمینان یا آزمون فرض معتبر بسازیم، باید فرض‌های مدل میانگین شرطی ($E[\varepsilon_i \mid x_i] = 0$) و ساختار واریانس و استقلال خطاها بررسی شوند.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-از جدول درس قبل Sxy=20، Sxx=10، میانگین‌ها ۳ و ۷.
+::::example[ساخت خط برازش و تفسیر یک مشاهده]
+با استفاده از مقادیر مثال درس قبل ($S_{xy} = 20$، $S_{xx} = 10$، $\bar{x} = 3$ و $\bar{y} = 7$)، خط رگرسیون ساده را به دست بیاور و مقدار برازش‌شده را در $x = 4$ با مشاهدهٔ واقعی $y = 8\;\text{ms}$ مقایسه کن.
 
 :::solution
-1. $b_1=20/10=2$.
-2. $b_0=7-2(3)=1$.
-3. در x=4، مقدار برازش ۹ ms؛ مشاهده ۸ ms و اختلاف مشاهده از برازش −۱ است.
+1. نخست شیب را با تقسیم هم‌تغییری بر پراکندگی $x$ حساب می‌کنیم:
+   $$b_1 = \frac{S_{xy}}{S_{xx}} = \frac{20}{10} = 2\;\text{ms per load unit}.$$
+   یعنی در این پنج نقطه، هر واحد افزایش بار به‌طور میانگین با $2\;\text{ms}$ تأخیر بیشتر همراه است.
+2. اکنون عرض از مبدأ را طوری حساب می‌کنیم که خط از مرکز داده‌ها $(3, 7)$ بگذرد:
+   $$b_0 = \bar{y} - b_1 \bar{x} = 7 - 2(3) = 1\;\text{ms}.$$
+   بنابراین معادلهٔ خط برازش برابر $\hat{y} = 1 + 2x$ است (از آنجا که $x = 0$ بیرون از دامنهٔ مشاهدهٔ $[1, 5]$ قرار دارد، $b_0 = 1$ را با احتیاط تفسیر می‌کنیم).
+3. در بار $x = 4$، مقدار برازش‌شده برابر $\hat{y} = 1 + 2(4) = 9\;\text{ms}$ است. مشاهدهٔ واقعی در این نقطه $y = 8\;\text{ms}$ بوده؛ پس اختلاف مشاهده منهای برازش برابر $8 - 9 = -1\;\text{ms}$ است (مدل در این نقطه $1\;\text{ms}$ بیشتر از واقع پیش‌بینی کرده است).
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-رگرسیون y روی x با معکوس کردن رگرسیون x روی y یکسان نیست؛ هدف و واحد پاسخ مشخص است. شیب به واحدها حساس است.
+:::pitfall[جابه‌جا کردن جای $x$ و $y$ در معادلهٔ رگرسیون]
+رگرسیون $y$ روی $x$ با حل کردن معادلهٔ همان خط بر حسب $x$ یکسان نیست! وقتی $y$ را روی $x$ برازش می‌کنی شیب برابر $b_{y|x} = r \dfrac{s_y}{s_x}$ است، اما وقتی $x$ را روی $y$ برازش می‌کنی شیب برابر $b_{x|y} = r \dfrac{s_x}{s_y}$ می‌شود. حاصل‌ضرب این دو شیب برابر $r^2$ است نه $1$—پس تنها زمانی دو خط بر هم منطبق‌اند که $|r| = 1$ باشد. علاوه بر این، شیب به واحد اندازه‌گیری حساس است و با تغییر واحد $y$ یا $x$ مقیاسش عوض می‌شود.
 :::
 
 ## سنجش
@@ -354,8 +491,8 @@ type: "numeric"
 answer: 7
 tol: 0.000001
 tags: ["linear-regression"]
-prompt: "برای ŷ=1+2x، مقدار برازش در x=3؟"
-explain: "$1+2(3)=7$."
+prompt: "اگر معادلهٔ خط برازش رگرسیون $\\hat{y} = 1 + 2x$ باشد، مقدار برازش‌شده در $x = 3$ برابر چه عددی است؟"
+explain: "با جایگذاری $x = 3$ در معادلهٔ خط داریم: $\\hat{y} = 1 + 2(3) = 7$ که دقیقاً همان $\\bar{y}$ نمونه است."
 ```
 
 ```quiz
@@ -363,164 +500,222 @@ id: "st7-l02-q2"
 type: "mcq"
 answer: 0
 tags: ["linear-regression"]
-prompt: "واحد شیب وقتی y میلی‌ثانیه و x درصد بار است؟"
-choices: ["میلی‌ثانیه بر واحد درصد","میلی‌ثانیه مربع","بدون واحد"]
-explain: "شیب تغییر y تقسیم بر تغییر x است."
+prompt: "اگر متغیر پاسخ $y$ بر حسب «میلی‌ثانیه» و متغیر پیش‌بین $x$ بر حسب «درصد بار» اندازه گرفته شوند، واحد شیب رگرسیون $b_1$ چیست؟"
+choices: ["میلی‌ثانیه بر واحد درصد", "میلی‌ثانیه مربع", "بدون واحد"]
+explain: "شیب برابر نسبت تغییر $y$ به تغییر $x$ است؛ بنابراین واحد آن «واحد $y$ تقسیم بر واحد $x$» یعنی میلی‌ثانیه به ازای هر واحد درصد بار خواهد بود."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[به دست آوردن عرض از مبدأ از مجموع انحراف‌ها و میانگین‌ها]
 ```quiz
 id: "st7-l02-q3"
 type: "numeric"
 answer: 2
 tol: 0.000001
 tags: ["linear-regression"]
-prompt: "اگر Sxy=15، Sxx=5، x̄=2 و ȳ=8، عرض از مبدأ؟"
-explain: "$8-(15/5)2=2$."
+prompt: "در یک نمونه $S_{xy} = 15$، $S_{xx} = 5$، $\\bar{x} = 2$ و $\\bar{y} = 8$ است. عرض از مبدأ خط رگرسیون ($b_0$) چقدر می‌شود؟"
+explain: "ابتدا شیب برابر $b_1 = \\dfrac{15}{5} = 3$ است و سپس با فرمول عبور از میانگین‌ها داریم: $b_0 = 8 - 3(2) = 2$."
 ```
 
 :::hint
-شیب را از نسبت مجموع‌ها حساب کن.
+پیش از محاسبهٔ عرض از مبدأ، باید شیب $b_1 = S_{xy} / S_{xx}$ را به دست بیاوری.
 :::
 :::hint
-از نقطه میانگین‌ها استفاده کن.
+چون خط برازش از نقطهٔ $(\bar{x}, \bar{y})$ می‌گذرد، از رابطهٔ $b_0 = \bar{y} - b_1 \bar{x}$ استفاده کن.
 :::
 :::solution
-1. شیب ۳.
-2. عرض از مبدأ ۸−۳×۲.
-3. نتیجه ۲.
+1. شیب خط رگرسیون را حساب می‌کنیم: $b_1 = \dfrac{S_{xy}}{S_{xx}} = \dfrac{15}{5} = 3$.
+2. مقدار شیب و میانگین‌ها را در فرمول عرض از مبدأ می‌گذاریم: $b_0 = 8 - 3 \times 2$.
+3. حاصل نهایی برابر $b_0 = 2$ می‌شود؛ پس خط برازش $\hat{y} = 2 + 3x$ است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **شیب OLS؟** Sxy/Sxx.
-- **عرض از مبدأ؟** ȳ−b1 x̄.
-- **برون‌یابی؟** پیش‌بینی خارج دامنه؛ نیازمند احتیاط.
+- مدل جامعه $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$ یک فرض دربارهٔ میانگین شرطی است، در حالی که خط برازش $\hat{y}_i = b_0 + b_1 x_i$ برآوردی از روی دادهٔ نمونه است.
+- شیب $b_1 = S_{xy}/S_{xx} = r(s_y/s_x)$ تغییر میانگین برازش‌شدهٔ $y$ به ازای یک واحد تغییر $x$ را با واحدهای واقعی بیان می‌کند و همیشه همراه با $b_0 = \bar{y} - b_1 \bar{x}$ از نقطهٔ $(\bar{x}, \bar{y})$ می‌گذرد.
+- رگرسیون $y$ روی $x$ با معکوس کردن رگرسیون $x$ روی $y$ یکسان نیست، و برون‌یابی خارج از دامنهٔ مشاهده‌شده می‌تواند به پیش‌بینی‌های به‌شدت نادرست بینجامد.
 :::
 
 ```cards
-- {"id":"st7-l02-c1","kind":"why","q":"شیب OLS؟","a":"Sxy/Sxx."}
-- {"id":"st7-l02-c2","kind":"apply","q":"عرض از مبدأ؟","a":"ȳ−b1 x̄."}
-- {"id":"st7-l02-c3","kind":"apply","q":"برون‌یابی؟","a":"پیش‌بینی خارج دامنه؛ نیازمند احتیاط."}
+- id: "st7-l02-c1"
+  kind: "why"
+  q: "چرا خط برازش کمترین مربعات با عرض از مبدأ همیشه از نقطهٔ $(\\bar{x}, \\bar{y})$ می‌گذرد؟"
+  a: "چون عرض از مبدأ دقیقاً به صورت $b_0 = \\bar{y} - b_1 \\bar{x}$ تعریف می‌شود؛ با قرار دادن $x = \\bar{x}$ مقدار برازش‌شده دقیقاً $\\bar{y}$ می‌شود."
+- id: "st7-l02-c2"
+  kind: "cloze"
+  q: "رابطهٔ میان شیب رگرسیون ساده $b_1$ و همبستگی پیرسون $r$ برابر {{$b_1 = r \\cdot s_y / s_x$}} است."
+- id: "st7-l02-c3"
+  kind: "apply"
+  q: "چرا نباید عرض از مبدأ را در مدلی که $x$ تنها بین $50$ تا $100$ مشاهده شده، بدون بررسی به‌عنوان مقدار واقعی در $x = 0$ گزارش کرد؟"
+  a: "زیرا $x = 0$ دور از دامنهٔ داده است (برون‌یابی) و ممکن است رابطهٔ خطی بیرون از بازهٔ مشاهده‌شده برقرار نباشد یا $x = 0$ از نظر فیزیکی بی‌معنا باشد."
 ```
 
 @@@ en
 title: "Simple linear regression"
-summary: "Distinguish conditional-mean model and fitted line. Interpret slope, intercept and fitted values."
-objectives: ["Distinguish conditional-mean model and fitted line.","Interpret slope, intercept and fitted values."]
+summary: "Separate the conditional-mean population model from the fitted sample line, and interpret slope, intercept, and fitted values accurately."
+objectives:
+  - "Distinguish the population model $Y_i = \\beta_0 + \\beta_1 x_i + \\varepsilon_i$ from the fitted sample line $\\hat{y}_i = b_0 + b_1 x_i$."
+  - "Compute $b_1$ and $b_0$ from $S_{xy}$, $S_{xx}$, $\\bar{x}$, and $\\bar{y}$ and interpret them with proper units."
+  - "Explain the risks of extrapolation and why regressing $y$ on $x$ is not the inverse of regressing $x$ on $y$."
 @@@
 ## Predict
 
-If load increases by one unit, what change in average latency does a linear model predict?
+Suppose a fitted latency-versus-load line has slope $2\;\text{ms}$ per load unit and intercept $1\;\text{ms}$. If zero load never occurs in the real system, does the intercept still represent an observable physical quantity?
 
-:::predict
+:::predict[Is the intercept always physically observable?]
 ```quiz
 id: "st7-l02-p1"
-prompt: "The intercept always represents a physically observable value."
-explain: "x=0 may be outside the data range or impossible."
+prompt: "The intercept of a regression line always represents a physically observable quantity in the real world."
+explain: "The intercept is the fitted value at $x = 0$; whenever zero lies outside the observed range or is physically impossible, it acts only as an algebraic anchor."
 ```
 
 :::reveal
-x=0 may be outside the data range or impossible.
+Correlation told us direction and linear tightness, but never gave a **prediction rule**. :term[Linear regression]{id=linear-regression} produces an explicit line $\hat{y} = b_0 + b_1 x$ so we can read off how average $y$ shifts per unit of $x$—provided we remember that $b_0$ carries direct practical meaning only when $x = 0$ lies inside a sensible domain.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Fitted line y=1+2x within observed range 1–5; slope 2 ms per load unit.
+:::intuition[Intuition]
+Think of the fitted line as a balance beam passing through the point cloud: it always pivots right through the centroid $(\bar{x}, \bar{y}) = (3, 7)$. In the interactive plot below, adjust the candidate intercept and slope sliders and compare your line against the optimal fit $\hat{y} = 1 + 2x$ across the five training points.
 :::
 
 :::stage
 ```widget plot
 id: "st7-l02-s1"
-caption: "Fitted line y=1+2x within observed range 1–5; slope 2 ms per load unit."
-alt: "Fitted line y=1+2x within observed range 1–5; slope 2 ms per load unit."
+fns:
+  - { label: "Candidate line" }
+  - { label: "OLS line (1 + 2x)" }
+labels:
+  b0: "Intercept b0"
+  b1: "Slope b1"
+caption: "Move the $b_0$ and $b_1$ sliders to see how setting $b_0 = 1$ and $b_1 = 2$ aligns your candidate line with the OLS fit passing through $(3, 7)$."
+alt: "Plot of two lines over x from 0.5 to 5.5 with five marked points (1,4), (2,4), (3,7), (4,8), and (5,12), plus sliders for slope and intercept."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-Simple model $Y_i=\beta_0+\beta_1x_i+\varepsilon_i$ with $E[\varepsilon_i\mid x_i]=0$ assumes a linear conditional mean. β values are unknown parameters; $\hat y_i=b_0+b_1x_i$ is the fitted line. For $S_{xx}>0$, OLS with intercept gives:
+:::definition[Population model versus fitted :term[linear regression]{id=linear-regression} line]
+The simple linear regression model posits that the conditional :term[expected value]{id=expected-value} of the response varies linearly with $x$:
 
-$$b_1=S_{xy}/S_{xx},\qquad b_0=\bar y-b_1\bar x.$$
+$$Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i, \qquad E[\varepsilon_i \mid x_i] = 0 \implies E[Y_i \mid x_i] = \beta_0 + \beta_1 x_i.$$
 
-Slope is fitted mean change in y per unit x, not necessarily causal intervention effect. Intercept is prediction at x=0, with limited practical interpretation outside observed range. The line passes through $(\bar x,\bar y)$. A descriptive line can be computed without normality; generalizable inference and prediction require additional assumptions. Extrapolation beyond training range can be severely invalid.
+Here $\beta_0$ and $\beta_1$ are unknown population parameters and $\varepsilon_i$ is the unobserved random deviation around the conditional mean. From a sample, we compute the **fitted line**:
+
+$$\hat{y}_i = b_0 + b_1 x_i.$$
+
+Whenever $S_{xx} > 0$, the ordinary least-squares (OLS) coefficients with an intercept are uniquely given by:
+
+$$b_1 = \frac{S_{xy}}{S_{xx}}, \qquad b_0 = \bar{y} - b_1 \bar{x}.$$
 :::
+
+:::definition[Interpreting :term[regression slope]{id=regression-slope}, :term[regression intercept]{id=regression-intercept}, and extrapolation]
+- **Slope ($b_1$):** change in fitted mean $y$ per one-unit increase in $x$, measured in units of $y$ per unit of $x$. In observational data, $b_1$ compares units at different $x$ levels and does not automatically represent a causal intervention effect.
+- **Intercept ($b_0$):** fitted value $\hat{y}$ at $x = 0$. When $x = 0$ falls far outside the observed range or is impossible, treat $b_0$ strictly as a mathematical anchor rather than a physical prediction.
+- **Passing through $(\bar{x}, \bar{y})$:** substituting $x = \bar{x}$ into $\hat{y} = (\bar{y} - b_1 \bar{x}) + b_1 x$ yields $\hat{y} = \bar{y}$, so the line always intersects the sample centroid.
+- **Extrapolation:** evaluating the line beyond the observed range of $x$ is risky because relationships can bend, saturate, or break down outside training data.
+:::
+
+```derive
+id: "st7-l02-d1"
+steps:
+  - tex: "b_1 = \\frac{S_{xy}}{S_{xx}} = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2}"
+    note: "OLS slope as the ratio of cross-deviations to predictor spread"
+  - tex: "b_1 = \\frac{S_{xy}}{\\sqrt{S_{xx} S_{yy}}} \\cdot \\frac{\\sqrt{S_{yy}}}{\\sqrt{S_{xx}}} = r \\cdot \\frac{s_y}{s_x}"
+    note: "Direct link linking regression slope to Pearson correlation and SD ratio"
+  - tex: "b_0 = \\bar{y} - b_1 \\bar{x} \\implies \\hat{y}(\\bar{x}) = b_0 + b_1 \\bar{x} = \\hl{\\bar{y}}"
+    note: "Choosing the intercept forces the fitted line through the mean point"
+```
+
+::::depth
+:::level[Intuitive]
+The identity $b_1 = r \dfrac{s_y}{s_x}$ reveals a classic pattern: an observation one standard deviation above $\bar{x}$ ($z_x = 1$) is predicted to sit only $r$ standard deviations above $\bar{y}$ ($z_{\hat{y}} = r$). Because $|r| < 1$ in noisy data, predictions shrink closer to the mean—a phenomenon known as **regression toward the mean**.
+:::
+:::level[Rigorous]
+Computing the descriptive line $\hat{y} = b_0 + b_1 x$ requires only $S_{xx} > 0$—no normality assumption is needed. Unbiased estimation of $\beta_1$, valid standard errors, and generalizable inference, however, rely on conditional-mean linearity ($E[\varepsilon_i \mid x_i] = 0$) along with error independence and variance assumptions examined later in this chapter.
+:::
+::::
 
 ## Worked example
 
-::::example
-From previous table, Sxy=20, Sxx=10, means 3 and 7.
+::::example[Fitting the line and comparing a fitted value to an observation]
+Using the previous lesson's five-point summaries ($S_{xy} = 20$, $S_{xx} = 10$, $\bar{x} = 3$, $\bar{y} = 7$), compute the fitted regression line and compare its prediction at $x = 4$ with the observed latency $y = 8\;\text{ms}$.
 
 :::solution
-1. $b_1=20/10=2$.
-2. $b_0=7-2(3)=1$.
-3. At x=4 fitted value is 9 ms; observed 8 ms, so observed minus fitted is −1.
+1. Divide cross-deviations by predictor spread to get the slope:
+   $$b_1 = \frac{S_{xy}}{S_{xx}} = \frac{20}{10} = 2\;\text{ms per load unit}.$$
+   Across these five runs, each additional load unit corresponds on average to $2\;\text{ms}$ higher latency.
+2. Anchor the intercept so the line passes through $(3, 7)$:
+   $$b_0 = \bar{y} - b_1 \bar{x} = 7 - 2(3) = 1\;\text{ms}.$$
+   The fitted line is $\hat{y} = 1 + 2x$ (because $x = 0$ lies outside $[1, 5]$, avoid over-interpreting $b_0 = 1$ physically).
+3. At $x = 4$, the fitted value is $\hat{y} = 1 + 2(4) = 9\;\text{ms}$. The observed latency is $8\;\text{ms}$, so observed minus fitted equals $8 - 9 = -1\;\text{ms}$ (the line sits $1\;\text{ms}$ above the observation).
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Regressing y on x is not the inverse of regressing x on y; response and target matter. Slope depends on units.
+:::pitfall[Reversing $x$ and $y$ by algebraically inverting the fitted line]
+Regressing $y$ on $x$ does not yield the algebraic inverse of regressing $x$ on $y$. Regressing $y$ on $x$ minimizes vertical errors and produces slope $b_{y|x} = r \dfrac{s_y}{s_x}$; regressing $x$ on $y$ minimizes horizontal errors with slope $b_{x|y} = r \dfrac{s_x}{s_y}$. Their product is $r^2$, not $1$, so the two lines coincide only when $|r| = 1$. Remember also that slope depends on measurement units.
 :::
 
 ## Check
 
 ```quiz
 id: "st7-l02-q1"
-prompt: "For ŷ=1+2x, fitted value at x=3?"
-explain: "$1+2(3)=7$."
+prompt: "Given the fitted regression line $\\hat{y} = 1 + 2x$, what is the fitted value at $x = 3$?"
+explain: "Evaluating at $x = 3$ gives $\\hat{y} = 1 + 2(3) = 7$, matching the sample mean $\\bar{y}$."
 ```
 
 ```quiz
 id: "st7-l02-q2"
-prompt: "Slope units if y is milliseconds and x is load percentage points?"
-choices: ["ms per percentage point","ms squared","Unitless"]
-explain: "Slope is change in y per change in x."
+prompt: "If response $y$ is measured in milliseconds and predictor $x$ in load percentage points, what are the units of the slope $b_1$?"
+choices: ["ms per percentage point", "ms squared", "Unitless"]
+explain: "Slope equals change in $y$ divided by change in $x$, so its units are milliseconds per load percentage point."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Finding the intercept from centered sums and means]
 ```quiz
 id: "st7-l02-q3"
-prompt: "If Sxy=15, Sxx=5, x̄=2 and ȳ=8, intercept?"
-explain: "$8-(15/5)2=2$."
+prompt: "In a sample with $S_{xy} = 15$, $S_{xx} = 5$, $\\bar{x} = 2$, and $\\bar{y} = 8$, what is the regression intercept $b_0$?"
+explain: "First find the slope $b_1 = \\dfrac{15}{5} = 3$, then apply $b_0 = \\bar{y} - b_1 \\bar{x} = 8 - 3(2) = 2$."
 ```
 
 :::hint
-Compute slope from sums.
+Compute the slope $b_1 = S_{xy} / S_{xx}$ before solving for the intercept.
 :::
 :::hint
-Use the mean point.
+Use the fact that the fitted line passes through $(\bar{x}, \bar{y})$, so $b_0 = \bar{y} - b_1 \bar{x}$.
 :::
 :::solution
-1. Slope 3.
-2. Intercept 8−3×2.
-3. Result 2.
+1. Compute the slope: $b_1 = \dfrac{S_{xy}}{S_{xx}} = \dfrac{15}{5} = 3$.
+2. Substitute into the intercept formula: $b_0 = 8 - 3 \times 2$.
+3. The intercept is $b_0 = 2$, giving the fitted line $\hat{y} = 2 + 3x$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **OLS slope?** Sxy/Sxx.
-- **Intercept?** ȳ−b1 x̄.
-- **Extrapolation?** Prediction outside range; caution needed.
+- The population equation $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$ describes an unknown conditional-mean model; $\hat{y}_i = b_0 + b_1 x_i$ is the line fitted from sample data.
+- Slope $b_1 = S_{xy}/S_{xx} = r(s_y/s_x)$ gives fitted mean change in $y$ per unit $x$ in real units, and $b_0 = \bar{y} - b_1 \bar{x}$ anchors the line at $(\bar{x}, \bar{y})$.
+- Regressing $y$ on $x$ differs from regressing $x$ on $y$, and extrapolating beyond the observed $x$ range risks serious error.
 :::
 
 ```cards
-- {"id":"st7-l02-c1","q":"OLS slope?","a":"Sxy/Sxx."}
-- {"id":"st7-l02-c2","q":"Intercept?","a":"ȳ−b1 x̄."}
-- {"id":"st7-l02-c3","q":"Extrapolation?","a":"Prediction outside range; caution needed."}
+- id: "st7-l02-c1"
+  q: "Why does an OLS regression line with an intercept always pass through $(\\bar{x}, \\bar{y})$?"
+  a: "Because the intercept is defined as $b_0 = \\bar{y} - b_1 \\bar{x}$, substituting $x = \\bar{x}$ automatically gives $\\hat{y} = \\bar{y}$."
+- id: "st7-l02-c2"
+  q: "In simple linear regression, the slope $b_1$ is linked to Pearson correlation $r$ by the formula {{$b_1 = r \\cdot s_y / s_x$}}."
+- id: "st7-l02-c3"
+  q: "Why should you hesitate to give $b_0$ a physical interpretation when $x$ was observed only between $50$ and $100$?"
+  a: "Evaluating at $x = 0$ is heavy extrapolation outside the observed data range, where linearity may fail or $x = 0$ may be physically meaningless."
 ```
 
 @@@ lesson
@@ -533,72 +728,135 @@ requires: ["simple-linear-regression"]
 @@@
 @@@ fa
 title: "کمترین مربعات و باقیمانده‌ها"
-summary: "تابع هدف OLS و معادلات نرمال را توضیح بده. SSE، R² و پراکندگی باقیمانده را محاسبه کن."
-objectives: ["تابع هدف OLS و معادلات نرمال را توضیح بده.","SSE، R² و پراکندگی باقیمانده را محاسبه کن."]
+summary: "تابع هدف کمترین مربعات و معادلات نرمال را استخراج کن، و $\\text{SSE}$، $R^2$ و خطای استاندارد باقیمانده را محاسبه و تفسیر کن."
+objectives:
+  - "دلیل کمینه‌سازی مجموع مربعات باقیمانده‌ها را توضیح دهی و معادلات نرمال OLS را به دست بیاوری."
+  - "باقیمانده‌ها، $\\text{SSE}$، $\\text{SST}$، ضریب تعیین $R^2$ و خطای استاندارد باقیمانده $s_e$ را حساب کنی."
+  - "حدود و مرزهای تفسیر $R^2$ و تفاوت مخرج $s_e$ با $\\text{RMSE}$ درون‌نمونه را بیان کنی."
 @@@
 ## پیش‌بینی
 
-چرا باقیمانده‌های مثبت و منفی را مستقیم جمع نمی‌کنیم تا خط خوب را پیدا کنیم؟
+می‌خواهیم بهترین خط را از میان نقاط بگذرانیم و خطاها را کوچک کنیم. چرا به‌جای مربع کردن باقیمانده‌ها، کافی نیست مجموع سادهٔ باقیمانده‌های مثبت و منفی را نزدیک صفر کنیم؟
 
-:::predict
+:::predict[آیا صفر شدن جمع باقیمانده‌ها نشانهٔ بی‌خطا بودن مدل است؟]
 ```quiz
 id: "st7-l03-p1"
 type: "tf"
 answer: false
 tags: ["ordinary-least-squares"]
-prompt: "جمع باقیمانده‌های برازش OLS با عرض از مبدأ تقریباً صفر است؛ پس مدل بی‌خطاست."
-explain: "خطاهای مثبت و منفی می‌توانند خنثی شوند."
+prompt: "اگر مجموع باقیمانده‌های یک خط برازش OLS با عرض از مبدأ تقریباً صفر باشد، پس مدل روی داده‌ها هیچ خطایی ندارد."
+explain: "باقیمانده‌های مثبت و منفی بزرگ می‌توانند همدیگر را خنثی کنند و مجموع صفر بسازند، حتی وقتی خط از تک‌تک نقاط بسیار دور است."
 ```
 
 :::reveal
-خطاهای مثبت و منفی می‌توانند خنثی شوند.
+در رگرسیون با عرض از مبدأ، حتی یک خط افقیِ ساده از میانگین ($\hat{y} = \bar{y}$) هم جمع باقیمانده‌اش دقیقاً صفر است! چون خطاهای $+100$ و $-100$ یکدیگر را خنثی می‌کنند. برای اندازه‌گیری واقعیِ خطا، باید جهتِ علامت را از بین ببریم؛ روش :term[کمترین مربعات معمولی]{id=ordinary-least-squares} با مربع کردن هر :term[باقیمانده]{id=residual}، هم علامت‌ها را مثبت می‌کند و هم خطاهای بزرگ‌تر را شدیدتر جریمه می‌کند.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-برای داده مثال، پس از انتخاب بهترین عرض از مبدأ برای هر شیب x، SSE=4+10(x−2)²؛ کمینه در شیب ۲ است.
+:::intuition[شهود]
+برای پنج نقطهٔ آموزشی ما، به ازای هر شیب پیشنهادی $b_1$ اگر بهترین عرض از مبدأ ($b_0 = \bar{y} - b_1 \bar{x}$) را انتخاب کنیم، مجموع مربعات باقیمانده‌ها به صورت سهمیِ روبه‌بالای $\text{SSE}(b_1) = 4 + 10(b_1 - 2)^2$ در می‌آید. چون ضریب مجذور مثبت است، این کاسه دقیقاً یک کفِ یکتا دارد: در $b_1 = 2$ کمترین خطای ممکن ($\text{SSE} = 4$) به دست می‌آید.
 :::
 
 :::stage
 ```widget plot
 id: "st7-l03-s1"
-fns: ["4+10*(x-2)^2"]
-x: [0,4]
-y: [0,45]
-caption: "برای داده مثال، پس از انتخاب بهترین عرض از مبدأ برای هر شیب x، SSE=4+10(x−2)²؛ کمینه در شیب ۲ است."
-alt: "برای داده مثال، پس از انتخاب بهترین عرض از مبدأ برای هر شیب x، SSE=4+10(x−2)²؛ کمینه در شیب ۲ است."
+fns:
+  - { f: "4 + 10*(x - 2)^2", label: "SSE(b1)" }
+params:
+  sl: [0, 4, 0.25, 2]
+labels:
+  sl: "شیب آزمایشی b1"
+x: [0, 4]
+y: [0, 45]
+points:
+  - [2, 4, "OLS (2, 4)"]
+  - ["sl", "4 + 10*(sl - 2)^2", "P"]
+trace: { fn: 0, var: sl }
+caption: "نقطهٔ متحرک را روی سهمیِ $\\text{SSE}$ جابه‌جا کن و ببین هر انحراف از شیب بهینهٔ $b_1 = 2$ چطور مجموع مربعات باقیمانده را به‌سرعت بالا می‌برد."
+alt: "نمودار سهمی روبه‌بالای 4 + 10(x-2)^2 روی بازه ۰ تا ۴ با کمینه مشخص‌شده در (2, 4) و یک نقطه لغزنده روی منحنی."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-باقیمانده $e_i=y_i-\hat y_i$ تفاوت مشاهده و برازش است، نه خطای نامشهود جامعه $\varepsilon_i$. OLS تابع $Q(b_0,b_1)=\sum_i(y_i-b_0-b_1x_i)^2$ را کمینه می‌کند. مسیر حسابان: مشتق‌ها را صفر بگذار تا $\sum e_i=0$ و $\sum x_ie_i=0$ به دست آید. با جایگذاری معادله اول در دوم، فرمول شیب درس قبل حاصل می‌شود؛ اگر Sxx>0، تابع درجه‌دو مثبت‌معین و جواب یکتا است. مسیر جبر خطی: بردار باقیمانده بر ستون‌های ثابت و x عمود است. تعریف‌ها:
+:::definition[تابع هدف :term[کمترین مربعات معمولی]{id=ordinary-least-squares} و :term[باقیمانده]{id=residual}]
+برای هر مشاهده، **باقیمانده** برابر تفاضل مقدار مشاهده‌شده از مقدار برازش‌شده است:
 
-$$SSE=\sum e_i^2,\quad SST=\sum(y_i-\bar y)^2,\quad R^2=1-SSE/SST.$$
+$$e_i = y_i - \hat{y}_i = y_i - (b_0 + b_1 x_i).$$
 
-برای OLS درون‌نمونه با عرض از مبدأ و SST>0، $0\le R^2\le1$ و در رگرسیون ساده R²=r². بدون عرض از مبدأ یا روی داده آزمون R² می‌تواند منفی شود. در مدل با xهای ثابت و متمایز در دست‌کم دو مقدار، $n>2$ و خطاهای نامرتبط با میانگین صفر و واریانس مشترک $\sigma^2$، مقدار $s_e^2=SSE/(n-2)$ برآوردگر نااریب واریانس خطاست. برای برآورد انحراف معیار خطا از $s_e=\sqrt{s_e^2}$ استفاده می‌کنیم. RMSE درون‌نمونه مخرج $n$ دارد.
+دقت کن که $e_i$ یک عدد محاسبه‌شده از نمونه است، نه خطای نامشهود جامعه ($\varepsilon_i$). روش کمترین مربعات معمولی (:en[OLS]) ضرایب $(b_0, b_1)$ را طوری انتخاب می‌کند که تابع هدف زیر کمینه شود:
+
+$$Q(b_0, b_1) = \sum_{i=1}^{n} (y_i - b_0 - b_1 x_i)^2.$$
+
+با صفر گذاشتن مشتق‌های جزئی نسبت به $b_0$ و $b_1$، دو **معادلهٔ نرمال** (:en[normal equations]) به دست می‌آیند:
+
+$$\sum_{i=1}^{n} e_i = 0, \qquad \sum_{i=1}^{n} x_i e_i = 0.$$
 :::
+
+:::definition[تجزیهٔ پراکندگی، :term[ضریب تعیین]{id=r-squared} و :term[خطای استاندارد باقیمانده]{id=residual-standard-error}]
+مجموع مربعات خطا ($\text{SSE}$)، مجموع مربعات رگرسیون ($\text{SSR}$) و مجموع مربعات کل ($\text{SST}$) را چنین تعریف می‌کنیم:
+
+$$\text{SSE} = \sum_{i=1}^{n} e_i^2, \qquad \text{SSR} = \sum_{i=1}^{n} (\hat{y}_i - \bar{y})^2, \qquad \text{SST} = \sum_{i=1}^{n} (y_i - \bar{y})^2.$$
+
+در برازش OLS با عرض از مبدأ همیشه $\text{SST} = \text{SSR} + \text{SSE}$ برقرار است و برای $\text{SST} > 0$، ضریب تعیین برابر است با:
+
+$$R^2 = 1 - \frac{\text{SSE}}{\text{SST}} = \frac{\text{SSR}}{\text{SST}}.$$
+
+در رگرسیون خطی ساده با عرض از مبدأ، $0 \le R^2 \le 1$ است و دقیقاً $R^2 = r^2$ می‌شود؛ اما بدون عرض از مبدأ یا هنگام ارزیابی روی دادهٔ آزمونِ جدید، $R^2$ می‌تواند **منفی** هم بشود (وقتی مدل بدتر از پیش‌بینیِ ثابتِ میانگین عمل کند).
+
+در مدل کلاسیک با مقادیر ثابت و دست‌کم دو مقدار متمایز برای $x$، حجم نمونهٔ $n > 2$ و خطاهای نامرتبط با میانگین صفر و واریانس مشترک $\sigma^2$، برآوردگر نااریب واریانس خطا با :term[درجه آزادی]{id=degrees-of-freedom} برابر $n - 2$ عبارت است از:
+
+$$s_e^2 = \frac{\text{SSE}}{n - 2}, \qquad s_e = \sqrt{s_e^2}.$$
+
+به $s_e$ **خطای استاندارد باقیمانده** (:en[residual standard error]) می‌گویند که هم‌واحد با $y$ است، در حالی که :term[RMSE]{id=rmse} درون‌نمونه مخرج $n$ دارد ($\sqrt{\text{SSE}/n}$).
+:::
+
+```derive
+id: "st7-l03-d1"
+steps:
+  - tex: "\\frac{\\partial Q}{\\partial b_0} = -2\\sum_{i=1}^{n} (y_i - b_0 - b_1 x_i) = 0 \\implies \\sum_{i=1}^{n} e_i = 0"
+    note: "شرط اول بهینگی: مجموع باقیمانده‌ها صفر است و b_0 = y_bar - b_1 x_bar"
+  - tex: "\\frac{\\partial Q}{\\partial b_1} = -2\\sum_{i=1}^{n} x_i (y_i - b_0 - b_1 x_i) = 0 \\implies \\sum_{i=1}^{n} x_i e_i = 0"
+    note: "شرط دوم بهینگی: بردار باقیمانده بر بردار x عمود است"
+  - tex: "\\sum (y_i - \\bar{y})^2 = \\sum (\\hat{y}_i - \\bar{y})^2 + \\sum e_i^2 + 2\\underbrace{\\sum (\\hat{y}_i - \\bar{y})e_i}_{0}"
+    note: "چون باقیمانده هم بر ستون یک‌ها و هم بر x عمود است، جملهٔ متقاطع دقیقاً صفر می‌شود"
+  - tex: "\\text{SST} = \\text{SSR} + \\text{SSE} \\implies R^2 = 1 - \\frac{\\text{SSE}}{\\text{SST}} = \\hl{r^2}"
+    note: "در رگرسیون ساده با عرض از مبدأ، سهم پراکندگی توضیح‌داده‌شده برابر مربع همبستگی است"
+```
+
+::::depth
+:::level[شهودی]
+چرا مخرج $s_e^2$ برابر $n - 2$ است نه $n$؟ چون دو پارامتر ($b_0$ و $b_1$) دقیقاً از روی همین $n$ داده طوری چیده شده‌اند که باقیمانده‌ها تا حد ممکن کوچک شوند؛ اگر فقط $n = 2$ نقطه داشته باشی، خط دقیقاً از هر دو می‌گذرد و $\text{SSE} = 0$ می‌شود بی‌آنکه هیچ اطلاعاتی دربارهٔ نویز داشته باشیم! کم کردن $2$ درجهٔ آزادی این کوچک‌شدن مصنوعی را جبران می‌کند.
+:::
+:::level[دقیق]
+از دید جبر خطی، بردار مقادیر برازش‌شده $\hat{\mathbf{y}}$ تصویر متعامد بردار $\mathbf{y}$ روی زیرفضای تولیدشده توسط $\mathbf{1}$ و $\mathbf{x}$ است. بنابراین بردار باقیمانده $\mathbf{e} = \mathbf{y} - \hat{\mathbf{y}}$ بر این زیرفضای دوبعدی عمود است ($\mathbf{1}^\top \mathbf{e} = 0$ و $\mathbf{x}^\top \mathbf{e} = 0$) و در زیرفضای مکمّل متعامد با بُعد $n - 2$ زندگی می‌کند. به شرط $S_{xx} > 0$، ماتریس هسیِ $Q(b_0, b_1)$ مثبت‌معین است و کمینهٔ سراسری یکتاست.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-برای x=[1,2,3,4,5] و y=[4,4,7,8,12]، خط ŷ=1+2x.
+::::example[محاسبهٔ باقیمانده‌ها، $\text{SSE}$، $R^2$ و $s_e$]
+برای پنج زوج $x = [1, 2, 3, 4, 5]$ و $y = [4, 4, 7, 8, 12]$ با خط برازش $\hat{y} = 1 + 2x$، جدول باقیمانده‌ها، $\text{SSE}$، $R^2$ و خطای استاندارد باقیمانده $s_e$ را حساب کن.
 
 :::solution
-1. برازش‌ها ۳،۵،۷،۹،۱۱؛ باقیمانده‌ها ۱،−۱،۰،−۱،۱.
-2. جمع باقیمانده‌ها صفر و SSE=4؛ SST=44.
-3. $R^2=1-4/44=10/11\approx0.909091$؛ $s_e=\sqrt{4/3}\approx1.1547$.
+1. مقادیر برازش‌شده را با جایگذاری $x = 1, 2, 3, 4, 5$ در $\hat{y} = 1 + 2x$ می‌یابیم: $\hat{y} = [3, 5, 7, 9, 11]$.
+2. هر باقیمانده برابر $e_i = y_i - \hat{y}_i$ است؛ بنابراین $e = [4-3, 4-5, 7-7, 8-9, 12-11] = [+1, -1, 0, -1, +1]$. جمع آن‌ها دقیقاً $0$ است (کنترل معادلهٔ نرمال اول).
+3. با مربع کردن و جمع زدن باقیمانده‌ها، مجموع مربعات خطا به دست می‌آید:
+   $$\text{SSE} = 1^2 + (-1)^2 + 0^2 + (-1)^2 + 1^2 = 4.$$
+   از درس اول می‌دانیم $\text{SST} = S_{yy} = 44$.
+4. ضریب تعیین برابر است با:
+   $$R^2 = 1 - \frac{4}{44} = \frac{10}{11} \approx 0.9091,$$
+   که دقیقاً برابر $r^2 = (20/\sqrt{440})^2 = 400/440 = 10/11$ است.
+5. چون $n = 5$ و دو پارامتر برازش شده‌اند، درجهٔ آزادی باقیمانده برابر $n - 2 = 3$ است؛ پس $s_e^2 = \dfrac{4}{3} \approx 1.3333$ و خطای استاندارد باقیمانده $s_e = \sqrt{4/3} \approx 1.1547\;\text{ms}$ می‌شود.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-R² بالا مدل علّی، خطی بودن واقعی، یا عملکرد خارج نمونه را تضمین نمی‌کند. اگر SST=0 باشد فرمول معمول R² تعریف نشده است.
+:::pitfall[اعتماد کورکورانه به $R^2$ بالا]
+ضریب تعیین بالا نه رابطهٔ علّی را اثبات می‌کند، نه تضمین می‌کند مدل واقعاً خطی است (یک منحنی ملایم ممکن است $R^2 > 0.90$ بگیرد و در عین حال باقیمانده‌های کاملاً خمیده داشته باشد)، و نه عملکرد خوب روی دادهٔ آزمون جدید را تضمین می‌کند. افزون بر این، اگر همهٔ مقادیر $y$ برابر باشند، $\text{SST} = 0$ است و فرمول معمول $R^2$ تعریف نمی‌شود.
 :::
 
 ## سنجش
@@ -609,8 +867,8 @@ type: "numeric"
 answer: 2
 tol: 0.000001
 tags: ["ordinary-least-squares"]
-prompt: "باقیمانده برای y=12 و ŷ=10؟"
-explain: "$12-10=2$."
+prompt: "اگر در یک مشاهده مقدار واقعی $y = 12$ و مقدار برازش‌شدهٔ مدل $\\hat{y} = 10$ باشد، باقیماندهٔ $e$ برابر چه عددی است؟"
+explain: "باقیمانده همیشه برابر مشاهده منهای برازش است: $e = y - \\hat{y} = 12 - 10 = 2$."
 ```
 
 ```quiz
@@ -619,162 +877,233 @@ type: "numeric"
 answer: 0.75
 tol: 0.000001
 tags: ["ordinary-least-squares"]
-prompt: "SSE=5 و SST=20، R²؟"
-explain: "$1-5/20=0.75$."
+prompt: "در یک رگرسیون خطی با عرض از مبدأ، $\\text{SSE} = 5$ و $\\text{SST} = 20$ است. ضریب تعیین $R^2$ چقدر می‌شود؟"
+explain: "نسبت خطای توضیح‌داده‌نشده $\\dfrac{5}{20} = 0.25$ است؛ بنابراین $R^2 = 1 - 0.25 = 0.75$."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ واریانس خطای برآوردشده با درجهٔ آزادی صحیح]
 ```quiz
 id: "st7-l03-q3"
 type: "numeric"
 answer: 4
 tol: 0.000001
 tags: ["ordinary-least-squares"]
-prompt: "n=10 و SSE=32؛ واریانس خطای برآوردی s_e²؟"
-explain: "$32/(10-2)=4$."
+prompt: "در یک رگرسیون خطی ساده روی $n = 10$ مشاهده، مجموع مربعات باقیمانده برابر $\\text{SSE} = 32$ شده است. برآورد واریانس خطا ($s_e^2$) چقدر است؟"
+explain: "در رگرسیون ساده دو پارامتر ($b_0$ و $b_1$) برآورد می‌شوند، پس درجهٔ آزادی باقیمانده $10 - 2 = 8$ است و $s_e^2 = \\dfrac{32}{8} = 4$."
 ```
 
 :::hint
-دو پارامتر برازش شده‌اند.
+در رگرسیون خطی ساده دو پارامتر (شیب و عرض از مبدأ) از داده برازش شده‌اند؛ این تعداد را از $n$ کم کن.
 :::
 :::hint
-SSE را بر درجه آزادی باقیمانده تقسیم کن.
+مجموع مربعات باقیمانده ($\text{SSE} = 32$) را بر درجهٔ آزادی باقیمانده ($n - 2$) تقسیم کن.
 :::
 :::solution
-1. df=8.
-2. ۳۲/۸.
-3. نتیجه ۴.
+1. درجهٔ آزادی باقیمانده را محاسبه می‌کنیم: $\text{df} = n - 2 = 10 - 2 = 8$.
+2. $\text{SSE}$ را بر درجهٔ آزادی تقسیم می‌کنیم: $s_e^2 = \dfrac{32}{8}$.
+3. واریانس خطای برآوردشده برابر $4$ می‌شود (و خطای استاندارد باقیمانده $s_e = 2$ است).
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **تابع هدف OLS؟** مجموع مربعات باقیمانده.
-- **R²؟** 1−SSE/SST برای SST مثبت.
-- **واریانس خطای مدل ساده؟** SSE/(n−2) تحت فرض‌های مناسب.
+- روش OLS با کمینه کردن $\sum (y_i - b_0 - b_1 x_i)^2$ به دو معادلهٔ نرمال $\sum e_i = 0$ و $\sum x_i e_i = 0$ می‌رسد و جواب یکتا به شرط $S_{xx} > 0$ دارد.
+- در رگرسیون ساده با عرض از مبدأ، $\text{SST} = \text{SSR} + \text{SSE}$ است و $R^2 = 1 - \text{SSE}/\text{SST} = r^2$ سهم پراکندگی توضیح‌داده‌شده درون نمونه را نشان می‌دهد.
+- واریانس خطای مدل ساده از $s_e^2 = \text{SSE}/(n - 2)$ برآورد می‌شود و جذر آن ($s_e$) مقیاس معمولی باقیمانده‌ها را در واحد اصلی $y$ بیان می‌کند.
 :::
 
 ```cards
-- {"id":"st7-l03-c1","kind":"why","q":"تابع هدف OLS؟","a":"مجموع مربعات باقیمانده."}
-- {"id":"st7-l03-c2","kind":"apply","q":"R²؟","a":"1−SSE/SST برای SST مثبت."}
-- {"id":"st7-l03-c3","kind":"apply","q":"واریانس خطای مدل ساده؟","a":"SSE/(n−2) تحت فرض‌های مناسب."}
+- id: "st7-l03-c1"
+  kind: "why"
+  q: "چرا در روش کمترین مربعات معمولی به‌جای جمع سادهٔ باقیمانده‌ها، مجموع مربعات آن‌ها را کمینه می‌کنیم؟"
+  a: "چون در جمع ساده خطاهای مثبت و منفی هم را خنثی می‌کنند، اما مربع کردن علامت‌ها را حذف می‌کند، خطاهای بزرگ را بیشتر جریمه می‌کند و تابع درجه‌دویِ مشتق‌پذیر با کمینهٔ یکتا می‌سازد."
+- id: "st7-l03-c2"
+  kind: "cloze"
+  q: "در رگرسیون خطی ساده روی $n > 2$ مشاهده، برآوردگر نااریب واریانس خطا برابر {{$\\text{SSE}/(n - 2)$}} است."
+- id: "st7-l03-c3"
+  kind: "apply"
+  q: "در چه دو موقعیتی ممکن است مقدار $R^2 = 1 - \\text{SSE}/\\text{SST}$ منفی شود؟"
+  a: "هنگامی که مدل بدون عرض از مبدأ برازش شود، یا وقتی مدل روی دادهٔ آزمونِ جدید بدتر از پیش‌بینی ثابتِ میانگین عمل کند."
 ```
 
 @@@ en
 title: "Least squares and residuals"
-summary: "Explain OLS objective and normal equations. Compute SSE, R² and residual spread."
-objectives: ["Explain OLS objective and normal equations.","Compute SSE, R² and residual spread."]
+summary: "Derive the OLS objective and normal equations, then compute and interpret $\\text{SSE}$, $R^2$, and the residual standard error."
+objectives:
+  - "Explain why OLS minimizes squared residuals and derive the normal equations."
+  - "Compute residuals, $\\text{SSE}$, $\\text{SST}$, $R^2$, and the residual standard error $s_e$."
+  - "State the limits of $R^2$ and distinguish $s_e$ (denominator $n - 2$) from training $\\text{RMSE}$ (denominator $n$)."
 @@@
 ## Predict
 
-Why not just sum positive and negative residuals to find a good line?
+We want a line that keeps errors small across every point. Why can't we simply choose a line whose positive and negative residuals sum to zero?
 
-:::predict
+:::predict[Does a zero residual sum mean zero error?]
 ```quiz
 id: "st7-l03-p1"
-prompt: "OLS residuals with an intercept sum to about zero; therefore the model is error-free."
-explain: "Positive and negative residuals can cancel."
+prompt: "Because OLS residuals with an intercept sum to zero, the fitted model has no error on the data."
+explain: "Huge positive and negative residuals can cancel to zero even when the line misses every point badly."
 ```
 
 :::reveal
-Positive and negative residuals can cancel.
+Even a flat horizontal line through the mean ($\hat{y} = \bar{y}$) produces residuals summing to zero, because $+100$ and $-100$ cancel each other out. To measure genuine error magnitude, we must remove sign cancellation. :term[Ordinary least squares]{id=ordinary-least-squares} squares each :term[residual]{id=residual}, turning every error nonnegative and penalizing large misses more heavily.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-For example data, after choosing the best intercept at each slope x, SSE=4+10(x−2)²; minimum at slope 2.
+:::intuition[Intuition]
+For our five teaching points, choosing the optimal intercept ($b_0 = \bar{y} - b_1 \bar{x}$) at any trial slope $b_1$ yields the upward-opening parabola $\text{SSE}(b_1) = 4 + 10(b_1 - 2)^2$. Because the squared term has a positive coefficient, this bowl has one unique bottom: $b_1 = 2$ achieves the lowest possible error ($\text{SSE} = 4$).
 :::
 
 :::stage
 ```widget plot
 id: "st7-l03-s1"
-caption: "For example data, after choosing the best intercept at each slope x, SSE=4+10(x−2)²; minimum at slope 2."
-alt: "For example data, after choosing the best intercept at each slope x, SSE=4+10(x−2)²; minimum at slope 2."
+fns:
+  - { label: "SSE(b1)" }
+labels:
+  sl: "Trial slope b1"
+caption: "Slide the trial slope along the $\\text{SSE}$ parabola to see how any move away from $b_1 = 2$ pushes squared residual error sharply higher."
+alt: "Upward-opening parabola 4 + 10(x-2)^2 over [0, 4] with its minimum marked at (2, 4) and a draggable point tracing the curve."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-Residual $e_i=y_i-\hat y_i$ is observed minus fitted, not the unobserved population error $\varepsilon_i$. OLS minimizes $Q(b_0,b_1)=\sum_i(y_i-b_0-b_1x_i)^2$. Calculus extension: zero derivatives give $\sum e_i=0$ and $\sum x_ie_i=0$. Substitute the first into the second to recover the prior slope formula; Sxx>0 makes the quadratic positive definite with a unique minimizer. Linear algebra route: residual vector is orthogonal to constant and x columns. Define:
+:::definition[:term[Ordinary least squares]{id=ordinary-least-squares} objective and :term[residual]{id=residual}]
+For each observation, the **residual** is observed minus fitted:
 
-$$SSE=\sum e_i^2,\quad SST=\sum(y_i-\bar y)^2,\quad R^2=1-SSE/SST.$$
+$$e_i = y_i - \hat{y}_i = y_i - (b_0 + b_1 x_i).$$
 
-For in-sample OLS with intercept and SST>0, $0\le R^2\le1$, and in simple regression R²=r². Without intercept or on test data R² can be negative. With fixed x values, at least two distinct x values, $n>2$, and uncorrelated errors with zero mean and common variance $\sigma^2$, $s_e^2=SSE/(n-2)$ is unbiased for the error variance. Use $s_e=\sqrt{s_e^2}$ to estimate the error standard deviation. Training RMSE uses denominator $n$.
+Unlike the unobserved population error $\varepsilon_i$, the residual $e_i$ is computed directly from the sample. Ordinary least squares (OLS) picks $(b_0, b_1)$ to minimize the sum of squared residuals:
+
+$$Q(b_0, b_1) = \sum_{i=1}^{n} (y_i - b_0 - b_1 x_i)^2.$$
+
+Setting partial derivatives with respect to $b_0$ and $b_1$ to zero produces the two **normal equations**:
+
+$$\sum_{i=1}^{n} e_i = 0, \qquad \sum_{i=1}^{n} x_i e_i = 0.$$
 :::
+
+:::definition[Variance decomposition, :term[R-squared]{id=r-squared}, and :term[residual standard error]{id=residual-standard-error}]
+Define the error, regression, and total sums of squares:
+
+$$\text{SSE} = \sum_{i=1}^{n} e_i^2, \qquad \text{SSR} = \sum_{i=1}^{n} (\hat{y}_i - \bar{y})^2, \qquad \text{SST} = \sum_{i=1}^{n} (y_i - \bar{y})^2.$$
+
+For in-sample OLS with an intercept, $\text{SST} = \text{SSR} + \text{SSE}$ holds identically, and whenever $\text{SST} > 0$:
+
+$$R^2 = 1 - \frac{\text{SSE}}{\text{SST}} = \frac{\text{SSR}}{\text{SST}}.$$
+
+In simple regression with an intercept, $0 \le R^2 \le 1$ and $R^2 = r^2$. Without an intercept—or when evaluated on held-out test data—$R^2$ can turn **negative** if predictions perform worse than a constant mean.
+
+Under the classical fixed-$x$ model with at least two distinct $x$ values, $n > 2$, and uncorrelated errors with zero mean and common variance $\sigma^2$, dividing by the $n - 2$ residual :term[degrees of freedom]{id=degrees-of-freedom} gives an unbiased variance estimator:
+
+$$s_e^2 = \frac{\text{SSE}}{n - 2}, \qquad s_e = \sqrt{s_e^2}.$$
+
+The square root $s_e$ is the **residual standard error**, expressed in the original units of $y$, whereas in-sample :term[RMSE]{id=rmse} divides by $n$ ($\sqrt{\text{SSE}/n}$).
+:::
+
+```derive
+id: "st7-l03-d1"
+steps:
+  - tex: "\\frac{\\partial Q}{\\partial b_0} = -2\\sum_{i=1}^{n} (y_i - b_0 - b_1 x_i) = 0 \\implies \\sum_{i=1}^{n} e_i = 0"
+    note: "First normal equation: residuals sum to zero, yielding b_0 = y_bar - b_1 x_bar"
+  - tex: "\\frac{\\partial Q}{\\partial b_1} = -2\\sum_{i=1}^{n} x_i (y_i - b_0 - b_1 x_i) = 0 \\implies \\sum_{i=1}^{n} x_i e_i = 0"
+    note: "Second normal equation: the residual vector is orthogonal to x"
+  - tex: "\\sum (y_i - \\bar{y})^2 = \\sum (\\hat{y}_i - \\bar{y})^2 + \\sum e_i^2 + 2\\underbrace{\\sum (\\hat{y}_i - \\bar{y})e_i}_{0}"
+    note: "Orthogonality to both 1 and x kills the cross-term cleanly"
+  - tex: "\\text{SST} = \\text{SSR} + \\text{SSE} \\implies R^2 = 1 - \\frac{\\text{SSE}}{\\text{SST}} = \\hl{r^2}"
+    note: "In simple regression with intercept, explained variance share equals r squared"
+```
+
+::::depth
+:::level[Intuitive]
+Why divide $\text{SSE}$ by $n - 2$ instead of $n$? Two parameters ($b_0$ and $b_1$) were chosen from these exact $n$ points to shrink residuals as far as possible. With only $n = 2$ points, a line passes right through both and forces $\text{SSE} = 0$, telling us nothing about noise. Subtracting $2$ degrees of freedom corrects that downward bias.
+:::
+:::level[Rigorous]
+Geometrically, the fitted vector $\hat{\mathbf{y}}$ is the orthogonal projection of $\mathbf{y}$ onto $\operatorname{span}\{\mathbf{1}, \mathbf{x}\}$. The residual vector $\mathbf{e} = \mathbf{y} - \hat{\mathbf{y}}$ satisfies $\mathbf{1}^\top \mathbf{e} = 0$ and $\mathbf{x}^\top \mathbf{e} = 0$, so it lives in the $(n - 2)$-dimensional orthogonal complement. Whenever $S_{xx} > 0$, the Hessian of $Q(b_0, b_1)$ is strictly positive definite, guaranteeing a unique global minimum.
+:::
+::::
 
 ## Worked example
 
-::::example
-For x=[1,2,3,4,5], y=[4,4,7,8,12], fit ŷ=1+2x.
+::::example[Computing residuals, $\text{SSE}$, $R^2$, and $s_e$]
+For $x = [1, 2, 3, 4, 5]$ and $y = [4, 4, 7, 8, 12]$ with fitted line $\hat{y} = 1 + 2x$, compute the residuals, $\text{SSE}$, $R^2$, and residual standard error $s_e$.
 
 :::solution
-1. Fits 3,5,7,9,11; residuals 1,−1,0,−1,1.
-2. Residual sum zero and SSE=4; SST=44.
-3. $R^2=1-4/44=10/11\approx0.909091$; $s_e=\sqrt{4/3}\approx1.1547$.
+1. Evaluate the fitted line at $x = 1, 2, 3, 4, 5$: $\hat{y} = [3, 5, 7, 9, 11]$.
+2. Subtract fitted from observed values: $e = [4-3, 4-5, 7-7, 8-9, 12-11] = [+1, -1, 0, -1, +1]$. They sum to $0$, verifying the first normal equation.
+3. Square and sum the residuals:
+   $$\text{SSE} = 1^2 + (-1)^2 + 0^2 + (-1)^2 + 1^2 = 4.$$
+   From Lesson 1, $\text{SST} = S_{yy} = 44$.
+4. Compute $R^2$:
+   $$R^2 = 1 - \frac{4}{44} = \frac{10}{11} \approx 0.9091,$$
+   matching $r^2 = (20/\sqrt{440})^2 = 400/440 = 10/11$ exactly.
+5. With $n = 5$ and two fitted parameters, residual degrees of freedom equal $n - 2 = 3$, giving $s_e^2 = \dfrac{4}{3} \approx 1.3333$ and $s_e = \sqrt{4/3} \approx 1.1547\;\text{ms}$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-High R² guarantees neither causality, true linearity nor out-of-sample performance. If SST=0 the ordinary R² formula is undefined.
+:::pitfall[Over-trusting a high $R^2$]
+A high $R^2$ proves neither causation, nor true linearity (a smooth curve can score $R^2 > 0.90$ while leaving clear curved residuals), nor strong accuracy on new test data. Also, when all $y_i$ are identical, $\text{SST} = 0$ and the usual $R^2$ formula is undefined.
 :::
 
 ## Check
 
 ```quiz
 id: "st7-l03-q1"
-prompt: "Residual for y=12 and ŷ=10?"
-explain: "$12-10=2$."
+prompt: "If an observation has observed value $y = 12$ and fitted value $\\hat{y} = 10$, what is its residual $e$?"
+explain: "A residual is always observed minus fitted: $e = y - \\hat{y} = 12 - 10 = 2$."
 ```
 
 ```quiz
 id: "st7-l03-q2"
-prompt: "SSE=5 and SST=20, R²?"
-explain: "$1-5/20=0.75$."
+prompt: "In a linear regression with an intercept, $\\text{SSE} = 5$ and $\\text{SST} = 20$. What is $R^2$?"
+explain: "Unexplained variance share is $\\dfrac{5}{20} = 0.25$, so $R^2 = 1 - 0.25 = 0.75$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Estimating error variance with residual degrees of freedom]
 ```quiz
 id: "st7-l03-q3"
-prompt: "n=10 and SSE=32; estimated error variance s_e²?"
-explain: "$32/(10-2)=4$."
+prompt: "A simple linear regression fitted to $n = 10$ observations has $\\text{SSE} = 32$. What is the estimated error variance $s_e^2$?"
+explain: "Fitting intercept and slope uses $2$ degrees of freedom, leaving $\\text{df} = 10 - 2 = 8$, so $s_e^2 = \\dfrac{32}{8} = 4$."
 ```
 
 :::hint
-Two parameters were fitted.
+Simple linear regression estimates two parameters ($b_0$ and $b_1$), so subtract $2$ from $n$.
 :::
 :::hint
-Divide SSE by residual degrees of freedom.
+Divide $\text{SSE} = 32$ by the residual degrees of freedom $n - 2$.
 :::
 :::solution
-1. df=8.
-2. 32/8.
-3. Result 4.
+1. Find residual degrees of freedom: $\text{df} = n - 2 = 10 - 2 = 8$.
+2. Divide $\text{SSE}$ by $\text{df}$: $s_e^2 = \dfrac{32}{8}$.
+3. The estimated error variance is $4$ (giving $s_e = 2$).
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **OLS objective?** Sum of squared residuals.
-- **R²?** 1−SSE/SST for positive SST.
-- **Simple model error variance estimate?** SSE/(n−2) under suitable assumptions.
+- Minimizing $\sum (y_i - b_0 - b_1 x_i)^2$ yields the normal equations $\sum e_i = 0$ and $\sum x_i e_i = 0$, with a unique solution whenever $S_{xx} > 0$.
+- With an intercept, $\text{SST} = \text{SSR} + \text{SSE}$ and $R^2 = 1 - \text{SSE}/\text{SST} = r^2$ quantifies in-sample variance explained.
+- Error variance is estimated by $s_e^2 = \text{SSE}/(n - 2)$, and its square root $s_e$ reports typical residual size in the units of $y$.
 :::
 
 ```cards
-- {"id":"st7-l03-c1","q":"OLS objective?","a":"Sum of squared residuals."}
-- {"id":"st7-l03-c2","q":"R²?","a":"1−SSE/SST for positive SST."}
-- {"id":"st7-l03-c3","q":"Simple model error variance estimate?","a":"SSE/(n−2) under suitable assumptions."}
+- id: "st7-l03-c1"
+  q: "Why does OLS minimize the sum of squared residuals instead of the plain sum of residuals?"
+  a: "Signed residuals cancel to zero for many bad lines; squaring removes cancellation, penalizes large misses heavily, and yields a smooth quadratic with a unique minimum."
+- id: "st7-l03-c2"
+  q: "In simple linear regression with $n > 2$, the unbiased estimator of error variance is {{$\\text{SSE}/(n - 2)$}}."
+- id: "st7-l03-c3"
+  q: "Under what two circumstances can $R^2 = 1 - \\text{SSE}/\\text{SST}$ become negative?"
+  a: "When fitting a model without an intercept, or when evaluating a model on test data where it predicts worse than a constant mean."
 ```
 
 @@@ lesson
@@ -787,73 +1116,109 @@ requires: ["least-squares-and-residuals"]
 @@@
 @@@ fa
 title: "تشخیص فرض‌ها و نقاط اثرگذار"
-summary: "الگوهای نمودار باقیمانده و فرض‌های استنباط را تشخیص بده. اهرم را از نقطه پرت و اثرگذاری متمایز کن."
-objectives: ["الگوهای نمودار باقیمانده و فرض‌های استنباط را تشخیص بده.","اهرم را از نقطه پرت و اثرگذاری متمایز کن."]
+summary: "الگوهای نمودار باقیمانده و فرض‌های استنباط کلاسیک را تشخیص بده، و اهرم را از نقطهٔ پرت و اثرگذاری جدا کن."
+objectives:
+  - "الگوهای خمیده، قیفی و زمانی را در نمودار باقیمانده تفسیر کنی و فرض نقض‌شده را بشناسی."
+  - "اهرم $h_i$ و فاصلهٔ کوک $D_i$ را محاسبه کنی و تفاوت اهرم بالا، نقطهٔ پرت و نقطهٔ اثرگذار را توضیح دهی."
+  - "در برابر نقاط اثرگذار به‌جای حذف خودکار، تحلیل حساسیت و مستندسازی علمی انجام دهی."
 @@@
 ## پیش‌بینی
 
-یک مشاهده در بار بسیار بالا نزدیک خط برازش قرار دارد. آیا چون باقیمانده کوچکی دارد، حتماً بی‌اثر است؟
+یک مشاهده در بار پردازشی بسیار بالا (دور از مرکز داده‌ها) ثبت شده و اتفاقاً خیلی نزدیک خط برازش افتاده است. آیا صرفِ کوچک بودن باقیمانده‌اش تضمین می‌کند که این نقطه بی‌اثر است؟ یا هر نقطه با اهرم بالا الزاماً خط را خراب می‌کند؟
 
-:::predict
+:::predict[آیا هر نقطه با اهرم بالا الزاماً روی خط برازش اثر شدید می‌گذارد؟]
 ```quiz
 id: "st7-l04-p1"
 type: "tf"
 answer: false
 tags: ["heteroscedasticity"]
-prompt: "هر نقطه با اهرم بالا الزاماً اثرگذار است."
-explain: "اثرگذاری به تغییر برازش و معمولاً اهرم و باقیمانده وابسته است."
+prompt: "هر مشاهده‌ای که اهرم بالایی داشته باشد، الزاماً یک نقطهٔ اثرگذار است که خط رگرسیون را به‌شدت تغییر می‌دهد."
+explain: "اهرم فقط دوریِ $x_i$ از $\\bar{x}$ را می‌سنجد؛ اگر آن نقطه دقیقاً در امتداد روند بقیهٔ داده‌ها باشد، حذفش تغییر چندانی در خط ایجاد نمی‌کند."
 ```
 
 :::reveal
-اثرگذاری به تغییر برازش و معمولاً اهرم و باقیمانده وابسته است.
+:term[اهرم]{id=leverage} یعنی **پتانسیل** کشیدن خط (دوری در محور $x$)، نه لزوماً کشیدنِ واقعی آن. یک نقطهٔ بسیار دور در محور $x$ اگر در امتداد خط بقیهٔ نقاط بنشیند، باقیماندهٔ کوچکی دارد و خط را منحرف نمی‌کند؛ اما اگر اندکی از روند جدا شود، مثل وزنه‌ای در انتهای یک الاکلنگ، کل خط را به سمت خودش می‌چرخاند و حتی ممکن است با کشیدن خط به سمت خود، باقیماندهٔ خودش را کوچک جلوه دهد!
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-نمودار باقیمانده در برابر مقادیر برازش نمونه پنج‌تایی. الگوی خمیده احتمالی را بررسی کن؛ پنج نقطه برای تشخیص قطعی کافی نیست.
+:::intuition[شهود]
+برای بررسی سلامت یک مدل رگرسیون، نمودار :term[باقیمانده]{id=residual} در برابر مقادیر برازش‌شده ($\hat{y}_i$) بهترین ذره‌بین است: اگر مدل خطی درست باشد، نقاط باید مثل ابر بی‌الگو حول خط صفر پخش شوند. در نمودار پنج‌نقطه‌ای زیر، باقیمانده‌های $[+1, -1, 0, -1, +1]$ اندکی شکل U-مانند دارند—البته با تنها پنج مشاهده هرگز نمی‌توان حکم قطعی دربارهٔ خمیدگی صادر کرد و باید با احتیاط آن را علامت زد.
 :::
 
 ```chart
 id: "st7-l04-s1"
 kind: "scatter"
-x: ["3","5","7","9","11"]
-series: [{"name":"داده","values":[1,-1,0,-1,1]}]
-caption: "نمودار باقیمانده در برابر مقادیر برازش نمونه پنج‌تایی. الگوی خمیده احتمالی را بررسی کن؛ پنج نقطه برای تشخیص قطعی کافی نیست."
-alt: "نمودار باقیمانده در برابر مقادیر برازش نمونه پنج‌تایی. الگوی خمیده احتمالی را بررسی کن؛ پنج نقطه برای تشخیص قطعی کافی نیست."
+x: ["3", "5", "7", "9", "11"]
+series:
+  - { name: "باقیمانده (ms)", values: [1, -1, 0, -1, 1] }
+y: { min: -2, max: 2, unit: "ms" }
+caption: "باقیمانده‌های پنج نقطهٔ آموزشی در برابر مقادیر برازش‌شده $\\hat{y} \\in \\{3, 5, 7, 9, 11\\}$: دو سر مثبت و وسط‌ها منفی‌اند، ولی $n = 5$ برای تشخیص قطعی بسیار کوچک است."
+alt: "نمودار پراکندگی باقیمانده در برابر مقادیر برازش‌شده ۳، ۵، ۷، ۹ و ۱۱ با مقادیر عمودی ۱، منفی ۱، صفر، منفی ۱ و ۱ میلی‌ثانیه."
 ```
+
+اثرِ ترکیب اهرم و باقیمانده را زنده امتحان کن: در مثال پنج‌نقطه‌ای ما ($n = 5$، $S_{xx} = 10$، $s_e^2 = 4/3$)، اگر فاصلهٔ افقی یک نقطه از میانگین برابر $|x_i - \bar{x}| =$ :num[2]{#dx min=0 max=2.5 step=0.5} و قدر مطلق باقیمانده‌اش $|e_i| =$ :num[1]{#ei min=0 max=3 step=0.5} باشد، اهرم آن برابر $h_i =$ :out{e="0.2 + dx*dx/10" digits=3} و :term[فاصلهٔ کوک]{id=cooks-distance} برابر $D_i =$ :out{e="(ei*ei/(8/3))*(0.2+dx*dx/10)/((0.8-dx*dx/10)^2)" digits=3} می‌شود. یک بار $e_i = 0$ بگذار و ببین حتی در اهرم بالا $D_i = 0$ می‌ماند!
 
 ## تعریف و روش
 
-:::definition
-برای مدل کلاسیک با x ثابت، میانگین خطا صفر، استقلال و واریانس ثابت σ² مفروض‌اند؛ نرمال بودن خطا برای آزمون‌ها و فاصله‌های دقیق t در نمونه کوچک لازم است، نه برای محاسبه OLS. نمودار باقیمانده در برابر برازش یا x: خمیدگی نشانه احتمالی مدل میانگین نامناسب، قیف نشانه ناهمسانی واریانس، الگوی زمانی نشانه وابستگی احتمالی است. نمودار Q–Q انحراف از نرمال را بررسی می‌کند؛ عدم مشاهده الگو اثبات فرض‌ها نیست. برای OLS ساده با عرض از مبدأ:
+:::definition[:term[فرض‌های مدل]{id=model-assumption} کلاسیک و خواندن نمودار باقیمانده]
+برای استنباط دقیق (آزمون‌های $t$ و بازه‌های اطمینان) در رگرسیون ساده با $x$ ثابت، چهار شرط کلاسیک مطرح می‌شود: **خطی بودن میانگین شرطی** ($E[\varepsilon_i \mid x_i] = 0$)، **استقلال خطاها**، **واریانس ثابت** ($\operatorname{Var}(\varepsilon_i \mid x_i) = \sigma^2$) و **نرمال بودن خطاها** (شرط نرمال بودن برای دقیق بودن آزمون‌های $t$ در نمونه‌های کوچک لازم است، نه برای خود محاسبهٔ OLS).
 
-$$h_i=1/n+(x_i-\bar x)^2/S_{xx}.$$
+| الگوی دیده‌شده در نمودار | فرض مشکوک به نقض | اقدام پژوهشی مناسب |
+|---|---|---|
+| خمیدگی یا شکل U در باقیمانده بر حسب $\hat{y}$ یا $x$ | خطی بودن مدل میانگین | بررسی تبدیل متغیر یا افزودن جملهٔ غیرخطی |
+| الگوی قیفی (پخش شدن یا جمع شدن باقیمانده‌ها) | :term[ناهمسانی واریانس]{id=heteroscedasticity} | بررسی تبدیل پاسخ یا استفاده از :term[خطای استاندارد]{id=standard-error} مقاوم (:en[HC]) |
+| موج یا همبستگی در نمودار باقیمانده بر حسب زمان | استقلال خطاها | استفاده از مدل‌های سری زمانی یا خوشه‌ای |
+| انحراف شدید در نمودار $Q\text{–}Q$ باقیمانده‌ها | نرمال بودن خطاها | بررسی نقاط پرت، حجم نمونه و روش‌های بازنمونه‌گیری |
 
-اهرم فاصله در فضای x را می‌سنجد؛ جمع h برابر ۲ است. نقطه پرت پاسخ باقیمانده بزرگ نسبت به پراکندگی مناسب دارد. فاصله کوک با دو پارامتر و MSE مثبت و $h_i<1$:
-
-$$D_i=\frac{e_i^2}{2s_e^2}\frac{h_i}{(1-h_i)^2}.$$
-
-این شاخص حساسیت برازش به حذف مشاهده را نشان می‌دهد؛ آستانه‌های تجربی فقط برای بررسی‌اند. حذف خودکار نکن؛ خطای ثبت، سازوکار و تحلیل حساسیت را مستند کن. SE مقاوم برای ناهمسانی واریانس یا روش خوشه‌ای/زمانی برای وابستگی ممکن است لازم باشد؛ این روش‌ها مدل میانگین غلط را اصلاح نمی‌کنند.
+*(نبود الگوی واضح در یک نمودار—به‌ویژه در نمونه‌های کوچک—فرض‌ها را **ثابت نمی‌کند**؛ فقط نشانهٔ نبود شواهد آشکار علیه آن‌هاست.)*
 :::
+
+:::definition[:term[اهرم]{id=leverage}، نقطهٔ پرت و :term[فاصلهٔ کوک]{id=cooks-distance}]
+در رگرسیون خطی ساده با عرض از مبدأ، **اهرم** مشاهدهٔ $i$-ام (درایهٔ قطری ماتریس تصویر $H$) دوریِ آن نقطه در فضای پیش‌بین $x$ را می‌سنجد:
+
+$$h_i = \frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{xx}}, \qquad \frac{1}{n} \le h_i \le 1, \qquad \sum_{i=1}^{n} h_i = 2.$$
+
+- **نقطهٔ پرت در پاسخ (:en[outlier]):** مشاهده‌ای با باقیماندهٔ بزرگ نسبت به پراکندگی معمول (معمولاً با باقیماندهٔ استانداردشده یا استیودنت‌شده سنجیده می‌شود).
+- **نقطهٔ اثرگذار (:en[influential point]):** مشاهده‌ای که حذف آن، ضرایب یا پیش‌بینی‌های مدل را به‌طور محسوسی جابه‌جا کند. برای مدل دوپارامتری با $s_e^2 > 0$ و $h_i < 1$، **فاصلهٔ کوک** این اثر را از ترکیب باقیمانده و اهرم می‌سنجد:
+
+$$D_i = \frac{e_i^2}{2 s_e^2} \cdot \frac{h_i}{(1 - h_i)^2}.$$
+
+آستانه‌های تجربی (مانند $D_i > 1$ یا $D_i > 4/n$) فقط **ابزار غربالگری** هستند؛ هرگز نقطه‌ای را خودکار حذف نکن! ابتدا منشأ ثبت را بررسی کن و با :term[تحلیل حساسیت]{id=sensitivity-analysis}، نتیجهٔ مدل را هم با آن نقطه و هم بدون آن مستند کن.
+:::
+
+::::depth
+:::level[شهودی]
+تفاوت این سه مفهوم را این‌طور در ذهن بسپار:
+- **اهرم بالا:** نقطه در محور $x$ تنها و دور از جمع است (قدرت چرخاندن خط را دارد).
+- **پرت در $y$:** نقطه در محور عمودی از خط دور است (باقیماندهٔ بزرگ دارد).
+- **اثرگذار:** وقتی این دو با هم جمع شوند، یا اهرم آن‌قدر زیاد باشد که خط را به سمت خودش خم کند، حذف نقطه معادلهٔ خط را عوض می‌کند.
+:::
+:::level[دقیق]
+مقدار برازش‌شدهٔ مشاهدهٔ $i$-ام برابر $\hat{y}_i = h_i y_i + \sum_{j \ne i} h_{ij} y_j$ است؛ پس $h_i$ دقیقاً حساسیتِ $\hat{y}_i$ نسبت به خودِ $y_i$ است و واریانس باقیمانده نیز برابر $\operatorname{Var}(e_i) = \sigma^2 (1 - h_i)$ می‌شود—یعنی نقاط با اهرم بالا ذاتاً باقیماندهٔ کوچک‌تری دارند! همچنین اگرچه خطاهای استاندارد مقاوم در برابر ناهمسانی واریانس (:en[heteroskedasticity-robust SE]) یا روش‌های خوشه‌ای/زمانی عدم‌قطعیت را اصلاح می‌کنند، هیچ‌کدام **مدل میانگین غلط** را درست نمی‌کنند.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-در داده قبلی، x1=1، x̄=3، Sxx=10، n=5، e1=1 و s_e²=4/3.
+::::example[محاسبهٔ اهرم و فاصلهٔ کوک برای مشاهدهٔ اول]
+در داده‌های پنج‌نقطه‌ای قبلی، برای مشاهدهٔ اول داریم $x_1 = 1$، $\bar{x} = 3$، $S_{xx} = 10$، $n = 5$، $e_1 = 1$ و $s_e^2 = 4/3$. اهرم $h_1$ و فاصلهٔ کوک $D_1$ را حساب کن و اثر حذف این نقطه را بررسی کن.
 
 :::solution
-1. $h_1=1/5+4/10=0.6$.
-2. $D_1=(1/(2(4/3)))0.6/0.4^2=1.40625$.
-3. با حذف نقطه اول و برازش دوباره چهار نقطه، شیب ۲٫۵ می‌شود (قبلاً ۲). این تغییر دلیل بررسی است نه حذف خودکار.
+1. نخست اهرم را حساب می‌کنیم تا ببینیم $x_1 = 1$ چقدر از مرکز $\bar{x} = 3$ فاصله دارد:
+   $$h_1 = \frac{1}{5} + \frac{(1 - 3)^2}{10} = 0.2 + \frac{4}{10} = 0.6.$$
+   چون میانگین اهرم در این نمونه $2/5 = 0.4$ است، مشاهدهٔ اول اهرم نسبتاً بالایی دارد.
+2. اکنون با جایگذاری $e_1 = 1$، $s_e^2 = 4/3$ و $h_1 = 0.6$ در فرمول فاصلهٔ کوک:
+   $$D_1 = \frac{1^2}{2(4/3)} \cdot \frac{0.6}{(1 - 0.6)^2} = \frac{3}{8} \cdot \frac{0.6}{0.16} = \frac{3}{8} \cdot 3.75 = 1.40625.$$
+3. اگر نقطهٔ اول $(1, 4)$ را کنار بگذاریم و خط را روی چهار نقطهٔ باقی‌مانده $\{(2, 4), (3, 7), (4, 8), (5, 12)\}$ برازش کنیم، شیب از $2$ به $2.5$ جهش می‌کند! این تغییر بزرگ دلیلِ **بررسی دقیق و گزارش حساسیت** است—نه مجوزی برای حذف خودکار داده.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-نرمال بودن داده خام x یا y شرط اصلی نرمال بودن خطا نیست. آزمون نرمال بودن با p بالا فرض را ثابت نمی‌کند؛ نمونه کوچک توان کمی دارد.
+:::pitfall[بررسی نرمال بودن دادهٔ خام و تکیه بر $p$-مقدار آزمون نرمال بودن]
+شرط استنباط کلاسیک، نرمال بودن **خطاهای شرطی** $\varepsilon_i$ است، نه نرمال بودن توزیع خام $x$ یا $y$! برای مثال، $x$ می‌تواند کاملاً یکنواخت یا دوگانه باشد و همچنان مدل کلاسیک کاملاً معتبر بماند. همچنین بزرگ شدن $p$-مقدار در یک آزمون نرمال بودن (مثل شاپیرو–ویلک) فرض نرمال بودن را «ثابت» نمی‌کند، زیرا در نمونه‌های کوچک این آزمون‌ها توان بسیار پایینی دارند.
 :::
 
 ## سنجش
@@ -863,9 +1228,9 @@ id: "st7-l04-q1"
 type: "mcq"
 answer: 1
 tags: ["heteroscedasticity"]
-prompt: "الگوی قیفی باقیمانده‌ها احتمالاً نشانه چیست؟"
-choices: ["واریانس ثابت قطعی","ناهمسانی واریانس","علیت قطعی"]
-explain: "پراکندگی با x یا برازش تغییر می‌کند."
+prompt: "اگر در نمودار باقیمانده در برابر مقادیر برازش‌شده، نقاط الگوی قیفی (افزایش تدریجی پراکندگی) بسازند، این الگو احتمالاً نشانهٔ چیست؟"
+choices: ["واریانس ثابت قطعی", "ناهمسانی واریانس", "علیت قطعی"]
+explain: "الگوی قیفی نشان می‌دهد پراکندگی خطاها با بزرگ‌تر شدن $\\hat{y}$ یا $x$ تغییر می‌کند که همان ناهمسانی واریانس است."
 ```
 
 ```quiz
@@ -874,166 +1239,214 @@ type: "numeric"
 answer: 0.2
 tol: 0.000001
 tags: ["heteroscedasticity"]
-prompt: "در نمونه n=5، اهرم نقطه x=x̄؟"
-explain: "$1/5+0=0.2$."
+prompt: "در یک رگرسیون خطی ساده با $n = 5$ مشاهده، اهرم نقطه‌ای که دقیقاً روی میانگین $x = \\bar{x}$ قرار دارد برابر چه عددی است؟"
+explain: "چون $x_i - \\bar{x} = 0$ است، جملهٔ دوم صفر می‌شود و اهرم به کمترین مقدار خود یعنی $h_i = \\dfrac{1}{5} + 0 = 0.2$ می‌رسد."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ اهرم برای مشاهده‌ای دور از میانگین]
 ```quiz
 id: "st7-l04-q3"
 type: "numeric"
 answer: 0.3
 tol: 0.000001
 tags: ["heteroscedasticity"]
-prompt: "n=10، Sxx=20، x_i−x̄=2؛ اهرم؟"
-explain: "$0.1+4/20=0.3$."
+prompt: "در نمونه‌ای با $n = 10$ و $S_{xx} = 20$، مشاهده‌ای دارای فاصلهٔ $x_i - \\bar{x} = 2$ از میانگین پیش‌بین است. اهرم $h_i$ این مشاهده چقدر است؟"
+explain: "با جایگذاری در فرمول اهرم داریم: $h_i = \\dfrac{1}{10} + \\dfrac{2^2}{20} = 0.1 + 0.2 = 0.3$."
 ```
 
 :::hint
-فاصله از مرکز را مربع کن.
+ابتدا فاصلهٔ مشاهده از میانگین پیش‌بین ($x_i - \bar{x} = 2$) را به توان دو برسان.
 :::
 :::hint
-بر Sxx تقسیم و 1/n را اضافه کن.
+مربع فاصله را بر $S_{xx} = 20$ تقسیم کن و سپس مقدار پایهٔ $1/n = 1/10$ را به آن اضافه کن.
 :::
 :::solution
-1. مربع فاصله ۴.
-2. ۴/۲۰=۰٫۲.
-3. ۰٫۲+۰٫۱=۰٫۳.
+1. مربع فاصله از مرکز پیش‌بین را حساب می‌کنیم: $(x_i - \bar{x})^2 = 2^2 = 4$.
+2. نسبت به پراکندگی کل پیش‌بین: $\dfrac{4}{20} = 0.2$.
+3. با افزودن سهم پایهٔ $1/n = 0.1$، اهرم برابر $h_i = 0.1 + 0.2 = 0.3$ می‌شود.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **اهرم؟** موقعیت دور از مرکز در فضای پیش‌بین.
-- **اثرگذاری؟** تغییر برازش پس از حذف یا تغییر مشاهده.
-- **نمودار قیفی؟** احتمال ناهمسانی واریانس.
+- نمودار باقیمانده در برابر $\hat{y}$ یا $x$ نخستین ابزار تشخیص است: خمیدگی به مدل میانگین، قیف به ناهمسانی واریانس و الگوی زمانی به وابستگی اشاره دارد؛ اما نمودار تمیز فرض‌ها را اثبات نمی‌کند.
+- اهرم $h_i = \frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{xx}}$ دوری در فضای $x$ را می‌سنجد، در حالی که فاصلهٔ کوک $D_i$ اثر واقعی حذف مشاهده بر برازش را از ترکیب اهرم و باقیمانده اندازه‌گیری می‌کند.
+- هرگز مشاهدات اثرگذار را خودکار حذف نکن؛ منشأ داده را بررسی کن و تحلیل حساسیت را شفاف گزارش بده.
 :::
 
 ```cards
-- {"id":"st7-l04-c1","kind":"why","q":"اهرم؟","a":"موقعیت دور از مرکز در فضای پیش‌بین."}
-- {"id":"st7-l04-c2","kind":"apply","q":"اثرگذاری؟","a":"تغییر برازش پس از حذف یا تغییر مشاهده."}
-- {"id":"st7-l04-c3","kind":"apply","q":"نمودار قیفی؟","a":"احتمال ناهمسانی واریانس."}
+- id: "st7-l04-c1"
+  kind: "why"
+  q: "چرا یک مشاهده با اهرم بسیار بالا می‌تواند باقیماندهٔ کوچکی داشته باشد و در عین حال به‌شدت اثرگذار باشد؟"
+  a: "چون اهرم بالا خط برازش را به سمت خود مشاهده می‌کشد و باقیمانده‌اش را کوچک می‌کند ($\\operatorname{Var}(e_i) = \\sigma^2(1 - h_i)$)، در حالی که حذف آن شیب خط را به‌شدت تغییر می‌دهد."
+- id: "st7-l04-c2"
+  kind: "cloze"
+  q: "در رگرسیون خطی ساده با عرض از مبدأ، مجموع اهرم‌های همهٔ مشاهدات ($\\sum h_i$) همیشه دقیقاً برابر {{$2$}} است."
+- id: "st7-l04-c3"
+  kind: "apply"
+  q: "وقتی در نمودار باقیمانده الگوی قیفی واضحی می‌بینی و هم‌زمان یک مشاهده فاصلهٔ کوک $1.4$ دارد، اقدام درست چیست؟"
+  a: "منشأ مشاهدهٔ اثرگذار را بررسی و تحلیل حساسیت گزارش کن، و برای ناهمسانی واریانس از خطای استاندارد مقاوم یا تبدیل مناسب استفاده کن (بدون حذف خودکار)."
 ```
 
 @@@ en
 title: "Diagnostics and influential observations"
-summary: "Recognize residual patterns and inference assumptions. Distinguish leverage, outliers and influence."
-objectives: ["Recognize residual patterns and inference assumptions.","Distinguish leverage, outliers and influence."]
+summary: "Read residual patterns and classical inference assumptions, and separate leverage from outliers and genuine influence."
+objectives:
+  - "Interpret curved, funnel, and time-ordered patterns in residual plots and link them to model assumptions."
+  - "Compute leverage $h_i$ and Cook's distance $D_i$, distinguishing high leverage, response outliers, and influential points."
+  - "Handle influential observations through data auditing and sensitivity analysis rather than automatic deletion."
 @@@
 ## Predict
 
-An observation at very high load lies near the fitted line. Does its small residual guarantee it is harmless?
+An observation recorded at very high processing load (far from the center of $x$) happens to sit right next to the fitted line. Does its small residual prove it is harmless—or is every high-leverage point automatically disruptive?
 
-:::predict
+:::predict[Is every high-leverage observation automatically influential?]
 ```quiz
 id: "st7-l04-p1"
-prompt: "Every high-leverage observation is influential."
-explain: "Influence concerns changes to the fit and generally depends on leverage and residual."
+prompt: "Every observation with high leverage is necessarily an influential point that strongly distorts the regression fit."
+explain: "Leverage measures only how far $x_i$ sits from $\\bar{x}$; if the point lines up with the rest of the trend, deleting it barely moves the line."
 ```
 
 :::reveal
-Influence concerns changes to the fit and generally depends on leverage and residual.
+:term[Leverage]{id=leverage} measures **potential** pull (distance in $x$), not actual pull. A far-out $x$ value that follows the same linear trend has a small residual and leaves the fit steady; if it deviates from the trend, however, it acts like a heavy weight at the end of a seesaw, swinging the whole line toward itself—and shrinking its own residual in the process!
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Residuals versus fitted values for the five-point example. Inspect possible curvature; five points cannot establish a diagnosis.
+:::intuition[Intuition]
+Plotting :term[residuals]{id=residual} against fitted values ($\hat{y}_i$) is your main diagnostic lens: when a linear model fits well, residuals scatter loosely around zero with no visible shape. In the five-point residual plot below, the values $[+1, -1, 0, -1, +1]$ hint at a slight U-shape—though five points are far too few to diagnose curvature with any confidence.
 :::
 
 ```chart
 id: "st7-l04-s1"
-x: ["3","5","7","9","11"]
-series: [{"name":"Data"}]
-caption: "Residuals versus fitted values for the five-point example. Inspect possible curvature; five points cannot establish a diagnosis."
-alt: "Residuals versus fitted values for the five-point example. Inspect possible curvature; five points cannot establish a diagnosis."
+x: ["3", "5", "7", "9", "11"]
+series:
+  - { name: "Residual (ms)" }
+caption: "Residuals versus fitted values $\\hat{y} \\in \\{3, 5, 7, 9, 11\\}$ for the five-point example: positive ends and negative interior values appear, yet $n = 5$ cannot confirm curvature."
+alt: "Scatterplot of residuals at fitted values 3, 5, 7, 9, and 11 with vertical values 1, -1, 0, -1, and 1 ms."
 ```
+
+Experiment directly with leverage and residual size: using our five-point constants ($n = 5$, $S_{xx} = 10$, $s_e^2 = 4/3$), set horizontal distance $|x_i - \bar{x}| =$ :num[2]{#dx min=0 max=2.5 step=0.5} and residual magnitude $|e_i| =$ :num[1]{#ei min=0 max=3 step=0.5}. The resulting leverage is $h_i =$ :out{e="0.2 + dx*dx/10" digits=3} and :term[Cook's distance]{id=cooks-distance} is $D_i =$ :out{e="(ei*ei/(8/3))*(0.2+dx*dx/10)/((0.8-dx*dx/10)^2)" digits=3}. Set $e_i = 0$ even at high distance and watch $D_i$ drop straight to $0$!
 
 ## Definition and method
 
-:::definition
-For classical fixed-x regression, assume zero error mean, independence and constant variance σ²; normal errors give exact small-sample t inference, not a requirement for computing OLS. Residual versus fitted or x plots: curvature can indicate mean misspecification, funnel shape unequal variance, time pattern possible dependence. Q–Q plots examine departure from normality; absence of patterns does not prove assumptions. For simple OLS with intercept:
+:::definition[Classical :term[model assumptions]{id=model-assumption} and reading residual plots]
+Exact small-sample $t$ tests and confidence intervals in fixed-$x$ simple regression rely on four assumptions: **linear conditional mean** ($E[\varepsilon_i \mid x_i] = 0$), **independent errors**, **constant variance** ($\operatorname{Var}(\varepsilon_i \mid x_i) = \sigma^2$), and **normal errors** (normality is needed for exact finite-sample $t$ inference, not for computing OLS itself).
 
-$$h_i=1/n+(x_i-\bar x)^2/S_{xx}.$$
+| Visual pattern in diagnostics | Suspected violation | Sound next step |
+|---|---|---|
+| Curvature or U-shape vs $\hat{y}$ or $x$ | Wrong mean model | Consider a transformation or nonlinear term |
+| Funnel shape (spread growing or shrinking) | :term[Heteroskedasticity]{id=heteroscedasticity} | Explore response scaling or robust :term[standard errors]{id=standard-error} (HC) |
+| Cycles or drift plotted over time order | Dependent errors | Use time-series or clustered modeling |
+| Strong bends in a residual $Q\text{–}Q$ plot | Non-normal errors | Check outliers, sample size, and resampling methods |
 
-Leverage measures extremeness in x; leverages sum to 2. A response outlier has a large residual relative to appropriate spread. Cook's distance with two parameters, positive MSE and $h_i<1$:
-
-$$D_i=\frac{e_i^2}{2s_e^2}\frac{h_i}{(1-h_i)^2}.$$
-
-This describes sensitivity of the fit to deletion; heuristic thresholds are screening aids. Do not automatically delete; document recording errors, mechanism and sensitivity. Heteroskedasticity-robust SE or clustered/time-dependent methods may be needed; they do not fix a wrong mean model.
+*(Seeing no obvious pattern—especially in small samples—never **proves** an assumption holds; it only means you lack clear visual evidence against it.)*
 :::
+
+:::definition[:term[Leverage]{id=leverage}, outliers, and :term[Cook's distance]{id=cooks-distance}]
+In simple OLS with an intercept, observation $i$'s **leverage** (diagonal entry $h_{ii}$ of the projection matrix) measures how extreme $x_i$ is in predictor space:
+
+$$h_i = \frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{xx}}, \qquad \frac{1}{n} \le h_i \le 1, \qquad \sum_{i=1}^{n} h_i = 2.$$
+
+- **Response outlier:** an observation with an unusually large residual relative to typical error spread (judged via standardized or studentized residuals).
+- **Influential observation:** an observation whose removal noticeably shifts the fitted line or predictions. For a two-parameter model with $s_e^2 > 0$ and $h_i < 1$, **Cook's distance** combines residual size and leverage into one screening index:
+
+$$D_i = \frac{e_i^2}{2 s_e^2} \cdot \frac{h_i}{(1 - h_i)^2}.$$
+
+Rules of thumb (such as $D_i > 1$ or $D_i > 4/n$) are **screening flags**, never deletion triggers. Audit the record for measurement errors first and document a :term[sensitivity analysis]{id=sensitivity-analysis} showing the fit with and without the point.
+:::
+
+::::depth
+:::level[Intuitive]
+Keep the three roles distinct:
+- **High leverage:** isolated horizontally along $x$ (potential to tilt the line).
+- **Response outlier:** far vertically from the line (large residual).
+- **Influential:** combines pull and discrepancy so removing the point noticeably changes the fitted equation.
+:::
+:::level[Rigorous]
+Because $\hat{y}_i = h_i y_i + \sum_{j \ne i} h_{ij} y_j$, leverage $h_i$ is the exact sensitivity of $\hat{y}_i$ to $y_i$, and $\operatorname{Var}(e_i) = \sigma^2 (1 - h_i)$: high-leverage points naturally exhibit smaller residuals even when they drag the line! Note too that heteroskedasticity-robust SEs or clustered/time-series adjustments repair uncertainty estimates, never a misspecified mean function.
+:::
+::::
 
 ## Worked example
 
-::::example
-In prior data, x1=1, x̄=3, Sxx=10, n=5, e1=1 and s_e²=4/3.
+::::example[Computing leverage and Cook's distance for observation 1]
+In our five-point dataset, observation 1 has $x_1 = 1$, $\bar{x} = 3$, $S_{xx} = 10$, $n = 5$, $e_1 = 1$, and $s_e^2 = 4/3$. Compute $h_1$ and $D_1$, and inspect what happens when observation 1 is removed.
 
 :::solution
-1. $h_1=1/5+4/10=0.6$.
-2. $D_1=(1/(2(4/3)))0.6/0.4^2=1.40625$.
-3. Refitting the remaining four points gives slope 2.5 (formerly 2). Investigate this change rather than automatically deleting.
+1. Calculate leverage to measure how far $x_1 = 1$ lies from $\bar{x} = 3$:
+   $$h_1 = \frac{1}{5} + \frac{(1 - 3)^2}{10} = 0.2 + \frac{4}{10} = 0.6.$$
+   Since average leverage here is $2/5 = 0.4$, observation 1 carries relatively high leverage.
+2. Substitute $e_1 = 1$, $s_e^2 = 4/3$, and $h_1 = 0.6$ into Cook's distance:
+   $$D_1 = \frac{1^2}{2(4/3)} \cdot \frac{0.6}{(1 - 0.6)^2} = \frac{3}{8} \cdot \frac{0.6}{0.16} = \frac{3}{8} \cdot 3.75 = 1.40625.$$
+3. Refitting OLS to the remaining four points $\{(2, 4), (3, 7), (4, 8), (5, 12)\}$ shifts the slope from $2$ to $2.5$. That sizable jump warrants auditing the record and reporting a sensitivity check—not deleting it blindly.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Normal raw x or y is not the normal-error assumption. A large normality-test p does not prove the assumption; small samples have low power.
+:::pitfall[Checking raw $x$ or $y$ for normality and misreading normality tests]
+Classical inference assumes normality of the **conditional errors** $\varepsilon_i$, not of the raw marginal distributions of $x$ or $y$: $x$ can be uniform, binary, or skewed without violating the model. Likewise, a large $p$-value from a normality test never proves errors are normal, because small samples give such tests very low statistical power.
 :::
 
 ## Check
 
 ```quiz
 id: "st7-l04-q1"
-prompt: "A funnel pattern in residuals may indicate what?"
-choices: ["Certain constant variance","Heteroskedasticity","Certain causation"]
-explain: "Spread changes with x or fitted value."
+prompt: "If residuals plotted against fitted values fan out into a funnel shape, what issue is most likely present?"
+choices: ["Certain constant variance", "Heteroskedasticity", "Certain causation"]
+explain: "A funnel shape shows that residual spread changes with $\\hat{y}$ or $x$, which defines heteroskedasticity."
 ```
 
 ```quiz
 id: "st7-l04-q2"
-prompt: "For n=5, leverage at x=x̄?"
-explain: "$1/5+0=0.2$."
+prompt: "In a simple linear regression with $n = 5$ observations, what is the leverage of a point located right at $x = \\bar{x}$?"
+explain: "At $x_i = \\bar{x}$, the squared distance term vanishes, leaving the minimum leverage $h_i = \\dfrac{1}{5} + 0 = 0.2$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing leverage away from the predictor mean]
 ```quiz
 id: "st7-l04-q3"
-prompt: "n=10, Sxx=20, x_i−x̄=2; leverage?"
-explain: "$0.1+4/20=0.3$."
+prompt: "In a sample with $n = 10$ and $S_{xx} = 20$, an observation sits at $x_i - \\bar{x} = 2$. What is its leverage $h_i$?"
+explain: "Applying the leverage formula gives $h_i = \\dfrac{1}{10} + \\dfrac{2^2}{20} = 0.1 + 0.2 = 0.3$."
 ```
 
 :::hint
-Square distance from center.
+Square the distance from the predictor mean ($x_i - \bar{x} = 2$) first.
 :::
 :::hint
-Divide by Sxx and add 1/n.
+Divide that squared distance by $S_{xx} = 20$, then add the baseline term $1/n = 1/10$.
 :::
 :::solution
-1. Squared distance 4.
-2. 4/20=0.2.
-3. 0.2+0.1=0.3.
+1. Square the centered distance: $(x_i - \bar{x})^2 = 2^2 = 4$.
+2. Divide by $S_{xx}$: $\dfrac{4}{20} = 0.2$.
+3. Add $1/n = 0.1$ to obtain $h_i = 0.1 + 0.2 = 0.3$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Leverage?** Extremeness in predictor space.
-- **Influence?** Change in fit after deletion or perturbation.
-- **Funnel pattern?** Possible heteroskedasticity.
+- Residual plots against $\hat{y}$ or $x$ screen for model problems—curvature flags mean misspecification, funnels flag heteroskedasticity, and time trends flag dependence—yet clean plots never prove assumptions hold.
+- Leverage $h_i = \frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{xx}}$ tracks distance in $x$-space, while Cook's distance $D_i$ merges leverage and residual size to measure actual deletion impact.
+- Never delete influential points automatically; audit data provenance and report a sensitivity analysis.
 :::
 
 ```cards
-- {"id":"st7-l04-c1","q":"Leverage?","a":"Extremeness in predictor space."}
-- {"id":"st7-l04-c2","q":"Influence?","a":"Change in fit after deletion or perturbation."}
-- {"id":"st7-l04-c3","q":"Funnel pattern?","a":"Possible heteroskedasticity."}
+- id: "st7-l04-c1"
+  q: "How can an observation have a small residual yet still exert strong influence on the regression line?"
+  a: "High leverage pulls the fitted line toward the point and shrinks its residual ($\\operatorname{Var}(e_i) = \\sigma^2(1 - h_i)$), so removing it causes a large shift in the slope."
+- id: "st7-l04-c2"
+  q: "In simple linear regression with an intercept, the leverages of all observations always sum to {{$2$}}."
+- id: "st7-l04-c3"
+  q: "Suppose a residual plot shows a clear funnel and one observation has $D_i = 1.4$. What is the right response?"
+  a: "Investigate the influential point's origin and run a sensitivity check without auto-deleting it, and address heteroskedasticity with robust SEs or an appropriate transformation."
 ```
 
 @@@ lesson
@@ -1046,76 +1459,121 @@ requires: ["regression-diagnostics"]
 @@@
 @@@ fa
 title: "پیش‌بینی در برابر استنباط آماری"
-summary: "فاصله میانگین پاسخ را از فاصله پیش‌بینی فردی تفکیک کن. ارزیابی خارج نمونه را با تفکیک درست داده طراحی کن."
-objectives: ["فاصله میانگین پاسخ را از فاصله پیش‌بینی فردی تفکیک کن.","ارزیابی خارج نمونه را با تفکیک درست داده طراحی کن."]
+summary: "فاصلهٔ اطمینان میانگین پاسخ را از فاصلهٔ پیش‌بینیِ یک مشاهدهٔ تازه تفکیک کن و ارزیابی خارج از نمونه را بدون نشت اطلاعات طراحی کن."
+objectives:
+  - "تفاوت ریاضی و مفهومی فاصلهٔ میانگین پاسخ ($\\sqrt{h_0}$) و فاصلهٔ پیش‌بینی فردی ($\\sqrt{1 + h_0}$) را توضیح دهی و محاسبه کنی."
+  - "تفکیک صحیح آموزش/اعتبارسنجی/آزمون (تصادفی، گروهی یا زمانی) را برای جلوگیری از نشت اطلاعات انتخاب کنی."
+  - "خطای آزمون مدل را با معیارهای $\\text{MAE}$ و $\\text{RMSE}$ محاسبه کنی و با مدل مبنا مقایسه کنی."
 @@@
 ## پیش‌بینی
 
-اگر میانگین تأخیر در یک بار مشخص را با دقت خوبی برآورد کنیم، آیا تأخیر یک اجرای جدید هم به همان اندازه قابل پیش‌بینی است؟
+فرض کن میانگین تأخیر سرور در بار $x_0 = 3$ را با دقت خوبی برآورد کرده‌ایم. آیا می‌توان انتظار داشت تأخیر **یک اجرای منفردِ تازه** در همان بار نیز درون همان بازهٔ باریک بیفتد؟
 
-:::predict
+:::predict[کدام بازه پهن‌تر است: میانگین پاسخ یا یک مشاهدهٔ جدید؟]
 ```quiz
 id: "st7-l05-p1"
 type: "tf"
 answer: true
 tags: ["prediction-interval"]
-prompt: "فاصله پیش‌بینی یک مشاهده جدید، تحت مدل کلاسیک، از فاصله اطمینان میانگین پاسخ پهن‌تر است."
-explain: "واریانس خطای مشاهده جدید نیز اضافه می‌شود (در حالت پراکندگی مثبت)."
+prompt: "تحت مدل کلاسیک با پراکندگی خطای مثبت، فاصلهٔ پیش‌بینی برای یک مشاهدهٔ جدید همیشه از فاصلهٔ اطمینان میانگین پاسخ در همان $x_0$ پهن‌تر است."
+explain: "در پیش‌بینی یک مشاهدهٔ تازه، علاوه بر عدم‌قطعیتِ مکان خط برازش ($h_0 s_e^2$)، واریانس نویزِ ذاتیِ خودِ مشاهدهٔ جدید ($s_e^2$) نیز اضافه می‌شود."
 ```
 
 :::reveal
-واریانس خطای مشاهده جدید نیز اضافه می‌شود (در حالت پراکندگی مثبت).
+حتی اگر میلیون‌ها داده جمع کنی و خط واقعیِ میانگین را تقریباً بی‌خطا بشناسی ($h_0 \to 0$)، باز هم هر اجرای جدید نویز تصادفیِ خودش ($\varepsilon_{\text{new}}$) را دارد! این تفاوتِ میان **برآورد میانگین** و **پیش‌بینی یک فرد** مرز اصلیِ استنباط و پیش‌بینی است و دقیقاً در عدد $+1$ زیر رادیکالِ فاصلهٔ پیش‌بینی دیده می‌شود.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-عوامل عرض فاصله میانگین و پیش‌بینی در داده مثال (قبل از ضرب در t و s_e). هر دو در مرکز کمینه‌اند؛ پیش‌بینی فردی عامل بزرگ‌تری دارد.
+:::intuition[شهود]
+در نمودار زیر، ضرایب پهنای :term[فاصلهٔ میانگین پاسخ]{id=mean-response-interval} ($\sqrt{h_0}$) و :term[فاصلهٔ پیش‌بینی]{id=prediction-interval} ($\sqrt{1 + h_0}$) برای مثال پنج‌نقطه‌ای ما (پیش از ضرب در $t \cdot s_e$) رسم شده‌اند. هر دو منحنی در مرکز داده‌ها ($x_0 = 3$) به کمترین پهنا می‌رسند و با دور شدن از میانگین به سمت لبه‌ها پهن‌تر می‌شوند؛ اما منحنی پیش‌بینی فردی به‌دلیل وجود $+1$ همیشه به‌طور چشمگیری بالاتر می‌ماند.
 :::
 
 :::stage
 ```widget plot
 id: "st7-l05-s1"
-fns: ["sqrt(0.2+(x-3)^2/10)","sqrt(1.2+(x-3)^2/10)"]
-x: [1,5]
-y: [0,1.5]
-caption: "عوامل عرض فاصله میانگین و پیش‌بینی در داده مثال (قبل از ضرب در t و s_e). هر دو در مرکز کمینه‌اند؛ پیش‌بینی فردی عامل بزرگ‌تری دارد."
-alt: "عوامل عرض فاصله میانگین و پیش‌بینی در داده مثال (قبل از ضرب در t و s_e). هر دو در مرکز کمینه‌اند؛ پیش‌بینی فردی عامل بزرگ‌تری دارد."
+fns:
+  - { f: "sqrt(0.2 + (x - 3)^2/10)", label: "ضریب CI میانگین" }
+  - { f: "sqrt(1.2 + (x - 3)^2/10)", label: "ضریب PI فردی" }
+x: [1, 5]
+y: [0, 1.5]
+points:
+  - [3, 0.4472, "CI min"]
+  - [3, 1.0954, "PI min"]
+caption: "مقایسهٔ عامل پهنای CI میانگین ($\\sqrt{h_0}$) و PI فردی ($\\sqrt{1 + h_0}$) روی $[1, 5]$: هر دو در $x = 3$ کمینه‌اند، ولی PI همواره بالای $1$ می‌ماند."
+alt: "دو منحنی U-شکل روی بازه ۱ تا ۵ با کمینه در x=3؛ منحنی پایین ضریب فاصله میانگین (کمینه ۰.۴۵) و منحنی بالا ضریب فاصله پیش‌بینی (کمینه ۱.۱۰) را نشان می‌دهد."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-استنباط درباره کمیت‌های جامعه و عدم‌قطعیت آن‌هاست؛ پیش‌بینی درباره عملکرد روی مشاهده جدید است. تحت مدل ساده با خطاهای مستقل نرمال، میانگین خطای صفر و واریانس ثابت، x جدید ثابت، مستقل از خطای آموزش، برای $x_0$ تعریف کن $h_0=1/n+(x_0-\bar x)^2/S_{xx}$. فاصله اطمینان نقطه‌ای میانگین پاسخ:
+:::definition[:term[فاصلهٔ میانگین پاسخ]{id=mean-response-interval} در برابر :term[فاصلهٔ پیش‌بینی]{id=prediction-interval}]
+**استنباط آماری** به دنبال برآورد پارامترهای جامعه و سنجش عدم‌قطعیت آن‌هاست؛ اما **پیش‌بینی** به دنبال عملکرد مدل روی مشاهدات تازه و دیده‌نشده است.
 
-$$\hat y_0\pm t_{n-2,1-\alpha/2}s_e\sqrt{h_0}.$$
+تحت فرض‌های کلاسیک رگرسیون ساده (خطاهای مستقل و نرمال با میانگین صفر و واریانس ثابت $\sigma^2$) و برای مقدار ثابت $x_0$ که خطای مشاهدهٔ جدیدش از خطاهای آموزش مستقل است، اهرم نقطهٔ جدید را چنین تعریف می‌کنیم:
 
-فاصله پیش‌بینی یک مشاهده جدید مستقل:
+$$h_0 = \frac{1}{n} + \frac{(x_0 - \bar{x})^2}{S_{xx}}.$$
 
-$$\hat y_0\pm t_{n-2,1-\alpha/2}s_e\sqrt{1+h_0}.$$
+آنگاه دو :term[فاصلهٔ اطمینان]{id=confidence-interval} و پیش‌بینی نقطه‌ای در سطح $1 - \alpha$ برابرند با:
 
-این‌ها همزمان برای همه x نیستند؛ اعتبار به فرض‌های مدل و دامنه کاربرد وابسته است. برای ارزیابی ML، پیش از هر پیش‌پردازش یادگرفتنی داده آموزش/اعتبارسنجی/آزمون را جدا کن؛ پارامترهای تبدیل فقط روی آموزش برازش شوند. برای افراد تکراری، تفکیک گروهی و برای پیش‌بینی آینده تفکیک زمانی مناسب است. MAE=میانگین |y−ŷ| و RMSE=ریشه میانگین مربع خطا روی آزمون است؛ با مدل مبنا مقایسه کن. p کوچک شیب، دقت آزمون را تضمین نمی‌کند و رابطه پیش‌بینی الزاماً علّی نیست.
+$$\text{Mean CI: } \hat{y}_0 \pm t_{n-2,\, 1-\alpha/2}\, s_e \sqrt{h_0}, \qquad \text{Individual PI: } \hat{y}_0 \pm t_{n-2,\, 1-\alpha/2}\, s_e \sqrt{1 + h_0}.$$
+
+*(این دو بازه، بازه‌های **نقطه‌ای** برای یک $x_0$ مشخص‌اند، نه نوار هم‌زمان برای همهٔ $x$ها؛ اعتبار پوشش آن‌ها نیز وابسته به برقراری فرض‌های مدل در دامنهٔ کاربرد است.)*
 :::
+
+```derive
+id: "st7-l05-d1"
+steps:
+  - tex: "\\operatorname{Var}(\\hat{Y}_0) = \\operatorname{Var}\\!\\left(\\bar{Y} + b_1(x_0 - \\bar{x})\\right) = \\sigma^2 \\left(\\frac{1}{n} + \\frac{(x_0 - \\bar{x})^2}{S_{xx}}\\right) = \\sigma^2 h_0"
+    note: "عدم‌قطعیتِ برآوردِ میانگین شرطی در x_0 با افزایش n به صفر میل می‌کند"
+  - tex: "Y_{\\text{new}} - \\hat{Y}_0 = (\\beta_0 + \\beta_1 x_0 + \\varepsilon_{\\text{new}}) - \\hat{Y}_0"
+    note: "خطای پیش‌بینی یک مشاهدهٔ تازه از ترکیب خطای برآورد خط و نویز تازه ساخته می‌شود"
+  - tex: "\\operatorname{Var}(Y_{\\text{new}} - \\hat{Y}_0) = \\operatorname{Var}(\\varepsilon_{\\text{new}}) + \\operatorname{Var}(\\hat{Y}_0) = \\sigma^2 (\\hl{1 + h_0})"
+    note: "به‌خاطر استقلال نویز جدید از دادهٔ آموزش، واریانس‌ها جمع می‌شوند و عدد ۱ کاهش‌ناپذیر می‌ماند"
+```
+
+:::definition[ارزیابی خارج از نمونه، :term[مجموعهٔ آزمون]{id=test-set} و جلوگیری از :term[نشت اطلاعات]{id=data-leakage}]
+برای سنجش واقعی توان پیش‌بینی در یادگیری ماشین و علم داده، به جای اتکا به خطای آموزش یا $p$-مقدار شیب:
+1. **تفکیک پیش از هر پیش‌پردازش:** داده‌ها را پیش از استانداردسازی، انتخاب ویژگی یا هر تبدیل یادگرفتنی، به آموزش/اعتبارسنجی/آزمون تقسیم کن و تمام پارامترهای پیش‌پردازش را **فقط روی آموزش** برازش بده.
+2. **نوع تفکیک متناسب با ساختار داده:** برای افراد یا واحدهای تکراری از **تفکیک گروهی** (:en[grouped split]) و برای پیش‌بینی آینده از **تفکیک زمانی** (:en[temporal split]) استفاده کن.
+3. **معیارهای خطا روی مجموعهٔ آزمون و مقایسه با :term[مدل مبنا]{id=baseline-model}:** اگر $e_i^{\text{test}} = y_i - \hat{y}_i$ خطاهای آزمون باشند، دو معیار اصلی یعنی :term[میانگین خطای مطلق (MAE)]{id=mae} و :term[ریشهٔ میانگین مربع خطا (RMSE)]{id=rmse} برابرند با:
+
+$$\text{MAE} = \frac{1}{m}\sum_{i=1}^{m} |e_i^{\text{test}}|, \qquad \text{RMSE} = \sqrt{\frac{1}{m}\sum_{i=1}^{m} (e_i^{\text{test}})^2}.$$
+
+همیشه خطای آزمون مدل خودت را با یک مدل مبنای ساده (مثل پیش‌بینیِ ثابتِ میانگین $y$ آموزش) مقایسه کن. به یاد داشته باش که کوچک بودن $p$-مقدار شیب، دقت بالای پیش‌بینی را تضمین نمی‌کند و یک مدل پیش‌بینِ دقیق الزاماً رابطهٔ علّی را کشف نکرده است.
+:::
+
+حساسیت دو معیار را زنده مقایسه کن: اگر سه خطای آزمون برابر $(-2, 0, e_3)$ باشند و خطای سوم برابر $e_3 =$ :num[1]{#e3 min=0 max=10 step=1} شود، آنگاه $\text{MAE} =$ :out{e="(2 + abs(e3))/3" digits=3} و $\text{RMSE} =$ :out{e="sqrt((4 + e3*e3)/3)" digits=3} خواهد شد. با بزرگ کردن $e_3$ تا $10$ ببین $\text{RMSE}$ چطور یک خطای بزرگِ منفرد را بسیار شدیدتر از $\text{MAE}$ جریمه می‌کند.
+
+::::depth
+:::level[شهودی]
+وقتی به یک مهندس می‌گویی «بازهٔ اطمینان میانگین تأخیر در بار ۳ بین ۵٫۴ و ۸٫۶ میلی‌ثانیه است»، داری دربارهٔ **متوسطِ هزاران اجرا** حرف می‌زنی. اما وقتی می‌پرسی «درخواستِ بعدیِ کاربر چقدر طول می‌کشد؟»، باید **بازهٔ پیش‌بینی** (مثلاً ۳ تا ۱۱ میلی‌ثانیه) را بدهی؛ وگرنه با نخستین نوسان طبیعیِ سامانه، پیش‌بینی‌ات از بازه بیرون می‌زند.
+:::
+:::level[دقیق]
+بازهٔ میانگین در $n \to \infty$ به صفر میل می‌کند ($\sqrt{h_0} \to 0$)، اما عرض بازهٔ پیش‌بینی به کرانِ کاهش‌ناپذیرِ $2 z_{1-\alpha/2}\sigma$ همگرا می‌شود. افزون بر این، برای پوشش هم‌زمانِ کل خط در تمام مقادیر $x$، ضریب $t_{n-2, 1-\alpha/2}$ کافی نیست و باید از نوار هم‌زمان ورکینگ–هاتلینگ (:en[Working–Hotelling band]) با ضریب $\sqrt{2 F_{2, n-2, 1-\alpha}}$ استفاده کرد.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-مدل آموزشی قبل با n=5، x̄=3، s_e²=4/3؛ x0=3 و t بحرانی ۹۵٪ df=3 برابر 3.182 (گرد شده).
+::::example[محاسبه و مقایسهٔ CI میانگین و PI فردی در مرکز داده‌ها]
+در مدل پنج‌نقطه‌ای آموزشی ما ($n = 5$، $\bar{x} = 3$، $S_{xx} = 10$، $s_e^2 = 4/3$ و $\hat{y} = 1 + 2x$)، برای $x_0 = 3$ و مقدار بحرانی $95\%$ با درجهٔ آزادی $3$ یعنی $t_{3, 0.975} \approx 3.182$، فاصلهٔ اطمینان میانگین پاسخ و فاصلهٔ پیش‌بینی یک مشاهدهٔ تازه را حساب کن.
 
 :::solution
-1. برازش ۷ و h0=0.2.
-2. حاشیه CI میانگین $3.182\sqrt{(4/3)(0.2)}\approx1.643$؛ حدود [5.357,8.643].
-3. حاشیه PI فردی $3.182\sqrt{(4/3)(1.2)}\approx4.025$؛ حدود [2.975,11.025]. این‌ها فقط نمایش فرض مدل‌اند.
+1. مقدار برازش‌شده و اهرم را در $x_0 = 3$ به دست می‌آوریم: $\hat{y}_0 = 1 + 2(3) = 7\;\text{ms}$ و $h_0 = \dfrac{1}{5} + \dfrac{(3 - 3)^2}{10} = 0.2$.
+2. برای **فاصلهٔ اطمینان میانگین پاسخ** از عامل $\sqrt{h_0}$ استفاده می‌کنیم:
+   $$\text{ME}_{\text{CI}} = 3.182\sqrt{\frac{4}{3} \times 0.2} = 3.182\sqrt{\frac{4}{15}} \approx 1.643 \implies [5.357,\, 8.643]\;\text{ms}.$$
+3. برای **فاصلهٔ پیش‌بینی یک مشاهدهٔ جدید** باید $+1$ (واریانس نویز مشاهدهٔ تازه) را زیر رادیکال اضافه کنیم:
+   $$\text{ME}_{\text{PI}} = 3.182\sqrt{\frac{4}{3} \times (1 + 0.2)} = 3.182\sqrt{1.6} \approx 4.025 \implies [2.975,\, 11.025]\;\text{ms}.$$
+   می‌بینی حتی در بهترین نقطهٔ ممکن (مرکز داده‌ها)، بازهٔ پیش‌بینی فردی تقریباً $2.45$ برابر پهن‌تر از بازهٔ میانگین است. *(توجه: این اعداد صرفاً برای نمایش مکانیکِ فرمول تحت فرض‌های مدل‌اند.)*
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-انتخاب مدل با مجموعه آزمون و سپس گزارش همان خطا به عنوان ارزیابی مستقل نشت اطلاعات است. برای پیش‌بینی در افراد جدید، ثبت‌های همان فرد را بین آموزش و آزمون پخش نکن.
+:::pitfall[انتخاب مدل با مجموعهٔ آزمون و پخش کردن ثبت‌های یک فرد]
+اگر چند مدل را روی مجموعهٔ آزمون مقایسه کنی، بهترینش را برگزینی و سپس همان خطای آزمون را به عنوان ارزیابی مستقل گزارش دهی، دچار :term[نشت اطلاعات]{id=data-leakage} شده‌ای و خطای واقعی را خوش‌بینانه کم‌برآورد کرده‌ای؛ انتخاب مدل سهم مجموعهٔ **اعتبارسنجی** است. همچنین اگر قرار است مدل برای **افراد تازه** پیش‌بینی کند، هرگز ثبت‌های تکراری یک فرد را میان آموزش و آزمون پخش نکن، زیرا مدل به‌جای یادگیری الگوی کلی، ویژگی همان فرد را حفظ می‌کند.
 :::
 
 ## سنجش
@@ -1125,9 +1583,9 @@ id: "st7-l05-q1"
 type: "mcq"
 answer: 1
 tags: ["prediction-interval"]
-prompt: "کدام فاصله برای یک مشاهده آینده است؟"
-choices: ["فاصله میانگین پاسخ","فاصله پیش‌بینی","فاصله اطمینان شیب"]
-explain: "خطای مشاهده جدید را نیز لحاظ می‌کند."
+prompt: "کدام یک از بازه‌های زیر عدم‌قطعیتِ مقدار یک مشاهدهٔ منفردِ آینده را در $x_0$ پوشش می‌دهد؟"
+choices: ["فاصله میانگین پاسخ", "فاصله پیش‌بینی", "فاصله اطمینان شیب"]
+explain: "فاصلهٔ پیش‌بینی علاوه بر عدم‌قطعیتِ میانگین برازش‌شده، واریانس نویزِ ذاتیِ خود مشاهدهٔ آینده را نیز در عامل $\\sqrt{1 + h_0}$ لحاظ می‌کند."
 ```
 
 ```quiz
@@ -1136,167 +1594,223 @@ type: "numeric"
 answer: 1
 tol: 0.000001
 tags: ["prediction-interval"]
-prompt: "خطاهای آزمون −۲،۰،۱؛ MAE؟"
-explain: "$(2+0+1)/3=1$."
+prompt: "اگر خطاهای یک مدل روی سه مشاهدهٔ مجموعهٔ آزمون برابر $-2$، $0$ و $1$ باشد، میانگین خطای مطلق ($\\text{MAE}$) چقدر است؟"
+explain: "قدر مطلق خطاها $2$، $0$ و $1$ هستند؛ پس $\\text{MAE} = \\dfrac{2 + 0 + 1}{3} = 1$."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ $\text{RMSE}$ روی مجموعهٔ آزمون]
 ```quiz
 id: "st7-l05-q3"
 type: "numeric"
 answer: 2
 tol: 0.000001
 tags: ["prediction-interval"]
-prompt: "برای خطاهای آزمون ۲ و −۲، RMSE؟"
-explain: "$\\sqrt{(4+4)/2}=2$."
+prompt: "اگر خطاهای پیش‌بینی یک مدل روی دو مشاهدهٔ آزمون برابر $2$ و $-2$ باشد، ریشهٔ میانگین مربع خطا ($\\text{RMSE}$) برابر چه عددی است؟"
+explain: "مربع خطاها هر دو برابر $4$ هستند؛ میانگین مربع‌ها $\\dfrac{4 + 4}{2} = 4$ و ریشهٔ آن $\\sqrt{4} = 2$ می‌شود."
 ```
 
 :::hint
-خطاها را مربع کن.
+نخست هر دو خطای آزمون ($2$ و $-2$) را به توان دو برسان تا علامت‌ها حذف شوند.
 :::
 :::hint
-میانگین و سپس ریشه بگیر.
+از مربع خطاها میانگین بگیر (تقسیم بر $m = 2$) و در پایان جذر نتیجه را حساب کن.
 :::
 :::solution
-1. مربع‌ها ۴ و ۴.
-2. میانگین ۴.
-3. ریشه ۲.
+1. مربع خطاها را حساب می‌کنیم: $2^2 = 4$ و $(-2)^2 = 4$.
+2. میانگین مربع خطاها برابر $\dfrac{4 + 4}{2} = 4$ است.
+3. با گرفتن ریشهٔ دوم به واحد اصلی داده برمی‌گردیم: $\text{RMSE} = \sqrt{4} = 2$.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **CI میانگین؟** عدم‌قطعیت میانگین پاسخ.
-- **PI فردی؟** عدم‌قطعیت مشاهده جدید، شامل نویز آن.
-- **نشت اطلاعات؟** استفاده نامجاز از اطلاعات آزمون در ساخت مدل.
+- فاصلهٔ اطمینان میانگین پاسخ ($\propto \sqrt{h_0}$) عدم‌قطعیت مکانِ خط میانگین را می‌سنجد، اما فاصلهٔ پیش‌بینی ($\propto \sqrt{1 + h_0}$) نویزِ کاهش‌ناپذیرِ مشاهدهٔ تازه را هم در بر می‌گیرد و همیشه پهن‌تر است.
+- برای ارزیابی صادقانهٔ پیش‌بینی، تفکیک آموزش/اعتبارسنجی/آزمون را پیش از هر پیش‌پردازش یادگرفتنی و متناسب با ساختار گروهی یا زمانی داده انجام بده.
+- خطاهای آزمون ($\text{MAE}$ و $\text{RMSE}$) را همیشه در برابر یک مدل مبنای ساده بسنج و از قفل بودن مجموعهٔ آزمون در طول انتخاب مدل مطمئن شو.
 :::
 
 ```cards
-- {"id":"st7-l05-c1","kind":"why","q":"CI میانگین؟","a":"عدم‌قطعیت میانگین پاسخ."}
-- {"id":"st7-l05-c2","kind":"apply","q":"PI فردی؟","a":"عدم‌قطعیت مشاهده جدید، شامل نویز آن."}
-- {"id":"st7-l05-c3","kind":"apply","q":"نشت اطلاعات؟","a":"استفاده نامجاز از اطلاعات آزمون در ساخت مدل."}
+- id: "st7-l05-c1"
+  kind: "why"
+  q: "چرا حتی با افزایش بی‌نهایت حجم نمونه ($n \\to \\infty$)، عرض فاصلهٔ پیش‌بینی یک مشاهدهٔ تازه به صفر نمی‌رسد؟"
+  a: "چون هرچند $h_0 \\to 0$ می‌شود و خط میانگین دقیق برآورد می‌گردد، اما عدد $+1$ زیر رادیکالِ $\\sqrt{1 + h_0}$ بیانگر نویز تصادفی ذاتیِ خود مشاهدهٔ جدید است که هرگز حذف نمی‌شود."
+- id: "st7-l05-c2"
+  kind: "cloze"
+  q: "استفاده از اطلاعات مجموعهٔ آزمون در مراحل پیش‌پردازش یا انتخاب مدل، {{نشت اطلاعات}} نامیده می‌شود و خطای ارزیابی را به‌طور کاذب کوچک می‌کند."
+- id: "st7-l05-c3"
+  kind: "apply"
+  q: "می‌خواهی تأخیر هفتهٔ آیندهٔ یک سرور را پیش‌بینی کنی؛ تفکیک تصادفی سطرها درست است یا تفکیک زمانی؟ چرا؟"
+  a: "تفکیک زمانی درست است، چون در تفکیک تصادفی مشاهداتِ آینده وارد آموزش می‌شوند و الگوی واقعیِ پیش‌بینیِ آینده را مخدوش می‌کنند."
 ```
 
 @@@ en
 title: "Prediction versus inference"
-summary: "Distinguish mean-response interval from individual prediction interval. Design out-of-sample evaluation with appropriate splits."
-objectives: ["Distinguish mean-response interval from individual prediction interval.","Design out-of-sample evaluation with appropriate splits."]
+summary: "Separate mean-response confidence intervals from individual prediction intervals, and design leak-free out-of-sample evaluation."
+objectives:
+  - "Explain and compute the mathematical difference between a mean-response interval ($\\sqrt{h_0}$) and an individual prediction interval ($\\sqrt{1 + h_0}$)."
+  - "Choose appropriate train/validation/test splits (random, grouped, or temporal) to prevent data leakage."
+  - "Evaluate held-out predictions using $\\text{MAE}$ and $\\text{RMSE}$ benchmarked against a baseline model."
 @@@
 ## Predict
 
-If mean latency at a load is precisely estimated, is one new execution equally predictable?
+Suppose you estimate average server latency at load $x_0 = 3$ with high precision. Should you expect **one single new execution** at that same load to fall inside the same narrow band?
 
-:::predict
+:::predict[Which interval is wider: mean response or a single new observation?]
 ```quiz
 id: "st7-l05-p1"
-prompt: "Under the classical model, a new-observation prediction interval is wider than the mean-response confidence interval."
-explain: "New-observation error variance is also added (for positive error spread)."
+prompt: "Under the classical regression model with positive error variance, a prediction interval for one new observation is always wider than the mean-response confidence interval at the same $x_0$."
+explain: "Predicting a new observation includes both uncertainty in the fitted line ($h_0 s_e^2$) and the fresh observation's own random noise ($s_e^2$)."
 ```
 
 :::reveal
-New-observation error variance is also added (for positive error spread).
+Even if you collected millions of training points and pinned down the true mean line almost exactly ($h_0 \to 0$), any new individual run still carries its own irreducible error $\varepsilon_{\text{new}}$. That gap between **estimating an average** and **predicting a single outcome** is the core boundary between inference and prediction—captured algebraically by the extra $+1$ inside $\sqrt{1 + h_0}$.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Mean and prediction interval width factors for example data (before multiplying by t and s_e). Both are smallest at center; individual prediction has larger factor.
+:::intuition[Intuition]
+The plot below compares the width multipliers (before multiplying by $t \cdot s_e$) of the :term[mean-response interval]{id=mean-response-interval} ($\sqrt{h_0}$) and the :term[prediction interval]{id=prediction-interval} ($\sqrt{1 + h_0}$) for our five-point model. Both curves reach their minimum at the data center $x_0 = 3$ and flare outward toward the edges, while the individual prediction factor stays dramatically higher everywhere because of the irreducible $+1$.
 :::
 
 :::stage
 ```widget plot
 id: "st7-l05-s1"
-caption: "Mean and prediction interval width factors for example data (before multiplying by t and s_e). Both are smallest at center; individual prediction has larger factor."
-alt: "Mean and prediction interval width factors for example data (before multiplying by t and s_e). Both are smallest at center; individual prediction has larger factor."
+fns:
+  - { label: "Mean CI factor" }
+  - { label: "Individual PI factor" }
+caption: "Comparison of the mean-CI factor ($\\sqrt{h_0}$) and individual-PI factor ($\\sqrt{1 + h_0}$) across $[1, 5]$: both bottom out at $x = 3$, yet the PI factor always stays above $1$."
+alt: "Two U-shaped curves over [1, 5] minimizing at x=3; the lower curve shows the mean-CI factor (min 0.45) and the upper curve shows the prediction-interval factor (min 1.10)."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-Inference concerns population quantities and their uncertainty; prediction concerns performance on new observations. Under simple regression with independent normal zero-mean constant-variance errors, fixed new x and new error independent of training, define $h_0=1/n+(x_0-\bar x)^2/S_{xx}$. Pointwise mean-response CI:
+:::definition[:term[Mean-response interval]{id=mean-response-interval} versus :term[prediction interval]{id=prediction-interval}]
+**Statistical inference** targets population parameters and their uncertainty; **prediction** targets accuracy on unseen future observations.
 
-$$\hat y_0\pm t_{n-2,1-\alpha/2}s_e\sqrt{h_0}.$$
+Under classical simple regression assumptions (independent normal zero-mean errors with constant variance $\sigma^2$), for a fixed new $x_0$ whose future error is independent of training errors, define the new-point leverage:
 
-Prediction interval for one independent new observation:
+$$h_0 = \frac{1}{n} + \frac{(x_0 - \bar{x})^2}{S_{xx}}.$$
 
-$$\hat y_0\pm t_{n-2,1-\alpha/2}s_e\sqrt{1+h_0}.$$
+The pointwise $1 - \alpha$ :term[confidence interval]{id=confidence-interval} for the mean response and prediction interval for one new observation are:
 
-These are not simultaneous bands for all x; validity depends on model assumptions and application range. For ML evaluation, split train/validation/test before learned preprocessing; fit transformations on training only. Repeated participants need grouped splits, future prediction appropriate temporal splits. MAE is mean |y−ŷ| and RMSE square root of mean squared errors on test data; compare to a baseline. Small slope p does not guarantee test accuracy, and prediction need not be causal.
+$$\text{Mean CI: } \hat{y}_0 \pm t_{n-2,\, 1-\alpha/2}\, s_e \sqrt{h_0}, \qquad \text{Individual PI: } \hat{y}_0 \pm t_{n-2,\, 1-\alpha/2}\, s_e \sqrt{1 + h_0}.$$
+
+*(Both are **pointwise** intervals for a single chosen $x_0$, not simultaneous bands for all $x$; their coverage depends on the model assumptions holding across the target range.)*
 :::
+
+```derive
+id: "st7-l05-d1"
+steps:
+  - tex: "\\operatorname{Var}(\\hat{Y}_0) = \\operatorname{Var}\\!\\left(\\bar{Y} + b_1(x_0 - \\bar{x})\\right) = \\sigma^2 \\left(\\frac{1}{n} + \\frac{(x_0 - \\bar{x})^2}{S_{xx}}\\right) = \\sigma^2 h_0"
+    note: "Uncertainty in the fitted mean at x_0 shrinks toward zero as n grows"
+  - tex: "Y_{\\text{new}} - \\hat{Y}_0 = (\\beta_0 + \\beta_1 x_0 + \\varepsilon_{\\text{new}}) - \\hat{Y}_0"
+    note: "Prediction error combines estimation error in the line with the new observation's error"
+  - tex: "\\operatorname{Var}(Y_{\\text{new}} - \\hat{Y}_0) = \\operatorname{Var}(\\varepsilon_{\\text{new}}) + \\operatorname{Var}(\\hat{Y}_0) = \\sigma^2 (\\hl{1 + h_0})"
+    note: "Independence between the new error and training data adds the irreducible +1 term"
+```
+
+:::definition[Out-of-sample evaluation, :term[test set]{id=test-set}, and preventing :term[data leakage]{id=data-leakage}]
+To assess genuine predictive performance rather than relying on training fit or slope $p$-values:
+1. **Split before learned preprocessing:** separate train, validation, and test sets before scaling, imputing, or selecting features, and fit all preprocessing parameters **on training data only**.
+2. **Match the split to data structure:** use **grouped splits** when the same subject appears in multiple rows, and **temporal splits** when forecasting future outcomes.
+3. **Score test errors and benchmark against a :term[baseline model]{id=baseline-model}:** given test errors $e_i^{\text{test}} = y_i - \hat{y}_i$, the two standard metrics :term[MAE]{id=mae} and :term[RMSE]{id=rmse} are:
+
+$$\text{MAE} = \frac{1}{m}\sum_{i=1}^{m} |e_i^{\text{test}}|, \qquad \text{RMSE} = \sqrt{\frac{1}{m}\sum_{i=1}^{m} (e_i^{\text{test}})^2}.$$
+
+Always compare test metrics against a simple baseline (such as predicting the constant training mean $\bar{y}_{\text{train}}$). A tiny slope $p$-value never guarantees strong test accuracy, and accurate prediction does not imply causation.
+:::
+
+Compare how the two metrics react to a single large miss: for three test errors $(-2, 0, e_3)$ with $e_3 =$ :num[1]{#e3 min=0 max=10 step=1}, we get $\text{MAE} =$ :out{e="(2 + abs(e3))/3" digits=3} and $\text{RMSE} =$ :out{e="sqrt((4 + e3*e3)/3)" digits=3}. Slide $e_3$ up to $10$ to watch $\text{RMSE}$ penalize one large error much more sharply than $\text{MAE}$.
+
+::::depth
+:::level[Intuitive]
+Telling an engineer "the $95\%$ CI for mean latency at load $3$ is $5.4$ to $8.6\;\text{ms}$" speaks about the **average of thousands of runs**. Answering "how long might the next single user wait?" demands the **prediction interval** ($3.0$ to $11.0\;\text{ms}$)—otherwise normal single-run noise will breach your interval immediately.
+:::
+:::level[Rigorous]
+As $n \to \infty$, $\sqrt{h_0} \to 0$ collapses the mean-response CI to a point, whereas the prediction interval converges to the irreducible width $2 z_{1-\alpha/2} \sigma$. Covering the entire regression line simultaneously for all $x$ requires replacing $t_{n-2, 1-\alpha/2}$ with the wider Working–Hotelling multiplier $\sqrt{2 F_{2, n-2, 1-\alpha}}$.
+:::
+::::
 
 ## Worked example
 
-::::example
-Prior teaching model: n=5, x̄=3, s_e²=4/3; x0=3 and rounded 95% critical t at df=3 equals 3.182.
+::::example[Computing and comparing the mean CI and individual PI at the center]
+For our five-point teaching model ($n = 5$, $\bar{x} = 3$, $S_{xx} = 10$, $s_e^2 = 4/3$, $\hat{y} = 1 + 2x$), compute the $95\%$ mean-response CI and individual PI at $x_0 = 3$ using the rounded critical value $t_{3, 0.975} = 3.182$.
 
 :::solution
-1. Fit 7 and h0=0.2.
-2. Mean CI margin $3.182\sqrt{(4/3)(0.2)}\approx1.643$; about [5.357,8.643].
-3. Individual PI margin $3.182\sqrt{(4/3)(1.2)}\approx4.025$; about [2.975,11.025]. These illustrate model assumptions only.
+1. Compute the fitted value and leverage at $x_0 = 3$: $\hat{y}_0 = 1 + 2(3) = 7\;\text{ms}$ and $h_0 = \dfrac{1}{5} + \dfrac{(3 - 3)^2}{10} = 0.2$.
+2. For the **mean-response CI**, multiply by $\sqrt{h_0}$:
+   $$\text{ME}_{\text{CI}} = 3.182\sqrt{\frac{4}{3} \times 0.2} = 3.182\sqrt{\frac{4}{15}} \approx 1.643 \implies [5.357,\, 8.643]\;\text{ms}.$$
+3. For the **individual PI**, include $+1$ under the square root for new-observation noise:
+   $$\text{ME}_{\text{PI}} = 3.182\sqrt{\frac{4}{3} \times (1 + 0.2)} = 3.182\sqrt{1.6} \approx 4.025 \implies [2.975,\, 11.025]\;\text{ms}.$$
+   Even at the data center where estimation is tightest, the individual prediction interval is roughly $2.45$ times wider than the mean CI. *(These numbers illustrate the formulas under assumed model conditions only.)*
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Choosing a model on test data and reporting that error as independent evaluation is leakage. For new-person prediction, do not spread one person's records across train and test.
+:::pitfall[Tuning on the test set and splitting one subject across train and test]
+Comparing several models on the test set, selecting the winner, and reporting that same test score as an independent evaluation is classic :term[data leakage]{id=data-leakage}: model selection belongs on a separate validation set. Likewise, when predicting outcomes for unseen individuals, never scatter repeated records from the same individual across train and test, or the model will score well by recognizing individuals rather than generalizing.
 :::
 
 ## Check
 
 ```quiz
 id: "st7-l05-q1"
-prompt: "Which interval targets one future observation?"
-choices: ["Mean-response interval","Prediction interval","Slope confidence interval"]
-explain: "Includes new-observation error."
+prompt: "Which interval is designed to cover one single future observation at a specified $x_0$?"
+choices: ["Mean-response interval", "Prediction interval", "Slope confidence interval"]
+explain: "A prediction interval includes the fresh observation's error variance via the $\\sqrt{1 + h_0}$ multiplier."
 ```
 
 ```quiz
 id: "st7-l05-q2"
-prompt: "Test errors −2,0,1; MAE?"
-explain: "$(2+0+1)/3=1$."
+prompt: "If a model's test errors on three observations are $-2$, $0$, and $1$, what is its mean absolute error ($\\text{MAE}$)?"
+explain: "The absolute errors are $2$, $0$, and $1$, giving $\\text{MAE} = \\dfrac{2 + 0 + 1}{3} = 1$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing $\text{RMSE}$ on held-out test errors]
 ```quiz
 id: "st7-l05-q3"
-prompt: "For test errors 2 and −2, RMSE?"
-explain: "$\\sqrt{(4+4)/2}=2$."
+prompt: "A model produces test errors of $2$ and $-2$ on two held-out observations. What is its root mean squared error ($\\text{RMSE}$)?"
+explain: "Both squared errors equal $4$, so their mean is $\\dfrac{4 + 4}{2} = 4$ and $\\text{RMSE} = \\sqrt{4} = 2$."
 ```
 
 :::hint
-Square errors.
+Square each test error ($2$ and $-2$) first so negative signs disappear.
 :::
 :::hint
-Average and take square root.
+Average the squared errors (divide by $m = 2$), then take the square root.
 :::
 :::solution
-1. Squares 4 and 4.
-2. Average 4.
-3. Root 2.
+1. Square both errors: $2^2 = 4$ and $(-2)^2 = 4$.
+2. Compute the mean squared error: $\dfrac{4 + 4}{2} = 4$.
+3. Take the square root to return to original units: $\text{RMSE} = \sqrt{4} = 2$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Mean CI?** Uncertainty in mean response.
-- **Individual PI?** Uncertainty of new observation including its noise.
-- **Leakage?** Improper use of test information in model construction.
+- A mean-response CI ($\propto \sqrt{h_0}$) quantifies uncertainty in the average outcome, whereas an individual PI ($\propto \sqrt{1 + h_0}$) adds the new observation's irreducible noise and is always wider.
+- Prevent data leakage by splitting train, validation, and test data before any learned preprocessing and honoring grouped or temporal structure.
+- Judge test-set $\text{MAE}$ and $\text{RMSE}$ against a clear baseline while keeping the test set untouched during model selection.
 :::
 
 ```cards
-- {"id":"st7-l05-c1","q":"Mean CI?","a":"Uncertainty in mean response."}
-- {"id":"st7-l05-c2","q":"Individual PI?","a":"Uncertainty of new observation including its noise."}
-- {"id":"st7-l05-c3","q":"Leakage?","a":"Improper use of test information in model construction."}
+- id: "st7-l05-c1"
+  q: "Why does an individual prediction interval stay strictly wider than zero even as training sample size $n \\to \\infty$?"
+  a: "While $h_0 \\to 0$ eliminates uncertainty in the fitted line, the $+1$ inside $\\sqrt{1 + h_0}$ reflects the new observation's own random error, which never vanishes."
+- id: "st7-l05-c2"
+  q: "Using test-set information during preprocessing or model selection is called {{data leakage}} and creates an overly optimistic error estimate."
+- id: "st7-l05-c3"
+  q: "You want to forecast next week's server latency. Should you use a random row split or a temporal split, and why?"
+  a: "Use a temporal split so every test point comes strictly after training; a random split leaks future observations into training."
 ```
 
 @@@ lesson
@@ -1310,49 +1824,61 @@ requires: ["prediction-vs-inference"]
 @@@
 @@@ fa
 title: "پروژه نهایی تحلیل داده"
-summary: "تحلیل توصیفی، استنباط مشروط و ارزیابی پیش‌بینی را جدا انجام بده. گزارش قابل بازتولید با داده، کد، محدودیت و معیارهای عملکرد بساز."
-objectives: ["تحلیل توصیفی، استنباط مشروط و ارزیابی پیش‌بینی را جدا انجام بده.","گزارش قابل بازتولید با داده، کد، محدودیت و معیارهای عملکرد بساز."]
+summary: "تحلیل توصیفی، استنباط مشروط و ارزیابی پیش‌بینی را جداگانه اجرا کن و گزارش قابل بازتولید همراه با کد اجرایی پایتون، معیارها و محدودیت‌ها بساز."
+objectives:
+  - "سه گام توصیف، استنباط مشروط روی آموزش و ارزیابی پیش‌بینی روی آزمونِ قفل‌شده را بدون نشت اطلاعات اجرا کنی."
+  - "محاسبات دستی برازش OLS، آزمون و بازهٔ اطمینان شیب و مقایسه با مدل مبنا را در آزمایشگاه پایتون استاندارد بازتولید کنی."
+  - "منشأ دادهٔ مصنوعی، فرض‌های تاییدنشده و مرزهای تعمیم را به‌صورت شفاف در گزارش نهایی مستند کنی."
 @@@
 ## پیش‌بینی
 
-یک سامانه فرضی باید تأخیر را با توجه به بار پیش‌بینی کند. آیا مدل خطی از پیش‌بینی ثابت میانگین آموزش بهتر است؟
+یک سامانهٔ فرضی قرار است تأخیر پاسخ را بر اساس بار پردازشی پیش‌بینی کند. در این آزمایشگاه هشت سطر دادهٔ مصنوعی داریم (پنج سطر آموزش و سه سطر آزمون). آیا نتیجهٔ این پروژهٔ آموزشی می‌تواند به‌عنوان شاهد تجربی دربارهٔ یک سامانهٔ واقعی گزارش شود؟
 
-:::predict
+:::predict[آیا داده‌های مصنوعی این پروژه شاهد تجربی دربارهٔ سامانهٔ واقعی هستند؟]
 ```quiz
 id: "st7-l06-p1"
 type: "tf"
 answer: false
 tags: ["data-provenance"]
-prompt: "داده مصنوعی این پروژه شاهد تجربی درباره سامانه واقعی است."
-explain: "داده برای تمرین ساخته شده است."
+prompt: "داده‌های مصنوعی این پروژهٔ نهایی، شاهد تجربی معتبری دربارهٔ عملکرد یک سامانهٔ واقعی به حساب می‌آیند."
+explain: "این جدول صرفاً برای تمرینِ محاسبه، بازتولید کد و رعایت اصول گزارش‌دهی ساخته شده و هیچ اندازه‌گیری واقعی پشت آن نیست."
 ```
 
 :::reveal
-داده برای تمرین ساخته شده است.
+ثبت صادقانهٔ :term[منشأ داده]{id=data-provenance} نخستین ستون هر گزارش علمی است. داده‌های ساختگی این امکان را می‌دهند که تک‌تک مراحل :term[تحلیل توصیفی]{id=descriptive-analysis}، استنباط مشروط و ارزیابی پیش‌بینی را با اعداد دقیق و قابل بررسی تمرین کنی؛ اما هرگز جای یک مطالعهٔ تجربیِ واقعی را نمی‌گیرند.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-خطای آزمون دو مدل بر حسب ms؛ نتیجه تنها برای سه اجرای مصنوعی است.
+:::intuition[شهود]
+پیش از آنکه یک مدل رگرسیون را «موفق» بنامی، باید ببینیم آیا اصلاً از یک :term[مدل مبنا]{id=baseline-model} (پیش‌بینیِ ثابتِ میانگین $y$ آموزش یعنی $7\;\text{ms}$) بهتر عمل می‌کند یا نه. در نمودار میله‌ای زیر، خطاهای :term[MAE]{id=mae} و :term[RMSE]{id=rmse} دو مدل روی سه اجرای آزمونِ مصنوعی کنار هم گذاشته شده‌اند تا ارزش افزودهٔ مدل خطی در همین مثال کوچک دیده شود.
 :::
 
 ```chart
 id: "st7-l06-s1"
 kind: "bar"
-x: ["MAE","RMSE"]
-series: [{"name":"رگرسیون","values":[1,1]},{"name":"مبنا","values":[1.6666666666666667,1.9148542155126762]}]
-caption: "خطای آزمون دو مدل بر حسب ms؛ نتیجه تنها برای سه اجرای مصنوعی است."
-alt: "خطای آزمون دو مدل بر حسب ms؛ نتیجه تنها برای سه اجرای مصنوعی است."
+x: ["MAE", "RMSE"]
+series:
+  - { name: "رگرسیون خطی", values: [1, 1] }
+  - { name: "مدل مبنا (میانگین آموزش)", values: [1.6666666666666667, 1.9148542155126762] }
+y: { min: 0, max: 2.5, unit: "ms" }
+caption: "مقایسهٔ خطای آزمون (میلی‌ثانیه) مدل خطی ($\\text{MAE} = \\text{RMSE} = 1$) در برابر مدل مبنا ($\\text{MAE} \\approx 1.67$، $\\text{RMSE} \\approx 1.91$)؛ این مقایسه تنها به سه اجرای مصنوعی محدود است."
+alt: "نمودار میله‌ای مقایسه‌ای برای MAE و RMSE؛ ستون‌های رگرسیون خطی هر دو در ارتفاع ۱ و ستون‌های مدل مبنا در ارتفاع ۱.۶۷ و ۱.۹۱ میلی‌ثانیه قرار دارند."
 ```
 
 ## تعریف و روش
 
-:::definition
-پروژه دو بخش مستقل دارد. بخش A: مجموعه ۲۰ مشاهده مصنوعی فصل اول را با جدول فراوانی، میانگین، میانه، واریانس، چارک و منشأ داده توصیف کن؛ از آن درباره جامعه واقعی استنباط نکن. بخش B: جدول زیر داده آموزشی مستقل از A است؛ هر سطر اجرای فرضی متمایز است. تقسیم از پیش تعیین شده را حفظ کن. ابتدا فقط آموزش: نمودار پراکندگی، r، خط OLS، SSE، R²، باقیمانده و محدودیت‌ها. برای تمرین استنباط فرض کن خطاهای آموزش مستقل نرمال، با میانگین صفر و واریانس ثابت‌اند؛ آزمون دوطرفه شیب صفر با $SE(b_1)=s_e/\sqrt{S_{xx}}$ و df=n−2، و CI ۹۵٪ را محاسبه کن. این فرض‌ها از داده ساختگی اثبات نمی‌شوند. سپس بدون تغییر مدل، روی آزمون MAE و RMSE را با مدل ثابت میانگین y آموزش مقایسه کن. نتیجه فقط برای این مثال است؛ آزمون سه‌تایی عملکرد واقعی را ثابت نمی‌کند.
+:::definition[ساختار پروژه و جدول داده‌های مصنوعی]
+این پروژهٔ نهایی دو بخش مستقل دارد که باید نتایج و محدودیت‌های هر دو را شفاف و جدا از هم گزارش کنی:
 
-| شناسه | بخش | بار x | تأخیر y (ms) |
+- **بخش A (مرور توصیفی):** مجموعهٔ $20$ مشاهدهٔ مصنوعیِ فصل اول را با جدول فراوانی، میانگین، میانه، واریانس نمونه، چارک‌ها، $\text{IQR}$ و شناسنامهٔ منشأ داده توصیف کن؛ هیچ ادعای استنباطی دربارهٔ جامعهٔ واقعی از آن نساز.
+- **بخش B (مدل‌سازی، استنباط مشروط و ارزیابی پیش‌بینی):** جدول $8$-سطری زیر داده‌ای مستقل از بخش A است که هر سطرش یک اجرای فرضیِ جداگانه است و تفکیک آموزش/آزمون آن از پیش قفل شده است.
+  1. **فقط روی ۵ سطر آموزش:** نمودار پراکندگی، $r$، خط OLS، $\text{SSE}$، :term[ضریب تعیین]{id=r-squared} و باقیمانده‌ها را حساب کن.
+  2. **استنباط مشروط روی آموزش:** صرفاً برای تمرینِ روش، فرض کن خطاهای آموزش مستقل و نرمال با میانگین صفر و واریانس ثابت‌اند؛ با :term[خطای استاندارد]{id=standard-error} شیب $\text{SE}(b_1) = s_e / \sqrt{S_{xx}}$ و درجهٔ آزادی $n - 2 = 3$، آزمون دوطرفهٔ $H_0: \beta_1 = 0$ و :term[فاصلهٔ اطمینان]{id=confidence-interval} $95\%$ شیب را حساب کن (یادت باشد این فرض‌ها از دادهٔ ساختگی اثبات نمی‌شوند).
+  3. **ارزیابی روی ۳ سطر آزمون:** بدون کوچک‌ترین تغییری در ضرایب مدل، روی :term[مجموعهٔ آزمون]{id=test-set} معیارهای $\text{MAE}$ و $\text{RMSE}$ را برای خط رگرسیون و مدل مبنا ($\hat{y} = \bar{y}_{\text{train}}$) محاسبه و مقایسه کن.
+
+| شناسه | بخش | بار $x$ | تأخیر $y$ ($\text{ms}$) |
 |---|---|---:|---:|
 | T1 | آموزش | 1 | 4 |
 | T2 | آموزش | 2 | 4 |
@@ -1364,50 +1890,97 @@ alt: "خطای آزمون دو مدل بر حسب ms؛ نتیجه تنها بر�
 | E3 | آزمون | 5 | 10 |
 :::
 
-## مثال حل‌شده
+```derive
+id: "st7-l06-d1"
+steps:
+  - tex: "s_e = \\sqrt{\\frac{\\text{SSE}}{n - 2}} = \\sqrt{\\frac{4}{3}} \\approx 1.1547"
+    note: "خطای استاندارد باقیمانده روی ۵ مشاهدهٔ آموزش (df = 3)"
+  - tex: "\\text{SE}(b_1) = \\frac{s_e}{\\sqrt{S_{xx}}} = \\sqrt{\\frac{4}{3 \\times 10}} = \\sqrt{\\frac{4}{30}} \\approx 0.3651"
+    note: "خطای استاندارد برآورد شیب برای آزمون فرض و ساخت بازهٔ اطمینان"
+  - tex: "t = \\frac{b_1 - 0}{\\text{SE}(b_1)} = \\frac{2}{\\sqrt{4/30}} = \\sqrt{30} \\approx 5.477 > 3.182"
+    note: "تحت مدل فرضی با سطح ۵٪ و df = 3، فرض صفرِ شیبِ صفر رد می‌شود"
+  - tex: "2 \\pm 3.182(0.36515) \\approx \\hl{[0.838,\\, 3.162]}"
+    note: "بازهٔ اطمینان ۹۵٪ شرطی برای شیب، معتبر تنها تحت فرض‌های مدل"
+```
 
-::::example
-گزارش مرجع پس از حل مستقل. t بحرانی df=3 را ۳٫۱۸۲ و سطح ۵٪ بگیر.
-
-:::solution
-1. بخش A: میانگین ۱۳٫۵، میانه ۱۳، واریانس ۲۵۵/۱۹، IQR=4.5.
-2. بخش B آموزش: ŷ=1+2x، r≈0.95346، SSE=4، R²=10/11. SE شیب √(4/30)≈0.36515؛ t≈5.477، از ۳٫۱۸۲ بزرگ‌تر؛ CI شیب تقریباً [0.838,3.162]. این استنباط فقط تحت مدل فرضی است.
-3. آزمون: پیش‌بینی رگرسیون ۵،۹،۱۱؛ MAE=RMSE=1. مبنا ۷،۷،۷؛ MAE=5/3، RMSE=√(11/3)≈1.91485.
-4. تحلیل محدودیت: داده مصنوعی، نمونه آموزش و آزمون بسیار کوچک، فرض‌های مدل تأیید نشده، نبود تعمیم و ادعای علیت.
+::::depth
+:::level[شهودی]
+چرا در هر پروژهٔ پیش‌بینی به **مدل مبنا** نیاز داریم؟ اگر بگویی «مدل من روی آزمون $\text{MAE} = 1\;\text{ms}$ گرفت»، کسی نمی‌داند این عدد عالی است یا فاجعه! وقتی کنار آن می‌نویسی «پیش‌بینی سادهٔ میانگین آموزش $\text{MAE} = 1.67\;\text{ms}$ می‌گیرد»، آن‌وقت ارزش واقعیِ وارد کردن متغیر $x$ روشن می‌شود.
+:::
+:::level[دقیق]
+یک گزارش تحلیل دادهٔ حرفه‌ای چهار بخش تفکیک‌ناپذیر دارد: (۱) جدول خام و شناسنامهٔ منشأ داده، (۲) کدِ قابل بازتولید که هیچ دسترسی به مجموعهٔ آزمون در مرحلهٔ برازش ندارد، (۳) تفکیک صریح بین آماره‌های توصیفی، استنباط مشروط به فرض‌ها و خطای خارج از نمونه، و (۴) فهرست محدودیت‌ها—اینجا: مصنوعی بودن داده، حجم بسیار کوچک آموزش ($n = 5$) و آزمون ($m = 3$)، تایید نشدن فرض‌های نرمال بودن/همسانی واریانس و نبودِ ادعای علّی.
 :::
 ::::
 
-پس از محاسبه دستی، کد Python 3.10+ را اجرا و نتایج را بررسی کن. داده آزمون را در برازش استفاده نکن.
+## مثال حل‌شده
 
-```python
-from statistics import mean, variance, correlation
-from math import sqrt
+::::example[گزارش مرجع کامل برای راستی‌آزمایی حل مستقل]
+پس از آنکه محاسبات هر دو بخش را دستی انجام دادی، خروجی خود را با گام‌های مرجع زیر مقایسه کن (مقدار بحرانی $t$ دوطرفه در سطح $5\%$ برای $\text{df} = 3$ برابر $3.182$ گرفته شده است).
 
-# Synthetic teaching data, not empirical measurements.
-train = [(1,4),(2,4),(3,7),(4,8),(5,12)]
-test = [(2,6),(4,8),(5,10)]
-x, y = zip(*train)
-xb, yb = mean(x), mean(y)
-sxx = sum((v-xb)**2 for v in x)
-sxy = sum((a-xb)*(b-yb) for a,b in train)
-b1 = sxy/sxx
-b0 = yb-b1*xb
-residuals = [b-b0-b1*a for a,b in train]
-sse = sum(v*v for v in residuals)
-sst = sum((v-yb)**2 for v in y)
-se_slope = sqrt(sse/(len(x)-2)/sxx)
-print("fit", b0, b1, "r", correlation(x,y), "SSE", sse, "R2", 1-sse/sst)
-print("slope t", b1/se_slope, "CI", (b1-3.182*se_slope,b1+3.182*se_slope))
-for name,predict in [("OLS",lambda a:b0+b1*a),("baseline",lambda a:yb)]:
-    errors = [b-predict(a) for a,b in test]
-    print(name, "MAE", mean(abs(v) for v in errors),
-          "RMSE", sqrt(mean(v*v for v in errors)))
+:::solution
+1. **بخش A (۲۰ مشاهدهٔ فصل اول):** میانگین $\bar{x} = 13.5\;\text{ms}$، میانه $13\;\text{ms}$، واریانس نمونه $s^2 = \dfrac{255}{19} \approx 13.4211\;\text{ms}^2$ و دامنهٔ میان‌چارکی $\text{IQR} = 4.5\;\text{ms}$ (تنها توصیف دادهٔ مصنوعی).
+2. **بخش B — برازش و استنباط مشروط روی آموزش ($n = 5$):** خط برازش $\hat{y} = 1 + 2x$، همبستگی $r \approx 0.9535$، $\text{SSE} = 4$ و $R^2 = \dfrac{10}{11} \approx 0.9091$. با $s_e = \sqrt{4/3}$، خطای استاندارد شیب برابر $\text{SE}(b_1) = \sqrt{4/30} \approx 0.3651$ و آمارهٔ آزمون برابر $t \approx 5.477$ می‌شود که از $3.182$ بزرگ‌تر است؛ بازهٔ اطمینان $95\%$ شیب حدود $[0.838, 3.162]$ به دست می‌آید (فقط تحت فرض‌های مدل فرضی).
+3. **بخش B — ارزیابی روی آزمونِ قفل‌شده ($m = 3$):**
+   - **رگرسیون خطی:** برای $x = 2, 4, 5$ پیش‌بینی‌ها برابر $5, 9, 11$ و خطاها ($y - \hat{y}$) برابر $+1, -1, -1$ هستند؛ پس $\text{MAE} = \dfrac{1+1+1}{3} = 1.0000\;\text{ms}$ و $\text{RMSE} = \sqrt{\dfrac{1+1+1}{3}} = 1.0000\;\text{ms}$.
+   - **مدل مبنا ($\hat{y} = 7$):** خطاها روی $y = 6, 8, 10$ برابر $-1, +1, +3$ هستند؛ پس $\text{MAE} = \dfrac{1+1+3}{3} = \dfrac{5}{3} \approx 1.6667\;\text{ms}$ و $\text{RMSE} = \sqrt{\dfrac{1+1+9}{3}} = \sqrt{\dfrac{11}{3}} \approx 1.9149\;\text{ms}$.
+4. **محدودیت‌های گزارش:** داده مصنوعی است، تعداد مشاهدات آموزش و آزمون بسیار کوچک است، فرض‌های مدل کلاسیک از این ۵ سطر اثبات نمی‌شوند، و نتیجه هیچ ادعای تعمیم یا علیتی دربارهٔ سامانه‌های واقعی نمی‌سازد.
+:::
+::::
+
+پس از محاسبهٔ دستی، آزمایشگاه پایتون زیر را مستقیم اجرا کن تا تک‌تک اعداد برازش، استنباط شیب و ارزیابی آزمون بازتولید شوند (دقت کن که `test` هیچ نقشی در محاسبهٔ `b0` و `b1` ندارد):
+
+```pylab
+id: "st7-l06-py1"
+title: "بازتولید کامل پروژهٔ نهایی رگرسیون در پایتون"
+caption: "برازش OLS و استنباط شیب فقط روی ۵ سطر آموزش، و مقایسهٔ MAE و RMSE مدل خطی با مدل مبنا روی ۳ سطر آزمون."
+timeout: 5
+code: |
+  from math import sqrt
+  from statistics import correlation, mean
+
+  # Synthetic teaching data (not empirical measurements).
+  train = [(1, 4), (2, 4), (3, 7), (4, 8), (5, 12)]
+  test = [(2, 6), (4, 8), (5, 10)]
+
+  x_tr, y_tr = zip(*train)
+  x_bar, y_bar = mean(x_tr), mean(y_tr)
+  s_xx = sum((xi - x_bar) ** 2 for xi in x_tr)
+  s_xy = sum((xi - x_bar) * (yi - y_bar) for xi, yi in train)
+  b1 = s_xy / s_xx
+  b0 = y_bar - b1 * x_bar
+
+  residuals = [yi - (b0 + b1 * xi) for xi, yi in train]
+  sse = sum(e * e for e in residuals)
+  sst = sum((yi - y_bar) ** 2 for yi in y_tr)
+  r2 = 1 - sse / sst
+  se_resid = sqrt(sse / (len(train) - 2))
+  se_slope = se_resid / sqrt(s_xx)
+  t_stat = b1 / se_slope
+  t_crit = 3.182
+  ci_lo, ci_hi = b1 - t_crit * se_slope, b1 + t_crit * se_slope
+
+  print(f"fit: y_hat = {b0:.2f} + {b1:.2f}x | r = {correlation(x_tr, y_tr):.4f}")
+  print(f"train: SSE = {sse:.2f}, SST = {sst:.2f}, R^2 = {r2:.4f}, s_e = {se_resid:.4f}")
+  print(f"slope (df=3): SE = {se_slope:.4f}, t = {t_stat:.3f}, 95% CI = [{ci_lo:.3f}, {ci_hi:.3f}]")
+
+  for name, pred in [("OLS", lambda a: b0 + b1 * a), ("Baseline", lambda a: y_bar)]:
+      errs = [yi - pred(xi) for xi, yi in test]
+      mae = mean(abs(e) for e in errs)
+      rmse = sqrt(mean(e * e for e in errs))
+      err_str = ", ".join(f"{e:+.1f}" for e in errs)
+      print(f"test {name:8s}: errors = [{err_str}], MAE = {mae:.4f}, RMSE = {rmse:.4f}")
+output: |
+  fit: y_hat = 1.00 + 2.00x | r = 0.9535
+  train: SSE = 4.00, SST = 44.00, R^2 = 0.9091, s_e = 1.1547
+  slope (df=3): SE = 0.3651, t = 5.477, 95% CI = [0.838, 3.162]
+  test OLS     : errors = [+1.0, -1.0, -1.0], MAE = 1.0000, RMSE = 1.0000
+  test Baseline: errors = [-1.0, +1.0, +3.0], MAE = 1.6667, RMSE = 1.9149
 ```
 
 ## دام رایج
 
-:::pitfall
-پس از دیدن داده آزمون مدل را تغییر نده و همان آزمون را مستقل ننام. گزارش کامل شامل جدول، کد، پاسخ، فرض، و محدودیت است. تمرین تکمیلی: داده واقعی مجاز و طرح نمونه‌گیری مستقل طراحی کن، ولی از نتایج مصنوعی به جای داده واقعی استفاده نکن.
+:::pitfall[دستکاری مدل پس از دیدن مجموعهٔ آزمون و جایگزینی دادهٔ واقعی با دادهٔ ساختگی]
+پس از دیدن خطاهای مجموعهٔ آزمون، دیگر مدل را تغییر نده و دوباره همان عدد را به نام «ارزیابی مستقل» گزارش نکن. همچنین یک گزارش کامل تنها عدد نهایی نیست؛ باید جدول داده، کد، فرض‌های مدل و محدودیت‌ها را کنار هم داشته باشد. برای گام بعدی، می‌توانی یک مجموعه دادهٔ واقعیِ مجاز با طرح نمونه‌گیری مستقل طراحی کنی، اما هرگز نتایج ساختگی را به جای دادهٔ واقعی نگذار.
 :::
 
 ## سنجش
@@ -1418,8 +1991,8 @@ type: "numeric"
 answer: 1.666667
 tol: 0.000001
 tags: ["data-provenance"]
-prompt: "MAE مدل ثابت ۷ روی y آزمون ۶،۸،۱۰؟"
-explain: "$(1+1+3)/3=5/3$."
+prompt: "اگر مدل مبنا برای هر سه مشاهدهٔ آزمون عدد ثابت $7$ را پیش‌بینی کند و مقادیر واقعی $y$ برابر $6$، $8$ و $10$ باشند، $\\text{MAE}$ مدل مبنا چقدر است؟"
+explain: "قدر مطلق خطاها $|6-7| = 1$، $|8-7| = 1$ و $|10-7| = 3$ است؛ پس $\\text{MAE} = \\dfrac{1 + 1 + 3}{3} = \\dfrac{5}{3} \\approx 1.666667$."
 ```
 
 ```quiz
@@ -1427,91 +2000,127 @@ id: "st7-l06-q2"
 type: "tf"
 answer: false
 tags: ["data-provenance"]
-prompt: "بهتر بودن مدل در سه مشاهده مصنوعی اثبات برتری آن در سامانه واقعی است."
-explain: "برای تعمیم به داده مستقل واقعی و طرح مناسب نیاز داریم."
+prompt: "کمتر بودن خطای مدل رگرسیون نسبت به مدل مبنا روی سه مشاهدهٔ مصنوعی، برتری این مدل را در سامانهٔ واقعی ثابت می‌کند."
+explain: "نتیجهٔ سه سطر ساختگی تنها یک تمرین محاسباتی است؛ برای نتیجه‌گیری دربارهٔ سامانهٔ واقعی به دادهٔ تجربی مستقل، حجم کافی و طرح ارزیابی مناسب نیاز داریم."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ مجموع مربعات خطای مدل خطی روی مجموعهٔ آزمون]
 ```quiz
 id: "st7-l06-q3"
 type: "numeric"
 answer: 3
 tol: 0.000001
 tags: ["data-provenance"]
-prompt: "SSE مدل خطی روی داده آزمون؟"
-explain: "خطاها ۱،−۱،−۱ و مجموع مربع‌ها ۳."
+prompt: "با استفاده از خط برازش آموزش ($\\hat{y} = 1 + 2x$) روی سه زوج آزمون $(2, 6)$، $(4, 8)$ و $(5, 10)$، مجموع مربعات خطا ($\\text{SSE}$) روی مجموعهٔ آزمون چقدر است؟"
+explain: "پیش‌بینی‌ها برابر $5$، $9$ و $11$ و خطاها برابر $+1$، $-1$ و $-1$ هستند؛ پس $\\text{SSE}_{\\text{test}} = 1^2 + (-1)^2 + (-1)^2 = 3$."
 ```
 
 :::hint
-با ضرایب آموزش پیش‌بینی کن.
+ضرایب آموزش ($b_0 = 1$ و $b_1 = 2$) را ثابت نگه دار و مقدار $\hat{y}$ را برای $x = 2, 4, 5$ حساب کن.
 :::
 :::hint
-خطاها را مربع و جمع کن.
+هر پیش‌بینی را از مقدار واقعی $y$ کم کن، خطاها را به توان دو برسان و با هم جمع بزن.
 :::
 :::solution
-1. پیش‌بینی ۵،۹،۱۱.
-2. خطا ۱،−۱،−۱.
-3. SSE=3.
+1. پیش‌بینی‌های مدل روی آزمون: در $x = 2$ برابر $5$، در $x = 4$ برابر $9$ و در $x = 5$ برابر $11$.
+2. خطاهای آزمون ($y - \hat{y}$): $6 - 5 = +1$، $8 - 9 = -1$ و $10 - 11 = -1$.
+3. مجموع مربعات خطای آزمون: $\text{SSE}_{\text{test}} = 1^2 + (-1)^2 + (-1)^2 = 3$.
 :::
 ::::
 
 ## جمع‌بندی
 
+```conceptmap
+nodes:
+  - { id: scatter, label: "نمودار پراکندگی و همبستگی (r)" }
+  - { id: slr, label: "مدل خطی ساده و خط برازش" }
+  - { id: ols, label: "کمترین مربعات، باقیمانده و R^2" }
+  - { id: diag, label: "تشخیص فرض‌ها، اهرم و فاصلهٔ کوک" }
+  - { id: intervals, label: "فاصلهٔ میانگین پاسخ در برابر فاصلهٔ پیش‌بینی" }
+  - { id: eval, label: "ارزیابی آزمون (MAE/RMSE) و مدل مبنا" }
+edges:
+  - [scatter, slr]
+  - [slr, ols]
+  - [ols, diag]
+  - [ols, intervals]
+  - [diag, intervals]
+  - [intervals, eval]
+```
+
 :::summary
-- **چرا مدل مبنا؟** برای مقایسه ارزش افزوده مدل.
-- **آزمون چه زمانی؟** پس از تثبیت مدل.
-- **داده مصنوعی؟** تمرین محاسبات، نه شواهد تجربی.
+- هر پروژهٔ علمیِ داده باید سه هدف توصیف، استنباط مشروط و ارزیابی پیش‌بینی را از هم جدا کند و منشأ داده را روشن بنویسد.
+- مقایسهٔ خطاهای آزمون ($\text{MAE}$ و $\text{RMSE}$) با یک مدل مبنای ساده نشان می‌دهد مدل خطی چقدر ارزش افزوده ایجاد کرده است، مشروط بر آنکه مجموعهٔ آزمون تا پایان تثبیت مدل قفل بماند.
+- بازتولید محاسبات دستی با کد استاندارد پایتون و گزارش صادقانهٔ محدودیت‌ها (حجم نمونه، فرض‌ها و مرز تعمیم) گزارش تحلیل را قابل ممیزی و علمی می‌کند.
 :::
 
 ```cards
-- {"id":"st7-l06-c1","kind":"why","q":"چرا مدل مبنا؟","a":"برای مقایسه ارزش افزوده مدل."}
-- {"id":"st7-l06-c2","kind":"apply","q":"آزمون چه زمانی؟","a":"پس از تثبیت مدل."}
-- {"id":"st7-l06-c3","kind":"apply","q":"داده مصنوعی؟","a":"تمرین محاسبات، نه شواهد تجربی."}
+- id: "st7-l06-c1"
+  kind: "why"
+  q: "چرا در گزارش ارزیابی یک مدل رگرسیون باید حتماً خطای یک مدل مبنای ساده را کنار آن آورد؟"
+  a: "چون خطای خامِ یک مدل به‌تنهایی معنای نسبی ندارد؛ مدل مبنا (مثل میانگین آموزش) نشان می‌دهد که آیا افزودن پیش‌بین $x$ واقعاً پیش‌بینی را بهتر کرده است یا خیر."
+- id: "st7-l06-c2"
+  kind: "cloze"
+  q: "مجموعهٔ آزمون تنها باید یک بار و پس از {{تثبیت نهایی مدل}} برای گزارش خطای خارج از نمونه به کار رود."
+- id: "st7-l06-c3"
+  kind: "apply"
+  q: "اگر در پروژهٔ نهایی، مدل خطی روی سه سطر آزمونِ مصنوعی $\\text{RMSE} = 1$ و مدل مبنا $\\text{RMSE} = 1.91$ بگیرد، چه محدودیت‌هایی را باید حتماً گزارش کنی؟"
+  a: "مصنوعی بودن داده‌ها، کوچک بودن شدید نمونه‌های آموزش ($5$) و آزمون ($3$)، تایید نشدن فرض‌های کلاسیک و نبود هرگونه ادعای تعمیم یا علیت در سامانهٔ واقعی."
 ```
 
 @@@ en
 title: "Data analysis capstone"
-summary: "Separate descriptive analysis, conditional inference and predictive evaluation. Build reproducible report with data, code, limitations and metrics."
-objectives: ["Separate descriptive analysis, conditional inference and predictive evaluation.","Build reproducible report with data, code, limitations and metrics."]
+summary: "Run descriptive summary, conditional inference, and predictive evaluation separately, and build a reproducible report with runnable Python, metrics, and limitations."
+objectives:
+  - "Execute description, conditional training inference, and locked test-set evaluation without data leakage."
+  - "Reproduce manual OLS fitting, slope inference, and baseline comparisons inside a standard-library Python lab."
+  - "Document synthetic data provenance, unverified model assumptions, and limits of generalization transparently."
 @@@
 ## Predict
 
-A hypothetical system predicts latency from load. Does a linear model outperform a constant training-mean baseline?
+A hypothetical system predicts latency from processing load. In this capstone lab, we work with eight synthetic rows (five training, three test). Can the results of this practice project serve as empirical evidence about a real production system?
 
-:::predict
+:::predict[Are these synthetic capstone numbers empirical evidence about a real system?]
 ```quiz
 id: "st7-l06-p1"
-prompt: "The synthetic project data are empirical evidence about a real system."
-explain: "The data were constructed for practice."
+prompt: "The synthetic dataset used in this capstone provides valid empirical evidence about how a real production system behaves."
+explain: "These eight rows were constructed solely to practice calculations, code reproduction, and honest reporting; no real system was measured."
 ```
 
 :::reveal
-The data were constructed for practice.
+Documenting :term[data provenance]{id=data-provenance} honestly is the starting point of credible analysis. Synthetic numbers let you practice :term[descriptive analysis]{id=descriptive-analysis}, conditional inference, and out-of-sample scoring against exact known answers, while never substituting for real empirical data.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Test errors of the two models in ms; applies only to three synthetic executions.
+:::intuition[Intuition]
+Before calling any regression model useful, check whether it actually beats a simple :term[baseline model]{id=baseline-model} (predicting the constant training mean of $7\;\text{ms}$). The bar chart below compares test :term[MAE]{id=mae} and :term[RMSE]{id=rmse} for both models across our three synthetic test runs.
 :::
 
 ```chart
 id: "st7-l06-s1"
-x: ["MAE","RMSE"]
-series: [{"name":"Regression"},{"name":"Baseline"}]
-caption: "Test errors of the two models in ms; applies only to three synthetic executions."
-alt: "Test errors of the two models in ms; applies only to three synthetic executions."
+x: ["MAE", "RMSE"]
+series:
+  - { name: "Linear regression" }
+  - { name: "Baseline (training mean)" }
+caption: "Test error comparison (ms) between linear regression ($\\text{MAE} = \\text{RMSE} = 1$) and the constant baseline ($\\text{MAE} \\approx 1.67$, $\\text{RMSE} \\approx 1.91$), scoped strictly to three synthetic test runs."
+alt: "Grouped bar chart for MAE and RMSE; linear regression bars both sit at height 1.0 ms while baseline bars reach 1.67 ms and 1.91 ms."
 ```
 
 ## Definition and method
 
-:::definition
-The project has two separate parts. A: summarize Chapter 1's 20 synthetic observations with frequency table, mean, median, variance, quartiles and provenance; do not infer a real population. B: the table is a synthetic teaching dataset independent of A; each row is a distinct hypothetical execution. Preserve the prespecified split. First, training only: scatterplot, r, OLS fit, SSE, R², residuals and limitations. For inference practice assume independent normal zero-mean constant-variance training errors; test zero slope two-sided with $SE(b_1)=s_e/\sqrt{S_{xx}}$, df=n−2, and compute 95% CI. Constructed data cannot establish those assumptions. Next, without changing the model, compare test MAE and RMSE against a constant training-y mean baseline. Results apply only to this example; three test cases cannot establish real performance.
+:::definition[Capstone structure and synthetic dataset]
+This capstone consists of two independent parts whose results and limitations you should report separately:
 
-| ID | Split | Load x | Latency y (ms) |
+- **Part A (descriptive recap):** summarize Chapter 1's $20$ synthetic observations with a frequency table, mean, median, sample variance, quartiles, $\text{IQR}$, and provenance record; draw no real-world population inference from them.
+- **Part B (modeling, conditional inference, and predictive evaluation):** the $8$-row table below is a synthetic dataset independent of Part A, where each row represents a distinct hypothetical run and the train/test split is locked in advance.
+  1. **Training set only ($5$ rows):** build the scatterplot and compute $r$, the OLS line, $\text{SSE}$, :term[R-squared]{id=r-squared}, and residuals.
+  2. **Conditional inference on training data:** purely to practice the mechanics, assume independent normal zero-mean constant-variance errors; compute the slope :term[standard error]{id=standard-error} $\text{SE}(b_1) = s_e / \sqrt{S_{xx}}$, the two-sided $t$-test of $H_0: \beta_1 = 0$ ($\text{df} = n - 2 = 3$), and the $95\%$ slope :term[confidence interval]{id=confidence-interval}. Remember that constructed numbers cannot verify those assumptions.
+  3. **Locked test evaluation ($3$ rows):** without altering the fitted coefficients, evaluate $\text{MAE}$ and $\text{RMSE}$ on the :term[test set]{id=test-set} for both the OLS line and the constant training-mean baseline ($\hat{y} = \bar{y}_{\text{train}}$).
+
+| ID | Split | Load $x$ | Latency $y$ ($\text{ms}$) |
 |---|---|---:|---:|
 | T1 | train | 1 | 4 |
 | T2 | train | 2 | 4 |
@@ -1523,99 +2132,125 @@ The project has two separate parts. A: summarize Chapter 1's 20 synthetic observ
 | E3 | test | 5 | 10 |
 :::
 
-## Worked example
+```derive
+id: "st7-l06-d1"
+steps:
+  - tex: "s_e = \\sqrt{\\frac{\\text{SSE}}{n - 2}} = \\sqrt{\\frac{4}{3}} \\approx 1.1547"
+    note: "Residual standard error on the 5 training runs (df = 3)"
+  - tex: "\\text{SE}(b_1) = \\frac{s_e}{\\sqrt{S_{xx}}} = \\sqrt{\\frac{4}{3 \\times 10}} = \\sqrt{\\frac{4}{30}} \\approx 0.3651"
+    note: "Estimated standard error of the slope for hypothesis testing and CI"
+  - tex: "t = \\frac{b_1 - 0}{\\text{SE}(b_1)} = \\frac{2}{\\sqrt{4/30}} = \\sqrt{30} \\approx 5.477 > 3.182"
+    note: "Under the assumed model at alpha = 0.05 (df = 3), zero slope is rejected"
+  - tex: "2 \\pm 3.182(0.36515) \\approx \\hl{[0.838,\\, 3.162]}"
+    note: "Conditional 95% confidence interval for the slope under model assumptions"
+```
 
-::::example
-Reference results after independent attempt. Use critical t=3.182, df=3, level 5%.
-
-:::solution
-1. Part A: mean 13.5, median 13, variance 255/19, IQR=4.5.
-2. Part B training: ŷ=1+2x, r≈0.95346, SSE=4, R²=10/11. Slope SE √(4/30)≈0.36515; t≈5.477 exceeds 3.182; slope CI about [0.838,3.162]. Inference is conditional on hypothetical model.
-3. Test: regression predicts 5,9,11; MAE=RMSE=1. Baseline 7,7,7; MAE=5/3, RMSE=√(11/3)≈1.91485.
-4. Limitations: synthetic data, tiny training and test samples, unverified model assumptions, no generalization or causal claim.
+::::depth
+:::level[Intuitive]
+Why insist on a **baseline model** in every predictive task? Reporting "our model achieved $\text{MAE} = 1\;\text{ms}$" in isolation gives readers no yardstick. Pairing it with "predicting the training mean gets $\text{MAE} = 1.67\;\text{ms}$" shows immediately whether including $x$ added genuine predictive value.
+:::
+:::level[Rigorous]
+A complete, auditable report integrates four elements: (1) raw data and explicit provenance, (2) reproducible code that never touches test rows while fitting, (3) clear separation between descriptive numbers, assumption-dependent inference, and out-of-sample prediction error, and (4) candid limitations—here, synthetic origin, tiny training ($n = 5$) and test ($m = 3$) counts, unverified distributional assumptions, and no generalization or causal claims.
 :::
 ::::
 
-After manual calculation, run Python 3.10+ and verify. Do not use test data in fitting.
+## Worked example
 
-```python
-from statistics import mean, variance, correlation
-from math import sqrt
+::::example[Reference report to verify your independent solution]
+After completing both parts by hand, compare your calculations against these reference steps (using two-sided $5\%$ critical value $t_{3, 0.975} = 3.182$).
 
-# Synthetic teaching data, not empirical measurements.
-train = [(1,4),(2,4),(3,7),(4,8),(5,12)]
-test = [(2,6),(4,8),(5,10)]
-x, y = zip(*train)
-xb, yb = mean(x), mean(y)
-sxx = sum((v-xb)**2 for v in x)
-sxy = sum((a-xb)*(b-yb) for a,b in train)
-b1 = sxy/sxx
-b0 = yb-b1*xb
-residuals = [b-b0-b1*a for a,b in train]
-sse = sum(v*v for v in residuals)
-sst = sum((v-yb)**2 for v in y)
-se_slope = sqrt(sse/(len(x)-2)/sxx)
-print("fit", b0, b1, "r", correlation(x,y), "SSE", sse, "R2", 1-sse/sst)
-print("slope t", b1/se_slope, "CI", (b1-3.182*se_slope,b1+3.182*se_slope))
-for name,predict in [("OLS",lambda a:b0+b1*a),("baseline",lambda a:yb)]:
-    errors = [b-predict(a) for a,b in test]
-    print(name, "MAE", mean(abs(v) for v in errors),
-          "RMSE", sqrt(mean(v*v for v in errors)))
+:::solution
+1. **Part A (Chapter 1's 20 observations):** mean $\bar{x} = 13.5\;\text{ms}$, median $13\;\text{ms}$, sample variance $s^2 = \dfrac{255}{19} \approx 13.4211\;\text{ms}^2$, and $\text{IQR} = 4.5\;\text{ms}$ (descriptive summary of synthetic data only).
+2. **Part B — training fit and conditional inference ($n = 5$):** fitted line $\hat{y} = 1 + 2x$, correlation $r \approx 0.9535$, $\text{SSE} = 4$, and $R^2 = \dfrac{10}{11} \approx 0.9091$. With $s_e = \sqrt{4/3}$, slope standard error is $\text{SE}(b_1) = \sqrt{4/30} \approx 0.3651$ and $t \approx 5.477 > 3.182$, yielding conditional $95\%$ slope CI $[0.838, 3.162]$.
+3. **Part B — locked test evaluation ($m = 3$):**
+   - **Linear regression:** at $x = 2, 4, 5$, predictions are $5, 9, 11$ with errors ($y - \hat{y}$) of $+1, -1, -1$, giving $\text{MAE} = \dfrac{1+1+1}{3} = 1.0000\;\text{ms}$ and $\text{RMSE} = \sqrt{\dfrac{1+1+1}{3}} = 1.0000\;\text{ms}$.
+   - **Baseline ($\hat{y} = 7$):** against $y = 6, 8, 10$, errors are $-1, +1, +3$, giving $\text{MAE} = \dfrac{1+1+3}{3} = \dfrac{5}{3} \approx 1.6667\;\text{ms}$ and $\text{RMSE} = \sqrt{\dfrac{1+1+9}{3}} = \sqrt{\dfrac{11}{3}} \approx 1.9149\;\text{ms}$.
+4. **Documented limitations:** synthetic dataset, very small training and test sizes, unverified classical assumptions, and no causal or real-world generalization claims.
+:::
+::::
+
+Once you finish the hand calculations, run the standard-library Python lab below to verify every fitted quantity, slope interval, and test error (notice `test` never enters the fitting of `b0` or `b1`):
+
+```pylab
+id: "st7-l06-py1"
+title: "Reproduce the full regression capstone in Python"
+caption: "Fits OLS and computes slope inference on the 5 training rows only, then compares OLS against the training-mean baseline on the 3 held-out test rows."
 ```
 
 ## Pitfall
 
-:::pitfall
-Do not change the model after viewing test data and still call the test independent. A complete report includes tables, code, results, assumptions and limitations. Extension: design a legitimate real dataset and independent sampling plan, but never substitute synthetic results for real data.
+:::pitfall[Modifying the model after peeking at test results, or passing synthetic practice off as real data]
+Never tweak your model after inspecting test errors and still present that same score as an independent evaluation. A real report pairs numbers with tables, code, assumptions, and candid limitations. As an extension, design a clean real-world dataset with an independent sampling plan—never substitute synthetic practice outputs for empirical measurements.
 :::
 
 ## Check
 
 ```quiz
 id: "st7-l06-q1"
-prompt: "MAE of constant 7 on test y=6,8,10?"
-explain: "$(1+1+3)/3=5/3$."
+prompt: "If the baseline model predicts the constant value $7$ for all three test observations $y = 6, 8, 10$, what is its $\\text{MAE}$?"
+explain: "Absolute errors are $|6-7| = 1$, $|8-7| = 1$, and $|10-7| = 3$, giving $\\text{MAE} = \\dfrac{1 + 1 + 3}{3} = \\dfrac{5}{3} \\approx 1.666667$."
 ```
 
 ```quiz
 id: "st7-l06-q2"
-prompt: "Being better on three synthetic observations proves superiority in a real system."
-explain: "Generalization needs real independent data and a suitable design."
+prompt: "Outperforming the baseline on three synthetic test observations proves the linear model is superior in a real system."
+explain: "Three constructed rows test your workflow only; generalizing to a real system requires independent empirical data and a sound study design."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing test-set $\text{SSE}$ for the fitted linear model]
 ```quiz
 id: "st7-l06-q3"
-prompt: "Linear model SSE on test data?"
-explain: "Errors 1,−1,−1 give sum of squares 3."
+prompt: "Using the training line $\\hat{y} = 1 + 2x$ on the three test pairs $(2, 6)$, $(4, 8)$, and $(5, 10)$, what is the test-set sum of squared errors ($\\text{SSE}$)?"
+explain: "Predictions are $5$, $9$, and $11$, leaving errors $+1$, $-1$, and $-1$, so $\\text{SSE}_{\\text{test}} = 1^2 + (-1)^2 + (-1)^2 = 3$."
 ```
 
 :::hint
-Predict with training coefficients.
+Keep the training coefficients ($b_0 = 1$, $b_1 = 2$) frozen and compute $\hat{y}$ at $x = 2, 4, 5$.
 :::
 :::hint
-Square and sum errors.
+Subtract each prediction from its observed test value $y$, square the three errors, and sum them.
 :::
 :::solution
-1. Predictions 5,9,11.
-2. Errors 1,−1,−1.
-3. SSE=3.
+1. Frozen-model predictions: at $x = 2$ we get $5$, at $x = 4$ we get $9$, and at $x = 5$ we get $11$.
+2. Test errors ($y - \hat{y}$): $6 - 5 = +1$, $8 - 9 = -1$, and $10 - 11 = -1$.
+3. Sum of squared test errors: $\text{SSE}_{\text{test}} = 1^2 + (-1)^2 + (-1)^2 = 3$.
 :::
 ::::
 
 ## Summary
 
+```conceptmap
+nodes:
+  - { id: scatter, label: "Scatterplot & correlation (r)" }
+  - { id: slr, label: "Simple linear model & fitted line" }
+  - { id: ols, label: "OLS, residuals & R^2" }
+  - { id: diag, label: "Diagnostics, leverage & Cook's D" }
+  - { id: intervals, label: "Mean CI vs prediction interval" }
+  - { id: eval, label: "Test evaluation (MAE/RMSE) & baseline" }
+edges:
+  - [scatter, slr]
+  - [slr, ols]
+  - [ols, diag]
+  - [ols, intervals]
+  - [diag, intervals]
+  - [intervals, eval]
+```
+
 :::summary
-- **Why baseline?** Compare model added value.
-- **When test?** After freezing the model.
-- **Synthetic data?** Computation practice, not empirical evidence.
+- A trustworthy data report keeps descriptive summaries, conditional inference, and predictive evaluation clearly separated and states data provenance upfront.
+- Benchmarking held-out $\text{MAE}$ and $\text{RMSE}$ against a simple baseline quantifies added predictive value—provided the test set stays locked until the model is frozen.
+- Reproducing manual calculations with standard-library Python and documenting limitations (sample size, assumptions, and generalization boundaries) makes the analysis transparent and auditable.
 :::
 
 ```cards
-- {"id":"st7-l06-c1","q":"Why baseline?","a":"Compare model added value."}
-- {"id":"st7-l06-c2","q":"When test?","a":"After freezing the model."}
-- {"id":"st7-l06-c3","q":"Synthetic data?","a":"Computation practice, not empirical evidence."}
+- id: "st7-l06-c1"
+  q: "Why should every regression evaluation report a simple baseline model alongside the fitted model?"
+  a: "Raw error numbers lack context; comparing against a baseline such as the constant training mean shows whether the predictor genuinely improves predictions."
+- id: "st7-l06-c2"
+  q: "The held-out test set should be scored only once, after the model has been {{frozen}}."
+- id: "st7-l06-c3"
+  q: "If the linear model beats the baseline on three synthetic test rows ($\\text{RMSE} = 1$ vs $1.91$), which key limitations must accompany the report?"
+  a: "Synthetic data origin, tiny training ($5$) and test ($3$) sample sizes, unverified classical assumptions, and the absence of any causal or real-system generalization claim."
 ```
-

@@ -1,6 +1,6 @@
 # Full draft structural audit — Mathematical Optimization (2026-12-09)
 
-Parent 9b1adf85c3fc1ef8966ad07afae6a99259e14835; includes proposed new ch6 content. Author-side inventory, not independent scientific audit. Actual manifest and all six chapter files parsed: unique lesson slugs, prerequisites refer to earlier lessons, glossary concepts exist, exactly two locale blocks per lesson, matching activity IDs across locales, activity IDs unique within course. All 18 exam mappings resolved. 
+Parent 9b1adf85c3fc1ef8966ad07afae6a99259e14835; includes proposed new ch6 content. Author-side inventory, not independent scientific audit. Actual manifest and all six chapter files parsed: unique lesson slugs, prerequisites refer to earlier lessons, glossary concepts exist, exactly two locale blocks per lesson, matching activity IDs across locales, activity IDs unique within course. All 18 exam mappings resolved.
 | Chapter | Lessons | Minutes | Quizzes/locale | Plots/locale | Cards/locale |
 |---|---:|---:|---:|---:|---:|
 | 1 | 7 | 375 | 28 | 6 | 21 |

@@ -14,7 +14,7 @@ Tested Python 3.13.5, NumPy 2.3.5, SciPy 1.17.0, Linux CPU. In a virtual environ
 SLSQP uses 2-x≥0 while analytic Lagrangian uses x-2≤0. λ=4 is analytic, not extracted from solver. Residuals primal/dual/stationarity/complementarity/gap = 0,0,1.7763568394002505e-13,3.552713678800501e-13,3.552713678800501e-13. Tolerances only for these units; selected numeric evaluations of counterexamples are not proofs. All assertions passed. SciPy docs online 1.18.0; runtime 1.17.0.
 
 ## Independent assignment / تمرین مستقل
-1. Replace equality RHS by 9; derive solution and multiplier analytically, verify block residual. 
+1. Replace equality RHS by 9; derive solution and multiplier analytically, verify block residual.
 2. Change B in x≤B to 3,4,5; derive KKT, verify feasibility and dual gap, explain active constraint with zero multiplier.
 3. Solve resource model with B=5 and13; derive new dual certificates instead of extrapolating u=(1,1). Check primal and dual constraints and complementarity.
 4. PGD on a box with mixed active/inactive coordinates: demonstrate why raw gradient norm is not stationarity. Construct an invalid multiplier and show a failed certificate.

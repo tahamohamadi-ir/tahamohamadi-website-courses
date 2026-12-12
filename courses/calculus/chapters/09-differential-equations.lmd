@@ -9,11 +9,11 @@ source_ref: "OpenStax Calculus 2 Ch. 4 and Calculus 3 Ch. 7; MIT 18.03SC; Stewar
 @@@
 @@@ fa
 title: "معادلات دیفرانسیل"
-summary: "معادلات معمولی، پاسخ دینامیکی، دستگاه‌های خطی و حل عددی."
+summary: "از مدل‌سازی نرخ تغییر و معادلات جدایی‌پذیر تا معادلات خطی مرتبهٔ اول و دوم، دستگاه‌های حالت و روش‌های عددی اویلر و رانگ–کوتا."
 @@@
 @@@ en
 title: "Differential equations"
-summary: "Ordinary equations, dynamic response, linear systems and numerical solution."
+summary: "From rate-of-change modeling and separable equations to first- and second-order linear ODEs, state-space systems, and Euler/Runge–Kutta numerical solvers."
 @@@
 @@@ lesson
 slug: "ode-modeling"
@@ -25,69 +25,92 @@ requires: ["differentiation-rules","fundamental-theorem","multivariable-limits"]
 @@@
 @@@ fa
 title: "مدل‌سازی معادلات دیفرانسیل"
-summary: "مرتبه، خطی‌بودن و شرط اولیه را تشخیص بده. تعادل و شرایط کافی وجود و یکتایی را تفسیر کن."
-objectives: ["مرتبه، خطی‌بودن و شرط اولیه را تشخیص بده.","تعادل و شرایط کافی وجود و یکتایی را تفسیر کن."]
+summary: "چطور مرتبه، خطی‌بودن و شرط اولیهٔ یک معادلهٔ دیفرانسیل را تشخیص دهی و تعادل و شرایط کافی وجود و یکتایی را تفسیر کنی."
+objectives:
+  - "مرتبه، خطی‌بودن و شرط اولیه را در یک معادلهٔ دیفرانسیل معمولی تشخیص دهی."
+  - "نقاط تعادل، خط فاز و ثابت زمانی را در مدل‌های آرامش تفسیر کنی."
+  - "شرایط کافی قضیهٔ پیکار–لیندلوف را برای وجود و یکتایی محلی به کار ببری."
 @@@
 ## پیش‌بینی
 
-سیگنال حسگری که به مقدار هدف نزدیک می‌شود چه مدل نرخ تغییری دارد؟
+فرض کن حسگر دمایی را ناگهان در محیطی با دمای هدف $u$ قرار می‌دهی. اگر سرعت نزدیک شدن دمای حسگر به $u$ متناسب با فاصلهٔ فعلی‌اش از $u$ باشد، چه رابطه‌ای بین تابع دما و مشتق زمانی آن برقرار است؟
 
-::::predict
+:::predict[آیا یک معادله به همراه یک مقدار در لحظهٔ شروع، مسئلهٔ مقدار اولیه می‌سازد؟]
 ```quiz
 id: "ch9-l01-p1"
 type: "tf"
 answer: true
 tags: ["ordinary-differential-equation"]
-prompt: "y'=−2y و y(0)=3 یک مسئله مقدار اولیه است."
-explain: "معادله و مقدار اولیه مشخص‌اند."
+prompt: "ترکیب معادلهٔ دیفرانسیل $y' = -2y$ همراه با شرط $y(0) = 3$ یک مسئلهٔ مقدار اولیه است."
+explain: "هم رابطهٔ مشتق برای تعیین قانون تغییر داده شده و هم مقدار تابع در نقطهٔ شروع $t = 0$ مشخص است."
 ```
 
 :::reveal
-معادله و مقدار اولیه مشخص‌اند.
+بله. معادلهٔ دیفرانسیل به‌تنهایی خانواده‌ای از منحنی‌ها را توصیف می‌کند، اما افزودن شرط $y(0) = 3$ دقیقاً یک نقطهٔ شروع را قفل می‌کند تا یک :term[مسئله مقدار اولیه]{id=initial-value-problem} شکل بگیرد.
 :::
-::::
+:::
 
 ## شهود و بررسی بصری
 
-:::intuition
-حل‌های آرامش از مقدارهای ۳ و ۰٫۲ به تعادل ۱ نزدیک می‌شوند؛ a ثابت زمانی است.
+:::intuition[شهود]
+بسیاری از پدیده‌های فیزیکی و مهندسی به‌جای آنکه فرمول مستقیم حالت را بدهند، **قانون نرخ تغییر** را می‌گویند: هرچه فاصلهٔ سیستم از مقدار هدف بیشتر باشد، کشش به سمت هدف قوی‌تر است. در مدل آرامش $y' = (1 - y)/a$، چه از بالای تعادل ($y_0 = 3$) شروع کنی و چه از پایین آن ($y_0 = 0.2$)، منحنی به سمت :term[تعادل]{id=equilibrium} $y = 1$ همگرا می‌شود و :term[ثابت زمانی]{id=time-constant} $a$ تعیین می‌کند این نزدیک‌شدن چقدر سریع رخ دهد.
 :::
 
 :::stage
 ```widget plot
 id: "ch9-l01-s1"
 fns: ["1+2*exp(-x/a)","1","1-0.8*exp(-x/a)"]
-params: {"a":[0.5,3,0.25,1]}
-x: [0,8]
-y: [0,3.2]
-caption: "حل‌های آرامش از مقدارهای ۳ و ۰٫۲ به تعادل ۱ نزدیک می‌شوند؛ a ثابت زمانی است."
-alt: "حل‌های آرامش از مقدارهای ۳ و ۰٫۲ به تعادل ۱ نزدیک می‌شوند؛ a ثابت زمانی است."
+params: { a: [0.5, 3, 0.25, 1] }
+x: [0, 8]
+y: [0, 3.2]
+points: [[0, 3, "y0=3"], [0, 0.2, "y0=0.2"]]
+caption: "با تغییر اسلایدر $a$، سرعت نزدیک شدن دو مسیر از $y_0 = 3$ و $y_0 = 0.2$ به خط تعادل $y = 1$ تغییر می‌کند؛ هرچه $a$ بزرگ‌تر باشد، آرامش کندتر است."
+alt: "سه نمودار روی بازه [0, 8]: خط افقی تعادل y=1، منحنی کاهشی از (0, 3) به سمت 1 و منحنی افزایشی از (0, 0.2) به سمت 1."
 ```
-
 :::
+
+در مدل آرامش $y(t) = 1 + (3 - 1)e^{-t/\tau}$، اگر ثابت زمانی $\tau =$ :num[1]{#tau min=0.5 max=4 step=0.5} و زمان $t =$ :num[1]{#tval min=0 max=8 step=0.5} باشد، مقدار خروجی برابر $y(t) =$ :out{e="1 + 2*exp(-tval/tau)" digits=4} است.
 
 ## تعریف و روش
 
-:::definition
-معادله دیفرانسیل معمولی رابطه تابع مجهول یک متغیر و مشتق‌های آن است. مرتبه بالاترین مشتق حاضر است؛ خطی بودن یعنی خطی بودن نسبت به مجهول و مشتق‌های آن، با ضرایب تابع متغیر مستقل. y'=y² غیرخطی است. مسئله مقدار اولیه $y'=f(t,y),\ y(t_0)=y_0$ باید هر دو شرط را ارضا کند. قضیه پیکار–لیندلوف: پیوستگی f و لیپشیتز محلی نسبت به y در همسایگی نقطه، وجود و یکتایی محلی را تضمین می‌کند؛ پیوستگی f و مشتق جزئی آن نسبت به y شرط کافی رایج است. پیوستگی تنها کافی نیست: y'=2√|y| و y(0)=0 هم جواب صفر و هم جواب قطعه‌ای صفر برای t≤0 و t² برای t≥0 دارد. معادله خودمختار y'=g(y) در ریشه‌های g تعادل دارد. علامت g جهت حرکت خط فاز است؛ میدان شیب در (t,y) شیب f را نشان می‌دهد. مدل آرامش $y'=(u-y)/\tau$ برای u ثابت و τ>0 جواب $y=u+(y_0-u)e^{-t/\tau}$ با t₀=0 دارد؛ با مشتق مستقیم بررسی کن. پس از τ اختلاف به e⁻¹ مقدار اولیه می‌رسد. این مثال فیلتر یا غشای غیرفعال خطی ایده‌آل است، نه مدل کامل نورون. وجود محلی لزوماً وجود سراسری نیست.
+:::definition[:term[معادله دیفرانسیل معمولی]{id=ordinary-differential-equation}، مرتبه و خطی‌بودن]
+یک معادلهٔ دیفرانسیل معمولی (:en[ODE]) رابطه‌ای میان یک تابع مجهولِ تک‌متغیره $y(t)$ و مشتق‌های آن است:
+- **مرتبه (:en[order]):** بالاترین مرتبهٔ مشتقِ حاضر در معادله است.
+- **خطی‌بودن (:en[linearity]):** معادله خطی است هرگاه نسبت به $y$ و تمام مشتق‌هایش خطی باشد و ضرایب تنها به متغیر مستقل $t$ وابسته باشند. برای نمونه $y' = y^2$ به‌دلیل توان دومِ $y$ غیرخطی است.
+- **:term[مسئله مقدار اولیه]{id=initial-value-problem} (:en[IVP]):** شامل معادلهٔ $y' = f(t, y)$ و شرط $y(t_0) = y_0$ است و جواب باید هر دو را هم‌زمان ارضا کند.
 :::
+
+:::theorem[قضیهٔ وجود و یکتایی پیکار–لیندلوف]
+اگر در همسایگی نقطهٔ $(t_0, y_0)$، تابع $f(t, y)$ پیوسته باشد و نسبت به $y$ شرط لیپشیتز محلی را ارضا کند (یک شرط کافی رایج، پیوستگی $f$ و $\partial f/\partial y$ است)، آنگاه مسئلهٔ مقدار اولیه $y' = f(t, y),\; y(t_0) = y_0$ روی بازه‌ای حول $t_0$ **دقیقاً یک جواب محلی** دارد.
+:::
+
+پیوستگی به‌تنهایی برای یکتایی کافی نیست: برای $y' = 2\sqrt{|y|}$ با $y(0) = 0$ هم جواب ثابت $y \equiv 0$ و هم جواب قطعه‌ایِ صفر برای $t \le 0$ و $t^2$ برای $t \ge 0$ صدق می‌کنند. در یک :term[معادله خودمختار]{id=autonomous-equation} به شکل $y' = g(y)$، ریشه‌های $g$ نقاط :term[تعادل]{id=equilibrium} هستند و علامت $g(y)$ جهت حرکت روی خط فاز را مشخص می‌کند؛ همچنین میدان شیب در هر نقطهٔ $(t, y)$ شیب $f(t, y)$ را نمایش می‌دهد. در مدل آرامش $y' = (u - y)/\tau$ با $u$ ثابت و $\tau > 0$، جواب با $t_0 = 0$ برابر $y(t) = u + (y_0 - u)e^{-t/\tau}$ است و پس از گذشت یک :term[ثابت زمانی]{id=time-constant} $\tau$، اختلاف از تعادل به $e^{-1}$ مقدار اولیه کاهش می‌یابد.
+
+::::depth
+:::level[شهودی]
+میدان شیب مثل نقشهٔ جریان باد است: در هر نقطه یک پیکان کوچک به تو می‌گوید منحنی جواب اگر از آنجا عبور کند باید با چه شیبی حرکت کند. شرط اولیه فقط نقطهٔ رها کردن ذره را مشخص می‌کند.
+:::
+:::level[دقیق]
+قضیهٔ پیکار–لیندلوف فقط وجود و یکتایی **محلی** را روی بازه‌ای مانند $(t_0 - \delta, t_0 + \delta)$ تضمین می‌کند، نه وجود سراسری برای تمام $t \in \mathbb{R}$. مدل آرامش خطی نیز تقریب ایده‌آل فیلتر یا غشای غیرفعال است و رفتارهای غیرخطی مثل شلیک نورون را پوشش نمی‌دهد.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-y'=−2(y−3)، y(0)=5؛ y=3+2e^(−2t) را بررسی کن.
+::::example[بررسی یک جواب برای مدل آرامش]
+نشان بده تابع $y(t) = 3 + 2e^{-2t}$ جواب مسئلهٔ مقدار اولیهٔ $y' = -2(y - 3),\; y(0) = 5$ است و تعادل و ثابت زمانی آن را مشخص کن.
 
 :::solution
-1. مقدار اولیه ۵ است.
-2. مشتق −4e^(−2t) با سمت راست برابر است.
-3. تعادل ۳ و ثابت زمانی ۱/۲.
+1. **بررسی شرط اولیه:** در $t = 0$ داریم $y(0) = 3 + 2e^0 = 5$ که با دادهٔ مسئله برابر است.
+2. **بررسی معادله:** مشتق چپ برابر $y'(t) = -4e^{-2t}$ است و سمت راست برابر $-2\big((3 + 2e^{-2t}) - 3\big) = -4e^{-2t}$ می‌شود؛ پس معادله برقرار است.
+3. **تعادل و ثابت زمانی:** با صفر گذاشتن سمت راست، تعادل $y = 3$ به‌دست می‌آید و از مقایسه با $e^{-t/\tau}$ نتیجه می‌شود $\tau = \dfrac{1}{2}$.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-برای y'=y² و y(0)=1، حل در t=1 منفجر می‌شود؛ وجود محلی به معنی وجود همیشگی نیست.
+:::pitfall[خلط وجود محلی با وجود سراسری]
+در مسئلهٔ مقدار اولیهٔ $y' = y^2$ با $y(0) = 1$، تابع $f(t, y) = y^2$ در همه‌جا هموار است، اما جواب $y(t) = \dfrac{1}{1 - t}$ در $t = 1$ منفجر می‌شود. بنابراین برقراری شرایط پیکار–لیندلوف به‌معنای ادامه داشتن جواب تا بی‌نهایت نیست.
 :::
 
 ## سنجش
@@ -98,8 +121,8 @@ type: "numeric"
 answer: 2
 tol: 0.000001
 tags: ["ordinary-differential-equation"]
-prompt: "مرتبه y''+y=0؟"
-explain: "مشتق دوم."
+prompt: "مرتبهٔ معادلهٔ دیفرانسیل معمولی $y'' + y = 0$ برابر با چه عددی است؟"
+explain: "بالاترین مشتق ظاهرشده در معادله مشتق دوم $y''$ است، بنابراین مرتبه برابر $2$ است."
 ```
 
 ```quiz
@@ -107,158 +130,195 @@ id: "ch9-l01-q2"
 type: "tf"
 answer: false
 tags: ["ordinary-differential-equation"]
-prompt: "y'=y² خطی است."
-explain: "توان دوم مجهول."
+prompt: "معادلهٔ دیفرانسیل $y' = y^2$ یک معادلهٔ دیفرانسیل خطی محسوب می‌شود."
+explain: "چون تابع مجهول $y$ به توان $2$ رسیده است، معادله نسبت به مجهول خطی نیست."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[یافتن نقطهٔ تعادل یک معادلهٔ خودمختار]
 ```quiz
 id: "ch9-l01-q3"
 type: "numeric"
 answer: 2
 tol: 0.000001
 tags: ["ordinary-differential-equation"]
-prompt: "تعادل y'=4−2y؟"
-explain: "سمت راست صفر."
+prompt: "مقدار تعادل معادلهٔ خودمختار $y' = 4 - 2y$ برابر با چه عددی است؟"
+explain: "در حالت تعادل نرخ تغییر صفر است؛ با حل $4 - 2y = 0$ به $y = 2$ می‌رسیم."
 ```
 
 :::hint
-y'=0.
+جواب تعادل یک تابع ثابت است، بنابراین مشتق آن یعنی $y'$ باید برابر صفر باشد.
 :::
 :::hint
-معادله جبری حل کن.
+سمت راست معادله را برابر صفر قرار بده و معادلهٔ خطی $4 - 2y = 0$ را حل کن.
 :::
 :::solution
-1. 4−2y=0.
-2. 2y=4.
-3. y=2.
+1. شرط تعادل $y' = 0$ را می‌نویسیم: $4 - 2y = 0$.
+2. جملهٔ مجهول را جدا می‌کنیم: $2y = 4$.
+3. با تقسیم بر $2$ مقدار تعادل $y = 2$ به‌دست می‌آید.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **مرتبه؟** بالاترین مشتق.
-- **تعادل؟** حالت ثابت با سمت راست صفر.
-- **یکتایی؟** پیوستگی و لیپشیتز محلی نسبت به مجهول.
+- مرتبهٔ یک ODE برابر بالاترین مشتق حاضر در آن است و خطی‌بودن تنها به شکل حضور $y$ و مشتق‌هایش بستگی دارد.
+- در معادلات خودمختار، نقاط تعادل ریشه‌های سمت راست هستند و در مدل آرامش، ثابت زمانی $\tau$ مقیاس افت اختلاف به $e^{-1}$ را تعیین می‌کند.
+- پیوستگی $f$ و شرط لیپشیتز محلی نسبت به $y$ وجود و یکتایی محلی را تضمین می‌کنند، اما مانع انفجار جواب در زمان متناهی نمی‌شوند.
 :::
 
 ```cards
-- {"id":"ch9-l01-c1","kind":"why","q":"مرتبه؟","a":"بالاترین مشتق."}
-- {"id":"ch9-l01-c2","kind":"apply","q":"تعادل؟","a":"حالت ثابت با سمت راست صفر."}
-- {"id":"ch9-l01-c3","kind":"apply","q":"یکتایی؟","a":"پیوستگی و لیپشیتز محلی نسبت به مجهول."}
+- id: "ch9-l01-c1"
+  kind: "why"
+  q: "چرا معادلهٔ $y' = y^2$ غیرخطی است در حالی که $y' + t^2 y = 0$ خطی است؟"
+  a: "خطی‌بودن به توان و ترکیب تابع مجهول $y$ و مشتق‌هایش مربوط است نه متغیر مستقل $t$؛ در اولی $y^2$ آمده ولی در دومی ضریب $t^2$ فقط تابع $t$ است."
+- id: "ch9-l01-c2"
+  kind: "apply"
+  q: "در یک معادلهٔ خودمختار $y' = g(y)$، نقاط تعادل را چگونه پیدا می‌کنی؟"
+  a: "جواب ثابت $y' = 0$ را در معادله می‌گذاریم و ریشه‌های معادلهٔ جبری $g(y) = 0$ را پیدا می‌کنیم."
+- id: "ch9-l01-c3"
+  kind: "why"
+  q: "چرا پیوستگی $f(t, y)$ به‌تنهایی برای یکتایی جواب مسئلهٔ مقدار اولیه کافی نیست؟"
+  a: "بدون شرط لیپشیتز محلی نسبت به $y$، بیش از یک منحنی می‌تواند از همان نقطهٔ اولیه عبور کند؛ مثل $y' = 2\\sqrt{|y|}$ با $y(0) = 0$."
 ```
 
 @@@ en
 title: "ODE modeling"
-summary: "Classify order, linearity and initial conditions. Interpret equilibria and sufficient existence/uniqueness conditions."
-objectives: ["Classify order, linearity and initial conditions.","Interpret equilibria and sufficient existence/uniqueness conditions."]
+summary: "Classify order, linearity, and initial conditions, and interpret equilibria, time constants, and Picard–Lindelöf uniqueness."
+objectives:
+  - "Classify the order, linearity, and initial condition of an ordinary differential equation."
+  - "Interpret equilibria, phase lines, and time constants in relaxation models."
+  - "Apply sufficient Picard–Lindelöf conditions for local existence and uniqueness."
 @@@
 ## Predict
 
-How can a sensor signal approaching a target be modeled by its rate of change?
+Suppose you drop a temperature sensor into a bath held at target temperature $u$. If the sensor warms or cools at a rate proportional to its current distance from $u$, how does its derivative relate to its temperature?
 
-::::predict
+:::predict[Does pairing an ODE with a starting value define an initial-value problem?]
 ```quiz
 id: "ch9-l01-p1"
-prompt: "y'=−2y with y(0)=3 is an initial-value problem."
-explain: "Equation and initial value are specified."
+prompt: "The equation $y' = -2y$ paired with the condition $y(0) = 3$ forms an initial-value problem."
+explain: "Both the differential law governing change and the state value at the starting time $t = 0$ are specified."
 ```
 
 :::reveal
-Equation and initial value are specified.
+Yes. A differential equation alone describes a whole family of curves; adding $y(0) = 3$ pins down a starting point and creates an :term[initial-value problem]{id=initial-value-problem}.
 :::
-::::
+:::
 
 ## Intuition and visual exploration
 
-:::intuition
-Relaxation from initial values 3 and 0.2 approaches equilibrium 1; a is time constant.
+:::intuition[Intuition]
+Many physical models specify a **rate law** rather than a closed-form trajectory: the farther a state sits from its target, the harder it is pulled back. In the relaxation ODE $y' = (1 - y)/a$, trajectories starting above ($y_0 = 3$) or below ($y_0 = 0.2$) converge to the :term[equilibrium]{id=equilibrium} $y = 1$, while the :term[time constant]{id=time-constant} $a$ sets the pace of relaxation.
 :::
 
 :::stage
 ```widget plot
 id: "ch9-l01-s1"
-caption: "Relaxation from initial values 3 and 0.2 approaches equilibrium 1; a is time constant."
-alt: "Relaxation from initial values 3 and 0.2 approaches equilibrium 1; a is time constant."
+caption: "Move slider $a$ to see how quickly trajectories from $y_0 = 3$ and $y_0 = 0.2$ approach the equilibrium line $y = 1$; larger $a$ slows the decay."
+alt: "Three curves on [0, 8]: horizontal equilibrium line y=1, a decaying curve from (0, 3) toward 1, and a rising curve from (0, 0.2) toward 1."
 ```
-
 :::
+
+In $y(t) = 1 + (3 - 1)e^{-t/\tau}$, with time constant $\tau =$ :num[1]{#tau min=0.5 max=4 step=0.5} and time $t =$ :num[1]{#tval min=0 max=8 step=0.5}, the state evaluates to $y(t) =$ :out{e="1 + 2*exp(-tval/tau)" digits=4}.
 
 ## Definition and method
 
-:::definition
-An ODE relates an unknown function of one variable and its derivatives. Order is the highest derivative; linearity is in the unknown and its derivatives, with coefficients depending on the independent variable. y'=y² is nonlinear. The initial-value problem $y'=f(t,y),\ y(t_0)=y_0$ requires both conditions. Picard–Lindelöf: continuity of f and local Lipschitz continuity in y near initial point guarantee local existence and uniqueness; continuity of f and its y partial is a common sufficient condition. Continuity alone is insufficient: y'=2√|y| with y(0)=0 admits zero and the piecewise solution zero for t≤0 and t² for t≥0. Autonomous y'=g(y) has equilibria at roots of g. Sign of g gives phase-line direction; slope field displays f at (t,y). Relaxation model $y'=(u-y)/\tau$ with constant u and τ>0 has $y=u+(y_0-u)e^{-t/\tau}$ for t₀=0; verify by differentiation. After τ deviation is e⁻¹ of initial deviation. This is an ideal linear filter or passive membrane analogy, not a complete neuron model. Local existence does not guarantee global existence.
+:::definition[:term[Ordinary differential equation]{id=ordinary-differential-equation}, order, and linearity]
+An ordinary differential equation (ODE) links an unknown single-variable function $y(t)$ with its derivatives:
+- **Order:** the highest derivative appearing in the equation.
+- **Linearity:** linear in $y$ and its derivatives, with coefficients depending only on $t$. For instance, $y' = y^2$ is nonlinear because of $y^2$.
+- **:term[Initial-value problem]{id=initial-value-problem} (IVP):** consists of $y' = f(t, y)$ together with $y(t_0) = y_0$; a solution must satisfy both.
 :::
+
+:::theorem[Picard–Lindelöf existence and uniqueness]
+If $f(t, y)$ is continuous and locally Lipschitz in $y$ near $(t_0, y_0)$ (for example, when both $f$ and $\partial f/\partial y$ are continuous), then $y' = f(t, y),\; y(t_0) = y_0$ admits a **unique local solution** on some interval around $t_0$.
+:::
+
+Continuity alone does not guarantee uniqueness: $y' = 2\sqrt{|y|}$ with $y(0) = 0$ admits both $y \equiv 0$ and the piecewise solution equal to $0$ for $t \le 0$ and $t^2$ for $t \ge 0$. An :term[autonomous equation]{id=autonomous-equation} $y' = g(y)$ has :term[equilibria]{id=equilibrium} at the roots of $g$, and the sign of $g(y)$ determines phase-line direction; a slope field plots the slope $f(t, y)$ at each $(t, y)$. The relaxation model $y' = (u - y)/\tau$ with constant $u$ and $\tau > 0$ has solution $y(t) = u + (y_0 - u)e^{-t/\tau}$ for $t_0 = 0$, so after one :term[time constant]{id=time-constant} $\tau$ the deviation drops to $e^{-1}$ of its initial size.
+
+::::depth
+:::level[Intuitive]
+Think of a slope field as a wind map: every point carries a tiny arrow showing the direction a solution curve must follow if it passes there. The initial condition simply chooses where you release the particle.
+:::
+:::level[Rigorous]
+Picard–Lindelöf guarantees only **local** existence and uniqueness on $(t_0 - \delta, t_0 + \delta)$, not global existence on $\mathbb{R}$. Likewise, linear relaxation is an idealized filter or passive-membrane analogy, not a full spiking-neuron model.
+:::
+::::
 
 ## Worked example
 
-::::example
-Verify y=3+2e^(−2t) for y'=−2(y−3), y(0)=5.
+::::example[Verifying a relaxation solution]
+Verify that $y(t) = 3 + 2e^{-2t}$ solves $y' = -2(y - 3),\; y(0) = 5$, and identify its equilibrium and time constant.
 
 :::solution
-1. Initial value 5.
-2. Derivative −4e^(−2t) equals RHS.
-3. Equilibrium 3 and time constant 1/2.
+1. **Check the initial condition:** $y(0) = 3 + 2e^0 = 5$, matching $y(0) = 5$.
+2. **Check the ODE:** the left-hand side is $y'(t) = -4e^{-2t}$, and the right-hand side is $-2\big((3 + 2e^{-2t}) - 3\big) = -4e^{-2t}$, so both sides agree.
+3. **Read off parameters:** setting the right-hand side to zero gives equilibrium $y = 3$, and comparing $e^{-2t}$ with $e^{-t/\tau}$ gives $\tau = \dfrac{1}{2}$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-For y'=y² and y(0)=1, solution blows up at t=1; local existence is not global.
+:::pitfall[Confusing local existence with global existence]
+For $y' = y^2$ with $y(0) = 1$, $f(t, y) = y^2$ is smooth everywhere, yet the unique solution $y(t) = \dfrac{1}{1 - t}$ blows up at $t = 1$. Satisfying Picard–Lindelöf never guarantees that a solution survives for all $t$.
 :::
 
 ## Check
 
 ```quiz
 id: "ch9-l01-q1"
-prompt: "Order of y''+y=0?"
-explain: "Second derivative."
+prompt: "What is the order of the ordinary differential equation $y'' + y = 0$?"
+explain: "The highest derivative present is the second derivative $y''$, so the order is $2$."
 ```
 
 ```quiz
 id: "ch9-l01-q2"
-prompt: "y'=y² is linear."
-explain: "Squared unknown."
+prompt: "The differential equation $y' = y^2$ is a linear differential equation."
+explain: "Because the unknown function $y$ is squared, the equation is nonlinear."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Finding the equilibrium of an autonomous ODE]
 ```quiz
 id: "ch9-l01-q3"
-prompt: "Equilibrium of y'=4−2y?"
-explain: "Set RHS zero."
+prompt: "What is the equilibrium value of the autonomous equation $y' = 4 - 2y$?"
+explain: "At equilibrium the derivative vanishes; solving $4 - 2y = 0$ yields $y = 2$."
 ```
 
 :::hint
-y'=0.
+An equilibrium is a constant solution, so its derivative $y'$ must be zero.
 :::
 :::hint
-Solve algebraic equation.
+Set the right-hand side equal to zero and solve $4 - 2y = 0$.
 :::
 :::solution
-1. 4−2y=0.
-2. 2y=4.
-3. y=2.
+1. Impose the equilibrium condition $y' = 0$, giving $4 - 2y = 0$.
+2. Rearrange to $2y = 4$.
+3. Divide by $2$ to obtain $y = 2$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Order?** Highest derivative.
-- **Equilibrium?** Constant state with zero RHS.
-- **Uniqueness?** Continuity and local Lipschitz in unknown.
+- An ODE's order is its highest derivative, and linearity depends strictly on how $y$ and its derivatives appear.
+- For autonomous equations, equilibria are the roots of $g(y) = 0$; in linear relaxation, $\tau$ is the time for deviation to decay by $e^{-1}$.
+- Continuity of $f$ and local Lipschitz continuity in $y$ ensure local existence and uniqueness, but finite-time blow-up can still occur.
 :::
 
 ```cards
-- {"id":"ch9-l01-c1","q":"Order?","a":"Highest derivative."}
-- {"id":"ch9-l01-c2","q":"Equilibrium?","a":"Constant state with zero RHS."}
-- {"id":"ch9-l01-c3","q":"Uniqueness?","a":"Continuity and local Lipschitz in unknown."}
+- id: "ch9-l01-c1"
+  q: "Why is $y' = y^2$ nonlinear while $y' + t^2 y = 0$ is linear?"
+  a: "Linearity restricts only the unknown $y$ and its derivatives, not the independent variable $t$; $y^2$ is nonlinear in $y$, whereas $t^2$ is merely a coefficient."
+- id: "ch9-l01-c2"
+  q: "How do you locate equilibrium solutions of an autonomous equation $y' = g(y)$?"
+  a: "Substitute a constant solution ($y' = 0$) and solve the algebraic equation $g(y) = 0$."
+- id: "ch9-l01-c3"
+  q: "Why is continuity of $f(t, y)$ alone insufficient for uniqueness of an IVP?"
+  a: "Without local Lipschitz continuity in $y$, multiple solution curves can branch from the same initial point, as in $y' = 2\\sqrt{|y|},\\; y(0) = 0$."
 ```
 
 @@@ lesson
@@ -271,69 +331,97 @@ requires: ["ode-modeling","substitution","integration-techniques"]
 @@@
 @@@ fa
 title: "معادلات جدایی‌پذیر"
-summary: "جداسازی را با حفظ جواب‌های تعادل اجرا کن. لجستیک و بازه بیشینه حل را تحلیل کن."
-objectives: ["جداسازی را با حفظ جواب‌های تعادل اجرا کن.","لجستیک و بازه بیشینه حل را تحلیل کن."]
+summary: "چطور روش جداسازی متغیرها را با حفظ جواب‌های تعادل اجرا کنی و مدل لجستیک و بازهٔ بیشینهٔ حل را تحلیل کنی."
+objectives:
+  - "معادلات جدایی‌پذیر را با بررسی جداگانهٔ ریشه‌های تعادل حل کنی."
+  - "مدل رشد نمایی و معادلهٔ لجستیک را با کسرهای جزئی تحلیل کنی."
+  - "بازهٔ بیشینهٔ حل را با توجه به تکینگی‌ها و شرط اولیه مشخص کنی."
 @@@
 ## پیش‌بینی
 
-چگونه نرخ رشد با نزدیک شدن به ظرفیت کاهش پیدا می‌کند؟
+وقتی جمعیتی در یک محیط با منابع محدود رشد می‌کند، چرا نرخ رشد آن هرچه به ظرفیت محیط نزدیک‌تر می‌شود کندتر خواهد شد؟
 
-::::predict
+:::predict[آیا تقسیم کردن بر $y(1 - y)$ همهٔ جواب‌ها را نگه می‌دارد؟]
 ```quiz
 id: "ch9-l02-p1"
 type: "tf"
 answer: false
 tags: ["separable-equation"]
-prompt: "تقسیم y'=y(1−y) بر y(1−y) همه جواب‌ها را حفظ می‌کند."
-explain: "تعادل‌های صفر و یک حذف می‌شوند."
+prompt: "تقسیم دو طرف معادلهٔ $y' = y(1 - y)$ بر عبارت $y(1 - y)$ همهٔ جواب‌های معادله را حفظ می‌کند."
+explain: "تقسیم فقط جایی مجاز است که مخرج صفر نباشد؛ بنابراین جواب‌های ثابت $y = 0$ و $y = 1$ در این مرحله حذف می‌شوند."
 ```
 
 :::reveal
-تعادل‌های صفر و یک حذف می‌شوند.
+خیر. هر زمان روی عبارتی شامل $y$ تقسیم می‌کنی، فرض کرده‌ای آن عبارت صفر نیست؛ پس باید ریشه‌های $y = 0$ و $y = 1$ را پیش از جداسازی جداگانه به عنوان جواب‌های :term[تعادل]{id=equilibrium} بررسی و حفظ کنی.
 :::
-::::
+:::
 
 ## شهود و بررسی بصری
 
-:::intuition
-لجستیک با P₀=1 و K=10؛ a نرخ رشد را تغییر می‌دهد.
+:::intuition[شهود]
+در :term[معادله لجستیک]{id=logistic-equation} $P' = rP(1 - P/K)$، تا وقتی جمعیت $P$ بسیار کوچک‌تر از ظرفیت $K$ است، عامل $(1 - P/K)$ نزدیک به $1$ می‌ماند و رشد تقریباً نمایی است. اما هرچه $P$ به $K$ نزدیک‌تر می‌شود، این عامل ترمز می‌گیرد و منحنی به‌صورت نرم (شکل S) روی خط تعادل $P = K$ می‌نشیند.
 :::
 
 :::stage
 ```widget plot
 id: "ch9-l02-s1"
 fns: ["10/(1+9*exp(-a*x))","10","0"]
-params: {"a":[0.2,2,0.2,1]}
-x: [0,12]
-y: [-0.5,11]
-caption: "لجستیک با P₀=1 و K=10؛ a نرخ رشد را تغییر می‌دهد."
-alt: "لجستیک با P₀=1 و K=10؛ a نرخ رشد را تغییر می‌دهد."
+params: { a: [0.2, 2, 0.2, 1] }
+x: [0, 12]
+y: [-0.5, 11]
+points: [[0, 1, "P0=1"]]
+caption: "منحنی لجستیک با $P_0 = 1$ و ظرفیت $K = 10$؛ با تغییر اسلایدر نرخ رشد $a$، شیب میانی و سرعت رسیدن به ظرفیت تغییر می‌کند."
+alt: "نمودار منحنی S شکل لجستیک از نقطه (0, 1) به سمت خط افقی y=10، همراه با خط افقی y=0 روی بازه [0, 12]."
 ```
-
 :::
+
+با $P_0 = 1$ و $K = 10$، اگر نرخ رشد $r =$ :num[1]{#rr min=0.2 max=2 step=0.2} و زمان $t =$ :num[2]{#tt min=0 max=12 step=0.5} باشد، جمعیت برابر $P(t) =$ :out{e="10/(1+9*exp(-rr*tt))" digits=4} خواهد بود.
 
 ## تعریف و روش
 
-:::definition
-برای y'=a(t)b(y)، ابتدا ریشه‌های b را به عنوان جواب ثابت بررسی کن. در ناحیه b≠0، اگر H'=1/b، قاعده زنجیره‌ای می‌دهد $dH(y(t))/dt=a(t)$، پس $H(y)=\int a(t)dt+C$. این توجیه جداسازی است. ثابت را با شرط اولیه تعیین کن؛ شاخه و بازه حل باید بررسی شوند. y'=ky جواب y=y₀e^{k(t−t₀)} دارد و صفر نیز جواب است. در مدل لجستیک $P'=rP(1-P/K)$ با r,K>0، تعادل صفر و K؛ برای 0<P₀<K، تجزیه کسر $1/[P(1-P/K)]=1/P+1/(K-P)$ و انتگرال می‌دهند $\ln(P/(K-P))=rt+C$. با t₀=0 نتیجه $P(t)=K/[1+(K/P_0-1)e^{-rt}]$ است. برای P₀>K نیز همین فرمول در بازه شامل صفر با مخرج ناصفر برقرار است. علامت مشتق زیر K مثبت و بالای K منفی است؛ یکتایی از عبور از تعادل جلوگیری می‌کند. ظرفیت و نرخ ثابت فرض می‌شوند؛ مدل برای همه داده‌های واقعی معتبر نیست. برای y'=y²، y(0)=1، حل y=1/(1−t)، بازه بیشینه (−∞,1) است. عبور صوری از قطب مجاز نیست.
+:::definition[روش حل :term[معادله جدایی‌پذیر]{id=separable-equation}]
+معادلهٔ $y' = a(t)b(y)$ را جدایی‌پذیر می‌نامیم. برای حل دقیق آن:
+1. ابتدا ریشه‌های $b(y) = 0$ را به عنوان جواب‌های ثابت (:term[تعادل]{id=equilibrium}) بررسی کن.
+2. در ناحیه‌ای که $b(y) \ne 0$ است، اگر $H'(y) = 1/b(y)$ باشد، قاعدهٔ زنجیره‌ای می‌دهد $\dfrac{d}{dt}H(y(t)) = a(t)$، و بنابراین:
+
+$$H(y) = \int a(t)\,dt + C.$$
+
+3. ثابت $C$ را با شرط اولیه تعیین کن و شاخه و :term[بازه بیشینه حل]{id=maximal-interval} را بررسی کن.
 :::
+
+دو مدل بنیادی از این خانواده به‌دست می‌آیند:
+- **:term[رشد و افت نمایی]{id=exponential-growth-decay}:** معادلهٔ $y' = ky$ دارای جواب $y(t) = y_0 e^{k(t - t_0)}$ است (که جواب ثابت $y \equiv 0$ را نیز شامل می‌شود).
+- **:term[معادله لجستیک]{id=logistic-equation}:** برای $P' = rP(1 - P/K)$ با $r, K > 0$، تعادل‌ها $P = 0$ و $P = K$ هستند. برای $0 < P_0 < K$، تجزیه به کسرهای جزئیِ $\dfrac{1}{P(1 - P/K)} = \dfrac{1}{P} + \dfrac{1}{K - P}$ و انتگرال‌گیری به $\ln\dfrac{P}{K - P} = rt + C$ می‌رسد و با $t_0 = 0$ نتیجه می‌دهد:
+
+$$P(t) = \dfrac{K}{1 + \left(\dfrac{K}{P_0} - 1\right)e^{-rt}}.$$
+
+برای $P_0 > K$ نیز همین فرمول روی بازهٔ شامل صفر که مخرجش ناصفر بماند معتبر است. علامت $P'$ زیر $K$ مثبت و بالای $K$ منفی است و یکتایی مانع عبور مسیر از خط تعادل می‌شود.
+
+::::depth
+:::level[شهودی]
+وقتی می‌گویی «بازهٔ بیشینهٔ حل»، منظورت بزرگ‌ترین بازهٔ پیوسته حول زمان شروع $t_0$ است که جواب در آن بدون برخورد به دیوارِ بی‌نهایت (قطب) زنده می‌ماند. از روی قطب نمی‌شود پرید و شاخهٔ آن طرف را به جواب وصل کرد.
+:::
+:::level[دقیق]
+برای $y' = y^2$ با $y(0) = 1$، جداسازی می‌دهد $y(t) = \dfrac{1}{1 - t}$. هرچند این فرمول برای $t > 1$ هم عدد می‌دهد، :term[بازه بیشینه حل]{id=maximal-interval} شامل $t_0 = 0$ دقیقاً $(-\infty, 1)$ است. همچنین در مدل لجستیک، ثابت بودن $r$ و $K$ یک فرض مدل‌سازی است و برای همهٔ داده‌های واقعی برقرار نیست.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-حل y'=−3y، y(0)=8 و نیمه‌عمر؟
+::::example[حل افت نمایی و محاسبهٔ نیمه‌عمر]
+مسئلهٔ مقدار اولیهٔ $y' = -3y,\; y(0) = 8$ را حل کن و زمان نیمه‌عمر (زمانی که $y$ به نصف مقدار اولیه می‌رسد) را بیاب.
 
 :::solution
-1. ln|y|=−3t+C؛ صفر را جدا بررسی کن.
-2. y=8e^(−3t).
-3. 4=8e^(−3t) ⇒ t=ln2/3.
+1. ابتدا جواب ثابت $y \equiv 0$ را بررسی می‌کنیم که شرط $y(0) = 8$ را ارضا نمی‌کند. برای $y \ne 0$ با جداسازی داریم $\ln|y| = -3t + C$.
+2. با اعمال شرط اولیه $y(0) = 8$، جواب یکتا $y(t) = 8e^{-3t}$ به‌دست می‌آید.
+3. برای نیمه‌عمر معادلهٔ $4 = 8e^{-3t}$ را حل می‌کنیم: $e^{-3t} = \dfrac{1}{2}$ و بنابراین $t = \dfrac{\ln 2}{3}$.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-تقسیم بر عبارتی که می‌تواند صفر شود، جواب‌های ثابت را حذف می‌کند.
+:::pitfall[از دست دادن جواب‌های ثابت هنگام تقسیم]
+تقسیم دو طرف معادله بر عبارتی مانند $b(y)$ که ممکن است صفر شود، جواب‌های ثابت را از معادله پاک می‌کند. همیشه پیش از تقسیم، ریشه‌های $b(y) = 0$ را یادداشت و با شرط اولیه مقایسه کن.
 :::
 
 ## سنجش
@@ -344,8 +432,8 @@ type: "numeric"
 answer: 10
 tol: 0.000001
 tags: ["separable-equation"]
-prompt: "تعادل مثبت P'=2P(1−P/10)؟"
-explain: "عامل دوم صفر."
+prompt: "نقطهٔ تعادل مثبت در معادلهٔ لجستیک $P' = 2P(1 - P/10)$ برابر با چه عددی است؟"
+explain: "تعادل‌های معادله ریشه‌های $2P(1 - P/10) = 0$ هستند؛ ریشهٔ مثبت از $1 - P/10 = 0$ برابر $10$ به‌دست می‌آید."
 ```
 
 ```quiz
@@ -353,158 +441,200 @@ id: "ch9-l02-q2"
 type: "tf"
 answer: false
 tags: ["separable-equation"]
-prompt: "y'=y²، y(0)=1 برای تمام t≥0 جواب متناهی دارد."
-explain: "قطب در t=1."
+prompt: "مسئلهٔ مقدار اولیهٔ $y' = y^2$ با $y(0) = 1$ برای تمام $t \\ge 0$ جواب متناهی دارد."
+explain: "جواب دقیق $y(t) = \\dfrac{1}{1 - t}$ است که در $t = 1$ قطب دارد و پس از آن ادامه نمی‌یابد."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ مقدار جواب نمایی در یک لحظهٔ مشخص]
 ```quiz
 id: "ch9-l02-q3"
 type: "numeric"
 answer: 6
 tol: 0.000001
 tags: ["separable-equation"]
-prompt: "y'=2y، y(0)=3؛ y در t=ln2/2؟"
-explain: "3e^(ln2)."
+prompt: "اگر $y' = 2y$ و $y(0) = 3$ باشد، مقدار $y$ در لحظهٔ $t = \\dfrac{\\ln 2}{2}$ چقدر است؟"
+explain: "جواب $y(t) = 3e^{2t}$ است؛ با جایگذاری $t = \\dfrac{\\ln 2}{2}$ داریم $y = 3e^{\\ln 2} = 3 \\times 2 = 6$."
 ```
 
 :::hint
-حل نمایی.
+فرم عمومی جواب معادلهٔ $y' = ky$ برابر $y(t) = y_0 e^{kt}$ است.
 :::
 :::hint
-2t=ln2.
+در توان نمایی مقدار $2t = 2 \cdot \dfrac{\ln 2}{2} = \ln 2$ را جایگذاری کن و از $e^{\ln 2} = 2$ استفاده کن.
 :::
 :::solution
-1. y=3e^(2t).
-2. e^(ln2)=2.
-3. 6.
+1. با $k = 2$ و $y(0) = 3$ جواب برابر $y(t) = 3e^{2t}$ است.
+2. در $t = \dfrac{\ln 2}{2}$ داریم $2t = \ln 2$ و در نتیجه $e^{2t} = 2$.
+3. پس $y\!\left(\dfrac{\ln 2}{2}\right) = 3 \times 2 = 6$.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **جداسازی؟** H'=1/b و H(y)=∫a+C.
-- **ریشه b؟** تعادل را جدا بررسی کن.
-- **لجستیک؟** رشد با ظرفیت K.
+- جداسازی متغیرها در $y' = a(t)b(y)$ از قاعدهٔ زنجیره‌ای روی $H'(y) = 1/b(y)$ می‌آید و پیش از تقسیم باید ریشه‌های $b(y) = 0$ جدا بررسی شوند.
+- مدل لجستیک رشد را با ظرفیت $K$ محدود می‌کند و یکتایی مانع عبور مسیرها از تعادل‌های $0$ و $K$ می‌شود.
+- بازهٔ بیشینهٔ حل تنها بازهٔ متصلِ شامل $t_0$ است و عبور صوری از قطب‌ها مجاز نیست.
 :::
 
 ```cards
-- {"id":"ch9-l02-c1","kind":"why","q":"جداسازی؟","a":"H'=1/b و H(y)=∫a+C."}
-- {"id":"ch9-l02-c2","kind":"apply","q":"ریشه b؟","a":"تعادل را جدا بررسی کن."}
-- {"id":"ch9-l02-c3","kind":"apply","q":"لجستیک؟","a":"رشد با ظرفیت K."}
+- id: "ch9-l02-c1"
+  kind: "why"
+  q: "چرا در روش جداسازی متغیرها، رابطهٔ $H(y) = \\int a(t)\\,dt + C$ از نظر ریاضی معتبر است؟"
+  a: "اگر $H'(y) = 1/b(y)$ باشد، با قاعدهٔ زنجیره‌ای $\\dfrac{d}{dt}H(y(t)) = \\dfrac{y'}{b(y)} = a(t)$ می‌شود و انتگرال‌گیری هر دو طرف همین رابطه را می‌دهد."
+- id: "ch9-l02-c2"
+  kind: "apply"
+  q: "پیش از تقسیم $y' = a(t)b(y)$ بر $b(y)$ چه مرحلهٔ ضروری را باید انجام دهی؟"
+  a: "ریشه‌های $b(y) = 0$ را پیدا کنی و بررسی کنی آیا به عنوان جواب ثابت (تعادل) در شرط اولیه صدق می‌کنند یا نه."
+- id: "ch9-l02-c3"
+  kind: "apply"
+  q: "در معادلهٔ لجستیک $P' = rP(1 - P/K)$، اگر $0 < P_0 < K$ باشد رفتار بلندمدت $P(t)$ چگونه است؟"
+  a: "جمعیت به‌صورت اکیداً افزایشی و بدون عبور از $K$ به سمت تعادل پایدار $K$ میل می‌کند."
 ```
 
 @@@ en
 title: "Separable equations"
-summary: "Separate variables while retaining equilibrium solutions. Analyze logistic growth and maximal interval."
-objectives: ["Separate variables while retaining equilibrium solutions.","Analyze logistic growth and maximal interval."]
+summary: "Separate variables without losing equilibrium solutions, solve logistic growth, and determine the maximal interval of existence."
+objectives:
+  - "Solve separable ODEs while checking equilibrium roots separately."
+  - "Analyze exponential and logistic growth models using partial fractions."
+  - "Determine the maximal interval of a solution around the initial point."
 @@@
 ## Predict
 
-How can growth slow as capacity is approached?
+When a population grows in an environment with limited resources, why does its growth rate slow down as it approaches carrying capacity?
 
-::::predict
+:::predict[Does dividing by $y(1 - y)$ preserve every solution?]
 ```quiz
 id: "ch9-l02-p1"
-prompt: "Dividing y'=y(1−y) by y(1−y) retains every solution."
-explain: "Equilibria zero and one are lost."
+prompt: "Dividing both sides of $y' = y(1 - y)$ by $y(1 - y)$ retains every solution of the equation."
+explain: "Division is valid only where the divisor is nonzero, so the constant equilibria $y = 0$ and $y = 1$ are lost."
 ```
 
 :::reveal
-Equilibria zero and one are lost.
+No. Dividing by an expression in $y$ silently assumes it is nonzero, which drops the constant :term[equilibria]{id=equilibrium} $y = 0$ and $y = 1$. Always record those roots before separating.
 :::
-::::
+:::
 
 ## Intuition and visual exploration
 
-:::intuition
-Logistic P₀=1, K=10; a controls growth rate.
+:::intuition[Intuition]
+In the :term[logistic equation]{id=logistic-equation} $P' = rP(1 - P/K)$, while $P$ is tiny compared to $K$, the factor $(1 - P/K)$ stays near $1$ and growth looks exponential. As $P$ approaches $K$, that factor brakes the growth, bending the curve into an S-shape that levels off at $P = K$.
 :::
 
 :::stage
 ```widget plot
 id: "ch9-l02-s1"
-caption: "Logistic P₀=1, K=10; a controls growth rate."
-alt: "Logistic P₀=1, K=10; a controls growth rate."
+caption: "Logistic curve with $P_0 = 1$ and carrying capacity $K = 10$; adjusting growth-rate slider $a$ steepens or flattens the transition toward $K$."
+alt: "S-shaped logistic curve rising from (0, 1) toward the horizontal line y=10, with the baseline y=0 shown on [0, 12]."
 ```
-
 :::
+
+With $P_0 = 1$ and $K = 10$, for growth rate $r =$ :num[1]{#rr min=0.2 max=2 step=0.2} at time $t =$ :num[2]{#tt min=0 max=12 step=0.5}, the population is $P(t) =$ :out{e="10/(1+9*exp(-rr*tt))" digits=4}.
 
 ## Definition and method
 
-:::definition
-For y'=a(t)b(y), first check roots of b as constant solutions. Where b≠0, take H'=1/b; chain rule gives $dH(y(t))/dt=a(t)$, hence $H(y)=\int a(t)dt+C$. This justifies separation. Apply initial value; check branch and interval. y'=ky has y=y₀e^{k(t−t₀)}, including zero. Logistic model $P'=rP(1-P/K)$, r,K>0, has equilibria zero and K. For 0<P₀<K, partial fractions $1/[P(1-P/K)]=1/P+1/(K-P)$ give $\ln(P/(K-P))=rt+C$. At t₀=0, $P(t)=K/[1+(K/P_0-1)e^{-rt}]$. For P₀>K the same expression holds on the interval containing zero with nonzero denominator. Sign positive below K and negative above K for positive P; uniqueness prevents crossing equilibrium. Constant capacity and rate are assumptions, not universal facts about data. For y'=y², y(0)=1, solution y=1/(1−t) has maximal interval (−∞,1). Do not extend through pole.
+:::definition[Solving a :term[separable equation]{id=separable-equation}]
+An ODE of the form $y' = a(t)b(y)$ is separable. To solve it cleanly:
+1. First check all roots of $b(y) = 0$ as constant (:term[equilibrium]{id=equilibrium}) solutions.
+2. Where $b(y) \ne 0$, choose $H$ with $H'(y) = 1/b(y)$. By the chain rule, $\dfrac{d}{dt}H(y(t)) = a(t)$, so:
+
+$$H(y) = \int a(t)\,dt + C.$$
+
+3. Apply the initial condition to find $C$, then verify the branch and :term[maximal solution interval]{id=maximal-interval}.
 :::
+
+Two landmark models follow directly:
+- **:term[Exponential growth and decay]{id=exponential-growth-decay}:** $y' = ky$ has solution $y(t) = y_0 e^{k(t - t_0)}$, including $y \equiv 0$.
+- **:term[Logistic equation]{id=logistic-equation}:** $P' = rP(1 - P/K)$ ($r, K > 0$) has equilibria $0$ and $K$. For $0 < P_0 < K$, partial fractions $\dfrac{1}{P(1 - P/K)} = \dfrac{1}{P} + \dfrac{1}{K - P}$ yield $\ln\dfrac{P}{K - P} = rt + C$, and at $t_0 = 0$:
+
+$$P(t) = \dfrac{K}{1 + \left(\dfrac{K}{P_0} - 1\right)e^{-rt}}.$$
+
+The same formula holds for $P_0 > K$ on the interval containing $0$ where the denominator stays nonzero. Uniqueness prevents any trajectory from crossing $P = K$.
+
+::::depth
+:::level[Intuitive]
+The maximal interval is the widest unbroken time window around $t_0$ on which the solution stays finite. You cannot jump over a vertical asymptote and stitch the other branch onto your IVP solution.
+:::
+:::level[Rigorous]
+For $y' = y^2,\; y(0) = 1$, separation gives $y(t) = \dfrac{1}{1 - t}$. Although the formula is defined for $t > 1$, the :term[maximal solution interval]{id=maximal-interval} containing $t_0 = 0$ is strictly $(-\infty, 1)$. In the logistic model, constant $r$ and $K$ are modeling assumptions, not universal laws of empirical data.
+:::
+::::
 
 ## Worked example
 
-::::example
-Solve y'=−3y, y(0)=8, and half-life.
+::::example[Exponential decay and half-life]
+Solve $y' = -3y,\; y(0) = 8$, and find its half-life.
 
 :::solution
-1. ln|y|=−3t+C; check zero separately.
-2. y=8e^(−3t).
-3. 4=8e^(−3t) ⇒ t=ln2/3.
+1. Check $y \equiv 0$: it fails $y(0) = 8$. For $y \ne 0$, separation gives $\ln|y| = -3t + C$.
+2. Applying $y(0) = 8$ yields $y(t) = 8e^{-3t}$.
+3. For the half-life, solve $4 = 8e^{-3t}$, giving $e^{-3t} = \dfrac{1}{2}$ and $t = \dfrac{\ln 2}{3}$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Division by a potentially zero factor can lose constant solutions.
+:::pitfall[Losing constant solutions by dividing]
+Dividing by a factor $b(y)$ that can vanish discards equilibrium solutions. Always check $b(y) = 0$ before separating variables.
 :::
 
 ## Check
 
 ```quiz
 id: "ch9-l02-q1"
-prompt: "Positive equilibrium of P'=2P(1−P/10)?"
-explain: "Second factor zero."
+prompt: "What is the positive equilibrium value of the logistic equation $P' = 2P(1 - P/10)$?"
+explain: "Equilibria solve $2P(1 - P/10) = 0$; setting the second factor to zero gives $P = 10$."
 ```
 
 ```quiz
 id: "ch9-l02-q2"
-prompt: "y'=y², y(0)=1 has a finite solution for all t≥0."
-explain: "Pole at t=1."
+prompt: "The initial-value problem $y' = y^2$ with $y(0) = 1$ has a finite solution for all $t \\ge 0$."
+explain: "Its solution $y(t) = \\dfrac{1}{1 - t}$ has a pole at $t = 1$, so it cannot extend past $t = 1$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Evaluating an exponential solution]
 ```quiz
 id: "ch9-l02-q3"
-prompt: "y'=2y, y(0)=3; y at t=ln2/2?"
-explain: "3e^(ln2)."
+prompt: "Given $y' = 2y$ and $y(0) = 3$, what is the value of $y$ at $t = \\dfrac{\\ln 2}{2}$?"
+explain: "The solution is $y(t) = 3e^{2t}$, so at $t = \\dfrac{\\ln 2}{2}$ we get $3e^{\\ln 2} = 6$."
 ```
 
 :::hint
-Exponential solution.
+Recall that $y' = ky$ has the exponential solution $y(t) = y_0 e^{kt}$.
 :::
 :::hint
-2t=ln2.
+Compute $2t = \ln 2$ and simplify $e^{\ln 2}$.
 :::
 :::solution
-1. y=3e^(2t).
-2. e^(ln2)=2.
-3. 6.
+1. With $k = 2$ and $y(0) = 3$, we have $y(t) = 3e^{2t}$.
+2. At $t = \dfrac{\ln 2}{2}$, the exponent is $2t = \ln 2$, so $e^{2t} = 2$.
+3. Multiplying by $3$ gives $y = 6$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Separation?** H'=1/b and H(y)=∫a+C.
-- **Roots of b?** Check equilibria separately.
-- **Logistic?** Growth with capacity K.
+- Separation of variables rests on the chain rule via $H'(y) = 1/b(y)$; always check $b(y) = 0$ before dividing.
+- The logistic model caps growth at carrying capacity $K$, and uniqueness forbids trajectories from crossing equilibria.
+- A solution's maximal interval is the connected interval containing $t_0$ before hitting any pole.
 :::
 
 ```cards
-- {"id":"ch9-l02-c1","q":"Separation?","a":"H'=1/b and H(y)=∫a+C."}
-- {"id":"ch9-l02-c2","q":"Roots of b?","a":"Check equilibria separately."}
-- {"id":"ch9-l02-c3","q":"Logistic?","a":"Growth with capacity K."}
+- id: "ch9-l02-c1"
+  q: "Why does the chain rule justify $H(y) = \\int a(t)\\,dt + C$ for $y' = a(t)b(y)$?"
+  a: "When $H'(y) = 1/b(y)$, the chain rule gives $\\dfrac{d}{dt}H(y(t)) = \\dfrac{y'}{b(y)} = a(t)$, so integrating both sides recovers the relation."
+- id: "ch9-l02-c2"
+  q: "What step must come before dividing $y' = a(t)b(y)$ by $b(y)$?"
+  a: "Find all roots of $b(y) = 0$ and check whether any constant solution satisfies the initial condition."
+- id: "ch9-l02-c3"
+  q: "For $P' = rP(1 - P/K)$ with $0 < P_0 < K$, how does $P(t)$ behave as $t \\to \\infty$?"
+  a: "It increases monotonically and approaches the stable equilibrium $K$ without ever crossing it."
 ```
 
 @@@ lesson
@@ -517,69 +647,98 @@ requires: ["separable-odes","integration-by-parts","differentiation-rules"]
 @@@
 @@@ fa
 title: "معادلات خطی مرتبه اول"
-summary: "عامل انتگرال‌ساز را استخراج کن. پاسخ همگن و خاص را تفکیک کن."
-objectives: ["عامل انتگرال‌ساز را استخراج کن.","پاسخ همگن و خاص را تفکیک کن."]
+summary: "چطور عامل انتگرال‌ساز را از قاعدهٔ ضرب استخراج کنی و پاسخ همگن و خاص یک معادلهٔ خطی مرتبهٔ اول را از هم جدا کنی."
+objectives:
+  - "فرم استاندارد معادلهٔ خطی مرتبهٔ اول را بنویسی و عامل انتگرال‌ساز آن را استخراج کنی."
+  - "ساختار جواب کلی را به صورت مجموع جواب خاص و جواب همگن تحلیل کنی."
+  - "پاسخ فیلتر خطی مرتبهٔ اول را برای ورودی‌های ثابت و متغیر تفسیر کنی."
 @@@
 ## پیش‌بینی
 
-اگر ورودی یک فیلتر با زمان تغییر کند، پاسخ خطی چگونه حل می‌شود؟
+اگر ورودی یک فیلتر ساده به جای آنکه ثابت بماند، با زمان تغییر کند، چگونه می‌توانی پاسخ خطی آن را به‌طور دقیق به دست بیاوری؟
 
-::::predict
+:::predict[آیا پیوستگی $p$ و $q$ وجود و یکتایی روی کل بازه را تضمین می‌کند؟]
 ```quiz
 id: "ch9-l03-p1"
 type: "tf"
 answer: true
 tags: ["first-order-linear-ode"]
-prompt: "اگر p,q روی یک بازه پیوسته‌اند، y'+py=q برای هر مقدار اولیه در بازه جواب یکتا روی آن دارد."
-explain: "عامل انتگرال‌ساز روی بازه تعریف می‌شود."
+prompt: "اگر توابع $p$ و $q$ روی یک بازه پیوسته باشند، معادلهٔ $y' + p(t)y = q(t)$ برای هر مقدار اولیه در آن بازه جواب یکتا روی کل بازه دارد."
+explain: "عامل انتگرال‌ساز $\\mu(t) = e^{\\int_{t_0}^t p(s)\\,ds}$ روی کل بازه تعریف‌شده و ناصفر است و فرمول صریح جواب را می‌دهد."
 ```
 
 :::reveal
-عامل انتگرال‌ساز روی بازه تعریف می‌شود.
+بله. برخلاف معادلات غیرخطی که ممکن است در زمان متناهی منفجر شوند، در :term[معادله خطی مرتبه اول]{id=first-order-linear-ode} با ضرایب پیوسته روی یک بازه، :term[عامل انتگرال‌ساز]{id=integrating-factor} جواب یکتا را روی تمام آن بازه می‌سازد.
 :::
-::::
+:::
 
 ## شهود و بررسی بصری
 
-:::intuition
-y'+y=2، y(0)=a؛ پاسخ همگن به صفر و جواب به ۲ میل می‌کند.
+:::intuition[شهود]
+در معادلهٔ $y' + y = 2$ با مقدار اولیهٔ دلخواه $y(0) = a$، هر جواب از دو بخش ساخته می‌شود: یک **پاسخ پایدار** ($y_p = 2$) که از ورودی می‌آید و یک **بخش گذرا** ($(a - 2)e^{-t}$) که حافظهٔ نقطهٔ شروع است. با گذشت زمان بخش گذرا (جواب همگن) محو می‌شود و همهٔ مسیرها به خط $y = 2$ می‌رسند.
 :::
 
 :::stage
 ```widget plot
 id: "ch9-l03-s1"
 fns: ["2+(a-2)*exp(-x)","2"]
-params: {"a":[0,4,0.25,0]}
-x: [0,6]
-y: [0,4.2]
-caption: "y'+y=2، y(0)=a؛ پاسخ همگن به صفر و جواب به ۲ میل می‌کند."
-alt: "y'+y=2، y(0)=a؛ پاسخ همگن به صفر و جواب به ۲ میل می‌کند."
+params: { a: [0, 4, 0.25, 0] }
+x: [0, 6]
+y: [0, 4.2]
+points: [[0, "a", "y(0)=a"]]
+caption: "برای $y' + y = 2$ با اسلایدر $y(0) = a$، ببین که چگونه هر مقدار اولیه پس از میرا شدن بخش همگن به پاسخ خاص $y = 2$ نزدیک می‌شود."
+alt: "نمودار تابع 2 + (a-2)exp(-x) که از نقطه (0, a) شروع می‌شود و به‌صورت نمایی به خط افقی y=2 همگرا می‌گردد."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-فرم استاندارد $y'+p(t)y=q(t)$ است؛ فقط جایی که ضریب y' ناصفر است بر آن تقسیم کن. از قاعده ضرب، برای $(\mu y)'=\mu y'+\mu p y$ باید μ'=pμ. پس $\mu(t)=e^{\int_{t_0}^t p(s)ds}$ و با μ(t₀)=1، $y(t)=\mu(t)^{-1}[y_0+\int_{t_0}^t\mu(s)q(s)ds]$. برای p,q پیوسته روی بازه، فرمول وجود و یکتایی را نیز نشان می‌دهد. جواب همگن C/μ و جواب عمومی ناهمگن y_p+y_h است. تفاضل دو جواب ناهمگن همگن است، ولی مجموعشان عموماً جواب همان معادله نیست. در مدل τy'+y=u(t)، τ>0، اثر اولیه نمایی میرا و پاسخ ورودی انتگرال وزن‌دار است. برای ورودی ثابت U پاسخ $U+(y_0-U)e^{-(t-t_0)/\tau}$ است. برای ورودی پله‌ای با حل قطعه‌ای و پیوستگی y، پاسخ در هر بازه تعیین می‌شود. مدل غشای RC غیرفعال ایده‌آل شلیک نورون را توصیف نمی‌کند.
+:::definition[فرم استاندارد و :term[عامل انتگرال‌ساز]{id=integrating-factor}]
+فرم استاندارد یک :term[معادله خطی مرتبه اول]{id=first-order-linear-ode} برابر $y' + p(t)y = q(t)$ است؛ پیش از هر کار، تنها در بازه‌ای که ضریب $y'$ ناصفر است بر آن تقسیم کن. برای آنکه سمت چپ به مشتق یک حاصل‌ضرب $(\mu y)' = \mu y' + \mu' y$ تبدیل شود، کافی است $\mu' = p\mu$ باشد؛ بنابراین:
+
+$$\mu(t) = e^{\int_{t_0}^t p(s)\,ds}, \qquad y(t) = \mu(t)^{-1}\!\left[y_0 + \int_{t_0}^t \mu(s)q(s)\,ds\right].$$
 :::
+
+```derive
+id: "ch9-l03-d1"
+steps:
+  - tex: "y' + p(t)y = q(t)"
+    note: "شروع از فرم استاندارد با ضریب ۱ برای مشتق"
+  - tex: "\\mu(t)y' + \\mu(t)p(t)y = \\mu(t)q(t)"
+    note: "ضرب دو طرف در عامل انتگرال‌ساز مجهول"
+  - tex: "\\mu'(t) = p(t)\\mu(t) \\implies \\mu(t) = \\hl{e^{\\int_{t_0}^t p(s)\\,ds}}"
+    note: "تطبیق با قاعدهٔ ضرب تا سمت چپ برابر (μy)' شود"
+  - tex: "\\frac{d}{dt}\\big(\\mu(t)y(t)\\big) = \\mu(t)q(t) \\implies y(t) = \\mu(t)^{-1}\\!\\left[y_0 + \\int_{t_0}^t \\mu(s)q(s)\\,ds\\right]"
+    note: "انتگرال‌گیری از t₀ تا t با μ(t₀)=1 و حل برای y(t)"
+```
+
+ساختار خطی معادله یک اصل کلیدی (:term[برهم‌نهی]{id=superposition}) به ما می‌دهد: :term[جواب همگن]{id=homogeneous-solution} (برای $q \equiv 0$) برابر $y_h = C/\mu(t)$ است و جواب کلی معادلهٔ ناهمگن همیشه به شکل $y = y_p + y_h$ نوشته می‌شود، که $y_p$ یک :term[جواب خاص]{id=particular-solution} است. تفاضل دو جواب ناهمگن همواره معادلهٔ همگن را ارضا می‌کند، اما مجموع دو جواب ناهمگن عموماً جواب همان معادله نیست (بلکه جواب معادله‌ای با ورودی $2q$ است).
+
+::::depth
+:::level[شهودی]
+عامل انتگرال‌ساز شبیه تغییر واحد هوشمندانه‌ای است که نرخ تغییر و افت درونی سیستم را در یک مشتق کامل جمع می‌کند تا فقط یک انتگرال ساده باقی بماند.
+:::
+:::level[دقیق]
+در مدل فیلتر $\tau y' + y = u(t)$ با $\tau > 0$، اثر شرط اولیه به صورت نمایی میرا می‌شود و پاسخ ورودی یک انتگرال وزن‌دار از گذشتهٔ $u$ است. برای ورودی ثابت $U$ داریم $y(t) = U + (y_0 - U)e^{-(t - t_0)/\tau}$، و برای ورودی پله‌ای می‌توان معادله را قطعه‌ای حل کرد و پیوستگی $y$ را در نقاط پرش نگه داشت. مدل غشای RC غیرفعال ایده‌آل شلیک نورون را توصیف نمی‌کند.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-y'+2y=4، y(0)=0؟
+::::example[حل معادلهٔ خطی مرتبهٔ اول با عامل انتگرال‌ساز]
+مسئلهٔ مقدار اولیهٔ $y' + 2y = 4,\; y(0) = 0$ را حل کن.
 
 :::solution
-1. μ=e^(2t)، (μy)'=4e^(2t).
-2. e^(2t)y=2(e^(2t)−1).
-3. y=2−2e^(−2t).
+1. اینجا $p(t) = 2$ است، پس عامل انتگرال‌ساز برابر $\mu(t) = e^{\int 2\,dt} = e^{2t}$ می‌شود و داریم $(e^{2t}y)' = 4e^{2t}$.
+2. از دو طرف انتگرال می‌گیریم: $e^{2t}y = 2e^{2t} + C$. با شرط $y(0) = 0$ نتیجه می‌شود $0 = 2 + C$ یعنی $C = -2$.
+3. با تقسیم بر $e^{2t}$ جواب نهایی $y(t) = 2 - 2e^{-2t}$ به‌دست می‌آید.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-عامل e^(∫p) است، نه e^p؛ ضریب مشتق را استاندارد کن.
+:::pitfall[جا انداختن انتگرال در توان یا استاندارد نکردن ضریب $y'$]
+عامل انتگرال‌ساز برابر $e^{\int p(t)\,dt}$ است، نه $e^{p(t)}$. همچنین اگر معادله به شکل $a(t)y' + b(t)y = c(t)$ بود، پیش از یافتن $p(t)$ حتماً روی بازهٔ ناصفر بودن $a(t)$ بر آن تقسیم کن.
 :::
 
 ## سنجش
@@ -590,8 +749,8 @@ type: "numeric"
 answer: 3
 tol: 0.000001
 tags: ["first-order-linear-ode"]
-prompt: "تعادل y'+3y=9؟"
-explain: "3y=9."
+prompt: "مقدار تعادل ثابت در معادلهٔ خطی مرتبهٔ اول $y' + 3y = 9$ چقدر است؟"
+explain: "در حالت تعادل $y' = 0$ است، پس $3y = 9$ و در نتیجه $y = 3$ به‌دست می‌آید."
 ```
 
 ```quiz
@@ -599,158 +758,201 @@ id: "ch9-l03-q2"
 type: "tf"
 answer: true
 tags: ["first-order-linear-ode"]
-prompt: "تفاضل دو جواب ناهمگن متناظر، همگن را حل می‌کند."
-explain: "سمت راست حذف می‌شود."
+prompt: "تفاضل دو جوابِ یک معادلهٔ خطی ناهمگنِ یکسان، همیشه جواب معادلهٔ همگن متناظر است."
+explain: "با کم کردن دو معادله، جملهٔ تحریک سمت راست ($q(t)$) حذف می‌شود و معادلهٔ همگن باقی می‌ماند."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[حل مسئلهٔ مقدار اولیه با ساختار خاص + همگن]
 ```quiz
 id: "ch9-l03-q3"
 type: "numeric"
 answer: 2
 tol: 0.000001
 tags: ["first-order-linear-ode"]
-prompt: "y'+y=3، y(0)=1؛ y(ln2)؟"
-explain: "3−2e^(−ln2)."
+prompt: "برای مسئلهٔ مقدار اولیهٔ $y' + y = 3$ با $y(0) = 1$، مقدار $y(\\ln 2)$ برابر چند است؟"
+explain: "جواب $y(t) = 3 - 2e^{-t}$ است؛ در $t = \\ln 2$ داریم $3 - 2e^{-\\ln 2} = 3 - 1 = 2$."
 ```
 
 :::hint
-جواب خاص ۳.
+یک جواب خاص ثابت برای $y' + y = 3$ برابر $y_p = 3$ است.
 :::
 :::hint
-همگن Ce^(−t).
+جواب همگنِ $y' + y = 0$ برابر $y_h = Ce^{-t}$ است؛ پس $y(t) = 3 + Ce^{-t}$ را با $y(0) = 1$ تنظیم کن.
 :::
 :::solution
-1. y=3+Ce^(−t).
-2. C=−2.
-3. y=2.
+1. جواب کلی برابر $y(t) = 3 + Ce^{-t}$ است.
+2. از شرط $y(0) = 1$ داریم $3 + C = 1$، پس $C = -2$ و $y(t) = 3 - 2e^{-t}$.
+3. در $t = \ln 2$ مقدار $e^{-\ln 2} = \dfrac{1}{2}$ است، بنابراین $y(\ln 2) = 3 - 2\!\left(\dfrac{1}{2}\right) = 2$.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **عامل؟** μ=e^(∫p).
-- **جواب کلی؟** y_p+y_h.
-- **ضریب مشتق صفر؟** بازه جداگانه بررسی شود.
+- برای حل $y' + p(t)y = q(t)$، ابتدا ضریب $y'$ را یک کن و سپس با عامل انتگرال‌ساز $\mu(t) = e^{\int p(t)\,dt}$ سمت چپ را به $(\mu y)'$ تبدیل کن.
+- هر جواب معادلهٔ خطی ناهمگن برابر مجموع یک جواب خاص و جواب همگن ($y_p + y_h$) است.
+- نقاطی که ضریب مشتق در آن‌ها صفر می‌شود، بازهٔ تعریف معادلهٔ استاندارد را به بازه‌های جداگانه می‌شکنند.
 :::
 
 ```cards
-- {"id":"ch9-l03-c1","kind":"why","q":"عامل؟","a":"μ=e^(∫p)."}
-- {"id":"ch9-l03-c2","kind":"apply","q":"جواب کلی؟","a":"y_p+y_h."}
-- {"id":"ch9-l03-c3","kind":"apply","q":"ضریب مشتق صفر؟","a":"بازه جداگانه بررسی شود."}
+- id: "ch9-l03-c1"
+  kind: "why"
+  q: "چرا عامل انتگرال‌ساز معادلهٔ $y' + p(t)y = q(t)$ برابر $\\mu(t) = e^{\\int p(t)\\,dt}$ انتخاب می‌شود؟"
+  a: "چون مشتق آن $\\mu' = p\\mu$ است و باعث می‌شود $\\mu y' + \\mu p y$ دقیقاً به صورت مشتق حاصل‌ضرب $(\\mu y)'$ درآید."
+- id: "ch9-l03-c2"
+  kind: "apply"
+  q: "اگر $y_1$ و $y_2$ هر دو جواب $y' + p(t)y = q(t)$ باشند، $y_1 - y_2$ کدام معادله را ارضا می‌کند؟"
+  a: "معادلهٔ همگنِ $y' + p(t)y = 0$ را، چون سمت راست $q(t) - q(t) = 0$ می‌شود."
+- id: "ch9-l03-c3"
+  kind: "apply"
+  q: "اگر ضریب $y'$ در معادلهٔ $t y' + y = 1$ در $t = 0$ صفر شود، چگونه باید آن را استاندارد کنی؟"
+  a: "روی بازه‌های $t > 0$ و $t < 0$ به‌طور جداگانه بر $t$ تقسیم می‌کنیم تا به $y' + \\frac{1}{t}y = \\frac{1}{t}$ برسیم."
 ```
 
 @@@ en
 title: "First-order linear equations"
-summary: "Derive the integrating factor. Distinguish homogeneous and particular responses."
-objectives: ["Derive the integrating factor.","Distinguish homogeneous and particular responses."]
+summary: "Derive the integrating factor from the product rule and separate homogeneous and particular responses in linear first-order ODEs."
+objectives:
+  - "Normalize a first-order linear ODE and derive its integrating factor."
+  - "Decompose general solutions into particular plus homogeneous parts."
+  - "Interpret first-order linear filter responses to constant and varying inputs."
 @@@
 ## Predict
 
-How can a linear filter response be solved for time-varying input?
+When the input to a linear filter varies over time instead of staying constant, how can you still find an exact formula for its response?
 
-::::predict
+:::predict[Do continuous coefficients guarantee a unique solution across the whole interval?]
 ```quiz
 id: "ch9-l03-p1"
-prompt: "If p,q are continuous on an interval, y'+py=q has a unique solution throughout it for each initial value there."
-explain: "Integrating factor is defined on interval."
+prompt: "If $p$ and $q$ are continuous on an interval, then $y' + p(t)y = q(t)$ has a unique solution throughout that interval for every initial value there."
+explain: "The integrating factor $\\mu(t) = e^{\\int_{t_0}^t p(s)\\,ds}$ is defined and nonzero on the entire interval, yielding an explicit unique solution."
 ```
 
 :::reveal
-Integrating factor is defined on interval.
+Yes. Unlike nonlinear ODEs that can blow up in finite time, a :term[first-order linear ODE]{id=first-order-linear-ode} with continuous $p, q$ on an interval admits a unique solution across that entire interval via its :term[integrating factor]{id=integrating-factor}.
 :::
-::::
+:::
 
 ## Intuition and visual exploration
 
-:::intuition
-y'+y=2, y(0)=a; homogeneous response decays, solution tends to 2.
+:::intuition[Intuition]
+In $y' + y = 2$ with $y(0) = a$, every trajectory splits into two pieces: a **steady response** ($y_p = 2$) driven by the forcing, and a **transient** ($(a - 2)e^{-t}$) carrying the initial condition. As time passes, the homogeneous transient dies out and every start merges onto $y = 2$.
 :::
 
 :::stage
 ```widget plot
 id: "ch9-l03-s1"
-caption: "y'+y=2, y(0)=a; homogeneous response decays, solution tends to 2."
-alt: "y'+y=2, y(0)=a; homogeneous response decays, solution tends to 2."
+caption: "For $y' + y = 2$, drag $a = y(0)$ to watch the homogeneous transient decay while every trajectory converges to the particular solution $y = 2$."
+alt: "Plot of 2 + (a-2)exp(-x) starting at (0, a) and converging exponentially to the horizontal line y=2 on [0, 6]."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-Standard form $y'+p(t)y=q(t)$; divide by leading coefficient only where nonzero. Product rule requires μ'=pμ for $(\mu y)'=\mu y'+\mu p y$. Thus $\mu(t)=e^{\int_{t_0}^t p(s)ds}$ and since μ(t₀)=1, $y(t)=\mu(t)^{-1}[y_0+\int_{t_0}^t\mu(s)q(s)ds]$. For continuous p,q on an interval this establishes existence and uniqueness. Homogeneous solution C/μ, general inhomogeneous solution y_p+y_h. Difference of two inhomogeneous solutions is homogeneous; their sum generally does not solve the same equation. For τy'+y=u(t), τ>0, initial contribution decays exponentially and input response is weighted integral. Constant input U yields $U+(y_0-U)e^{-(t-t_0)/\tau}$. Piecewise step inputs can be solved piecewise matching y continuously. Ideal passive RC membrane does not describe neural spikes.
+:::definition[Standard form and :term[integrating factor]{id=integrating-factor}]
+Standard form for a :term[first-order linear ODE]{id=first-order-linear-ode} is $y' + p(t)y = q(t)$; divide by the leading coefficient only where it is nonzero. To turn the left-hand side into $(\mu y)' = \mu y' + \mu' y$, require $\mu' = p\mu$, giving:
+
+$$\mu(t) = e^{\int_{t_0}^t p(s)\,ds}, \qquad y(t) = \mu(t)^{-1}\!\left[y_0 + \int_{t_0}^t \mu(s)q(s)\,ds\right].$$
 :::
+
+```derive
+id: "ch9-l03-d1"
+steps:
+  - tex: "y' + p(t)y = q(t)"
+    note: "Start from standard form with leading coefficient 1"
+  - tex: "\\mu(t)y' + \\mu(t)p(t)y = \\mu(t)q(t)"
+    note: "Multiply both sides by an unknown integrating factor"
+  - tex: "\\mu'(t) = p(t)\\mu(t) \\implies \\mu(t) = \\hl{e^{\\int_{t_0}^t p(s)\\,ds}}"
+    note: "Match the product rule so the left-hand side becomes (μy)'"
+  - tex: "\\frac{d}{dt}\\big(\\mu(t)y(t)\\big) = \\mu(t)q(t) \\implies y(t) = \\mu(t)^{-1}\\!\\left[y_0 + \\int_{t_0}^t \\mu(s)q(s)\\,ds\\right]"
+    note: "Integrate from t₀ to t using μ(t₀)=1 and solve for y(t)"
+```
+
+Linearity gives :term[superposition]{id=superposition}: the :term[homogeneous solution]{id=homogeneous-solution} ($q \equiv 0$) is $y_h = C/\mu(t)$, and every inhomogeneous solution takes the form $y = y_p + y_h$, where $y_p$ is any :term[particular solution]{id=particular-solution}. The difference of two inhomogeneous solutions solves the homogeneous equation, whereas their sum generally solves the equation with forcing $2q$.
+
+::::depth
+:::level[Intuitive]
+The integrating factor acts like a clever rescaling that folds the internal decay and the derivative into a single exact derivative, leaving only one ordinary integral to evaluate.
+:::
+:::level[Rigorous]
+In the filter $\tau y' + y = u(t)$ ($\tau > 0$), initial data decay exponentially and the forced part is a weighted integral of past inputs. Constant input $U$ gives $U + (y_0 - U)e^{-(t - t_0)/\tau}$; piecewise step inputs are solved piecewise while keeping $y$ continuous at jumps. An ideal passive RC membrane does not model neural spiking.
+:::
+::::
 
 ## Worked example
 
-::::example
-Solve y'+2y=4, y(0)=0.
+::::example[Solving a first-order linear IVP]
+Solve $y' + 2y = 4,\; y(0) = 0$.
 
 :::solution
-1. μ=e^(2t), (μy)'=4e^(2t).
-2. e^(2t)y=2(e^(2t)−1).
-3. y=2−2e^(−2t).
+1. With $p(t) = 2$, the integrating factor is $\mu(t) = e^{2t}$, turning the ODE into $(e^{2t}y)' = 4e^{2t}$.
+2. Integrating gives $e^{2t}y = 2e^{2t} + C$; applying $y(0) = 0$ yields $C = -2$.
+3. Dividing by $e^{2t}$ gives $y(t) = 2 - 2e^{-2t}$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Factor is e^(∫p), not e^p; normalize leading coefficient.
+:::pitfall[Forgetting the integral in $\mu$ or skipping normalization]
+The integrating factor is $e^{\int p(t)\,dt}$, never $e^{p(t)}$. Always divide by the coefficient of $y'$ on intervals where it is nonzero before reading off $p(t)$.
 :::
 
 ## Check
 
 ```quiz
 id: "ch9-l03-q1"
-prompt: "Equilibrium of y'+3y=9?"
-explain: "3y=9."
+prompt: "What is the constant equilibrium solution of $y' + 3y = 9$?"
+explain: "Setting $y' = 0$ gives $3y = 9$, so $y = 3$."
 ```
 
 ```quiz
 id: "ch9-l03-q2"
-prompt: "Difference of two solutions of the same inhomogeneous equation solves homogeneous equation."
-explain: "Forcing cancels."
+prompt: "The difference of two solutions to the same inhomogeneous linear ODE solves the homogeneous ODE."
+explain: "Subtracting the two equations cancels the forcing term $q(t)$, leaving the homogeneous equation."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Using particular plus homogeneous structure]
 ```quiz
 id: "ch9-l03-q3"
-prompt: "y'+y=3, y(0)=1; y(ln2)?"
-explain: "3−2e^(−ln2)."
+prompt: "For the initial-value problem $y' + y = 3$ with $y(0) = 1$, what is $y(\\ln 2)$?"
+explain: "The solution is $y(t) = 3 - 2e^{-t}$, so $y(\\ln 2) = 3 - 2e^{-\\ln 2} = 3 - 1 = 2$."
 ```
 
 :::hint
-Particular 3.
+Spot the constant particular solution $y_p = 3$.
 :::
 :::hint
-Homogeneous Ce^(−t).
+Add the homogeneous solution $Ce^{-t}$ and determine $C$ from $y(0) = 1$.
 :::
 :::solution
-1. y=3+Ce^(−t).
-2. C=−2.
-3. y=2.
+1. The general solution is $y(t) = 3 + Ce^{-t}$.
+2. Using $y(0) = 1$ gives $3 + C = 1$, so $C = -2$.
+3. Evaluating at $t = \ln 2$ gives $y(\ln 2) = 3 - 2\!\left(\dfrac{1}{2}\right) = 2$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Factor?** μ=e^(∫p).
-- **General solution?** y_p+y_h.
-- **Zero leading coefficient?** Check interval separately.
+- Normalize $y' + p(t)y = q(t)$ first, then multiply by $\mu(t) = e^{\int p(t)\,dt}$ to rewrite the left-hand side as $(\mu y)'$.
+- Every inhomogeneous solution decomposes as $y_p + y_h$, and differences of inhomogeneous solutions are homogeneous.
+- Zeros of the leading coefficient split the domain into separate intervals.
 :::
 
 ```cards
-- {"id":"ch9-l03-c1","q":"Factor?","a":"μ=e^(∫p)."}
-- {"id":"ch9-l03-c2","q":"General solution?","a":"y_p+y_h."}
-- {"id":"ch9-l03-c3","q":"Zero leading coefficient?","a":"Check interval separately."}
+- id: "ch9-l03-c1"
+  q: "Why does multiplying $y' + p(t)y = q(t)$ by $\\mu(t) = e^{\\int p(t)\\,dt}$ simplify the left-hand side?"
+  a: "Because $\\mu' = p\\mu$, which makes $\\mu y' + \\mu p y$ equal to the exact product derivative $(\\mu y)'$."
+- id: "ch9-l03-c2"
+  q: "If $y_1$ and $y_2$ both solve $y' + p(t)y = q(t)$, what equation does $y_1 - y_2$ solve?"
+  a: "It solves the homogeneous equation $y' + p(t)y = 0$, since the forcing cancels."
+- id: "ch9-l03-c3"
+  q: "How should you handle $t y' + y = 1$ where the leading coefficient vanishes at $t = 0$?"
+  a: "Divide by $t$ separately on $(0, \\infty)$ and $(-\\infty, 0)$, never across $t = 0$."
 ```
 
 @@@ lesson
@@ -763,68 +965,99 @@ requires: ["first-order-linear-odes","differentiation-rules","exponential-log-tr
 @@@
 @@@ fa
 title: "معادلات خطی مرتبه دوم"
-summary: "سه نوع ریشه مشخصه را حل کن. میرایی و تشدید ایده‌آل را تحلیل کن."
-objectives: ["سه نوع ریشه مشخصه را حل کن.","میرایی و تشدید ایده‌آل را تحلیل کن."]
+summary: "چطور سه حالت ریشه‌های معادلهٔ مشخصه را حل کنی و رژیم‌های میرایی و تشدید ایده‌آل را تحلیل کنی."
+objectives:
+  - "معادلهٔ مشخصهٔ معادلات خطی همگن مرتبهٔ دوم با ضرایب ثابت را در هر سه حالت ریشه حل کنی."
+  - "رژیم‌های بدون میرایی، کم‌میرا، بحرانی و پرمیرا را در مدل جرم–فنر تشخیص دهی."
+  - "ساختار جواب ناهمگن و پدیدهٔ تشدید ایده‌آل را تحلیل کنی."
 @@@
 ## پیش‌بینی
 
-چرا جرم–فنر می‌تواند نوسانی یا غیرنوسانی به تعادل برگردد؟
+یک سیستم جرم–فنر را از تعادل می‌کشی و رها می‌کنی. چرا در بعضی شرایط حول تعادل نوسان می‌کند و در شرایط دیگر بدون حتی یک نوسان به تعادل برمی‌گردد؟
 
-::::predict
+:::predict[آیا ریشهٔ تکراری فقط یک جواب مستقل تولید می‌کند؟]
 ```quiz
 id: "ch9-l04-p1"
 type: "tf"
 answer: false
 tags: ["second-order-linear-ode"]
-prompt: "ریشه تکراری λ تنها یک جواب مستقل e^(λt) دارد."
-explain: "te^(λt) مستقل دوم است."
+prompt: "وقتی معادلهٔ مشخصه ریشهٔ تکراری $\\lambda$ دارد، معادلهٔ مرتبهٔ دوم تنها یک جواب مستقل $e^{\\lambda t}$ دارد."
+explain: "در حالت ریشهٔ تکراری، تابع $te^{\\lambda t}$ دومین جواب مستقل خطی را می‌سازد تا فضای جواب دوبعدی کامل شود."
 ```
 
 :::reveal
-te^(λt) مستقل دوم است.
+خیر. یک :term[معادله خطی مرتبه دوم]{id=second-order-linear-ode} همیشه دو جواب مستقل خطی دارد تا بتواند دو شرط اولیهٔ $y(0)$ و $y'(0)$ را ارضا کند؛ وقتی ریشهٔ $\lambda$ تکراری است، عامل $t$ وارد می‌شود و $te^{\lambda t}$ جواب مستقل دوم است.
 :::
-::::
+:::
 
 ## شهود و بررسی بصری
 
-:::intuition
-برای مدل $y''+dy'+y=0$ با شرایط اولیه یکسان، تنها d را تغییر می‌دهیم: 0 (بدون میرایی)، 1 (کم‌میرا)، 2 (بحرانی) و 2.5 (پرمیرا). در حالت آخر ریشه‌ها −0.5 و −2 هستند؛ هر چهار پاسخ از ۱ با شیب صفر شروع می‌شوند.
+:::intuition[شهود]
+در مدل جرم–فنر $y'' + dy' + y = 0$ با شرایط اولیهٔ یکسان $y(0) = 1$ و $y'(0) = 0$، فقط ضریب :term[میرایی]{id=damping} $d$ را عوض می‌کنیم: در $d = 0$ نوسان بی‌پایان داریم، در $d = 1$ نوسانِ میراشونده (کم‌میرا)، در $d = 2$ سریع‌ترین بازگشت بدون نوسان (بحرانی) و در $d = 2.5$ بازگشت کندتر بدون نوسان (پرمیرا، با ریشه‌های $-0.5$ و $-2$).
 :::
 
 :::stage
 ```widget plot
 id: "ch9-l04-s1"
 fns: ["cos(x)","exp(-0.5*x)*(cos(sqrt(0.75)*x)+sin(sqrt(0.75)*x)/sqrt(3))","(1+x)*exp(-x)","(4*exp(-0.5*x)-exp(-2*x))/3"]
-x: [0,12]
-y: [-1.1,1.1]
-caption: "چهار پاسخ با m=1، k=1، y(0)=1 و y′(0)=0؛ ضرایب میرایی d به ترتیب 0، 1، 2، 2.5 هستند. فقط میرایی تغییر می‌کند."
-alt: "مقایسه چهار رژیم میرایی با جرم و سختی ثابت."
+x: [0, 12]
+y: [-1.1, 1.1]
+caption: "چهار پاسخ با $m = 1$، $k = 1$، $y(0) = 1$ و $y'(0) = 0$؛ ضرایب میرایی $d$ به ترتیب $0$، $1$، $2$ و $2.5$ هستند و فقط میرایی تغییر می‌کند."
+alt: "مقایسه چهار منحنی پاسخ از نقطه (0, 1) با شیب اولیه صفر: نوسان کسینوسی بدون میرایی، نوسان میراشونده، افت بحرانی و افت پرمیرا."
 ```
-
 :::
+
+برای $m = 1$ و $k = 1$، اگر ضریب میرایی $d =$ :num[2]{#dd min=0 max=4 step=0.25} باشد، مبین معادلهٔ مشخصه برابر $\Delta = d^2 - 4mk =$ :out{e="dd*dd - 4" digits=2} است ($\Delta < 0$ کم‌میرا، $\Delta = 0$ بحرانی، $\Delta > 0$ پرمیرا).
 
 ## تعریف و روش
 
-:::definition
-برای $ay''+by'+cy=0$ با a≠0 و ضرایب ثابت، جایگذاری e^{λt} معادله $a\lambda^2+b\lambda+c=0$ می‌دهد. ریشه‌های حقیقی متمایز: $C_1e^{\lambda_1t}+C_2e^{\lambda_2t}$؛ تکراری: $(C_1+C_2t)e^{\lambda t}$ (جایگذاری و 2aλ+b=0)؛ مزدوج α±iβ، β>0: $e^{\alpha t}(C_1\cos\beta t+C_2\sin\beta t)$ از رابطه اویلر. استقلال دو جواب از دترمینان داده‌های y,y' در صفر و کامل بودن از وجود و یکتایی خطی با دو داده اولیه نتیجه می‌شود. مدل $my''+dy'+ky=F(t)$ با m,k>0,d≥0. برای پاسخ آزاد: d²<4mk ریشه مختلط و نوسان (d=0 بدون میرایی)، برابری بحرانی و d²>4mk پرمیرا؛ d>0 همه قسمت‌های حقیقی منفی. جواب ناهمگن خاص + همگن است. برای y''+y=cos t، حدس سینوس و کسینوس معمولی همگن است؛ $y_p=(t/2)\sin t$ با مشتق مستقیم درست است. این تشدید ایده‌آل بی‌میرایی می‌تواند دامنه را افزایش دهد؛ مدل واقعی محدودیت‌ها و غیرخطی‌ها دارد.
+:::definition[:term[معادله مشخصه]{id=characteristic-equation} و سه حالت ریشه]
+برای معادلهٔ همگن با ضرایب ثابت $ay'' + by' + cy = 0$ ($a \ne 0$)، جایگذاری $y = e^{\lambda t}$ به معادلهٔ جبری $a\lambda^2 + b\lambda + c = 0$ می‌انجامد:
+- **دو ریشهٔ حقیقی متمایز $\lambda_1 \ne \lambda_2$:** $y_h = C_1 e^{\lambda_1 t} + C_2 e^{\lambda_2 t}$.
+- **ریشهٔ تکراری $\lambda$:** $y_h = (C_1 + C_2 t)e^{\lambda t}$ (که با $2a\lambda + b = 0$ در معادله صدق می‌کند).
+- **ریشه‌های مختلط مزدوج $\alpha \pm i\beta$ ($\beta > 0$):** با فرمول اویلر، $y_h = e^{\alpha t}(C_1 \cos\beta t + C_2 \sin\beta t)$.
 :::
+
+```derive
+id: "ch9-l04-d1"
+steps:
+  - tex: "ay'' + by' + cy = 0,\\quad y(t) = e^{\\lambda t}"
+    note: "آزمایش جواب نمایی در معادلهٔ خطی همگن با ضرایب ثابت"
+  - tex: "y' = \\lambda e^{\\lambda t},\\quad y'' = \\lambda^2 e^{\\lambda t}"
+    note: "محاسبهٔ مشتق‌های اول و دوم"
+  - tex: "e^{\\lambda t}\\big(a\\lambda^2 + b\\lambda + c\\big) = 0"
+    note: "جایگذاری و فاکتورگیری از عامل ناصفر e^(λt)"
+  - tex: "\\hl{a\\lambda^2 + b\\lambda + c = 0}"
+    note: "معادلهٔ مشخصه که ریشه‌هایش پایهٔ جواب همگن را تعیین می‌کنند"
+```
+
+استقلال خطی دو جواب پایه از ناصفر بودن دترمینان داده‌های $(y, y')$ در $t = 0$ و کامل بودن جواب کلی از وجود و یکتایی خطی با دو شرط اولیه نتیجه می‌شود. در مدل جرم–فنر $my'' + dy' + ky = F(t)$ با $m, k > 0$ و $d \ge 0$، برای پاسخ آزاد، $d^2 < 4mk$ نوسان (و $d = 0$ بدون میرایی)، $d^2 = 4mk$ میرایی بحرانی و $d^2 > 4mk$ پرمیرا می‌دهد؛ برای $d > 0$ همهٔ ریشه‌ها قسمت حقیقی منفی دارند. با اصل :term[برهم‌نهی]{id=superposition}، جواب معادلهٔ ناهمگن برابر $y_p + y_h$ است.
+
+::::depth
+:::level[شهودی]
+در :term[تشدید]{id=resonance}، وقتی نیروی بیرونی دقیقاً با همان فرکانس طبیعی نوسانگرِ بدون میرایی به آن ضربه می‌زند، هر چرخه انرژی تازه‌ای هم‌فاز با حرکت تزریق می‌کند و دامنه به‌جای ثابت ماندن، خطی با زمان رشد می‌کند.
+:::
+:::level[دقیق]
+در معادلهٔ $y'' + y = \cos t$، حدس معمولی $A\cos t + B\sin t$ خود در فضای جواب همگن قرار دارد و سمت چپ را صفر می‌کند؛ بنابراین باید در $t$ ضرب شود و با مشتق مستقیم می‌بینیم $y_p = \dfrac{t}{2}\sin t$ جواب خاص است. این تشدید ایده‌آلِ بی‌میرایی است؛ سیستم‌های واقعی محدودیت دامنه و غیرخطی‌بودن دارند.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-y''+3y'+2y=0، y(0)=1,y'(0)=0؟
+::::example[حل یک مسئلهٔ مقدار اولیهٔ مرتبهٔ دوم]
+مسئلهٔ $y'' + 3y' + 2y = 0$ را با شرایط اولیهٔ $y(0) = 1$ و $y'(0) = 0$ حل کن.
 
 :::solution
-1. ریشه −۱ و −۲.
-2. C₁+C₂=1، −C₁−2C₂=0.
-3. C₁=2,C₂=−1؛ y=2e^(−t)−e^(−2t).
+1. معادلهٔ مشخصه $\lambda^2 + 3\lambda + 2 = (\lambda + 1)(\lambda + 2) = 0$ ریشه‌های $\lambda_1 = -1$ و $\lambda_2 = -2$ را می‌دهد؛ پس $y(t) = C_1 e^{-t} + C_2 e^{-2t}$.
+2. از شرایط اولیه دو معادله می‌سازیم: $y(0) = C_1 + C_2 = 1$ و $y'(0) = -C_1 - 2C_2 = 0$.
+3. با جمع دو معادله $-C_2 = 1$ یعنی $C_2 = -1$ و در نتیجه $C_1 = 2$ به‌دست می‌آید؛ پس $y(t) = 2e^{-t} - e^{-2t}$.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-در ریشه تکراری، عامل t ضروری است؛ میرایی بحرانی به معنی نبود میرایی نیست.
+:::pitfall[فراموش کردن عامل $t$ یا بدفهمی میرایی بحرانی]
+در ریشهٔ تکراری $\lambda$، نوشتن $C_1 e^{\lambda t} + C_2 e^{\lambda t}$ فقط یک ثابت آزاد دارد و عامل $t$ برای استقلال خطی ضروری است. همچنین «میرایی بحرانی» ($d^2 = 4mk$) به معنای نبود میرایی نیست، بلکه مرز دقیق میان نوسان و غیرنوسان است.
 :::
 
 ## سنجش
@@ -835,8 +1068,8 @@ type: "numeric"
 answer: -2
 tol: 0.000001
 tags: ["second-order-linear-ode"]
-prompt: "ریشه تکراری λ²+4λ+4=0؟"
-explain: "(λ+2)²."
+prompt: "ریشهٔ تکراری معادلهٔ مشخصهٔ $\\lambda^2 + 4\\lambda + 4 = 0$ برابر با چه عددی است؟"
+explain: "این چندجمله‌ای به صورت $(\\lambda + 2)^2 = 0$ تجزیه می‌شود، پس ریشهٔ تکراری برابر $-2$ است."
 ```
 
 ```quiz
@@ -844,160 +1077,206 @@ id: "ch9-l04-q2"
 type: "mcq"
 answer: 2
 tags: ["second-order-linear-ode"]
-prompt: "نوع ریشه y''+4y=0؟"
-choices: ["حقیقی متمایز","تکراری","مختلط مزدوج"]
-explain: "±2i."
+prompt: "ریشه‌های معادلهٔ مشخصهٔ $y'' + 4y = 0$ از کدام نوع هستند؟"
+choices: ["حقیقی متمایز", "تکراری", "مختلط مزدوج"]
+explain: "معادلهٔ مشخصه $\\lambda^2 + 4 = 0$ است که دو ریشهٔ مختلط مزدوج $\\pm 2i$ دارد."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[تعیین ضریب پاسخ نوسانی از شرایط اولیه]
 ```quiz
 id: "ch9-l04-q3"
 type: "numeric"
 answer: 3
 tol: 0.000001
 tags: ["second-order-linear-ode"]
-prompt: "y''+4y=0، y(0)=0,y'(0)=6؛ ضریب sin(2t)؟"
-explain: "2C₂=6."
+prompt: "در مسئلهٔ مقدار اولیهٔ $y'' + 4y = 0$ با $y(0) = 0$ و $y'(0) = 6$، ضریب $\\sin(2t)$ در جواب چقدر است؟"
+explain: "جواب $y(t) = C_1\\cos(2t) + C_2\\sin(2t)$ است؛ $y(0) = 0$ می‌دهد $C_1 = 0$ و $y'(0) = 2C_2 = 6$ نتیجه می‌دهد $C_2 = 3$."
 ```
 
 :::hint
-جواب سینوسی و کسینوسی.
+چون ریشه‌های مشخصه $\pm 2i$ هستند، جواب کلی به شکل $y(t) = C_1 \cos(2t) + C_2 \sin(2t)$ است.
 :::
 :::hint
-مشتق در صفر.
+از $y(t)$ مشتق بگیر ($y'(t) = -2C_1 \sin(2t) + 2C_2 \cos(2t)$) و هر دو شرط را در $t = 0$ اعمال کن.
 :::
 :::solution
-1. C₁=0.
-2. 2C₂=6.
-3. C₂=3.
+1. با شرط $y(0) = 0$ داریم $C_1 \cos(0) + C_2 \sin(0) = C_1 = 0$.
+2. با مشتق‌گیری و اعمال $y'(0) = 6$ داریم $2C_2 = 6$.
+3. پس ضریب $\sin(2t)$ برابر $C_2 = 3$ است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **مشخصه؟** aλ²+bλ+c=0.
-- **تکراری؟** (C₁+C₂t)e^(λt).
-- **تشدید؟** تحریک هم‌فرکانس بی‌میرایی می‌تواند دامنه را رشد دهد.
+- جایگذاری $e^{\lambda t}$ در $ay'' + by' + cy = 0$ معادلهٔ مشخصهٔ $a\lambda^2 + b\lambda + c = 0$ را می‌سازد که نوع ریشه‌هایش شکل جواب همگن را تعیین می‌کند.
+- در ریشهٔ تکراری، $(C_1 + C_2 t)e^{\lambda t}$ و در ریشهٔ مختلط مزدوج، $e^{\alpha t}(C_1\cos\beta t + C_2\sin\beta t)$ جواب کلی هستند.
+- تحریک هم‌فرکانس در سیستم بی‌میرایی باعث تشدید ایده‌آل و رشد دامنه می‌شود.
 :::
 
 ```cards
-- {"id":"ch9-l04-c1","kind":"why","q":"مشخصه؟","a":"aλ²+bλ+c=0."}
-- {"id":"ch9-l04-c2","kind":"apply","q":"تکراری؟","a":"(C₁+C₂t)e^(λt)."}
-- {"id":"ch9-l04-c3","kind":"apply","q":"تشدید؟","a":"تحریک هم‌فرکانس بی‌میرایی می‌تواند دامنه را رشد دهد."}
+- id: "ch9-l04-c1"
+  kind: "why"
+  q: "معادلهٔ مشخصهٔ $ay'' + by' + cy = 0$ چگونه به‌دست می‌آید؟"
+  a: "با جایگذاری $y = e^{\\lambda t}$ و حذف عامل ناصفر $e^{\\lambda t}$ به $a\\lambda^2 + b\\lambda + c = 0$ می‌رسیم."
+- id: "ch9-l04-c2"
+  kind: "apply"
+  q: "اگر معادلهٔ مشخصه ریشهٔ تکراری $\\lambda$ داشته باشد، فرم جواب کلی همگن چیست؟"
+  a: "$(C_1 + C_2 t)e^{\\lambda t}$."
+- id: "ch9-l04-c3"
+  kind: "apply"
+  q: "در مدل جرم–فنر $my'' + dy' + ky = 0$، شرط میرایی بحرانی بر حسب $d, m, k$ چیست؟"
+  a: "$d^2 = 4mk$ (مبین معادلهٔ مشخصه دقیقاً صفر است)."
 ```
 
 @@@ en
 title: "Second-order linear equations"
-summary: "Solve three characteristic-root cases. Analyze damping and ideal resonance."
-objectives: ["Solve three characteristic-root cases.","Analyze damping and ideal resonance."]
+summary: "Solve all three characteristic-root cases and analyze damping regimes and ideal resonance in mass–spring systems."
+objectives:
+  - "Solve constant-coefficient homogeneous second-order ODEs across all three root cases."
+  - "Classify undamped, underdamped, critically damped, and overdamped motion."
+  - "Analyze inhomogeneous responses and ideal undamped resonance."
 @@@
 ## Predict
 
-Why may a mass–spring system return to equilibrium with or without oscillation?
+Pull a mass–spring system from equilibrium and release it. Why does it oscillate back and forth in some regimes, yet return smoothly without overshooting in others?
 
-::::predict
+:::predict[Does a repeated root yield only one independent solution?]
 ```quiz
 id: "ch9-l04-p1"
-prompt: "Repeated root λ has only one independent solution e^(λt)."
-explain: "te^(λt) is second independent solution."
+prompt: "When the characteristic equation has a repeated root $\\lambda$, the second-order ODE has only one independent solution $e^{\\lambda t}$."
+explain: "A second independent solution $te^{\\lambda t}$ completes the two-dimensional solution space."
 ```
 
 :::reveal
-te^(λt) is second independent solution.
+No. Every :term[second-order linear ODE]{id=second-order-linear-ode} has two linearly independent solutions to match two initial values $y(0)$ and $y'(0)$; when $\lambda$ repeats, multiplying by $t$ produces the second independent solution $te^{\lambda t}$.
 :::
-::::
+:::
 
 ## Intuition and visual exploration
 
-:::intuition
-For $y''+dy'+y=0$ with identical initial conditions, vary only d: 0 (undamped), 1 (underdamped), 2 (critical) and 2.5 (overdamped). The last roots are −0.5 and −2; all four start at 1 with zero slope.
+:::intuition[Intuition]
+For $y'' + dy' + y = 0$ starting from $y(0) = 1,\; y'(0) = 0$, varying only the :term[damping]{id=damping} coefficient $d$ sweeps through all four regimes: $d = 0$ oscillates forever, $d = 1$ decays while oscillating (underdamped), $d = 2$ returns as fast as possible without overshoot (critical), and $d = 2.5$ returns more sluggishly without oscillating (overdamped, roots $-0.5$ and $-2$).
 :::
 
 :::stage
 ```widget plot
 id: "ch9-l04-s1"
-caption: "Four responses with m=1, k=1, y(0)=1, y′(0)=0; damping d is respectively 0, 1, 2, 2.5. Only damping changes."
-alt: "Comparison of four damping regimes with fixed mass and stiffness."
+caption: "Four responses with $m = 1$, $k = 1$, $y(0) = 1$, and $y'(0) = 0$; damping $d$ takes values $0$, $1$, $2$, and $2.5$ while mass and stiffness stay fixed."
+alt: "Four response curves starting at (0, 1) with zero initial slope: undamped cosine, underdamped decaying oscillation, critical decay, and overdamped decay."
 ```
-
 :::
+
+With $m = 1$ and $k = 1$, for damping $d =$ :num[2]{#dd min=0 max=4 step=0.25}, the characteristic discriminant is $\Delta = d^2 - 4mk =$ :out{e="dd*dd - 4" digits=2} ($\Delta < 0$ underdamped, $\Delta = 0$ critical, $\Delta > 0$ overdamped).
 
 ## Definition and method
 
-:::definition
-For $ay''+by'+cy=0$ with constant coefficients, a≠0, substituting e^{λt} gives $a\lambda^2+b\lambda+c=0$. Distinct real roots: $C_1e^{\lambda_1t}+C_2e^{\lambda_2t}$; repeated root: $(C_1+C_2t)e^{\lambda t}$ (substitute using 2aλ+b=0); conjugate α±iβ, β>0: $e^{\alpha t}(C_1\cos\beta t+C_2\sin\beta t)$ by Euler formula. Independence follows from determinant of y,y' data at zero; completeness from linear existence and uniqueness with two initial values. Model $my''+dy'+ky=F(t)$, m,k>0,d≥0. Free response: d²<4mk complex oscillatory roots (d=0 undamped), equality critical, d²>4mk overdamped; d>0 gives negative real parts. Inhomogeneous solution particular plus homogeneous. For y''+y=cos t ordinary sine/cosine trial is homogeneous; $y_p=(t/2)\sin t$ verifies by differentiation. Ideal undamped resonance can produce growing amplitude; actual systems have limits and nonlinearities.
+:::definition[:term[Characteristic equation]{id=characteristic-equation} and root cases]
+For $ay'' + by' + cy = 0$ ($a \ne 0$) with constant coefficients, trying $y = e^{\lambda t}$ yields $a\lambda^2 + b\lambda + c = 0$:
+- **Distinct real roots $\lambda_1 \ne \lambda_2$:** $y_h = C_1 e^{\lambda_1 t} + C_2 e^{\lambda_2 t}$.
+- **Repeated root $\lambda$:** $y_h = (C_1 + C_2 t)e^{\lambda t}$ (verified via $2a\lambda + b = 0$).
+- **Complex conjugate roots $\alpha \pm i\beta$ ($\beta > 0$):** by Euler's formula, $y_h = e^{\alpha t}(C_1 \cos\beta t + C_2 \sin\beta t)$.
 :::
+
+```derive
+id: "ch9-l04-d1"
+steps:
+  - tex: "ay'' + by' + cy = 0,\\quad y(t) = e^{\\lambda t}"
+    note: "Try an exponential solution in the constant-coefficient ODE"
+  - tex: "y' = \\lambda e^{\\lambda t},\\quad y'' = \\lambda^2 e^{\\lambda t}"
+    note: "Differentiate once and twice"
+  - tex: "e^{\\lambda t}\\big(a\\lambda^2 + b\\lambda + c\\big) = 0"
+    note: "Substitute and factor out the nonzero exponential"
+  - tex: "\\hl{a\\lambda^2 + b\\lambda + c = 0}"
+    note: "Characteristic equation whose roots determine the homogeneous basis"
+```
+
+Linear independence follows from the nonzero determinant of $(y, y')$ at $t = 0$, and completeness from existence and uniqueness for two initial values. In $my'' + dy' + ky = F(t)$ ($m, k > 0,\; d \ge 0$), free motion is oscillatory for $d^2 < 4mk$ (undamped when $d = 0$), critical at $d^2 = 4mk$, and overdamped for $d^2 > 4mk$; whenever $d > 0$, all roots have negative real parts. By :term[superposition]{id=superposition}, the inhomogeneous general solution is $y_p + y_h$.
+
+::::depth
+:::level[Intuitive]
+In :term[resonance]{id=resonance}, pushing an undamped oscillator at its exact natural frequency injects energy in phase on every cycle, causing the amplitude to grow linearly with time rather than settling.
+:::
+:::level[Rigorous]
+For $y'' + y = \cos t$, the usual trial $A\cos t + B\sin t$ solves the homogeneous equation and vanishes on the left-hand side; multiplying by $t$ gives $y_p = \dfrac{t}{2}\sin t$, verified by direct differentiation. Real physical systems cap this growth through damping, saturation, or nonlinearity.
+:::
+::::
 
 ## Worked example
 
-::::example
-Solve y''+3y'+2y=0, y(0)=1,y'(0)=0.
+::::example[Solving a second-order IVP]
+Solve $y'' + 3y' + 2y = 0$ with $y(0) = 1$ and $y'(0) = 0$.
 
 :::solution
-1. Roots −1,−2.
-2. C₁+C₂=1, −C₁−2C₂=0.
-3. C₁=2,C₂=−1; y=2e^(−t)−e^(−2t).
+1. The characteristic equation $\lambda^2 + 3\lambda + 2 = 0$ has roots $-1$ and $-2$, giving $y(t) = C_1 e^{-t} + C_2 e^{-2t}$.
+2. The initial conditions give $C_1 + C_2 = 1$ and $-C_1 - 2C_2 = 0$.
+3. Adding the two equations yields $C_2 = -1$ and $C_1 = 2$, so $y(t) = 2e^{-t} - e^{-2t}$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Repeated root requires factor t; critical damping is not absence of damping.
+:::pitfall[Omitting the factor $t$ or misreading critical damping]
+For a repeated root $\lambda$, $C_1 e^{\lambda t} + C_2 e^{\lambda t}$ collapses to one constant; the factor $t$ is essential for a second independent solution. Also, critical damping ($d^2 = 4mk$) does not mean zero damping—it is the exact threshold between oscillation and non-oscillation.
 :::
 
 ## Check
 
 ```quiz
 id: "ch9-l04-q1"
-prompt: "Repeated root of λ²+4λ+4=0?"
-explain: "(λ+2)²."
+prompt: "What is the repeated root of the characteristic equation $\\lambda^2 + 4\\lambda + 4 = 0$?"
+explain: "Factoring gives $(\\lambda + 2)^2 = 0$, so the repeated root is $-2$."
 ```
 
 ```quiz
 id: "ch9-l04-q2"
-prompt: "Root type for y''+4y=0?"
-choices: ["Distinct real","Repeated","Complex conjugate"]
-explain: "±2i."
+prompt: "What type of characteristic roots does the equation $y'' + 4y = 0$ have?"
+choices: ["Distinct real", "Repeated", "Complex conjugate"]
+explain: "Solving $\\lambda^2 + 4 = 0$ gives the complex conjugate pair $\\pm 2i$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Finding an oscillation coefficient from initial data]
 ```quiz
 id: "ch9-l04-q3"
-prompt: "y''+4y=0, y(0)=0,y'(0)=6; coefficient of sin(2t)?"
-explain: "2C₂=6."
+prompt: "For $y'' + 4y = 0$ with $y(0) = 0$ and $y'(0) = 6$, what is the coefficient of $\\sin(2t)$?"
+explain: "From $y(t) = C_1\\cos(2t) + C_2\\sin(2t)$, $y(0) = 0$ gives $C_1 = 0$ and $y'(0) = 2C_2 = 6$ gives $C_2 = 3$."
 ```
 
 :::hint
-Sine/cosine solution.
+With roots $\pm 2i$, write the general solution as $y(t) = C_1\cos(2t) + C_2\sin(2t)$.
 :::
 :::hint
-Derivative at zero.
+Differentiate to get $y'(t) = -2C_1\sin(2t) + 2C_2\cos(2t)$ and evaluate both at $t = 0$.
 :::
 :::solution
-1. C₁=0.
-2. 2C₂=6.
-3. C₂=3.
+1. From $y(0) = 0$ we get $C_1 = 0$.
+2. From $y'(0) = 6$ we get $2C_2 = 6$.
+3. Dividing by $2$ gives $C_2 = 3$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Characteristic?** aλ²+bλ+c=0.
-- **Repeated?** (C₁+C₂t)e^(λt).
-- **Resonance?** Matching-frequency undamped forcing can grow amplitude.
+- Substituting $e^{\lambda t}$ into $ay'' + by' + cy = 0$ yields $a\lambda^2 + b\lambda + c = 0$, whose roots classify the homogeneous basis.
+- Repeated roots produce $(C_1 + C_2 t)e^{\lambda t}$, while complex conjugate roots produce $e^{\alpha t}(C_1\cos\beta t + C_2\sin\beta t)$.
+- Undamped forcing at the natural frequency triggers ideal resonance with growing amplitude.
 :::
 
 ```cards
-- {"id":"ch9-l04-c1","q":"Characteristic?","a":"aλ²+bλ+c=0."}
-- {"id":"ch9-l04-c2","q":"Repeated?","a":"(C₁+C₂t)e^(λt)."}
-- {"id":"ch9-l04-c3","q":"Resonance?","a":"Matching-frequency undamped forcing can grow amplitude."}
+- id: "ch9-l04-c1"
+  q: "How do you derive the characteristic equation of $ay'' + by' + cy = 0$?"
+  a: "Substitute $y = e^{\\lambda t}$ and cancel the nonzero factor $e^{\\lambda t}$ to obtain $a\\lambda^2 + b\\lambda + c = 0$."
+- id: "ch9-l04-c2"
+  q: "What is the general homogeneous solution when the characteristic equation has a repeated root $\\lambda$?"
+  a: "$(C_1 + C_2 t)e^{\\lambda t}$."
+- id: "ch9-l04-c3"
+  q: "In $my'' + dy' + ky = 0$, what condition defines critical damping?"
+  a: "$d^2 = 4mk$, where the characteristic discriminant vanishes."
 ```
 
 @@@ lesson
@@ -1010,69 +1289,89 @@ requires: ["second-order-linear-odes","jacobian-and-linearization","hessian-and-
 @@@
 @@@ fa
 title: "مقدمه دستگاه‌های دیفرانسیل"
-summary: "تبدیل به دستگاه مرتبه اول را اجرا کن. حل مدی و پایداری خطی را تفسیر کن."
-objectives: ["تبدیل به دستگاه مرتبه اول را اجرا کن.","حل مدی و پایداری خطی را تفسیر کن."]
+summary: "چطور معادلات مرتبهٔ بالاتر را به دستگاه مرتبهٔ اول تبدیل کنی و حل مدی، نمایی ماتریسی و پایداری خطی را تفسیر کنی."
+objectives:
+  - "معادلهٔ خطی مرتبهٔ بالاتر را به دستگاه مرتبهٔ اول در فضای حالت تبدیل کنی."
+  - "حل دستگاه خطی همگن را با نمایی ماتریسی و مدهای ویژه تفسیر کنی."
+  - "پایداری مجانبی، پایداری لیاپانوف و ناپایداری را از قسمت حقیقی مقادیر ویژه تشخیص دهی."
 @@@
 ## پیش‌بینی
 
-چرا حالت جرم–فنر باید هم مکان و هم سرعت را شامل شود؟
+اگر فقط مکان فعلی یک جرم–فنر را بدانی ولی از سرعت آن بی‌خبر باشی، آیا می‌توانی مسیر آینده‌اش را پیش‌بینی کنی؟ چرا توصیف حالت سیستم باید هر دو را شامل شود؟
 
-::::predict
+:::predict[آیا منفی بودن قسمت حقیقی همهٔ مقادیر ویژه پایداری مجانبی می‌دهد؟]
 ```quiz
 id: "ch9-l05-p1"
 type: "tf"
 answer: true
 tags: ["state-vector"]
-prompt: "تمام قسمت‌های حقیقی منفی مقادیر ویژه A، پایداری مجانبی z'=Az را نتیجه می‌دهند."
-explain: "مدها حتی با عوامل چندجمله‌ای میرا می‌شوند."
+prompt: "اگر قسمت حقیقی تمام مقادیر ویژهٔ ماتریس $A$ اکیداً منفی باشد، مبدأ برای دستگاه $\\mathbf{z}' = A\\mathbf{z}$ پایدار مجانبی است."
+explain: "هر مد زمانی شامل عامل $e^{\\lambda t}$ با $\\operatorname{Re}(\\lambda) < 0$ است که حتی در حضور عوامل چندجمله‌ایِ بلوک ژوردن به صفر میل می‌کند."
 ```
 
 :::reveal
-مدها حتی با عوامل چندجمله‌ای میرا می‌شوند.
+بله. حتی اگر ماتریس $A$ قطری‌پذیر نباشد و عوامل چندجمله‌ای $t^k$ از بلوک‌های ژوردن ظاهر شوند، افت نمایی $e^{\operatorname{Re}(\lambda)t}$ با $\operatorname{Re}(\lambda) < 0$ بر هر چندجمله‌ای غلبه می‌کند و :term[پایداری خطی]{id=linear-stability} مجانبی برقرار است.
 :::
-::::
+:::
 
 ## شهود و بررسی بصری
 
-:::intuition
-دستگاه قطری با مقادیر ویژه −۱ و −۲؛ نمودار مؤلفه‌های زمانی، نه تصویر فاز.
+:::intuition[شهود]
+در یک :term[دستگاه معادلات دیفرانسیل]{id=ode-system} قطری با مقادیر ویژهٔ $-1$ و $-2$، هر مؤلفهٔ :term[بردار حالت]{id=state-vector} مستقل از دیگری با سرعت خاص خودش افت می‌کند. نمودار زیر مؤلفه‌های $z_1(t)$ و $z_2(t)$ را بر حسب زمان نشان می‌دهد (نه :term[تصویر فاز]{id=phase-portrait} در صفحهٔ $(z_1, z_2)$).
 :::
 
 :::stage
 ```widget plot
 id: "ch9-l05-s1"
 fns: ["a*exp(-x)","exp(-2*x)"]
-params: {"a":[-2,2,0.25,1]}
-x: [0,5]
-y: [-2.2,2.2]
-caption: "دستگاه قطری با مقادیر ویژه −۱ و −۲؛ نمودار مؤلفه‌های زمانی، نه تصویر فاز."
-alt: "دستگاه قطری با مقادیر ویژه −۱ و −۲؛ نمودار مؤلفه‌های زمانی، نه تصویر فاز."
+params: { a: [-2, 2, 0.25, 1] }
+x: [0, 5]
+y: [-2.2, 2.2]
+caption: "مؤلفه‌های زمانی $z_1(t) = ae^{-t}$ و $z_2(t) = e^{-2t}$ برای دستگاه قطری با مقادیر ویژهٔ $-1$ و $-2$؛ اسلایدر $a$ مقدار اولیهٔ مؤلفهٔ اول را تغییر می‌دهد."
+alt: "دو منحنی نمایی روی بازه [0, 5] که هر دو به سمت صفر میل می‌کنند؛ یکی با نرخ e^(-t) از مقدار a و دیگری با نرخ سریع‌تر e^(-2t) از 1."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-برای $\mathbf z'=F(t,\mathbf z)$، داده اولیه بردار است. y''+by'+cy=u را با z₁=y,z₂=y' به z₁'=z₂، z₂'=−cz₁−bz₂+u تبدیل کن. فرم z'=Az+Bu، A=[[0,1],[−c,−b]] و B=(0,1)ᵀ. تصویر فاز نمایش مسیر و جهت تغییر در فضای حالت است. دستگاه همگن با A ثابت جواب $z(t)=e^{A(t-t_0)}z_0$ دارد، $e^{At}=\sum_{k=0}^\infty(At)^k/k!$؛ مشتق جمله‌به‌جمله روی بازه محدود فرمول را تأیید می‌کند. با پایه ویژه کامل، هر مد e^(λt)v است؛ در بلوک ژوردن عوامل چندجمله‌ای t ظاهر می‌شوند. برای A حقیقی، تمام Reλ<0 شرط لازم و کافی پایداری مجانبی مبدأ است؛ هر Reλ>0 ناپایداری می‌دهد. اگر هیچ مقدار ویژه‌ای با قسمت حقیقی مثبت وجود نداشته باشد و دست‌کم یک مقدار ویژه قسمت حقیقی صفر داشته باشد، پایداری لیاپانوف فقط با بلوک‌های ژوردن اندازه یک روی محور موهومی برقرار است، اما مجانبی نیست. مثال A=[[0,1],[0,0]] با دو مقدار ویژه صفر و z₁(t)=z₁(0)+tz₂(0) ناپایدار است. برای دستگاه خودمختار غیرخطی C¹ نزدیک تعادل، ژاکوبین با تمام Reλ<0 پایداری مجانبی محلی و با یک Reλ>0 ناپایداری می‌دهد؛ حالت مرزی عموماً بی‌نتیجه است. این مقدمه نظریه کنترل است؛ کنترل‌پذیری و مشاهده‌پذیری پوشش داده نشده‌اند.
+:::definition[فضای حالت، :term[نمایی ماتریسی]{id=matrix-exponential} و :term[پایداری خطی]{id=linear-stability}]
+برای دستگاه $\mathbf{z}' = F(t, \mathbf{z})$، دادهٔ اولیه یک :term[بردار حالت]{id=state-vector} $\mathbf{z}(t_0) = \mathbf{z}_0$ است. برای تبدیل معادلهٔ $y'' + by' + cy = u$ به دستگاه مرتبهٔ اول، $z_1 = y$ و $z_2 = y'$ می‌گذاریم تا $z_1' = z_2$ و $z_2' = -cz_1 - bz_2 + u$ شود؛ یعنی $\mathbf{z}' = A\mathbf{z} + B u$ با:
+
+$$A = \begin{pmatrix} 0 & 1 \\ -c & -b \end{pmatrix}, \qquad B = \begin{pmatrix} 0 \\ 1 \end{pmatrix}.$$
+
+دستگاه همگن $\mathbf{z}' = A\mathbf{z}$ با ماتریس ثابت $A$ جواب $\mathbf{z}(t) = e^{A(t - t_0)}\mathbf{z}_0$ دارد که در آن :term[نمایی ماتریسی]{id=matrix-exponential} برابر $e^{At} = \sum_{k=0}^\infty \dfrac{(At)^k}{k!}$ است و مشتق‌گیری جمله‌به‌جمله روی بازه‌های محدود آن را تأیید می‌کند.
 :::
+
+در :term[تصویر فاز]{id=phase-portrait}، مسیرها و جهت تکامل در فضای حالت نمایش داده می‌شوند. اگر $A$ پایهٔ ویژهٔ کامل داشته باشد، هر مد به شکل $e^{\lambda t}\mathbf{v}$ است؛ در حضور بلوک ژوردن، عوامل چندجمله‌ای $t$ نیز ظاهر می‌شوند. معیار :term[پایداری خطی]{id=linear-stability} برای ماتریس حقیقی $A$:
+- **پایداری مجانبی مبدأ:** لازم و کافی است که برای تمام مقادیر ویژه $\operatorname{Re}(\lambda) < 0$ باشد.
+- **ناپایداری:** وجود حتی یک مقدار ویژه با $\operatorname{Re}(\lambda) > 0$ ناپایداری می‌دهد.
+- **حالت مرزی ($\operatorname{Re}(\lambda) \le 0$ با دست‌کم یک $\operatorname{Re}(\lambda) = 0$):** پایداری لیاپانوف تنها وقتی برقرار است که تمام بلوک‌های ژوردن روی محور موهومی اندازهٔ $1$ داشته باشند، اما پایداری مجانبی برقرار نیست. برای نمونه $A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ دو مقدار ویژهٔ صفر دارد ولی $z_1(t) = z_1(0) + t z_2(0)$ ناپایدار است.
+
+::::depth
+:::level[شهودی]
+بردار حالت مثل «عکس فوری کامل» سیستم است: کوچک‌ترین مجموعه‌ای از اعداد که اگر همین الان آن‌ها را بدانی (و ورودی آینده را داشته باشی)، آیندهٔ سیستم یکتا مشخص می‌شود.
+:::
+:::level[دقیق]
+برای دستگاه خودمختار غیرخطی $C^1$ نزدیک یک نقطهٔ تعادل، اگر ماتریس ژاکوبین همهٔ مقادیر ویژه‌اش دارای $\operatorname{Re}(\lambda) < 0$ باشد، تعادل به‌صورت محلی پایدار مجانبی است و اگر حتی یک مقدار ویژه با $\operatorname{Re}(\lambda) > 0$ داشته باشد ناپایدار است؛ حالت مرزی عموماً بی‌نتیجه می‌ماند. این مبحث مقدمه‌ای بر ریاضیات کنترل است و مفاهیم کنترل‌پذیری و مشاهده‌پذیری در آن پوشش داده نشده‌اند.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-z'=diag(−1,2)z، z(0)=(3,1)؛ حل و پایداری؟
+::::example[تحلیل حل و پایداری یک دستگاه قطری]
+دستگاه $\mathbf{z}' = \operatorname{diag}(-1, 2)\mathbf{z}$ را با $\mathbf{z}(0) = (3, 1)$ حل کن و پایداری مبدأ را تعیین کن.
 
 :::solution
-1. z₁'=−z₁,z₂'=2z₂.
-2. z₁=3e^(−t)، z₂=e^(2t).
-3. مد دوم رشد می‌کند؛ مبدأ زینی و ناپایدار.
+1. معادلات مؤلفه‌ها از هم جدا هستند: $z_1' = -z_1$ و $z_2' = 2z_2$.
+2. با اعمال شرایط اولیه داریم $z_1(t) = 3e^{-t}$ و $z_2(t) = e^{2t}$.
+3. چون مقدار ویژهٔ $\lambda_2 = 2 > 0$ باعث رشد نمایی مد دوم می‌شود، مبدأ یک نقطهٔ زینی و **ناپایدار** است.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-درایه‌های قطری به تنهایی معیار نیستند؛ یک مسیر کاهنده پایداری همه شروع‌ها را ثابت نمی‌کند.
+:::pitfall[قضاوت روی درایه‌های قطری یا یک مسیر تکی]
+برای ماتریس‌های غیرقطری، منفی بودن درایه‌های قطری تضمینی برای پایداری نیست؛ باید مقادیر ویژهٔ $A$ را بررسی کنی. همچنین افت کردن یک مسیر خاص (مثلاً وقتی مد ناپایدار در شروع صفر باشد) پایداری کل سیستم را ثابت نمی‌کند.
 :::
 
 ## سنجش
@@ -1083,8 +1382,8 @@ type: "numeric"
 answer: 3
 tol: 0.000001
 tags: ["state-vector"]
-prompt: "برای y'''=−y چند متغیر حالت لازم است؟"
-explain: "y,y',y''."
+prompt: "برای تبدیل استاندارد معادلهٔ $y''' = -y$ به یک دستگاه مرتبهٔ اول، چند متغیر حالت لازم است؟"
+explain: "مرتبهٔ معادله $3$ است، پس به سه متغیر حالت $y$، $y'$ و $y''$ نیاز داریم."
 ```
 
 ```quiz
@@ -1092,158 +1391,193 @@ id: "ch9-l05-q2"
 type: "tf"
 answer: true
 tags: ["state-vector"]
-prompt: "یک مقدار ویژه با قسمت حقیقی مثبت، دستگاه خطی را ناپایدار می‌کند."
-explain: "مد رشدکننده."
+prompt: "وجود حتی یک مقدار ویژه با قسمت حقیقی مثبت، دستگاه خطی $\\mathbf{z}' = A\\mathbf{z}$ را ناپایدار می‌کند."
+explain: "در راستای بردار ویژهٔ متناظر، مد $e^{\\lambda t}\\mathbf{v}$ به‌صورت نمایی رشد می‌کند و از مبدأ دور می‌شود."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[استخراج سطر دوم ماتریس حالت]
 ```quiz
 id: "ch9-l05-q3"
 type: "numeric"
 answer: -6
 tol: 0.000001
 tags: ["state-vector"]
-prompt: "برای y''+5y'+6y=0 و z₁=y,z₂=y'، ضریب z₁ در z₂'؟"
-explain: "y''=−5y'−6y."
+prompt: "برای معادلهٔ $y'' + 5y' + 6y = 0$ با انتخاب $z_1 = y$ و $z_2 = y'$، ضریب $z_1$ در معادلهٔ $z_2'$ برابر با چه عددی است؟"
+explain: "از $y'' = -5y' - 6y$ نتیجه می‌شود $z_2' = -6z_1 - 5z_2$، پس ضریب $z_1$ برابر $-6$ است."
 ```
 
 :::hint
-y'' را جدا کن.
+ابتدا بالاترین مشتق یعنی $y''$ را در یک طرف معادله تنها کن.
 :::
 :::hint
-z₁,z₂ جایگذاری.
+در رابطهٔ $y'' = -5y' - 6y$، به جای $y$ مقدار $z_1$ و به جای $y'$ مقدار $z_2$ را بگذار.
 :::
 :::solution
-1. y''=−5y'−6y.
-2. z₂'=−5z₂−6z₁.
-3. −۶.
+1. $y''$ را جدا می‌کنیم: $y'' = -5y' - 6y$.
+2. با جایگذاری $z_1 = y$، $z_2 = y'$ و $z_2' = y''$ داریم $z_2' = -6z_1 - 5z_2$.
+3. بنابراین ضریب $z_1$ برابر $-6$ است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **حالت؟** بردار متغیرهای کافی.
-- **حل خطی؟** e^(At)z₀ برای t₀=0.
-- **پایداری مجانبی؟** تمام Reλ منفی.
+- هر معادلهٔ مرتبهٔ $n$ با تعریف بردار حالت شامل $y, y', \dots, y^{(n-1)}$ به یک دستگاه مرتبهٔ اول تبدیل می‌شود.
+- جواب دستگاه خطی همگن با ماتریس ثابت برابر $\mathbf{z}(t) = e^{A(t - t_0)}\mathbf{z}_0$ است.
+- پایداری مجانبی مبدأ دقیقاً زمانی برقرار است که تمام مقادیر ویژهٔ $A$ قسمت حقیقی منفی داشته باشند.
 :::
 
 ```cards
-- {"id":"ch9-l05-c1","kind":"why","q":"حالت؟","a":"بردار متغیرهای کافی."}
-- {"id":"ch9-l05-c2","kind":"apply","q":"حل خطی؟","a":"e^(At)z₀ برای t₀=0."}
-- {"id":"ch9-l05-c3","kind":"apply","q":"پایداری مجانبی؟","a":"تمام Reλ منفی."}
+- id: "ch9-l05-c1"
+  kind: "why"
+  q: "چرا برای تبدیل معادلهٔ مرتبهٔ دوم $y'' + by' + cy = u$ به دستگاه مرتبهٔ اول به دو متغیر حالت نیاز است؟"
+  a: "چون برای تعیین یکتای مسیر آینده، هم مقدار مکان ($y$) و هم نرخ تغییر آن ($y'$) در لحظهٔ شروع لازم‌اند."
+- id: "ch9-l05-c2"
+  kind: "apply"
+  q: "فرمول جواب دستگاه همگن $\\mathbf{z}' = A\\mathbf{z}$ با $\\mathbf{z}(0) = \\mathbf{z}_0$ بر حسب نمایی ماتریسی چیست؟"
+  a: "$\\mathbf{z}(t) = e^{At}\\mathbf{z}_0$ که در آن $e^{At} = \\sum_{k=0}^\\infty \\dfrac{(At)^k}{k!}$ است."
+- id: "ch9-l05-c3"
+  kind: "apply"
+  q: "شرط لازم و کافی برای پایداری مجانبی مبدأ در دستگاه خطی حقیقی $\\mathbf{z}' = A\\mathbf{z}$ چیست؟"
+  a: "قسمت حقیقی تمام مقادیر ویژهٔ $A$ اکیداً منفی باشد ($\\operatorname{Re}(\\lambda) < 0$)."
 ```
 
 @@@ en
 title: "Introduction to ODE systems"
-summary: "Convert to first-order system. Interpret eigenmode solution and linear stability."
-objectives: ["Convert to first-order system.","Interpret eigenmode solution and linear stability."]
+summary: "Convert higher-order ODEs to first-order state-space systems and interpret matrix exponentials, eigenmodes, and linear stability."
+objectives:
+  - "Convert a higher-order linear ODE into a first-order state-space system."
+  - "Interpret homogeneous solutions via the matrix exponential and eigenmodes."
+  - "Classify asymptotic stability, Lyapunov stability, and instability from eigenvalues."
 @@@
 ## Predict
 
-Why must mass–spring state include both position and velocity?
+If you know a mass–spring system's current position but not its velocity, can you predict where it goes next? Why must the state include both?
 
-::::predict
+:::predict[Do all negative-real-part eigenvalues guarantee asymptotic stability?]
 ```quiz
 id: "ch9-l05-p1"
-prompt: "All negative-real-part eigenvalues of A imply asymptotic stability for z'=Az."
-explain: "Modes decay even with polynomial factors."
+prompt: "If every eigenvalue of $A$ has a strictly negative real part, then the origin is asymptotically stable for $\\mathbf{z}' = A\\mathbf{z}$."
+explain: "Every mode carries $e^{\\lambda t}$ with $\\operatorname{Re}(\\lambda) < 0$, which decays to zero even when multiplied by polynomial Jordan-block factors."
 ```
 
 :::reveal
-Modes decay even with polynomial factors.
+Yes. Even if $A$ is not diagonalizable and Jordan blocks introduce polynomial factors $t^k$, exponential decay with $\operatorname{Re}(\lambda) < 0$ overwhelms every polynomial, ensuring asymptotic :term[linear stability]{id=linear-stability}.
 :::
-::::
+:::
 
 ## Intuition and visual exploration
 
-:::intuition
-Diagonal system with eigenvalues −1 and −2; time-component plot, not phase portrait.
+:::intuition[Intuition]
+In a diagonal :term[ODE system]{id=ode-system} with eigenvalues $-1$ and $-2$, each component of the :term[state vector]{id=state-vector} decays independently at its own rate. The plot below tracks $z_1(t)$ and $z_2(t)$ against time (a time-component plot, not a :term[phase portrait]{id=phase-portrait} in the $(z_1, z_2)$ plane).
 :::
 
 :::stage
 ```widget plot
 id: "ch9-l05-s1"
-caption: "Diagonal system with eigenvalues −1 and −2; time-component plot, not phase portrait."
-alt: "Diagonal system with eigenvalues −1 and −2; time-component plot, not phase portrait."
+caption: "Time components $z_1(t) = ae^{-t}$ and $z_2(t) = e^{-2t}$ for a diagonal system with eigenvalues $-1$ and $-2$; slider $a$ varies the initial first component."
+alt: "Two decaying exponential curves on [0, 5]: one starting at a with rate e^(-t) and a faster one starting at 1 with rate e^(-2t)."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-For $\mathbf z'=F(t,\mathbf z)$ initial data are a vector. Convert y''+by'+cy=u using z₁=y,z₂=y' to z₁'=z₂, z₂'=−cz₁−bz₂+u. Form z'=Az+Bu, A=[[0,1],[−c,−b]], B=(0,1)ᵀ. Phase portrait displays trajectories and evolution directions in state space. Homogeneous constant A solution $z(t)=e^{A(t-t_0)}z_0$, $e^{At}=\sum_{k=0}^\infty(At)^k/k!$; termwise differentiation on compact intervals verifies it. With a full eigenbasis each mode is e^(λt)v; Jordan blocks introduce polynomial factors in t. For real A, all Reλ<0 is necessary and sufficient for asymptotic stability at origin; any Reλ>0 implies instability. If no positive-real-part eigenvalues but some zero-real-part ones, Lyapunov stability requires size-one Jordan blocks on imaginary axis, and is not asymptotic. A=[[0,1],[0,0]] with two zero eigenvalues is unstable since z₁(t)=z₁(0)+tz₂(0). For autonomous C¹ nonlinear system near equilibrium, Jacobian with all Reλ<0 gives local asymptotic stability; any Reλ>0 gives instability; borderline cases generally inconclusive. This introduces control mathematics, not controllability or observability.
+:::definition[State space, :term[matrix exponential]{id=matrix-exponential}, and :term[linear stability]{id=linear-stability}]
+For $\mathbf{z}' = F(t, \mathbf{z})$, initial data form a :term[state vector]{id=state-vector} $\mathbf{z}(t_0) = \mathbf{z}_0$. Converting $y'' + by' + cy = u$ via $z_1 = y,\; z_2 = y'$ gives $z_1' = z_2$ and $z_2' = -cz_1 - bz_2 + u$, written $\mathbf{z}' = A\mathbf{z} + Bu$ with:
+
+$$A = \begin{pmatrix} 0 & 1 \\ -c & -b \end{pmatrix}, \qquad B = \begin{pmatrix} 0 \\ 1 \end{pmatrix}.$$
+
+For constant $A$, the homogeneous system $\mathbf{z}' = A\mathbf{z}$ has solution $\mathbf{z}(t) = e^{A(t - t_0)}\mathbf{z}_0$, where the :term[matrix exponential]{id=matrix-exponential} is $e^{At} = \sum_{k=0}^\infty \dfrac{(At)^k}{k!}$, verified by termwise differentiation on compact intervals.
 :::
+
+A :term[phase portrait]{id=phase-portrait} plots trajectories and flow arrows in state space. With a full eigenbasis, each mode is $e^{\lambda t}\mathbf{v}$; Jordan blocks add polynomial factors in $t$. For real $A$:
+- **Asymptotic stability:** necessary and sufficient that all $\operatorname{Re}(\lambda) < 0$.
+- **Instability:** any $\operatorname{Re}(\lambda) > 0$ produces a growing mode.
+- **Borderline ($\operatorname{Re}(\lambda) \le 0$ with at least one $\operatorname{Re}(\lambda) = 0$):** Lyapunov stability holds if and only if all imaginary-axis Jordan blocks have size $1$, and it is never asymptotic. For example, $A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ has two zero eigenvalues yet $z_1(t) = z_1(0) + t z_2(0)$ is unstable.
+
+::::depth
+:::level[Intuitive]
+A state vector is the system's complete snapshot: the minimal set of numbers you must know right now (along with future inputs) to determine the entire future uniquely.
+:::
+:::level[Rigorous]
+Near an equilibrium of an autonomous $C^1$ nonlinear system, a Jacobian with all $\operatorname{Re}(\lambda) < 0$ implies local asymptotic stability, any $\operatorname{Re}(\lambda) > 0$ implies instability, and borderline cases are generally inconclusive. This introduces control mathematics; controllability and observability lie beyond this lesson.
+:::
+::::
 
 ## Worked example
 
-::::example
-Solve z'=diag(−1,2)z, z(0)=(3,1); stability?
+::::example[Solving and classifying a diagonal system]
+Solve $\mathbf{z}' = \operatorname{diag}(-1, 2)\mathbf{z}$ with $\mathbf{z}(0) = (3, 1)$, and classify the stability of the origin.
 
 :::solution
-1. z₁'=−z₁,z₂'=2z₂.
-2. z₁=3e^(−t), z₂=e^(2t).
-3. Second mode grows; origin unstable saddle.
+1. The components decouple: $z_1' = -z_1$ and $z_2' = 2z_2$.
+2. Applying the initial values gives $z_1(t) = 3e^{-t}$ and $z_2(t) = e^{2t}$.
+3. Because $\lambda_2 = 2 > 0$ drives exponential growth, the origin is an **unstable saddle**.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Diagonal entries alone are not a criterion; one decaying path does not prove stability for all starts.
+:::pitfall[Judging stability from diagonal entries or one trajectory]
+For non-diagonal matrices, negative diagonal entries do not guarantee stability—you must inspect the eigenvalues of $A$. Likewise, watching one trajectory decay does not prove stability for all initial conditions.
 :::
 
 ## Check
 
 ```quiz
 id: "ch9-l05-q1"
-prompt: "How many state variables for standard conversion of y'''=−y?"
-explain: "y,y',y''."
+prompt: "How many state variables are needed for the standard first-order conversion of $y''' = -y$?"
+explain: "A third-order ODE requires three state variables: $y$, $y'$, and $y''$."
 ```
 
 ```quiz
 id: "ch9-l05-q2"
-prompt: "One positive-real-part eigenvalue makes the linear system unstable."
-explain: "Growing mode."
+prompt: "Having even one eigenvalue with positive real part makes $\\mathbf{z}' = A\\mathbf{z}$ unstable."
+explain: "Along the corresponding eigenvector, the mode $e^{\\lambda t}\\mathbf{v}$ grows exponentially."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Reading off a state-matrix entry]
 ```quiz
 id: "ch9-l05-q3"
-prompt: "For y''+5y'+6y=0, z₁=y,z₂=y', coefficient of z₁ in z₂'?"
-explain: "y''=−5y'−6y."
+prompt: "For $y'' + 5y' + 6y = 0$ with $z_1 = y$ and $z_2 = y'$, what is the coefficient of $z_1$ in $z_2'$?"
+explain: "Solving for $y'' = -5y' - 6y$ gives $z_2' = -6z_1 - 5z_2$, so the coefficient of $z_1$ is $-6$."
 ```
 
 :::hint
-Isolate y''.
+Isolate $y''$ on one side of the equation.
 :::
 :::hint
-Substitute z₁,z₂.
+Substitute $z_1 = y$ and $z_2 = y'$ into $y'' = -5y' - 6y$.
 :::
 :::solution
-1. y''=−5y'−6y.
-2. z₂'=−5z₂−6z₁.
-3. −6.
+1. Isolate the highest derivative: $y'' = -5y' - 6y$.
+2. Substitute $z_1 = y$, $z_2 = y'$, and $z_2' = y''$ to get $z_2' = -6z_1 - 5z_2$.
+3. The coefficient of $z_1$ is $-6$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **State?** Vector of sufficient variables.
-- **Linear solution?** e^(At)z₀ for t₀=0.
-- **Asymptotic stability?** All Reλ negative.
+- An $n$th-order ODE converts to a first-order system using the state vector $(y, y', \dots, y^{(n-1)})^\top$.
+- Constant-coefficient homogeneous systems evolve via $\mathbf{z}(t) = e^{A(t - t_0)}\mathbf{z}_0$.
+- The origin is asymptotically stable if and only if every eigenvalue of $A$ has strictly negative real part.
 :::
 
 ```cards
-- {"id":"ch9-l05-c1","q":"State?","a":"Vector of sufficient variables."}
-- {"id":"ch9-l05-c2","q":"Linear solution?","a":"e^(At)z₀ for t₀=0."}
-- {"id":"ch9-l05-c3","q":"Asymptotic stability?","a":"All Reλ negative."}
+- id: "ch9-l05-c1"
+  q: "Why does converting $y'' + by' + cy = u$ into a first-order system require two state variables?"
+  a: "Predicting the future uniquely requires both position ($y$) and velocity ($y'$) at the initial time."
+- id: "ch9-l05-c2"
+  q: "How is the solution of $\\mathbf{z}' = A\\mathbf{z}$ with $\\mathbf{z}(0) = \\mathbf{z}_0$ written using the matrix exponential?"
+  a: "$\\mathbf{z}(t) = e^{At}\\mathbf{z}_0$, where $e^{At} = \\sum_{k=0}^\\infty \\dfrac{(At)^k}{k!}$."
+- id: "ch9-l05-c3"
+  q: "What is the necessary and sufficient condition for asymptotic stability of $\\mathbf{z}' = A\\mathbf{z}$?"
+  a: "All eigenvalues of $A$ satisfy $\\operatorname{Re}(\\lambda) < 0$."
 ```
 
 @@@ lesson
@@ -1256,69 +1590,133 @@ requires: ["ode-systems-intro","taylor-error","numerical-integration"]
 @@@
 @@@ fa
 title: "اویلر و رانگ–کوتا"
-summary: "اویلر و RK4 را اجرا کن. خطای گسسته‌سازی و پایداری را جدا تحلیل کن."
-objectives: ["اویلر و RK4 را اجرا کن.","خطای گسسته‌سازی و پایداری را جدا تحلیل کن."]
+summary: "چطور روش‌های اویلر و RK4 را پیاده‌سازی کنی و خطای گسسته‌سازی و پایداری عددی را به‌طور جداگانه تحلیل کنی."
+objectives:
+  - "گام‌های عددی روش اویلر صریح و رانگ–کوتای مرتبهٔ چهار (RK4) را اجرا کنی."
+  - "خطای قطع محلی و خطای گسسته‌سازی کلی را بر حسب اندازهٔ گام $h$ مقایسه کنی."
+  - "شرط پایداری عددی $|R(h\\lambda)| < 1$ را برای انتخاب اندازهٔ گام تحلیل کنی."
 @@@
 ## پیش‌بینی
 
-چرا حل عددی یک معادله پایدار می‌تواند واگرا شود؟
+معادلهٔ $y' = -10y$ به سرعت به سمت صفر افت می‌کند. چرا اگر آن را با یک روش عددی و گام بیش از حد بزرگ حل کنی، جواب عددی ممکن است نوسان کند و منفجر شود؟
 
-::::predict
+:::predict[آیا روش اویلر برای $y' = -10y$ با هر گام مثبتی افت می‌کند؟]
 ```quiz
 id: "ch9-l06-p1"
 type: "tf"
 answer: false
 tags: ["euler-method"]
-prompt: "اویلر برای y'=−10y با هر گام مثبت افت می‌کند."
-explain: "|1−10h|<1 فقط برای 0<h<.2."
+prompt: "روش اویلر صریح برای معادلهٔ $y' = -10y$ به ازای هر اندازهٔ گام مثبت $h > 0$ به سمت صفر افت می‌کند."
+explain: "ضریب تقویت یک گام برابر $1 - 10h$ است؛ شرط افت $|1 - 10h| < 1$ تنها برای $0 < h < 0.2$ برقرار است."
 ```
 
 :::reveal
-|1−10h|<1 فقط برای 0<h<.2.
+خیر. در هر گام از :term[روش اویلر]{id=euler-method}، مقدار جدید در $(1 - 10h)$ ضرب می‌شود؛ اگر $h > 0.2$ باشد، قدرمطلق این ضریب از $1$ بزرگ‌تر می‌شود و خطا با تغییر علامت رشد می‌کند. این همان محدودیت :term[پایداری عددی]{id=numerical-stability} است.
 :::
-::::
+:::
 
 ## شهود و بررسی بصری
 
-:::intuition
-حل دقیق y'=−y و امتداد پیوسته دنباله‌های اویلر و RK4؛ فقط x=nh تکرار واقعی است.
+:::intuition[شهود]
+روش اویلر در هر گام فقط به شیب ابتدای بازه نگاه می‌کند و روی خط مماس جلو می‌رود، در حالی که :term[روش رانگ–کوتا]{id=runge-kutta} (RK4) چهار شیب را در ابتدا، وسط و انتهای گام نمونه‌برداری و میانگین‌گیری وزنی می‌کند. در نمودار زیر، حل دقیق $y' = -y$ با امتداد پیوستهٔ دنباله‌های اویلر و RK4 مقایسه شده است (البته فقط نقاط $x = nh$ تکرارهای واقعی هستند).
 :::
 
 :::stage
 ```widget plot
 id: "ch9-l06-s1"
 fns: ["exp(-x)","(1-a)^(x/a)","(1-a+a^2/2-a^3/6+a^4/24)^(x/a)"]
-params: {"a":[0.1,0.8,0.1,0.5]}
-x: [0,5]
-y: [0,1.1]
-caption: "حل دقیق y'=−y و امتداد پیوسته دنباله‌های اویلر و RK4؛ فقط x=nh تکرار واقعی است."
-alt: "حل دقیق y'=−y و امتداد پیوسته دنباله‌های اویلر و RK4؛ فقط x=nh تکرار واقعی است."
+params: { a: [0.1, 0.8, 0.1, 0.5] }
+x: [0, 5]
+y: [0, 1.1]
+caption: "مقایسهٔ حل دقیق $e^{-x}$ با امتداد پیوستهٔ اویلر و RK4 برای $y' = -y$؛ با تغییر اسلایدر گام $a = h$ ببین که RK4 چقدر به منحنی دقیق نزدیک می‌ماند."
+alt: "سه منحنی کاهشی روی بازه [0, 5] از نقطه (0, 1): حل دقیق e^(-x)، منحنی RK4 که تقریباً بر آن منطبق است، و منحنی اویلر که پایین‌تر افت می‌کند."
 ```
-
 :::
+
+برای معادلهٔ آزمایشی $y' = -5y$، اگر گام اویلر $h =$ :num[0.1]{#hh min=0.05 max=0.5 step=0.05} باشد، ضریب تقویت $R(h\lambda) = 1 - 5h =$ :out{e="1 - 5*hh" digits=3} می‌شود (برای افت مجانبی باید $|R| < 1$ باشد).
 
 ## تعریف و روش
 
-:::definition
-از تیلور $y(t+h)=y(t)+hf(t,y(t))+O(h^2)$، اویلر صریح $y_{n+1}=y_n+hf(t_n,y_n)$ به دست می‌آید. خطای محلی یک گام با شروع دقیق O(h²)، خطای کلی روی بازه ثابت O(h) با شروط همواری و لیپشیتز مناسب است؛ انباشت با گرونوال گسسته کنترل می‌شود. RK4 کلاسیک: $k_1=f(t,y)$، $k_2=f(t+h/2,y+hk_1/2)$، $k_3=f(t+h/2,y+hk_2/2)$، $k_4=f(t+h,y+hk_3)$، سپس $y_{n+1}=y_n+h(k_1+2k_2+2k_3+k_4)/6$. kها شیب‌اند نه افزایش ضرب‌شده در h. تحت همواری کافی، تطبیق تیلور تا مرتبه چهار خطای محلی O(h⁵) و کلی O(h⁴) می‌دهد؛ اثبات کامل شرایط مرتبه خارج از درس است. برای y'=λy و z=hλ، جایگذاری مراحل اویلر ضریب R(z)=1+z و RK4 ضریب $1+z+z^2/2+z^3/6+z^4/24$ می‌دهد. افت مجانبی عددی زمانی است که |R|<1. برای λ حقیقی منفی، اویلر 0<h<2/|λ|؛ در کران بالای $h=2/|\lambda|$، مقادیر ناصفر با اندازهٔ ثابت تغییر علامت می‌دهند. در $h=0$ مقدار در هر گام ثابت می‌ماند. RK4 نیز برای هر h پایدار نیست. مسئله stiff ممکن است به خاطر پایداری گام بسیار کوچک بخواهد؛ روش ضمنی و گام تطبیقی در این فصل نیستند. خطای مدل، گردکردن و گسسته‌سازی را تفکیک کن. نصف‌کردن h و مقایسه با جواب معلوم برای کنترل عددی مفید است.
+:::definition[:term[روش اویلر]{id=euler-method} و :term[روش رانگ–کوتا]{id=runge-kutta} (RK4)]
+از بسط تیلور $y(t + h) = y(t) + hf(t, y(t)) + O(h^2)$، روش اویلر صریح به‌دست می‌آید:
+
+$$y_{n+1} = y_n + h f(t_n, y_n).$$
+
+در این روش، :term[خطای قطع محلی]{id=local-truncation-error} یک گام از شروع دقیق $O(h^2)$ و :term[خطای گسسته‌سازی کلی]{id=global-discretization-error} روی بازهٔ ثابت با شروط همواری و لیپشیتز مناسب $O(h)$ است (انباشت خطا با نامساوی گرونوال گسسته کنترل می‌شود).
+
+در RK4 کلاسیک، چهار شیب محاسبه می‌شوند (توجه کن که $k_i$ها **شیب** هستند، نه افزایشِ ضرب‌شده در $h$):
+
+$$k_1 = f(t_n, y_n), \quad k_2 = f\!\left(t_n + \tfrac{h}{2},\, y_n + \tfrac{h}{2}k_1\right), \quad k_3 = f\!\left(t_n + \tfrac{h}{2},\, y_n + \tfrac{h}{2}k_2\right), \quad k_4 = f(t_n + h,\, y_n + hk_3),$$
+
+$$y_{n+1} = y_n + \dfrac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4).$$
+
+تحت همواری کافی، تطبیق تیلور تا مرتبهٔ چهار خطای محلی $O(h^5)$ و خطای کلی $O(h^4)$ می‌دهد.
 :::
 
-## مثال حل‌شده
+برای تحلیل :term[پایداری عددی]{id=numerical-stability} روی معادلهٔ آزمایشی $y' = \lambda y$ با $z = h\lambda$، ضریب تقویت اویلر برابر $R(z) = 1 + z$ و ضریب تقویت RK4 برابر $R(z) = 1 + z + \dfrac{z^2}{2} + \dfrac{z^3}{6} + \dfrac{z^4}{24}$ است. افت مجانبی عددی دقیقاً زمانی رخ می‌دهد که $|R(z)| < 1$ باشد. برای $\lambda$ حقیقی منفی، اویلر شرط $0 < h < \dfrac{2}{|\lambda|}$ را می‌خواهد؛ در کران بالای $h = \dfrac{2}{|\lambda|}$ مقادیر ناصفر با اندازهٔ ثابت تغییر علامت می‌دهند و در $h = 0$ مقدار ثابت می‌ماند.
 
-::::example
-y'=−y، y(0)=1، h=.5؛ یک گام هر روش؟
-
-:::solution
-1. اویلر: 1−.5=.5.
-2. RK4: k₁=−1,k₂=−.75,k₃=−.8125,k₄=−.59375.
-3. y₁=233/384≈.606770833؛ دقیق e^(−.5)≈.606530660.
+::::depth
+:::level[شهودی]
+دقت (مرتبهٔ خطا) می‌گوید اگر $h$ را نصف کنی خطا چقدر سریع کوچک می‌شود؛ در اویلر خطا نصف می‌شود، اما در RK4 شانزده برابر کوچک‌تر می‌شود! با این حال، پایداری یک شرط جداگانه است و حتی RK4 هم با گام خیلی بزرگ می‌تواند منفجر شود.
+:::
+:::level[دقیق]
+مسائل سفت (:en[stiff]) ممکن است برای حفظ پایداری گام‌های بسیار کوچک بخواهند؛ روش‌های ضمنی و گام تطبیقی خارج از دامنهٔ این فصل‌اند. در عمل همیشه خطای مدل، خطای گردکردن و خطای گسسته‌سازی را از هم تفکیک کن و با نصف کردن $h$ و مقایسه با جواب دقیق، صحت کد عددی را بسنج.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[مقایسهٔ یک گام اویلر و RK4 روی $y' = -y$]
+برای $y' = -y$ با $y(0) = 1$ و گام $h = 0.5$، یک گام از اویلر و یک گام از RK4 را حساب کن و با مقدار دقیق $e^{-0.5}$ مقایسه کن.
+
+:::solution
+1. **اویلر:** $y_1 = 1 + 0.5(-1) = 0.5$.
+2. **RK4:** شیب‌ها عبارت‌اند از $k_1 = -1$، $k_2 = -0.75$، $k_3 = -0.8125$ و $k_4 = -0.59375$.
+3. بنابراین $y_1 = 1 + \dfrac{0.5}{6}\big(-1 - 1.5 - 1.625 - 0.59375\big) = \dfrac{233}{384} \approx 0.606770833$ که بسیار نزدیک به مقدار دقیق $e^{-0.5} \approx 0.606530660$ است.
+:::
+::::
+
+```pylab
+id: "ch9-last-py1"
+title: "مقایسهٔ خطای اویلر و RK4 روی y' = -y"
+caption: "نصف کردن اندازهٔ گام $h$ خطای اویلر را نصف ($O(h)$) و خطای RK4 را حدود ۱۶ برابر کوچک‌تر ($O(h^4)$) می‌کند."
+timeout: 5
+code: |
+  import math
+
+  def f(t, y):
+      return -y
+
+  def solve(method, h, steps):
+      t, y = 0.0, 1.0
+      for _ in range(steps):
+          if method == "euler":
+              y += h * f(t, y)
+          else:
+              k1 = f(t, y)
+              k2 = f(t + 0.5 * h, y + 0.5 * h * k1)
+              k3 = f(t + 0.5 * h, y + 0.5 * h * k2)
+              k4 = f(t + h, y + h * k3)
+              y += (h / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
+          t += h
+      return y
+
+  exact = math.exp(-1.0)
+  for h in (0.5, 0.25, 0.125):
+      steps = int(round(1.0 / h))
+      err_e = abs(solve("euler", h, steps) - exact)
+      err_rk = abs(solve("rk4", h, steps) - exact)
+      print(f"h={h:.3f}  euler_err={err_e:.6e}  rk4_err={err_rk:.6e}")
+output: |
+  h=0.500  euler_err=1.178794e-01  rk4_err=2.914030e-04
+  h=0.250  euler_err=5.147319e-02  rk4_err=1.475824e-05
+  h=0.125  euler_err=2.427053e-02  rk4_err=8.307505e-07
+```
+
 ## دام رایج
 
-:::pitfall
-مرتبه بالاتر به معنی پایداری برای هر گام نیست؛ گام بسیار کوچک نیز می‌تواند خطای گردکردن داشته باشد.
+:::pitfall[برابر گرفتن مرتبهٔ بالاتر با پایداری بی‌قیدوشرط]
+مرتبهٔ بالاتر (مثل RK4) به معنای پایداری برای هر اندازهٔ گام $h$ نیست؛ همچنین انتخاب $h$ بیش از حد کوچک می‌تواند تعداد عملیات را زیاد کند و خطای گردکردن ممیز شناور را بالا ببرد.
 :::
 
 ## سنجش
@@ -1329,8 +1727,8 @@ type: "numeric"
 answer: 0.4
 tol: 0.000001
 tags: ["euler-method"]
-prompt: "برای y'=−5y و y₀≠0، کران بالای باز h برای همگرایی مجانبی اویلر به صفر؟"
-explain: "2/5."
+prompt: "برای معادلهٔ $y' = -5y$ با $y_0 \\ne 0$، کران بالای بازِ اندازهٔ گام $h$ برای همگرایی مجانبی روش اویلر به صفر چقدر است؟"
+explain: "از شرط $|1 - 5h| < 1$ نتیجه می‌شود $0 < h < \\dfrac{2}{5} = 0.4$."
 ```
 
 ```quiz
@@ -1338,42 +1736,58 @@ id: "ch9-l06-q2"
 type: "tf"
 answer: true
 tags: ["euler-method"]
-prompt: "مرتبه کلی RK4 در شرایط هموار مناسب چهار است."
-explain: "O(h⁴)."
+prompt: "مرتبهٔ خطای گسسته‌سازی کلی روش RK4 تحت شرایط همواری مناسب برابر با چهار است."
+explain: "RK4 خطای محلی $O(h^5)$ و خطای کلی $O(h^4)$ دارد."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[اجرای دو گام از روش اویلر]
 ```quiz
 id: "ch9-l06-q3"
 type: "numeric"
 answer: 1.44
 tol: 0.000001
 tags: ["euler-method"]
-prompt: "y'=2y، y₀=1، h=.1؛ اویلر دو گام؟"
-explain: "(1+.2)²."
+prompt: "برای مسئلهٔ $y' = 2y$ با $y_0 = 1$ و گام $h = 0.1$، مقدار تقریبی پس از دو گام روش اویلر چقدر است؟"
+explain: "در هر گام مقدار در $1 + 2h = 1.2$ ضرب می‌شود؛ پس بعد از دو گام داریم $y_2 = 1.2^2 = 1.44$."
 ```
 
 :::hint
-عامل 1+2h.
+در هر گام اویلر برای $y' = 2y$ داریم $y_{n+1} = y_n + h(2y_n) = (1 + 2h)y_n$.
 :::
 :::hint
-دو بار ضرب.
+با $h = 0.1$ عامل هر گام $1.2$ است؛ دو بار در آن ضرب کن.
 :::
 :::solution
-1. y₁=1.2.
-2. y₂=1.2².
-3. 1.44.
+1. گام اول: $y_1 = 1 + 0.1(2 \times 1) = 1.2$.
+2. گام دوم: $y_2 = 1.2 + 0.1(2 \times 1.2) = 1.2^2$.
+3. نتیجه برابر $1.44$ است.
 :::
 ::::
 
 ## جمع‌بندی
 
+```conceptmap
+nodes:
+  - { id: model, label: "مدل‌سازی و یکتایی" }
+  - { id: sep, label: "معادلات جدایی‌پذیر و لجستیک" }
+  - { id: lin1, label: "خطی مرتبهٔ اول و عامل انتگرال‌ساز" }
+  - { id: lin2, label: "خطی مرتبهٔ دوم، میرایی و تشدید" }
+  - { id: sys, label: "دستگاه‌های حالت و پایداری" }
+  - { id: num, label: "اویلر، RK4 و پایداری عددی" }
+edges:
+  - [model, sep]
+  - [sep, lin1]
+  - [lin1, lin2]
+  - [lin2, sys]
+  - [sys, num]
+```
+
 :::summary
-- **اویلر؟** y_next=y+hf.
-- **RK4؟** چهار شیب با وزن 1,2,2,1.
-- **افت عددی؟** |R(hλ)|<1.
+- روش اویلر صریح با یک شیب در ابتدای گام ($O(h)$) و RK4 با میانگین وزنیِ چهار شیب با وزن‌های $1, 2, 2, 1$ ($O(h^4)$) حرکت می‌کنند.
+- برای افت مجانبی عددی روی $y' = \lambda y$، شرط پایداری $|R(h\lambda)| < 1$ باید برقرار باشد.
+- نصف کردن گام $h$ و بررسی نسبت کاهش خطا بهترین راه برای راستی‌آزمایی پیاده‌سازی عددی است.
 :::
 
 :::note
@@ -1383,117 +1797,175 @@ explain: "(1+.2)²."
 - [پاسخ‌نامه تشریحی فصل 9](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/blob/4c23c3b568ddf704e25ec1013d55c0bbd4f02bcf/courses/calculus/assessments/CH09-ANSWERS.fa.md) — فقط پس از پایان آزمون.
 - [کد آزمایشگاه پایتون فصل 9](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/blob/4c23c3b568ddf704e25ec1013d55c0bbd4f02bcf/courses/calculus/labs/ode_lab.py)؛ [راهنمای اجرا و خروجی مرجع](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/blob/4c23c3b568ddf704e25ec1013d55c0bbd4f02bcf/courses/calculus/labs/README.md).
 
-آزمون تشریحی جداگانه است و نمره آن را دستی ثبت کن.
+آزمون تشریحی جداگانه است و نمرهٔ آن را دستی ثبت کن.
 :::
 
 ```cards
-- {"id":"ch9-l06-c1","kind":"why","q":"اویلر؟","a":"y_next=y+hf."}
-- {"id":"ch9-l06-c2","kind":"apply","q":"RK4؟","a":"چهار شیب با وزن 1,2,2,1."}
-- {"id":"ch9-l06-c3","kind":"apply","q":"افت عددی؟","a":"|R(hλ)|<1."}
+- id: "ch9-l06-c1"
+  kind: "why"
+  q: "چرا در روش RK4 چهار شیب با وزن‌های $1, 2, 2, 1$ ترکیب می‌شوند؟"
+  a: "این ترکیب وزنی بسط تیلور جواب را تا مرتبهٔ چهارم منطبق می‌کند و خطای کلی را از $O(h)$ به $O(h^4)$ کاهش می‌دهد."
+- id: "ch9-l06-c2"
+  kind: "apply"
+  q: "شرط پایداری عددی روش اویلر برای $y' = \\lambda y$ با $\\lambda < 0$ چیست؟"
+  a: "$|1 + h\\lambda| < 1$ که معادل $0 < h < \\dfrac{2}{|\\lambda|}$ است."
+- id: "ch9-l06-c3"
+  kind: "apply"
+  q: "وقتی اندازهٔ گام $h$ را نصف می‌کنی، خطای کلی RK4 تقریباً چند برابر کوچک‌تر می‌شود؟"
+  a: "چون خطای کلی $O(h^4)$ است، با نصف کردن $h$ خطا حدود $2^4 = 16$ برابر کوچک‌تر می‌شود."
 ```
 
 @@@ en
 title: "Euler and Runge–Kutta"
-summary: "Implement Euler and RK4. Analyze discretization error and stability separately."
-objectives: ["Implement Euler and RK4.","Analyze discretization error and stability separately."]
+summary: "Implement explicit Euler and RK4, and analyze discretization error separately from numerical stability."
+objectives:
+  - "Execute explicit Euler and classical fourth-order Runge–Kutta (RK4) steps."
+  - "Compare local truncation error and global discretization error as functions of step size $h$."
+  - "Use the stability condition $|R(h\\lambda)| < 1$ to bound the step size."
 @@@
 ## Predict
 
-Why can a numerical solution of a stable equation diverge?
+The exact solution of $y' = -10y$ decays rapidly to zero. Why can a numerical solver with an overly large step size oscillate and blow up instead?
 
-::::predict
+:::predict[Does Euler decay for $y' = -10y$ at every positive step size?]
 ```quiz
 id: "ch9-l06-p1"
-prompt: "Euler for y'=−10y decays for every positive step size."
-explain: "|1−10h|<1 only for 0<h<.2."
+prompt: "Explicit Euler for $y' = -10y$ decays toward zero for every positive step size $h > 0$."
+explain: "The one-step amplification factor is $1 - 10h$, so $|1 - 10h| < 1$ holds only for $0 < h < 0.2$."
 ```
 
 :::reveal
-|1−10h|<1 only for 0<h<.2.
+No. Each step of the :term[Euler method]{id=euler-method} multiplies by $(1 - 10h)$; once $h > 0.2$, the factor exceeds $1$ in magnitude and iterates alternate in sign while growing—a classic :term[numerical stability]{id=numerical-stability} limit.
 :::
-::::
+:::
 
 ## Intuition and visual exploration
 
-:::intuition
-Exact y'=−y solution and continuous extensions of Euler/RK4 sequences; only x=nh are actual iterates.
+:::intuition[Intuition]
+Explicit Euler follows the initial tangent slope across the entire step, whereas the :term[Runge–Kutta method]{id=runge-kutta} (RK4) samples four slopes across the step and takes a weighted average. The plot below compares exact $e^{-x}$ with continuous extensions of Euler and RK4 (only $x = nh$ are actual iterates).
 :::
 
 :::stage
 ```widget plot
 id: "ch9-l06-s1"
-caption: "Exact y'=−y solution and continuous extensions of Euler/RK4 sequences; only x=nh are actual iterates."
-alt: "Exact y'=−y solution and continuous extensions of Euler/RK4 sequences; only x=nh are actual iterates."
+caption: "Exact $e^{-x}$ compared with continuous extensions of Euler and RK4 for $y' = -y$; adjust step-size slider $a = h$ to see how tightly RK4 tracks the exact curve."
+alt: "Three decaying curves on [0, 5] from (0, 1): exact e^(-x), RK4 nearly overlapping it, and Euler falling noticeably below."
 ```
-
 :::
+
+For the test equation $y' = -5y$, with Euler step size $h =$ :num[0.1]{#hh min=0.05 max=0.5 step=0.05}, the amplification factor is $R(h\lambda) = 1 - 5h =$ :out{e="1 - 5*hh" digits=3} (decay requires $|R| < 1$).
 
 ## Definition and method
 
-:::definition
-Taylor $y(t+h)=y(t)+hf(t,y(t))+O(h^2)$ gives explicit Euler $y_{n+1}=y_n+hf(t_n,y_n)$. Local one-step error from exact start O(h²), global error on fixed interval O(h) under suitable smoothness and Lipschitz conditions; discrete Gronwall controls accumulation. Classical RK4: $k_1=f(t,y)$, $k_2=f(t+h/2,y+hk_1/2)$, $k_3=f(t+h/2,y+hk_2/2)$, $k_4=f(t+h,y+hk_3)$, then $y_{n+1}=y_n+h(k_1+2k_2+2k_3+k_4)/6$. k are slopes, not h-scaled increments. Under sufficient smoothness Taylor matching through fourth order gives local O(h⁵), global O(h⁴); full order-condition proof beyond lesson. For y'=λy and z=hλ, substituting stages gives Euler R(z)=1+z and RK4 $1+z+z^2/2+z^3/6+z^4/24$. Asymptotic numerical decay requires |R|<1. For negative real λ, Euler 0<h<2/|λ|; at the upper endpoint $h=2/|\lambda|$, successive nonzero values alternate with unchanged magnitude. At $h=0$, the update leaves the value fixed. RK4 is not stable at all h. Stiff problems may require very small stability-limited steps; implicit/adaptive methods beyond scope. Distinguish model, roundoff and discretization error. Step halving and known exact solutions help numerical checks.
+:::definition[:term[Euler method]{id=euler-method} and :term[Runge–Kutta method]{id=runge-kutta} (RK4)]
+Taylor expansion $y(t + h) = y(t) + hf(t, y(t)) + O(h^2)$ yields explicit Euler:
+
+$$y_{n+1} = y_n + h f(t_n, y_n).$$
+
+Its :term[local truncation error]{id=local-truncation-error} from an exact start is $O(h^2)$, and its :term[global discretization error]{id=global-discretization-error} on a fixed interval is $O(h)$ under smoothness and Lipschitz bounds (controlled by discrete Gronwall).
+
+Classical RK4 computes four **slopes** (not $h$-scaled increments):
+
+$$k_1 = f(t_n, y_n), \quad k_2 = f\!\left(t_n + \tfrac{h}{2},\, y_n + \tfrac{h}{2}k_1\right), \quad k_3 = f\!\left(t_n + \tfrac{h}{2},\, y_n + \tfrac{h}{2}k_2\right), \quad k_4 = f(t_n + h,\, y_n + hk_3),$$
+
+$$y_{n+1} = y_n + \dfrac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4).$$
+
+Under sufficient smoothness, Taylor matching through fourth order gives local error $O(h^5)$ and global error $O(h^4)$.
 :::
 
-## Worked example
+For :term[numerical stability]{id=numerical-stability} on $y' = \lambda y$ with $z = h\lambda$, Euler has $R(z) = 1 + z$ and RK4 has $R(z) = 1 + z + \dfrac{z^2}{2} + \dfrac{z^3}{6} + \dfrac{z^4}{24}$. Asymptotic numerical decay requires $|R(z)| < 1$. For negative real $\lambda$, Euler requires $0 < h < \dfrac{2}{|\lambda|}$; at $h = \dfrac{2}{|\lambda|}$ nonzero iterates alternate with constant magnitude, and at $h = 0$ the value stays fixed.
 
-::::example
-y'=−y, y(0)=1, h=.5; one step of each method?
-
-:::solution
-1. Euler: 1−.5=.5.
-2. RK4: k₁=−1,k₂=−.75,k₃=−.8125,k₄=−.59375.
-3. y₁=233/384≈.606770833; exact e^(−.5)≈.606530660.
+::::depth
+:::level[Intuitive]
+Order of accuracy tells you how fast error drops when you halve $h$: Euler cuts error in half, while RK4 cuts it by a factor of $16$. Stability is a separate constraint—even RK4 can blow up if $h$ is too large.
+:::
+:::level[Rigorous]
+Stiff problems can demand tiny stability-limited steps; implicit and adaptive methods lie beyond this chapter. Always distinguish model error, roundoff error, and discretization error, and validate solvers by step halving against known exact solutions.
 :::
 ::::
 
+## Worked example
+
+::::example[One step of Euler vs RK4 on $y' = -y$]
+For $y' = -y,\; y(0) = 1,\; h = 0.5$, compute one step of Euler and one step of RK4 and compare with $e^{-0.5}$.
+
+:::solution
+1. **Euler:** $y_1 = 1 + 0.5(-1) = 0.5$.
+2. **RK4:** $k_1 = -1$, $k_2 = -0.75$, $k_3 = -0.8125$, and $k_4 = -0.59375$.
+3. Combining gives $y_1 = \dfrac{233}{384} \approx 0.606770833$, closely matching $e^{-0.5} \approx 0.606530660$.
+:::
+::::
+
+```pylab
+id: "ch9-last-py1"
+title: "Comparing Euler and RK4 errors on y' = -y"
+caption: "Halving $h$ cuts Euler's global error in half ($O(h)$) while cutting RK4's error by roughly a factor of $16$ ($O(h^4)$)."
+```
+
 ## Pitfall
 
-:::pitfall
-Higher order does not imply stability at every step size; tiny steps can incur roundoff.
+:::pitfall[Equating higher order with unconditional stability]
+Higher order never implies stability at every step size, and taking $h$ absurdly small can accumulate floating-point roundoff error.
 :::
 
 ## Check
 
 ```quiz
 id: "ch9-l06-q1"
-prompt: "For y'=−5y and y₀≠0, open upper bound on h for Euler iterates to converge to zero?"
-explain: "2/5."
+prompt: "For $y' = -5y$ with $y_0 \\ne 0$, what is the open upper bound on $h$ for Euler iterates to converge to zero?"
+explain: "Solving $|1 - 5h| < 1$ yields $0 < h < \\dfrac{2}{5} = 0.4$."
 ```
 
 ```quiz
 id: "ch9-l06-q2"
-prompt: "RK4 global order is four under suitable smoothness."
-explain: "O(h⁴)."
+prompt: "The global discretization order of classical RK4 is four under suitable smoothness."
+explain: "RK4 has local error $O(h^5)$ and global error $O(h^4)$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Running two explicit Euler steps]
 ```quiz
 id: "ch9-l06-q3"
-prompt: "y'=2y, y₀=1,h=.1; two Euler steps?"
-explain: "(1+.2)²."
+prompt: "For $y' = 2y$ with $y_0 = 1$ and step size $h = 0.1$, what value does Euler produce after two steps?"
+explain: "Each step multiplies by $1 + 2h = 1.2$, so two steps give $1.2^2 = 1.44$."
 ```
 
 :::hint
-Factor 1+2h.
+Each Euler step on $y' = 2y$ scales the current value by $1 + 2h$.
 :::
 :::hint
-Multiply twice.
+With $h = 0.1$, multiply $1$ by $1.2$ twice.
 :::
 :::solution
-1. y₁=1.2.
-2. y₂=1.2².
-3. 1.44.
+1. First step: $y_1 = 1 + 0.1(2) = 1.2$.
+2. Second step: $y_2 = 1.2 + 0.1(2.4) = 1.2^2$.
+3. Thus $y_2 = 1.44$.
 :::
 ::::
 
 ## Summary
 
+```conceptmap
+nodes:
+  - { id: model, label: "ODE modeling & uniqueness" }
+  - { id: sep, label: "Separable & logistic ODEs" }
+  - { id: lin1, label: "1st-order linear & integrating factor" }
+  - { id: lin2, label: "2nd-order linear, damping & resonance" }
+  - { id: sys, label: "State-space systems & stability" }
+  - { id: num, label: "Euler, RK4 & numerical stability" }
+edges:
+  - [model, sep]
+  - [sep, lin1]
+  - [lin1, lin2]
+  - [lin2, sys]
+  - [sys, num]
+```
+
 :::summary
-- **Euler?** y_next=y+hf.
-- **RK4?** Four slopes weighted 1,2,2,1.
-- **Numerical decay?** |R(hλ)|<1.
+- Explicit Euler advances with one slope ($O(h)$ global error), whereas RK4 combines four slopes weighted $1, 2, 2, 1$ ($O(h^4)$ global error).
+- Asymptotic numerical decay on $y' = \lambda y$ requires $|R(h\lambda)| < 1$.
+- Step halving against a known exact solution is a reliable check on any numerical ODE implementation.
 :::
 
 :::note
@@ -1507,8 +1979,13 @@ The written assessment is separate and manually scored.
 :::
 
 ```cards
-- {"id":"ch9-l06-c1","q":"Euler?","a":"y_next=y+hf."}
-- {"id":"ch9-l06-c2","q":"RK4?","a":"Four slopes weighted 1,2,2,1."}
-- {"id":"ch9-l06-c3","q":"Numerical decay?","a":"|R(hλ)|<1."}
+- id: "ch9-l06-c1"
+  q: "Why does RK4 combine four slopes with weights $1, 2, 2, 1$?"
+  a: "Those weights match the Taylor expansion through fourth order, upgrading global error from $O(h)$ to $O(h^4)$."
+- id: "ch9-l06-c2"
+  q: "What is the Euler stability bound for $y' = \\lambda y$ with real $\\lambda < 0$?"
+  a: "$|1 + h\\lambda| < 1$, which simplifies to $0 < h < \\dfrac{2}{|\\lambda|}$."
+- id: "ch9-l06-c3"
+  q: "By roughly what factor does RK4 global error drop when you halve the step size $h$?"
+  a: "Because global error scales as $O(h^4)$, halving $h$ reduces the error by roughly $2^4 = 16$."
 ```
-

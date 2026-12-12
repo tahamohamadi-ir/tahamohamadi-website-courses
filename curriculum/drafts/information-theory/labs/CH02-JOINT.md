@@ -7,7 +7,7 @@ Run `python labs/CH02-JOINT.py` from draft root. Python standard library, CPU, n
 | Noise | 1 | 1 | 1.468996 | .468996 |
 | Zero row | 0 | .811278 | .811278 | .811278 |
 
-Rare-context table [[.8,0],[.1,.1]]: H(Y)=.468995594, H(Y|X)=.2; H(Y|X=1)=1. 
+Rare-context table [[.8,0],[.1,.1]]: H(Y)=.468995594, H(Y|X)=.2; H(Y|X=1)=1.
 | n | H(block) | H(block)/n |
 |---:|---:|---:|
 | 1 | 1 | 1 |

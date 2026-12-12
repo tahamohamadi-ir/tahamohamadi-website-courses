@@ -26,49 +26,102 @@ requires: ["likelihood","bias-and-consistency"]
 @@@
 @@@ fa
 title: "روش گشتاورها و آمارهٔ کافی"
-summary: "روش گشتاورها از تطبیق گشتاورها استفاده می‌کند و کفایت با فاکتورگیری درست‌نمایی سنجیده می‌شود."
-objectives: ["روش گشتاورها و آمارهٔ کافی را توضیح دهید.","روش را اجرا کنید و فرض‌های آن را بیان کنید."]
+summary: "ساخت برآوردگر با تطبیق گشتاورها و فشرده‌سازی بی‌اتلاف داده با قضیهٔ تجزیهٔ نیمن–فیشر."
+objectives:
+  - "برآوردگر روش گشتاورها را با برابر گذاشتن گشتاورهای نظری و تجربی بسازی."
+  - "آمارهٔ کافی را از روی تجزیهٔ تابع درست‌نمایی شناسایی کنی و وابستگی آن را به فرض‌های مدل توضیح دهی."
 @@@
 
 ## پیش‌بینی
 
-:::predict
+شش سکهٔ یکسان را پشت‌سرهم پرتاب می‌کنی و دنبالهٔ $1, 0, 1, 1, 0, 0$ را ثبت می‌کنی. اگر ترتیب این شش نتیجه را به‌هم بزنی و مثلاً $1, 1, 1, 0, 0, 0$ داشته باشی، آیا اطلاعاتی که دربارهٔ احتمال شیر آمدن ($p$) در دست داری تغییری می‌کند؟
+
+:::predict[آیا ترتیب موفقیت‌ها در آزمایش‌های مستقل برنولی بر درست‌نمایی اثر می‌گذارد؟]
 ```quiz
 id: "st11-l01-p1"
 type: "tf"
 answer: false
 tags: ["method-of-moments","sufficient-statistic"]
 prompt: "در مدل مستقل برنولی با $p$ ثابت، جابه‌جایی ترتیب مشاهدات درست‌نمایی را تغییر می‌دهد."
-explain: "در درست‌نمایی فقط $T$ ظاهر می‌شود، پس ترتیب بی‌اثر است."
+explain: "جرم مشترک هر دنباله فقط به شمار کل موفقیت‌ها یعنی $T = \\sum_{i=1}^n X_i$ وابسته است؛ بنابراین ترتیب رخدادها هیچ اثری روی $L(p)$ ندارد."
 ```
 
 :::reveal
-در درست‌نمایی فقط $T$ ظاهر می‌شود، پس ترتیب بی‌اثر است.
+وقتی همهٔ آزمایش‌ها مستقل و با یک احتمال $p$ مشترک انجام شوند، هر دنباله‌ای که دقیقاً $T$ موفقیت داشته باشد همان ضریب $p^T(1-p)^{n-T}$ را می‌سازد. این یعنی تمام اطلاعات نمونه دربارهٔ $p$ در عدد $T$ جمع شده است و نگه‌داشتن ترتیبِ دقیقِ صفر و یک‌ها هیچ جزئیات تازه‌ای دربارهٔ $p$ به تو نمی‌دهد.
 :::
 :::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+در استنباط ریاضی دو پرسش بنیادین داریم: نخست، از یک نمونه چطور یک :term[برآوردگر]{id=estimator} سریع بسازیم؟ پاسخ :term[روش گشتاورها]{id=method-of-moments} ساده است: میانگین‌ها و توان‌های نمونه را هم‌تراز با :term[امید ریاضی]{id=expected-value} نظری آن‌ها بگذار و برای پارامتر حل کن. دوم، کدام خلاصهٔ عددی داده را بدون از دست دادن هیچ ذره‌ای از اطلاعات دربارهٔ پارامتر فشرده می‌کند؟ پاسخ :term[آمارهٔ کافی]{id=sufficient-statistic} است. در نمودار زیر ببین منحنی :term[تابع درست‌نمایی]{id=likelihood-function} نسبی در شش آزمایش :term[برنولی]{id=bernoulli} چطور تنها با تغییر شمار موفقیت‌ها ($k$) جابه‌جا می‌شود.
+:::
+
+:::stage
+```widget plot
+id: "st11-l01-s1"
+fns:
+  - { f: "((6*x/k)^k)*((6*(1-x)/(6-k))^(6-k))", label: "درست‌نمایی نسبی" }
+params: { k: [1, 5, 1, 3] }
+x: [0, 1]
+y: [0, 1.1]
+points: [["k/6", 1, "T/6"]]
+caption: "اسلایدر شمار موفقیت‌ها ($k$) را بین ۱ تا ۵ حرکت بده و ببین قلهٔ درست‌نمایی نسبی دقیقاً در $\\hat{p} = k/6$ می‌نشیند."
+alt: "نمودار منحنی درست‌نمایی نسبی مدل برنولی برای شش آزمایش بر حسب p در بازه ۰ تا ۱ با قلهٔ مشخص‌شده در نقطه (k/6, 1) و اسلایدر تنظیم شمار موفقیت k."
+```
+:::
+
+امتحانش کن: اگر در :num[20]{#n1 min=1 max=100 step=1} آزمایش مستقل برنولی، دقیقاً :num[7]{#m1 min=0 max=20 step=1} موفقیت ثبت کنی، برآورد گشتاوری برابر $\hat{p} =$ :out{e="m1/n1" digits=3} و برآورد واریانس یک مشاهده یعنی $\hat{p}(1-\hat{p})$ برابر :out{e="(m1/n1)*(1-m1/n1)" digits=3} خواهد بود.
 
 ## تعریف و روش
 
-:::definition
-گشتاور تجربی مرتبهٔ $j$ برابر $n^{-1}\sum_i X_i^j$ است. در روش گشتاورها، گشتاورهای نظری را با مقادیر تجربی برابر می‌گذاریم و دستگاه را در فضای پارامتر حل می‌کنیم. برای نمونهٔ مستقل برنولی، $L(p)=p^T(1-p)^{n-T}$ با $T=\sum_i X_i$. طبق قضیهٔ تجزیه، اگر تابع جرم یا چگالی مشترک به صورت $g_\theta(T(x))h(x)$ تجزیه شود، $T$ برای $\theta$ کافی است. در نمونهٔ برنولی این تجزیه نشان می‌دهد ترتیب موفقیت‌ها اطلاعات بیشتری دربارهٔ $p$ نمی‌دهد.
+:::definition[:term[روش گشتاورها]{id=method-of-moments} و قضیهٔ تجزیه]
+- **گشتاور تجربی مرتبهٔ $j$:** برای نمونهٔ $X_1, \dots, X_n$ برابر است با
+  $$m_j = \frac{1}{n}\sum_{i=1}^n X_i^j.$$
+  در :term[روش گشتاورها]{id=method-of-moments} (:en[method of moments])، نخستین گشتاورهای نظری $\mu_j(\theta) = \mathbb{E}_\theta[X^j]$ را برابر $m_j$ می‌گذاریم و دستگاه معادله‌ها را در فضای پارامتر حل می‌کنیم. برای مدل برنولی، $\mathbb{E}_p[X] = p$ و $m_1 = \bar{X}$، پس برآوردگر گشتاوری همان :term[میانگین نمونه]{id=sample-mean} ($\hat{p} = \bar{X}$) است.
+- **:term[آمارهٔ کافی]{id=sufficient-statistic} و قضیهٔ تجزیهٔ نیمن–فیشر (:en[Neyman–Fisher factorization theorem]):** آمارهٔ $T(X)$ برای پارامتر $\theta$ کافی است اگر و تنها اگر تابع جرم یا چگالی مشترک نمونه به شکل زیر تجزیه شود:
+  $$f_\theta(x_1,\dots,x_n) = g_\theta\bigl(T(x)\bigr)\, h(x),$$
+  که در آن $g_\theta$ فقط از راه $T(x)$ به داده وابسته است و $h(x)$ هیچ وابستگی به $\theta$ ندارد.
 :::
 
-## مثال حل‌شده
-
-::::example
-در شش آزمایش برنولی، خروجی‌ها $1,0,1,1,0,0$ هستند. برآورد گشتاوری و آمارهٔ کافی را پیدا کنید.
-
-:::solution
-1. سه موفقیت شمرده می‌شود، پس $T=3$.
-2. از $\mathbb E[X]=p$ نتیجه می‌گیریم $\hat p=\bar X=3/6=0.5$.
-3. هر ترتیب با سه موفقیت همان درست‌نمایی $p^3(1-p)^3$ را دارد.
+::::depth
+:::level[شهودی]
+آمارهٔ کافی مثل یک فایل فشردهٔ بدون اتلاف (:en[lossless compression]) برای پارامتر $\theta$ عمل می‌کند: وقتی $T(x)$ را می‌دانی، توزیع شرطی کل نمونه به شرط $T(x)$ دیگر هیچ اثری از $\theta$ ندارد، پس نگه داشتن داده‌های خام اطلاعات تازه‌ای دربارهٔ $\theta$ اضافه نمی‌کند.
+:::
+:::level[دقیق]
+بسیاری از آماره‌ها کافی هستند (حتی خود بردار مرتب‌شده یا کل نمونهٔ خام!)، اما هدف معمولاً یافتن **آمارهٔ کافی کمینه** (:en[minimal sufficient statistic]) است که بیشترین فشرده‌سازی مجاز را انجام دهد. در خانواده‌های نمایی (:en[exponential families]) به شکل $f_\theta(x) = h(x)\exp\bigl(\eta(\theta)T(x) - A(\theta)\bigr)$، آمارهٔ $\sum_{i=1}^n T(X_i)$ به‌طور خودکار کافی و در حالت رتبهٔ کامل کمینه است.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[برآورد گشتاوری و تجزیهٔ درست‌نمایی در شش آزمایش برنولی]
+در شش آزمایش مستقل برنولی با احتمال موفقیتِ ثابتِ $p$، خروجی‌های $1, 0, 1, 1, 0, 0$ مشاهده شده است. برآورد گشتاوری $p$ و آمارهٔ کافی را پیدا کن و نشان بده چرا ترتیب مشاهدات اثری بر استنباط دربارهٔ $p$ ندارد.
+
+:::solution
+1. ابتدا شمار کل موفقیت‌ها را می‌شماریم تا خلاصهٔ جمعی نمونه آماده شود: $T = 1+0+1+1+0+0 = 3$.
+2. در توزیع برنولی گشتاور اول نظری برابر $\mathbb{E}_p[X] = p$ و گشتاور اول تجربی برابر $\bar{X} = \dfrac{T}{n}$ است؛ با برابر گذاشتن این دو، برآورد گشتاوری برابر $\hat{p} = \dfrac{3}{6} = 0.5$ به‌دست می‌آید.
+3. برای هر دنبالهٔ دودوییِ شش‌تایی با سه موفقیت، درست‌نمایی برابر $L(p) = p^3(1-p)^3$ است که تنها از طریق $T = 3$ به داده وابسته است؛ بنابراین همهٔ $\binom{6}{3} = 20$ ترتیبِ ممکن اطلاعات یکسانی دربارهٔ $p$ می‌دهند.
+:::
+::::
+
+گام‌به‌گام ببین چطور جرم مشترک نمونهٔ برنولی به قالب قضیهٔ تجزیه می‌رسد:
+
+```derive
+id: "st11-l01-d1"
+steps:
+  - tex: "f_p(x_1,\\dots,x_n) = \\prod_{i=1}^n p^{x_i}(1-p)^{1-x_i}"
+    note: "به‌دلیل استقلال و هم‌توزیعی، جرم مشترک برابر حاصل‌ضرب جرم‌های برنولی تک‌تک مشاهدات است."
+  - tex: "= p^{\\sum_{i=1}^n x_i}(1-p)^{n - \\sum_{i=1}^n x_i}"
+    note: "توان‌های پایه‌های مشترک $p$ و $1-p$ را با هم جمع می‌زنیم تا تنها مجموع $x_i$ها ظاهر شود."
+  - tex: "= \\hl{p^{T(x)}(1-p)^{n - T(x)}} \\cdot 1, \\qquad T(x) = \\sum_{i=1}^n x_i"
+    note: "عبارت به $g_p(T(x)) = p^{T(x)}(1-p)^{n-T(x)}$ و تابع مستقل از پارامتر $h(x) = 1$ تجزیه شد؛ پس $T(x)$ برای $p$ کافی است."
+```
+
 ## دام رایج
 
-:::pitfall
-کافی‌بودن به مدل وابسته است. اگر احتمال موفقیت با زمان عوض شود، شمار کل معمولاً اطلاعات موجود در ترتیب را حفظ نمی‌کند.
+:::pitfall[فراموش کردن وابستگی کفایت به فرض‌های مدل]
+کافی‌بودن ویژگیِ مطلق داده نیست، بلکه به مدل مفروض وابسته است. اگر احتمال موفقیت در طول زمان تغییر کند (مثلاً روند صعودی یا وابستگی مارکوفی وجود داشته باشد)، شمار کل موفقیت‌ها $T$ دیگر ترتیب زمانی را ثبت نمی‌کند و اطلاعات مهمی را دربارهٔ تغییر $p$ از دست می‌دهد.
 :::
 
 ## سنجش
@@ -78,118 +131,200 @@ id: "st11-l01-q2"
 type: "mcq"
 answer: 0
 tags: ["method-of-moments","sufficient-statistic"]
-prompt: "چرا در مدل برنولی با احتمال ثابت شمار موفقیت‌ها کافی است؟"
-explain: "گزینهٔ درست: درست‌نمایی از راه شمار موفقیت‌ها به داده وابسته است."
-choices: ["درست‌نمایی از راه شمار موفقیت‌ها به داده وابسته است.","همهٔ نمونه‌ها احتمال یکسان دارند."]
+prompt: "چرا در مدل برنولی با احتمال موفقیت ثابت، شمار کل موفقیت‌ها آمارهٔ کافی برای $p$ است؟"
+explain: "طبق قضیهٔ تجزیه، درست‌نمایی فقط از راه مجموع موفقیت‌ها به داده وابسته است و عامل $h(x)$ به $p$ ربطی ندارد."
+choices: ["درست‌نمایی تنها از راه شمار موفقیت‌ها به داده وابسته است.","همهٔ دنباله‌های ممکن در فضای نمونه احتمال برابر دارند."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ برآورد گشتاوری در ۲۰ آزمایش برنولی]
 ```quiz
 id: "st11-l01-q3"
 type: "numeric"
 answer: 0.35
-tags: ["method-of-moments","sufficient-statistic"]
 tol: 0.000001
-prompt: "در ۲۰ آزمایش برنولی ۷ موفقیت دیده‌ایم. برآورد گشتاوری $p$ چیست؟"
-explain: "گشتاور اول تجربی برابر $7/20$ است."
+tags: ["method-of-moments","sufficient-statistic"]
+prompt: "در $20$ آزمایش مستقل برنولی، دقیقاً $7$ موفقیت ثبت شده است. برآورد گشتاوری پارامتر $p$ چقدر است؟"
+explain: "با برابر گذاشتن $\\mathbb{E}[X] = p$ با گشتاور اول تجربی $\\bar{X}$، داریم $\\hat{p} = 7/20 = 0.35$."
 ```
 
 :::hint
-گشتاور اول تجربی برابر $7/20$ است.
+در توزیع برنولی، گشتاور اول نظری یعنی $\mathbb{E}[X]$ دقیقاً برابر خود پارامتر $p$ است.
+:::
+:::hint
+گشتاور اول تجربی برابر میانگین مشاهدات صفر و یک، یعنی نسبت شمار موفقیت‌ها به تعداد کل آزمایش‌هاست.
+:::
+:::solution
+1. شمار موفقیت‌ها $T = 7$ و تعداد کل آزمایش‌ها $n = 20$ است.
+2. گشتاور اول تجربی را می‌نویسیم: $m_1 = \bar{X} = \dfrac{7}{20} = 0.35$.
+3. با تطبیق $p = m_1$، برآورد گشتاوری برابر $\hat{p} = 0.35$ به‌دست می‌آید.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-روش گشتاورها از تطبیق گشتاورها استفاده می‌کند و کفایت با فاکتورگیری درست‌نمایی سنجیده می‌شود.
+- روش گشتاورها با هم‌تراز کردن گشتاورهای نظری $\mathbb{E}_\theta[X^j]$ و گشتاورهای تجربی $n^{-1}\sum X_i^j$، راهی سریع و مستقیم برای ساخت برآوردگر می‌دهد.
+- طبق قضیهٔ تجزیهٔ نیمن–فیشر، اگر تابع جرم یا چگالی مشترک به شکل $g_\theta(T(x))h(x)$ نوشته شود، آمارهٔ $T(X)$ همهٔ اطلاعات نمونه دربارهٔ $\theta$ را در خود حفظ می‌کند.
+- کفایت همیشه مشروط به درستی مدل است؛ هرگونه نقض استقلال یا ثابت‌نبودن پارامتر در زمان، می‌تواند کفایت یک آمارهٔ جمعی را از بین ببرد.
 :::
 
 ```cards
-- {"id":"st11-l01-c1","kind":"why","q":"روش گشتاورها چیست؟","a":"برابرگذاشتن گشتاورهای نظری و تجربی برای برآورد پارامتر."}
-- {"id":"st11-l01-c2","kind":"why","q":"آمارهٔ کافی چیست؟","a":"آماره‌ای که با شرط کردن بر آن، توزیع نمونه به پارامتر وابسته نیست."}
-- {"id":"st11-l01-c3","kind":"apply","q":"در ۲۰ آزمایش برنولی ۷ موفقیت دیده‌ایم. برآورد گشتاوری $p$ چیست؟","a":"گشتاور اول تجربی برابر $7/20$ است."}
+- id: "st11-l01-c1"
+  kind: "why"
+  q: "روش گشتاورها چگونه از داده‌های نمونه یک برآوردگر پارامتری می‌سازد؟"
+  a: "با برابر گذاشتن نخستین گشتاورهای نظریِ مدل با گشتاورهای تجربی نمونه و حل دستگاه حاصل برای پارامترهای ناشناخته."
+- id: "st11-l01-c2"
+  kind: "cloze"
+  q: "بر اساس قضیهٔ تجزیهٔ نیمن–فیشر، اگر جرم یا چگالی مشترک به‌صورت $g_\\theta(T(x))h(x)$ نوشته شود و $h(x)$ به $\\theta$ وابسته نباشد، آنگاه $T(X)$ یک {{آمارهٔ کافی}} است."
+- id: "st11-l01-c3"
+  kind: "apply"
+  q: "در $50$ آزمایش مستقل برنولی اگر $18$ موفقیت ببینیم، آمارهٔ کافی و برآورد گشتاوری $p$ کدام‌اند؟"
+  a: "آمارهٔ کافی شمار موفقیت‌ها $T = 18$ و برآورد گشتاوری $\\hat{p} = 18/50 = 0.36$ است."
 ```
 
 @@@ en
 title: "Method of moments and sufficient statistics"
-summary: "Moment matching constructs an estimator. Likelihood factorization can establish sufficiency."
-objectives: ["Explain method of moments and sufficient statistic.","Apply the method and state its assumptions."]
+summary: "Construct estimators by matching population and sample moments, and compress data without information loss via Neyman–Fisher factorization."
+objectives:
+  - "Derive a method-of-moments estimator by equating theoretical and empirical moments."
+  - "Identify a sufficient statistic through likelihood factorization and state its dependence on model assumptions."
 @@@
 
 ## Predict
 
-:::predict
+You toss an identical coin six times independently and record $1, 0, 1, 1, 0, 0$. If you shuffle the sequence into $1, 1, 1, 0, 0, 0$, does the evidence you hold about the heads probability $p$ change?
+
+:::predict[Does reordering independent Bernoulli outcomes change the likelihood?]
 ```quiz
 id: "st11-l01-p1"
-prompt: "Reordering observations changes the likelihood in the independent Bernoulli model with constant $p$."
-explain: "Only $T$ enters the likelihood, so order has no effect."
+prompt: "Reordering observations changes the likelihood in an independent Bernoulli model with constant $p$."
+explain: "The joint probability mass depends on the sequence only through the total success count $T = \\sum_{i=1}^n X_i$, so order leaves $L(p)$ unchanged."
 ```
 
 :::reveal
-Only $T$ enters the likelihood, so order has no effect.
+When trials are independent with one shared probability $p$, every sequence containing exactly $T$ successes produces the same factor $p^T(1-p)^{n-T}$. All sample evidence about $p$ is packed inside the count $T$, so keeping the exact order of zeros and ones adds zero new information about $p$.
 :::
 :::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+Mathematical inference starts with two core questions. First, how do we build a quick :term[estimator]{id=estimator} from data? The :term[method of moments]{id=method-of-moments} matches sample averages and powers to their theoretical :term[expected values]{id=expected-value} and solves for the parameter. Second, which numerical summary compresses the sample without throwing away any information about the parameter? That is a :term[sufficient statistic]{id=sufficient-statistic}. In the plot below, watch how the relative :term[likelihood function]{id=likelihood-function} for six :term[Bernoulli]{id=bernoulli} trials depends strictly on the success count $k$.
+:::
+
+:::stage
+```widget plot
+id: "st11-l01-s1"
+fns:
+  - { label: "Relative likelihood" }
+caption: "Move slider $k$ from 1 to 5 and watch the relative likelihood peak shift directly to $\\hat{p} = k/6$."
+alt: "Relative Bernoulli likelihood curve over p in [0, 1] for six trials with a marked peak at (k/6, 1) controlled by the success-count slider k."
+```
+:::
+
+Try it directly: in :num[20]{#n1 min=1 max=100 step=1} independent Bernoulli trials with :num[7]{#m1 min=0 max=20 step=1} observed successes, the moment estimate is $\hat{p} =$ :out{e="m1/n1" digits=3} and the plug-in single-trial variance $\hat{p}(1-\hat{p})$ is :out{e="(m1/n1)*(1-m1/n1)" digits=3}.
 
 ## Definition and method
 
-:::definition
-The $j$th empirical raw moment is $n^{-1}\sum_i X_i^j$. The method of moments equates population moments to empirical ones and solves within the parameter space. For independent Bernoulli observations, $L(p)=p^T(1-p)^{n-T}$ with $T=\sum_i X_i$. The factorization theorem says that a statistic $T$ is sufficient for $\theta$ if the joint mass or density factors as $g_\theta(T(x))h(x)$. For Bernoulli data, the order of the successes then carries no further information about $p$.
+:::definition[:term[Method of moments]{id=method-of-moments} and factorization]
+- **$j$th empirical raw moment:** for a sample $X_1, \dots, X_n$,
+  $$m_j = \frac{1}{n}\sum_{i=1}^n X_i^j.$$
+  The :term[method of moments]{id=method-of-moments} equates population moments $\mu_j(\theta) = \mathbb{E}_\theta[X^j]$ to $m_j$ and solves within the parameter space. For Bernoulli data, $\mathbb{E}_p[X] = p$ and $m_1 = \bar{X}$, giving the :term[sample mean]{id=sample-mean} $\hat{p} = \bar{X}$.
+- **:term[Sufficient statistic]{id=sufficient-statistic} and the Neyman–Fisher factorization theorem:** a statistic $T(X)$ is sufficient for $\theta$ if and only if the joint mass or density factors as
+  $$f_\theta(x_1,\dots,x_n) = g_\theta\bigl(T(x)\bigr)\, h(x),$$
+  where $g_\theta$ depends on the sample only through $T(x)$ and $h(x)$ does not depend on $\theta$.
 :::
 
-## Worked example
-
-::::example
-Six Bernoulli trials give $1,0,1,1,0,0$. Find the moment estimator and the sufficient statistic.
-
-:::solution
-1. Count three successes, so $T=3$.
-2. Since $\mathbb E[X]=p$, solve $\hat p=\bar X=3/6=0.5$.
-3. Every ordering with three successes has the same likelihood $p^3(1-p)^3$.
+::::depth
+:::level[Intuitive]
+A sufficient statistic acts like lossless compression with respect to $\theta$: once you know $T(x)$, the conditional distribution of the full dataset given $T(x)$ no longer involves $\theta$, so storing the raw order brings no extra precision.
+:::
+:::level[Rigorous]
+Many statistics are sufficient (including the entire raw vector or the order statistics), so we usually seek a **minimal sufficient statistic** that achieves maximum valid reduction. In full-rank exponential families $f_\theta(x) = h(x)\exp\bigl(\eta(\theta)T(x) - A(\theta)\bigr)$, the sum $\sum_{i=1}^n T(X_i)$ is automatically minimal sufficient.
 :::
 ::::
 
+## Worked example
+
+::::example[Moment estimate and likelihood factorization for six Bernoulli trials]
+Six independent Bernoulli trials with constant probability $p$ yield $1, 0, 1, 1, 0, 0$. Find the moment estimate of $p$ and a sufficient statistic, and explain why the ordering carries no extra information about $p$.
+
+:::solution
+1. Sum the indicators to obtain the total count: $T = 1+0+1+1+0+0 = 3$.
+2. Equate the first population moment $\mathbb{E}_p[X] = p$ to the first empirical moment $\bar{X} = \dfrac{T}{n}$: this gives $\hat{p} = \dfrac{3}{6} = 0.5$.
+3. Every six-trial sequence with three successes has the exact same likelihood $L(p) = p^3(1-p)^3$, which depends on the data solely through $T = 3$; all $\binom{6}{3} = 20$ orderings convey identical evidence about $p$.
+:::
+::::
+
+Walk through how the joint Bernoulli mass takes the Neyman–Fisher factored form:
+
+```derive
+id: "st11-l01-d1"
+steps:
+  - tex: "f_p(x_1,\\dots,x_n) = \\prod_{i=1}^n p^{x_i}(1-p)^{1-x_i}"
+    note: "By independence and identical Bernoulli distributions, multiply the single-trial probabilities."
+  - tex: "= p^{\\sum_{i=1}^n x_i}(1-p)^{n - \\sum_{i=1}^n x_i}"
+    note: "Collect exponents on the common bases $p$ and $1-p$ so the data enters only as a sum."
+  - tex: "= \\hl{p^{T(x)}(1-p)^{n - T(x)}} \\cdot 1, \\qquad T(x) = \\sum_{i=1}^n x_i"
+    note: "Identify $g_p(T(x)) = p^{T(x)}(1-p)^{n-T(x)}$ and the parameter-free factor $h(x) = 1$, proving $T(x)$ is sufficient for $p$."
+```
+
 ## Pitfall
 
-:::pitfall
-Sufficiency is model-dependent. If success probability changes over time, the total generally loses information in the ordering.
+:::pitfall[Forgetting that sufficiency depends on the assumed model]
+Sufficiency is a property of a statistic *relative to a model*, never a model-free guarantee. If the success probability drifts over time or trials are serially correlated, collapsing the sequence into the total count $T$ discards ordering information needed to learn how $p$ changes.
 :::
 
 ## Check
 
 ```quiz
 id: "st11-l01-q2"
-prompt: "Why is the success count sufficient for constant-probability Bernoulli data?"
-explain: "Correct choice: The likelihood depends on the data through the success count."
-choices: ["The likelihood depends on the data through the success count.","All samples have the same probability."]
+prompt: "Why is the total success count a sufficient statistic for $p$ in constant-probability Bernoulli trials?"
+explain: "By the factorization theorem, the likelihood depends on the data solely through the success count, while $h(x)$ is parameter-free."
+choices: ["The likelihood depends on the data only through the success count.","All binary sequences in the sample space have equal probability."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing a moment estimate from 20 Bernoulli trials]
 ```quiz
 id: "st11-l01-q3"
-prompt: "In 20 Bernoulli trials, seven are successes. What is the moment estimate of $p$?"
-explain: "The first empirical moment is $7/20$."
+prompt: "In $20$ independent Bernoulli trials, exactly $7$ successes occur. What is the method-of-moments estimate of $p$?"
+explain: "Equating $\\mathbb{E}[X] = p$ to the first sample moment $\\bar{X}$ yields $\\hat{p} = 7/20 = 0.35$."
 ```
 
 :::hint
-The first empirical moment is $7/20$.
+For a Bernoulli random variable, the first population moment $\mathbb{E}[X]$ equals the parameter $p$ itself.
+:::
+:::hint
+Compute the first empirical moment by dividing the count of successes by the total number of trials.
+:::
+:::solution
+1. We have $T = 7$ successes out of $n = 20$ trials.
+2. The first empirical moment is $m_1 = \bar{X} = \dfrac{7}{20} = 0.35$.
+3. Matching $p = m_1$ gives the moment estimate $\hat{p} = 0.35$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-Moment matching constructs an estimator. Likelihood factorization can establish sufficiency.
+- The method of moments equates population moments $\mathbb{E}_\theta[X^j]$ to empirical moments $n^{-1}\sum X_i^j$ to produce an explicit estimator quickly.
+- By Neyman–Fisher factorization, whenever the joint mass or density splits as $g_\theta(T(x))h(x)$, the statistic $T(X)$ captures all sample information about $\theta$.
+- Sufficiency holds only under the specified model; time drift or dependence across trials can invalidate a simple sum as a sufficient summary.
 :::
 
 ```cards
-- {"id":"st11-l01-c1","q":"What is method of moments?","a":"Estimation by matching population and sample moments."}
-- {"id":"st11-l01-c2","q":"What is sufficient statistic?","a":"A statistic such that, conditional on it, the data distribution is parameter-free under the model."}
-- {"id":"st11-l01-c3","q":"In 20 Bernoulli trials, seven are successes. What is the moment estimate of $p$?","a":"The first empirical moment is $7/20$."}
+- id: "st11-l01-c1"
+  q: "How does the method of moments construct a parameter estimator from sample data?"
+  a: "It equates the first population moments of the model to the corresponding empirical sample moments and solves the system for the unknown parameters."
+- id: "st11-l01-c2"
+  q: "By Neyman–Fisher factorization, if the joint density splits as $g_\\theta(T(x))h(x)$ with $h(x)$ free of $\\theta$, then $T(X)$ is a {{sufficient statistic}}."
+- id: "st11-l01-c3"
+  q: "In $50$ independent Bernoulli trials with $18$ successes, state the sufficient statistic and the moment estimate of $p$."
+  a: "The sufficient statistic is the success count $T = 18$, and the moment estimate is $\\hat{p} = 18/50 = 0.36$."
 ```
 
 @@@ lesson
@@ -203,60 +338,108 @@ requires: ["moments-and-sufficiency"]
 @@@
 @@@ fa
 title: "اطلاعات فیشر و کارایی برآورد"
-summary: "اطلاعات فیشر میزان تغییر امتیاز را می‌سنجد و در مدل منظم، معکوس آن حد پایین واریانس برآوردگر نااریب است."
-objectives: ["اطلاعات فیشر و کران کرامر–رائو را توضیح دهید.","روش را اجرا کنید و فرض‌های آن را بیان کنید."]
+summary: "سنجش تیزبودن لگاریتم درست‌نمایی با اطلاعات فیشر و یافتن کمترین واریانس ممکن برای برآوردگرهای نااریب با کران کرامر–رائو."
+objectives:
+  - "تابع امتیاز و اطلاعات فیشر را در یک مدل منظم تعریف و برای نمونهٔ مستقل هم‌توزیع محاسبه کنی."
+  - "کران کرامر–رائو را به‌دست آوری، کارایی برآوردگر نااریب را بررسی کنی و شرایط اعتبار آن را بشناسی."
 @@@
 
 ## پیش‌بینی
 
-:::predict
+دو پژوهشگر یک پارامتر را با ابزار اندازه‌گیری یکسان برآورد می‌کنند، اما پژوهشگر دوم چهار برابر پژوهشگر اول مشاهدهٔ مستقل و هم‌توزیع جمع‌آوری کرده است. آیا میزان اطلاعاتی که داده دربارهٔ پارامتر فراهم می‌کند ثابت می‌ماند؟
+
+:::predict[چهار برابر کردن حجم نمونه چه اثری بر اطلاعات فیشر دارد؟]
 ```quiz
 id: "st11-l02-p1"
 type: "tf"
 answer: false
 tags: ["fisher-information","cramer-rao-bound"]
 prompt: "با چهار برابر شدن تعداد مشاهدات مستقل هم‌توزیع، اطلاعات فیشر ثابت می‌ماند."
-explain: "در نمونهٔ هم‌توزیع و مستقل، $I_n=nI_1$ است."
+explain: "در نمونهٔ مستقل و هم‌توزیع، اطلاعات فیشر جمع‌پذیر است ($I_n = n I_1$)؛ پس چهار برابر شدن $n$ اطلاعات فیشر را چهار برابر می‌کند."
 ```
 
 :::reveal
-در نمونهٔ هم‌توزیع و مستقل، $I_n=nI_1$ است.
+وقتی مشاهدات مستقل و هم‌توزیع باشند، :term[لگاریتم درست‌نمایی]{id=log-likelihood} کل برابر مجموع لگاریتم درست‌نمایی تک‌تک مشاهدات است. در نتیجه، انحنای مورد انتظار آن و :term[اطلاعات فیشر]{id=fisher-information} نیز به‌صورت خطی با $n$ رشد می‌کنند: هر مشاهدهٔ مستقل سهم یکسانی به تیزتر شدن قلهٔ درست‌نمایی اضافه می‌کند.
 :::
 :::
 
-## تعریف و روش
+## شهود و مفهوم
 
-:::definition
-امتیاز نمونه $U_n(\theta)=\partial_\theta\ell_n(\theta)$ است. در مدل منظم با امکان مشتق‌گیری زیر انتگرال، $\mathbb E[U_n]=0$ و $I_n(\theta)=\mathbb E[U_n^2]=-\mathbb E[\ell_n''(\theta)]$. در نمونهٔ مستقل هم‌توزیع، $I_n=nI_1$. برای برآوردگر نااریبِ $\theta$ و تحت شرایط منظم، $\operatorname{Var}(\hat\theta)\ge 1/I_n(\theta)$. ایدهٔ اثبات این است که مشتق $\mathbb E_\theta[\hat\theta]=\theta$ برابر $\mathbb E_\theta[\hat\theta U_n]=1$ است. نامساوی کوشی–شوارتز روی کوواریانسِ $\hat\theta$ و $U_n$ کران را می‌دهد.
+:::intuition[شهود]
+تصور کن روی منحنی :term[لگاریتم درست‌نمایی]{id=log-likelihood} راه می‌روی. اگر قلهٔ این منحنی بسیار تیز باشد، کوچک‌ترین تغییر در $\theta$ افت شدیدی در درست‌نمایی ایجاد می‌کند و جای پارامتر با دقت بالا مشخص می‌شود؛ اما اگر قله پهن و تخت باشد، مقادیر زیادی از $\theta$ تقریباً به یک اندازه با داده سازگارند. :term[اطلاعات فیشر]{id=fisher-information} دقیقاً میانگین «تیزی» یا انحنای منفی این منحنی را اندازه می‌گیرد. در نمودار زیر، با تغییر انحراف معیار نویز ($\sigma$) ببین چطور نویز کمتر اطلاعات فیشر را در :term[توزیع نرمال]{id=normal-distribution} به‌سرعت بالا می‌برد.
 :::
 
 :::stage
 ```widget plot
 id: "st11-l02-s1"
-fns: ["x/4"]
-x: [1,100]
-y: [0,25]
-caption: "اطلاعات فیشر برای میانگین نرمال با واریانس ۴ خطی با حجم نمونه رشد می‌کند."
-alt: "اطلاعات فیشر برای میانگین نرمال با واریانس ۴ خطی با حجم نمونه رشد می‌کند."
+fns:
+  - { f: "x/(s^2)", label: "اطلاعات فیشر I_n" }
+params: { s: [1, 4, 0.5, 2] }
+x: [1, 100]
+y: [0, 30]
+points: [[25, "25/(s^2)", "n=25"]]
+caption: "اسلایدر انحراف معیار نویز ($s = \\sigma$) را جابه‌جا کن و ببین شیب رشد خطی $I_n(\\mu) = n/\\sigma^2$ با $n$ چطور تغییر می‌کند."
+alt: "نمودار خطی اطلاعات فیشر I_n برابر n تقسیم بر مجذور s بر حسب حجم نمونه n از ۱ تا ۱۰۰ با نقطهٔ مشخص‌شده در n=25 و اسلایدر تنظیم s بین ۱ تا ۴."
 ```
 :::
 
+حسابش را زنده ببین: در مدل $N(\mu, \sigma^2)$ با حجم نمونهٔ $n =$ :num[25]{#n2 min=1 max=200 step=1} و واریانس مشاهدهٔ $\sigma^2 =$ :num[4]{#v2 min=1 max=16 step=1}، اطلاعات فیشر برابر $I_n(\mu) =$ :out{e="n2/v2" digits=2}، :term[کران کرامر–رائو]{id=cramer-rao-bound} برابر :out{e="v2/n2" digits=4} و کمترین خطای معیار ممکن برای برآوردگر نااریب برابر :out{e="sqrt(v2/n2)" digits=3} است.
+
+## تعریف و روش
+
+:::definition[امتیاز، :term[اطلاعات فیشر]{id=fisher-information} و :term[کران کرامر–رائو]{id=cramer-rao-bound}]
+- **تابع امتیاز (:en[score function]):** مشتق لگاریتم درست‌نمایی نسبت به پارامتر است:
+  $$U_n(\theta) = \frac{\partial}{\partial \theta}\ell_n(\theta).$$
+- **اطلاعات فیشر:** در مدل منظم (جایی که مشتق‌گیری زیر علامت انتگرال مجاز باشد)، $\mathbb{E}_\theta[U_n(\theta)] = 0$ است و اطلاعات فیشر برابر واریانس امتیاز یا منفی امید مشتق دوم لگاریتم درست‌نمایی است:
+  $$I_n(\theta) = \mathbb{E}_\theta\!\left[U_n(\theta)^2\right] = -\mathbb{E}_\theta\!\left[\ell_n''(\theta)\right].$$
+  برای نمونهٔ :term[مستقل و هم‌توزیع]{id=iid} (:en[i.i.d.])، جمع‌پذیری برقرار است: $I_n(\theta) = n\,I_1(\theta)$.
+- **کران کرامر–رائو (:en[Cramér–Rao lower bound]):** تحت شرایط منظم، هر برآوردگر نااریبِ $\hat{\theta}$ (یعنی با :term[سوگیری برآوردگر]{id=estimator-bias} صفر، $\mathbb{E}_\theta[\hat{\theta}] = \theta$) واریانسی دست‌کم برابر معکوس اطلاعات فیشر دارد:
+  $$\operatorname{Var}_\theta(\hat{\theta}) \ge \frac{1}{I_n(\theta)}.$$
+  برآوردگر نااریبی که دقیقاً به این کران برسد **کارا** (:en[efficient]) نامیده می‌شود.
+:::
+
+::::depth
+:::level[شهودی]
+اطلاعات فیشر دو چهرهٔ هم‌ارز دارد: اگر شیب لگاریتم درست‌نمایی (امتیاز) از نمونه‌ای به نمونهٔ دیگر حساس باشد (واریانس بالا)، یا قلهٔ لگاریتم درست‌نمایی انحنای تندی داشته باشد، داده پارامتر را محکم‌تر مهار می‌کند و کمترین واریانس ممکن ($1/I_n$) کوچک‌تر می‌شود.
+:::
+:::level[دقیق]
+مشتق‌گیری زیر علامت انتگرال نیازمند آن است که :term[تکیه‌گاه]{id=support} توزیع به $\theta$ وابسته نباشد و شرط‌های تسلط (:en[dominated convergence]) برای جابه‌جایی $\partial_\theta$ و انتگرال برقرار باشند. همچنین اگر برآوردگر دارای سوگیریِ $b(\theta) = \mathbb{E}_\theta[\hat{\theta}] - \theta$ باشد، شکل کلی کران به صورت $\operatorname{Var}_\theta(\hat{\theta}) \ge \dfrac{[1 + b'(\theta)]^2}{I_n(\theta)}$ درمی‌آید؛ بنابراین یک برآوردگر اریب می‌تواند واریانسی کمتر از $1/I_n(\theta)$ داشته باشد.
+:::
+::::
+
+مراحل کلیدی اثبات کران کرامر–رائو را از نامساوی کوشی–شوارتز دنبال کن:
+
+```derive
+id: "st11-l02-d1"
+steps:
+  - tex: "\\mathbb{E}_\\theta[\\hat{\\theta}] = \\int \\hat{\\theta}(x)\\, f_\\theta(x)\\, dx = \\theta"
+    note: "فرض نااریب بودن برآوردگر $\\hat{\\theta}$ برای همهٔ مقادیر $\\theta$."
+  - tex: "\\int \\hat{\\theta}(x)\\, \\frac{\\partial_\\theta f_\\theta(x)}{f_\\theta(x)}\\, f_\\theta(x)\\, dx = 1"
+    note: "از دو طرف نسبت به $\\theta$ زیر انتگرال مشتق می‌گیریم و از $\\partial_\\theta \\log f_\\theta = (\\partial_\\theta f_\\theta)/f_\\theta$ استفاده می‌کنیم."
+  - tex: "\\mathbb{E}_\\theta[\\hat{\\theta}\\, U_n(\\theta)] = 1, \\qquad \\mathbb{E}_\\theta[U_n(\\theta)] = 0"
+    note: "هویت امتیاز نشان می‌دهد کوواریانس میان $\\hat{\\theta}$ و $U_n(\\theta)$ دقیقاً برابر $1$ است."
+  - tex: "1 = \\bigl[\\operatorname{Cov}_\\theta(\\hat{\\theta}, U_n(\\theta))\\bigr]^2 \\le \\operatorname{Var}_\\theta(\\hat{\\theta})\\,\\operatorname{Var}_\\theta(U_n(\\theta))"
+    note: "نامساوی کوشی–شوارتز مربع کوواریانس را به حاصل‌ضرب واریانس‌ها محدود می‌کند."
+  - tex: "\\operatorname{Var}_\\theta(\\hat{\\theta}) \\ge \\hl{\\frac{1}{I_n(\\theta)}}"
+    note: "با جایگذاری $\\operatorname{Var}_\\theta(U_n(\\theta)) = I_n(\\theta)$ و تقسیم بر $I_n(\\theta) > 0$، کران کرامر–رائو به‌دست می‌آید."
+```
+
 ## مثال حل‌شده
 
-::::example
-برای $n=25$ مشاهدهٔ مستقل از $N(\mu,4)$، کران واریانس برآوردگر نااریب $\mu$ را محاسبه کنید.
+::::example[کران کرامر–رائو و کارایی میانگین نمونه در مدل نرمال]
+برای $n = 25$ مشاهدهٔ مستقل و هم‌توزیع از $N(\mu, 4)$، اطلاعات فیشر و کران کرامر–رائو را برای برآوردگر نااریب $\mu$ حساب کن و بررسی کن آیا میانگین نمونه کاراست.
 
 :::solution
-1. مشتق دوم لگاریتم درست‌نمایی هر مشاهده $-1/4$ است.
-2. بنابراین $I_{25}=25/4$ و کران $4/25=0.16$ است.
-3. میانگین نمونه واریانس $0.16$ دارد و به کران می‌رسد.
+1. لگاریتم چگالی هر مشاهده (تا یک ثابت مستقل از $\mu$) برابر $\ell_1(\mu) = -\dfrac{(x - \mu)^2}{8}$ است؛ با دو بار مشتق‌گیری، $\ell_1''(\mu) = -\dfrac{1}{4}$ می‌شود که ثابت است، پس $I_1(\mu) = -\mathbb{E}[\ell_1''(\mu)] = \dfrac{1}{4}$.
+2. به‌علت استقلال و هم‌توزیعی $25$ مشاهده، اطلاعات فیشر کل برابر $I_{25}(\mu) = 25 \times \dfrac{1}{4} = \dfrac{25}{4} = 6.25$ است؛ بنابراین کران کرامر–رائو برابر $\dfrac{1}{I_{25}(\mu)} = \dfrac{4}{25} = 0.16$ خواهد بود.
+3. میانگین نمونه $\bar{X}$ نااریب است و واریانس آن دقیقاً $\operatorname{Var}(\bar{X}) = \dfrac{\sigma^2}{n} = \dfrac{4}{25} = 0.16$ است؛ چون دقیقاً به کران رسیده، هیچ برآوردگر نااریب دیگری نمی‌تواند واریانس کمتری داشته باشد و $\bar{X}$ کاراست.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-وقتی تکیه‌گاه به پارامتر وابسته است، مانند $U(0,\theta)$، هویت امتیاز و کران را بدون بررسی شرایط به کار نبرید.
+:::pitfall[به‌کارگیری کران وقتی تکیه‌گاه به پارامتر وابسته است]
+اگر بازهٔ مقادیر ممکنِ داده به پارامتر وابسته باشد—مانند توزیع یکنواخت $U(0, \theta)$—جابه‌جایی مشتق و انتگرال نقض می‌شود و هویت $\mathbb{E}[U_n] = 0$ و فرمول معمول کران کرامر–رائو اعتبار خود را از دست می‌دهند. در چنین مدل‌هایی حتی برآوردگرهایی با سرعت کاهش واریانس $O(n^{-2})$ (سریع‌تر از $O(n^{-1})$) ممکن است وجود داشته باشند.
 :::
 
 ## سنجش
@@ -266,126 +449,206 @@ id: "st11-l02-q2"
 type: "mcq"
 answer: 1
 tags: ["fisher-information","cramer-rao-bound"]
-prompt: "اگر اطلاعات فیشر دو برابر شود، کران واریانس برآوردگر نااریب چه تغییری می‌کند؟"
-explain: "گزینهٔ درست: نصف می‌شود."
+prompt: "اگر در یک مدل منظم اطلاعات فیشر دو برابر شود، کران پایین واریانس برآوردگر نااریب چه تغییری می‌کند؟"
+explain: "کران کرامر–رائو برابر معکوس اطلاعات فیشر یعنی $1/I_n(\\theta)$ است؛ پس با دو برابر شدن $I_n$، کران نصف می‌شود."
 choices: ["دو برابر می‌شود.","نصف می‌شود."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ کران کرامر–رائو برای حجم نمونهٔ ۱۰۰]
 ```quiz
 id: "st11-l02-q3"
 type: "numeric"
 answer: 0.04
-tags: ["fisher-information","cramer-rao-bound"]
 tol: 0.000001
-prompt: "در همان مدل نرمال با $n=100$، کران کرامر–رائو چیست؟"
-explain: "واریانس هر مشاهده را بر حجم نمونه تقسیم کنید: $4/100$."
+tags: ["fisher-information","cramer-rao-bound"]
+prompt: "در همان مدل نرمال $N(\\mu, 4)$ اگر حجم نمونه به $n = 100$ برسد، کران کرامر–رائو برای واریانس برآوردگر نااریب $\\mu$ چقدر است؟"
+explain: "با $I_{100}(\\mu) = 100/4 = 25$، کران برابر معکوس آن یعنی $4/100 = 0.04$ است."
 ```
 
 :::hint
-واریانس هر مشاهده را بر حجم نمونه تقسیم کنید: $4/100$.
+اطلاعات فیشر یک مشاهدهٔ $N(\mu, 4)$ برابر $I_1(\mu) = 1/\sigma^2 = 1/4$ است و برای $n$ مشاهدهٔ مستقل در $n$ ضرب می‌شود.
+:::
+:::hint
+کران کرامر–رائو معکوس $I_n(\mu)$، یعنی همان $\sigma^2 / n$ است؛ مقدار $\sigma^2 = 4$ را بر $n = 100$ تقسیم کن.
+:::
+:::solution
+1. برای هر مشاهده، $I_1(\mu) = \dfrac{1}{4}$ است، پس برای $n = 100$ داریم $I_{100}(\mu) = \dfrac{100}{4} = 25$.
+2. کران کرامر–رائو برابر معکوس اطلاعات فیشر است: $\dfrac{1}{25} = 0.04$.
+3. مقایسه با مثال: چهار برابر شدن حجم نمونه از $25$ به $100$، کران واریانس را دقیقاً یک‌چهارم کرد (از $0.16$ به $0.04$).
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-اطلاعات فیشر میزان تغییر امتیاز را می‌سنجد و در مدل منظم، معکوس آن حد پایین واریانس برآوردگر نااریب است.
+- اطلاعات فیشر $I_n(\theta) = \mathbb{E}[U_n^2] = -\mathbb{E}[\ell_n''(\theta)]$ تیزی مورد انتظار لگاریتم درست‌نمایی را می‌سنجد و در نمونه‌های مستقل هم‌توزیع خطی با $n$ رشد می‌کند ($I_n = n I_1$).
+- تحت شرایط منظم، معکوس اطلاعات فیشر ($1/I_n(\theta)$) حد پایین واریانس هر برآوردگر نااریب است (کران کرامر–رائو) و معیار سنجش کارایی برآوردگرها به شمار می‌رود.
+- همیشه پیش از استفاده از کران، شرایط منظم‌بودن را وارسی کن؛ مدل‌هایی با تکیه‌گاه وابسته به پارامتر مانند $U(0, \theta)$ بیرون از دامنهٔ این کران قرار می‌گیرند.
 :::
 
 ```cards
-- {"id":"st11-l02-c1","kind":"why","q":"اطلاعات فیشر چیست؟","a":"واریانس امتیاز در مدل منظم."}
-- {"id":"st11-l02-c2","kind":"why","q":"کران کرامر–رائو چیست؟","a":"حد پایین واریانس برآوردگر نااریب تحت شرایط منظم."}
-- {"id":"st11-l02-c3","kind":"apply","q":"در همان مدل نرمال با $n=100$، کران کرامر–رائو چیست؟","a":"واریانس هر مشاهده را بر حجم نمونه تقسیم کنید: $4/100$."}
+- id: "st11-l02-c1"
+  kind: "why"
+  q: "چرا انحنای بیشتر در قلهٔ لگاریتم درست‌نمایی به معنای اطلاعات فیشر بزرگ‌تر و برآورد دقیق‌تر است؟"
+  a: "چون انحنای تند یعنی دور شدن اندک از پارامتر واقعی درست‌نمایی را به‌شدت کاهش می‌دهد، پس داده پارامتر را با واریانس کمتری مهار می‌کند."
+- id: "st11-l02-c2"
+  kind: "cloze"
+  q: "تحت شرایط منظم، واریانس هر برآوردگر نااریب $\\hat{\\theta}$ دست‌کم برابر {{$1/I_n(\\theta)$}} است که به آن کران کرامر–رائو می‌گویند."
+- id: "st11-l02-c3"
+  kind: "apply"
+  q: "اگر $n = 16$ مشاهدهٔ مستقل از $N(\\mu, 9)$ داشته باشیم، اطلاعات فیشر و کران کرامر–رائو برای $\\mu$ چقدرند؟"
+  a: "اطلاعات فیشر برابر $I_{16}(\\mu) = 16/9$ و کران کرامر–رائو برابر $9/16 = 0.5625$ است."
 ```
 
 @@@ en
 title: "Fisher information and estimator efficiency"
-summary: "Fisher information measures score variability. In a regular model its inverse bounds unbiased estimator variance from below."
-objectives: ["Explain fisher information and cramér–rao bound.","Apply the method and state its assumptions."]
+summary: "Measure the sharpness of the log-likelihood with Fisher information and establish the minimum variance of unbiased estimators via the Cramér–Rao bound."
+objectives:
+  - "Define the score function and Fisher information in a regular model and compute them for i.i.d. samples."
+  - "Derive the Cramér–Rao lower bound, check estimator efficiency, and state the regularity conditions required."
 @@@
 
 ## Predict
 
-:::predict
+Two researchers estimate the same parameter with the same measurement device, except the second researcher collects four times as many independent, identically distributed observations. Does the amount of information the sample carries about the parameter stay unchanged?
+
+:::predict[How does quadrupling sample size affect Fisher information?]
 ```quiz
 id: "st11-l02-p1"
 prompt: "Quadrupling the size of an independent identically distributed sample leaves Fisher information unchanged."
-explain: "For independent identically distributed data, $I_n=nI_1$."
+explain: "Fisher information is additive across i.i.d. observations ($I_n = n I_1$), so quadrupling $n$ quadruples $I_n$."
 ```
 
 :::reveal
-For independent identically distributed data, $I_n=nI_1$.
+For independent, identically distributed observations, the total :term[log-likelihood]{id=log-likelihood} is the sum of the individual log-likelihoods. Its expected curvature—:term[Fisher information]{id=fisher-information}—therefore scales linearly with $n$: every new independent record sharpens the likelihood peak by the same increment.
 :::
 :::
 
-## Definition and method
+## Intuition and exploration
 
-:::definition
-The sample score is $U_n(\theta)=\partial_\theta\ell_n(\theta)$. In a regular model where differentiation under the integral is justified, $\mathbb E[U_n]=0$ and $I_n(\theta)=\mathbb E[U_n^2]=-\mathbb E[\ell_n''(\theta)]$. Independent identically distributed observations give $I_n=nI_1$. Under regularity conditions an unbiased estimator of $\theta$ has $\operatorname{Var}(\hat\theta)\ge 1/I_n(\theta)$. Differentiate $\mathbb E_\theta[\hat\theta]=\theta$ to get $\mathbb E_\theta[\hat\theta U_n]=1$. Cauchy–Schwarz applied to their covariance gives the bound.
+:::intuition[Intuition]
+Picture walking over the :term[log-likelihood]{id=log-likelihood} curve. If the peak is sharp, nudging $\theta$ slightly causes a steep drop in likelihood and pins down the parameter tightly; if the peak is broad and flat, many parameter values fit almost equally well. :term[Fisher information]{id=fisher-information} measures that average downward curvature. In the interactive plot for a :term[normal distribution]{id=normal-distribution} below, drag the noise standard deviation $\sigma$ and watch how quieter measurements steepen the growth of Fisher information.
 :::
 
 :::stage
 ```widget plot
 id: "st11-l02-s1"
-caption: "Fisher information for a normal mean with variance 4 increases linearly with sample size."
-alt: "Fisher information for a normal mean with variance 4 increases linearly with sample size."
+fns:
+  - { label: "Fisher information I_n" }
+caption: "Adjust the noise standard deviation ($s = \\sigma$) and see how the linear growth slope of $I_n(\\mu) = n/\\sigma^2$ responds."
+alt: "Linear plot of Fisher information I_n = n / s^2 against sample size n from 1 to 100 with a highlighted point at n=25 and a slider for s between 1 and 4."
 ```
 :::
 
+Explore the numbers live: in $N(\mu, \sigma^2)$ with sample size $n =$ :num[25]{#n2 min=1 max=200 step=1} and observation variance $\sigma^2 =$ :num[4]{#v2 min=1 max=16 step=1}, Fisher information is $I_n(\mu) =$ :out{e="n2/v2" digits=2}, the :term[Cramér–Rao bound]{id=cramer-rao-bound} is :out{e="v2/n2" digits=4}, and the smallest attainable unbiased standard error is :out{e="sqrt(v2/n2)" digits=3}.
+
+## Definition and method
+
+:::definition[Score, :term[Fisher information]{id=fisher-information}, and the :term[Cramér–Rao bound]{id=cramer-rao-bound}]
+- **Score function:** the derivative of the log-likelihood with respect to $\theta$:
+  $$U_n(\theta) = \frac{\partial}{\partial \theta}\ell_n(\theta).$$
+- **Fisher information:** in a regular model where differentiation under the integral sign is valid, $\mathbb{E}_\theta[U_n(\theta)] = 0$, and Fisher information equals both the variance of the score and the negative expected second derivative:
+  $$I_n(\theta) = \mathbb{E}_\theta\!\left[U_n(\theta)^2\right] = -\mathbb{E}_\theta\!\left[\ell_n''(\theta)\right].$$
+  For an :term[i.i.d.]{id=iid} sample, information adds up linearly: $I_n(\theta) = n\,I_1(\theta)$.
+- **Cramér–Rao lower bound:** under regularity conditions, any unbiased estimator $\hat{\theta}$ (zero :term[estimator bias]{id=estimator-bias}, $\mathbb{E}_\theta[\hat{\theta}] = \theta$) satisfies
+  $$\operatorname{Var}_\theta(\hat{\theta}) \ge \frac{1}{I_n(\theta)}.$$
+  An unbiased estimator that achieves this bound is called **efficient**.
+:::
+
+::::depth
+:::level[Intuitive]
+Fisher information has two equivalent faces: higher score variance across repeated samples and sharper average curvature of the log-likelihood both mean the data tightly constrains $\theta$, driving the variance floor $1/I_n$ downward.
+:::
+:::level[Rigorous]
+Differentiating under the integral requires that the :term[support]{id=support} of $f_\theta$ does not depend on $\theta$ and that dominated-convergence conditions justify exchanging $\partial_\theta$ and integration. For a biased estimator with bias $b(\theta) = \mathbb{E}_\theta[\hat{\theta}] - \theta$, the bound generalizes to $\operatorname{Var}_\theta(\hat{\theta}) \ge \dfrac{[1 + b'(\theta)]^2}{I_n(\theta)}$, which is why biased estimators can have variance below $1/I_n(\theta)$.
+:::
+::::
+
+Follow the key steps deriving the Cramér–Rao bound from Cauchy–Schwarz:
+
+```derive
+id: "st11-l02-d1"
+steps:
+  - tex: "\\mathbb{E}_\\theta[\\hat{\\theta}] = \\int \\hat{\\theta}(x)\\, f_\\theta(x)\\, dx = \\theta"
+    note: "Start from the unbiasedness identity holding for every $\\theta$."
+  - tex: "\\int \\hat{\\theta}(x)\\, \\frac{\\partial_\\theta f_\\theta(x)}{f_\\theta(x)}\\, f_\\theta(x)\\, dx = 1"
+    note: "Differentiate both sides under the integral sign and rewrite $\\partial_\\theta f_\\theta = (\\partial_\\theta \\log f_\\theta) f_\\theta$."
+  - tex: "\\mathbb{E}_\\theta[\\hat{\\theta}\\, U_n(\\theta)] = 1, \\qquad \\mathbb{E}_\\theta[U_n(\\theta)] = 0"
+    note: "Since the score has mean zero, the covariance between $\\hat{\\theta}$ and $U_n(\\theta)$ equals $1$."
+  - tex: "1 = \\bigl[\\operatorname{Cov}_\\theta(\\hat{\\theta}, U_n(\\theta))\\bigr]^2 \\le \\operatorname{Var}_\\theta(\\hat{\\theta})\\,\\operatorname{Var}_\\theta(U_n(\\theta))"
+    note: "Apply the Cauchy–Schwarz inequality to the covariance of $\\hat{\\theta}$ and $U_n(\\theta)$."
+  - tex: "\\operatorname{Var}_\\theta(\\hat{\\theta}) \\ge \\hl{\\frac{1}{I_n(\\theta)}}"
+    note: "Substitute $\\operatorname{Var}_\\theta(U_n(\\theta)) = I_n(\\theta)$ and divide by $I_n(\\theta) > 0$."
+```
+
 ## Worked example
 
-::::example
-For $n=25$ independent observations from $N(\mu,4)$, calculate the variance bound for an unbiased estimator of $\mu$.
+::::example[Cramér–Rao bound and efficiency of the sample mean in a normal model]
+For $n = 25$ independent observations from $N(\mu, 4)$, compute Fisher information and the Cramér–Rao variance bound for an unbiased estimator of $\mu$, and check whether the sample mean is efficient.
 
 :::solution
-1. The second derivative of each log likelihood is $-1/4$.
-2. Thus $I_{25}=25/4$ and the bound is $4/25=0.16$.
-3. The sample mean has variance $0.16$ and attains the bound.
+1. Up to an additive constant free of $\mu$, each observation's log-density is $\ell_1(\mu) = -\dfrac{(x - \mu)^2}{8}$. Differentiating twice gives $\ell_1''(\mu) = -\dfrac{1}{4}$, so $I_1(\mu) = -\mathbb{E}[\ell_1''(\mu)] = \dfrac{1}{4}$.
+2. By i.i.d. additivity across $25$ observations, $I_{25}(\mu) = 25 \times \dfrac{1}{4} = \dfrac{25}{4} = 6.25$, yielding the Cramér–Rao bound $\dfrac{1}{I_{25}(\mu)} = \dfrac{4}{25} = 0.16$.
+3. The sample mean $\bar{X}$ is unbiased with exact variance $\operatorname{Var}(\bar{X}) = \dfrac{\sigma^2}{n} = \dfrac{4}{25} = 0.16$. Because it hits the lower bound exactly, no unbiased estimator can achieve smaller variance and $\bar{X}$ is efficient.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-When support depends on the parameter, as in $U(0,\theta)$, check the conditions before using the score identity or bound.
+:::pitfall[Applying the bound when the support depends on the parameter]
+Whenever the range of possible data values moves with $\theta$—as in $U(0, \theta)$—differentiation under the integral fails, breaking both $\mathbb{E}[U_n] = 0$ and the standard Cramér–Rao bound. In such non-regular models, estimators can even achieve variance of order $O(n^{-2})$, beating the regular $O(n^{-1})$ rate.
 :::
 
 ## Check
 
 ```quiz
 id: "st11-l02-q2"
-prompt: "If Fisher information doubles, how does the unbiased variance bound change?"
-explain: "Correct choice: It halves."
+prompt: "In a regular model, if Fisher information doubles, how does the unbiased variance lower bound change?"
+explain: "The Cramér–Rao bound is the reciprocal $1/I_n(\\theta)$, so doubling $I_n$ cuts the lower bound in half."
 choices: ["It doubles.","It halves."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing the Cramér–Rao bound at n = 100]
 ```quiz
 id: "st11-l02-q3"
-prompt: "In the same normal model with $n=100$, what is the Cramér–Rao bound?"
-explain: "Divide the observation variance by the sample size: $4/100$."
+prompt: "In the same $N(\\mu, 4)$ model with $n = 100$ independent observations, what is the Cramér–Rao bound for an unbiased estimator of $\\mu$?"
+explain: "Here $I_{100}(\\mu) = 100/4 = 25$, so the variance bound is $4/100 = 0.04$."
 ```
 
 :::hint
-Divide the observation variance by the sample size: $4/100$.
+One $N(\mu, 4)$ observation contributes $I_1(\mu) = 1/\sigma^2 = 1/4$, and independent observations add linearly.
+:::
+:::hint
+Take the reciprocal of $I_n(\mu)$, which simplifies to $\sigma^2 / n = 4 / 100$.
+:::
+:::solution
+1. With $I_1(\mu) = \dfrac{1}{4}$ and $n = 100$ independent records, $I_{100}(\mu) = \dfrac{100}{4} = 25$.
+2. Inverting Fisher information gives the Cramér–Rao bound $\dfrac{1}{25} = 0.04$.
+3. Quadrupling $n$ from $25$ to $100$ reduces the minimum attainable variance by a factor of four, from $0.16$ to $0.04$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-Fisher information measures score variability. In a regular model its inverse bounds unbiased estimator variance from below.
+- Fisher information $I_n(\theta) = \mathbb{E}[U_n^2] = -\mathbb{E}[\ell_n''(\theta)]$ quantifies the expected sharpness of the log-likelihood and grows linearly with sample size ($I_n = n I_1$) for i.i.d. data.
+- Under regularity conditions, $1/I_n(\theta)$ sets the Cramér–Rao lower bound on the variance of any unbiased estimator, providing a concrete benchmark for efficiency.
+- Always check regularity before invoking the bound: parameter-dependent support such as $U(0, \theta)$ violates differentiation under the integral.
 :::
 
 ```cards
-- {"id":"st11-l02-c1","q":"What is fisher information?","a":"Variance of the score in a regular model."}
-- {"id":"st11-l02-c2","q":"What is cramér–rao bound?","a":"A lower bound on unbiased estimator variance under regularity conditions."}
-- {"id":"st11-l02-c3","q":"In the same normal model with $n=100$, what is the Cramér–Rao bound?","a":"Divide the observation variance by the sample size: $4/100$."}
+- id: "st11-l02-c1"
+  q: "Why does sharper curvature at the log-likelihood peak correspond to larger Fisher information and tighter estimation?"
+  a: "Steep curvature means moving slightly away from the true parameter drops likelihood sharply, allowing the data to pin down the parameter with smaller variance."
+- id: "st11-l02-c2"
+  q: "Under regularity conditions, the variance of any unbiased estimator $\\hat{\\theta}$ is at least {{$1/I_n(\\theta)$}}, known as the Cramér–Rao lower bound."
+- id: "st11-l02-c3"
+  q: "Given $n = 16$ i.i.d. observations from $N(\\mu, 9)$, find Fisher information and the Cramér–Rao bound for $\\mu$."
+  a: "Fisher information is $I_{16}(\\mu) = 16/9$, and the Cramér–Rao bound is $9/16 = 0.5625$."
 ```
 
 @@@ lesson
@@ -399,49 +662,106 @@ requires: ["likelihood","type-errors-and-power","fisher-information-and-efficien
 @@@
 @@@ fa
 title: "آزمون نیمن–پیرسون و نسبت درست‌نمایی"
-summary: "قضیهٔ نیمن–پیرسون برای دو فرض ساده است. در آزمون تودرتو، کالیبراسیون آماره به مدل و شرایط آن بستگی دارد."
-objectives: ["قضیهٔ نیمن–پیرسون و آزمون نسبت درست‌نمایی را توضیح دهید.","روش را اجرا کنید و فرض‌های آن را بیان کنید."]
+summary: "ساخت قوی‌ترین آزمون برای دو فرض ساده با قضیهٔ نیمن–پیرسون و تعمیم آن به مدل‌های تودرتو با آزمون نسبت درست‌نمایی و تقریب ویلکس."
+objectives:
+  - "قضیهٔ نیمن–پیرسون را برای طراحی قوی‌ترین آزمون میان دو فرض ساده به کار ببری و اندازه و توان آن را حساب کنی."
+  - "آمارهٔ نسبت درست‌نمایی $\\Lambda$ و آمارهٔ $-2\\log\\Lambda$ را در مدل‌های تودرتو بسازی و مرز اعتبار تقریب کای‌دو را تشخیص دهی."
 @@@
 
 ## پیش‌بینی
 
-:::predict
+در یک آزمون تودرتو، مدل صفر زیرمجموعهٔ مدل کامل است ($\Theta_0 \subset \Theta$). بیشترین مقدار درست‌نمایی را یک بار فقط روی فضای مقید $\Theta_0$ و یک بار روی کل فضای $\Theta$ حساب می‌کنیم و نسبت اولی به دومی ($\Lambda$) را می‌سازیم. آیا ممکن است این نسبت از $1$ بزرگ‌تر شود؟
+
+:::predict[آیا نسبت درست‌نمایی مقید به کامل ($\Lambda$) می‌تواند بزرگ‌تر از ۱ باشد؟]
 ```quiz
 id: "st11-l03-p1"
 type: "tf"
 answer: false
 tags: ["neyman-pearson","likelihood-ratio-test"]
 prompt: "اگر مجموعهٔ مقید زیرمجموعهٔ فضای کامل باشد، $\\Lambda$ می‌تواند از ۱ بزرگ‌تر باشد."
-explain: "بیشینهٔ مقید نمی‌تواند از بیشینهٔ فضای کامل بیشتر باشد."
+explain: "چون $\\Theta_0 \\subseteq \\Theta$ است، بیشینه روی فضای کوچک‌تر هرگز از بیشینه روی کل فضا فراتر نمی‌رود؛ پس همیشه $0 \\le \\Lambda \\le 1$."
 ```
 
 :::reveal
-بیشینهٔ مقید نمی‌تواند از بیشینهٔ فضای کامل بیشتر باشد.
+اضافه کردن قید به مسئلهٔ بیشینه‌سازی فقط گزینه‌ها را کم می‌کند و هیچ‌گاه بیشینهٔ تابع را بالاتر نمی‌برد. به همین دلیل $\Lambda$ همیشه بین $0$ و $1$ می‌ماند، و وقتی داده با فرض صفر ناسازگار باشد $\Lambda$ به صفر نزدیک می‌شود و آمارهٔ نامنفی $-2\log\Lambda$ بزرگ می‌شود.
 :::
 :::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+وقتی بین :term[فرض صفر]{id=null-hypothesis} و :term[فرض مقابل]{id=alternative-hypothesis} تصمیم می‌گیری، بهترین :term[ناحیه رد]{id=rejection-region} باید آن نتایجی را جدا کند که زیر فرض مقابل بیشترین برتری درست‌نمایی را نسبت به فرض صفر دارند. این دقیقاً پیام :term[قضیهٔ نیمن–پیرسون]{id=neyman-pearson} است. در مدل‌های تودرتوی عمومی‌تر، همین ایده به :term[آزمون نسبت درست‌نمایی]{id=likelihood-ratio-test} تبدیل می‌شود: در نمودار زیر برای $10$ آزمایش برنولی با $k$ موفقیت، منحنی $-2\log\Lambda(p_0)$ در برآورد بیشینه درست‌نمایی ($\hat{p} = k/10$) به صفر می‌رسد و هرچه فرض صفر $p_0$ از $\hat{p}$ دور شود از خط آستانهٔ کای‌دو ($3.84$) عبور می‌کند.
+:::
+
+:::stage
+```widget plot
+id: "st11-l03-s1"
+fns:
+  - { f: "2*(k*log((k/10)/x) + (10-k)*log((1-k/10)/(1-x)))", label: "آمارهٔ -2 log Λ" }
+  - { f: "3.84", label: "آستانهٔ کای‌دو (α = 0.05)" }
+params: { k: [2, 8, 1, 7] }
+x: [0.05, 0.95]
+y: [0, 15]
+points: [["k/10", 0, "k/10"]]
+caption: "شمار موفقیت‌های مشاهده‌شده ($k$) را جابه‌جا کن؛ هر مقدار $p_0$ که منحنی $-2\\log\\Lambda$ در آن بالای خط $3.84$ بیفتد، در سطح $5\\%$ رد می‌شود."
+alt: "منحنی U-شکل آماره -2 log Λ بر حسب p0 در بازه ۰.۰۵ تا ۰.۹۵ با کمینه در (k/10, 0) همراه با خط افقی آستانه کای‌دو در ارتفاع ۳.۸۴ و اسلایدر k."
+```
+:::
+
+با مثال سه آزمایش برنولی بازی کن: برای $H_0: p = p_0 =$ :num[0.2]{#p0 min=0.05 max=0.45 step=0.05} در برابر $H_1: p = p_1 =$ :num[0.6]{#p1 min=0.50 max=0.95 step=0.05} و قاعدهٔ «رد فقط در $T = 3$»، اندازهٔ آزمون $\alpha = p_0^3 =$ :out{e="p0^3" digits=4}، توان آزمون $1 - \beta = p_1^3 =$ :out{e="p1^3" digits=4} و نسبت درست‌نمایی در $T = 3$ برابر :out{e="(p1/p0)^3" digits=2} است.
 
 ## تعریف و روش
 
-:::definition
-برای دو فرض ساده، آزمونِ رد در مقادیر بزرگ $L(\theta_1)/L(\theta_0)$ در اندازهٔ ثابت، بیشترین توان را دارد. در مسائل گسسته ممکن است برای رسیدن دقیق به اندازهٔ هدف به تصادفی‌سازی روی مرز نیاز باشد. برای فرض‌های تودرتو، $\Lambda=\sup_{\Theta_0} L/\sup_{\Theta}L$ و رد در مقادیر بزرگ $-2\log\Lambda$ است. تحت شرایط ویلکس، از جمله پارامتر داخلی و مدل قابل‌شناسایی و منظم، این آماره در نمونهٔ بزرگ تقریباً کای‌دو با درجهٔ آزادی برابر اختلاف ابعاد است.
+:::definition[:term[قضیهٔ نیمن–پیرسون]{id=neyman-pearson} و :term[آزمون نسبت درست‌نمایی]{id=likelihood-ratio-test}]
+- **قضیهٔ نیمن–پیرسون (دو فرض ساده):** برای آزمون $H_0: \theta = \theta_0$ در برابر $H_1: \theta = \theta_1$ با :term[سطح معناداری]{id=significance-level} ثابت $\alpha$، قاعده‌ای که فرض صفر را برای مقادیر بزرگ نسبت درست‌نمایی
+  $$\frac{L(\theta_1)}{L(\theta_0)} > c$$
+  رد می‌کند، بیشترین :term[توان آماری]{id=statistical-power} را در میان همهٔ آزمون‌های هم‌اندازه دارد. در توزیع‌های گسسته ممکن است برای رسیدن *دقیق* به اندازهٔ $\alpha$ به تصادفی‌سازی روی مرز ($L(\theta_1)/L(\theta_0) = c$) نیاز باشد.
+- **آزمون نسبت درست‌نمایی (مدل‌های تودرتو):** برای $H_0: \theta \in \Theta_0 \subset \Theta$ آماره را چنین تعریف می‌کنیم:
+  $$\Lambda = \frac{\sup_{\theta \in \Theta_0} L(\theta)}{\sup_{\theta \in \Theta} L(\theta)} \in [0, 1], \qquad W = -2\log \Lambda \ge 0.$$
+  فرض صفر برای مقادیر کوچک $\Lambda$ (یا بزرگ $W$) رد می‌شود.
+- **قضیهٔ ویلکس (:en[Wilks' theorem]):** تحت شرایط منظم—از جمله قرار داشتن پارامتر واقعی در درونِ فضای پارامتر، قابل‌شناسایی بودن مدل و مشتق‌پذیری منظم—توزیع حدی $W = -2\log\Lambda$ تحت $H_0$ به :term[توزیع کای‌دو]{id=chi-square-distribution} با :term[درجه آزادی]{id=degrees-of-freedom} $r = \dim(\Theta) - \dim(\Theta_0)$ میل می‌کند.
 :::
+
+::::depth
+:::level[شهودی]
+در دو فرض ساده، نیمن–پیرسون بودجهٔ محدودِ خطای نوع اول ($\alpha$) را صرفاً خرج نقاطی از فضای نمونه می‌کند که بیشترین «بازده توان به ازای هر واحد خطای نوع اول» را دارند؛ یعنی نقاطی با بزرگ‌ترین $L(\theta_1)/L(\theta_0)$.
+:::
+:::level[دقیق]
+تقریب کای‌دوی ویلکس در نمونهٔ بزرگ از بسط درجهٔ دوم لگاریتم درست‌نمایی حول برآورد بیشینه درست‌نمایی به‌دست می‌آید، به همین دلیل مستقیماً به اطلاعات فیشر گره خورده است. اگر پارامتر تحت $H_0$ روی **مرز** فضای پارامتر باشد (مثلاً واریانس مؤلفهٔ تصادفی برابر صفر)، قید نامنفی بودن توزیع حدی را به مخلوطی از جرم صفر و کای‌دو (:en[chi-bar-squared]) تبدیل می‌کند، نه یک کای‌دوی ساده.
+:::
+::::
+
+ببین چطور نسبت درست‌نمایی نیمن–پیرسون در مدل برنولی مستقیماً به آستانه‌گذاری روی آمارهٔ کافی $T$ فروکاسته می‌شود:
+
+```derive
+id: "st11-l03-d1"
+steps:
+  - tex: "\\frac{L(p_1)}{L(p_0)} = \\frac{p_1^T(1-p_1)^{n-T}}{p_0^T(1-p_0)^{n-T}}"
+    note: "نسبت درست‌نمایی $n$ آزمایش مستقل برنولی را بر حسب آمارهٔ کافی $T = \\sum_{i=1}^n X_i$ می‌نویسیم."
+  - tex: "= \\left(\\frac{1-p_1}{1-p_0}\\right)^n \\left(\\frac{p_1(1-p_0)}{p_0(1-p_1)}\\right)^T"
+    note: "عوامل وابسته به $T$ را از ضریب ثابت جلو جدا می‌کنیم تا رفتار نسبت نسبت به $T$ آشکار شود."
+  - tex: "\\frac{p_1(1-p_0)}{p_0(1-p_1)} > 1 \\qquad (p_1 > p_0)"
+    note: "چون $p_1 > p_0$ است، نسبت شانس‌ها بزرگ‌تر از یک می‌شود و بنابراین $L(p_1)/L(p_0)$ اکیداً صعودی بر حسب $T$ است."
+  - tex: "\\frac{L(p_1)}{L(p_0)} \\ge c \\iff \\hl{T \\ge k}"
+    note: "پس قوی‌ترین آزمون نیمن–پیرسون به شکل سادهٔ رد فرض صفر برای مقادیر بزرگِ $T$ درمی‌آید."
+```
 
 ## مثال حل‌شده
 
-::::example
-در سه آزمون مستقل برنولی، $H_0:p=0.2$ و $H_1:p=0.6$ را در نظر بگیرید. اندازه و توان قاعدهٔ «رد فقط در سه موفقیت» چقدر است؟
+::::example[محاسبهٔ اندازه و توان آزمون نیمن–پیرسون در سه آزمایش برنولی]
+در سه آزمایش مستقل برنولی، فرض سادهٔ $H_0: p = 0.2$ را در برابر $H_1: p = 0.6$ می‌آزماییم. نشان بده قاعدهٔ «رد فقط در سه موفقیت» از نوع نیمن–پیرسون است و اندازه و توان آن را حساب کن.
 
 :::solution
-1. برای $T$ موفقیت، نسبت برابر $3^T(0.5)^{3-T}$ است و با $T$ افزایش می‌یابد.
-2. اندازه برابر $P_{0.2}(T=3)=0.2^3=0.008$ است.
-3. توان در $p=0.6$ برابر $0.6^3=0.216$ است.
+1. برای $T$ موفقیت در سه آزمایش، نسبت درست‌نمایی برابر $\dfrac{0.6^T 0.4^{3-T}}{0.2^T 0.8^{3-T}} = 3^T (0.5)^{3-T}$ است. با افزایش $T$ از $0$ تا $3$، این نسبت مقادیر $0.125, 0.75, 4.5, 27$ را می‌گیرد و اکیداً صعودی است؛ بنابراین بزرگ‌ترین مقدار نسبت دقیقاً در $T = 3$ رخ می‌دهد.
+2. اندازهٔ آزمون (احتمال رد تحت $H_0$) برابر احتمال سه موفقیت در $p = 0.2$ است: $\alpha = P_{0.2}(T = 3) = 0.2^3 = 0.008$.
+3. توان آزمون (احتمال رد تحت $H_1$) برابر احتمال سه موفقیت در $p = 0.6$ است: $1 - \beta = P_{0.6}(T = 3) = 0.6^3 = 0.216$.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-برای پارامتری روی مرز، مانند مؤلفهٔ واریانسِ صفر، تقریب معمول کای‌دو را بدون کالیبراسیون معتبر فرض نکنید.
+:::pitfall[استفادهٔ کورکورانه از کای‌دوی ویلکس روی مرز یا مدل‌های غیرتودرتو]
+اگر فرض صفر پارامتری را روی مرز فضای پارامتر قرار دهد (مثل آزمایش صفر بودن واریانس یک اثر تصادفی) یا دو مدل واقعاً تودرتو نباشند و یا پارامتری تحت $H_0$ غیرقابل‌شناسایی شود، تقریب استاندارد $\chi^2_r$ معتبر نیست و مقدار $p$ گزارش‌شده می‌تواند به‌شدت گمراه‌کننده باشد.
 :::
 
 ## سنجش
@@ -451,118 +771,204 @@ id: "st11-l03-q2"
 type: "mcq"
 answer: 0
 tags: ["neyman-pearson","likelihood-ratio-test"]
-prompt: "در نسبت درست‌نمایی تودرتو، چه چیزی در مخرج $Lambda$ قرار می‌گیرد؟"
-explain: "گزینهٔ درست: بیشینهٔ درست‌نمایی روی فضای کامل."
+prompt: "در آمارهٔ نسبت درست‌نمایی تودرتو، چه مقداری در مخرج $\\Lambda$ قرار می‌گیرد؟"
+explain: "صورت $\\Lambda$ بیشینهٔ درست‌نمایی تحت قید $H_0$ و مخرج آن بیشینهٔ درست‌نمایی روی کل فضای پارامتر $\\Theta$ است."
 choices: ["بیشینهٔ درست‌نمایی روی فضای کامل.","بیشینهٔ درست‌نمایی روی فضای مقید."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ اندازهٔ آزمون با گسترش ناحیهٔ رد]
 ```quiz
 id: "st11-l03-q3"
 type: "numeric"
 answer: 0.104
-tags: ["neyman-pearson","likelihood-ratio-test"]
 tol: 0.000001
-prompt: "در مثال، اگر قاعده به «رد در دست‌کم دو موفقیت» تغییر کند، اندازه چیست؟"
-explain: "احتمال دو موفقیت $3(0.2)^2(0.8)=0.096$ و احتمال سه موفقیت $0.008$ است."
+tags: ["neyman-pearson","likelihood-ratio-test"]
+prompt: "در مثال سه آزمایش برنولی با $H_0: p = 0.2$، اگر قاعده به «رد در دست‌کم دو موفقیت» تغییر کند، اندازهٔ آزمون چقدر می‌شود؟"
+explain: "تحت $p = 0.2$ داریم $P(T = 2) = 3(0.2)^2(0.8) = 0.096$ و $P(T = 3) = 0.008$، پس اندازه برابر $0.096 + 0.008 = 0.104$ است."
 ```
 
 :::hint
-احتمال دو موفقیت $3(0.2)^2(0.8)=0.096$ و احتمال سه موفقیت $0.008$ است.
+ناحیهٔ رد جدید شامل دو حالت ناسازگار است: دقیقاً دو موفقیت ($T = 2$) و دقیقاً سه موفقیت ($T = 3$).
+:::
+:::hint
+از فرمول دوجمله‌ای برای $n = 3$ و $p = 0.2$ احتمال‌های $P_{0.2}(T = 2) = \binom{3}{2}(0.2)^2(0.8)$ و $P_{0.2}(T = 3) = (0.2)^3$ را حساب کن و با هم جمع بزن.
+:::
+:::solution
+1. ناحیهٔ رد برابر $\{T \ge 2\} = \{T = 2\} \cup \{T = 3\}$ است.
+2. تحت فرض صفر $p = 0.2$، احتمال دو موفقیت برابر $3 \times 0.04 \times 0.8 = 0.096$ و احتمال سه موفقیت برابر $0.2^3 = 0.008$ است.
+3. با جمع این دو احتمال، اندازهٔ آزمون برابر $\alpha = 0.096 + 0.008 = 0.104$ می‌شود.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-قضیهٔ نیمن–پیرسون برای دو فرض ساده است. در آزمون تودرتو، کالیبراسیون آماره به مدل و شرایط آن بستگی دارد.
+- قضیهٔ نیمن–پیرسون نشان می‌دهد برای دو فرض ساده، رد کردن در مقادیر بزرگ نسبت درست‌نمایی $L(\theta_1)/L(\theta_0)$ بیشترین توان ممکن را در اندازهٔ ثابت می‌دهد.
+- در آزمون‌های تودرتو ($\Theta_0 \subset \Theta$)، آمارهٔ نسبت درست‌نمایی $\Lambda = \sup_{\Theta_0} L / \sup_\Theta L$ همیشه در $[0, 1]$ قرار دارد و $-2\log\Lambda$ شواهد علیه فرض صفر را می‌سنجد.
+- تقریب کای‌دوی ویلکس برای $-2\log\Lambda$ مشروط به منظم‌بودن مدل، قابل‌شناسایی‌بودن و قرار داشتن پارامتر در درونِ فضای پارامتر است؛ روی مرز باید از کالیبراسیون ویژه استفاده کرد.
 :::
 
 ```cards
-- {"id":"st11-l03-c1","kind":"why","q":"قضیهٔ نیمن–پیرسون چیست؟","a":"نتیجهٔ بهینگی آزمون نسبت درست‌نمایی برای دو فرض ساده با اندازهٔ ثابت."}
-- {"id":"st11-l03-c2","kind":"why","q":"آزمون نسبت درست‌نمایی چیست؟","a":"آزمونی مبتنی بر مقایسهٔ بیشینهٔ درست‌نمایی تحت قید و در فضای کامل."}
-- {"id":"st11-l03-c3","kind":"apply","q":"در مثال، اگر قاعده به «رد در دست‌کم دو موفقیت» تغییر کند، اندازه چیست؟","a":"احتمال دو موفقیت $3(0.2)^2(0.8)=0.096$ و احتمال سه موفقیت $0.008$ است."}
+- id: "st11-l03-c1"
+  kind: "why"
+  q: "قضیهٔ نیمن–پیرسون چرا آستانه‌گذاری روی نسبت درست‌نمایی را بهینه معرفی می‌کند؟"
+  a: "چون در یک اندازهٔ ثابت، اولویت دادن به مشاهداتی با بیشترین نسبت $L(\\theta_1)/L(\\theta_0)$ بیشترین احتمال رد تحت فرض مقابل (حداکثر توان) را به‌دست می‌آورد."
+- id: "st11-l03-c2"
+  kind: "cloze"
+  q: "تحت شرایط منظم ویلکس برای فرض‌های تودرتو، توزیع حدی آمارهٔ $-2\\log\\Lambda$ زیر فرض صفر به‌صورت تقریبی {{کای‌دو}} با درجهٔ آزادی برابر اختلاف ابعاد است."
+- id: "st11-l03-c3"
+  kind: "apply"
+  q: "در سه آزمایش برنولی با $H_0: p = 0.2$ و $H_1: p = 0.6$، توان قاعدهٔ «رد در دست‌کم دو موفقیت» چقدر است؟"
+  a: "تحت $p = 0.6$ داریم $P(T \\ge 2) = 3(0.6)^2(0.4) + (0.6)^3 = 0.432 + 0.216 = 0.648$."
 ```
 
 @@@ en
 title: "Neyman–Pearson and likelihood-ratio tests"
-summary: "The Neyman–Pearson result concerns two simple hypotheses. Calibration of the nested-model statistic depends on its assumptions."
-objectives: ["Explain neyman–pearson lemma and likelihood-ratio test.","Apply the method and state its assumptions."]
+summary: "Build most powerful tests for two simple hypotheses via the Neyman–Pearson lemma and generalize to nested models using likelihood-ratio statistics and Wilks' theorem."
+objectives:
+  - "Apply the Neyman–Pearson lemma to construct a most powerful test between two simple hypotheses and compute its size and power."
+  - "Form the nested likelihood-ratio statistic $\\Lambda$ and $-2\\log\\Lambda$, and recognize when the chi-square calibration breaks down."
 @@@
 
 ## Predict
 
-:::predict
+In a nested hypothesis test, the null parameter set sits inside the full space ($\Theta_0 \subset \Theta$). You maximize the likelihood once over $\Theta_0$ and once over $\Theta$, then form the ratio $\Lambda$ of the constrained maximum to the unconstrained maximum. Can $\Lambda$ ever exceed $1$?
+
+:::predict[Can the nested likelihood ratio $\Lambda$ exceed 1?]
 ```quiz
 id: "st11-l03-p1"
-prompt: "With a constrained parameter set contained in the full one, $\\Lambda$ can exceed 1."
-explain: "The constrained maximum cannot exceed the full-space maximum."
+prompt: "With a constrained parameter set contained in the full space, the ratio $\\Lambda$ can exceed 1."
+explain: "Because $\\Theta_0 \\subseteq \\Theta$, maximizing over the smaller set can never beat the full-space maximum, so $0 \\le \\Lambda \\le 1$ always."
 ```
 
 :::reveal
-The constrained maximum cannot exceed the full-space maximum.
+Adding a constraint can only narrow the search region; it never lifts the maximum higher. That guarantees $\Lambda \in [0, 1]$, so data contradicting the null drives $\Lambda$ toward $0$ and pushes the nonnegative statistic $-2\log\Lambda$ upward.
 :::
 :::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+When deciding between a :term[null hypothesis]{id=null-hypothesis} and an :term[alternative hypothesis]{id=alternative-hypothesis}, an optimal :term[rejection region]{id=rejection-region} collects the outcomes where the alternative beats the null by the widest likelihood factor—the exact principle of the :term[Neyman–Pearson lemma]{id=neyman-pearson}. For general nested models, this extends to the :term[likelihood-ratio test]{id=likelihood-ratio-test}. In the plot below for $10$ Bernoulli trials with $k$ observed successes, $-2\log\Lambda(p_0)$ hits zero at the MLE $\hat{p} = k/10$ and crosses the $5\%$ chi-square cutoff ($3.84$) once $p_0$ moves far enough from $\hat{p}$.
+:::
+
+:::stage
+```widget plot
+id: "st11-l03-s1"
+fns:
+  - { label: "-2 log Λ(p0)" }
+  - { label: "Chi-square cutoff (α = 0.05)" }
+caption: "Move slider $k$ for observed successes; every null value $p_0$ where $-2\\log\\Lambda$ rises above $3.84$ is rejected at the $5\\%$ level."
+alt: "U-shaped curve of the deviance -2 log Λ against null proportion p0 from 0.05 to 0.95 with minimum at (k/10, 0), a horizontal threshold line at 3.84, and a slider for k."
+```
+:::
+
+Explore the three-trial Bernoulli test live: comparing $H_0: p = p_0 =$ :num[0.2]{#p0 min=0.05 max=0.45 step=0.05} against $H_1: p = p_1 =$ :num[0.6]{#p1 min=0.50 max=0.95 step=0.05} with the rule "reject only when $T = 3$" gives size $\alpha = p_0^3 =$ :out{e="p0^3" digits=4}, power $1 - \beta = p_1^3 =$ :out{e="p1^3" digits=4}, and likelihood ratio $(p_1/p_0)^3 =$ :out{e="(p1/p0)^3" digits=2} at $T = 3$.
 
 ## Definition and method
 
-:::definition
-For two simple hypotheses, rejecting at large $L(\theta_1)/L(\theta_0)$ gives a most powerful test of fixed size. Discrete problems may require boundary randomization to attain the target size exactly. For nested hypotheses, use $\Lambda=\sup_{\Theta_0} L/\sup_\Theta L$ and reject at large $-2\log\Lambda$. Under Wilks' regularity conditions, including an interior parameter and an identifiable regular model, the large-sample null law is approximately chi-square with degrees of freedom given by the dimension difference.
+:::definition[:term[Neyman–Pearson lemma]{id=neyman-pearson} and :term[likelihood-ratio test]{id=likelihood-ratio-test}]
+- **Neyman–Pearson lemma (simple vs. simple):** when testing $H_0: \theta = \theta_0$ against $H_1: \theta = \theta_1$ at fixed :term[significance level]{id=significance-level} $\alpha$, rejecting when
+  $$\frac{L(\theta_1)}{L(\theta_0)} > c$$
+  achieves the highest possible :term[statistical power]{id=statistical-power} among all tests of size at most $\alpha$. In discrete models, attaining an exact target size $\alpha$ may require randomizing on the boundary $L(\theta_1)/L(\theta_0) = c$.
+- **Nested likelihood-ratio test:** for $H_0: \theta \in \Theta_0 \subset \Theta$, define
+  $$\Lambda = \frac{\sup_{\theta \in \Theta_0} L(\theta)}{\sup_{\theta \in \Theta} L(\theta)} \in [0, 1], \qquad W = -2\log \Lambda \ge 0.$$
+  Reject $H_0$ for small $\Lambda$ (equivalently large $W$).
+- **Wilks' theorem:** under regularity conditions—including an interior true parameter, identifiability, and smooth differentiability—the large-sample null law of $W = -2\log\Lambda$ approaches a :term[chi-square distribution]{id=chi-square-distribution} with :term[degrees of freedom]{id=degrees-of-freedom} $r = \dim(\Theta) - \dim(\Theta_0)$.
 :::
+
+::::depth
+:::level[Intuitive]
+For two simple hypotheses, Neyman–Pearson spends your fixed Type I error budget ($\alpha$) exclusively on sample outcomes with the highest power-per-unit-size payoff—those with the largest ratio $L(\theta_1)/L(\theta_0)$.
+:::
+:::level[Rigorous]
+Wilks' chi-square limit follows from a second-order quadratic expansion of the log-likelihood around the MLE, linking it directly to Fisher information. When $H_0$ places a parameter on the **boundary** of $\Theta$ (such as a zero variance component), the nonnegativity constraint truncates the quadratic limit into a chi-bar-squared mixture rather than a standard $\chi^2_r$ law.
+:::
+::::
+
+Watch how the Neyman–Pearson likelihood ratio for i.i.d. Bernoulli trials reduces cleanly to thresholding the sufficient statistic $T$:
+
+```derive
+id: "st11-l03-d1"
+steps:
+  - tex: "\\frac{L(p_1)}{L(p_0)} = \\frac{p_1^T(1-p_1)^{n-T}}{p_0^T(1-p_0)^{n-T}}"
+    note: "Write the likelihood ratio of $n$ independent Bernoulli trials using the sufficient statistic $T = \\sum_{i=1}^n X_i$."
+  - tex: "= \\left(\\frac{1-p_1}{1-p_0}\\right)^n \\left(\\frac{p_1(1-p_0)}{p_0(1-p_1)}\\right)^T"
+    note: "Factor out the constant term so the dependence on $T$ sits in a single exponential factor."
+  - tex: "\\frac{p_1(1-p_0)}{p_0(1-p_1)} > 1 \\qquad (p_1 > p_0)"
+    note: "Whenever $p_1 > p_0$, the odds ratio exceeds $1$, making $L(p_1)/L(p_0)$ strictly increasing in $T$."
+  - tex: "\\frac{L(p_1)}{L(p_0)} \\ge c \\iff \\hl{T \\ge k}"
+    note: "Thus the most powerful Neyman–Pearson rule simplifies to rejecting for large values of $T$."
+```
 
 ## Worked example
 
-::::example
-In three independent Bernoulli trials compare $H_0:p=0.2$ with $H_1:p=0.6$. Find the size and power of rejecting only on three successes.
+::::example[Size and power of a Neyman–Pearson test in three Bernoulli trials]
+In three independent Bernoulli trials, test $H_0: p = 0.2$ against $H_1: p = 0.6$. Show that rejecting only when all three trials succeed is a Neyman–Pearson rule, and compute its size and power.
 
 :::solution
-1. For $T$ successes, the ratio $3^T(0.5)^{3-T}$ increases with $T$.
-2. The size is $P_{0.2}(T=3)=0.2^3=0.008$.
-3. The power at $p=0.6$ is $0.6^3=0.216$.
+1. For $T$ successes, the likelihood ratio is $\dfrac{0.6^T 0.4^{3-T}}{0.2^T 0.8^{3-T}} = 3^T (0.5)^{3-T}$. As $T$ runs over $0, 1, 2, 3$, the ratio takes values $0.125, 0.75, 4.5, 27$, so $T = 3$ uniquely maximizes the ratio.
+2. The size (rejection probability under $H_0$) is $\alpha = P_{0.2}(T = 3) = 0.2^3 = 0.008$.
+3. The power (rejection probability under $H_1$) is $1 - \beta = P_{0.6}(T = 3) = 0.6^3 = 0.216$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-For a boundary parameter such as a zero variance component, the usual chi-square calibration requires separate justification.
+:::pitfall[Trusting Wilks' chi-square limit on boundaries or non-nested models]
+If $H_0$ fixes a parameter on the boundary of the parameter space (like a zero variance component), if parameters lose identifiability under $H_0$, or if the models are not genuinely nested, the standard $\chi^2_r$ calibration fails and its $p$-values can be seriously miscalibrated.
 :::
 
 ## Check
 
 ```quiz
 id: "st11-l03-q2"
-prompt: "In the nested likelihood-ratio statistic, what is the denominator of $\\Lambda$?"
-explain: "Correct choice: The maximal likelihood over the full space."
+prompt: "In the nested likelihood-ratio statistic, what appears in the denominator of $\\Lambda$?"
+explain: "The numerator maximizes likelihood under the null constraint $\\Theta_0$, while the denominator maximizes it over the full parameter space $\\Theta$."
 choices: ["The maximal likelihood over the full space.","The maximal likelihood over the constrained space."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Finding test size after widening the rejection region]
 ```quiz
 id: "st11-l03-q3"
-prompt: "In the example, what is the size when rejecting on at least two successes?"
-explain: "Two successes have probability $3(0.2)^2(0.8)=0.096$ and three have probability $0.008$."
+prompt: "In the three-trial Bernoulli example with $H_0: p = 0.2$, what is the test size when rejecting on at least two successes?"
+explain: "Under $p = 0.2$, $P(T = 2) = 3(0.2)^2(0.8) = 0.096$ and $P(T = 3) = 0.008$, giving total size $0.096 + 0.008 = 0.104$."
 ```
 
 :::hint
-Two successes have probability $3(0.2)^2(0.8)=0.096$ and three have probability $0.008$.
+The widened rejection region consists of two disjoint outcomes: exactly two successes ($T = 2$) and all three successes ($T = 3$).
+:::
+:::hint
+Use the binomial formula with $n = 3$ and $p = 0.2$ to compute $P_{0.2}(T = 2) = \binom{3}{2}(0.2)^2(0.8)$ and add $P_{0.2}(T = 3) = (0.2)^3$.
+:::
+:::solution
+1. The rejection region is $\{T \ge 2\} = \{T = 2\} \cup \{T = 3\}$.
+2. Under $H_0: p = 0.2$, we obtain $P_{0.2}(T = 2) = 3(0.04)(0.8) = 0.096$ and $P_{0.2}(T = 3) = 0.2^3 = 0.008$.
+3. Summing both probabilities yields size $\alpha = 0.096 + 0.008 = 0.104$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-The Neyman–Pearson result concerns two simple hypotheses. Calibration of the nested-model statistic depends on its assumptions.
+- The Neyman–Pearson lemma proves that rejecting at large $L(\theta_1)/L(\theta_0)$ yields a most powerful test for two simple hypotheses at fixed size.
+- For nested hypotheses ($\Theta_0 \subset \Theta$), the ratio $\Lambda = \sup_{\Theta_0} L / \sup_\Theta L$ lies in $[0, 1]$, and $-2\log\Lambda$ grows as evidence builds against $H_0$.
+- Wilks' chi-square approximation for $-2\log\Lambda$ relies on interior parameters, identifiability, and regularity; boundary nulls require dedicated calibration.
 :::
 
 ```cards
-- {"id":"st11-l03-c1","q":"What is neyman–pearson lemma?","a":"Optimality result for likelihood-ratio tests of two simple hypotheses at fixed size."}
-- {"id":"st11-l03-c2","q":"What is likelihood-ratio test?","a":"Test comparing maximized likelihood under a constraint with the full-model maximum."}
-- {"id":"st11-l03-c3","q":"In the example, what is the size when rejecting on at least two successes?","a":"Two successes have probability $3(0.2)^2(0.8)=0.096$ and three have probability $0.008$."}
+- id: "st11-l03-c1"
+  q: "Why does thresholding the likelihood ratio produce an optimal test in the Neyman–Pearson lemma?"
+  a: "For a fixed Type I error budget, selecting outcomes with the largest $L(\\theta_1)/L(\\theta_0)$ packs the maximum possible probability mass under the alternative into the rejection region."
+- id: "st11-l03-c2"
+  q: "Under Wilks' regularity conditions for nested models, the null limiting distribution of $-2\\log\\Lambda$ is approximately {{chi-square}} with degrees of freedom equal to the dimension difference."
+- id: "st11-l03-c3"
+  q: "In three Bernoulli trials testing $H_0: p = 0.2$ vs $H_1: p = 0.6$, what is the power of rejecting on at least two successes?"
+  a: "Under $p = 0.6$, $P(T \\ge 2) = 3(0.6)^2(0.4) + (0.6)^3 = 0.432 + 0.216 = 0.648$."
 ```
 
 @@@ lesson
@@ -576,49 +982,131 @@ requires: ["fisher-information-and-efficiency","confidence-intervals"]
 @@@
 @@@ fa
 title: "روش دلتا و استنباط والد"
-summary: "خطای معیار با قدرمطلق مشتقِ تبدیل مقیاس می‌شود. نزدیکی به مرز و مشتق صفر اعتبار تقریب را محدود می‌کنند."
-objectives: ["روش دلتا و استنباط والد را توضیح دهید.","روش را اجرا کنید و فرض‌های آن را بیان کنید."]
+summary: "انتقال عدم‌قطعیت از یک برآوردگر به تبدیل مشتق‌پذیر آن با خطی‌سازی محلی، ساخت فاصلهٔ والد و شبیه‌سازی اعتبار تقریب."
+objectives:
+  - "خطای معیار تقریبیِ تبدیل $g(\\hat{\\theta})$ را با روش دلتا حساب کنی و فاصلهٔ والد بسازی."
+  - "مرز اعتبار تقریب مرتبهٔ اول را در نقاطی با مشتق صفر یا نزدیک به مرز با شبیه‌سازی بررسی کنی."
 @@@
 
 ## پیش‌بینی
 
-:::predict
+فرض کن برآوردگری حول $\theta = 0$ توزیع نرمال مجانبی دارد و تو می‌خواهی عدم‌قطعیت تابع $g(x) = x^2$ را در همان نقطهٔ صفر با تقریب خطیِ مرتبهٔ اول برآورد کنی. آیا تقریب مرتبهٔ اول در نقطهٔ $\theta = 0$ واریانس حدی مثبتی می‌دهد؟
+
+:::predict[آیا روش دلتای مرتبهٔ اول برای $g(x) = x^2$ در $\theta = 0$ واریانس مثبت می‌دهد؟]
 ```quiz
 id: "st11-l04-p1"
 type: "tf"
 answer: false
 tags: ["delta-method","wald-inference"]
 prompt: "برای $g(x)=x^2$ در $\\theta=0$، تقریب دلتای مرتبهٔ اول واریانس حدی مثبت می‌دهد."
-explain: "در نقطهٔ صفر، $g'(0)=0$ است و حد مرتبهٔ اول تباهیده است."
+explain: "مشتق $g'(x) = 2x$ در $\\theta = 0$ صفر است، پس عامل $[g'(0)]^2 V$ صفر می‌شود و حد مرتبهٔ اول تباهیده است."
 ```
 
 :::reveal
-در نقطهٔ صفر، $g'(0)=0$ است و حد مرتبهٔ اول تباهیده است.
+روش دلتای مرتبهٔ اول، منحنی $g$ را در همسایگی $\theta$ با خط مماس آن جایگزین می‌کند. در نقطهٔ $x = 0$ خط مماس بر سهمی $y = x^2$ کاملاً افقی است ($g'(0) = 0$)؛ بنابراین تقریب خطی هیچ تغییراتی را منتقل نمی‌کند و مجبور می‌شوی به جملهٔ مرتبهٔ دوم تیلور رجوع کنی.
 :::
 :::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+وقتی یک :term[برآوردگر]{id=estimator} $\hat{\theta}$ نزدیک پارامتر $\theta$ نوسان کوچکی دارد، اگر تابع هموار $g$ را روی آن اعمال کنی، در یک بازهٔ باریک حول $\theta$ منحنی $g$ تقریباً شبیه خط مماس خودش با شیب $g'(\theta)$ رفتار می‌کند. این یعنی نوسان افقی $\hat{\theta} - \theta$ هنگام عبور از $g$ با ضریب $|g'(\theta)|$ کشیده یا فشرده می‌شود—همین ایدهٔ هندسی، هستهٔ :term[روش دلتا]{id=delta-method} است. در نمودار زیر، $g(x) = \log x$ و خط مماس آن را در نقطهٔ $a$ ببین و اثر شیب $1/a$ را بر مقیاس :term[خطای استاندارد]{id=standard-error} بررسی کن.
+:::
+
+:::stage
+```widget plot
+id: "st11-l04-s1"
+fns:
+  - { f: "log(x)", label: "تبدیل g(x) = log(x)" }
+  - { f: "log(a) + (x - a)/a", label: "خط مماس در a" }
+params: { a: [10, 80, 5, 40] }
+x: [5, 90]
+y: [1.5, 5]
+points: [["a", "log(a)", "a"]]
+caption: "نقطهٔ تماس $a$ را جابه‌جا کن: در مقادیر کوچک‌تر، شیب خط مماس ($1/a$) تندتر است و خطای معیار لگاریتم بزرگ‌تر می‌شود."
+alt: "نمودار منحنی لگاریتم طبیعی log(x) و خط مماس آن در نقطه (a, log(a)) روی بازه ۵ تا ۹۰ همراه با اسلایدر تنظیم a بین ۱۰ تا ۸۰."
+```
+:::
+
+ماشین‌حساب زندهٔ تبدیل لگاریتمی: اگر برآورد مثبت $\hat{\theta} =$ :num[40]{#est min=5 max=100 step=5} با خطای معیار $\widehat{\mathrm{SE}}(\hat{\theta}) =$ :num[2]{#se min=0.5 max=10 step=0.5} باشد، برآورد روی مقیاس لگاریتم برابر :out{e="log(est)" digits=3}، خطای معیار دلتا برابر :out{e="se/est" digits=4} و بازهٔ ۹۵٪ والد پس از بازگرداندن با تابع نمایی برابر $[$:out{e="exp(log(est) - 1.96*se/est)" digits=2}$,$ :out{e="exp(log(est) + 1.96*se/est)" digits=2}$]$ است.
 
 ## تعریف و روش
 
-:::definition
-اگر $\sqrt n(\hat\theta-\theta)\Rightarrow N(0,V)$ و $g$ در $\theta$ مشتق‌پذیر باشد، بسط مرتبهٔ اول می‌دهد $\sqrt n[g(\hat\theta)-g(\theta)]\Rightarrow N(0,[g'(\theta)]^2V)$. برای تقریب نرمال غیرتباهیده، مشتق و $V$ باید غیرصفر باشند. خطای معیار برآوردی برابر $\lvert g'(\hat\theta)\rvert\widehat{\mathrm{SE}}(\hat\theta)$ است. فاصلهٔ والد از برآوردِ تبدیل‌شده به‌علاوه و منهای چندک نرمال ضربدر این خطا به دست می‌آید.
+:::definition[:term[روش دلتا]{id=delta-method} و :term[استنباط والد]{id=wald-inference}]
+- **روش دلتای مرتبهٔ اول (:en[first-order delta method]):** فرض کن برآوردگر $\hat{\theta}$ دارای توزیع حدی نرمال باشد:
+  $$\sqrt{n}\,(\hat{\theta} - \theta) \xrightarrow{d} N(0, V).$$
+  اگر $g$ در نقطهٔ $\theta$ مشتق‌پذیر باشد، بسط تیلور مرتبهٔ اول $g(\hat{\theta}) \approx g(\theta) + g'(\theta)(\hat{\theta} - \theta)$ نتیجه می‌دهد:
+  $$\sqrt{n}\,\bigl[g(\hat{\theta}) - g(\theta)\bigr] \xrightarrow{d} N\!\left(0,\; [g'(\theta)]^2 V\right).$$
+  برای آنکه این تقریب :term[توزیع نرمال]{id=normal-distribution} غیرتباهیده باشد، هم $V > 0$ و هم $g'(\theta) \ne 0$ لازم‌اند.
+- **خطای معیار و :term[فاصله والد]{id=wald-interval}:** در عمل، :term[خطای استاندارد]{id=standard-error} برآورد تبدیل‌شده را با جایگذاری $\hat{\theta}$ به‌دست می‌آوریم:
+  $$\widehat{\mathrm{SE}}\bigl(g(\hat{\theta})\bigr) = \bigl|g'(\hat{\theta})\bigr|\,\widehat{\mathrm{SE}}(\hat{\theta}),$$
+  و :term[فاصله اطمینان]{id=confidence-interval} تقریبی $(1 - \alpha)$ والد برابر است با
+  $$g(\hat{\theta}) \pm z_{1-\alpha/2}\,\widehat{\mathrm{SE}}\bigl(g(\hat{\theta})\bigr).$$
 :::
 
-## مثال حل‌شده
-
-::::example
-میانگین زمان پاسخ $40$ میلی‌ثانیه با خطای معیار $2$ میلی‌ثانیه است. خطای معیار و فاصلهٔ تقریبی ۹۵٪ را روی مقیاس لگاریتم نسبت به یک میلی‌ثانیه برآورد کنید.
-
-:::solution
-1. برای $g(x)=\log x$ روی مقادیر مثبت، $g'(x)=1/x$.
-2. خطای معیار تبدیل‌شده $2/40=0.05$ است.
-3. فاصله $\log(40)\pm1.96(0.05)$ است. با گرفتن نمای دو کران، تقریباً $[36.27,44.12]$ میلی‌ثانیه به دست می‌آید.
+::::depth
+:::level[شهودی]
+بخش بسیار مفیدی از تبدیل‌ها مثل لگاریتم یا لوجیت این است که بازهٔ والد روی مقیاسِ نامقید ساخته می‌شود و هنگام بازگرداندن به مقیاس اصلی، هرگز از مرز طبیعی پارامتر (مثلاً منفی شدن زمان یا بیرون رفتن احتمال از $[0,1]$) عبور نمی‌کند.
+:::
+:::level[دقیق]
+وقتی $g'(\theta) = 0$ اما $g''(\theta) \ne 0$ باشد، باید سراغ **روش دلتای مرتبهٔ دوم** رفت: $n[g(\hat{\theta}) - g(\theta)] \xrightarrow{d} \frac{1}{2}g''(\theta)V\,\chi^2_1$ که دیگر نرمال نیست و سرعت همگرایی آن $n^{-1}$ است. همچنین برخلاف آزمون نسبت درست‌نمایی، آزمون و فاصلهٔ والد نسبت به تبدیل‌های غیرخطی پارامتر **ناوردا نیستند** (:en[not parameterization-invariant])؛ یعنی انتخاب مقیاس مناسب (مثلاً $\log\theta$ به‌جای $\theta$) در نمونه‌های متوسط تفاوت ملموسی در پوشش واقعی می‌گذارد.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[فاصلهٔ والد روی مقیاس لگاریتم و بازگرداندن به میلی‌ثانیه]
+میانگین زمان پاسخ یک سامانه $40\;\text{ms}$ با خطای معیار $2\;\text{ms}$ برآورد شده است. خطای معیار و فاصلهٔ اطمینان تقریبی ۹۵٪ را روی مقیاس لگاریتم طبیعی (نسبت به $1\;\text{ms}$) حساب کن و سپس دو سر بازه را به مقیاس اصلی برگردان.
+
+:::solution
+1. تبدیل مورد نظر $g(x) = \log x$ برای $x > 0$ است و مشتق آن برابر $g'(x) = \dfrac{1}{x}$ می‌شود (که در $x = 40$ غیرصفر است، پس روش دلتا معتبر است).
+2. با ضرب قدر مطلق مشتق در خطای معیار اصلی، خطای معیار لگاریتمی برابر $\widehat{\mathrm{SE}}(\log\hat{\theta}) = \dfrac{1}{40} \times 2 = 0.05$ به‌دست می‌آید.
+3. فاصلهٔ ۹۵٪ والد روی مقیاس لگاریتم برابر $\log(40) \pm 1.96(0.05) \approx 3.6889 \pm 0.0980 = [3.5909,\, 3.7869]$ است. با اعمال تابع نمایی روی دو کران، بازهٔ نامتقارن و کاملاً مثبت $[e^{3.5909},\, e^{3.7869}] \approx [36.27,\, 44.12]\;\text{ms}$ حاصل می‌شود.
+:::
+::::
+
+کد زیر را اجرا کن تا هم اعداد مثال را دقیق بازتولید کنی، هم دقت روش دلتا را با $20\,000$ شبیه‌سازی مونت‌کارلو بسنجی و شکست تقریب مرتبهٔ اول را در $g(x)=x^2$ در نقطهٔ صفر به چشم ببینی:
+
+```pylab
+id: "st11-l04-py1"
+title: "راستی‌آزمایی روش دلتا، پوشش فاصلهٔ والد و حالت تباهیده در پایتون"
+caption: "مقایسهٔ خطای معیار تحلیلی روش دلتا و پوشش ۹۵٪ بازهٔ والدِ لگاریتمی با شبیه‌سازی مونت‌کارلو، در برابر شکست تقریب در g'(0) = 0."
+timeout: 10
+code: |
+  import math, random, statistics
+
+  theta_hat, se = 40.0, 2.0
+  se_log = se / theta_hat
+  lo_log = math.log(theta_hat) - 1.96 * se_log
+  hi_log = math.log(theta_hat) + 1.96 * se_log
+  print(f"Delta log-SE: {se_log:.4f}")
+  print(f"95% log Wald CI: [{lo_log:.4f}, {hi_log:.4f}]")
+  print(f"Back-transformed CI (ms): [{math.exp(lo_log):.2f}, {math.exp(hi_log):.2f}]")
+
+  rng = random.Random(42)
+  draws = [rng.gauss(theta_hat, se) for _ in range(20000)]
+  log_draws = [math.log(x) for x in draws if x > 0]
+  emp_se = statistics.stdev(log_draws)
+  covered = sum(
+      math.exp(math.log(x) - 1.96 * (se / x)) <= theta_hat <= math.exp(math.log(x) + 1.96 * (se / x))
+      for x in draws if x > 0
+  ) / len(log_draws)
+  print(f"Simulated log-SE: {emp_se:.4f}, 95% CI coverage: {covered:.4f}")
+
+  deg = [rng.gauss(0.0, 0.5) ** 2 for _ in range(20000)]
+  print(f"g(x)=x^2 at theta=0 -> delta SE: 0.0000, simulated SD: {statistics.stdev(deg):.4f}")
+output: |
+  Delta log-SE: 0.0500
+  95% log Wald CI: [3.5909, 3.7869]
+  Back-transformed CI (ms): [36.27, 44.12]
+  Simulated log-SE: 0.0501, 95% CI coverage: 0.9517
+  g(x)=x^2 at theta=0 -> delta SE: 0.0000, simulated SD: 0.3553
+```
+
 ## دام رایج
 
-:::pitfall
-اگر $g'(\theta)=0$، روش مرتبهٔ اول فقط حد تباهیده می‌دهد. خطای معیار صفر به معنای برآورد بی‌خطا نیست.
+:::pitfall[تفسیر صفرشدن خطای معیار دلتا به‌معنای برآورد بی‌خطا]
+وقتی در نقطه‌ای $g'(\theta) = 0$ است، روش دلتای مرتبهٔ اول خطای معیار صفر گزارش می‌کند؛ اما این هرگز به معنای دقیق‌بودنِ برآوردگر نیست، بلکه نشانهٔ از کار افتادن خطی‌سازی مرتبهٔ اول است. در نزدیکی مرزهای فضای پارامتر نیز خمیدگی $g$ شدید می‌شود و فاصلهٔ والد می‌تواند پوشش واقعی بسیار کمتری از سطح اسمی بدهد.
 :::
 
 ## سنجش
@@ -628,116 +1116,239 @@ id: "st11-l04-q2"
 type: "mcq"
 answer: 1
 tags: ["delta-method","wald-inference"]
-prompt: "برای تبدیل خطای معیار به مقیاس جدید، چه عاملی به کار می‌رود؟"
-explain: "گزینهٔ درست: قدر مطلق مشتق تبدیل."
+prompt: "در روش دلتای مرتبهٔ اول، برای انتقال خطای معیار به مقیاس تبدیل‌شدهٔ $g(\\hat{\\theta})$ چه عاملی در $\\widehat{\\mathrm{SE}}(\\hat{\\theta})$ ضرب می‌شود؟"
+explain: "واریانس با $[g'(\\hat{\\theta})]^2$ مقیاس می‌شود، بنابراین ریشهٔ آن یعنی خطای معیار با $|g'(\\hat{\\theta})|$ مقیاس می‌گردد."
 choices: ["مجذور مشتق تبدیل.","قدر مطلق مشتق تبدیل."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ خطای معیار لگاریتمی با روش دلتا]
 ```quiz
 id: "st11-l04-q3"
 type: "numeric"
 answer: 0.08
-tags: ["delta-method","wald-inference"]
 tol: 0.000001
-prompt: "اگر برآورد مثبت $50$ و خطای معیارش $4$ باشد، خطای معیار تقریبیِ لگاریتم چیست؟"
-explain: "مشتق برآوردشده $1/50$ را در $4$ ضرب کنید."
+tags: ["delta-method","wald-inference"]
+prompt: "اگر برآورد یک کمیت مثبت برابر $50$ و خطای معیار آن برابر $4$ باشد، خطای معیار تقریبیِ $\\log(\\hat{\\theta})$ با روش دلتا چقدر است؟"
+explain: "برای $g(x) = \\log x$ داریم $g'(50) = 1/50$؛ پس خطای معیار تبدیل‌شده برابر $4/50 = 0.08$ است."
 ```
 
 :::hint
-مشتق برآوردشده $1/50$ را در $4$ ضرب کنید.
+مشتق تبدیل $g(x) = \log x$ برابر $g'(x) = 1/x$ است و باید آن را در نقطهٔ برآوردشده $\hat{\theta} = 50$ ارزیابی کنی.
+:::
+:::hint
+قدر مطلق مشتق ($1/50$) را در خطای معیار اصلی ($4$) ضرب کن.
+:::
+:::solution
+1. با تعریف $g(x) = \log x$، مشتق در $\hat{\theta} = 50$ برابر $g'(50) = \dfrac{1}{50} = 0.02$ است.
+2. خطای معیار دلتا برابر $\widehat{\mathrm{SE}}(\log\hat{\theta}) = |g'(50)| \times 4 = \dfrac{4}{50} = 0.08$ به‌دست می‌آید.
+3. توجه کن که برای تبدیل لگاریتمی، خطای معیار دلتا همان **خطای معیار نسبی** ($\widehat{\mathrm{SE}}/\hat{\theta} = 8\%$) است.
 :::
 ::::
 
 ## جمع‌بندی
 
+نقشهٔ زیر پیوند چهار ابزار اصلی استنباط آماری ریاضی در فصل ۱۱ را یک‌جا نشان می‌دهد:
+
+```conceptmap
+nodes:
+  - { id: mom, label: "روش گشتاورها" }
+  - { id: suff, label: "آمارهٔ کافی و تجزیه" }
+  - { id: fisher, label: "اطلاعات فیشر" }
+  - { id: crb, label: "کران کرامر–رائو" }
+  - { id: lrt, label: "نیمن–پیرسون و نسبت درست‌نمایی" }
+  - { id: delta, label: "روش دلتا" }
+  - { id: wald, label: "استنباط و فاصلهٔ والد" }
+edges:
+  - [mom, suff]
+  - [suff, fisher]
+  - [fisher, crb]
+  - [suff, lrt]
+  - [fisher, lrt]
+  - [fisher, wald]
+  - [delta, wald]
+```
+
 :::summary
-خطای معیار با قدرمطلق مشتقِ تبدیل مقیاس می‌شود. نزدیکی به مرز و مشتق صفر اعتبار تقریب را محدود می‌کنند.
+- روش دلتای مرتبهٔ اول با جایگزین کردن تبدیل هموار $g$ با خط مماسش، واریانس حدی را در $[g'(\theta)]^2$ و خطای معیار را در $|g'(\hat{\theta})|$ ضرب می‌کند.
+- استنباط والد روی مقیاس تبدیل‌شده (مانند لگاریتم) و بازگرداندن کران‌ها به مقیاس اصلی، بازه‌هایی هم‌خوان با قیدهای طبیعی پارامتر می‌سازد.
+- هنگامی که $g'(\theta) = 0$ یا برآورد نزدیک مرز فضای پارامتر باشد، تقریب مرتبهٔ اول از کار می‌افتد و باید از تقریب مرتبهٔ دوم، نسبت درست‌نمایی یا بازنمونه‌گیری استفاده کرد.
 :::
 
 ```cards
-- {"id":"st11-l04-c1","kind":"why","q":"روش دلتا چیست؟","a":"انتقال توزیع حدی به یک تبدیل مشتق‌پذیر با تقریب تیلور."}
-- {"id":"st11-l04-c2","kind":"why","q":"استنباط والد چیست؟","a":"استنباط بر پایهٔ برآورد، خطای معیار برآوردشده و توزیع مجانبی."}
-- {"id":"st11-l04-c3","kind":"apply","q":"اگر برآورد مثبت $50$ و خطای معیارش $4$ باشد، خطای معیار تقریبیِ لگاریتم چیست؟","a":"مشتق برآوردشده $1/50$ را در $4$ ضرب کنید."}
+- id: "st11-l04-c1"
+  kind: "why"
+  q: "چرا در روش دلتای مرتبهٔ اول، خطای معیار در قدر مطلق مشتق $|g'(\\hat{\\theta})|$ ضرب می‌شود؟"
+  a: "چون خطی‌سازی محلی تیلور انحراف $\\hat{\\theta} - \\theta$ را در شیب $g'(\\theta)$ ضرب می‌کند؛ واریانس در مربع آن و خطای معیار (ریشهٔ واریانس) در قدر مطلق آن مقیاس می‌شود."
+- id: "st11-l04-c2"
+  kind: "cloze"
+  q: "وقتی در نقطهٔ پارامتر واقعی $g'(\\theta) = 0$ باشد، حد نرمال روش دلتای مرتبهٔ اول {{تباهیده}} می‌شود و باید از بسط مرتبهٔ دوم استفاده کرد."
+- id: "st11-l04-c3"
+  kind: "apply"
+  q: "اگر برآورد مثبتی برابر $25$ با خطای معیار $1.5$ باشد، خطای معیار تقریبیِ $\\sqrt{\\hat{\\theta}}$ با روش دلتا چقدر است؟"
+  a: "برای $g(x) = \\sqrt{x}$ داریم $g'(25) = 1/(2\\sqrt{25}) = 0.1$، پس خطای معیار برابر $0.1 \\times 1.5 = 0.15$ است."
 ```
 
 @@@ en
 title: "The delta method and Wald inference"
-summary: "Scale the standard error by the absolute derivative of the transformation. Boundaries and zero derivatives limit the approximation."
-objectives: ["Explain delta method and wald inference.","Apply the method and state its assumptions."]
+summary: "Propagate asymptotic uncertainty through smooth transformations using local linearization, build Wald intervals, and verify approximation limits by simulation."
+objectives:
+  - "Compute approximate standard errors for a smooth transformation $g(\\hat{\\theta})$ using the delta method and construct Wald intervals."
+  - "Diagnose where first-order linearization breaks down—zero derivatives or near-boundary estimates—through analysis and simulation."
 @@@
 
 ## Predict
 
-:::predict
+Suppose an estimator is asymptotically normal around $\theta = 0$, and you want to approximate the uncertainty of $g(x) = x^2$ at zero using first-order linearization. Does the first-order delta method produce a positive limiting variance there?
+
+:::predict[Does the first-order delta method yield a positive variance for $g(x) = x^2$ at $\theta = 0$?]
 ```quiz
 id: "st11-l04-p1"
 prompt: "For $g(x)=x^2$ at $\\theta=0$, the first-order delta method gives a positive limiting variance."
-explain: "At zero, $g'(0)=0$ and the first-order limit is degenerate."
+explain: "Since $g'(x) = 2x$ vanishes at $\\theta = 0$, the first-order variance $[g'(0)]^2 V$ equals zero, producing a degenerate limit."
 ```
 
 :::reveal
-At zero, $g'(0)=0$ and the first-order limit is degenerate.
+The first-order delta method replaces the curve $g$ near $\theta$ with its tangent line. At $x = 0$, the parabola $y = x^2$ has a completely horizontal tangent ($g'(0) = 0$), so a linear approximation transmits zero spread and you must step up to the quadratic Taylor term.
 :::
 :::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+When an :term[estimator]{id=estimator} $\hat{\theta}$ fluctuates in a narrow window around $\theta$, applying a smooth function $g$ behaves locally like multiplying deviations by the tangent slope $g'(\theta)$. Horizontal spread $\hat{\theta} - \theta$ is stretched or compressed vertically by $|g'(\theta)|$—the geometric core of the :term[delta method]{id=delta-method}. In the plot below, drag the tangency point $a$ along $g(x) = \log x$ to see how the slope $1/a$ scales the transformed :term[standard error]{id=standard-error}.
+:::
+
+:::stage
+```widget plot
+id: "st11-l04-s1"
+fns:
+  - { label: "Transform g(x) = log(x)" }
+  - { label: "Tangent line at a" }
+caption: "Slide the contact point $a$ left and right: smaller $a$ yields a steeper tangent slope ($1/a$) and a larger log-scale standard error."
+alt: "Graph of the natural logarithm log(x) and its tangent line at (a, log(a)) over x from 5 to 90, controlled by a slider for a between 10 and 80."
+```
+:::
+
+Test the log-scale calculator live: for a positive estimate $\hat{\theta} =$ :num[40]{#est min=5 max=100 step=5} with standard error $\widehat{\mathrm{SE}}(\hat{\theta}) =$ :num[2]{#se min=0.5 max=10 step=0.5}, the log estimate is :out{e="log(est)" digits=3}, the delta-method log SE is :out{e="se/est" digits=4}, and exponentiating the 95% Wald bounds yields $[$:out{e="exp(log(est) - 1.96*se/est)" digits=2}$,$ :out{e="exp(log(est) + 1.96*se/est)" digits=2}$]$.
 
 ## Definition and method
 
-:::definition
-If $\sqrt n(\hat\theta-\theta)\Rightarrow N(0,V)$ and $g$ is differentiable at $\theta$, first-order expansion gives $\sqrt n[g(\hat\theta)-g(\theta)]\Rightarrow N(0,[g'(\theta)]^2V)$. A nondegenerate normal approximation requires nonzero derivative and $V$. Estimate the transformed standard error by $\lvert g'(\hat\theta)\rvert\widehat{\mathrm{SE}}(\hat\theta)$. A Wald interval adds and subtracts the normal quantile times this standard error from the transformed estimate.
+:::definition[:term[Delta method]{id=delta-method} and :term[Wald inference]{id=wald-inference}]
+- **First-order delta method:** suppose an estimator satisfies
+  $$\sqrt{n}\,(\hat{\theta} - \theta) \xrightarrow{d} N(0, V).$$
+  If $g$ is differentiable at $\theta$, first-order Taylor expansion $g(\hat{\theta}) \approx g(\theta) + g'(\theta)(\hat{\theta} - \theta)$ yields
+  $$\sqrt{n}\,\bigl[g(\hat{\theta}) - g(\theta)\bigr] \xrightarrow{d} N\!\left(0,\; [g'(\theta)]^2 V\right).$$
+  A nondegenerate :term[normal distribution]{id=normal-distribution} limit requires both $V > 0$ and $g'(\theta) \ne 0$.
+- **Transformed standard error and :term[Wald interval]{id=wald-interval}:** plugging $\hat{\theta}$ into the derivative estimates the :term[standard error]{id=standard-error} on the transformed scale as
+  $$\widehat{\mathrm{SE}}\bigl(g(\hat{\theta})\bigr) = \bigl|g'(\hat{\theta})\bigr|\,\widehat{\mathrm{SE}}(\hat{\theta}),$$
+  giving the approximate $(1 - \alpha)$ Wald :term[confidence interval]{id=confidence-interval}
+  $$g(\hat{\theta}) \pm z_{1-\alpha/2}\,\widehat{\mathrm{SE}}\bigl(g(\hat{\theta})\bigr).$$
 :::
 
-## Worked example
-
-::::example
-Mean response time is 40 ms with standard error 2 ms. Estimate the standard error and approximate 95% interval on the log scale relative to one millisecond.
-
-:::solution
-1. For $g(x)=\log x$ on positive values, $g'(x)=1/x$.
-2. The transformed standard error is $2/40=0.05$.
-3. The interval is $\log(40)\pm1.96(0.05)$. Exponentiating gives approximately $[36.27,44.12]$ ms.
+::::depth
+:::level[Intuitive]
+Working on an unconstrained scale such as the logarithm or logit keeps Wald endpoints from crossing natural boundaries (negative times or probabilities outside $[0, 1]$) once you transform the endpoints back.
+:::
+:::level[Rigorous]
+When $g'(\theta) = 0$ while $g''(\theta) \ne 0$, the **second-order delta method** applies: $n[g(\hat{\theta}) - g(\theta)] \xrightarrow{d} \frac{1}{2}g''(\theta)V\,\chi^2_1$, which is non-normal and converges at rate $n^{-1}$. Unlike likelihood-ratio inference, Wald tests and intervals are **not parameterization-invariant**, so choosing a variance-stabilizing or unconstrained scale can meaningfully improve finite-sample coverage.
 :::
 ::::
 
+## Worked example
+
+::::example[Log-scale Wald interval back-transformed to milliseconds]
+Mean response time is estimated as $40\;\text{ms}$ with standard error $2\;\text{ms}$. Estimate the standard error and approximate 95% Wald interval on the natural log scale (relative to $1\;\text{ms}$), then map both endpoints back to milliseconds.
+
+:::solution
+1. Set $g(x) = \log x$ for $x > 0$, whose derivative $g'(x) = \dfrac{1}{x}$ is nonzero at $x = 40$, justifying first-order linearization.
+2. Multiply the absolute derivative by the original standard error: $\widehat{\mathrm{SE}}(\log\hat{\theta}) = \dfrac{1}{40} \times 2 = 0.05$.
+3. On the log scale, the 95% Wald interval is $\log(40) \pm 1.96(0.05) \approx 3.6889 \pm 0.0980 = [3.5909,\, 3.7869]$. Exponentiating both endpoints gives the strictly positive asymmetric interval $[e^{3.5909},\, e^{3.7869}] \approx [36.27,\, 44.12]\;\text{ms}$.
+:::
+::::
+
+Run the Python lab below to reproduce the worked example, compare the analytical delta SE and 95% Wald coverage against $20\,000$ Monte Carlo draws, and observe the degenerate failure when $g'(0) = 0$:
+
+```pylab
+id: "st11-l04-py1"
+title: "Verify delta-method SE, Wald coverage, and the degenerate case in Python"
+caption: "Compares analytical log-scale delta SE and 95% Wald coverage against Monte Carlo draws, alongside the breakdown at g'(0) = 0."
+```
+
 ## Pitfall
 
-:::pitfall
-If $g'(\theta)=0$, the first-order method gives a degenerate limit. A zero first-order standard error does not imply exact estimation.
+:::pitfall[Mistaking a zero first-order standard error for exact estimation]
+When $g'(\theta) = 0$, the first-order delta formula reports a standard error of zero; that signals linearization breakdown rather than noiseless estimation. Likewise, close to parameter boundaries the curvature of $g$ grows sharp and naive Wald intervals can suffer severe undercoverage.
 :::
 
 ## Check
 
 ```quiz
 id: "st11-l04-q2"
-prompt: "Which factor scales the standard error to the transformed scale?"
-explain: "Correct choice: The absolute derivative of the transformation."
+prompt: "In the first-order delta method, which factor multiplies $\\widehat{\\mathrm{SE}}(\\hat{\\theta})$ to obtain the transformed standard error?"
+explain: "Variance scales by $[g'(\\hat{\\theta})]^2$, so its square root—the standard error—scales by $|g'(\\hat{\\theta})|$."
 choices: ["The squared derivative of the transformation.","The absolute derivative of the transformation."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing a log-scale standard error with the delta method]
 ```quiz
 id: "st11-l04-q3"
-prompt: "If a positive estimate is 50 with standard error 4, what is the approximate log-scale standard error?"
-explain: "Multiply the estimated derivative $1/50$ by 4."
+prompt: "If a positive estimate is $50$ with standard error $4$, what is the approximate delta-method standard error of $\\log(\\hat{\\theta})$?"
+explain: "For $g(x) = \\log x$, $g'(50) = 1/50$, so the transformed standard error is $4/50 = 0.08$."
 ```
 
 :::hint
-Multiply the estimated derivative $1/50$ by 4.
+Differentiate $g(x) = \log x$ to get $g'(x) = 1/x$ and evaluate it at the estimate $\hat{\theta} = 50$.
+:::
+:::hint
+Multiply the absolute derivative ($1/50$) by the original standard error ($4$).
+:::
+:::solution
+1. With $g(x) = \log x$, the derivative at $\hat{\theta} = 50$ is $g'(50) = \dfrac{1}{50} = 0.02$.
+2. Applying the delta formula gives $\widehat{\mathrm{SE}}(\log\hat{\theta}) = |g'(50)| \times 4 = \dfrac{4}{50} = 0.08$.
+3. Notice that for the natural logarithm, the delta standard error equals the **relative standard error** ($\widehat{\mathrm{SE}}/\hat{\theta} = 8\%$).
 :::
 ::::
 
 ## Summary
 
+The map below ties together the four core pillars of mathematical statistical inference in Chapter 11:
+
+```conceptmap
+nodes:
+  - { id: mom, label: "Method of moments" }
+  - { id: suff, label: "Sufficiency & factorization" }
+  - { id: fisher, label: "Fisher information" }
+  - { id: crb, label: "Cramér–Rao bound" }
+  - { id: lrt, label: "Neyman–Pearson & LRT" }
+  - { id: delta, label: "Delta method" }
+  - { id: wald, label: "Wald inference & intervals" }
+edges:
+  - [mom, suff]
+  - [suff, fisher]
+  - [fisher, crb]
+  - [suff, lrt]
+  - [fisher, lrt]
+  - [fisher, wald]
+  - [delta, wald]
+```
+
 :::summary
-Scale the standard error by the absolute derivative of the transformation. Boundaries and zero derivatives limit the approximation.
+- The first-order delta method linearizes a smooth transform $g$ via its tangent line, scaling asymptotic variance by $[g'(\theta)]^2$ and standard errors by $|g'(\hat{\theta})|$.
+- Building a Wald interval on an unconstrained scale (such as the log scale) and mapping endpoints back preserves natural parameter bounds.
+- Whenever $g'(\theta) = 0$ or estimates sit close to boundaries, first-order linearization fails and calls for second-order asymptotics, likelihood-ratio intervals, or resampling.
 :::
 
 ```cards
-- {"id":"st11-l04-c1","q":"What is delta method?","a":"Propagation of a limiting distribution through a differentiable transform using Taylor approximation."}
-- {"id":"st11-l04-c2","q":"What is wald inference?","a":"Inference using an estimate, estimated standard error and asymptotic distribution."}
-- {"id":"st11-l04-c3","q":"If a positive estimate is 50 with standard error 4, what is the approximate log-scale standard error?","a":"Multiply the estimated derivative $1/50$ by 4."}
+- id: "st11-l04-c1"
+  q: "Why does the first-order delta method multiply the standard error by $|g'(\\hat{\\theta})|$?"
+  a: "Local Taylor linearization multiplies deviations $\\hat{\\theta} - \\theta$ by $g'(\\theta)$, scaling variance by $[g'(\\theta)]^2$ and standard error (its square root) by $|g'(\\theta)|$."
+- id: "st11-l04-c2"
+  q: "When $g'(\\theta) = 0$ at the true parameter, the first-order delta-method normal limit becomes {{degenerate}}, requiring a second-order expansion."
+- id: "st11-l04-c3"
+  q: "Given a positive estimate of $25$ with standard error $1.5$, find the delta-method standard error of $\\sqrt{\\hat{\\theta}}$."
+  a: "For $g(x) = \\sqrt{x}$, $g'(25) = 1/(2\\sqrt{25}) = 0.1$, giving a transformed standard error of $0.1 \\times 1.5 = 0.15$."
 ```

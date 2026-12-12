@@ -18,4 +18,6 @@ Prerequisite: [Statistics and Probability](../../../courses/statistics-and-proba
 
 - Chapter 4: eight bilingual lessons. [LMD](chapters/04-mutual-information-and-inequalities.lmd) · [Review](review/CH04.md) · [Lab](labs/CH04-MI.py) · [Guide](labs/CH04-MI.md).
 
-29 lessons in 4/6 planned chapters, draft authored. Next: source-codes-and-unique-decodability. Independent review, browser QA, native lab integration and publication pending.
+- Chapter 5: ten bilingual draft lessons. [LMD](chapters/05-coding-and-channels.lmd) · [Review](review/2026-12-09-ch05-completion.md) · [Persian exam](assessments/ch05-exam-fa.md) · [English exam](assessments/ch05-exam-en.md) · [Key](assessments/ch05-exam-key.md).
+
+39 lessons in five of six planned chapters are authored as drafts. The eight public Chapter 5 lessons are maintained separately under courses/information-theory; this workspace does not overwrite that release. Independent scientific review, browser QA and publication of the remaining material are pending.
