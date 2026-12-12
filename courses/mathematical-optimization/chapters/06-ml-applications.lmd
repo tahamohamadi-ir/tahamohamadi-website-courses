@@ -1,0 +1,2837 @@
+@@@ bundle
+version: 2
+course: "mathematical-optimization"
+@@@
+@@@ chapter
+slug: "ch6"
+position: 6
+source_ref: "scikit-learn Linear Models, SVM, common pitfalls and nested CV; Deep Learning ch8; original cumulative assessment"
+@@@
+@@@ fa
+title: "کاربرد در یادگیری ماشین"
+summary: "ریسک تجربی و جمعیت، رگرسیون ریج و لاسو، لجستیک، SVM، شبکه‌های عصبی، ارزیابی بدون نشت و آزمون جامع."
+@@@
+@@@ en
+title: "ML applications"
+summary: "Empirical and population risk, ridge and lasso regression, logistic regression, SVM, neural networks, leakage-free evaluation, and cumulative assessment."
+@@@
+@@@ lesson
+slug: "empirical-risk-minimization-and-regularization"
+chapter: "ch6"
+minutes: 55
+source_ref: "scikit-learn User Guide §1.1.1–1.1.5, linear models; Goodfellow, Bengio, Courville, Deep Learning ch8; scikit-learn Common pitfalls, preprocessing and leakage"
+concepts: ["empirical-risk","population-risk","regularization","generalization-gap"]
+requires: ["stochastic-and-proximal-optimization-laboratory"]
+@@@
+@@@ fa
+title: "کمینه‌سازی ریسک تجربی و منظم‌سازی"
+summary: "چرا کمترین زیان آموزشی الزاماً به بهترین پیش‌بینی روی داده‌های جدید منجر نمی‌شود؟"
+objectives: ["ریسک تجربی و ریسک جمعیت را از هم تفکیک کن.","اثر مقیاس‌بندی تابع زیان بر ضریب منظم‌سازی را تطبیق بده.","شکاف بهینه‌سازی را از شکاف تعمیم جدا کن."]
+@@@
+در یادگیری ماشین، هر مدل را روی یک مجموعه داده محدود آموزش می‌دهی، اما هدف واقعی تو عملکرد خوب روی داده‌های آینده است. چرا رسیدن به کمترین زیان آموزشی الزاماً بهترین پیش‌بینی روی داده جدید را تضمین نمی‌کند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch6-l01-p1"
+type: "tf"
+answer: false
+prompt: "کمینه کردن تابع هدف آموزشی، کمینه شدن ریسک جمعیت را تضمین می‌کند."
+explain: "داده آموزشی تنها یک نمونه متناهی از توزیع اصلی است؛ مدل می‌تواند به نویز همین نمونه برازش شود و روی داده‌های جدید خطای بیشتری بدهد."
+```
+
+:::reveal
+نمونه آموزشی با کل توزیع جمعیت یکسان نیست. حتی اگر بهینه‌ساز به کمینه دقیق روی داده آموزش برسد، پارامتر یادگرفته‌شده به همان نمونه وابسته است و می‌تواند دچار بیش‌برازش شود.
+:::
+::::
+
+## شهود و بررسی
+
+در نمودار زیر می‌توانی ضریب جریمه $\lambda$ را تغییر دهی و ببینی که چگونه نقطه بهینه تابع هدف جریمه‌دار نسبت به کمینه بدون جریمه به سمت صفر کشیده می‌شود. توجه کن که منحنی واقعی ریسک جمعیت در عمل در دسترس نیست و فقط می‌توان آن را با داده مستقل برآورد کرد.
+
+:::stage
+```widget plot
+id: "opt-ch6-l01-s1"
+fns: ["0.5*(x-2)^2+2","0.5*(x-2)^2+2+k*x^2/2"]
+x: [-1,4]
+y: [0,14]
+params: {"k":[0,3,0.25,1]}
+points: [["2/(1+k)","0.5*(2/(1+k)-2)^2+2+k*(2/(1+k))^2/2","Optimum"]]
+caption: "مقایسه ریسک تجربی بدون جریمه و تابع هدف جریمه‌دار بر حسب پارامتر $w$ با تغییر ضریب $\\lambda$."
+alt: "دو سهمی برای ریسک تجربی و هدف جریمه‌دار؛ با افزایش k نقطه کمینه از ۲ به سمت صفر جابه‌جا می‌شود."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای داده‌های $(x_i, y_i)$، مدل $h_w$ و تابع زیان $\ell$، :term[ریسک تجربی]{id=empirical-risk} برابر $\hat{R}(w) = \frac{1}{n}\sum_{i=1}^n \ell(h_w(x_i), y_i)$ و :term[ریسک جمعیت]{id=population-risk} برابر $R(w) = \mathbb{E}_{(X,Y)}[\ell(h_w(X), Y)]$ است. برای یک $w$ ثابت و نمونه‌های هم‌توزیع با امید متناهی، $\mathbb{E}[\hat{R}(w)] = R(w)$ برقرار است؛ اما وقتی $w$ از روی همین داده آموزش می‌بیند، به داده وابسته می‌شود و این برابری دیگر خودکار برقرار نیست.
+
+تابع هدف آموزشی با :term[منظم‌سازی]{id=regularization} به‌صورت $F(w) = \hat{R}(w) + \lambda r(w)$ با $\lambda \ge 0$ تعریف می‌شود. باید :term[شکاف بهینه‌سازی]{id=objective-gap} یعنی $F(w) - \inf F$ را از :term[شکاف تعمیم]{id=generalization-gap} یعنی $R(w) - \hat{R}(w)$ جدا نگه داری. روی داده‌های مستقل آزمون، میانگین زیان یک مدل تثبیت‌شده برآوردی از ریسک تحت همان توزیع است. همچنین زیان آموزشی، معیار ارزیابی و هزینه عملی می‌توانند متفاوت باشند. در رگرسیون، خطای مربعی به نقاط پرت حساس است، در حالی که زیان قدر مطلق باقیمانده هدف دیگری می‌سازد و نباید آن را با جریمه $L_1$ روی پارامترها اشتباه بگیری. مقیاس $\lambda$ نیز به مقیاس زیان وابسته است: ضرب کل $F$ در $c > 0$ جواب بهینه را حفظ می‌کند، اما ضرب کردن تنها بخش زیان، توازن بین زیان و جریمه را به هم می‌زند.
+:::
+
+## مثال حل‌شده
+
+::::example
+مدل ثابت $h_w(x) = w$ را با دو مشاهده $y_1 = 0$ و $y_2 = 4$، زیان نصف مربع و جریمه $\frac{\lambda}{2} w^2$ در نظر بگیر.
+
+:::solution
+1. ریسک تجربی برابر است با:
+   $$\hat{R}(w) = \frac{1}{2}\left[\frac{1}{2}w^2 + \frac{1}{2}(w-4)^2\right] = \frac{1}{2}(w-2)^2 + 2$$
+2. برای $\lambda = 1$، تابع هدف $F(w) = \frac{1}{2}(w-2)^2 + 2 + \frac{1}{2}w^2$ است که مشتق آن برابر $2w - 2$ می‌شود. از صفر کردن مشتق، جواب بهینه $w^* = 1$ به دست می‌آید (در حالی که بدون جریمه $w = 2$ بود).
+3. در $w = 1$، ریسک آموزشی برابر $2.5$، مقدار جریمه برابر $0.5$ و کل تابع هدف برابر $3$ است. اگر یک نمونه آزمون $y_{\text{test}} = 3$ داشته باشیم، زیان آن برابر $\frac{1}{2}(1-3)^2 = 2$ می‌شود؛ البته یک نمونه آزمون تنها یک مشاهده است و برابر دقیق ریسک جمعیت نیست.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+زیان آموزشی بسیار پایین را هرگز گواه تعمیم خوب ندان. کیفیت بهینه‌سازی (رسیدن به کمینه $F$) و طراحی ارزیابی (سنجش $R$ روی داده مستقل) دو مسئله کاملاً جدا هستند.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch6-l01-q1"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "در مثال مدل ثابت با دو مشاهده $0$ و $4$، مقدار بهینه $w$ به ازای $\\lambda = 1$ چقدر است؟"
+explain: "از صفر کردن مشتق $(1 + \\lambda)w - 2 = 0$ داریم $w^* = \\frac{2}{1 + \\lambda}$؛ برای $\\lambda = 1$ نتیجه برابر $1$ می‌شود."
+```
+
+```quiz
+id: "opt-ch6-l01-q2"
+type: "numeric"
+answer: 3
+tol: 0.000001
+prompt: "مقدار تابع هدف جریمه‌دار $F(1)$ به ازای $\\lambda = 1$ در همان مثال چقدر است؟"
+explain: "در $w = 1$، ریسک تجربی برابر $2.5$ و جمله جریمه برابر $0.5$ است، پس $F(1) = 2.5 + 0.5 = 3$."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch6-l01-q3"
+type: "numeric"
+answer: 0.5
+tol: 0.000001
+prompt: "اگر ضریب منظم‌سازی را به $\\lambda = 3$ افزایش دهی، مقدار بهینه $w$ در مثال مدل ثابت چقدر می‌شود؟"
+explain: "با قرار دادن $\\lambda = 3$ در رابطه $w^* = \\frac{2}{1 + \\lambda}$، مقدار بهینه برابر $\\frac{2}{4} = 0.5$ به دست می‌آید."
+```
+
+:::hint
+مشتق تابع هدف نسبت به $w$ برابر $F'(w) = (1 + \lambda)w - 2$ است.
+:::
+
+:::hint
+مشتق را برابر صفر قرار بده و $\lambda = 3$ را جایگذاری کن.
+:::
+
+:::solution
+از $(1 + 3)w - 2 = 0$ نتیجه می‌گیریم $4w = 2$ و در نتیجه $w^* = 0.5$.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- ریسک تجربی میانگین زیان روی داده آموزش است، اما ریسک جمعیت امید زیان روی توزیع واقعی و نامعلوم داده است.
+- شکاف بهینه‌سازی فاصله تا کمینه تابع هدف آموزشی را می‌سنجد و با شکاف تعمیم تفاوت دارد.
+- ضریب منظم‌سازی $\lambda$ همواره نسبت به مقیاس تابع زیان معنا پیدا می‌کند.
+:::
+
+```cards
+- id: opt-ch6-l01-c1
+  kind: why
+  q: "چرا کمینه کردن دقیق تابع هدف آموزشی، کمینه شدن ریسک جمعیت را تضمین نمی‌کند؟"
+  a: "زیرا پارامتر $w$ به نمونه متناهی آموزش وابسته است و ممکن است به جای یادگیری الگوی توزیع جمعیت، به نویز نمونه برازش شود."
+- id: opt-ch6-l01-c2
+  kind: apply
+  q: "برای ریسک تجربی $\\frac{1}{2}(w-2)^2 + 2$ و جریمه $\\frac{\\lambda}{2}w^2$، فرمول بسته $w^*$ چیست؟"
+  a: "با صفر کردن مشتق $(1+\\lambda)w - 2 = 0$، داریم $w^* = \\frac{2}{1+\\lambda}$."
+- id: opt-ch6-l01-c3
+  kind: apply
+  q: "اگر فقط جمله زیان در عدد $c > 0$ ضرب شود اما جریمه تغییر نکند، چه اتفاقی برای تعادل مدل می‌افتد؟"
+  a: "اثر نسبی منظم‌سازی $c$ برابر ضعیف‌تر می‌شود؛ برای حفظ جواب قبلی باید $\\lambda$ را نیز در $c$ ضرب کنی."
+```
+
+## منابع و ادامه
+
+- [scikit-learn User Guide §1.1.1–1.1.5, linear models](https://scikit-learn.org/stable/modules/linear_model.html)
+- [Goodfellow, Bengio, Courville, Deep Learning ch8](https://www.deeplearningbook.org/contents/optimization.html)
+- [scikit-learn Common pitfalls, preprocessing and leakage](https://scikit-learn.org/stable/common_pitfalls.html)
+- درس بعد: رگرسیون خطی و Ridge: هدف، انحنا و حل پایدار.
+
+@@@ en
+title: "Empirical risk minimization and regularization"
+summary: "Why does minimum training loss not necessarily yield the best prediction on new data?"
+objectives: ["Separate empirical risk from population risk.","Match objective scaling when comparing regularization weights.","Distinguish optimization gap from generalization gap."]
+@@@
+In machine learning, you fit a model on a finite training sample, yet you care about performance on unseen data. Why does reaching the lowest possible training loss not guarantee the best predictions on new examples?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch6-l01-p1"
+prompt: "Minimizing the training objective guarantees minimizing the population risk."
+explain: "The training set is only a finite sample from the underlying distribution, so minimizing training loss can fit sample noise rather than the population."
+```
+
+:::reveal
+Training observations are not the full population distribution. Because the learned weights depend on the training draw, driving training loss down can widen the gap to unseen data.
+:::
+::::
+
+## Intuition and exploration
+
+Adjust the penalty weight $\lambda$ below to see how the penalized minimizer pulls toward zero relative to the unpenalized empirical minimum. Remember that the true population risk curve is unobserved in practice and can only be estimated on independent data.
+
+:::stage
+```widget plot
+id: "opt-ch6-l01-s1"
+caption: "Comparison of unpenalized empirical risk and the penalized training objective as $\\lambda$ varies."
+alt: "Two parabolas showing unpenalized empirical risk and regularized objective; increasing k shifts the marked optimum from 2 toward 0."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Given observations $(x_i, y_i)$, predictor $h_w$, and loss $\ell$, the :term[empirical risk]{id=empirical-risk} is $\hat{R}(w) = \frac{1}{n}\sum_{i=1}^n \ell(h_w(x_i), y_i)$ and the :term[population risk]{id=population-risk} is $R(w) = \mathbb{E}_{(X,Y)}[\ell(h_w(X), Y)]$. For a fixed $w$ and identically distributed samples with finite expectation, $\mathbb{E}[\hat{R}(w)] = R(w)$; however, a learned $w$ depends on the training data, so this unbiasedness does not extend automatically.
+
+Adding :term[regularization]{id=regularization} produces the training objective $F(w) = \hat{R}(w) + \lambda r(w)$ with $\lambda \ge 0$. Keep the :term[objective gap]{id=objective-gap} $F(w) - \inf F$ distinct from the :term[generalization gap]{id=generalization-gap} $R(w) - \hat{R}(w)$. On an independent test set from the same distribution, the average loss of a frozen model estimates its population risk. Training loss, evaluation metric, and deployment cost can all differ. In regression, squared loss is sensitive to outliers, whereas absolute residual loss defines a different objective and should not be confused with an $L_1$ parameter penalty. Finally, $\lambda$ is tied to the loss scale: multiplying all of $F$ by $c > 0$ preserves minimizers, while scaling only the loss term alters the regularization balance.
+:::
+
+## Worked example
+
+::::example
+Consider the constant predictor $h_w(x) = w$ on two observations $y_1 = 0$ and $y_2 = 4$, with half squared loss and penalty $\frac{\lambda}{2} w^2$.
+
+:::solution
+1. The empirical risk is:
+   $$\hat{R}(w) = \frac{1}{2}\left[\frac{1}{2}w^2 + \frac{1}{2}(w-4)^2\right] = \frac{1}{2}(w-2)^2 + 2.$$
+2. At $\lambda = 1$, the derivative of $F(w)$ is $2w - 2$, giving the unique minimizer $w^* = 1$ (compared with $w = 2$ without penalty).
+3. At $w = 1$, training risk is $2.5$, penalty is $0.5$, and total objective is $3$. A single test point $y_{\text{test}} = 3$ incurs loss $\frac{1}{2}(1-3)^2 = 2$, which is a single-sample observation rather than exact population risk.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Never treat low training loss as a certificate of generalization. Solving the optimization problem well and designing an unbiased evaluation protocol are two separate tasks.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch6-l01-q1"
+prompt: "In the constant-predictor example with observations $0$ and $4$, what is the optimal $w$ when $\\lambda = 1$?"
+explain: "Setting the derivative $(1 + \\lambda)w - 2 = 0$ gives $w^* = \\frac{2}{1 + \\lambda}$, which equals $1$ at $\\lambda = 1$."
+```
+
+```quiz
+id: "opt-ch6-l01-q2"
+prompt: "What is the value of the penalized objective $F(1)$ at $\\lambda = 1$ in the same example?"
+explain: "At $w = 1$, the empirical risk is $2.5$ and the penalty is $0.5$, so $F(1) = 2.5 + 0.5 = 3$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch6-l01-q3"
+prompt: "If you increase the regularization weight to $\\lambda = 3$, what is the new optimal $w$?"
+explain: "Substituting $\\lambda = 3$ into $w^* = \\frac{2}{1 + \\lambda}$ yields $w^* = \\frac{2}{4} = 0.5$."
+```
+
+:::hint
+The derivative of the objective is $F'(w) = (1 + \lambda)w - 2$.
+:::
+
+:::hint
+Set $F'(w) = 0$ and plug in $\lambda = 3$.
+:::
+
+:::solution
+Solving $(1 + 3)w - 2 = 0$ gives $4w = 2$, so $w^* = 0.5$.
+:::
+::::
+
+## Active review
+
+:::summary
+- Empirical risk averages loss over the finite training sample, whereas population risk is the expected loss under the true data distribution.
+- Optimization gap measures solver progress on the training objective and is distinct from generalization gap.
+- Any regularization weight $\lambda$ only has meaning relative to the scaling of the loss term.
+:::
+
+```cards
+- id: opt-ch6-l01-c1
+  q: "Why does minimizing the training objective not guarantee minimum population risk?"
+  a: "Because the learned weights depend on the finite training sample and can overfit sample noise instead of matching the population distribution."
+- id: opt-ch6-l01-c2
+  q: "For empirical risk $\\frac{1}{2}(w-2)^2 + 2$ with penalty $\\frac{\\lambda}{2}w^2$, what is the closed-form minimizer $w^*$?"
+  a: "Setting $(1 + \\lambda)w - 2 = 0$ gives $w^* = \\frac{2}{1 + \\lambda}$."
+- id: opt-ch6-l01-c3
+  q: "What happens if you scale the loss term by $c > 0$ without scaling the penalty?"
+  a: "The effective regularization strength shrinks by a factor of $c$; to keep the same minimizer, you must scale $\\lambda$ by $c$ as well."
+```
+
+## References and next steps
+
+- [scikit-learn User Guide §1.1.1–1.1.5, linear models](https://scikit-learn.org/stable/modules/linear_model.html)
+- [Goodfellow, Bengio, Courville, Deep Learning ch8](https://www.deeplearningbook.org/contents/optimization.html)
+- [scikit-learn Common pitfalls, preprocessing and leakage](https://scikit-learn.org/stable/common_pitfalls.html)
+- Next: Linear and ridge regression: objectives, curvature and stable solves.
+
+@@@ lesson
+slug: "linear-and-ridge-regression-objectives"
+chapter: "ch6"
+minutes: 60
+source_ref: "scikit-learn User Guide §1.1.1–1.1.5, linear models"
+concepts: ["ridge-regression","least-squares-objective","regularization","optimization-condition-number"]
+requires: ["empirical-risk-minimization-and-regularization","hessian-spectral-convexity-and-least-squares"]
+@@@
+@@@ fa
+title: "رگرسیون خطی و Ridge: هدف، انحنا و حل پایدار"
+summary: "چگونه Ridge یک مدل کم‌رتبه را دارای جواب یکتا می‌کند و این پایداری چه بهایی دارد؟"
+objectives: ["گرادیان و هسین رگرسیون ریج را استخراج کن.","عدد شرط و حل پایدار دستگاه را کنترل کن.","قرارداد مجموع و میانگین را به هم تبدیل کن."]
+@@@
+وقتی ستون‌های ماتریس ویژگی هم‌خط یا کم‌رتبه باشند، کمترین مربعات معمولی بی‌نهایت جواب دارد. چگونه رگرسیون Ridge این مسئله را یکتا می‌کند و چه بهایی برای آن می‌پردازی؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch6-l02-p1"
+type: "tf"
+answer: false
+prompt: "رگرسیون Ridge همیشه دقیقاً همان جواب کمترین مربعات معمولی (OLS) را با پایداری عددی بیشتر برمی‌گرداند."
+explain: "افزودن جمله جریمه $\\frac{\\lambda}{2}\\|w\\|^2$ خود تابع هدف را تغییر می‌دهد و ضرایب را به سمت صفر کوچک می‌کند."
+```
+
+:::reveal
+جریمه $L_2$ صرفاً یک ترفند عددی برای حل OLS نیست؛ بلکه مسئله بهینه‌سازی را عوض می‌کند و می‌تواند بایاس برآورد را افزایش دهد.
+:::
+::::
+
+## شهود و بررسی
+
+در نمودار زیر محور افقی مقدار $\lambda$ را نشان می‌دهد. با جابه‌جایی اسلایدر می‌توانی کاهش اندازه وزن و بهبود عدد شرط هسین را هم‌زمان ببینی (مقادیر بسیار بزرگ عدد شرط ممکن است بیرون از کادر نمودار قرار بگیرند).
+
+:::stage
+```widget plot
+id: "opt-ch6-l02-s1"
+fns: ["5/(10+x)","(10+x)/x"]
+x: [0.1,5]
+y: [0,25]
+params: {"k":[0.1,5,0.1,0.5]}
+points: [["k","5/(10+k)","Weight"],["k","(10+k)/k","Condition"]]
+caption: "رفتار هم‌زمان کوچک‌شدن وزن و کاهش عدد شرط هسین با افزایش ضریب منظم‌سازی $\\lambda$."
+alt: "دو منحنی نزولی بر حسب پارامتر k؛ یکی مقدار وزن و دیگری عدد شرط هسین را نشان می‌دهد که هر دو با افزایش k کاهش می‌یابند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+در قرارداد مجموع و بدون عرض از مبدأ، تابع هدف :term[رگرسیون ریج]{id=ridge-regression} ترکیبی از :term[هدف کمترین مربعات]{id=least-squares-objective} و جریمه مربعی است:
+$$F(w) = \frac{1}{2}\|Xw - y\|_2^2 + \frac{\lambda}{2}\|w\|_2^2$$
+گرادیان آن برابر $\nabla F(w) = X^\top(Xw - y) + \lambda w$ و هسین آن برابر $H = X^\top X + \lambda I$ است. برای هر $\lambda > 0$، ماتریس $H$ :term[مثبت معین]{id=positive-definite} است و جواب یکتا از حل دستگاه خطی $Hw = X^\top y$ به دست می‌آید.
+
+با تجزیه مقدار تکین $X = U\Sigma V^\top$، هر مؤلفه در پایه $V$ با ضریب فیلتر $\frac{\sigma_i}{\sigma_i^2 + \lambda}$ روی $U^\top y$ اثر می‌کند (و برای $\sigma_i = 0$ این ضریب صفر است). :term[عدد شرط بهینه‌سازی]{id=optimization-condition-number} هسین برابر $\kappa(H) = \frac{\sigma_{\max}^2 + \lambda}{\sigma_{\min}^2 + \lambda}$ است که در آن صفرهای تکمیلی در فضای وزن نیز لحاظ می‌شوند. برای حل عددی پایدار می‌توان دستگاه کمترین مربعات افزوده $\begin{bmatrix} X \\ \sqrt{\lambda} I \end{bmatrix} w \approx \begin{bmatrix} y \\ 0 \end{bmatrix}$ را با QR یا SVD حل کرد تا نیازی به تشکیل مستقیم $X^\top X$ نباشد.
+:::
+
+استخراج معادلات نرمال و فیلتر SVD در رگرسیون Ridge:
+
+```derive
+id: opt-ch6-l02-d1
+steps:
+- note: تابع هدف Ridge در قرارداد مجموع با $\lambda > 0$.
+  tex: F(w) = \frac{1}{2}\|Xw - y\|_2^2 + \frac{\lambda}{2}\|w\|_2^2
+- note: صفر کردن گرادیان، دستگاه خطی مثبت معین را نتیجه می‌دهد.
+  tex: \nabla F(w) = X^\top(Xw - y) + \lambda w = 0 \implies (X^\top X + \lambda I)w = X^\top y
+- note: جایگذاری تجزیه SVD، ماتریس $H$ را در پایه $V$ قطری می‌کند.
+  tex: X = U\Sigma V^\top \implies w^* = V (\Sigma^\top \Sigma + \lambda I)^{-1} \Sigma^\top U^\top y
+- note: جهت‌های با مقدار تکین کوچک به‌شدت تضعیف می‌شوند و جواب یکتا می‌ماند.
+  tex: w^* = \sum_{i} \frac{\sigma_i}{\sigma_i^2 + \lambda} (u_i^\top y) v_i
+```
+
+::::depth
+title: "قرارداد میانگین در برابر مجموع و مدیریت عرض از مبدأ"
+اگر تابع هدف به‌صورت میانگین نوشته شود، یعنی $\frac{1}{2n}\|Xw - y\|_2^2 + \frac{\lambda_{\text{mean}}}{2}\|w\|_2^2$، با ضرب کل عبارت در $n$ می‌بینی که ضریب جریمه معادل در قرارداد مجموع برابر $\lambda_{\text{sum}} = n \lambda_{\text{mean}}$ است. همچنین در عمل معمولاً عرض از مبدأ $b$ جریمه نمی‌شود؛ برای پیاده‌سازی این قرارداد، ستون‌های $X$ و بردار $y$ را روی داده آموزش مرکزسازی کن، $w$ را به دست آور و در پایان $b = \bar{y} - \bar{x}^\top w$ را بازیابی کن.
+::::
+
+## مثال حل‌شده
+
+::::example
+ماتریس کم‌رتبه $X = \begin{bmatrix} 1 & 1 \\ 2 & 2 \end{bmatrix}$، بردار $y = (1, 2)^\top$ و ضریب $\lambda = 0.5$ را در قرارداد مجموع در نظر بگیر.
+
+:::solution
+1. داریم $X^\top X = \begin{bmatrix} 5 & 5 \\ 5 & 5 \end{bmatrix}$ و $X^\top y = (5, 5)^\top$.
+2. با توجه به تقارن، $w_1 = w_2$ است و از $(5 + 5 + 0.5)w_1 = 5$ داریم $10.5 w_1 = 5$، پس $w^* = \left(\frac{10}{21}, \frac{10}{21}\right)^\top$.
+3. مقادیر ویژه هسین $H = X^\top X + 0.5 I$ برابر $0.5$ و $10.5$ هستند، بنابراین عدد شرط $\kappa(H) = \frac{10.5}{0.5} = 21$ است. در حالی که در OLS بدون جریمه، تمام نقاط روی خط $w_1 + w_2 = 1$ جواب بهینه بودند.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+پارامتر `alpha` در کتابخانه‌های مختلف می‌تواند تحت قرارداد مجموع یا میانگین تعریف شود؛ پیش از مقایسه ضرایب بین دو پیاده‌سازی، حتماً مقیاس تابع هدف را تطبیق بده.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch6-l02-q1"
+type: "numeric"
+answer: 21
+tol: 0.000001
+prompt: "در مثال ماتریس $X$ کم‌رتبه با $\\lambda = 0.5$، عدد شرط هسین $\\kappa(H)$ چقدر است؟"
+explain: "مقادیر ویژه $H = X^\\top X + 0.5 I$ برابر $10.5$ و $0.5$ هستند، بنابراین $\\kappa = \\frac{10.5}{0.5} = 21$."
+```
+
+```quiz
+id: "opt-ch6-l02-q2"
+type: "numeric"
+answer: 0.47619047619047616
+tol: 0.000001
+prompt: "مقدار مؤلفه اول جواب بهینه ($w_1$) در مثال بالا چقدر است؟"
+explain: "از معادله $10.5 w_1 = 5$ داریم $w_1 = \\frac{10}{21} \\approx 0.476190$."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch6-l02-q3"
+type: "numeric"
+answer: 5
+tol: 0.000001
+prompt: "اگر در قرارداد میانگین با $n = 10$ مشاهده، ضریب جریمه برابر $\\lambda_{\\text{mean}} = 0.5$ باشد، ضریب معادل آن در قرارداد مجموع چقدر است؟"
+explain: "تابع هدف مجموع $n$ برابر تابع هدف میانگین است، پس $\\lambda_{\\text{sum}} = n \\lambda_{\\text{mean}} = 10 \\times 0.5 = 5$."
+```
+
+:::hint
+تابع هدف مجموع دقیقاً $n$ برابر تابع هدف میانگین است.
+:::
+
+:::hint
+کافی است ضریب جریمه میانگین را در تعداد نمونه‌ها ($n = 10$) ضرب کنی.
+:::
+
+:::solution
+داریم $\lambda_{\text{sum}} = n \lambda_{\text{mean}} = 10 \times 0.5 = 5$.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- افزودن $\frac{\lambda}{2}\|w\|_2^2$ با $\lambda > 0$ هسین $X^\top X + \lambda I$ را مثبت معین و جواب را یکتا می‌کند.
+- از دید SVD، رگرسیون ریج هر جهت ویژه را با ضریب $\frac{\sigma_i}{\sigma_i^2 + \lambda}$ کوچک می‌کند.
+- تبدیل بین قرارداد میانگین و مجموع از طریق ضرب یا تقسیم $\lambda$ بر $n$ انجام می‌شود.
+:::
+
+```cards
+- id: opt-ch6-l02-c1
+  kind: why
+  q: "چرا رگرسیون Ridge را نباید صرفاً پیش‌شرط‌گذاری روی OLS دانست؟"
+  a: "زیرا جمله جریمه تابع هدف را تغییر می‌دهد و جواب بهینه را به سمت صفر منحرف می‌کند، در حالی که پیش‌شرط‌گذاری جواب اصلی را عوض نمی‌کند."
+- id: opt-ch6-l02-c2
+  kind: apply
+  q: "فرمول عدد شرط هسین در رگرسیون Ridge بر حسب مقادیر تکین $X$ چیست؟"
+  a: "$\\kappa(H) = \\frac{\\sigma_{\\max}^2 + \\lambda}{\\sigma_{\\min}^2 + \\lambda}$ که شامل صفرهای تکمیلی در فضای وزن است."
+- id: opt-ch6-l02-c3
+  kind: apply
+  q: "چگونه می‌توان Ridge را بدون تشکیل مستقیم $X^\\top X$ و با پایداری عددی بالاتر حل کرد؟"
+  a: "با حل دستگاه کمترین مربعات افزوده $\\begin{bmatrix} X \\\\ \\sqrt{\\lambda} I \\end{bmatrix} w \\approx \\begin{bmatrix} y \\\\ 0 \\end{bmatrix}$ از طریق تجزیه QR یا SVD."
+```
+
+## منابع و ادامه
+
+- [scikit-learn User Guide §1.1.1–1.1.5, linear models](https://scikit-learn.org/stable/modules/linear_model.html)
+- درس بعد: رگرسیون لجستیک، Cross-Entropy و محاسبه پایدار.
+
+@@@ en
+title: "Linear and ridge regression: objectives, curvature and stable solves"
+summary: "How does ridge regression make a rank-deficient model unique, and at what cost?"
+objectives: ["Derive the ridge gradient and Hessian.","Control conditioning and solve the system stably.","Convert between sum and mean loss conventions."]
+@@@
+When feature columns are collinear or rank-deficient, ordinary least squares has infinitely many minimizers. How does ridge regression restore uniqueness, and what trade-off does it introduce?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch6-l02-p1"
+prompt: "Ridge regression always returns the exact same solution as OLS, only with better numerical stability."
+explain: "Adding $\\frac{\\lambda}{2}\\|w\\|_2^2$ alters the objective itself and shrinks coefficients toward zero."
+```
+
+:::reveal
+The $L_2$ penalty is not a numerical preconditioner for OLS; it changes the optimization problem and can introduce bias in exchange for lower variance and better conditioning.
+:::
+::::
+
+## Intuition and exploration
+
+The horizontal axis represents $\lambda$. Move the slider to observe weight shrinkage alongside the drop in the Hessian condition number (very large condition numbers may lie above the plot window).
+
+:::stage
+```widget plot
+id: "opt-ch6-l02-s1"
+caption: "Simultaneous weight shrinkage and Hessian condition-number reduction as $\\lambda$ increases."
+alt: "Two decreasing curves versus k showing the shrunken weight and the Hessian condition number dropping together."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Under the sum convention without an intercept, the :term[ridge regression]{id=ridge-regression} objective combines the :term[least-squares objective]{id=least-squares-objective} with a quadratic penalty:
+$$F(w) = \frac{1}{2}\|Xw - y\|_2^2 + \frac{\lambda}{2}\|w\|_2^2.$$
+Its gradient is $\nabla F(w) = X^\top(Xw - y) + \lambda w$ and its Hessian is $H = X^\top X + \lambda I$. For every $\lambda > 0$, $H$ is :term[positive definite]{id=positive-definite}, so solving $Hw = X^\top y$ yields a unique global minimizer.
+
+Using the SVD $X = U\Sigma V^\top$, each right singular direction maps $U^\top y$ through the filter factor $\frac{\sigma_i}{\sigma_i^2 + \lambda}$ (which vanishes when $\sigma_i = 0$). The :term[optimization condition number]{id=optimization-condition-number} of the Hessian is $\kappa(H) = \frac{\sigma_{\max}^2 + \lambda}{\sigma_{\min}^2 + \lambda}$, including padded zeros in weight space. For a numerically stable solve without squaring the condition number in $X^\top X$, apply QR or SVD to the augmented least-squares system $\begin{bmatrix} X \\ \sqrt{\lambda} I \end{bmatrix} w \approx \begin{bmatrix} y \\ 0 \end{bmatrix}$.
+:::
+
+Deriving the ridge normal equations and SVD filter:
+
+```derive
+id: opt-ch6-l02-d1
+steps:
+- note: Sum-convention ridge objective with $\lambda > 0$.
+  tex: F(w) = \frac{1}{2}\|Xw - y\|_2^2 + \frac{\lambda}{2}\|w\|_2^2
+- note: Zeroing the gradient produces a positive definite linear system.
+  tex: \nabla F(w) = X^\top(Xw - y) + \lambda w = 0 \implies (X^\top X + \lambda I)w = X^\top y
+- note: Substituting the SVD diagonalizes $H$ in the $V$ basis.
+  tex: X = U\Sigma V^\top \implies w^* = V (\Sigma^\top \Sigma + \lambda I)^{-1} \Sigma^\top U^\top y
+- note: Small singular directions are damped strongly, guaranteeing uniqueness.
+  tex: w^* = \sum_{i} \frac{\sigma_i}{\sigma_i^2 + \lambda} (u_i^\top y) v_i
+```
+
+::::depth
+title: "Mean versus sum convention and intercept handling"
+When the objective is written as a mean loss, $\frac{1}{2n}\|Xw - y\|_2^2 + \frac{\lambda_{\text{mean}}}{2}\|w\|_2^2$, multiplying through by $n$ shows that the equivalent sum-convention penalty is $\lambda_{\text{sum}} = n \lambda_{\text{mean}}$. In practice, the intercept $b$ is usually left unpenalized: center the training features $X$ and targets $y$, solve for $w$, and recover $b = \bar{y} - \bar{x}^\top w$.
+::::
+
+## Worked example
+
+::::example
+Consider the rank-deficient matrix $X = \begin{bmatrix} 1 & 1 \\ 2 & 2 \end{bmatrix}$, target $y = (1, 2)^\top$, and $\lambda = 0.5$ in sum convention.
+
+:::solution
+1. Compute $X^\top X = \begin{bmatrix} 5 & 5 \\ 5 & 5 \end{bmatrix}$ and $X^\top y = (5, 5)^\top$.
+2. By symmetry $w_1 = w_2$, so $(5 + 5 + 0.5)w_1 = 5$, giving $w^* = \left(\frac{10}{21}, \frac{10}{21}\right)^\top$.
+3. The eigenvalues of $H = X^\top X + 0.5 I$ are $0.5$ and $10.5$, so $\kappa(H) = \frac{10.5}{0.5} = 21$. Unpenalized OLS admitted the entire line $w_1 + w_2 = 1$.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Different libraries define `alpha` under different loss normalizations; always match sum versus mean conventions before comparing learned coefficients.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch6-l02-q1"
+prompt: "What is the Hessian condition number $\\kappa(H)$ in the rank-deficient example with $\\lambda = 0.5$?"
+explain: "The eigenvalues of $H = X^\\top X + 0.5 I$ are $10.5$ and $0.5$, so $\\kappa = \\frac{10.5}{0.5} = 21$."
+```
+
+```quiz
+id: "opt-ch6-l02-q2"
+prompt: "What is the first coordinate $w_1$ of the ridge solution in the example?"
+explain: "Solving $10.5 w_1 = 5$ gives $w_1 = \\frac{10}{21} \\approx 0.476190$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch6-l02-q3"
+prompt: "If a mean-loss ridge model with $n = 10$ samples uses $\\lambda_{\\text{mean}} = 0.5$, what is the equivalent sum-convention penalty?"
+explain: "Because the sum objective is $n$ times the mean objective, $\\lambda_{\\text{sum}} = n \\lambda_{\\text{mean}} = 10 \\times 0.5 = 5$."
+```
+
+:::hint
+The sum-convention objective is exactly $n$ times the mean-convention objective.
+:::
+
+:::hint
+Multiply $\lambda_{\text{mean}}$ by $n = 10$.
+:::
+
+:::solution
+We obtain $\lambda_{\text{sum}} = n \lambda_{\text{mean}} = 10 \times 0.5 = 5$.
+:::
+::::
+
+## Active review
+
+:::summary
+- Adding $\frac{\lambda}{2}\|w\|_2^2$ with $\lambda > 0$ makes $H = X^\top X + \lambda I$ positive definite and guarantees a unique minimizer.
+- In SVD coordinates, ridge regression filters each singular component by $\frac{\sigma_i}{\sigma_i^2 + \lambda}$.
+- Converting between mean and sum conventions scales $\lambda$ by the sample size $n$.
+:::
+
+```cards
+- id: opt-ch6-l02-c1
+  q: "Why is ridge regression not merely preconditioning OLS?"
+  a: "Because the penalty changes the objective and shifts the minimizer toward zero, whereas preconditioning preserves the original solution."
+- id: opt-ch6-l02-c2
+  q: "What is the Hessian condition number of ridge regression in terms of singular values of $X$?"
+  a: "$\\kappa(H) = \\frac{\\sigma_{\\max}^2 + \\lambda}{\\sigma_{\\min}^2 + \\lambda}$, accounting for padded zeros in weight space."
+- id: opt-ch6-l02-c3
+  q: "How can you solve ridge regression stably without forming $X^\\top X$?"
+  a: "Apply QR or SVD to the augmented least-squares system $\\begin{bmatrix} X \\\\ \\sqrt{\\lambda} I \\end{bmatrix} w \\approx \\begin{bmatrix} y \\\\ 0 \\end{bmatrix}$."
+```
+
+## References and next steps
+
+- [scikit-learn User Guide §1.1.1–1.1.5, linear models](https://scikit-learn.org/stable/modules/linear_model.html)
+- Next: Logistic regression and stable cross-entropy.
+
+@@@ lesson
+slug: "logistic-regression-and-stable-cross-entropy"
+chapter: "ch6"
+minutes: 65
+source_ref: "scikit-learn User Guide §1.1.11, logistic regression"
+concepts: ["logistic-loss","logit","sigmoid","cross-entropy"]
+requires: ["linear-and-ridge-regression-objectives","gradient-convergence-rates-and-stopping"]
+@@@
+@@@ fa
+title: "رگرسیون لجستیک، Cross-Entropy و محاسبه پایدار"
+summary: "چرا برای طبقه‌بندی دودویی از logit استفاده می‌کنیم و چگونه از سرریز عددی جلوگیری کنیم؟"
+objectives: ["فرم پایدار زیان لجستیک را استخراج کن.","هسین و کران انحنا را اثبات کن.","وجود جواب متناهی را در داده‌های جدایی‌پذیر تحلیل کن."]
+@@@
+در طبقه‌بندی دودویی، محاسبه مستقیم لگاریتم احتمال‌ها می‌تواند به سرریز یا `NaN` منجر شود. چرا بهتر است روی logit کار کنی و چه زمانی جواب بهینه اصلاً در نقطه متناهی به دست می‌آید؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch6-l03-p1"
+type: "tf"
+answer: false
+prompt: "جدایی‌پذیری خطی کامل داده‌ها تضمین می‌کند که رگرسیون لجستیک بدون جریمه یک جواب متناهی دارد."
+explain: "وقتی داده‌ها کاملاً جدایی‌پذیر باشند و جریمه‌ای نباشد، اینفیمم زیان صفر است اما با میل کردن نرم وزن به بی‌نهایت رخ می‌دهد و در هیچ نقطه متناهی حاصل نمی‌شود."
+```
+
+:::reveal
+اینفیمم زیان برابر صفر است، اما ممکن است در هیچ $w$ متناهی به دست نیاید؛ زیرا بزرگ‌تر کردن $w$ در جهت جداکننده، زیان را پیوسته به صفر نزدیک‌تر می‌کند.
+:::
+::::
+
+## شهود و بررسی
+
+در نمودار زیر منحنی زیان لجستیک برای داده جدایی‌پذیر بدون جریمه پیوسته به صفر میل می‌کند، اما افزودن جریمه $\frac{\lambda}{2} w^2$ با $\lambda > 0$ تابع را دارای رشد اجباری می‌کند و کمینه یکتای متناهی می‌سازد. (این بازه کوچک برای رسم است؛ در کد واقعی همیشه از `logaddexp` استفاده کن.)
+
+:::stage
+```widget plot
+id: "opt-ch6-l03-s1"
+fns: ["log(1+exp(-x))","log(1+exp(-x))+k*x^2/2"]
+x: [-2,5]
+y: [0,7]
+params: {"k":[0,1,0.05,0.5]}
+points: [[0,0.69314718056,"Start"]]
+caption: "تفاوت رفتار زیان لجستیک بدون جریمه و نسخه منظم‌شده با $L_2$ روی داده جدایی‌پذیر."
+alt: "منحنی نزولی زیان لجستیک که به صفر میل می‌کند در برابر منحنی کاسه‌ای‌شکل هدف جریمه‌دار که کمینه متناهی دارد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای برچسب $y \in \{0, 1\}$، :term[لاجیت]{id=logit} برابر $z = x^\top w$ و احتمال پیش‌بینی از طریق تابع :term[سیگموید]{id=sigmoid} برابر $p = \sigma(z) = \frac{1}{1 + e^{-z}}$ است. :term[زیان لجستیک]{id=logistic-loss} (یا :term[آنتروپی متقاطع]{id=cross-entropy} دودویی) برابر است با:
+$$\ell(z, y) = -y\log p - (1-y)\log(1-p) = \log(1 + e^z) - yz$$
+برای جلوگیری از سرریز $e^z$ و مشکل $\log(0)$، باید آن را به‌شکل پایدار $\max(z, 0) - yz + \log(1 + e^{-|z|})$ یا با `logaddexp(0, z) - y*z` محاسبه کنی.
+
+مشتق اول نسبت به $z$ برابر $p - y$ و مشتق دوم برابر $p(1-p) \in (0, \frac{1}{4}]$ برای هر $z$ متناهی است. برای میانگین زیان با جریمه $L_2$ روی همه وزن‌ها داریم:
+$$\nabla F(w) = \frac{1}{n}X^\top(p - y) + \lambda w, \qquad H(w) = \frac{1}{n}X^\top \operatorname{diag}(p_i(1-p_i)) X + \lambda I$$
+بنابراین $H(w) \succeq \lambda I$ و ثابت همواری $L \le \frac{\|X\|_2^2}{4n} + \lambda$ است. وجود $\lambda > 0$ روی همه مؤلفه‌ها، :term[تحدب قوی]{id=strong-convexity} و وجود جواب یکتا را تضمین می‌کند (اگر عرض از مبدأ جریمه نشود، این کران $\mu$ برای کل بردار برقرار نیست). برای مسئله چندکلاسه از `logsumexp` پایدار و softmax استفاده می‌شود؛ در این درس تمرکز ما بر حالت دودویی است.
+:::
+
+مشتق اول، دوم و کران انحنای زیان لجستیک:
+
+```derive
+id: opt-ch6-l03-d1
+steps:
+- note: فرم لاجیتی منفی لگاریتم درست‌نمایی برنولی.
+  tex: \ell(z, y) = \log(1 + e^z) - yz
+- note: مشتق اول دقیقاً برابر باقیمانده احتمال است.
+  tex: \frac{\partial \ell}{\partial z} = \frac{e^z}{1 + e^z} - y = \sigma(z) - y = p - y
+- note: چون $p(1-p) \le \frac{1}{4}$ است، زیان نسبت به $z$ محدب و $\frac{1}{4}$-هموار است.
+  tex: \frac{\partial^2 \ell}{\partial z^2} = \sigma'(z) = p(1 - p) \in \left(0, \frac{1}{4}\right]
+- note: کران‌های دقیق تحدب قوی و همواری برای انتخاب طول گام GD و نیوتن.
+  tex: H(w) = \frac{1}{n}X^\top \operatorname{diag}(p_i(1-p_i))X + \lambda I \implies \lambda I \preceq H(w) \preceq \left(\frac{\|X\|_2^2}{4n} + \lambda\right)I
+```
+
+::::depth
+title: "داده‌های جدایی‌پذیر و نقش رشد اجباری"
+اگر داده‌ها کاملاً جدایی‌پذیر باشند و $\lambda = 0$ انتخاب شود، مثال ساده $x = (-1, 1)$ و $y = (0, 1)$ زیان $\log(1 + e^{-w})$ می‌دهد که با $w \to +\infty$ به صفر میل می‌کند و هرگز در نقطه متناهی به صفر نمی‌رسد. افزودن $\frac{\lambda}{2}\|w\|_2^2$ با $\lambda > 0$ باعث :term[رشد اجباری]{id=coercivity} تابع هدف می‌شود و تضمین می‌کند که کمینه‌کننده متناهی و یکتا وجود داشته باشد.
+::::
+
+## مثال حل‌شده
+
+::::example
+دو مشاهده $x = (-1, 1)$ با برچسب $y = (0, 1)$، ضریب $\lambda = 0.5$ و نقطه شروع $w_0 = 0$ را در نظر بگیر.
+
+:::solution
+1. میانگین زیان لجستیک به‌علاوه جریمه برابر $F(w) = \log(1 + e^{-w}) + 0.25 w^2$ است. در $w = 0$ داریم $g(0) = \sigma(0) - 1 = -0.5$ و $H(0) = 0.25 + 0.5 = 0.75$.
+2. هم نزول گرادیان با گام $\alpha = \frac{1}{0.75}$ و هم یک گام نیوتن از $w_0 = 0$ به $w_1 = 0 - \frac{-0.5}{0.75} = \frac{2}{3}$ می‌رسند.
+3. ریشه دقیق $g(w) = 0$ تقریباً $w^* \approx 0.6748316143$ است؛ برای این مدل منظم‌شده داریم $\mu = 0.5$ و $L = 0.75$.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+احتمال خروجی مدل لجستیک را خودکار به معنای کالیبراسیون دقیق ندان؛ همچنین در داده‌های جدایی‌پذیر بدون جریمه انتظار همگرایی ضرایب به مقادیر متناهی نداشته باش.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch6-l03-q1"
+type: "numeric"
+answer: -0.5
+tol: 0.000001
+prompt: "در مثال لجستیک با $x = (-1, 1)$، $y = (0, 1)$ و $\\lambda = 0.5$، مقدار گرادیان $g(0)$ چقدر است؟"
+explain: "در $w = 0$ داریم $\\sigma(0) = 0.5$، بنابراین $g(0) = \\sigma(0) - 1 + 0.5(0) = -0.5$."
+```
+
+```quiz
+id: "opt-ch6-l03-q2"
+type: "numeric"
+answer: 0.75
+tol: 0.000001
+prompt: "مقدار هسین $H(0)$ در همان مثال چقدر است؟"
+explain: "مشتق دوم زیان در صفر برابر $0.5 \\times 0.5 = 0.25$ است و با افزودن $\\lambda = 0.5$ به $0.75$ می‌رسیم."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch6-l03-q3"
+type: "numeric"
+answer: 0.6666666666666666
+tol: 0.000001
+prompt: "اگر از $w_0 = 0$ یک گام نیوتن برداری، مقدار جدید $w_1$ چقدر می‌شود؟"
+explain: "گام نیوتن برابر $w_1 = w_0 - \\frac{g(0)}{H(0)} = 0 - \\frac{-0.5}{0.75} = \\frac{2}{3} \\approx 0.666667$ است."
+```
+
+:::hint
+از مقادیر $g(0) = -0.5$ و $H(0) = 0.75$ استفاده کن.
+:::
+
+:::hint
+فرمول گام نیوتن یک‌بعدی $w_1 = w_0 - \frac{g(w_0)}{H(w_0)}$ است.
+:::
+
+:::solution
+داریم $w_1 = 0 - \frac{-0.5}{0.75} = \frac{2}{3} \approx 0.666667$.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- فرم پایدار زیان لجستیک $\max(z, 0) - yz + \log(1 + e^{-|z|})$ از سرریز نمایی و لگاریتم صفر جلوگیری می‌کند.
+- چون $p(1-p) \le \frac{1}{4}$ است، زیان لجستیک هموار است و با جریمه $L_2$ روی همه وزن‌ها قویاً محدب می‌شود.
+- روی داده‌های کاملاً جدایی‌پذیر، بدون جریمه ممکن است هیچ جواب متناهی وجود نداشته باشد.
+:::
+
+```cards
+- id: opt-ch6-l03-c1
+  kind: why
+  q: "چرا در رگرسیون لجستیک بدون جریمه روی داده جدایی‌پذیر، وزن‌ها می‌توانند به بی‌نهایت بروند؟"
+  a: "زیرا بزرگ‌تر کردن نرم $w$ در جهت جداکننده، زیان $\\log(1+e^{-y_i z_i})$ را پیوسته به صفر نزدیک می‌کند بدون آنکه در نقطه متناهی به صفر برسد."
+- id: opt-ch6-l03-c2
+  kind: apply
+  q: "چگونه زیان لجستیک را بدون خطر سرریز برای $|z|$ بزرگ محاسبه می‌کنی؟"
+  a: "از فرمول پایدار $\\max(z, 0) - yz + \\log(1 + e^{-|z|})$ یا تابع `logaddexp(0, z) - y*z` استفاده می‌کنی."
+- id: opt-ch6-l03-c3
+  kind: apply
+  q: "کران بالای ثابت همواری $L$ برای میانگین زیان لجستیک با جریمه $\\frac{\\lambda}{2}\\|w\\|_2^2$ چیست؟"
+  a: "چون $p_i(1-p_i) \\le \\frac{1}{4}$ است، داریم $L \\le \\frac{\\|X\\|_2^2}{4n} + \\lambda$."
+```
+
+## منابع و ادامه
+
+- [scikit-learn User Guide §1.1.11, logistic regression](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression)
+- درس بعد: Lasso، Elastic Net و جواب‌های تنک.
+
+@@@ en
+title: "Logistic regression and stable cross-entropy"
+summary: "Why work with logits in binary classification, and how do you avoid numerical overflow?"
+objectives: ["Derive the numerically stable logistic loss.","Prove Hessian curvature bounds.","Analyze minimizer attainment under linear separation."]
+@@@
+In binary classification, taking logarithms of rounded probabilities directly can trigger overflow or `NaN` values. Why should you work in logit space, and when does a finite minimizer actually exist?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch6-l03-p1"
+prompt: "Perfect linear separation guarantees that unpenalized logistic regression has a finite minimizer."
+explain: "When data are linearly separable and $\\lambda = 0$, the infimum is zero but is only approached as $\\|w\\| \\to \\infty$, so no finite minimizer exists."
+```
+
+:::reveal
+The infimum of the loss is zero, yet it is never attained at any finite weight vector because scaling a separating direction up keeps reducing the loss.
+:::
+::::
+
+## Intuition and exploration
+
+In the plot below, the unpenalized logistic loss on separable data decays toward zero without attaining a finite minimum, whereas adding $\frac{\lambda}{2} w^2$ with $\lambda > 0$ makes the objective coercive and creates a unique finite minimizer. (The plotting range is kept small here; production code should always use `logaddexp`.)
+
+:::stage
+```widget plot
+id: "opt-ch6-l03-s1"
+caption: "Unpenalized logistic loss decaying toward zero versus the coercive $L_2$-regularized objective."
+alt: "A monotonically decreasing logistic loss curve alongside a bowl-shaped regularized curve that achieves a finite minimum."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For binary labels $y \in \{0, 1\}$, the :term[logit]{id=logit} is $z = x^\top w$ and the predicted probability via the :term[sigmoid]{id=sigmoid} is $p = \sigma(z) = \frac{1}{1 + e^{-z}}$. The :term[logistic loss]{id=logistic-loss} (binary :term[cross-entropy]{id=cross-entropy}) is:
+$$\ell(z, y) = -y\log p - (1-y)\log(1-p) = \log(1 + e^z) - yz.$$
+To avoid overflow in $e^z$ and $\log(0)$ underflow, evaluate it stably as $\max(z, 0) - yz + \log(1 + e^{-|z|})$ or via `logaddexp(0, z) - y*z`.
+
+The first derivative with respect to $z$ is $p - y$, and the second derivative is $p(1-p) \in (0, \frac{1}{4}]$ for finite $z$. For the mean loss with an $L_2$ penalty on all weights:
+$$\nabla F(w) = \frac{1}{n}X^\top(p - y) + \lambda w, \qquad H(w) = \frac{1}{n}X^\top \operatorname{diag}(p_i(1-p_i)) X + \lambda I.$$
+Thus $H(w) \succeq \lambda I$ and $L \le \frac{\|X\|_2^2}{4n} + \lambda$. Having $\lambda > 0$ on every coordinate guarantees :term[strong convexity]{id=strong-convexity} and a unique attained optimum (if the intercept is unpenalized, this $\mu$ bound does not apply to the full parameter vector). Multiclass classification uses stable `logsumexp` and softmax; this lesson focuses on the binary case.
+:::
+
+First derivative, second derivative, and curvature bounds of logistic loss:
+
+```derive
+id: opt-ch6-l03-d1
+steps:
+- note: Logit form of the Bernoulli negative log-likelihood.
+  tex: \ell(z, y) = \log(1 + e^z) - yz
+- note: The first derivative is simply the probability residual.
+  tex: \frac{\partial \ell}{\partial z} = \frac{e^z}{1 + e^z} - y = \sigma(z) - y = p - y
+- note: Because $p(1-p) \le \frac{1}{4}$, the loss is convex and $\frac{1}{4}$-smooth in $z$.
+  tex: \frac{\partial^2 \ell}{\partial z^2} = \sigma'(z) = p(1 - p) \in \left(0, \frac{1}{4}\right]
+- note: Global strong-convexity and smoothness bounds for GD and Newton step sizes.
+  tex: H(w) = \frac{1}{n}X^\top \operatorname{diag}(p_i(1-p_i))X + \lambda I \implies \lambda I \preceq H(w) \preceq \left(\frac{\|X\|_2^2}{4n} + \lambda\right)I
+```
+
+::::depth
+title: "Separable data and coercivity"
+With linearly separable data and $\lambda = 0$, the simple example $x = (-1, 1)$ and $y = (0, 1)$ produces $\log(1 + e^{-w})$, which tends to $0$ as $w \to +\infty$ without ever attaining $0$ at a finite $w$. Adding $\frac{\lambda}{2}\|w\|_2^2$ with $\lambda > 0$ enforces :term[coercivity]{id=coercivity}, guaranteeing a unique finite minimizer.
+::::
+
+## Worked example
+
+::::example
+Take $x = (-1, 1)$, $y = (0, 1)$, $\lambda = 0.5$, and starting point $w_0 = 0$.
+
+:::solution
+1. The regularized mean objective is $F(w) = \log(1 + e^{-w}) + 0.25 w^2$, giving $g(0) = \sigma(0) - 1 = -0.5$ and $H(0) = 0.25 + 0.5 = 0.75$.
+2. Both gradient descent with $\alpha = \frac{1}{0.75}$ and a single Newton step move from $w_0 = 0$ to $w_1 = 0 - \frac{-0.5}{0.75} = \frac{2}{3}$.
+3. The independent root of $g(w) = 0$ is $w^* \approx 0.6748316143$; this regularized problem has $\mu = 0.5$ and $L = 0.75$.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A predicted probability is not automatically a calibration guarantee, and linearly separable unpenalized training does not guarantee finite coefficients.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch6-l03-q1"
+prompt: "In the logistic example with $x = (-1, 1)$, $y = (0, 1)$, and $\\lambda = 0.5$, what is the gradient $g(0)$?"
+explain: "At $w = 0$, $\\sigma(0) = 0.5$, so $g(0) = \\sigma(0) - 1 + 0.5(0) = -0.5$."
+```
+
+```quiz
+id: "opt-ch6-l03-q2"
+prompt: "What is the Hessian $H(0)$ in the same example?"
+explain: "The second derivative of the loss at zero is $0.5 \\times 0.5 = 0.25$, and adding $\\lambda = 0.5$ gives $0.75$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch6-l03-q3"
+prompt: "Starting from $w_0 = 0$, what is the iterate $w_1$ after one Newton step?"
+explain: "One Newton step computes $w_1 = 0 - \\frac{-0.5}{0.75} = \\frac{2}{3} \\approx 0.666667$."
+```
+
+:::hint
+Use $g(0) = -0.5$ and $H(0) = 0.75$.
+:::
+
+:::hint
+Apply the one-dimensional Newton update $w_1 = w_0 - \frac{g(w_0)}{H(w_0)}$.
+:::
+
+:::solution
+We compute $w_1 = 0 - \frac{-0.5}{0.75} = \frac{2}{3} \approx 0.666667$.
+:::
+::::
+
+## Active review
+
+:::summary
+- Computing logistic loss as $\max(z, 0) - yz + \log(1 + e^{-|z|})$ prevents exponential overflow and $\log(0)$ failures.
+- Since $p(1-p) \le \frac{1}{4}$, logistic loss is smooth, and adding $L_2$ regularization on all weights makes it strongly convex.
+- Under perfect linear separation with $\lambda = 0$, no finite minimizer may exist.
+:::
+
+```cards
+- id: opt-ch6-l03-c1
+  q: "Why can unpenalized logistic regression diverge on linearly separable data?"
+  a: "Scaling a separating weight vector to infinity drives $\\log(1 + e^{-y_i z_i})$ toward zero without ever reaching zero at a finite point."
+- id: opt-ch6-l03-c2
+  q: "How do you evaluate logistic loss stably for large $|z|$?"
+  a: "Use $\\max(z, 0) - yz + \\log(1 + e^{-|z|})$ or `logaddexp(0, z) - y*z`."
+- id: opt-ch6-l03-c3
+  q: "What is the global smoothness upper bound $L$ for $L_2$-regularized mean logistic loss?"
+  a: "Because $p_i(1 - p_i) \\le \\frac{1}{4}$, we have $L \\le \\frac{\\|X\\|_2^2}{4n} + \\lambda$."
+```
+
+## References and next steps
+
+- [scikit-learn User Guide §1.1.11, logistic regression](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression)
+- Next: Lasso, elastic net and sparse solutions.
+
+@@@ lesson
+slug: "lasso-elastic-net-and-sparse-solutions"
+chapter: "ch6"
+minutes: 60
+source_ref: "scikit-learn User Guide §1.1.1–1.1.5, linear models"
+concepts: ["lasso","elastic-net","sparsity","soft-thresholding"]
+requires: ["proximal-gradient-and-soft-thresholding","linear-and-ridge-regression-objectives"]
+@@@
+@@@ fa
+title: "Lasso، Elastic Net و جواب‌های تنک"
+summary: "چرا جریمه $L_1$ برخلاف Ridge می‌تواند برخی ضرایب را دقیقاً صفر کند؟"
+objectives: ["شرط بهینگی زیرگرادیان مؤلفه‌ای را بنویس.","جواب بسته حالت متعامد را استخراج کن.","تنکی و محدودیت‌های یکتایی در ماتریس کم‌رتبه را توضیح بده."]
+@@@
+در رگرسیون Ridge ضرایب کوچک می‌شوند اما معمولاً دقیقاً صفر نمی‌شوند. چرا جریمه $L_1$ در Lasso و Elastic Net می‌تواند برخی ضرایب را دقیقاً روی صفر بنشاند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch6-l04-p1"
+type: "tf"
+answer: false
+prompt: "فرمول بسته $w_j = \\frac{S_{\\lambda_1}(b_j)}{1 + \\lambda_2}$ برای هر ماتریس ویژگی $X$ معتبر است."
+explain: "این فرمول بسته تنها زمانی معتبر است که ستون‌های ماتریس ویژگی متعامد و نرمال‌شده باشند ($\\frac{1}{n}X^\\top X = I$)."
+```
+
+:::reveal
+فرمول بسته آستانه‌گذاری نرم فقط تحت شرط تعامد $\frac{1}{n}X^\top X = I$ به دست می‌آید؛ در ماتریس‌های هم‌بسته باید از روش‌های تکراری مانند گرادیان پروکسیمال یا نزول مختصاتی استفاده کنی.
+:::
+::::
+
+## شهود و بررسی
+
+با تغییر $\lambda_1$ در نمودار زیر می‌توانی ببینی که در حالت طراحی متعامد با $\lambda_2 = 0.5$، سه ضریب مدل در آستانه‌های متفاوت یکی پس از دیگری دقیقاً به صفر می‌رسند.
+
+:::stage
+```widget plot
+id: "opt-ch6-l04-s1"
+fns: ["(3-x+abs(3-x))/3","-((0.5-x+abs(0.5-x))/3)","-((2-x+abs(2-x))/3)"]
+x: [0,3.2]
+y: [-1.6,2.1]
+params: {"k":[0,3,0.1,1]}
+points: [["k","(3-k+abs(3-k))/3","w1"]]
+caption: "مسیر صفر شدن سه ضریب Elastic Net با افزایش $\\lambda_1$ در حالت ستون‌های متعامد و $\\lambda_2 = 0.5$."
+alt: "سه خط شکسته‌شده که با افزایش پارامتر k به سمت محور افقی حرکت می‌کنند و پس از رسیدن به آستانه روی صفر ثابت می‌مانند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+تابع هدف میانگین برای :term[الاستیک نت]{id=elastic-net} برابر است با:
+$$F(w) = \frac{1}{2n}\|Xw - y\|_2^2 + \lambda_1 \|w\|_1 + \frac{\lambda_2}{2}\|w\|_2^2$$
+در حالت $\lambda_2 = 0$ به :term[لاسو]{id=lasso} می‌رسی و وقتی هر دو مثبت باشند Elastic Net داری (با $\lambda_1 = \alpha\rho$ و $\lambda_2 = \alpha(1-\rho)$ قرارداد مستندات `ElasticNet` حاصل می‌شود). اگر گرادیان بخش هموار را $g = \frac{1}{n}X^\top(Xw - y) + \lambda_2 w$ بنامیم، شرط بهینگی :term[زیرگرادیان]{id=subgradient} در هر مؤلفه این است: برای $w_j \ne 0$ باید $g_j + \lambda_1 \operatorname{sign}(w_j) = 0$ باشد و برای $w_j = 0$ باید $|g_j| \le \lambda_1$ برقرار شود.
+
+در روش :term[گرادیان پروکسیمال]{id=proximal-gradient} با اندازه گام $\alpha_{\text{step}} \le \frac{1}{\|X\|_2^2/n + \lambda_2}$، در هر تکرار از :term[آستانه‌گذاری نرم]{id=soft-thresholding} با آستانه $\alpha_{\text{step}}\lambda_1$ استفاده می‌کنیم (طول گام $\alpha_{\text{step}}$ را با ضریب جریمه $\alpha$ اشتباه نگیر). اگر $\frac{1}{n}X^\top X = I$ و $b = \frac{1}{n}X^\top y$ باشد، هدف تا یک ثابت به مجموع $\frac{1}{2}(1+\lambda_2)w_j^2 - b_j w_j + \lambda_1|w_j|$ تفکیک می‌شود و جواب دقیق $w_j = \frac{S_{\lambda_1}(b_j)}{1 + \lambda_2}$ به دست می‌آید. در حالت عمومی با ستون‌های هم‌بسته، از نزول مختصاتی یا گرادیان پروکسیمال استفاده کن. وجود $\lambda_2 > 0$ تحدب قوی و یکتایی می‌دهد، اما Lasso با رتبه ناقص می‌تواند چند جواب داشته باشد. همچنین :term[تنکی]{id=sparsity} ضرایب به معنای علیت یا اهمیت زیستی نیست.
+:::
+
+## مثال حل‌شده
+
+::::example
+بردار $b = (3, -0.5, -2)^\top$، ضرایب $\lambda_1 = 1$ و $\lambda_2 = 0.5$ را با ستون‌های متعامد نرمال‌شده ($\frac{1}{n}X^\top X = I$) در نظر بگیر.
+
+:::solution
+1. با اعمال آستانه‌گذاری نرم $S_1(b)$ به بردار $(2, 0, -1)^\top$ می‌رسیم.
+2. با تقسیم بر $1 + \lambda_2 = 1.5$، جواب بهینه $w^* = \left(\frac{4}{3}, 0, -\frac{2}{3}\right)^\top$ حاصل می‌شود.
+3. گرادیان بخش هموار برابر $g = (1+\lambda_2)w^* - b = (-1, 0.5, 1)^\top$ است؛ در مؤلفه‌های غیرصفر شرط $g_j + \lambda_1 \operatorname{sign}(w_j) = 0$ و در مؤلفه صفر شرط $|0.5| \le 1$ برقرار است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+فرمول بسته متعامد را هرگز روی ماتریس ویژگی عمومی و هم‌بسته به کار نبر؛ همچنین به یاد داشته باش که مقیاس‌بندی ویژگی‌ها روی داده آموزش مستقیماً جریمه و جواب را تغییر می‌دهد.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch6-l04-q1"
+type: "numeric"
+answer: 1.3333333333333333
+tol: 0.000001
+prompt: "در مثال Elastic Net متعامد با $b = (3, -0.5, -2)^\\top$، $\\lambda_1 = 1$ و $\\lambda_2 = 0.5$، مقدار $w_1$ چقدر است؟"
+explain: "آستانه‌گذاری نرم روی $3$ با آستانه $1$ برابر $2$ است و تقسیم آن بر $1 + 0.5 = 1.5$ مقدار $\\frac{4}{3} \\approx 1.333333$ می‌دهد."
+```
+
+```quiz
+id: "opt-ch6-l04-q2"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "مقدار $w_2$ در همان مثال چقدر است؟"
+explain: "چون $|-0.5| \\le 1$ درون بازه آستانه قرار می‌گیرد، آستانه‌گذاری نرم آن را دقیقاً صفر می‌کند."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch6-l04-q3"
+type: "numeric"
+answer: -0.6666666666666666
+tol: 0.000001
+prompt: "مقدار مؤلفه سوم ($w_3$) در مثال بالا چقدر می‌شود؟"
+explain: "آستانه‌گذاری نرم روی $-2$ با آستانه $1$ برابر $-1$ است و با تقسیم بر $1.5$ به $-\\frac{2}{3} \\approx -0.666667$ می‌رسیم."
+```
+
+:::hint
+ابتدا آستانه‌گذاری نرم $S_1(-2)$ را حساب کن که برابر $-1$ می‌شود.
+:::
+
+:::hint
+نتیجه را بر $1 + \lambda_2 = 1.5$ تقسیم کن.
+:::
+
+:::solution
+داریم $S_1(-2) = -1$ و بنابراین $w_3 = \frac{-1}{1.5} = -\frac{2}{3} \approx -0.666667$.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- در Elastic Net، شرط بهینگی مؤلفه‌ای برای $w_j = 0$ به صورت $|g_j| \le \lambda_1$ بیان می‌شود و همین بازه باعث ایجاد تنکی دقیق می‌شود.
+- فرمول بسته $\frac{S_{\lambda_1}(b_j)}{1 + \lambda_2}$ فقط در حالت طراحی متعامد ($\frac{1}{n}X^\top X = I$) برقرار است.
+- افزودن $\lambda_2 > 0$ تحدب قوی و یکتایی جواب را در حضور ویژگی‌های هم‌بسته تضمین می‌کند.
+:::
+
+```cards
+- id: opt-ch6-l04-c1
+  kind: why
+  q: "چرا جریمه $L_1$ می‌تواند ضرایب را دقیقاً صفر کند اما جریمه $L_2$ معمولاً این کار را نمی‌کند؟"
+  a: "زیرا در $w_j = 0$ زیرمشتق $|w_j|$ کل بازه $[-1, 1]$ را می‌پوشاند و هرگاه $|g_j| \\le \\lambda_1$ باشد، صفر نقطه بهینه می‌ماند."
+- id: opt-ch6-l04-c2
+  kind: apply
+  q: "چه شرطی برای استفاده از فرمول بسته $w_j = \\frac{S_{\\lambda_1}(b_j)}{1 + \\lambda_2}$ لازم است؟"
+  a: "ستون‌های ماتریس طراحی باید متعامد و نرمال‌شده باشند، یعنی $\\frac{1}{n}X^\\top X = I$."
+- id: opt-ch6-l04-c3
+  kind: apply
+  q: "در گرادیان پروکسیمال برای Elastic Net، آستانه soft thresholding در هر گام چقدر است؟"
+  a: "برابر حاصل‌ضرب اندازه گام در ضریب $L_1$ یعنی $\\alpha_{\\text{step}} \\lambda_1$ است."
+```
+
+## منابع و ادامه
+
+- [scikit-learn User Guide §1.1.1–1.1.5, linear models](https://scikit-learn.org/stable/modules/linear_model.html)
+- درس بعد: SVM، حاشیه، زیان Hinge و مسئله دوگان.
+
+@@@ en
+title: "Lasso, elastic net and sparse solutions"
+summary: "Why can an $L_1$ penalty drive coefficients to exact zero unlike ridge regression?"
+objectives: ["State the coordinate subgradient optimality conditions.","Derive the closed-form solution under orthogonal design.","Explain sparsity and non-uniqueness under rank deficiency."]
+@@@
+Ridge regression shrinks coefficients smoothly toward zero, yet rarely sets them to exact zero. Why does the $L_1$ penalty in Lasso and Elastic Net produce exact zeros?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch6-l04-p1"
+prompt: "The closed-form formula $w_j = \\frac{S_{\\lambda_1}(b_j)}{1 + \\lambda_2}$ holds for every feature matrix $X$."
+explain: "This decoupled formula only holds when the design columns are orthonormal, meaning $\\frac{1}{n}X^\\top X = I$."
+```
+
+:::reveal
+The closed-form soft-thresholding solution requires $\frac{1}{n}X^\top X = I$. When columns are correlated, coordinates couple together and you need iterative solvers such as proximal gradient or coordinate descent.
+:::
+::::
+
+## Intuition and exploration
+
+Vary $\lambda_1$ below to watch three elastic-net coefficients under orthogonal design ($\lambda_2 = 0.5$) hit exact zero at distinct thresholds.
+
+:::stage
+```widget plot
+id: "opt-ch6-l04-s1"
+caption: "Regularization path of three orthogonal elastic-net weights shrinking to exact zero as $\\lambda_1$ increases."
+alt: "Three piecewise-linear curves moving toward zero as k increases and flattening along the horizontal axis after their thresholds."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+The mean-convention :term[elastic net]{id=elastic-net} objective is:
+$$F(w) = \frac{1}{2n}\|Xw - y\|_2^2 + \lambda_1 \|w\|_1 + \frac{\lambda_2}{2}\|w\|_2^2.$$
+Setting $\lambda_2 = 0$ gives :term[lasso]{id=lasso}, while taking both penalties positive gives elastic net (with $\lambda_1 = \alpha\rho$ and $\lambda_2 = \alpha(1-\rho)$ matching the standard `ElasticNet` parameterization). Let $g = \frac{1}{n}X^\top(Xw - y) + \lambda_2 w$ be the gradient of the smooth part. The coordinate :term[subgradient]{id=subgradient} optimality conditions require $g_j + \lambda_1 \operatorname{sign}(w_j) = 0$ whenever $w_j \ne 0$, and $|g_j| \le \lambda_1$ whenever $w_j = 0$.
+
+:term[Proximal gradient]{id=proximal-gradient} uses step size $\alpha_{\text{step}} \le \frac{1}{\|X\|_2^2/n + \lambda_2}$ followed by :term[soft thresholding]{id=soft-thresholding} with threshold $\alpha_{\text{step}}\lambda_1$ (do not confuse step size $\alpha_{\text{step}}$ with penalty weight $\alpha$). When $\frac{1}{n}X^\top X = I$ and $b = \frac{1}{n}X^\top y$, the objective decouples up to a constant into $\frac{1}{2}(1+\lambda_2)w_j^2 - b_j w_j + \lambda_1|w_j|$, yielding $w_j = \frac{S_{\lambda_1}(b_j)}{1 + \lambda_2}$. With correlated columns, use coordinate descent with residual updates or proximal methods instead. Positive $\lambda_2$ guarantees strong convexity and uniqueness, whereas rank-deficient Lasso can have multiple minimizers. Finally, :term[sparsity]{id=sparsity} does not imply causality or biological importance.
+:::
+
+## Worked example
+
+::::example
+Let $b = (3, -0.5, -2)^\top$, $\lambda_1 = 1$, and $\lambda_2 = 0.5$ with orthonormal columns ($\frac{1}{n}X^\top X = I$).
+
+:::solution
+1. Applying soft thresholding at $\lambda_1 = 1$ gives $S_1(b) = (2, 0, -1)^\top$.
+2. Dividing by $1 + \lambda_2 = 1.5$ yields $w^* = \left(\frac{4}{3}, 0, -\frac{2}{3}\right)^\top$.
+3. The smooth gradient is $g = (1+\lambda_2)w^* - b = (-1, 0.5, 1)^\top$, satisfying the sign condition at the nonzero coordinates and $|0.5| \le 1$ at the zero coordinate.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Do not apply the orthogonal closed form to a general correlated design matrix, and remember that feature scaling on training data directly alters both the penalty and the solution.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch6-l04-q1"
+prompt: "In the orthogonal elastic-net example with $b = (3, -0.5, -2)^\\top$, $\\lambda_1 = 1$, and $\\lambda_2 = 0.5$, what is $w_1$?"
+explain: "Soft thresholding $3$ at $1$ gives $2$, and dividing by $1 + 0.5 = 1.5$ yields $\\frac{4}{3} \\approx 1.333333$."
+```
+
+```quiz
+id: "opt-ch6-l04-q2"
+prompt: "What is the second coordinate $w_2$ in the same example?"
+explain: "Because $|-0.5| \\le 1$ lies inside the threshold band, soft thresholding sets $w_2 = 0$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch6-l04-q3"
+prompt: "What is the third coordinate $w_3$ in the orthogonal elastic-net example?"
+explain: "Soft thresholding $-2$ at $1$ gives $-1$, and dividing by $1.5$ yields $-\\frac{2}{3} \\approx -0.666667$."
+```
+
+:::hint
+First apply soft thresholding $S_1(-2) = -1$.
+:::
+
+:::hint
+Divide the thresholded value by $1 + \lambda_2 = 1.5$.
+:::
+
+:::solution
+We get $S_1(-2) = -1$, so $w_3 = \frac{-1}{1.5} = -\frac{2}{3} \approx -0.666667$.
+:::
+::::
+
+## Active review
+
+:::summary
+- At $w_j = 0$, the subgradient condition $|g_j| \le \lambda_1$ absorbs small gradients and produces exact sparsity.
+- The closed form $\frac{S_{\lambda_1}(b_j)}{1 + \lambda_2}$ is valid only for orthonormal design ($\frac{1}{n}X^\top X = I$).
+- Adding $\lambda_2 > 0$ restores strong convexity and uniqueness when features are correlated.
+:::
+
+```cards
+- id: opt-ch6-l04-c1
+  q: "Why does the $L_1$ penalty set coefficients to exact zero while $L_2$ typically does not?"
+  a: "Because the subdifferential of $|w_j|$ at zero is the interval $[-1, 1]$, so any coordinate with $|g_j| \\le \\lambda_1$ stays exactly at zero."
+- id: opt-ch6-l04-c2
+  q: "When is the decoupled formula $w_j = \\frac{S_{\\lambda_1}(b_j)}{1 + \\lambda_2}$ valid?"
+  a: "Only when the design columns are orthonormal, i.e., $\\frac{1}{n}X^\\top X = I$."
+- id: opt-ch6-l04-c3
+  q: "What threshold does proximal gradient use at each step for elastic net?"
+  a: "It applies soft thresholding with threshold $\\alpha_{\\text{step}} \\lambda_1$."
+```
+
+## References and next steps
+
+- [scikit-learn User Guide §1.1.1–1.1.5, linear models](https://scikit-learn.org/stable/modules/linear_model.html)
+- Next: SVM, margin, hinge loss and the dual.
+
+@@@ lesson
+slug: "support-vector-machines-margin-and-dual"
+chapter: "ch6"
+minutes: 65
+source_ref: "scikit-learn User Guide §1.4.7, SVM mathematical formulation"
+concepts: ["support-vector-machine","hinge-loss","geometric-margin","support-vector"]
+requires: ["kkt-conditions-and-complementary-slackness","lasso-elastic-net-and-sparse-solutions"]
+@@@
+@@@ fa
+title: "SVM، حاشیه، زیان Hinge و مسئله دوگان"
+summary: "چگونه می‌توان مرز طبقه‌بندی را با گواه اولیه و دوگان کنترل کرد؟"
+objectives: ["هدف hinge و مسئله دوگان SVM را استخراج کن.","گواه شدنی با شکاف دوگان صفر بساز.","تفاوت حاشیه تابعی و حاشیه هندسی را تفسیر کن."]
+@@@
+در ماشین بردار پشتیبان، تنها یافتن یک مرز جداکننده کافی نیست؛ می‌خواهی مرز بیشترین حاشیه را داشته باشد و بتوانی بهینگی آن را با یک گواه ریاضی بررسی کنی. چگونه مسئله اولیه و دوگان کنار هم این گواه را می‌سازند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch6-l05-p1"
+type: "tf"
+answer: false
+prompt: "داشتن ضریب دوگان $\\alpha_i = C$ الزاماً به معنای طبقه‌بندی اشتباه آن نمونه است."
+explain: "یک نمونه با $\\alpha_i = C$ می‌تواند روی حاشیه ($m_i = 1$) یا داخل حاشیه با طبقه‌بندی درست ($0 < m_i < 1$) قرار بگیرد و الزاماً برچسب اشتباه نگرفته است."
+```
+
+:::reveal
+شرط $\alpha_i = C$ فقط نشان می‌دهد قید بالایی ضریب دوگان فعال شده است؛ چنین نقطه‌ای می‌تواند روی حاشیه یا داخل ناحیه حاشیه اما همچنان در سمت درست ابرصفحه باشد.
+:::
+::::
+
+## شهود و بررسی
+
+در نمودار زیر هر دو منحنی بر حسب $w$ و با $b = 0$ رسم شده‌اند و جریمه hinge برای دو نمونه به جمله مربعی افزوده شده است. نقطه علامت‌گذاری‌شده گواه بهینگی برای $C = 1$ است و هنگام تغییر $C$ الزاماً کمینه جدید نیست.
+
+:::stage
+```widget plot
+id: "opt-ch6-l05-s1"
+fns: ["0.5*x^2","0.5*x^2+2*k*((1-2*x+abs(1-2*x))/2)"]
+x: [-1,2]
+y: [0,8]
+params: {"k":[0.1,2,0.1,1]}
+points: [[0.5,0.125,"C=1 certificate"]]
+caption: "مقایسه جمله منظم‌ساز $\\frac{1}{2}w^2$ با کل تابع هدف SVM شامل زیان لولایی بر حسب $w$."
+alt: "سهمی بدون جریمه در کنار منحنی هدف SVM که در نقطه $w=0.5$ شکستگی دارد و گواه $C=1$ روی آن علامت‌گذاری شده است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای برچسب‌های $y_i \in \{-1, 1\}$، قاعده تصمیم :term[ماشین بردار پشتیبان]{id=support-vector-machine} برابر $\operatorname{sign}(w^\top x + b)$، حاشیه تابعی برابر $m_i = y_i(w^\top x_i + b)$ و :term[حاشیه هندسی]{id=geometric-margin} برای $w \ne 0$ برابر $\frac{m_i}{\|w\|_2}$ است. مدل حاشیه نرم (soft margin) به‌صورت زیر تعریف می‌شود:
+$$\min_{w,b,\xi}\; \frac{1}{2}\|w\|_2^2 + C\sum_{i=1}^n \xi_i \quad \text{s.t.}\quad m_i \ge 1 - \xi_i,\; \xi_i \ge 0,\; C > 0$$
+با حذف $\xi_i$ از طریق کمترین مقدار مجاز $\xi_i = \max(0, 1 - m_i)$، به هدف مبتنی بر :term[زیان لولایی]{id=hinge-loss} می‌رسی. با تعریف ضرایب دوگان $\alpha_i \ge 0$ برای $1 - \xi_i - m_i \le 0$ و $\gamma_i \ge 0$ برای $-\xi_i \le 0$، شرایط ایستایی می‌دهند:
+$$w = \sum_{i=1}^n \alpha_i y_i x_i, \qquad \sum_{i=1}^n \alpha_i y_i = 0, \qquad C - \alpha_i - \gamma_i = 0$$
+مسئله دوگان برابر است با بیشینه‌سازی $\sum_i \alpha_i - \frac{1}{2}\sum_{i,j}\alpha_i \alpha_j y_i y_j x_i^\top x_j$ تحت قیود $0 \le \alpha_i \le C$ و $y^\top \alpha = 0$.
+
+:term[شرط اسلیتر]{id=slater-condition} در نقطه $w = 0, b = 0, \xi_i > 1$ برقرار است، بنابراین :term[دوگانگی قوی]{id=strong-duality} برقرار بوده و شکاف دوگان در جواب بهینه صفر است. هر نمونه با $\alpha_i > 0$ یک :term[بردار پشتیبان]{id=support-vector} است و در ساخت $w$ مشارکت می‌کند؛ از :term[مکملی قیود]{id=complementary-slackness} نتیجه می‌شود $m_i = 1 - \xi_i$ و اگر $0 < \alpha_i < C$ باشد، آنگاه $\xi_i = 0$ و $m_i = 1$ است.
+:::
+
+::::depth
+title: "کرنل‌های مثبت نیمه‌معین و ماتریس گرام"
+از آنجا که در مسئله دوگان و در پیش‌بینی، داده‌ها فقط از طریق ضرب داخلی $x_i^\top x_j$ ظاهر می‌شوند، می‌توان ضرب داخلی را با یک کرنل مثبت نیمه‌معین $K(x_i, x_j)$ جایگزین کرد تا ماتریس گرام $G_{ij} = K(x_i, x_j)$ جای $X X^\top$ را بگیرد. انتخاب نوع کرنل و ابرپارامترهای آن به مرحله طراحی مدل و اعتبارسنجی مربوط است.
+::::
+
+## مثال حل‌شده
+
+::::example
+دو داده $x_1 = -2, y_1 = -1$ و $x_2 = 2, y_2 = 1$ با $C = 1$ را در نظر بگیر. نقطه پیشنهادی اولیه $w = 0.5, b = 0, \xi = (0, 0)$ است.
+
+:::solution
+1. حاشیه تابعی هر دو نمونه برابر $1$ است ($m_1 = (-1)(-1) = 1$ و $m_2 = (1)(1) = 1$)، پس نقطه اولیه شدنی بوده و مقدار هدف اولیه برابر $\frac{1}{2}(0.5)^2 = 0.125$ است.
+2. بردار دوگان $\alpha = (0.125, 0.125)$ را امتحان می‌کنیم: داریم $0 \le \alpha_i \le 1$، $y^\top \alpha = -0.125 + 0.125 = 0$ و $w = 0.125(-1)(-2) + 0.125(1)(2) = 0.5$.
+3. مقدار تابع دوگان برابر $(0.125 + 0.125) - \frac{1}{2}(0.5)^2 = 0.25 - 0.125 = 0.125$ است. چون هدف اولیه و دوگان برابرند، شکاف دوگان صفر است و این زوج گواه بهینگی سراسری محسوب می‌شود.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+حاشیه تابعی با مقیاس $w$ تغییر می‌کند؛ برای سنجش فاصله واقعی تا ابرصفحه حتماً بر $\|w\|_2$ تقسیم کن. همچنین $C$ بزرگ‌تر فقط جریمه نقض حاشیه را افزایش می‌دهد و به‌خودی‌خود تعمیم بهتر را تضمین نمی‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch6-l05-q1"
+type: "numeric"
+answer: 0.5
+tol: 0.000001
+prompt: "در مثال SVM دو نقطه‌ای با $\\alpha = (0.125, 0.125)$، مقدار وزن $w = \\sum_i \\alpha_i y_i x_i$ چقدر به دست می‌آید؟"
+explain: "داریم $w = 0.125(-1)(-2) + 0.125(1)(2) = 0.25 + 0.25 = 0.5$."
+```
+
+```quiz
+id: "opt-ch6-l05-q2"
+type: "numeric"
+answer: 0.125
+tol: 0.000001
+prompt: "مقدار تابع هدف اولیه در نقطه $w = 0.5, b = 0, \\xi = 0$ چقدر است؟"
+explain: "چون $\\xi = 0$ است، هدف اولیه برابر $\\frac{1}{2}(0.5)^2 = 0.125$ می‌شود."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch6-l05-q3"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "شکاف دوگان بین نقطه اولیه $w = 0.5$ و نقطه دوگان $\\alpha = (0.125, 0.125)$ در مثال بالا چقدر است؟"
+explain: "مقدار هدف اولیه و مقدار تابع دوگان هر دو برابر $0.125$ هستند، بنابراین شکاف دوگان برابر $0.125 - 0.125 = 0$ است."
+```
+
+:::hint
+مقدار هدف اولیه $p$ و مقدار تابع دوگان $d$ را جداگانه محاسبه کن.
+:::
+
+:::hint
+هر دو مقدار برابر $0.125$ می‌شوند.
+:::
+
+:::solution
+داریم $p - d = 0.125 - 0.125 = 0$، که گواه بهینگی سراسری است.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- حاشیه هندسی برابر حاشیه تابعی تقسیم بر $\|w\|_2$ است و نسبت به مقیاس وزن‌ها ناوردا می‌ماند.
+- در SVM، برقراری شرط اسلیتر باعث دوگانگی قوی می‌شود و برابری هدف اولیه و دوگان، گواه بهینگی سراسری می‌دهد.
+- تنها بردارهای پشتیبان ($\alpha_i > 0$) در ساخت بردار وزن $w = \sum_i \alpha_i y_i x_i$ نقش دارند.
+:::
+
+```cards
+- id: opt-ch6-l05-c1
+  kind: why
+  q: "چرا قرار گرفتن ضریب دوگان در مرز $\\alpha_i = C$ الزاماً به معنای خطای طبقه‌بندی نیست؟"
+  a: "زیرا نمونه می‌تواند روی حاشیه ($m_i = 1$) یا داخل حاشیه با حاشیه مثبت ($0 < m_i < 1$) باشد و همچنان درست طبقه‌بندی شود."
+- id: opt-ch6-l05-c2
+  kind: apply
+  q: "از مکملی قیود در SVM برای نمونه‌ای با $0 < \\alpha_i < C$ چه نتیجه‌ای می‌گیری؟"
+  a: "چون $\\gamma_i = C - \\alpha_i > 0$ است، باید $\\xi_i = 0$ باشد و چون $\\alpha_i > 0$ است، نمونه دقیقاً روی حاشیه قرار دارد ($m_i = 1$)."
+- id: opt-ch6-l05-c3
+  kind: apply
+  q: "چگونه می‌توانی بدون اجرای حل‌کننده جدید، بهینگی سراسری یک جواب پیشنهادی SVM را ثابت کنی؟"
+  a: "با یافتن یک $\\alpha$ شدنی دوگان که مقدار تابع دوگان آن برابر مقدار هدف اولیه شود (شکاف دوگان صفر)."
+```
+
+## منابع و ادامه
+
+- [scikit-learn User Guide §1.4.7, SVM mathematical formulation](https://sklearn.org/stable/modules/svm.html#mathematical-formulation)
+- درس بعد: بهینه‌سازی شبکه عصبی، نقاط زینی و پایداری.
+
+@@@ en
+title: "SVM, margin, hinge loss and the dual"
+summary: "How can you certify a classification boundary with a primal-dual pair?"
+objectives: ["Derive the hinge objective and the SVM dual.","Construct a feasible zero-gap optimality certificate.","Distinguish functional margin from geometric margin."]
+@@@
+In a support vector machine, finding any separating hyperplane is not enough: you want maximum margin together with a verifiable optimality certificate. How do the primal and dual problems work together to provide one?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch6-l05-p1"
+prompt: "Having a dual multiplier $\\alpha_i = C$ necessarily means that sample $i$ is misclassified."
+explain: "A sample with $\\alpha_i = C$ can lie on the margin ($m_i = 1$) or inside the margin while still on the correct side ($0 < m_i < 1$)."
+```
+
+:::reveal
+Reaching the upper box bound $\alpha_i = C$ does not force $m_i < 0$; the point may sit on the margin boundary or inside the margin corridor without being misclassified.
+:::
+::::
+
+## Intuition and exploration
+
+Both curves below are plotted versus $w$ with $b = 0$, adding the two-sample hinge penalty to the quadratic term. The marked point is the optimality certificate for $C = 1$ and need not remain optimal once you change $C$.
+
+:::stage
+```widget plot
+id: "opt-ch6-l05-s1"
+caption: "Comparison of the quadratic regularizer $\\frac{1}{2}w^2$ and the full SVM hinge objective as a function of $w$."
+alt: "A smooth parabola alongside the kinked SVM objective with a marked optimality certificate at $w=0.5$ for $C=1$."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For labels $y_i \in \{-1, 1\}$, a :term[support vector machine]{id=support-vector-machine} predicts $\operatorname{sign}(w^\top x + b)$ with functional margin $m_i = y_i(w^\top x_i + b)$ and :term[geometric margin]{id=geometric-margin} $\frac{m_i}{\|w\|_2}$ for $w \ne 0$. The soft-margin primal problem is:
+$$\min_{w,b,\xi}\; \frac{1}{2}\|w\|_2^2 + C\sum_{i=1}^n \xi_i \quad \text{s.t.}\quad m_i \ge 1 - \xi_i,\; \xi_i \ge 0,\; C > 0.$$
+Eliminating $\xi_i$ via $\xi_i = \max(0, 1 - m_i)$ yields the unconstrained :term[hinge loss]{id=hinge-loss} objective. Introducing dual variables $\alpha_i \ge 0$ for $1 - \xi_i - m_i \le 0$ and $\gamma_i \ge 0$ for $-\xi_i \le 0$, stationarity gives:
+$$w = \sum_{i=1}^n \alpha_i y_i x_i, \qquad \sum_{i=1}^n \alpha_i y_i = 0, \qquad C - \alpha_i - \gamma_i = 0.$$
+The dual maximizes $\sum_i \alpha_i - \frac{1}{2}\sum_{i,j}\alpha_i \alpha_j y_i y_j x_i^\top x_j$ subject to $0 \le \alpha_i \le C$ and $y^\top \alpha = 0$.
+
+:term[Slater's condition]{id=slater-condition} holds at $w = 0, b = 0, \xi_i > 1$, so :term[strong duality]{id=strong-duality} holds and the optimal duality gap is zero. Every sample with $\alpha_i > 0$ is a :term[support vector]{id=support-vector} contributing to $w$; by :term[complementary slackness]{id=complementary-slackness}, $m_i = 1 - \xi_i$, and whenever $0 < \alpha_i < C$ we have $\xi_i = 0$ and $m_i = 1$.
+:::
+
+::::depth
+title: "Positive semidefinite kernels and the Gram matrix"
+Because the dual objective and prediction rule depend on the inputs only through inner products $x_i^\top x_j$, you can replace each inner product by a positive semidefinite kernel $K(x_i, x_j)$ so that the Gram matrix $G_{ij} = K(x_i, x_j)$ takes the place of $X X^\top$. Selecting the kernel family and its hyperparameters belongs to model validation.
+::::
+
+## Worked example
+
+::::example
+Take $x_1 = -2, y_1 = -1$ and $x_2 = 2, y_2 = 1$ with $C = 1$, and candidate primal point $w = 0.5, b = 0, \xi = (0, 0)$.
+
+:::solution
+1. Both functional margins equal $1$, so the primal point is feasible with objective value $\frac{1}{2}(0.5)^2 = 0.125$.
+2. Test $\alpha = (0.125, 0.125)$: bounds $0 \le \alpha_i \le 1$ and $y^\top \alpha = 0$ hold, and $w = 0.125(-1)(-2) + 0.125(1)(2) = 0.5$.
+3. The dual value is $(0.125 + 0.125) - \frac{1}{2}(0.5)^2 = 0.25 - 0.125 = 0.125$. Matching primal and dual values give a zero duality gap, certifying global optimality.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Functional margin scales with $\|w\|_2$; always divide by $\|w\|_2$ to read geometric distance. Likewise, increasing $C$ penalizes margin violations harder but does not guarantee better generalization.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch6-l05-q1"
+prompt: "In the two-point SVM example with $\\alpha = (0.125, 0.125)$, what weight $w = \\sum_i \\alpha_i y_i x_i$ do you obtain?"
+explain: "Computing $w = 0.125(-1)(-2) + 0.125(1)(2) = 0.25 + 0.25$ gives $0.5$."
+```
+
+```quiz
+id: "opt-ch6-l05-q2"
+prompt: "What is the primal objective value at $w = 0.5, b = 0, \\xi = 0$?"
+explain: "With $\\xi = 0$, the primal objective is $\\frac{1}{2}(0.5)^2 = 0.125$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch6-l05-q3"
+prompt: "What is the duality gap between $w = 0.5$ and $\\alpha = (0.125, 0.125)$ in the worked example?"
+explain: "Both the primal and dual objectives equal $0.125$, so the duality gap is $0.125 - 0.125 = 0$."
+```
+
+:::hint
+Evaluate the primal value $p$ and dual value $d$ separately.
+:::
+
+:::hint
+Both values equal $0.125$.
+:::
+
+:::solution
+The duality gap is $p - d = 0.125 - 0.125 = 0$, certifying global optimality.
+:::
+::::
+
+## Active review
+
+:::summary
+- Geometric margin divides functional margin by $\|w\|_2$, making it invariant to weight rescaling.
+- Slater's condition guarantees strong duality in soft-margin SVM, so equal primal and dual values certify global optimality.
+- Only support vectors ($\alpha_i > 0$) enter the weight expansion $w = \sum_i \alpha_i y_i x_i$.
+:::
+
+```cards
+- id: opt-ch6-l05-c1
+  q: "Why does $\\alpha_i = C$ not necessarily imply that sample $i$ is misclassified?"
+  a: "The point can sit on the margin ($m_i = 1$) or inside the margin with $0 < m_i < 1$ and still be classified correctly."
+- id: opt-ch6-l05-c2
+  q: "What does complementary slackness tell you about a sample with $0 < \\alpha_i < C$?"
+  a: "Since $\\gamma_i = C - \\alpha_i > 0$, we must have $\\xi_i = 0$, and since $\\alpha_i > 0$, the sample lies exactly on the margin ($m_i = 1$)."
+- id: opt-ch6-l05-c3
+  q: "How can you certify that a candidate SVM solution is globally optimal without running another solver?"
+  a: "Exhibit a dual-feasible $\\alpha$ whose dual objective equals the primal objective, proving a zero duality gap."
+```
+
+## References and next steps
+
+- [scikit-learn User Guide §1.4.7, SVM mathematical formulation](https://sklearn.org/stable/modules/svm.html#mathematical-formulation)
+- Next: Neural network optimization, saddles and stability.
+
+@@@ lesson
+slug: "neural-network-optimization-and-stability"
+chapter: "ch6"
+minutes: 60
+source_ref: "Goodfellow, Bengio, Courville, Deep Learning ch8"
+concepts: ["nonconvex-objective","saddle-point","gradient-clipping","gradient-check"]
+requires: ["heavy-ball-and-nesterov-acceleration","adamw-and-decoupled-weight-decay","logistic-regression-and-stable-cross-entropy"]
+@@@
+@@@ fa
+title: "بهینه‌سازی شبکه عصبی، نقاط زینی و پایداری"
+summary: "چرا حتی شبکه‌ای که نسبت به ورودی خطی است، می‌تواند نسبت به پارامترها نامحدب باشد؟"
+objectives: ["مثال زینی پارامتردهی چندلایه را تحلیل کن.","برش گرادیان اقلیدسی را محاسبه کن.","پایداری عددی و کنترل مشتق را در آموزش توضیح بده."]
+@@@
+وقتی از مدل‌های خطی به شبکه‌های چندلایه می‌روی، حتی بدون تابع فعال‌سازی غیرخطی، هندسه تابع هدف نسبت به پارامترها عوض می‌شود. چرا چنین شبکه‌ای می‌تواند نامحدب شود و چگونه باید پایداری آموزش را کنترل کنی؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch6-l06-p1"
+type: "tf"
+answer: false
+prompt: "صفر شدن گرادیان یک شبکه عصبی همیشه گواه رسیدن به کمینه محلی یا سراسری است."
+explain: "در تابع هدف‌های نامحدب، گرادیان در نقاط زینی نیز صفر می‌شود، در حالی که جهت‌هایی با انحنای منفی برای کاهش بیشتر وجود دارد."
+```
+
+:::reveal
+در یک نقطه زینی، گرادیان دقیقاً صفر است اما هسین هم مقدار ویژه مثبت و هم مقدار ویژه منفی دارد؛ بنابراین ایستایی به‌تنهایی کمینه بودن را ثابت نمی‌کند.
+:::
+::::
+
+## شهود و بررسی
+
+در نمودار زیر دو برش از سطح دوبعدی $F(a, b) = \frac{1}{2}(ab - 1)^2$ که از نقطه زینی $(0, 0)$ می‌گذرند دیده می‌شود: در امتداد هم‌علامت ($a = b = t$) تابع نزولی است و در امتداد خلاف‌علامت ($a = -b = t$) صعودی است.
+
+:::stage
+```widget plot
+id: "opt-ch6-l06-s1"
+fns: ["0.5*(x^2-1)^2","0.5*(x^2+1)^2"]
+x: [-1.4,1.4]
+y: [0,4.6]
+params: {"k":[0,1.4,0.1,0.1]}
+points: [["k","0.5*(k^2-1)^2","Same signs"],["k","0.5*(k^2+1)^2","Opposite signs"]]
+caption: "دو برش یک‌بعدی از سطح نامحدب $F(a, b) = \\frac{1}{2}(ab - 1)^2$ در گذر از نقطه زینی مبدأ."
+alt: "دو منحنی متقاطع در مبدأ؛ منحنی هم‌علامت به سمت پایین خم می‌شود و منحنی خلاف‌علامت به سمت بالا صعود می‌کند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+مدل دو لایه اسکالر $h(x) = abx$ را روی داده $x = y = 1$ با :term[هدف نامحدب]{id=nonconvex-objective} $F(a, b) = \frac{1}{2}(ab - 1)^2$ در نظر بگیر. گرادیان برابر $\nabla F(a, b) = ((ab-1)b, (ab-1)a)^\top$ و :term[هسین]{id=hessian} برابر $H(a, b) = \begin{bmatrix} b^2 & 2ab - 1 \\ 2ab - 1 & a^2 \end{bmatrix}$ است. در مبدأ $(0, 0)$، گرادیان صفر و $H(0, 0) = \begin{bmatrix} 0 & -1 \\ -1 & 0 \end{bmatrix}$ با مقادیر ویژه $(-1, 1)$ است؛ پس مبدأ یک :term[نقطه زینی]{id=saddle-point} است. در راستای $a = b = t$ داریم $F = \frac{1}{2}(t^2 - 1)^2$ که نزدیک صفر کاهش می‌یابد، اما در راستای $a = -b = t$ داریم $F = \frac{1}{2}(t^2 + 1)^2$ که افزایش می‌یابد. همچنین تمام نقاط روی هذلولی $ab = 1$ جواب سراسری با هزینه صفرند و به دلیل تقارن مقیاس $(a, b) \mapsto (ca, b/c)$ جواب یکتا نیست.
+
+در شبکه‌های عمیق واقعی، زنجیره مشتق‌ها می‌تواند موجب ناپدید شدن یا انفجار گرادیان شود. :term[برش گرادیان]{id=gradient-clipping} اقلیدسی برای $g \ne 0$ و آستانه $c > 0$ به‌صورت $g_c = g \min\left(1, \frac{c}{\|g\|_2}\right)$ (و برای $g = 0$ برابر صفر) تعریف می‌شود تا $\|g_c\|_2 \le c$ بماند؛ با این حال در بهینه‌سازهایی مانند Adam جهت گام نهایی به حالت‌های داخلی هم وابسته است و برش گرادیان درمان قطعی واگرایی نیست و می‌تواند تخمین تصادفی را اریب کند. کنترل متناهی بودن مقادیر، ثبت زیان و نرم گرادیان، مقداردهی اولیه مناسب، مقیاس‌بندی داده و :term[کنترل گرادیان]{id=gradient-check} با تفاضل متناهی مرکزی $\frac{F(w+hv) - F(w-hv)}{2h}$ در چند مقدار مختلف $h$ برای پایداری ضروری‌اند.
+:::
+
+## مثال حل‌شده
+
+::::example
+بردار گرادیان $g = (6, 8)^\top$ با نرم اقلیدسی $\|g\|_2 = 10$ و آستانه برش $c = 2$ را در نظر بگیر.
+
+:::solution
+1. ضریب برش برابر $\min\left(1, \frac{2}{10}\right) = 0.2$ است، پس $g_c = 0.2(6, 8)^\top = (1.2, 1.6)^\top$ که نرم آن دقیقاً برابر $2$ است.
+2. در مدل $ab$ در مبدأ $(0, 0)$، نزول گرادیان قطعی به دلیل صفر بودن گرادیان در همان نقطه متوقف می‌ماند.
+3. حرکت کوچک به $(0.1, 0.1)$ هزینه $F(0.1, 0.1) = 0.5(0.01 - 1)^2 = 0.49005$ می‌دهد، در حالی که در $(0.1, -0.1)$ هزینه برابر $0.5(-0.01 - 1)^2 = 0.51005$ است؛ این اختلاف گواه مستقیم زینی بودن مبدأ است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+اینکه SGD در بسیاری از مسائل از برخی نقاط زینی خارج می‌شود، به معنای تضمین فرار از همه نقاط زینی یا تضمین رسیدن به کمینه سراسری نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch6-l06-q1"
+type: "numeric"
+answer: -1
+tol: 0.000001
+prompt: "کوچک‌ترین مقدار ویژه ماتریس هسین $H(0, 0)$ در مدل $F(a, b) = \\frac{1}{2}(ab - 1)^2$ چقدر است؟"
+explain: "ماتریس هسین در مبدأ برابر $\\begin{bmatrix} 0 & -1 \\\\ -1 & 0 \\end{bmatrix}$ است که مقادیر ویژه آن $+1$ و $-1$ هستند، پس کوچک‌ترین مقدار ویژه برابر $-1$ است."
+```
+
+```quiz
+id: "opt-ch6-l06-q2"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "پس از اعمال برش گرادیان اقلیدسی با آستانه $c = 2$ روی $g = (6, 8)^\\top$، نرم گرادیان برش‌خورده چقدر است؟"
+explain: "چون $\\|g\\|_2 = 10 > 2$ است، برش گرادیان بردار را به‌گونه‌ای مقیاس می‌دهد که نرم آن دقیقاً برابر آستانه $c = 2$ شود."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch6-l06-q3"
+type: "numeric"
+answer: 0.49005
+tol: 0.000001
+prompt: "مقدار تابع هدف $F(0.1, 0.1)$ در مدل دو لایه اسکالر $F(a, b) = \\frac{1}{2}(ab - 1)^2$ چقدر است؟"
+explain: "حاصل‌ضرب $ab = 0.01$ است، بنابراین $F(0.1, 0.1) = 0.5(0.01 - 1)^2 = 0.5 \\times 0.9801 = 0.49005$."
+```
+
+:::hint
+ابتدا حاصل‌ضرب $ab = 0.1 \times 0.1 = 0.01$ را حساب کن.
+:::
+
+:::hint
+مقدار $ab = 0.01$ را در $\frac{1}{2}(ab - 1)^2$ جایگذاری کن.
+:::
+
+:::solution
+داریم $F(0.1, 0.1) = 0.5(0.01 - 1)^2 = 0.5(0.9801) = 0.49005$.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- پارامتردهی چندلایه حتی در یک مدل خطی نسبت به ورودی، تابع هدف نامحدب با نقاط زینی و جواب‌های غیر یکتا می‌سازد.
+- برش گرادیان اقلیدسی نرم گرادیان را به $c$ محدود می‌کند، اما جایگزین طراحی درست نرخ یادگیری و مقداردهی اولیه نیست.
+- کنترل گرادیان با تفاضل متناهی مرکزی در چند مقدار $h$ کمک می‌کند خطاهای پیاده‌سازی مشتق را پیش از آموزش کشف کنی.
+:::
+
+```cards
+- id: opt-ch6-l06-c1
+  kind: why
+  q: "چرا در مدل $F(a, b) = \\frac{1}{2}(ab - 1)^2$، نقطه $(0, 0)$ کمینه نیست با اینکه گرادیان آن صفر است؟"
+  a: "زیرا هسین در مبدأ مقادیر ویژه $+1$ و $-1$ دارد؛ در جهت $a = b$ تابع کاهش و در جهت $a = -b$ افزایش می‌یابد."
+- id: opt-ch6-l06-c2
+  kind: apply
+  q: "فرمول برش گرادیان اقلیدسی با آستانه $c > 0$ برای $g \\ne 0$ چیست؟"
+  a: "$g_c = g \\min\\left(1, \\frac{c}{\\|g\\|_2}\\right)$ که نرم گرادیان را حداکثر برابر $c$ نگه می‌دارد."
+- id: opt-ch6-l06-c3
+  kind: apply
+  q: "چگونه یک پیاده‌سازی گرادیان تحلیلی را به‌صورت عددی راستی‌آزمایی می‌کنی؟"
+  a: "مشتق جهت‌دار تحلیلی $\\nabla F(w)^\\top v$ را با تفاضل مرکزی $\\frac{F(w+hv)-F(w-hv)}{2h}$ در چند مقدار کوچک $h$ مقایسه می‌کنی."
+```
+
+## منابع و ادامه
+
+- [Goodfellow, Bengio, Courville, Deep Learning ch8](https://www.deeplearningbook.org/contents/optimization.html)
+- درس بعد: تنظیم ابرپارامتر و ارزیابی بدون نشت داده.
+
+@@@ en
+title: "Neural network optimization, saddles and stability"
+summary: "Why can a network that is linear in its inputs still be nonconvex in its parameters?"
+objectives: ["Analyze a multilayer saddle-point example.","Compute Euclidean gradient clipping.","Explain numerical stability checks and finite-difference gradient verification."]
+@@@
+Moving from linear models to multilayer networks changes the geometry of the objective with respect to the parameters, even without nonlinear activations. Why does nonconvexity appear, and how do you keep training numerically stable?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch6-l06-p1"
+prompt: "A zero gradient in a neural network always certifies a local or global minimum."
+explain: "In nonconvex objectives, saddle points also have zero gradient while possessing negative-curvature descent directions."
+```
+
+:::reveal
+At a saddle point, the gradient vanishes yet the Hessian has both positive and negative eigenvalues, so stationarity alone cannot certify a minimum.
+:::
+::::
+
+## Intuition and exploration
+
+The plot below shows two one-dimensional slices through the saddle point $(0, 0)$ of $F(a, b) = \frac{1}{2}(ab - 1)^2$: along the same-sign ray ($a = b = t$) the loss drops, whereas along the opposite-sign ray ($a = -b = t$) it rises.
+
+:::stage
+```widget plot
+id: "opt-ch6-l06-s1"
+caption: "Two orthogonal slices through the origin saddle of $F(a, b) = \\frac{1}{2}(ab - 1)^2$."
+alt: "Two curves meeting at the origin; the same-sign slice curves downward while the opposite-sign slice curves upward."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Consider the scalar two-layer model $h(x) = abx$ on datum $x = y = 1$ with :term[nonconvex objective]{id=nonconvex-objective} $F(a, b) = \frac{1}{2}(ab - 1)^2$. Its gradient is $\nabla F(a, b) = ((ab-1)b, (ab-1)a)^\top$ and its :term[Hessian]{id=hessian} is $H(a, b) = \begin{bmatrix} b^2 & 2ab - 1 \\ 2ab - 1 & a^2 \end{bmatrix}$. At the origin $(0, 0)$, the gradient is zero and $H(0, 0) = \begin{bmatrix} 0 & -1 \\ -1 & 0 \end{bmatrix}$ has eigenvalues $(-1, 1)$, making $(0, 0)$ a :term[saddle point]{id=saddle-point}. Along $a = b = t$, $F = \frac{1}{2}(t^2 - 1)^2$ decreases near zero; along $a = -b = t$, $F = \frac{1}{2}(t^2 + 1)^2$ increases. Every point on $ab = 1$ is a zero-loss global minimum, so solutions are non-unique under rescaling $(a, b) \mapsto (ca, b/c)$.
+
+In deep networks, long derivative chains can cause vanishing or exploding gradients. Euclidean :term[gradient clipping]{id=gradient-clipping} sets $g_c = g \min\left(1, \frac{c}{\|g\|_2}\right)$ for $g \ne 0, c > 0$ (and $0$ when $g = 0$), keeping $\|g_c\|_2 \le c$. Keep in mind that stateful optimizers like Adam still transform the final step direction, and clipping is not a universal cure because it can bias stochastic estimates. Reliable training requires finiteness checks, logging loss and gradient norms, sound initialization, feature scaling, and a :term[gradient check]{id=gradient-check} using centered finite differences $\frac{F(w+hv) - F(w-hv)}{2h}$ across multiple step sizes $h$.
+:::
+
+## Worked example
+
+::::example
+Let $g = (6, 8)^\top$ with Euclidean norm $\|g\|_2 = 10$ and clipping threshold $c = 2$.
+
+:::solution
+1. The clipping factor is $\min\left(1, \frac{2}{10}\right) = 0.2$, so $g_c = (1.2, 1.6)^\top$ with norm exactly $2$.
+2. For the $ab$ model at $(0, 0)$, deterministic gradient descent sees zero gradient and stays put.
+3. Stepping to $(0.1, 0.1)$ gives $F(0.1, 0.1) = 0.5(0.01 - 1)^2 = 0.49005$, whereas $(0.1, -0.1)$ gives $0.51005$, directly witnessing the saddle.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+The fact that SGD escapes many saddle points in practice does not guarantee escaping every saddle or reaching a global optimum.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch6-l06-q1"
+prompt: "What is the smallest eigenvalue of the Hessian $H(0, 0)$ for $F(a, b) = \\frac{1}{2}(ab - 1)^2$?"
+explain: "At the origin, $H(0, 0) = \\begin{bmatrix} 0 & -1 \\\\ -1 & 0 \\end{bmatrix}$ has eigenvalues $+1$ and $-1$, so the smallest is $-1$."
+```
+
+```quiz
+id: "opt-ch6-l06-q2"
+prompt: "What is the norm of $g = (6, 8)^\\top$ after Euclidean gradient clipping with threshold $c = 2$?"
+explain: "Because $\\|g\\|_2 = 10 > 2$, clipping rescales the vector to have norm exactly equal to $c = 2$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch6-l06-q3"
+prompt: "What is the objective value $F(0.1, 0.1)$ for the two-layer scalar model $F(a, b) = \\frac{1}{2}(ab - 1)^2$?"
+explain: "Since $ab = 0.01$, we get $F(0.1, 0.1) = 0.5(0.01 - 1)^2 = 0.5 \\times 0.9801 = 0.49005$."
+```
+
+:::hint
+Compute the product $ab = 0.1 \times 0.1 = 0.01$ first.
+:::
+
+:::hint
+Plug $ab = 0.01$ into $\frac{1}{2}(ab - 1)^2$.
+:::
+
+:::solution
+We obtain $F(0.1, 0.1) = 0.5(0.01 - 1)^2 = 0.5(0.9801) = 0.49005$.
+:::
+::::
+
+## Active review
+
+:::summary
+- Multilayer parameterization creates nonconvex objectives with saddle points and non-unique rescaling symmetries even for linear predictors.
+- Euclidean gradient clipping caps $\|g_c\|_2 \le c$, but does not replace proper learning-rate tuning and initialization.
+- Centered finite-difference gradient checks across multiple $h$ values catch derivative bugs before training.
+:::
+
+```cards
+- id: opt-ch6-l06-c1
+  q: "Why is $(0, 0)$ not a minimum of $F(a, b) = \\frac{1}{2}(ab - 1)^2$ despite having zero gradient?"
+  a: "Its Hessian has eigenvalues $+1$ and $-1$, so the function decreases along $a = b$ and increases along $a = -b$."
+- id: opt-ch6-l06-c2
+  q: "What is the formula for Euclidean gradient clipping with threshold $c > 0$?"
+  a: "$g_c = g \\min\\left(1, \\frac{c}{\\|g\\|_2}\\right)$ for $g \\ne 0$, bounding the norm by $c$."
+- id: opt-ch6-l06-c3
+  q: "How do you numerically verify an analytic gradient implementation?"
+  a: "Compare the directional derivative $\\nabla F(w)^\\top v$ against $\\frac{F(w+hv) - F(w-hv)}{2h}$ across several small $h$ values."
+```
+
+## References and next steps
+
+- [Goodfellow, Bengio, Courville, Deep Learning ch8](https://www.deeplearningbook.org/contents/optimization.html)
+- Next: Hyperparameter selection and leakage-free validation.
+
+@@@ lesson
+slug: "hyperparameter-selection-and-leakage-free-validation"
+chapter: "ch6"
+minutes: 55
+source_ref: "scikit-learn Common pitfalls, preprocessing and leakage; scikit-learn Nested versus non-nested cross-validation"
+concepts: ["hyperparameter","data-leakage","nested-cross-validation","validation-set"]
+requires: ["empirical-risk-minimization-and-regularization","learning-rate-schedules-and-budget"]
+@@@
+@@@ fa
+title: "تنظیم ابرپارامتر و ارزیابی بدون نشت داده"
+summary: "چرا انتخاب $\\lambda$ با نگاه به داده آزمون، برآورد آزمون را مخدوش می‌کند؟"
+objectives: ["پروتکل جداسازی داده بدون نشت طراحی کن.","نشت انتخاب و پیش‌پردازش را تشخیص بده.","نتیجه اعتبارسنجی را از ارزیابی نهایی آزمون جدا کن."]
+@@@
+تنظیم ابرپارامترهایی مثل $\lambda$ یا نرخ یادگیری بخشی از طراحی مدل است، اما اگر داده آزمون وارد این تصمیم شود، گزارش نهایی دیگر مستقل نیست. چگونه پروتکل ارزیابی را بدون نشت داده بچینی؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch6-l07-p1"
+type: "tf"
+answer: false
+prompt: "انجام پیش‌پردازش بدون برچسب (مانند استانداردسازی) روی کل مجموعه داده همیشه بدون نشت است."
+explain: "برازش scaler روی کل داده، میانگین و انحراف معیار مجموعه آزمون را وارد فرایند آموزش می‌کند و موجب نشت داده می‌شود."
+```
+
+:::reveal
+حتی بدون استفاده از برچسب‌ها، محاسبه آمارهایی مانند میانگین و واریانس روی کل داده اطلاعات توزیع آزمون را به آموزش نشت می‌دهد.
+:::
+::::
+
+## شهود و بررسی
+
+جدول زیر نتیجه اعتبارسنجی روی داده مصنوعی پروژه فصل را نشان می‌دهد. انتخاب $\lambda$ صرفاً از روی ستون MSE اعتبارسنجی انجام می‌شود و داده آزمون هیچ نقشی در این تصمیم ندارد.
+
+| $\lambda$ | MSE اعتبارسنجی | تعداد گام GD |
+|---:|---:|---:|
+| $0.01$ | $0.96882693$ | $30$ |
+| $0.1$ | $0.90979653$ | $27$ |
+| $1$ | $1.89646632$ | $16$ |
+| $10$ | $4.42576456$ | $7$ |
+
+جریان ارزیابی بدون نشت: تمام مراحل پیش‌پردازش فقط روی داده آموزش برازش می‌شوند و آزمون پس از تثبیت مدل اجرا می‌شود.
+
+```conceptmap
+nodes:
+- id: D
+  label: کل داده
+- id: TR
+  label: آموزش (Train)
+- id: VA
+  label: اعتبارسنجی (Validation)
+- id: TE
+  label: آزمون قفل‌شده (Test)
+- id: P
+  label: برازش پیش‌پردازش (Scaler)
+- id: M
+  label: آموزش مدل برای هر λ
+- id: S
+  label: انتخاب بهترین λ و تثبیت مدل
+edges:
+- - D
+  - TR
+- - D
+  - VA
+- - D
+  - TE
+- - TR
+  - P
+- - P
+  - M
+- - M
+  - VA
+- - VA
+  - S
+- - S
+  - TE
+```
+
+## تعریف و استدلال
+
+:::definition
+پارامترهای مدل ($w$) درون حلقه آموزش کمینه می‌شوند، اما هر :term[ابرپارامتر]{id=hyperparameter} مانند $\lambda$ یا نرخ یادگیری باید با یک پروتکل بیرونی انتخاب شود. در تقسیم سه‌گانه آموزش / :term[مجموعه اعتبارسنجی]{id=validation-set} / آزمون، ابزارهای پیش‌پردازش (`scaler`، `imputer` و انتخاب ویژگی) فقط روی بخش آموزش برازش (`fit`) می‌شوند؛ مجموعه اعتبارسنجی برای انتخاب $\lambda$ و توقف زودهنگام به کار می‌رود و مجموعه آزمون تنها یک بار پس از تثبیت کامل تصمیم‌ها برای برآورد نهایی استفاده می‌شود.
+
+در :term[اعتبارسنجی متقاطع تودرتو]{id=nested-cross-validation}، حلقه داخلی روی بخش آموزش هر fold بیرونی ابرپارامتر را انتخاب می‌کند و حلقه بیرونی روی fold نگه‌داشته‌شده ارزیابی انجام می‌دهد، در حالی که کل پیش‌پردازش داخل pipeline هر fold قرار دارد. در داده‌های گروهی یا زمانی (مثلاً چند پنجره EEG از یک آزمودنی)، باید جداسازی گروهی یا زمانی متناسب با هدف تعمیم انجام دهی تا :term[نشت داده]{id=data-leakage} رخ ندهد. حتی انتخاب نوع بهینه‌ساز با نگاه به داده آزمون نوعی نشت انتخاب است؛ اگر پس از دیدن نتیجه آزمون دوباره مدل را تغییر دهی، آن مجموعه آزمون دیگر مستقل نیست. همیشه بودجه جست‌وجو، شبکه مقادیر و `seed` را ثبت کن.
+:::
+
+## مثال حل‌شده
+
+::::example
+در پروژه فصل، $90$ مشاهده مصنوعی به سه بخش $n_{\text{train}} = 50$، $n_{\text{val}} = 20$ و $n_{\text{test}} = 20$ تقسیم شده‌اند.
+
+:::solution
+1. برای $\lambda \in \{0.01, 0.1, 1, 10\}$، مقادیر MSE اعتبارسنجی به‌ترتیب برابر $0.96883$، $0.90980$، $1.89647$ و $4.42576$ به دست آمدند.
+2. کمترین خطای اعتبارسنجی در $\lambda = 0.1$ رخ می‌دهد؛ مدل با همین $\lambda$ تثبیت می‌شود و روی مجموعه آزمون مقدار $\text{test MSE} = 0.68750$ به دست می‌آید بدون آنکه هیچ بازتنظیمی پس از دیدن آزمون انجام شود.
+3. این عدد تنها نتیجه یک تقسیم مصنوعی با `seed` مشخص است و به‌خودی‌خود تضمین عملکرد روی داده واقعی جدید نیست.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+برازش `scaler` روی کل داده پیش از cross-validation، حتی اگر از برچسب‌ها استفاده نشود، آمار مجموعه آزمون را به آموزش وارد می‌کند و می‌تواند نشت ایجاد کند.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch6-l07-q1"
+type: "numeric"
+answer: 50
+tol: 0.000001
+prompt: "در تقسیم $90$ نمونه مصنوعی پروژه فصل، چند نمونه به مجموعه آموزش (train) اختصاص داده شده است؟"
+explain: "تقسیم داده‌ها به‌صورت $50$ نمونه آموزش، $20$ نمونه اعتبارسنجی و $20$ نمونه آزمون انجام شده است."
+```
+
+```quiz
+id: "opt-ch6-l07-q2"
+type: "numeric"
+answer: 0.1
+tol: 0.000001
+prompt: "بر اساس جدول MSE اعتبارسنجی، کدام مقدار $\\lambda$ باید انتخاب شود؟"
+explain: "کمترین MSE اعتبارسنجی برابر $0.90979653$ است که در $\\lambda = 0.1$ رخ می‌دهد."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch6-l07-q3"
+type: "numeric"
+answer: 20
+tol: 0.000001
+prompt: "در همان تقسیم $90$ نمونه‌ای، چند نمونه برای ارزیابی نهایی آزمون (test) کنار گذاشته شده است؟"
+explain: "از $90 - 50 - 20 = 20$ نمونه برای مجموعه آزمون مستقل استفاده می‌شود."
+```
+
+:::hint
+از تفاضل $90 - 50 - 20$ استفاده کن.
+:::
+
+:::hint
+مجموعه آزمون کاملاً جدا از آموزش و اعتبارسنجی نگه داشته می‌شود.
+:::
+
+:::solution
+تعداد نمونه‌های آزمون برابر $90 - 50 - 20 = 20$ است.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- تمام مراحل پیش‌پردازش باید فقط روی داده آموزش (یا داخل pipeline هر fold) برازش شوند تا از نشت داده جلوگیری شود.
+- مجموعه اعتبارسنجی برای انتخاب ابرپارامتر است و مجموعه آزمون تنها پس از قفل شدن همه تصمیم‌ها ارزیابی می‌شود.
+- در داده‌های گروهی یا زمانی، تقسیم تصادفی ساده می‌تواند نمونه‌های وابسته را بین آموزش و آزمون پخش کند.
+:::
+
+```cards
+- id: opt-ch6-l07-c1
+  kind: why
+  q: "چرا استانداردسازی کل داده پیش از تقسیم آموزش و آزمون، نشت داده محسوب می‌شود؟"
+  a: "زیرا میانگین و انحراف معیار مجموعه آزمون در تبدیل ویژگی‌های آموزش دخیل می‌شوند."
+- id: opt-ch6-l07-c2
+  kind: apply
+  q: "در اعتبارسنجی متقاطع تودرتو (Nested CV)، نقش حلقه داخلی و حلقه بیرونی چیست؟"
+  a: "حلقه داخلی ابرپارامترها را روی آموزش هر fold انتخاب می‌کند و حلقه بیرونی عملکرد کل فرایند را روی fold نگه‌داشته‌شده می‌سنجد."
+- id: opt-ch6-l07-c3
+  kind: apply
+  q: "اگر پس از دیدن خطای آزمون، دوباره $\\lambda$ یا بهینه‌ساز را عوض کنی، چه مشکلی پیش می‌آید؟"
+  a: "نشت انتخاب رخ می‌دهد و همان مجموعه آزمون دیگر برآورد مستقل خطای تعمیم نیست."
+```
+
+## منابع و ادامه
+
+- [scikit-learn Common pitfalls, preprocessing and leakage](https://scikit-learn.org/stable/common_pitfalls.html)
+- [scikit-learn Nested versus non-nested cross-validation](https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html)
+- درس بعد: پروژه جامع بهینه‌سازی مدل و گواه‌های عددی.
+
+@@@ en
+title: "Hyperparameter selection and leakage-free validation"
+summary: "Why does choosing $\\lambda$ using the test set invalidate the test estimate?"
+objectives: ["Design a leakage-free data splitting protocol.","Recognize selection and preprocessing leakage.","Keep validation decisions strictly separate from final test evaluation."]
+@@@
+Selecting hyperparameters such as $\lambda$ or the learning rate is part of model design, yet letting the test set influence that choice destroys the independence of the final estimate. How do you structure evaluation without data leakage?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch6-l07-p1"
+prompt: "Unsupervised preprocessing (such as feature scaling) fitted on the entire dataset is always leakage-free."
+explain: "Fitting a scaler on all data incorporates test-set means and standard deviations into training, creating data leakage."
+```
+
+:::reveal
+Even without touching labels, computing summary statistics across the full dataset leaks information about the test distribution into the training pipeline.
+:::
+::::
+
+## Intuition and exploration
+
+The table below reports validation results from the chapter capstone. You select $\lambda$ solely from the validation MSE column, keeping the test set untouched.
+
+| $\lambda$ | Validation MSE | GD updates |
+|---:|---:|---:|
+| $0.01$ | $0.96882693$ | $30$ |
+| $0.1$ | $0.90979653$ | $27$ |
+| $1$ | $1.89646632$ | $16$ |
+| $10$ | $4.42576456$ | $7$ |
+
+Leakage-free evaluation pipeline: preprocessing is fitted only on training data, and the locked test set is evaluated once.
+
+```conceptmap
+nodes:
+- id: D
+  label: Full dataset
+- id: TR
+  label: Train split
+- id: VA
+  label: Validation split
+- id: TE
+  label: Locked test split
+- id: P
+  label: Fit preprocessing (Scaler)
+- id: M
+  label: Train model for each λ
+- id: S
+  label: Select best λ and freeze model
+edges:
+- - D
+  - TR
+- - D
+  - VA
+- - D
+  - TE
+- - TR
+  - P
+- - P
+  - M
+- - M
+  - VA
+- - VA
+  - S
+- - S
+  - TE
+```
+
+## Definition and reasoning
+
+:::definition
+Model parameters $w$ are minimized during training, whereas each :term[hyperparameter]{id=hyperparameter} such as $\lambda$ or the learning rate is chosen by an outer protocol. In a train / :term[validation set]{id=validation-set} / test split, every preprocessor (`scaler`, `imputer`, feature selector) must be fitted on training data alone; validation guides $\lambda$ selection and early stopping, and the test set evaluates the frozen model once at the end.
+
+In :term[nested cross-validation]{id=nested-cross-validation}, the inner loop selects hyperparameters on each outer training fold while the outer loop evaluates the held-out fold, with all preprocessing inside each fold's pipeline. Grouped or temporal data (such as multiple EEG windows from the same subject) require group-aware or chronological splits to prevent :term[data leakage]{id=data-leakage}. Even picking an optimizer after inspecting test scores is selection leakage; once you retune on test results, that test set is no longer independent. Always log the search budget, grid, and random seeds.
+:::
+
+## Worked example
+
+::::example
+The chapter capstone splits $90$ synthetic observations into $n_{\text{train}} = 50$, $n_{\text{val}} = 20$, and $n_{\text{test}} = 20$.
+
+:::solution
+1. Across $\lambda \in \{0.01, 0.1, 1, 10\}$, validation MSE values are $0.96883$, $0.90980$, $1.89647$, and $4.42576$.
+2. Validation selects $\lambda = 0.1$; the model is frozen and evaluated once on test, yielding $\text{test MSE} = 0.68750$ with no test-based retuning.
+3. This figure reflects one synthetic split and seed, not a guarantee on real unseen data.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Fitting a scaler on the entire dataset before cross-validation leaks test statistics into training even though no labels are used.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch6-l07-q1"
+prompt: "In the $90$-sample synthetic split from the capstone, how many observations belong to the training set?"
+explain: "The dataset is partitioned into $50$ training, $20$ validation, and $20$ test observations."
+```
+
+```quiz
+id: "opt-ch6-l07-q2"
+prompt: "Based on the validation MSE table, which value of $\\lambda$ should you select?"
+explain: "The lowest validation MSE ($0.90979653$) occurs at $\\lambda = 0.1$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch6-l07-q3"
+prompt: "In the same $90$-sample split, how many observations are held out for the final test set?"
+explain: "Subtracting training and validation counts gives $90 - 50 - 20 = 20$ test observations."
+```
+
+:::hint
+Compute $90 - 50 - 20$.
+:::
+
+:::hint
+The test set is kept completely separate from both training and validation.
+:::
+
+:::solution
+There are $90 - 50 - 20 = 20$ test observations.
+:::
+::::
+
+## Active review
+
+:::summary
+- Fit all preprocessors strictly on training data (or inside each cross-validation fold pipeline) to prevent leakage.
+- Use the validation set for hyperparameter choices and evaluate the test set only once after freezing all decisions.
+- Grouped or time-ordered data require group or chronological splits rather than naive random shuffling.
+:::
+
+```cards
+- id: opt-ch6-l07-c1
+  q: "Why does standardizing the full dataset before splitting into train and test cause data leakage?"
+  a: "Because test-set means and variances enter the feature transformation used during training."
+- id: opt-ch6-l07-c2
+  q: "What are the roles of the inner and outer loops in nested cross-validation?"
+  a: "The inner loop selects hyperparameters on each outer training fold, while the outer loop estimates generalization on the held-out fold."
+- id: opt-ch6-l07-c3
+  q: "What goes wrong if you adjust $\\lambda$ or switch optimizers after inspecting test-set error?"
+  a: "Selection leakage invalidates the test set as an independent estimate of generalization error."
+```
+
+## References and next steps
+
+- [scikit-learn Common pitfalls, preprocessing and leakage](https://scikit-learn.org/stable/common_pitfalls.html)
+- [scikit-learn Nested versus non-nested cross-validation](https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html)
+- Next: ML optimization capstone and numerical certificates.
+
+@@@ lesson
+slug: "ml-optimization-capstone-and-certificates"
+chapter: "ch6"
+kind: "lab"
+minutes: 85
+source_ref: "scikit-learn User Guide §1.1.1–1.1.5, linear models; scikit-learn User Guide §1.1.11, logistic regression; scikit-learn User Guide §1.4.7, SVM mathematical formulation; scikit-learn Common pitfalls, preprocessing and leakage; scikit-learn Nested versus non-nested cross-validation"
+concepts: ["optimality-certificate","gradient-residual","generalization-gap","validation-set"]
+requires: ["support-vector-machines-margin-and-dual","neural-network-optimization-and-stability","hyperparameter-selection-and-leakage-free-validation"]
+@@@
+@@@ fa
+title: "پروژه جامع بهینه‌سازی مدل و گواه‌های عددی"
+summary: "چگونه یک گزارش قابل بازتولید، حل ریاضی و ارزیابی مدل را کنار هم قرار می‌دهد؟"
+objectives: ["گواه مستقل چهار مدل را بازتولید کن.","معیار بهینه‌سازی و معیار تعمیم را جدا گزارش کن.","آزمایشگاه عددی را با پروتکل ثابت و بدون نشت اجرا کن."]
+@@@
+در یک پروژه واقعی یادگیری ماشین، صرفاً اجرای یک کتابخانه کافی نیست؛ باید هم نشان دهی بهینه‌ساز به جواب دقیق رسیده و هم ارزیابی تعمیم بدون نشت انجام شده است. چگونه این دو بخش را در یک گزارش قابل بازتولید کنار هم قرار می‌دهی؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "opt-ch6-l08-p1"
+type: "tf"
+answer: false
+prompt: "تعداد گام (تکرار) کمتر یک الگوریتم همیشه ثابت می‌کند که آن الگوریتم در همه ابعاد سریع‌تر است."
+explain: "هزینه محاسباتی هر گام در الگوریتم‌های مختلف یکسان نیست؛ برای مثال یک گام نیوتن با تشکیل و حل دستگاه هسین در ابعاد بالا بسیار پرهزینه‌تر از یک گام GD است."
+```
+
+:::reveal
+مقایسه صرف تعداد تکرارها گمراه‌کننده است، زیرا هزینه هر به‌روزرسانی (مثلاً حل دستگاه خطی در نیوتن در برابر ضرب ماتریس در بردار در GD) با رشد ابعاد بسیار متفاوت می‌شود.
+:::
+::::
+
+## شهود و بررسی
+
+جدول زیر خلاصه اجرای ثبت‌شده پروژه فصل را نشان می‌دهد. هدف از این پروژه، راستی‌آزمایی عددی و جداسازی گواه بهینگی از برآورد تعمیم است، نه انتخاب یک الگوریتم جهانی برای همه مسائل.
+
+| $\lambda$ | MSE اعتبارسنجی | تعداد گام GD |
+|---:|---:|---:|
+| $0.01$ | $0.96882693$ | $30$ |
+| $0.1$ | $0.90979653$ | $27$ |
+| $1$ | $1.89646632$ | $16$ |
+| $10$ | $4.42576456$ | $7$ |
+
+در آزمایشگاه پایتون زیر می‌توانی گواه‌های عددی :term[رگرسیون ریج]{id=ridge-regression}، لجستیک یک‌بعدی و Elastic Net متعامد را مستقیماً با کتابخانه استاندارد پایتون اجرا و بررسی کنی:
+
+:::stage
+```pylab
+id: "opt-ch6-py1"
+title: "آزمایشگاه گواه‌های عددی فصل ۶ (Ridge، لجستیک و Elastic Net)"
+code: |
+  import math
+
+  # 1. Rank-deficient Ridge (sum convention): X=[[1,1],[2,2]], y=[1,2], lam=0.5
+  lam = 0.5
+  w_ridge = [10.0 / 21.0, 10.0 / 21.0]
+  # Gradient g = X^T(Xw - y) + lam*w
+  g1 = 5.0 * (w_ridge[0] + w_ridge[1]) - 5.0 + lam * w_ridge[0]
+  g2 = 5.0 * (w_ridge[0] + w_ridge[1]) - 5.0 + lam * w_ridge[1]
+  ridge_res = math.hypot(g1, g2)
+  print(f"Ridge w = ({w_ridge[0]:.6f}, {w_ridge[1]:.6f}), ||g|| = {ridge_res:.2e}")
+
+  # 2. Regularized 1D Logistic: F(w) = log(1 + exp(-w)) + 0.25*w^2
+  def log_grad(w):
+      p = 1.0 / (1.0 + math.exp(-w))
+      return (p - 1.0) + 0.5 * w
+
+  def log_hess(w):
+      p = 1.0 / (1.0 + math.exp(-w))
+      return p * (1.0 - p) + 0.5
+
+  w = 0.0
+  for step in range(1, 10):
+      g = log_grad(w)
+      if abs(g) <= 1e-10:
+          break
+      w = w - g / log_hess(w)
+  print(f"Logistic Newton: steps={step - 1}, w*={w:.10f}, |g|={abs(log_grad(w)):.2e}")
+
+  # 3. Orthogonal Elastic Net: b=(3, -0.5, -2), lam1=1.0, lam2=0.5
+  def soft_thresh(v, t):
+      if v > t:
+          return v - t
+      if v < -t:
+          return v + t
+      return 0.0
+
+  b = [3.0, -0.5, -2.0]
+  w_en = [soft_thresh(bi, 1.0) / 1.5 for bi in b]
+  print("Elastic Net w* =", [round(v, 6) for v in w_en])
+output: |
+  Ridge w = (0.476190, 0.476190), ||g|| = 7.85e-17
+  Logistic Newton: steps=3, w*=0.6748316143, |g|=4.02e-13
+  Elastic Net w* = [1.333333, 0.0, -0.666667]
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+پروژه CPU شامل چهار :term[گواه بهینگی]{id=optimality-certificate} مستقل و یک مطالعه کوچک تعمیم است. در رگرسیون ریج کم‌رتبه (قرارداد مجموع)، دستگاه مثبت معین حل شده و جواب دقیق $\frac{10}{21}$ و :term[باقیمانده گرادیان]{id=gradient-residual} صفر بررسی می‌شود. در لجستیک میانگین با $\lambda = 0.5$، مرجع `brentq` برای صفر گرادیان همراه با GD ($L = 0.75$) و نیوتن با جست‌وجوی خطی تا معیار $|g| \le 10^{-10}$ مقایسه می‌شوند؛ تفاوت تعداد گام به معنای تفاوت سرعت در ابعاد بالا نیست. در Elastic Net متعامد ($\lambda_1 = 1, \lambda_2 = 0.5$) شرط زیرگرادیان و در SVM دو نقطه‌ای ($C = 1$) شکاف دوگان صفر به‌صورت تحلیلی بررسی می‌شود.
+
+در مطالعه تعمیم رگرسیون روی $90 \times 5$ نمونه مصنوعی با `default_rng(42)` و تقسیم $50 / 20 / 20$، استانداردسازی و میانگین $y$ فقط روی آموزش برازش می‌شوند. برای هر $\lambda$، هدف Ridge میانگین با GD تا $\|g\|_2 \le 10^{-8}$ حل می‌شود و از :term[تحدب قوی]{id=strong-convexity} کران فاصله $\|w - w^*\|_2 \le \frac{\|g\|_2}{\lambda}$ به دست می‌آید. انتخاب بهترین $\lambda$ فقط از روی :term[مجموعه اعتبارسنجی]{id=validation-set} انجام شده و مجموعه آزمون تنها یک بار برای برآورد :term[شکاف تعمیم]{id=generalization-gap} ارزیابی می‌شود.
+:::
+
+## مثال حل‌شده
+
+::::example
+نتایج اجرای ثبت‌شده پروژه فصل: در Ridge داریم $\kappa \approx 21$ و $w \approx (0.47619, 0.47619)^\top$؛ در لجستیک، GD در $7$ گام و نیوتن در $3$ گام به $w^* \approx 0.6748316143$ همگرا می‌شوند.
+
+:::solution
+1. در Elastic Net جواب برابر $(1.33333, 0, -0.66667)^\top$ و در SVM جواب $w = 0.5$ با شکاف دوگان صفر تأیید می‌شود.
+2. در مطالعه رگرسیون برای $\lambda \in \{0.01, 0.1, 1, 10\}$، نزول گرادیان به‌ترتیب در $30$، $27$، $16$ و $7$ گام به شرط توقف می‌رسد و $\lambda = 0.1$ کمترین MSE اعتبارسنجی را دارد.
+3. تمام assertionها موفق می‌شوند؛ $\text{validation MSE} = 0.90979653$ و $\text{test MSE} = 0.68749985$ است. در تمرین مستقل، همیشه `seed` و شبکه مقادیر را پیش از اجرا ثبت کن و گواه‌های بهینگی را جدا از معیارهای تعمیم گزارش بده.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+تطابق دو عدد ممیز شناور در تابع هدف به معنای صفر بودن دقیق شکاف بهینگی نیست؛ در لجستیک، اختلاف هزینه گرد‌شده را همیشه با بررسی باقیمانده گرادیان تکمیل کن.
+:::
+
+## سنجش
+
+```quiz
+id: "opt-ch6-l08-q1"
+type: "numeric"
+answer: 3
+tol: 0.000001
+prompt: "در اجرای ثبت‌شده پروژه برای رگرسیون لجستیک یک‌بعدی، روش نیوتن در چند گام به شرط توقف $|g| \\le 10^{-10}$ رسید؟"
+explain: "در اجرای ثبت‌شده پروژه، روش نیوتن در $3$ گام و نزول گرادیان در $7$ گام همگرا شدند."
+```
+
+```quiz
+id: "opt-ch6-l08-q2"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "مقدار شکاف دوگان SVM در گواه تحلیلی پروژه چقدر است؟"
+explain: "از آنجا که هدف اولیه و دوگان هر دو برابر $0.125$ هستند، شکاف دوگان برابر $0$ است."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "opt-ch6-l08-q3"
+type: "numeric"
+answer: 0.1
+tol: 0.000001
+prompt: "در مطالعه رگرسیون پروژه فصل، کدام مقدار $\\lambda$ بر اساس مجموعه اعتبارسنجی انتخاب شد؟"
+explain: "مقدار $\\lambda = 0.1$ کمترین MSE اعتبارسنجی ($0.90979653$) را تولید کرد."
+```
+
+:::hint
+فقط ستون MSE اعتبارسنجی را در جدول مقایسه کن.
+:::
+
+:::hint
+کمترین مقدار خطا در ردیف $\lambda = 0.1$ قرار دارد.
+:::
+
+:::solution
+بر اساس کمترین MSE اعتبارسنجی، $\lambda = 0.1$ انتخاب می‌شود.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- در گزارش علمی بهینه‌سازی ML، گواه‌های بهینگی (باقیمانده گرادیان، شکاف دوگان) باید جدا از معیارهای تعمیم (MSE اعتبارسنجی و آزمون) گزارش شوند.
+- با تحدب قوی در Ridge، کوچک بودن $\|g\|_2$ کران صریح $\|w - w^*\|_2 \le \frac{\|g\|_2}{\lambda}$ را تضمین می‌کند.
+- مقایسه تعداد گام الگوریتم‌ها بدون در نظر گرفتن هزینه هر گام، معیار درستی برای سرعت نیست.
+:::
+
+```cards
+- id: opt-ch6-l08-c1
+  kind: why
+  q: "چرا تعداد گام کمتر روش نیوتن نسبت به GD در یک مسئله یک‌بعدی، برتری سرعت آن را در ابعاد بالا ثابت نمی‌کند؟"
+  a: "زیرا هزینه هر گام نیوتن شامل تشکیل و حل دستگاه هسین است که با افزایش بعد بسیار سریع‌تر از هزینه یک گام GD رشد می‌کند."
+- id: opt-ch6-l08-c2
+  kind: apply
+  q: "در رگرسیون Ridge با ضریب $\\lambda > 0$، چگونه از باقیمانده گرادیان $\\|g\\|_2$ کران فاصله تا جواب دقیق می‌گیری؟"
+  a: "به دلیل تحدب قوی با ثابت دست‌کم $\\lambda$، همیشه داریم $\\|w - w^*\\|_2 \\le \\frac{\\|g\\|_2}{\\lambda}$."
+- id: opt-ch6-l08-c3
+  kind: apply
+  q: "پس از انتخاب بهترین $\\lambda$ از روی مجموعه اعتبارسنجی، مرحله درست بعدی چیست؟"
+  a: "مدل را با همان $\\lambda$ تثبیت می‌کنی و تنها یک بار روی مجموعه آزمون مستقل ارزیابی انجام می‌دهی بدون هیچ بازتنظیم بعدی."
+```
+
+## منابع و ادامه
+
+- [scikit-learn User Guide §1.1.1–1.1.5, linear models](https://scikit-learn.org/stable/modules/linear_model.html)
+- [scikit-learn User Guide §1.1.11, logistic regression](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression)
+- [scikit-learn User Guide §1.4.7, SVM mathematical formulation](https://sklearn.org/stable/modules/svm.html#mathematical-formulation)
+- [scikit-learn Common pitfalls, preprocessing and leakage](https://scikit-learn.org/stable/common_pitfalls.html)
+- [scikit-learn Nested versus non-nested cross-validation](https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html)
+- پروژه: `labs/CH06-ML.py` و راهنمای `labs/CH06-ML.md`.
+- درس بعد: آزمون تجمعی.
+
+@@@ en
+title: "ML optimization capstone and numerical certificates"
+summary: "How does a reproducible report combine mathematical optimization certificates with leakage-free model evaluation?"
+objectives: ["Reproduce four independent numerical optimality certificates.","Report optimization metrics separately from generalization metrics.","Execute the capstone lab under a fixed, leakage-free protocol."]
+@@@
+In real machine learning work, calling a library routine is not enough: you need to verify that the solver actually converged and that your generalization estimate is free of leakage. How do you bring both together in one reproducible report?
+
+## Predict
+
+::::predict
+```quiz
+id: "opt-ch6-l08-p1"
+prompt: "Fewer iterations always prove that an optimization algorithm is faster across all problem dimensions."
+explain: "Per-iteration cost differs dramatically across methods; forming and solving a Hessian system in Newton's method scales much worse with dimension than a gradient-descent step."
+```
+
+:::reveal
+Comparing raw iteration counts is misleading because each update carries a different computational cost as dimension grows.
+:::
+::::
+
+## Intuition and exploration
+
+The table below summarizes the recorded capstone run. The goal is numerical verification and clear separation between optimality certificates and generalization estimates, not crowning a universal optimizer.
+
+| $\lambda$ | Validation MSE | GD updates |
+|---:|---:|---:|
+| $0.01$ | $0.96882693$ | $30$ |
+| $0.1$ | $0.90979653$ | $27$ |
+| $1$ | $1.89646632$ | $16$ |
+| $10$ | $4.42576456$ | $7$ |
+
+Run the standard-library Python lab below to verify the numerical certificates for :term[ridge regression]{id=ridge-regression}, 1D logistic regression, and orthogonal elastic net directly:
+
+:::stage
+```pylab
+id: "opt-ch6-py1"
+title: "Chapter 6 numerical certificates lab (Ridge, Logistic, Elastic Net)"
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+The CPU capstone combines four independent :term[optimality certificates]{id=optimality-certificate} with a small generalization study. Rank-deficient sum-convention ridge is verified by solving the SPD system against the exact $\frac{10}{21}$ solution and checking the :term[gradient residual]{id=gradient-residual}. Mean logistic regression ($\lambda = 0.5$) compares a `brentq` root reference against GD ($L = 0.75$) and damped Newton under a shared $|g| \le 10^{-10}$ tolerance. Orthogonal elastic net ($\lambda_1 = 1, \lambda_2 = 0.5$) verifies subgradient conditions, and the two-point SVM ($C = 1$) checks a zero primal-dual gap analytically.
+
+In the $90 \times 5$ synthetic regression study (`default_rng(42)`, $50 / 20 / 20$ split), feature scaling and target centering are fitted on training data only. For each $\lambda$, mean ridge is solved by GD until $\|g\|_2 \le 10^{-8}$, where :term[strong convexity]{id=strong-convexity} yields the distance bound $\|w - w^*\|_2 \le \frac{\|g\|_2}{\lambda}$. The :term[validation set]{id=validation-set} selects $\lambda$, and the test set is evaluated once to estimate the :term[generalization gap]{id=generalization-gap} without refitting or further selection.
+:::
+
+## Worked example
+
+::::example
+Recorded capstone output: ridge gives $\kappa \approx 21$ and $w \approx (0.47619, 0.47619)^\top$; logistic GD takes $7$ updates and Newton takes $3$ updates to reach $w^* \approx 0.6748316143$.
+
+:::solution
+1. Elastic net verifies $w^* = (1.33333, 0, -0.66667)^\top$, and the two-point SVM confirms $w = 0.5$ with zero duality gap.
+2. In the regression study for $\lambda \in \{0.01, 0.1, 1, 10\}$, GD terminates in $30$, $27$, $16$, and $7$ updates respectively, with $\lambda = 0.1$ achieving the lowest validation MSE.
+3. All assertions pass with $\text{validation MSE} = 0.90979653$ and $\text{test MSE} = 0.68749985$. For independent runs, pre-register the seed and grid, and report solver certificates separately from generalization scores.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Floating-point equality of objective values does not prove an exact zero optimality gap; supplement rounded-zero logistic cost differences with the gradient residual.
+:::
+
+## Checks
+
+```quiz
+id: "opt-ch6-l08-q1"
+prompt: "In the recorded capstone run for 1D logistic regression, how many Newton updates were required to reach $|g| \\le 10^{-10}$?"
+explain: "Newton's method converged in $3$ updates, whereas gradient descent took $7$ updates."
+```
+
+```quiz
+id: "opt-ch6-l08-q2"
+prompt: "What is the SVM duality gap in the analytical certificate of the capstone?"
+explain: "Both primal and dual values equal $0.125$, giving a duality gap of $0$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "opt-ch6-l08-q3"
+prompt: "Which value of $\\lambda$ was selected by the validation set in the capstone regression study?"
+explain: "The lowest validation MSE ($0.90979653$) occurred at $\\lambda = 0.1$."
+```
+
+:::hint
+Check only the validation MSE column in the table.
+:::
+
+:::hint
+The minimum sits in the $\lambda = 0.1$ row.
+:::
+
+:::solution
+Validation selects $\lambda = 0.1$.
+:::
+::::
+
+## Active review
+
+:::summary
+- Reproducible ML reports separate optimization certificates (gradient residual, duality gap) from generalization metrics (validation and test MSE).
+- Under strong convexity in ridge regression, a small gradient residual certifies $\|w - w^*\|_2 \le \frac{\|g\|_2}{\lambda}$.
+- Iteration count alone cannot compare runtime speed across methods with different per-step costs.
+:::
+
+```cards
+- id: opt-ch6-l08-c1
+  q: "Why does Newton taking fewer steps than GD in 1D not prove it is faster in high dimensions?"
+  a: "Each Newton step must form and solve a Hessian linear system, whose cost grows much faster with dimension than a gradient-descent update."
+- id: opt-ch6-l08-c2
+  q: "How does a gradient residual $\\|g\\|_2$ bound parameter error in ridge regression with $\\lambda > 0$?"
+  a: "Strong convexity with parameter at least $\\lambda$ guarantees $\\|w - w^*\\|_2 \\le \\frac{\\|g\\|_2}{\\lambda}$."
+- id: opt-ch6-l08-c3
+  q: "After selecting the best $\\lambda$ on validation, what is the proper final step?"
+  a: "Freeze the model with that $\\lambda$ and evaluate it once on the locked test set without any subsequent retuning."
+```
+
+## References and next steps
+
+- [scikit-learn User Guide §1.1.1–1.1.5, linear models](https://scikit-learn.org/stable/modules/linear_model.html)
+- [scikit-learn User Guide §1.1.11, logistic regression](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression)
+- [scikit-learn User Guide §1.4.7, SVM mathematical formulation](https://sklearn.org/stable/modules/svm.html#mathematical-formulation)
+- [scikit-learn Common pitfalls, preprocessing and leakage](https://scikit-learn.org/stable/common_pitfalls.html)
+- [scikit-learn Nested versus non-nested cross-validation](https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html)
+- Project: `labs/CH06-ML.py` and guide `labs/CH06-ML.md`.
+- Next: Cumulative assessment.
+
+@@@ lesson
+slug: "cumulative-optimization-exam"
+chapter: "ch6"
+kind: "exam"
+minutes: 60
+source_ref: "Original cumulative assessment; chapters 1–6"
+concepts: ["optimality-certificate","strong-convexity","kkt-conditions","stochastic-gradient","regularization"]
+requires: ["ml-optimization-capstone-and-certificates"]
+@@@
+@@@ fa
+title: "آزمون تجمعی بهینه‌سازی ریاضی"
+summary: "۱۸ سؤال در شش حوزه کلیدی دوره همراه با نقشه مفهومی جامع و مسیر بازآموزی."
+objectives: ["دانش شش فصل بهینه‌سازی ریاضی را بدون راهنما بسنج.","خطاهای خود را به درس پایه مربوط نگاشت کن.","پس از مرور هدفمند، ارزیابی را تکرار کن."]
+@@@
+## نقشه مفهومی کل دوره
+
+پیش از شروع آزمون، نگاهی به پیوند میان شش فصل دوره بینداز: از مدل‌سازی و :term[تحدب قوی]{id=strong-convexity} تا روش‌های قطعی، :term[شرایط KKT]{id=kkt-conditions}، :term[گرادیان تصادفی]{id=stochastic-gradient} و :term[منظم‌سازی]{id=regularization} در مدل‌های یادگیری ماشین و ساخت :term[گواه بهینگی]{id=optimality-certificate}.
+
+:::stage
+نقشه جامع دوره بهینه‌سازی ریاضی
+
+```conceptmap
+nodes:
+- id: ch1
+  label: 'فصل ۱: مدل‌سازی و دستیابی'
+- id: ch2
+  label: 'فصل ۲: تحدب و انحنا'
+- id: ch3
+  label: 'فصل ۳: روش‌های قطعی (GD و نیوتن)'
+- id: ch4
+  label: 'فصل ۴: قیود، دوگانگی و KKT'
+- id: ch5
+  label: 'فصل ۵: تصادفی، AdamW و پروکسیمال'
+- id: ch6
+  label: 'فصل ۶: کاربرد در ML و ارزیابی'
+edges:
+- - ch1
+  - ch2
+- - ch2
+  - ch3
+- - ch2
+  - ch4
+- - ch3
+  - ch5
+- - ch4
+  - ch6
+- - ch5
+  - ch6
+```
+
+- فصل ۱: مدل‌سازی و دستیابی → فصل ۲: تحدب و انحنا: دامنه و هدف محدب
+- فصل ۲: تحدب و انحنا → فصل ۳: روش‌های قطعی (GD و نیوتن): ثابت‌های L و μ
+- فصل ۲: تحدب و انحنا → فصل ۴: قیود، دوگانگی و KKT: اسلیتر و دوگانگی قوی
+- فصل ۳: روش‌های قطعی (GD و نیوتن) → فصل ۵: تصادفی، AdamW و پروکسیمال: تخمین گرادیان و L1
+- فصل ۴: قیود، دوگانگی و KKT → فصل ۶: کاربرد در ML و ارزیابی: گواه دوگان SVM
+- فصل ۵: تصادفی، AdamW و پروکسیمال → فصل ۶: کاربرد در ML و ارزیابی: آموزش و منظم‌سازی ML
+:::
+
+## دستورالعمل
+
+پیش از دیدن بازخورد، پاسخ و استدلال خود را روی کاغذ ثبت کن. هر حوزه سه سؤال یک‌امتیازی دارد. معیار پیشنهادی آمادگی ۱۵ از ۱۸ و دست‌کم ۲ از ۳ در هر حوزه است (۰–۱: مرور فصل، ۲: رفع خطای خاص). این آزمون یک ابزار تکوینی است، نه آزمون روان‌سنجی اعتبارسنجی‌شده یا آزمون تحت نظارت.
+
+## مدل‌سازی و وجود جواب
+
+```quiz
+id: "opt-ch6-exam-q1"
+type: "numeric"
+answer: 3
+points: 1
+tol: 0.000001
+prompt: "مانده قید (slack) نامساوی $2x + y \\le 9$ در نقطه $(2, 2)$ چقدر است؟"
+explain: "طرف چپ برابر $2(2) + 2 = 6$ است، بنابراین مانده قید برابر $9 - 6 = 3$ می‌شود."
+```
+
+```quiz
+id: "opt-ch6-exam-q2"
+type: "tf"
+answer: false
+points: 1
+prompt: "اینفیمم تابع $e^x$ روی کل محور حقیقی $\\mathbb{R}$ در یک نقطه متناهی به دست می‌آید."
+explain: "تابع $e^x$ با $x \\to -\\infty$ به صفر میل می‌کند اما برای هر $x$ متناهی اکیداً مثبت است، پس اینفیمم آن حاصل نمی‌شود."
+```
+
+```quiz
+id: "opt-ch6-exam-q3"
+type: "numeric"
+answer: 4
+points: 1
+tol: 0.000001
+prompt: "مقدار بهینه مسئله minimax به‌صورت $\\min_x \\max(|x - 1|, |x - 9|)$ چقدر است؟"
+explain: "کمینه در نقطه میانی $x = 5$ رخ می‌دهد و مقدار بهینه برابر نصف فاصله $9 - 1 = 8$ یعنی $4$ است."
+```
+
+## تحدب و انحنا
+
+```quiz
+id: "opt-ch6-exam-q4"
+type: "numeric"
+answer: 9
+points: 1
+tol: 0.000001
+prompt: "شکاف جنسن تابع $f(x) = x^2$ برای دو نقطه $x = -3$ و $x = 3$ با وزن‌های برابر $\\frac{1}{2}$ چقدر است؟"
+explain: "میانگین مقادیر تابع برابر $\\frac{9 + 9}{2} = 9$ و مقدار تابع در میانگین برابر $0^2 = 0$ است، پس شکاف جنسن برابر $9 - 0 = 9$ است."
+```
+
+```quiz
+id: "opt-ch6-exam-q5"
+type: "tf"
+answer: false
+points: 1
+prompt: "تابع $f(x) = x^4$ روی کل $\\mathbb{R}$ به ازای یک $\\mu > 0$ قویاً محدب است."
+explain: "مشتق دوم $f''(x) = 12x^2$ در $x = 0$ برابر صفر است، بنابراین هیچ کران پایین مثبت $\\mu > 0$ روی کل $\\mathbb{R}$ وجود ندارد."
+```
+
+```quiz
+id: "opt-ch6-exam-q6"
+type: "numeric"
+answer: 5
+points: 1
+tol: 0.000001
+prompt: "عدد شرط $\\kappa$ ماتریس هسین قطری $\\operatorname{diag}(2, 10)$ چقدر است؟"
+explain: "نسبت بزرگ‌ترین به کوچک‌ترین مقدار ویژه برابر $\\frac{10}{2} = 5$ است."
+```
+
+## روش‌های قطعی
+
+```quiz
+id: "opt-ch6-exam-q7"
+type: "numeric"
+answer: 0.16666666666666666
+points: 1
+tol: 0.000001
+prompt: "اندازه گام ثابت minimax در نزول گرادیان برای تابع درجه دوم SPD با $\\mu = 2$ و $L = 10$ چقدر است؟"
+explain: "گام بهینه minimax برابر $\\frac{2}{\\mu + L} = \\frac{2}{2 + 10} = \\frac{1}{6} \\approx 0.166667$ است."
+```
+
+```quiz
+id: "opt-ch6-exam-q8"
+type: "numeric"
+answer: -3
+points: 1
+tol: 0.000001
+prompt: "جهت گام نیوتن یک‌بعدی برای گرادیان $g = 12$ و هسین $H = 4$ چقدر است؟"
+explain: "جهت نیوتن برابر $-\\frac{g}{H} = -\\frac{12}{4} = -3$ است."
+```
+
+```quiz
+id: "opt-ch6-exam-q9"
+type: "tf"
+answer: false
+points: 1
+prompt: "شرط آرمیجو (Armijo) به‌تنهایی تمام گام‌های بیش‌ازحد کوچک را رد می‌کند."
+explain: "شرط کاهش کافی آرمیجو معمولاً برای گام‌های بسیار کوچک برقرار می‌ماند و برای جلوگیری از گام خیلی کوچک به backtracking یا شرط انحنا نیاز است."
+```
+
+## قیود و دوگانگی
+
+```quiz
+id: "opt-ch6-exam-q10"
+type: "numeric"
+answer: 2
+points: 1
+tol: 0.000001
+prompt: "ضریب لاگرانژ $\\lambda$ برای مسئله $\\min (x - 5)^2$ با قید $x \\le 4$ چقدر است؟"
+explain: "در نقطه بهینه $x^* = 4$، شرط ایستایی $2(x^* - 5) + \\lambda = 0$ می‌دهد $\\lambda = -2(4 - 5) = 2$."
+```
+
+```quiz
+id: "opt-ch6-exam-q11"
+type: "numeric"
+answer: 3
+points: 1
+tol: 0.000001
+prompt: "اگر هزینه یک نقطه شدنی اولیه برابر $8$ و مقدار تابع دوگان در یک نقطه شدنی دوگان برابر $5$ باشد، شکاف دوگان این زوج چقدر است؟"
+explain: "شکاف دوگان برابر تفاضل مقدار اولیه و مقدار دوگان یعنی $8 - 5 = 3$ است."
+```
+
+```quiz
+id: "opt-ch6-exam-q12"
+type: "numeric"
+answer: 0
+points: 1
+tol: 0.000001
+prompt: "مقدار نگاشت گرادیان $G_\\alpha(x^*)$ در نقطه ثابت گرادیان تصویری (PGD) چقدر است؟"
+explain: "در نقطه ثابت، تصویر نقطه پس از گام گرادیان برابر خود $x^*$ است، پس $G_\\alpha(x^*) = 0$."
+```
+
+## روش‌های تصادفی و غیرهموار
+
+```quiz
+id: "opt-ch6-exam-q13"
+type: "numeric"
+answer: 2
+points: 1
+tol: 0.000001
+prompt: "اگر واریانس گرادیان تک‌نمونه‌ای برابر $12$ باشد و یک مینی‌بچ مستقل با جایگذاری به اندازه $B = 6$ بگیری، واریانس میانگین چقدر است؟"
+explain: "واریانس میانگین $B$ نمونه مستقل برابر $\\frac{\\sigma^2}{B} = \\frac{12}{6} = 2$ است."
+```
+
+```quiz
+id: "opt-ch6-exam-q14"
+type: "tf"
+answer: false
+points: 1
+prompt: "تصحیح سوگیری در Adam همگرایی آن را برای هر مسئله محدب تضمین می‌کند."
+explain: "تصحیح سوگیری فقط اریبی آغاز صفر را جبران می‌کند و ضمانت همگرایی نیازمند فرض‌های اضافی روی نرخ یادگیری و گشتاورها است."
+```
+
+```quiz
+id: "opt-ch6-exam-q15"
+type: "numeric"
+answer: -3
+points: 1
+tol: 0.000001
+prompt: "مقدار عملگر آستانه‌گذاری نرم $S_2(-5)$ چقدر است؟"
+explain: "با کوچک کردن اندازه $-5$ به مقدار آستانه $2$ در همان علامت، داریم $S_2(-5) = -(5 - 2) = -3$."
+```
+
+## مدل‌های ML و ارزیابی
+
+```quiz
+id: "opt-ch6-exam-q16"
+type: "numeric"
+answer: 6
+points: 1
+tol: 0.000001
+prompt: "ضریب جریمه مجموع معادل با $\\lambda_{\\text{mean}} = 0.2$ برای $n = 30$ مشاهده چقدر است؟"
+explain: "داریم $\\lambda_{\\text{sum}} = n \\lambda_{\\text{mean}} = 30 \\times 0.2 = 6$."
+```
+
+```quiz
+id: "opt-ch6-exam-q17"
+type: "numeric"
+answer: 0.25
+points: 1
+tol: 0.000001
+prompt: "کران بالای مقدار $p(1 - p)$ در هسین رگرسیون لجستیک چقدر است؟"
+explain: "عبارت $p(1 - p)$ در $p = 0.5$ بیشینه می‌شود و مقدار آن برابر $0.25$ است."
+```
+
+```quiz
+id: "opt-ch6-exam-q18"
+type: "tf"
+answer: false
+points: 1
+prompt: "پس از تنظیم ابرپارامترهای مدل با نگاه به مجموعه آزمون (test)، همچنان می‌توان همان مجموعه را ارزیابی مستقل نامید."
+explain: "هرگونه تصمیم‌گیری بر اساس داده آزمون، آن را به فرایند انتخاب وابسته می‌کند و استقلال ارزیابی را از بین می‌برد."
+```
+
+## مسیر اصلاح
+
+در گزارش `assessments/CUMULATIVE.md`، هر سؤال به درس پایه متناظر نگاشت شده است. اگر در یک حوزه کمتر از دو پاسخ صحیح داری، پیش از حرکت به دوره بعد آن فصل را مرور کن. پروژه عملی و آزمون کتبی هر دو مهم‌اند؛ امتیاز کل جای اثبات ریاضی و گزارش پروژه را نمی‌گیرد.
+
+@@@ en
+title: "Cumulative mathematical optimization assessment"
+summary: "18 questions across six core domains with a course-wide concept map and remediation route."
+objectives: ["Assess mastery across all six chapters without hints.","Map missed items back to their foundation lessons.","Repeat the assessment after targeted remediation."]
+@@@
+## Course-wide concept map
+
+Before starting the exam, review how all six chapters connect: from modeling and :term[strong convexity]{id=strong-convexity} to deterministic solvers, :term[KKT conditions]{id=kkt-conditions}, :term[stochastic gradient]{id=stochastic-gradient}, and :term[regularization]{id=regularization} in ML models backed by an :term[optimality certificate]{id=optimality-certificate}.
+
+:::stage
+Mathematical Optimization course synthesis
+
+```conceptmap
+nodes:
+- id: ch1
+  label: 'Ch 1: Modeling & attainment'
+- id: ch2
+  label: 'Ch 2: Convexity & curvature'
+- id: ch3
+  label: 'Ch 3: Deterministic (GD & Newton)'
+- id: ch4
+  label: 'Ch 4: Constraints, duality & KKT'
+- id: ch5
+  label: 'Ch 5: Stochastic, AdamW & proximal'
+- id: ch6
+  label: 'Ch 6: ML applications & validation'
+edges:
+- - ch1
+  - ch2
+- - ch2
+  - ch3
+- - ch2
+  - ch4
+- - ch3
+  - ch5
+- - ch4
+  - ch6
+- - ch5
+  - ch6
+```
+
+- Ch 1: Modeling & attainment → Ch 2: Convexity & curvature: convex domain & objective
+- Ch 2: Convexity & curvature → Ch 3: Deterministic (GD & Newton): L and μ constants
+- Ch 2: Convexity & curvature → Ch 4: Constraints, duality & KKT: Slater & strong duality
+- Ch 3: Deterministic (GD & Newton) → Ch 5: Stochastic, AdamW & proximal: gradient noise & L1
+- Ch 4: Constraints, duality & KKT → Ch 6: ML applications & validation: SVM dual certificate
+- Ch 5: Stochastic, AdamW & proximal → Ch 6: ML applications & validation: ML training & regularization
+:::
+
+## Instructions
+
+Record your answers and reasoning on paper before checking feedback. Each domain contains three one-point questions. Suggested readiness is 15/18 overall and at least 2/3 in every domain (0–1: revisit the chapter; 2: remediate the specific error). This is a formative self-check, not a validated psychometric instrument or proctored exam.
+
+## Modeling and attainment
+
+```quiz
+id: "opt-ch6-exam-q1"
+prompt: "What is the slack of the inequality $2x + y \\le 9$ at the point $(2, 2)$?"
+explain: "The left-hand side equals $2(2) + 2 = 6$, so the slack is $9 - 6 = 3$."
+```
+
+```quiz
+id: "opt-ch6-exam-q2"
+prompt: "The infimum of $e^x$ over all of $\\mathbb{R}$ is attained at a finite $x$."
+explain: "As $x \\to -\\infty$, $e^x \\to 0$, yet $e^x > 0$ for every finite $x$, so the infimum is never attained."
+```
+
+```quiz
+id: "opt-ch6-exam-q3"
+prompt: "What is the optimal value of the minimax problem $\\min_x \\max(|x - 1|, |x - 9|)$?"
+explain: "The minimizer is the midpoint $x = 5$, giving an optimal value equal to half the distance $9 - 1 = 8$, which is $4$."
+```
+
+## Convexity and curvature
+
+```quiz
+id: "opt-ch6-exam-q4"
+prompt: "What is the Jensen gap of $f(x) = x^2$ at $x = -3$ and $x = 3$ with equal weights $\\frac{1}{2}$?"
+explain: "The average of the function values is $\\frac{9 + 9}{2} = 9$, while the function at the average is $0^2 = 0$, giving a gap of $9$."
+```
+
+```quiz
+id: "opt-ch6-exam-q5"
+prompt: "The function $f(x) = x^4$ is $\\mu$-strongly convex on all of $\\mathbb{R}$ for some $\\mu > 0$."
+explain: "Its second derivative $f''(x) = 12x^2$ vanishes at $x = 0$, so no strictly positive global lower bound $\\mu > 0$ exists."
+```
+
+```quiz
+id: "opt-ch6-exam-q6"
+prompt: "What is the condition number $\\kappa$ of the diagonal Hessian $\\operatorname{diag}(2, 10)$?"
+explain: "The ratio of the largest to smallest eigenvalue is $\\frac{10}{2} = 5$."
+```
+
+## Deterministic methods
+
+```quiz
+id: "opt-ch6-exam-q7"
+prompt: "What is the minimax constant gradient-descent step size for an SPD quadratic with $\\mu = 2$ and $L = 10$?"
+explain: "The minimax optimal step size is $\\frac{2}{\\mu + L} = \\frac{2}{2 + 10} = \\frac{1}{6} \\approx 0.166667$."
+```
+
+```quiz
+id: "opt-ch6-exam-q8"
+prompt: "What is the 1D Newton search direction when the gradient is $g = 12$ and the Hessian is $H = 4$?"
+explain: "The Newton direction is $-\\frac{g}{H} = -\\frac{12}{4} = -3$."
+```
+
+```quiz
+id: "opt-ch6-exam-q9"
+prompt: "The Armijo sufficient-decrease condition alone rejects all overly small step sizes."
+explain: "Sufficient decrease typically holds for arbitrarily small steps, so backtracking or a curvature condition is needed to avoid tiny steps."
+```
+
+## Constraints and duality
+
+```quiz
+id: "opt-ch6-exam-q10"
+prompt: "What is the Lagrange multiplier $\\lambda$ for $\\min (x - 5)^2$ subject to $x \\le 4$?"
+explain: "At the active optimum $x^* = 4$, stationarity $2(x^* - 5) + \\lambda = 0$ yields $\\lambda = -2(4 - 5) = 2$."
+```
+
+```quiz
+id: "opt-ch6-exam-q11"
+prompt: "If a primal-feasible point has cost $8$ and a dual-feasible point has dual value $5$, what is their duality gap?"
+explain: "The duality gap for the pair is the primal cost minus the dual bound: $8 - 5 = 3$."
+```
+
+```quiz
+id: "opt-ch6-exam-q12"
+prompt: "What is the value of the gradient mapping $G_\\alpha(x^*)$ at a fixed point of projected gradient descent?"
+explain: "At a fixed point, the projected gradient step returns $x^*$ itself, so $G_\\alpha(x^*) = 0$."
+```
+
+## Stochastic and nonsmooth methods
+
+```quiz
+id: "opt-ch6-exam-q13"
+prompt: "If single-sample gradient variance is $12$, what is the variance of an i.i.d. minibatch average of size $B = 6$?"
+explain: "Averaging $B$ independent draws divides the variance by $B$, giving $\\frac{12}{6} = 2$."
+```
+
+```quiz
+id: "opt-ch6-exam-q14"
+prompt: "Adam's bias correction guarantees convergence for every convex optimization problem."
+explain: "Bias correction only removes zero-initialization bias; convergence guarantees require additional assumptions on step sizes and moments."
+```
+
+```quiz
+id: "opt-ch6-exam-q15"
+prompt: "What is the soft-thresholding output $S_2(-5)$?"
+explain: "Shrinking $-5$ toward zero by threshold $2$ preserves its sign and yields $-(5 - 2) = -3$."
+```
+
+## ML models and evaluation
+
+```quiz
+id: "opt-ch6-exam-q16"
+prompt: "What is the sum-convention penalty equivalent to a mean-convention penalty $\\lambda_{\\text{mean}} = 0.2$ with $n = 30$ samples?"
+explain: "Multiplying by the sample count gives $\\lambda_{\\text{sum}} = 30 \\times 0.2 = 6$."
+```
+
+```quiz
+id: "opt-ch6-exam-q17"
+prompt: "What is the upper bound on $p(1 - p)$ in the Hessian of binary logistic regression?"
+explain: "The quadratic $p(1 - p)$ achieves its maximum at $p = 0.5$, where it equals $0.25$."
+```
+
+```quiz
+id: "opt-ch6-exam-q18"
+prompt: "After tuning hyperparameters using the test set, that same test set still provides an independent evaluation."
+explain: "Using the test set to guide selection makes the chosen model dependent on the test data, invalidating its independence."
+```
+
+## Remediation
+
+The report `assessments/CUMULATIVE.md` maps each question to its foundation lesson. Revisit any domain with fewer than two correct answers before moving onward. Both the capstone project and the written assessment matter; the numerical score does not replace mathematical reasoning or a reproducible project report.

@@ -1,0 +1,1973 @@
+@@@ bundle
+version: 2
+course: "numerical-methods"
+@@@
+@@@ chapter
+slug: "ch2"
+position: 2
+source_ref: "FNC §§1.2, 1.4, 2.7–2.8"
+@@@
+@@@ fa
+title: "شرط‌پذیری و پایداری"
+summary: "حساسیت مسئله، خطای پیشرو و پسرو، عدد شرط و پایداری الگوریتم."
+@@@
+@@@ en
+title: "Conditioning and stability"
+summary: "Problem sensitivity, forward and backward error, condition numbers and algorithm stability."
+@@@
+@@@ lesson
+slug: "problem-conditioning-and-sensitivity"
+chapter: "ch2"
+minutes: 45
+source_ref: "FNC §1.2"
+concepts: ["conditioning","perturbation","absolute-condition-number","relative-condition-number"]
+requires: ["absolute-relative-and-truncation-errors"]
+@@@
+@@@ fa
+title: "شرط‌پذیری مسئله و حساسیت"
+summary: "اگر ورودی یک مدل فقط یک درصد تغییر کند، آیا خروجی هم حتماً یک درصد تغییر خواهد کرد؟"
+objectives: ["اغتشاش داده را از خطای الگوریتم جدا کن.","عدد شرط مطلق و نسبی را برای تابع اسکالر استخراج کن.","محدودیت تقریب مرتبه اول را توضیح بده."]
+@@@
+اگر ورودی یک مدل فقط یک درصد تغییر کند، آیا خروجی هم حتماً یک درصد تغییر خواهد کرد؟ پاسخ به ذاتِ خودِ مسئله بستگی دارد، نه به کدی که برای حل آن می‌نویسی. در این درس یاد می‌گیری چگونه :term[شرط‌پذیری]{id=conditioning} یک مسئله را در برابر :term[اغتشاش]{id=perturbation} داده اندازه‌گیری کنی.
+
+## پیش‌بینی
+
+:::predict[عدد شرط ویژگی پیاده‌سازی یک الگوریتم است.]
+```quiz
+id: "ch2-l01-p1"
+type: "tf"
+answer: false
+prompt: "آیا عدد شرط ویژگی پیاده‌سازی یک الگوریتم است؟"
+explain: "خیر؛ عدد شرط فقط به مسئله ریاضی، نقطه ورودی و مدل اغتشاش وابسته است و پیش از انتخاب هر الگوریتمی تعریف می‌شود."
+```
+
+:::reveal
+حتی اگر محاسبه را با دقت بی‌نهایت انجام دهی، حساسیت ذاتی مسئله تغییر نمی‌کند؛ این حساسیت را شرط‌پذیری می‌نامند و از خطای پیاده‌سازی جداست.
+:::
+:::
+
+## شهود و بررسی
+
+در نمودار زیر لغزنده $h$ را جابه‌جا کن تا ببینی وقتی ورودی $x=1$ به اندازه $h$ تغییر می‌کند، تغییر واقعی تابع $y=x^2$ چگونه از تقریب خطی $2h$ فاصله می‌گیرد. برای $h$ کوچک دو نقطه تقریباً روی هم می‌افتند، اما با بزرگ‌تر شدن $h$ جمله مرتبه دوم $h^2$ خودش را نشان می‌دهد.
+
+:::stage
+```widget plot
+id: "ch2-l01-s1"
+fns: ["(1+x)^2-1","2*x"]
+x: [-0.3,0.3]
+y: [-0.7,0.8]
+params: {"h":[-0.3,0.3,0.01,0.1]}
+points: [["h","(1+h)^2-1","Exact"],["h","2*h","Linear"]]
+caption: "مقایسه تغییر دقیق $(1+h)^2-1$ با برآورد خطی $2h$؛ شکاف میان دو منحنی دقیقاً برابر $h^2$ است."
+alt: "نمودار دو منحنی در بازه منفی ۰٫۳ تا مثبت ۰٫۳ که سهمی تغییر دقیق و خط راست تقریب مرتبه اول را در اطراف مبدأ نشان می‌دهد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای مسئله اسکالر $y=f(x)$، :term[عدد شرط مطلق]{id=absolute-condition-number} موضعی در یک نقطه مشتق‌پذیر برابر $|f'(x)|$ است. از تعریف مشتق داریم:
+
+$$f(x+h) - f(x) = f'(x)h + o(h).$$
+
+اگر $x \ne 0$ و $f(x) \ne 0$ باشد، با تقسیم تغییر نسبی خروجی $|f(x+h)-f(x)|/|f(x)|$ بر تغییر نسبی ورودی $|h|/|x|$ و گرفتن حد $h \to 0$، به :term[عدد شرط نسبی]{id=relative-condition-number} می‌رسیم:
+
+$$\kappa_f(x) = \left|\frac{x f'(x)}{f(x)}\right|.$$
+
+این کمیت بدون واحد است و به نقطه $x$، ضابطه $f$ و مدل اغتشاش بستگی دارد. برای نمونه، تابع $f(x)=x^3$ در هر $x \ne 0$ عدد شرط نسبی ثابت $3$ دارد. به یاد داشته باش که برآورد مرتبه اول برای اغتشاش‌های متناهی الزاماً کران دقیق نیست و وقتی $x=0$ یا $f(x)=0$ است، باید از حساسیت مطلق یا مقیاس مناسب دیگری استفاده کنی.
+:::
+
+::::depth
+:::level[شهودی]
+عدد شرط نسبی مثل «ضریب تقویت» یک آمپلی‌فایر است: اگر $\kappa_f(x)=10$ باشد، یعنی هر $1\%$ خطا در ورودی در حدود $10\%$ خطا در خروجی ایجاد می‌کند.
+:::
+:::level[دقیق]
+تعریف حدی $\kappa_f(x)=\lim_{\epsilon\to 0^+}\sup_{0<|h|\le\epsilon}\frac{|f(x+h)-f(x)|/|f(x)|}{|h|/|x|}$ فقط رفتار موضعی را می‌سنجد. در اغتشاش‌های متناهی ممکن است جمله‌های مرتبه بالاتر مثل $\frac{1}{2}f''(x)h^2$ تغییر واقعی را بزرگ‌تر یا کوچک‌تر از برآورد خطی کنند.
+:::
+:::level[کاربرد در هوش مصنوعی]
+وقتی داده‌های حسگر یا ویژگی‌های ورودی یک مدل یادگیری ماشین کمی نویز دارند، حساسیت خروجی مدل نسبت به ورودی همان مفهوم شرط‌پذیری است؛ در لایه‌های عمیق، ضرب ژاکوبین‌ها می‌تواند این حساسیت را به‌شدت افزایش دهد.
+:::
+::::
+
+## مثال حل‌شده
+
+::::example[سنجش حساسیت تابع مربعی]
+برای تابع $f(x)=x^2$ در نقطه $x=5$ با اغتشاش $h=0.05$، عدد شرط نسبی، پیش‌بینی مرتبه اول و تغییر نسبی دقیق خروجی را حساب کن.
+
+:::solution
+1. مقدار تابع $f(5)=25$ و مشتق آن $f'(5)=10$ است؛ پس عدد شرط نسبی برابر $\kappa_f(5) = |5 \times 10 / 25| = 2$ می‌شود.
+2. تغییر نسبی ورودی برابر $0.05/5 = 0.01$ (یعنی $1\%$) است؛ بنابراین برآورد مرتبه اول برای تغییر نسبی خروجی $2 \times 1\% = 2\%$ خواهد بود.
+3. خروجی دقیق برابر $5.05^2 = 25.5025$ است که تغییر نسبی دقیق آن $0.5025/25 = 0.0201$ (یعنی $2.01\%$) می‌شود؛ اختلاف $0.01\%$ از جمله مرتبه دوم $(h/x)^2$ می‌آید.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+عدد شرط، خطای مشاهده‌شده یک اجرای مشخص از الگوریتم نیست؛ بلکه فقط حساسیت ذاتی مسئله را زیر یک مدل اغتشاش مشخص توصیف می‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch2-l01-q1"
+type: "mcq"
+answer: 1
+prompt: "عدد شرط نسبی تابع خطی $f(x)=7x$ در هر نقطه ناصفر $x$ کدام است؟"
+choices: ["$7$","$1$","$0$"]
+explain: "چون $f'(x)=7$ است، داریم $\\kappa_f(x)=|x \\cdot 7 / (7x)| = 1$؛ یعنی مقیاس‌گذاری خطی، خطای نسبی را تقویت نمی‌کند."
+```
+
+```quiz
+id: "ch2-l01-q2"
+type: "numeric"
+answer: 3
+tol: 0.000001
+prompt: "عدد شرط نسبی تابع $f(x)=x^3$ در نقطه $x=2$ چقدر است؟"
+explain: "از رابطه $\\kappa_f(x)=|x \\cdot 3x^2 / x^3|$ برای هر $x \\ne 0$ مقدار دقیق $3$ به دست می‌آید."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch2-l01-q3"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "برای تابع $f(x)=x^4$ در نقطه $x=2$، عدد شرط نسبی را محاسبه کن."
+explain: "با جایگذاری $f'(x)=4x^3$ در تعریف عدد شرط نسبی، داریم $\\kappa_f(x)=|x \\cdot 4x^3 / x^4| = 4$."
+```
+
+:::hint
+ابتدا مشتق تابع $f(x)=x^4$ را بنویس.
+:::
+
+:::hint
+کسر $|x f'(x)/f(x)|$ را ساده کن تا وابستگی به $x$ حذف شود.
+:::
+
+:::solution
+داریم $f'(x)=4x^3$؛ بنابراین $\kappa_f(2) = |2 \times 4(2^3) / 2^4| = 4$.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- حساسیت موضعی مطلق یک تابع مشتق‌پذیر اسکالر از روی اندازه مشتق آن یعنی $|f'(x)|$ تعیین می‌شود.
+- برای ورودی و خروجی ناصفر، نسبت بدون واحد $\kappa_f(x)=|x f'(x)/f(x)|$ نرخ تقویت خطای نسبی را نشان می‌دهد.
+- تقریب خطی عدد شرط فقط برای اغتشاش‌های بسیار کوچک معتبر است و در گام‌های متناهی جمله‌های مرتبه بالاتر اثر می‌گذارند.
+:::
+
+```cards
+- id: ch2-l01-c1
+  kind: why
+  q: "چگونه حساسیت مطلق تابع اسکالر $f$ در نقطه مشتق‌پذیر $x$ محاسبه می‌شود؟"
+  a: "از طریق قدر مطلق مشتق در همان نقطه، یعنی $|f'(x)|$."
+- id: ch2-l01-c2
+  kind: apply
+  q: "فرمول عدد شرط نسبی برای $x \\ne 0$ و $f(x) \\ne 0$ چیست؟"
+  a: "$\\kappa_f(x)=|x f'(x)/f(x)|$."
+- id: ch2-l01-c3
+  kind: apply
+  q: "چرا برآورد مرتبه اول عدد شرط همیشه با تغییر واقعی خروجی برابر نیست؟"
+  a: "چون در اغتشاش‌های متناهی، جمله‌های مرتبه دوم و بالاترِ بسط تیلور نیز در خروجی نقش دارند."
+```
+
+## منابع و ادامه
+
+- [FNC §1.2](https://fncbook.com/conditioning/)
+- درس بعد: بدشرطی و انتشار اغتشاش.
+
+@@@ en
+title: "Problem conditioning and sensitivity"
+summary: "If a model input changes by one percent, must its output also change by one percent?"
+objectives: ["Separate data perturbations from algorithm error.","Derive absolute and relative scalar condition numbers.","Explain the limitations of first-order approximation."]
+@@@
+If a model input changes by one percent, must its output also change by one percent? The answer depends on the mathematical problem itself, long before you write a single line of code. In this lesson you measure problem :term[conditioning]{id=conditioning} under a given data :term[perturbation]{id=perturbation}.
+
+## Predict
+
+:::predict[Condition number is a property of one algorithm implementation.]
+```quiz
+id: "ch2-l01-p1"
+prompt: "Is the condition number a property of a specific algorithm implementation?"
+explain: "No; conditioning depends only on the mathematical problem, the input point, and the perturbation model, independent of any algorithm."
+```
+
+:::reveal
+Even in exact infinite-precision arithmetic, a sensitive problem still amplifies input noise; that intrinsic sensitivity is conditioning, not implementation error.
+:::
+:::
+
+## Intuition and exploration
+
+Move the slider $h$ below to watch how the true change in $y=x^2$ at $x=1$ separates from its linear estimate $2h$. Near $h=0$ the two points nearly overlap, while larger perturbations expose the quadratic gap $h^2$.
+
+:::stage
+```widget plot
+id: "ch2-l01-s1"
+caption: "Exact output change $(1+h)^2-1$ versus its linear estimate $2h$; the vertical gap between them is $h^2$."
+alt: "Plot over minus 0.3 to 0.3 showing the parabola of exact output change alongside the straight line of its first-order approximation."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For a scalar problem $y=f(x)$, the local :term[absolute condition number]{id=absolute-condition-number} at a differentiable point is $|f'(x)|$. Differentiability gives
+
+$$f(x+h) - f(x) = f'(x)h + o(h).$$
+
+When $x \ne 0$ and $f(x) \ne 0$, dividing the relative output change $|f(x+h)-f(x)|/|f(x)|$ by the relative input change $|h|/|x|$ and letting $h \to 0$ yields the :term[relative condition number]{id=relative-condition-number}:
+
+$$\kappa_f(x) = \left|\frac{x f'(x)}{f(x)}\right|.$$
+
+This dimensionless quantity depends on the point $x$, the function $f$, and the perturbation model. For instance, $f(x)=x^3$ has constant relative condition number $3$ at every nonzero $x$. Remember that a first-order estimate is not automatically a strict bound for finite perturbations, and when $x=0$ or $f(x)=0$ you should switch to absolute sensitivity or another suitable scale.
+:::
+
+::::depth
+:::level[Intuitive]
+Think of the relative condition number as a gain factor: $\kappa_f(x)=10$ means a $1\%$ nudge in the input produces roughly a $10\%$ shift in the output.
+:::
+:::level[Rigorous]
+The limiting definition $\kappa_f(x)=\lim_{\epsilon\to 0^+}\sup_{0<|h|\le\epsilon}\frac{|f(x+h)-f(x)|/|f(x)|}{|h|/|x|}$ captures local behavior only. For finite $h$, higher-order terms such as $\frac{1}{2}f''(x)h^2$ can push the actual change above or below the linear prediction.
+:::
+:::level[AI application]
+When sensor readings or feature vectors carry small measurement noise, model output sensitivity is governed by conditioning; in deep networks, chained Jacobians can multiply this sensitivity dramatically.
+:::
+::::
+
+## Worked example
+
+::::example[Measuring sensitivity of the squaring map]
+For $f(x)=x^2$ at $x=5$ with perturbation $h=0.05$, compute the relative condition number, the first-order prediction, and the exact relative output change.
+
+:::solution
+1. We have $f(5)=25$ and $f'(5)=10$, so $\kappa_f(5) = |5 \times 10 / 25| = 2$.
+2. The relative input change is $0.05/5 = 0.01$ ($1\%$), so the first-order prediction for the relative output change is $2 \times 1\% = 2\%$.
+3. The exact perturbed output is $5.05^2 = 25.5025$, giving an exact relative change of $0.5025/25 = 0.0201$ ($2.01\%$); the extra $0.01\%$ comes from the second-order term $(h/x)^2$.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A condition number is not the observed error of one algorithm run; it describes the intrinsic sensitivity of the mathematical problem under a specified perturbation model.
+:::
+
+## Checks
+
+```quiz
+id: "ch2-l01-q1"
+prompt: "What is the relative condition number of $f(x)=7x$ at any nonzero $x$?"
+choices: ["$7$","$1$","$0$"]
+explain: "Since $f'(x)=7$, we get $\\kappa_f(x)=|x \\cdot 7 / (7x)| = 1$; pure linear scaling does not amplify relative error."
+```
+
+```quiz
+id: "ch2-l01-q2"
+prompt: "Compute the relative condition number of $f(x)=x^3$ at $x=2$."
+explain: "Evaluating $\\kappa_f(x)=|x \\cdot 3x^2 / x^3|$ gives $3$ for every nonzero $x$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch2-l01-q3"
+prompt: "Find the relative condition number of $f(x)=x^4$ at $x=2$."
+explain: "With $f'(x)=4x^3$, the relative condition number simplifies to $\\kappa_f(x)=|x \\cdot 4x^3 / x^4| = 4$."
+```
+
+:::hint
+Start by differentiating $f(x)=x^4$.
+:::
+
+:::hint
+Simplify $|x f'(x)/f(x)|$ so that $x$ cancels out.
+:::
+
+:::solution
+Since $f'(x)=4x^3$, we obtain $\kappa_f(2) = |2 \times 4(2^3) / 2^4| = 4$.
+:::
+::::
+
+## Active review
+
+:::summary
+- Local absolute sensitivity of a differentiable scalar function is given by the derivative magnitude $|f'(x)|$.
+- For nonzero input and output, the dimensionless ratio $\kappa_f(x)=|x f'(x)/f(x)|$ measures first-order relative error amplification.
+- The linear condition-number estimate is local; finite perturbations also feel higher-order terms.
+:::
+
+```cards
+- id: ch2-l01-c1
+  q: "How do you measure local absolute sensitivity for a differentiable scalar map $f$ at $x$?"
+  a: "Take the derivative magnitude $|f'(x)|$ at that point."
+- id: ch2-l01-c2
+  q: "What is the formula for the relative condition number when $x \\ne 0$ and $f(x) \\ne 0$?"
+  a: "$\\kappa_f(x)=|x f'(x)/f(x)|$."
+- id: ch2-l01-c3
+  q: "Why can the actual output change differ from the first-order condition-number estimate?"
+  a: "Finite perturbations include second- and higher-order Taylor terms neglected by linearization."
+```
+
+## References and next steps
+
+- [FNC §1.2](https://fncbook.com/conditioning/)
+- Next: Ill-conditioning and perturbation propagation.
+
+@@@ lesson
+slug: "ill-conditioning-and-error-propagation"
+chapter: "ch2"
+minutes: 45
+source_ref: "FNC §1.2; FNC §1.4"
+concepts: ["ill-conditioning","relative-condition-number","error-propagation"]
+requires: ["problem-conditioning-and-sensitivity"]
+@@@
+@@@ fa
+title: "بدشرطی و انتشار اغتشاش"
+summary: "دو حسگر مقدار نزدیک ۱۰۰ را گزارش می‌کنند؛ اختلاف آن‌ها کوچک است. آیا کوچک بودن خطای هر حسگر برای دقت اختلاف کافی است؟"
+objectives: ["بدشرطی نزدیک صفر خروجی را تحلیل کن.","قانون زنجیره عدد شرط اسکالر را استخراج کن.","اغتشاش اولیه و خطاهای میان‌مرحله‌ای را جدا کن."]
+@@@
+دو حسگر مقدار نزدیک $100$ را گزارش می‌کنند و اختلاف آن‌ها بسیار کوچک است. آیا کوچک بودن خطای هر حسگر به‌تنهایی برای دقیق بودن این اختلاف کافی است؟ در این درس با :term[بدشرطی]{id=ill-conditioning} نزدیک صفر خروجی و نحوه :term[انتشار خطا]{id=error-propagation} در توابع مرکب آشنا می‌شوی.
+
+## پیش‌بینی
+
+:::predict[عدد شرط بزرگ همیشه به معنی خطای مطلق بزرگ است.]
+```quiz
+id: "ch2-l02-p1"
+type: "tf"
+answer: false
+prompt: "آیا عدد شرط نسبی بزرگ همیشه به معنی خطای مطلق بزرگ است؟"
+explain: "خیر؛ اگر مقدار خروجی بسیار کوچک باشد یا خطای ورودی ناچیز بماند، خطای مطلق می‌تواند کوچک باشد در حالی که عدد شرط نسبی بزرگ است."
+```
+
+:::reveal
+عدد شرط نسبی نسبتِ خطاها را می‌سنجد؛ ممکن است خروجی نزدیک صفر باشد، پس یک خطای مطلقِ خیلی کوچک هم درصدِ بزرگی از خروجی را تشکیل دهد.
+:::
+:::
+
+## شهود و بررسی
+
+لغزنده $d = x - 100$ را به صفر نزدیک کن و ببین چگونه :term[عدد شرط نسبی]{id=relative-condition-number} تابع $f(x)=x-100$ به‌سرعت اوج می‌گیرد. محور افقی اینجا فاصله $d$ است و نه خود $x$؛ در $d=0$ خروجی صفر می‌شود و تعریف نسبی دیگر معنا ندارد.
+
+:::stage
+```widget plot
+id: "ch2-l02-s1"
+fns: ["(100+x)/x"]
+x: [0.1,5]
+y: [0,1050]
+params: {"d":[0.1,5,0.1,1]}
+points: [["d","(100+d)/d","P"]]
+caption: "رشد هذلولوی $\\kappa_f(100+d)=(100+d)/d$ هنگام کوچک شدن $d$؛ در $d=0.1$ عدد شرط از $1000$ فراتر می‌رود."
+alt: "منحنی نزولی عدد شرط نسبی بر حسب فاصله d در بازه ۰٫۱ تا ۵ که با نزدیک شدن d به صفر به سمت بی‌نهایت میل می‌کند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای تفریق از یک ثابت $f(x)=x-c$، :term[عدد شرط مطلق]{id=absolute-condition-number} همیشه برابر $1$ است، اما عدد شرط نسبی برابر $\kappa_f(x)=|x/(x-c)|$ می‌شود که نزدیک $x \approx c$ (برای $c \ne 0$) به‌شدت رشد می‌کند. این همان ریشه ریاضی :term[حذف کاهشی]{id=cancellation} است: بدشرطی به مقیاس خطا وابسته است و آستانه جهانی ثابتی ندارد.
+
+اکنون ترکیب دو مرحله $h = f \circ g$ را در نظر بگیر. اگر $x$، $g(x)$ و $f(g(x))$ ناصفر و توابع مشتق‌پذیر باشند، با قانون زنجیره داریم:
+
+$$\kappa_h(x) = \left|\frac{x \, f'(g(x)) g'(x)}{f(g(x))}\right| = \left|\frac{g(x) f'(g(x))}{f(g(x))}\right| \cdot \left|\frac{x g'(x)}{g(x)}\right| = \kappa_f(g(x)) \, \kappa_g(x).$$
+
+این رابطه فقط انتقال اغتشاش اولیه $\delta_x$ را توصیف می‌کند، نه خطاهای گردکردن داخلی. اگر در خروجی مرحله $g$ یک خطای نسبی کوچک $\delta_g$ تزریق شود و مرحله آخر خطای محلی $\delta_f$ داشته باشد، برآورد مرتبه اول خطای نهایی از ترکیب سه سهم ساخته می‌شود: $\kappa_f \kappa_g |\delta_x|$، $\kappa_f |\delta_g|$ و $|\delta_f|$.
+:::
+
+## مثال حل‌شده
+
+::::example[تحلیل بدشرطی در تفریق دو عدد نزدیک]
+تابع $f(x)=x-100$ را در نقطه $x=100.1$ با اغتشاش $h=0.001$ بررسی کن.
+
+:::solution
+1. خروجی برابر $f(100.1)=0.1$ است و عدد شرط نسبی برابر $\kappa_f(100.1)=100.1/0.1=1001$ می‌شود.
+2. با $h=0.001$، تغییر مطلق خروجی همان $0.001$ است، اما تغییر نسبی خروجی به $0.001/0.1 = 0.01$ (یعنی $1\%$) می‌رسد.
+3. تغییر نسبی ورودی حدود $0.001/100.1 \approx 0.000999\%$ است؛ نسبت دو تغییر نسبی دقیقاً برابر $1001$ است.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+افزایش تعداد بیت‌های نمایش عددی، خطای گردکردن را کم می‌کند اما عدم قطعیت موجود در داده‌های ورودی یا بدشرطی ذاتی خود مسئله را از بین نمی‌برد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch2-l02-q1"
+type: "mcq"
+answer: 2
+prompt: "برای تابع $f(x)=x-100$ در نقطه $x=100$ کدام معیار حساسیت مناسب است؟"
+choices: ["عدد شرط نسبی برابر صفر","تقسیم بر صفر در تعریف نسبی","حساسیت مطلق"]
+explain: "در $x=100$ خروجی صفر است و عدد شرط نسبی تعریف نمی‌شود؛ در عوض حساسیت مطلق برابر $|f'(100)|=1$ و کاملاً معتبر است."
+```
+
+```quiz
+id: "ch2-l02-q2"
+type: "numeric"
+answer: 6
+tol: 0.000001
+prompt: "اگر $g(x)=x^2$ و $f(u)=u^3$ باشند، عدد شرط نسبی ترکیب $h(x)=f(g(x))$ در هر $x \\ne 0$ چقدر است؟"
+explain: "طبق قانون زنجیره عدد شرط، $\\kappa_h(x) = \\kappa_f(g(x)) \\cdot \\kappa_g(x) = 3 \\times 2 = 6$ است."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch2-l02-q3"
+type: "numeric"
+answer: 21
+tol: 0.000001
+prompt: "برای تابع $f(x)=x-20$ در نقطه $x=21$، عدد شرط نسبی را حساب کن."
+explain: "چون $f'(21)=1$ و $f(21)=1$ است، داریم $\\kappa_f(21) = |21 \\times 1 / 1| = 21$."
+```
+
+:::hint
+از $f'(x)=1$ استفاده کن.
+:::
+
+:::hint
+مقدار خروجی در $x=21$ برابر $1$ است.
+:::
+
+:::solution
+داریم $\kappa_f(21) = |21 \cdot 1 / (21-20)| = 21$.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- نزدیک صفر خروجی، تقسیم بر مقدار کوچک $f(x)$ باعث رشد شدید عدد شرط نسبی می‌شود، حتی اگر مشتق برابر $1$ باشد.
+- عدد شرط نسبی ترکیب $f \circ g$ برابر حاصل‌ضرب عدد شرط‌های هر مرحله در نقطه متناظر آن است.
+- تحلیل شرط‌پذیری فقط اغتشاش داده اولیه را می‌پوشاند و خطاهای گردکردن میان‌مرحله‌ای باید جداگانه ردیابی شوند.
+:::
+
+```cards
+- id: ch2-l02-c1
+  kind: why
+  q: "چرا تفریق $x-c$ نزدیک $x \\approx c$ از نظر نسبی بدشرط می‌شود؟"
+  a: "چون مخرج کسر نسبی یعنی $|x-c|$ بسیار کوچک می‌شود و هر خطای کوچک در $x$ سهم بزرگی از خروجی می‌سازد."
+- id: ch2-l02-c2
+  kind: apply
+  q: "قانون زنجیره برای عدد شرط نسبی $h=f \\circ g$ چگونه نوشته می‌شود؟"
+  a: "$\\kappa_h(x) = \\kappa_f(g(x)) \\, \\kappa_g(x)$ (به شرط ناصفر بودن مقادیر و مشتق‌پذیری)."
+- id: ch2-l02-c3
+  kind: apply
+  q: "آیا دانستن عدد شرط مسئله برای کنترل خطای میان‌مرحله‌ای یک الگوریتم کافی است؟"
+  a: "خیر؛ هر خطای تزریق‌شده در میانه محاسبه نیز با عدد شرط مراحل بعدی تقویت می‌شود."
+```
+
+## منابع و ادامه
+
+- [FNC §1.2](https://fncbook.com/conditioning/)
+- [FNC §1.4](https://fncbook.com/stability/)
+- درس بعد: خطای پیشرو و پسرو.
+
+@@@ en
+title: "Ill-conditioning and perturbation propagation"
+summary: "Two sensors report values near 100; their difference is small. Does small error in each sensor ensure an accurate difference?"
+objectives: ["Analyze ill-conditioning near an output zero.","Derive the scalar condition-number chain rule.","Separate initial perturbation from intermediate errors."]
+@@@
+Two sensors report values near $100$, and their difference is tiny. Does a small error in each sensor ensure an accurate difference? In this lesson you analyze :term[ill-conditioning]{id=ill-conditioning} near an output zero and track :term[error propagation]{id=error-propagation} through composite maps.
+
+## Predict
+
+:::predict[Large relative condition number always means large absolute error.]
+```quiz
+id: "ch2-l02-p1"
+prompt: "Does a large relative condition number always imply a large absolute error?"
+explain: "No; when the output magnitude is tiny or the input error is negligible, the absolute error can stay small even though the relative condition number is huge."
+```
+
+:::reveal
+Relative conditioning measures a ratio of relative changes; if the output sits near zero, even a minuscule absolute error can represent a huge percentage of the output.
+:::
+:::
+
+## Intuition and exploration
+
+Slide $d = x - 100$ toward zero and watch the :term[relative condition number]{id=relative-condition-number} of $f(x)=x-100$ climb sharply. The horizontal axis measures the offset $d$, not $x$ itself; at $d=0$ the output vanishes and the relative definition no longer applies.
+
+:::stage
+```widget plot
+id: "ch2-l02-s1"
+caption: "Hyperbolic growth of $\\kappa_f(100+d)=(100+d)/d$ as $d$ shrinks; by $d=0.1$ the condition number exceeds $1000$."
+alt: "Decreasing hyperbola of relative condition number versus offset d on 0.1 to 5, blowing up as d approaches zero."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For shifting by a constant, $f(x)=x-c$, the :term[absolute condition number]{id=absolute-condition-number} is always $1$, yet the relative condition number is $\kappa_f(x)=|x/(x-c)|$, which blows up near $x \approx c$ for $c \ne 0$. This is the mathematical mechanism behind :term[cancellation]{id=cancellation}: ill-conditioning depends on the chosen error scale and has no universal threshold.
+
+For a composition $h = f \circ g$ where $x$, $g(x)$, and $f(g(x))$ are nonzero and the derivatives exist, the chain rule gives
+
+$$\kappa_h(x) = \left|\frac{x \, f'(g(x)) g'(x)}{f(g(x))}\right| = \left|\frac{g(x) f'(g(x))}{f(g(x))}\right| \cdot \left|\frac{x g'(x)}{g(x)}\right| = \kappa_f(g(x)) \, \kappa_g(x).$$
+
+This product governs propagation of the initial data perturbation $\delta_x$, not internal rounding errors. If a small relative error $\delta_g$ enters at the output of $g$ and $\delta_f$ enters at the final stage, a first-order estimate combines $\kappa_f \kappa_g |\delta_x|$, $\kappa_f |\delta_g|$, and $|\delta_f|$.
+:::
+
+## Worked example
+
+::::example[Analyzing ill-conditioning in subtraction]
+Evaluate the sensitivity of $f(x)=x-100$ at $x=100.1$ with perturbation $h=0.001$.
+
+:::solution
+1. The output is $f(100.1)=0.1$, so $\kappa_f(100.1)=100.1/0.1=1001$.
+2. With $h=0.001$, the absolute output change is $0.001$, which is a $0.001/0.1 = 1\%$ relative change.
+3. The relative input change is $0.001/100.1 \approx 0.000999\%$; the ratio of relative changes is exactly $1001$.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Adding more precision bits reduces rounding error, but it never removes uncertainty already present in the input data or the intrinsic conditioning of the mathematical problem.
+:::
+
+## Checks
+
+```quiz
+id: "ch2-l02-q1"
+prompt: "For $f(x)=x-100$ at $x=100$, which sensitivity metric is appropriate?"
+choices: ["Zero relative condition number","Division by zero in the relative formula","Absolute sensitivity"]
+explain: "At $x=100$ the output is zero, so the relative condition number is undefined; absolute sensitivity equals $|f'(100)|=1$ and remains well defined."
+```
+
+```quiz
+id: "ch2-l02-q2"
+prompt: "Given $g(x)=x^2$ and $f(u)=u^3$, what is the relative condition number of $h(x)=f(g(x))$ at any nonzero $x$?"
+explain: "By the condition-number chain rule, $\\kappa_h(x) = \\kappa_f(g(x)) \\cdot \\kappa_g(x) = 3 \\times 2 = 6$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch2-l02-q3"
+prompt: "Compute the relative condition number of $f(x)=x-20$ at $x=21$."
+explain: "With $f'(21)=1$ and $f(21)=1$, we get $\\kappa_f(21) = |21 \\times 1 / 1| = 21$."
+```
+
+:::hint
+Use $f'(x)=1$.
+:::
+
+:::hint
+The output value at $x=21$ is $1$.
+:::
+
+:::solution
+Evaluating the formula gives $\kappa_f(21) = |21 \cdot 1 / (21-20)| = 21$.
+:::
+::::
+
+## Active review
+
+:::summary
+- Near an output zero, dividing by a tiny $|f(x)|$ drives the relative condition number up even when $|f'(x)|=1$.
+- The relative condition number of a composition $f \circ g$ is the product of the stage condition numbers at corresponding points.
+- Problem conditioning tracks only the initial perturbation; intermediate algorithm errors must be accounted for separately.
+:::
+
+```cards
+- id: ch2-l02-c1
+  q: "Why does $f(x)=x-c$ become relatively ill-conditioned near $x \\approx c$?"
+  a: "Dividing by the tiny output $|x-c|$ turns a small input error into a large relative output error."
+- id: ch2-l02-c2
+  q: "How does the scalar chain rule combine condition numbers for $h = f \\circ g$?"
+  a: "$\\kappa_h(x) = \\kappa_f(g(x)) \\, \\kappa_g(x)$ when the values are nonzero and differentiable."
+- id: ch2-l02-c3
+  q: "Does problem conditioning automatically account for internal rounding errors in an algorithm?"
+  a: "No; errors injected mid-computation propagate through the remaining stages and must be analyzed separately."
+```
+
+## References and next steps
+
+- [FNC §1.2](https://fncbook.com/conditioning/)
+- [FNC §1.4](https://fncbook.com/stability/)
+- Next: Forward and backward error.
+
+@@@ lesson
+slug: "forward-and-backward-error"
+chapter: "ch2"
+minutes: 45
+source_ref: "FNC §1.4"
+concepts: ["forward-error","backward-error","backward-stability","conditioning"]
+requires: ["problem-conditioning-and-sensitivity"]
+@@@
+@@@ fa
+title: "خطای پیشرو و پسرو"
+summary: "اگر جواب تقریبی دقیقاً جواب یک مسئله کمی متفاوت باشد، این موضوع چه کمکی به تحلیل الگوریتم می‌کند؟"
+objectives: ["خطای پیشرو و پسرو را محاسبه کن.","مسئله نزدیک متناظر با خروجی تقریبی را تعیین کن.","شرط‌پذیری را به خطای پیشرو ارتباط بده."]
+@@@
+اگر جواب تقریبی که الگوریتم تولید کرده دقیقاً جواب یک مسئله کمی متفاوت باشد، این نگاه چه کمکی به تحلیل الگوریتم می‌کند؟ این ایده قلبِ تحلیل :term[خطای پسرو]{id=backward-error} است و به تو اجازه می‌دهد سهم الگوریتم را از :term[شرط‌پذیری]{id=conditioning} مسئله جدا کنی.
+
+## پیش‌بینی
+
+:::predict[خطای پسرو کوچک همیشه خطای پیشرو کوچک را تضمین می‌کند.]
+```quiz
+id: "ch2-l03-p1"
+type: "tf"
+answer: false
+prompt: "آیا خطای پسرو کوچک همیشه خطای پیشرو کوچک را تضمین می‌کند؟"
+explain: "خیر؛ اگر مسئله بدشرط باشد، عدد شرط بزرگ می‌تواند یک خطای پسرو کوچک را به خطای پیشرو بزرگ تبدیل کند."
+```
+
+:::reveal
+خطای پسرو کوچک یعنی الگوریتم کار خودش را عالی انجام داده و جوابِ مسئله‌ای بسیار نزدیک را دقیقاً به دست آورده است؛ اما اگر خود مسئله حساس باشد، خروجی همچنان ممکن است از جواب اصلی دور باشد.
+:::
+:::
+
+## شهود و بررسی
+
+در نمودار زیر لغزنده $d$ نشان‌دهنده :term[اغتشاش]{id=perturbation} پسرو روی ورودی $x=4$ است و اختلاف عمودی دو نقطه، :term[خطای پیشرو]{id=forward-error} در خروجی $y=x^2$ را نشان می‌دهد. با تغییر $d$ ببین چگونه خطای خروجی تقریباً دو برابرِ خطای نسبی ورودی رشد می‌کند.
+
+:::stage
+```widget plot
+id: "ch2-l03-s1"
+fns: ["x^2","(4+d)^2"]
+x: [3.5,4.5]
+y: [12,21]
+params: {"d":[-0.4,0.4,0.05,0.1]}
+points: [[4,16,"Exact"],["4+d","(4+d)^2","Computed"]]
+caption: "رابطه هندسی میان اغتشاش ورودی $d$ (خطای پسرو) و جابه‌جایی عمودی $(4+d)^2 - 16$ (خطای پیشرو) روی سهمی $y=x^2$."
+alt: "نمودار سهمی ایکس به توان دو در بازه ۳٫۵ تا ۴٫۵ با دو نقطه مشخص‌شده برای جواب دقیق در ۴ و جواب محاسبه‌شده در ۴ به‌علاوه d."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای مسئله $y=f(x)$ و خروجی محاسبه‌شده $\hat{y}$، **خطای پیشرو مطلق** برابر $|\hat{y}-y|$ است. **خطای پسرو مطلق** را به صورت کمترین اندازه اغتشاش مجاز داده $\Delta x$ تعریف می‌کنیم که $f(x+\Delta x)=\hat{y}$ برقرار شود (اگر کمینه دست‌یافتنی نباشد از اینفیمم استفاده می‌شود، و گاهی هیچ اغتشاش مجازی وجود ندارد). در مثال‌های یکتا با ورودی ناصفر، خطای نسبی پسرو برابر $|\Delta x|/|x|$ است.
+
+در مسائل هموار و اغتشاش‌های کوچک، خطای پیشرو نسبی در مرتبه اول از حاصل‌ضرب عدد شرط در خطای پسرو نسبی پیروی می‌کند. یک الگوریتم دارای :term[پایداری پسرو]{id=backward-stability} است هرگاه روی یک کلاس مشخص از مسائل و دقت ماشین، خروجی آن همیشه جواب دقیقِ داده‌ای بسیار نزدیک به ورودی اصلی باشد؛ آزمون یک نمونه تکی هرگز اثبات پایداری نیست.
+:::
+
+```diagram
+id: "ch2-l03-g1"
+view: [0, 10, 0, 5]
+items:
+  - { segment: [[1.2, 1.2], [1.2, 3.8]], color: 1 }
+  - { segment: [[8.4, 1.0], [8.4, 4.0]], color: 2 }
+  - { segment: [[1.4, 1.5], [8.2, 1.4]], color: 3 }
+  - { segment: [[1.4, 3.3], [8.2, 3.6]], color: 2, dash: true }
+  - { point: [1.2, 1.5], label: "x", color: 1 }
+  - { point: [1.2, 3.3], label: "x + Δx", color: 2 }
+  - { point: [8.4, 1.4], label: "y = f(x)", color: 1 }
+  - { point: [8.4, 3.6], label: "ŷ = f(x + Δx)", color: 2 }
+  - { text: "Backward error |Δx|", at: [1.5, 4.3] }
+  - { text: "Forward error |ŷ - y|", at: [6.4, 4.3] }
+  - { text: "Exact f", at: [4.6, 1.1] }
+  - { text: "Algorithm ≈ f(x + Δx)", at: [3.8, 3.8] }
+caption: "نگاه پسرو: خروجی تقریبی $\\hat{y}$ را به‌صورت خروجی دقیق تابع $f$ برای ورودی اغتشاش‌یافته $x+\\Delta x$ تفسیر می‌کنیم."
+alt: "نمودار شماتیک فضای ورودی در چپ و فضای خروجی در راست که نگاشت دقیق x به y و نگاشت ورودی اغتشاش‌یافته به خروجی محاسبه‌شده را نشان می‌دهد."
+```
+
+```derive
+id: "ch2-l03-d1"
+steps:
+  - tex: "\\hat{y} = f(x + \\Delta x)"
+    note: "تعریف خطای پسرو: خروجی محاسبه‌شده جواب دقیق یک ورودی نزدیک است"
+  - tex: "\\hat{y} - y = f(x + \\Delta x) - f(x) \\approx f'(x)\\,\\Delta x"
+    note: "بسط مرتبه اول برای اغتشاش کوچک $\\Delta x$"
+  - tex: "\\frac{|\\hat{y} - y|}{|y|} \\approx \\left|\\frac{x f'(x)}{f(x)}\\right| \\cdot \\frac{|\\Delta x|}{|x|}"
+    note: "تقسیم بر $|y|=|f(x)|$ و ضرب و تقسیم در $|x|$"
+  - tex: "\\frac{|\\hat{y} - y|}{|y|} \\lesssim \\hl{\\kappa_f(x)} \\cdot \\frac{|\\Delta x|}{|x|}"
+    note: "قاعده طلایی: خطای پیشرو نسبی $\\lesssim$ عدد شرط $\\times$ خطای پسرو نسبی"
+```
+
+## مثال حل‌شده
+
+::::example[محاسبه هم‌زمان خطای پیشرو و پسرو]
+برای تابع $f(x)=x^2$ روی $x \ge 0$ در نقطه $x=4$، فرض کن خروجی تقریبی $\hat{y}=16.81$ به دست آمده است. خطای پیشرو، خطای پسرو و برآورد مرتبه اول را حساب کن.
+
+:::solution
+1. جواب دقیق $y=16$ است؛ پس خطای پیشرو مطلق برابر $|16.81-16|=0.81$ و خطای پیشرو نسبی برابر $0.81/16 = 0.050625$ می‌شود.
+2. چون $\sqrt{16.81}=4.1$ است، خروجی محاسبه‌شده جواب دقیق ورودی $x+\Delta x=4.1$ است؛ پس خطای پسرو مطلق برابر $0.1$ و خطای پسرو نسبی برابر $0.1/4 = 0.025$ است.
+3. با $\kappa_f(4)=2$، برآورد مرتبه اول برای خطای پیشرو نسبی برابر $2 \times 0.025 = 0.05$ می‌شود که با مقدار دقیق $0.050625$ فقط یک اختلاف مرتبه دوم دارد.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+اگر خروجی تقریبی خارج از برد تابع باشد، ممکن است هیچ ورودی حقیقی مجازی وجود نداشته باشد که آن را دقیقاً تولید کند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch2-l03-q1"
+type: "mcq"
+answer: 0
+prompt: "خطای پسرو در فضای کدام کمیت سنجیده می‌شود؟"
+choices: ["داده ورودی","تنها خروجی","زمان اجرا"]
+explain: "خطای پسرو اندازه تغییری در داده ورودی مجاز است که خروجی محاسبه‌شده را به جواب دقیق تبدیل می‌کند."
+```
+
+```quiz
+id: "ch2-l03-q2"
+type: "numeric"
+answer: 0.5
+tol: 0.000001
+prompt: "برای تابع $f(x)=2x$ در نقطه $x=3$، اگر خروجی تقریبی $\\hat{y}=7$ باشد، خطای پسرو مطلق چقدر است؟"
+explain: "ورودی متناظر با $\\hat{y}=7$ برابر $3.5$ است، پس خطای پسرو مطلق $|3.5 - 3| = 0.5$ می‌شود."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch2-l03-q3"
+type: "numeric"
+answer: 0.1
+tol: 0.000001
+prompt: "برای $f(x)=5x$ در $x=2$، اگر خروجی محاسبه‌شده $11$ باشد، خطای پیشرو نسبی چقدر است؟"
+explain: "جواب دقیق $10$ است، بنابراین خطای پیشرو نسبی برابر $|11 - 10| / 10 = 0.1$ می‌شود."
+```
+
+:::hint
+ابتدا جواب دقیق $5 \times 2$ را حساب کن.
+:::
+
+:::hint
+قدر مطلق اختلاف را بر جواب دقیق تقسیم کن.
+:::
+
+:::solution
+داریم $y=10$ و $\hat{y}=11$؛ بنابراین خطای پیشرو نسبی برابر $|11-10|/10 = 0.1$ است.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- خطای پیشرو فاصله میان جواب محاسبه‌شده و جواب دقیق را در فضای خروجی اندازه می‌گیرد.
+- خطای پسرو کوچک‌ترین تغییر مجاز در داده ورودی است که خروجی محاسبه‌شده را دقیقاً تولید کند.
+- پایداری پسرو یعنی خطای پسرو برای یک کلاس مشخص از مسائل همواره کوچک بماند.
+:::
+
+```cards
+- id: ch2-l03-c1
+  kind: why
+  q: "تفاوت اصلی خطای پیشرو و خطای پسرو چیست؟"
+  a: "خطای پیشرو در فضای خروجی ($|\\hat{y}-y|$) و خطای پسرو در فضای ورودی ($|\\Delta x|$) سنجیده می‌شود."
+- id: ch2-l03-c2
+  kind: apply
+  q: "چگونه عدد شرط این دو خطا را در مرتبه اول به هم وصل می‌کند؟"
+  a: "خطای پیشرو نسبی حداکثر در مرتبه $\\kappa_f(x)$ ضرب در خطای پسرو نسبی است."
+- id: ch2-l03-c3
+  kind: apply
+  q: "پایداری پسرو چه تضمینی درباره یک الگوریتم می‌دهد؟"
+  a: "تضمین می‌کند خروجی الگوریتم روی کلاس مسائل مورد نظر، جواب دقیقِ داده‌ای بسیار نزدیک به ورودی اصلی است."
+```
+
+## منابع و ادامه
+
+- [FNC §1.4](https://fncbook.com/stability/)
+- درس بعد: پایداری الگوریتم و فرمول‌های هم‌ارز.
+
+@@@ en
+title: "Forward and backward error"
+summary: "If an approximate answer exactly solves a slightly different problem, how does that help analyze the algorithm?"
+objectives: ["Compute forward and backward errors.","Find the nearby problem represented by an approximate result.","Relate conditioning to forward error."]
+@@@
+If an approximate answer produced by your code is the exact solution to a slightly different problem, how does that help you analyze the algorithm? That perspective is :term[backward error]{id=backward-error} analysis, and it cleanly separates algorithm quality from problem :term[conditioning]{id=conditioning}.
+
+## Predict
+
+:::predict[Small backward error always guarantees small forward error.]
+```quiz
+id: "ch2-l03-p1"
+prompt: "Does a small backward error always guarantee a small forward error?"
+explain: "No; if the problem is ill-conditioned, a large condition number can amplify a tiny backward error into a large forward error."
+```
+
+:::reveal
+A small backward error means the algorithm did its job well by solving a nearby problem exactly, yet an ill-conditioned problem can still push the output far from the exact answer.
+:::
+:::
+
+## Intuition and exploration
+
+In the plot below, the slider $d$ controls the backward input :term[perturbation]{id=perturbation} at $x=4$, while the vertical separation between the two points shows the resulting :term[forward error]{id=forward-error} for $y=x^2$. Vary $d$ to see the relative output error stay near twice the relative input error.
+
+:::stage
+```widget plot
+id: "ch2-l03-s1"
+caption: "Geometric link between input perturbation $d$ (backward error) and vertical shift $(4+d)^2-16$ (forward error) on $y=x^2$."
+alt: "Graph of x squared on 3.5 to 4.5 marking the exact point at x equals 4 and the computed point at x equals 4 plus d."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For $y=f(x)$ and a computed value $\hat{y}$, the **absolute forward error** is $|\hat{y}-y|$. The **absolute backward error** is the smallest admissible data change $\Delta x$ such that $f(x+\Delta x)=\hat{y}$ (taking an infimum if the minimum is not attained, and noting that no admissible perturbation may exist). When $\Delta x$ is unique and $x \ne 0$, the relative backward error is $|\Delta x|/|x|$.
+
+For smooth problems and small perturbations, relative forward error is governed to first order by the condition number times the relative backward error. An algorithm has :term[backward stability]{id=backward-stability} over a stated problem class and precision if every computed output is the exact answer to a nearby input; checking one test case never proves stability.
+:::
+
+```diagram
+id: "ch2-l03-g1"
+view: [0, 10, 0, 5]
+items:
+  - { segment: [[1.2, 1.2], [1.2, 3.8]], color: 1 }
+  - { segment: [[8.4, 1.0], [8.4, 4.0]], color: 2 }
+  - { segment: [[1.4, 1.5], [8.2, 1.4]], color: 3 }
+  - { segment: [[1.4, 3.3], [8.2, 3.6]], color: 2, dash: true }
+  - { point: [1.2, 1.5], label: "x", color: 1 }
+  - { point: [1.2, 3.3], label: "x + Δx", color: 2 }
+  - { point: [8.4, 1.4], label: "y = f(x)", color: 1 }
+  - { point: [8.4, 3.6], label: "ŷ = f(x + Δx)", color: 2 }
+  - { text: "Backward error |Δx|", at: [1.5, 4.3] }
+  - { text: "Forward error |ŷ - y|", at: [6.4, 4.3] }
+  - { text: "Exact f", at: [4.6, 1.1] }
+  - { text: "Algorithm ≈ f(x + Δx)", at: [3.8, 3.8] }
+caption: "Backward view: reinterpret the computed output $\\hat{y}$ as the exact image of a perturbed input $x+\\Delta x$."
+alt: "Schematic diagram with input space on the left and output space on the right, showing exact mapping from x to y and perturbed mapping to y-hat."
+```
+
+```derive
+id: "ch2-l03-d1"
+steps:
+  - tex: "\\hat{y} = f(x + \\Delta x)"
+    note: "Backward error definition: computed output solves a nearby input exactly"
+  - tex: "\\hat{y} - y = f(x + \\Delta x) - f(x) \\approx f'(x)\\,\\Delta x"
+    note: "First-order Taylor expansion for small $\\Delta x$"
+  - tex: "\\frac{|\\hat{y} - y|}{|y|} \\approx \\left|\\frac{x f'(x)}{f(x)}\\right| \\cdot \\frac{|\\Delta x|}{|x|}"
+    note: "Divide by $|y|=|f(x)|$ and multiply-and-divide by $|x|$"
+  - tex: "\\frac{|\\hat{y} - y|}{|y|} \\lesssim \\hl{\\kappa_f(x)} \\cdot \\frac{|\\Delta x|}{|x|}"
+    note: "Rule of thumb: relative forward error $\\lesssim$ condition number $\\times$ relative backward error"
+```
+
+## Worked example
+
+::::example[Computing forward and backward errors together]
+For $f(x)=x^2$ on $x \ge 0$ at $x=4$, suppose an algorithm returns $\hat{y}=16.81$. Compute the forward error, the backward error, and the first-order estimate.
+
+:::solution
+1. The exact output is $y=16$, so the absolute forward error is $0.81$ and the relative forward error is $0.81/16 = 0.050625$.
+2. Because $\sqrt{16.81}=4.1$, the computed value is exact for $x+\Delta x=4.1$; thus the absolute backward error is $0.1$ and the relative backward error is $0.1/4 = 0.025$.
+3. With $\kappa_f(4)=2$, the first-order estimate predicts $2 \times 0.025 = 0.05$, differing from $0.050625$ only by a second-order term.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+If the computed output falls outside the range of $f$, no admissible real input can reproduce it exactly.
+:::
+
+## Checks
+
+```quiz
+id: "ch2-l03-q1"
+prompt: "In which space is backward error measured?"
+choices: ["Input data","Output only","Runtime"]
+explain: "Backward error measures the perturbation to the admissible input data that makes the computed answer exact."
+```
+
+```quiz
+id: "ch2-l03-q2"
+prompt: "For $f(x)=2x$ at $x=3$, if the computed output is $\\hat{y}=7$, what is the absolute backward error?"
+explain: "The input that produces $\\hat{y}=7$ is $3.5$, so the absolute backward error is $|3.5 - 3| = 0.5$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch2-l03-q3"
+prompt: "For $f(x)=5x$ at $x=2$, if the computed output is $11$, what is the relative forward error?"
+explain: "The exact output is $10$, so the relative forward error is $|11 - 10| / 10 = 0.1$."
+```
+
+:::hint
+Evaluate the exact value $5 \times 2$ first.
+:::
+
+:::hint
+Divide the absolute difference by the exact output.
+:::
+
+:::solution
+With $y=10$ and $\hat{y}=11$, the relative forward error is $|11-10|/10 = 0.1$.
+:::
+::::
+
+## Active review
+
+:::summary
+- Forward error measures the gap between the computed and exact answers in output space.
+- Backward error is the smallest admissible input perturbation that makes the computed answer exact.
+- Backward stability means backward error stays small across a specified problem class and arithmetic model.
+:::
+
+```cards
+- id: ch2-l03-c1
+  q: "What is the main difference between forward error and backward error?"
+  a: "Forward error is measured in output space ($|\\hat{y}-y|$), whereas backward error is measured in input space ($|\\Delta x|$)."
+- id: ch2-l03-c2
+  q: "How does the condition number link forward and backward error to first order?"
+  a: "Relative forward error is bounded to first order by $\\kappa_f(x)$ times relative backward error."
+- id: ch2-l03-c3
+  q: "What does backward stability guarantee about an algorithm?"
+  a: "Over a stated problem class, every computed result is the exact answer to a nearby input."
+```
+
+## References and next steps
+
+- [FNC §1.4](https://fncbook.com/stability/)
+- Next: Algorithm stability and equivalent formulas.
+
+@@@ lesson
+slug: "algorithm-stability-and-equivalent-formulas"
+chapter: "ch2"
+minutes: 50
+source_ref: "FNC §1.2; FNC §1.4"
+concepts: ["algorithm-stability","stable-reformulation","cancellation","backward-stability"]
+requires: ["forward-and-backward-error","cancellation-and-stable-reformulation"]
+@@@
+@@@ fa
+title: "پایداری الگوریتم و فرمول‌های هم‌ارز"
+summary: "چرا یک تابع خوش‌شرط می‌تواند با یک فرمول نامناسب به‌طور کاملاً نادرست محاسبه شود؟"
+objectives: ["حساسیت مسئله را از پایداری روش جدا کن.","دو فرمول هم‌ارز را از نظر رفتار عددی مقایسه کن.","با مرجع دقیق، نتیجه آزمایش را تفسیر کن."]
+@@@
+چرا یک تابع خوش‌شرط می‌تواند با یک فرمول نامناسب به‌طور کاملاً نادرست محاسبه شود؟ در این درس تفاوت :term[شرط‌پذیری]{id=conditioning} مسئله و :term[پایداری الگوریتم]{id=algorithm-stability} را می‌بینی و یاد می‌گیری چگونه با :term[بازنویسی پایدار]{id=stable-reformulation} از :term[حذف کاهشی]{id=cancellation} بگریزی.
+
+## پیش‌بینی
+
+:::predict[هر فرمول جبری هم‌ارز الزاماً رفتار عددی یکسان دارد.]
+```quiz
+id: "ch2-l04-p1"
+type: "tf"
+answer: false
+prompt: "آیا دو فرمول جبری هم‌ارز الزاماً رفتار عددی یکسانی در ممیز شناور دارند؟"
+explain: "خیر؛ ترتیب عملیات و خطاهای گردکردن میانی در دو فرمول هم‌ارز می‌تواند کاملاً متفاوت باشد."
+```
+
+:::reveal
+در حساب دقیق دو عبارت برابرند، اما در ممیز شناور هر عملیات گرد می‌شود؛ یک فرمول ممکن است دو عدد بسیار نزدیک را کم کند و همه رقم‌های معنی‌دار را نابود کند، در حالی که فرمول دیگر این تفریق را اصلاً انجام ندهد.
+:::
+:::
+
+## شهود و بررسی
+
+در نمودار زیر منحنی $2\sin^2(x/2)$ را در کنار تقریب درجه دوم $x^2/2$ ببین. توجه کن که این نمودار مقادیر ریاضی را رسم می‌کند و خطای گردکردن ماشین را شبیه‌سازی نمی‌کند؛ رفتار مقادیر بسیار کوچک را در آزمایشگاه پایان فصل جداگانه می‌آزماییم.
+
+:::stage
+```widget plot
+id: "ch2-l04-s1"
+fns: ["2*sin(x/2)^2","x^2/2"]
+x: [-1,1]
+y: [0,0.55]
+params: {"k":[-1,1,0.1,0.5]}
+points: [["k","2*sin(k/2)^2","P"]]
+caption: "مقایسه $2\\sin^2(x/2)$ با تقریب $x^2/2$ در بازه $[-1,1]$؛ نزدیک مبدأ دو منحنی بر هم منطبق می‌شوند."
+alt: "نمودار دو منحنی سهمی‌شکل در بازه منفی یک تا مثبت یک که هم‌رفتاری دو برابر سینوس به توان دو ایکس دوم و ایکس به توان دو دوم را نشان می‌دهد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای تابع $f(x)=1-\cos x$ در $x \ne 0$ نزدیک صفر، چون $1-\cos x \sim x^2/2$ و $\sin x \sim x$، عدد شرط نسبی برابر است با:
+
+$$\kappa_f(x) = \left|\frac{x \sin x}{1 - \cos x}\right| \to 2 \qquad (x \to 0).$$
+
+بنابراین خود مسئله کاملاً خوش‌شرط است و اغتشاش نسبی کوچک در $x$ به‌شدت تقویت نمی‌شود. با این حال، محاسبه مستقیم $1 - \cos x$ برای $x$ کوچک دو عدد بسیار نزدیک به $1$ را از هم کم می‌کند و خطای گردکردن $\cos x$ را به‌شدت بزرگ می‌کند. اتحاد مثلثاتی
+
+$$1 - \cos x = 2\sin^2\!\left(\frac{x}{2}\right)$$
+
+این تفریق مخرب را حذف می‌کند و تا زمانی که مربع به :term[زیرریز]{id=underflow} نرسد، دقت نسبی بسیار بالاتری می‌دهد. یادت باشد که :term[پایداری پسرو]{id=backward-stability} روی یک مسئله خوش‌شرط معمولاً خطای پیشرو کوچکی به همراه دارد، اما عکس آن همیشه برقرار نیست.
+:::
+
+::::depth
+:::level[شهودی]
+مسئله خوش‌شرط با الگوریتم ناپایدار مثل جاده‌ای صاف با فرمان لرزان است: خود جاده مشکلی ندارد، اما نحوه رانندگی باعث انحراف شدید می‌شود.
+:::
+:::level[دقیق]
+در استاندارد binary64، وقتی $|x| \lesssim 10^{-8}$ باشد، داریم $\cos x \approx 1 - x^2/2$ با $x^2/2 < u/2$؛ پس `cos(x)` دقیقاً به $1.0$ گرد می‌شود و فرمول مستقیم $1-\cos x$ مقدار $0.0$ برمی‌گرداند، یعنی خطای نسبی $100\%$.
+:::
+:::level[کاربرد در هوش مصنوعی]
+در پیاده‌سازی توابع فعال‌سازی و خطا (مثل `log1p`، `expm1` و `log-sum-exp`)، بازنویسی‌های پایدارِ هم‌ارز دقیقاً برای جلوگیری از حذف کاهشی و سرریز در گرادیان‌ها به کار می‌روند.
+:::
+::::
+
+## مثال حل‌شده
+
+::::example[مقایسه دو فرمول برای زاویه بسیار کوچک]
+مقدار $1 - \cos x$ را در $x = 10^{-9}$ رادیان در قالب متعارف binary64 با هر دو فرمول بررسی کن.
+
+:::solution
+1. مقدار حقیقی از بسط تیلور تقریباً برابر $x^2/2 = 5 \times 10^{-19}$ است.
+2. در قالب binary64، مقدار $\cos(10^{-9})$ به $1$ گرد می‌شود؛ پس فرمول مستقیم $1 - \cos x$ خروجی $0$ می‌دهد (خطای نسبی $1$).
+3. فرمول $2\sin^2(x/2)$ بدون تفریقِ اعداد نزدیک، مقداری بسیار نزدیک به $5 \times 10^{-19}$ تولید می‌کند که در آزمایشگاه با مرجع سری تأیید می‌شود.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+بازنویسی نیم‌زاویه همه خطرهای عددی را حذف نمی‌کند؛ زیرریز در ورودی‌های فوق‌العاده کوچک، خطای کاهش آرگومان برای زاویه‌های خیلی بزرگ و محدودیت‌های کتابخانه ریاضی همچنان مهم‌اند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch2-l04-q1"
+type: "mcq"
+answer: 1
+prompt: "کدام عبارت هم‌ارز برای $1 - \\cos x$ تفریق دو عدد نزدیک را حذف می‌کند؟"
+choices: ["$2\\cos^2(x/2)$","$2\\sin^2(x/2)$","$\\sin x$"]
+explain: "از اتحاد نیم‌زاویه داریم $1 - \\cos x = 2\\sin^2(x/2)$ که برای $x$ کوچک تفریق کاهشی ندارد."
+```
+
+```quiz
+id: "ch2-l04-q2"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "حد عدد شرط نسبی تابع $f(x) = 1 - \\cos x$ وقتی $x \\to 0$ کدام است؟"
+explain: "صورت $|x\\sin x|$ مانند $x^2$ و مخرج $1-\\cos x$ مانند $x^2/2$ رفتار می‌کند، پس نسبت به $2$ میل می‌کند."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch2-l04-q3"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "اگر مقدار مرجع دقیق مثبت باشد و الگوریتم خروجی صفر تولید کند، خطای نسبی چقدر است؟"
+explain: "با جایگذاری $\\hat{y}=0$ در تعریف خطای نسبی داریم $|0 - y|/|y| = |y|/|y| = 1$."
+```
+
+:::hint
+از تعریف خطای نسبی $|\hat{y}-y|/|y|$ استفاده کن.
+:::
+
+:::hint
+وقتی $\hat{y}=0$ است، صورت و مخرج برابر می‌شوند.
+:::
+
+:::solution
+برای $y > 0$ و $\hat{y} = 0$، خطای نسبی برابر $|0-y|/|y| = 1$ است.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- شرط‌پذیری ویژگی ذاتی مسئله ریاضی و مدل اغتشاش است، نه کد.
+- پایداری ویژگی یک الگوریتم مشخص در یک محیط عددی معین است.
+- جایگزینی $1-\cos x$ با $2\sin^2(x/2)$ نمونه‌ای کلاسیک از حذف تفریق کاهشی در یک مسئله خوش‌شرط است.
+:::
+
+```cards
+- id: ch2-l04-c1
+  kind: why
+  q: "شرط‌پذیری به چه چیزی تعلق دارد؟"
+  a: "به خود مسئله ریاضی، نقطه ورودی و مدل اغتشاش."
+- id: ch2-l04-c2
+  kind: apply
+  q: "پایداری عددی ویژگی چه چیزی است؟"
+  a: "ویژگی یک الگوریتم و پیاده‌سازی آن در یک محیط حسابی مشخص."
+- id: ch2-l04-c3
+  kind: apply
+  q: "برای محاسبه دقیق $1 - \\cos x$ نزدیک صفر از چه بازنویسی استفاده می‌کنی؟"
+  a: "از اتحاد نیم‌زاویه $2\\sin^2(x/2)$."
+```
+
+## منابع و ادامه
+
+- [FNC §1.2](https://fncbook.com/conditioning/)
+- [FNC §1.4](https://fncbook.com/stability/)
+- درس بعد: نرم ماتریس و عدد شرط دستگاه خطی.
+
+@@@ en
+title: "Algorithm stability and equivalent formulas"
+summary: "Why can a well-conditioned function be evaluated very inaccurately by a poor formula?"
+objectives: ["Separate problem conditioning from algorithm stability.","Compare equivalent formulas numerically.","Interpret experiments against a reliable reference."]
+@@@
+Why can a well-conditioned function be evaluated very inaccurately by a poor formula? In this lesson you separate problem :term[conditioning]{id=conditioning} from :term[algorithm stability]{id=algorithm-stability} and use a :term[stable reformulation]{id=stable-reformulation} to avoid :term[cancellation]{id=cancellation}.
+
+## Predict
+
+:::predict[Algebraically equivalent formulas necessarily behave identically numerically.]
+```quiz
+id: "ch2-l04-p1"
+prompt: "Do algebraically equivalent formulas necessarily behave identically in floating-point arithmetic?"
+explain: "No; different operation orders introduce different intermediate rounding errors, and one form can suffer severe cancellation."
+```
+
+:::reveal
+Two expressions may match in exact arithmetic while behaving completely differently in floating point—one subtracts nearly equal numbers and wipes out significant digits, while the other avoids that subtraction altogether.
+:::
+:::
+
+## Intuition and exploration
+
+The plot below shows $2\sin^2(x/2)$ alongside its quadratic approximation $x^2/2$. Keep in mind that this plot renders exact real values rather than floating-point rounding; we test tiny inputs in the laboratory at the end of the chapter.
+
+:::stage
+```widget plot
+id: "ch2-l04-s1"
+caption: "Comparison of $2\\sin^2(x/2)$ with its quadratic approximation $x^2/2$ on $[-1,1]$; near zero the two curves merge."
+alt: "Plot of two parabolic curves on minus 1 to 1 showing 2 sin squared of x over 2 closely tracking x squared over 2."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For $f(x)=1-\cos x$ at nonzero $x$ near zero, since $1-\cos x \sim x^2/2$ and $\sin x \sim x$, the relative condition number satisfies
+
+$$\kappa_f(x) = \left|\frac{x \sin x}{1 - \cos x}\right| \to 2 \qquad (x \to 0).$$
+
+The mathematical problem is therefore well-conditioned. Even so, evaluating $1 - \cos x$ directly for tiny $x$ subtracts two numbers close to $1$ and amplifies the rounding error in $\cos x$. The half-angle identity
+
+$$1 - \cos x = 2\sin^2\!\left(\frac{x}{2}\right)$$
+
+eliminates that subtraction and preserves relative accuracy as long as squaring does not trigger :term[underflow]{id=underflow}. Remember that :term[backward stability]{id=backward-stability} on a well-conditioned problem yields good forward accuracy, though good forward behavior alone does not imply backward stability.
+:::
+
+::::depth
+:::level[Intuitive]
+A well-conditioned problem paired with an unstable formula is like a smooth road driven with a shaky steering wheel: the road is fine, but the method introduces the error.
+:::
+:::level[Rigorous]
+In binary64, once $|x| \lesssim 10^{-8}$, we have $x^2/2 < u/2$, so `cos(x)` rounds to $1.0$ exactly and direct $1 - \cos x$ returns $0.0$—a $100\%$ relative error.
+:::
+:::level[AI application]
+Stable primitives such as `log1p`, `expm1`, and the shifted `log-sum-exp` trick are everyday examples of equivalent reformulations that protect gradients from cancellation and overflow.
+:::
+::::
+
+## Worked example
+
+::::example[Comparing two formulas at a tiny angle]
+Evaluate $1 - \cos x$ at $x = 10^{-9}$ radians in standard binary64 using both formulas.
+
+:::solution
+1. From the Taylor series, the true value is approximately $x^2/2 = 5 \times 10^{-19}$.
+2. In binary64, $\cos(10^{-9})$ rounds to $1$, so direct $1 - \cos x$ produces $0$ (relative error $1$).
+3. The reformulation $2\sin^2(x/2)$ avoids subtracting nearby numbers and returns a value very close to $5 \times 10^{-19}$, which we verify against a series reference in the lab.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+The half-angle identity does not remove every numerical hazard: underflow at extreme tiny inputs, argument-reduction errors for huge angles, and library implementation limits still matter.
+:::
+
+## Checks
+
+```quiz
+id: "ch2-l04-q1"
+prompt: "Which equivalent form of $1 - \\cos x$ avoids subtracting nearly equal numbers near zero?"
+choices: ["$2\\cos^2(x/2)$","$2\\sin^2(x/2)$","$\\sin x$"]
+explain: "The half-angle identity gives $1 - \\cos x = 2\\sin^2(x/2)$, which eliminates the cancellation."
+```
+
+```quiz
+id: "ch2-l04-q2"
+prompt: "What is the limiting relative condition number of $f(x) = 1 - \\cos x$ as $x \\to 0$?"
+explain: "Because $|x\\sin x| \\sim x^2$ and $1 - \\cos x \\sim x^2/2$, their ratio approaches $2$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch2-l04-q3"
+prompt: "If the exact reference value is positive and a formula returns zero, what is the relative error?"
+explain: "Substituting $\\hat{y}=0$ into $|\\hat{y}-y|/|y|$ yields $|y|/|y| = 1$."
+```
+
+:::hint
+Use the definition of relative error, $|\hat{y}-y|/|y|$.
+:::
+
+:::hint
+With $\hat{y}=0$, the numerator and denominator match.
+:::
+
+:::solution
+For $y > 0$ and $\hat{y}=0$, the relative error is $|0-y|/|y| = 1$.
+:::
+::::
+
+## Active review
+
+:::summary
+- Conditioning is an intrinsic property of the mathematical problem and perturbation model.
+- Stability is a property of a specific algorithm in a given arithmetic environment.
+- Rewriting $1-\cos x$ as $2\sin^2(x/2)$ is a classic way to avoid cancellation on a well-conditioned problem.
+:::
+
+```cards
+- id: ch2-l04-c1
+  q: "What does conditioning belong to?"
+  a: "The mathematical problem, input point, and perturbation model."
+- id: ch2-l04-c2
+  q: "What does numerical stability belong to?"
+  a: "A specific algorithm running in a stated arithmetic environment."
+- id: ch2-l04-c3
+  q: "How should you rewrite $1 - \\cos x$ for small $x$?"
+  a: "Use the half-angle form $2\\sin^2(x/2)$."
+```
+
+## References and next steps
+
+- [FNC §1.2](https://fncbook.com/conditioning/)
+- [FNC §1.4](https://fncbook.com/stability/)
+- Next: Matrix norms and linear-system condition number.
+
+@@@ lesson
+slug: "matrix-norms-and-condition-number"
+chapter: "ch2"
+minutes: 55
+source_ref: "FNC §2.7; FNC §2.8"
+concepts: ["induced-norm","matrix-condition-number","singular-value","residual"]
+requires: ["ill-conditioning-and-error-propagation","forward-and-backward-error"]
+@@@
+@@@ fa
+title: "نرم ماتریس و عدد شرط دستگاه خطی"
+summary: "دو دستگاه خطی با باقیمانده یکسان ممکن است خطاهای کاملاً متفاوتی در جواب داشته باشند."
+objectives: ["نرم القایی و عدد شرط را تعریف کن.","کران خطای دستگاه با A ثابت را اثبات کن.","عدد شرط ۲ را از مقادیر منفرد محاسبه کن."]
+@@@
+دو دستگاه خطی با :term[باقیمانده]{id=residual} یکسان ممکن است خطاهای کاملاً متفاوتی در جواب داشته باشند. برای درک این پدیده، مفهوم شرط‌پذیری را از توابع اسکالر به دستگاه‌های خطی $Ax=b$ تعمیم می‌دهیم و با :term[نرم القایی]{id=induced-norm} و :term[عدد شرط ماتریس]{id=matrix-condition-number} کار می‌کنیم.
+
+## پیش‌بینی
+
+:::predict[دترمینان کوچک لزوماً عدد شرط بزرگ دارد.]
+```quiz
+id: "ch2-l05-p1"
+type: "tf"
+answer: false
+prompt: "آیا ماتریسی با دترمینان بسیار کوچک لزوماً عدد شرط بزرگی دارد؟"
+explain: "خیر؛ ماتریس $\\alpha I$ برای $\\alpha \\ne 0$ همیشه عدد شرط $1$ دارد، حتی اگر دترمینان آن $\\alpha^n$ بسیار کوچک باشد."
+```
+
+:::reveal
+دترمینان به مقیاسِ کل ماتریس حساس است، اما عدد شرط نسبتِ بزرگ‌ترین به کوچک‌ترین کشیدگی را می‌سنجد؛ بنابراین ضرب کردن ماتریس همانی در $10^{-3}$ دترمینان را ناچیز می‌کند ولی عدد شرط را دقیقاً $1$ نگه می‌دارد.
+:::
+:::
+
+## شهود و بررسی
+
+برای ماتریس قطری $A=\operatorname{diag}(1,s)$، لغزنده $s$ را کوچک کن و ببین چگونه عدد شرط $\kappa_2(A)=1/s$ افزایش می‌یابد. منحنی دوم خطای جواب را برای یک اغتشاش ثابت $0.01$ در $b$ نشان می‌دهد.
+
+:::stage
+```widget plot
+id: "ch2-l05-s1"
+fns: ["1/x","0.01/x"]
+x: [0.01,1]
+y: [0,100]
+params: {"s":[0.01,1,0.01,0.1]}
+points: [["s","1/s","K"]]
+caption: "افزایش $\\kappa_2(A)=1/s$ (منحنی بالایی) و خطای متناظر $0.01/s$ (منحنی پایینی) با کوچک شدن $s$ در $A=\\operatorname{diag}(1,s)$."
+alt: "نمودار دو منحنی هذلولوی در بازه ۰٫۰۱ تا ۱ که رشد عدد شرط ماتریس و خطای نسبی جواب را با کاهش پارامتر s نمایش می‌دهد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای یک نرم برداری دلخواه، :term[نرم القایی]{id=induced-norm} ماتریس $A$ به‌صورت $\|A\|=\sup_{v\ne 0}\|Av\|/\|v\|$ تعریف می‌شود. برای ماتریس مربعی وارون‌پذیر $A$، :term[عدد شرط ماتریس]{id=matrix-condition-number} برابر $\kappa(A)=\|A\|\|A^{-1}\| \ge 1$ است و در نرم $2$ از نسبت بزرگ‌ترین به کوچک‌ترین :term[مقدار منفرد]{id=singular-value} به دست می‌آید:
+
+$$\kappa_2(A) = \frac{\sigma_{\max}(A)}{\sigma_{\min}(A)}.$$
+
+برای ماتریس تکین قرارداد $\kappa(A)=\infty$ داریم. در دستگاه $Ax=b$ (با $b \ne 0$ و $A$ ثابت)، اگر $A(x+h)=b+d$ باشد، خطای نسبی جواب از کران زیر تبعیت می‌کند:
+
+$$\frac{\|h\|}{\|x\|} \le \kappa(A)\,\frac{\|d\|}{\|b\|}.$$
+
+اگر $\hat{x}$ جواب تقریبی باشد و $r = b - A\hat{x}$ :term[باقیمانده]{id=residual} آن باشد، با قرار دادن $d = -r$ همین کران با $\|r\|$ برقرار است. یادت باشد اینجا :term[خطای پسرو]{id=backward-error} فقط نسبت به $b$ تعریف شده است (با فرض $A$ ثابت و محاسبه دقیق باقیمانده)، نه اغتشاش هم‌زمان $A$.
+:::
+
+```derive
+id: "ch2-l05-d1"
+steps:
+  - tex: "A(x + h) = b + d \\implies Ah = d \\implies h = A^{-1}d"
+    note: "تفریق $Ax=b$ از معادله اغتشاش‌یافته با $A$ ثابت"
+  - tex: "\\|h\\| = \\|A^{-1}d\\| \\le \\|A^{-1}\\|\\,\\|d\\|"
+    note: "اعمال خاصیت زیرضربی نرم القایی روی $h$"
+  - tex: "\\|b\\| = \\|Ax\\| \\le \\|A\\|\\,\\|x\\| \\implies \\frac{1}{\\|x\\|} \\le \\frac{\\|A\\|}{\\|b\\|}"
+    note: "ارتباط نرم $b$ و نرم $x$"
+  - tex: "\\frac{\\|h\\|}{\\|x\\|} \\le \\hl{\\|A\\|\\,\\|A^{-1}\\|}\\,\\frac{\\|d\\|}{\\|b\\|} = \\kappa(A)\\,\\frac{\\|d\\|}{\\|b\\|}"
+    note: "ضرب دو نامساوی برای رسیدن به کران عدد شرط دستگاه خطی"
+```
+
+::::depth
+:::level[شهودی]
+ماتریس $A$ دایره واحد را به یک بیضی تبدیل می‌کند؛ $\sigma_{\max}$ بلندترین نیم‌محور و $\sigma_{\min}$ کوتاه‌ترین نیم‌محور آن است. هرچه این بیضی کشیده‌تر و تخت‌تر باشد، $\kappa_2(A)$ بزرگ‌تر است و وارون کردن $A$ نویز را بیشتر تقویت می‌کند.
+:::
+:::level[دقیق]
+کران $\|h\|/\|x\| \le \kappa(A)\|d\|/\|b\|$ تیز (attainable) است: اگر $b$ در راستای بردار منفرد چپِ متناظر با $\sigma_{\max}$ و اغتشاش $d$ در راستای بردار منفرد چپِ متناظر با $\sigma_{\min}$ باشد، نامساوی دقیقاً به تساوی می‌رسد.
+:::
+:::level[کاربرد در هوش مصنوعی]
+در رگرسیون خطی و معادلات نرمال، عدد شرط ماتریس ویژگی‌ها تعیین می‌کند که برآورد وزن‌ها چقدر در برابر نویز برچسب‌ها پایدار است؛ منظم‌سازی $L_2$ (Ridge) با افزودن $\lambda I$ کوچک‌ترین مقدار منفرد را بالا می‌برد و عدد شرط را کاهش می‌دهد.
+:::
+::::
+
+## مثال حل‌شده
+
+::::example[رسیدن به تساوی در کران خطای دستگاه خطی]
+برای $A=\operatorname{diag}(1, 0.001)$، $x=(1,0)^T$، $b=(1,0)^T$ و اغتشاش $d=(0, 0.0001)^T$، خطای نسبی جواب را با کران عدد شرط مقایسه کن.
+
+:::solution
+1. مقادیر منفرد $1$ و $0.001$ هستند؛ پس $\kappa_2(A) = 1 / 0.001 = 1000$.
+2. از $Ah=d$ داریم $h = (0, 0.1)^T$. بنابراین خطای نسبی ورودی $\|d\|_2/\|b\|_2 = 0.0001$ و خطای نسبی جواب $\|h\|_2/\|x\|_2 = 0.1$ است.
+3. کران $\kappa_2(A) \cdot \|d\|_2/\|b\|_2 = 1000 \times 0.0001 = 0.1$ در این مثال دقیقاً به تساوی می‌رسد.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+دترمینان کوچک به‌تنهایی نشانه بدشرطی نیست: ماتریس $A=\alpha I$ برای هر $\alpha \ne 0$ عدد شرط $1$ دارد، حتی اگر دترمینان آن بسیار کوچک باشد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch2-l05-q1"
+type: "mcq"
+answer: 2
+prompt: "طبق قرارداد استاندارد، عدد شرط یک ماتریس تکین چقدر است؟"
+choices: ["$0$","$1$","بی‌نهایت"]
+explain: "ماتریس تکین وارون ندارد (و $\\sigma_{\\min}=0$ است)، بنابراین عدد شرط آن بی‌نهایت در نظر گرفته می‌شود."
+```
+
+```quiz
+id: "ch2-l05-q2"
+type: "numeric"
+answer: 100
+tol: 0.000001
+prompt: "عدد شرط نرم ۲ یعنی $\\kappa_2(A)$ برای ماتریس قطری $A=\\operatorname{diag}(2, 0.02)$ چقدر است؟"
+explain: "مقادیر منفرد $2$ و $0.02$ هستند، پس $\\kappa_2(A) = 2 / 0.02 = 100$."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch2-l05-q3"
+type: "numeric"
+answer: 0.05
+tol: 0.000001
+prompt: "اگر $\\kappa(A)=500$ و خطای نسبی بردار $b$ برابر $0.0001$ باشد (با $A$ ثابت)، کران بالای خطای نسبی $x$ چقدر است؟"
+explain: "از کران $\\|h\\|/\\|x\\| \\le \\kappa(A)\\,\\|d\\|/\\|b\\|$ داریم $500 \\times 0.0001 = 0.05$."
+```
+
+:::hint
+کران اغتشاش $b$ با $A$ ثابت را بنویس.
+:::
+
+:::hint
+عدد شرط را در خطای نسبی $b$ ضرب کن.
+:::
+
+:::solution
+داریم $\kappa(A) \cdot \|d\|/\|b\| = 500 \times 0.0001 = 0.05$.
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- نرم القایی یک ماتریس برابر بیشترین نسبت کشیدگی بردارهای ناصفر یعنی $\sup_{v\ne 0}\|Av\|/\|v\|$ است.
+- در نرم ۲، عدد شرط ماتریس برابر نسبت بزرگ‌ترین مقدار منفرد به کوچک‌ترین مقدار منفرد است.
+- کوچک بودن باقیمانده $r=b-A\hat{x}$ به‌تنهایی دقت جواب را تضمین نمی‌کند، چون $\kappa(A)$ می‌تواند آن را تقویت کند.
+:::
+
+```cards
+- id: ch2-l05-c1
+  kind: why
+  q: "نرم القایی ماتریس $A$ چگونه تعریف می‌شود؟"
+  a: "$\\|A\\| = \\sup_{v \\ne 0} \\|Av\\|/\\|v\\|$."
+- id: ch2-l05-c2
+  kind: apply
+  q: "رابطه $\\kappa_2(A)$ با مقادیر منفرد چیست؟"
+  a: "برابر نسبت بزرگ‌ترین مقدار منفرد به کوچک‌ترین مقدار منفرد، یعنی $\\sigma_{\\max}/\\sigma_{\\min}$."
+- id: ch2-l05-c3
+  kind: apply
+  q: "آیا کوچک بودن باقیمانده در دستگاه خطی به معنی دقیق بودن جواب $\\hat{x}$ است؟"
+  a: "خیر؛ اگر $\\kappa(A)$ بزرگ باشد، یک باقیمانده بسیار کوچک هم می‌تواند با خطای بزرگ در $\\hat{x}$ همراه باشد."
+```
+
+## منابع و ادامه
+
+- [FNC §2.7](https://fncbook.com/norms/)
+- [FNC §2.8](https://fncbook.com/condition-number/)
+- درس بعد: آزمایشگاه شرط‌پذیری و پایداری.
+
+@@@ en
+title: "Matrix norms and linear-system condition number"
+summary: "Two linear systems with identical residuals can have very different solution errors."
+objectives: ["Define induced norm and condition number.","Prove the solution perturbation bound with fixed A.","Compute the 2-norm condition number from singular values."]
+@@@
+Two linear systems with identical :term[residual]{id=residual} norms can have vastly different solution errors. To see why, we extend conditioning from scalar functions to linear systems $Ax=b$ using the :term[induced norm]{id=induced-norm} and the :term[matrix condition number]{id=matrix-condition-number}.
+
+## Predict
+
+:::predict[Small determinant necessarily implies large condition number.]
+```quiz
+id: "ch2-l05-p1"
+prompt: "Does a tiny determinant necessarily imply a large matrix condition number?"
+explain: "No; for any nonzero $\\alpha$, the scaled identity $\\alpha I$ has condition number $1$, even when its determinant $\\alpha^n$ is tiny."
+```
+
+:::reveal
+The determinant tracks overall volume scaling, whereas the condition number measures the ratio of largest to smallest stretching; scaling the identity by $10^{-3}$ shrinks the determinant while keeping $\kappa=1$.
+:::
+:::
+
+## Intuition and exploration
+
+For $A=\operatorname{diag}(1,s)$, slide $s$ downward and watch $\kappa_2(A)=1/s$ climb. The lower curve shows the resulting solution error for a fixed right-hand-side perturbation of $0.01$.
+
+:::stage
+```widget plot
+id: "ch2-l05-s1"
+caption: "Growth of $\\kappa_2(A)=1/s$ (upper curve) and the corresponding error $0.01/s$ (lower curve) as $s$ shrinks in $A=\\operatorname{diag}(1,s)$."
+alt: "Two hyperbolic curves over 0.01 to 1 showing matrix condition number and relative solution error rising as s decreases."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+Given a vector norm, the :term[induced norm]{id=induced-norm} of a matrix $A$ is $\|A\|=\sup_{v\ne 0}\|Av\|/\|v\|$. For a square invertible matrix $A$, the :term[matrix condition number]{id=matrix-condition-number} is $\kappa(A)=\|A\|\|A^{-1}\| \ge 1$; in the $2$-norm it equals the ratio of the largest to smallest :term[singular value]{id=singular-value}:
+
+$$\kappa_2(A) = \frac{\sigma_{\max}(A)}{\sigma_{\min}(A)}.$$
+
+Singular matrices conventionally have $\kappa(A)=\infty$. For $Ax=b$ with $b \ne 0$ and fixed $A$, if $A(x+h)=b+d$, then the relative solution error obeys
+
+$$\frac{\|h\|}{\|x\|} \le \kappa(A)\,\frac{\|d\|}{\|b\|}.$$
+
+For an approximate solution $\hat{x}$ with :term[residual]{id=residual} $r = b - A\hat{x}$, setting $d = -r$ yields the same bound in terms of $\|r\|$. Note that this :term[backward error]{id=backward-error} perturbs $b$ only (holding $A$ fixed and assuming exact residual evaluation), not $A$ simultaneously.
+:::
+
+```derive
+id: "ch2-l05-d1"
+steps:
+  - tex: "A(x + h) = b + d \\implies Ah = d \\implies h = A^{-1}d"
+    note: "Subtract $Ax=b$ from the perturbed system with fixed $A$"
+  - tex: "\\|h\\| = \\|A^{-1}d\\| \\le \\|A^{-1}\\|\\,\\|d\\|"
+    note: "Apply the submultiplicative property of the induced norm"
+  - tex: "\\|b\\| = \\|Ax\\| \\le \\|A\\|\\,\\|x\\| \\implies \\frac{1}{\\|x\\|} \\le \\frac{\\|A\\|}{\\|b\\|}"
+    note: "Relate $\\|b\\|$ and $\\|x\\|$ through $\\|A\\|$"
+  - tex: "\\frac{\\|h\\|}{\\|x\\|} \\le \\hl{\\|A\\|\\,\\|A^{-1}\\|}\\,\\frac{\\|d\\|}{\\|b\\|} = \\kappa(A)\\,\\frac{\\|d\\|}{\\|b\\|}"
+    note: "Multiply the two inequalities to obtain the linear-system condition bound"
+```
+
+::::depth
+:::level[Intuitive]
+A matrix $A$ maps the unit circle to an ellipse with semi-axes $\sigma_{\max}$ and $\sigma_{\min}$. The more elongated and squashed that ellipse is, the larger $\kappa_2(A)$ becomes and the more inverting $A$ amplifies noise.
+:::
+:::level[Rigorous]
+The bound $\|h\|/\|x\| \le \kappa(A)\|d\|/\|b\|$ is sharp: equality holds when $b$ aligns with the left singular vector for $\sigma_{\max}$ and $d$ aligns with the left singular vector for $\sigma_{\min}$.
+:::
+:::level[AI application]
+In linear regression and normal equations, the feature matrix's condition number governs how sensitive learned weights are to label noise; $L_2$ (Ridge) regularization adds $\lambda I$ to lift the smallest singular value and improve conditioning.
+:::
+::::
+
+## Worked example
+
+::::example[Attaining the linear-system perturbation bound]
+For $A=\operatorname{diag}(1, 0.001)$, $x=(1,0)^T$, $b=(1,0)^T$, and $d=(0, 0.0001)^T$, compare the actual relative solution error with the condition-number bound.
+
+:::solution
+1. The singular values are $1$ and $0.001$, so $\kappa_2(A) = 1 / 0.001 = 1000$.
+2. Solving $Ah=d$ gives $h = (0, 0.1)^T$, so the relative input perturbation is $0.0001$ and the relative solution error is $0.1$.
+3. The bound $\kappa_2(A) \cdot \|d\|_2/\|b\|_2 = 1000 \times 0.0001 = 0.1$ is attained exactly.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A tiny determinant alone does not signal ill-conditioning: $A=\alpha I$ for any nonzero $\alpha$ has condition number $1$ even if its determinant is microscopic.
+:::
+
+## Checks
+
+```quiz
+id: "ch2-l05-q1"
+prompt: "By standard convention, what is the condition number of a singular matrix?"
+choices: ["$0$","$1$","Infinity"]
+explain: "A singular matrix has no inverse (and $\\sigma_{\\min}=0$), so its condition number is conventionally infinite."
+```
+
+```quiz
+id: "ch2-l05-q2"
+prompt: "Compute $\\kappa_2(A)$ for the diagonal matrix $A=\\operatorname{diag}(2, 0.02)$."
+explain: "The singular values are $2$ and $0.02$, giving $\\kappa_2(A) = 2 / 0.02 = 100$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch2-l05-q3"
+prompt: "If $\\kappa(A)=500$ and the relative perturbation in $b$ is $0.0001$ (with fixed $A$), what is the upper bound on the relative error in $x$?"
+explain: "Applying $\\|h\\|/\\|x\\| \\le \\kappa(A)\\,\\|d\\|/\\|b\\|$ gives $500 \\times 0.0001 = 0.05$."
+```
+
+:::hint
+Write down the perturbation bound for fixed $A$.
+:::
+
+:::hint
+Multiply the condition number by the relative error in $b$.
+:::
+
+:::solution
+Evaluating the bound gives $\kappa(A) \cdot \|d\|/\|b\| = 500 \times 0.0001 = 0.05$.
+:::
+::::
+
+## Active review
+
+:::summary
+- The induced matrix norm $\sup_{v\ne 0}\|Av\|/\|v\|$ measures maximum vector stretching.
+- In the $2$-norm, the matrix condition number equals $\sigma_{\max}/\sigma_{\min}$.
+- A tiny residual $r=b-A\hat{x}$ does not by itself guarantee an accurate solution when $\kappa(A)$ is large.
+:::
+
+```cards
+- id: ch2-l05-c1
+  q: "How is the induced norm of a matrix $A$ defined?"
+  a: "$\\|A\\| = \\sup_{v \\ne 0} \\|Av\\|/\\|v\\|$."
+- id: ch2-l05-c2
+  q: "How is $\\kappa_2(A)$ expressed in terms of singular values?"
+  a: "As the ratio of largest to smallest singular value, $\\sigma_{\\max}/\\sigma_{\\min}$."
+- id: ch2-l05-c3
+  q: "Does a small residual guarantee that $\\hat{x}$ is close to the exact solution?"
+  a: "No; a large $\\kappa(A)$ can still produce a large solution error from a tiny residual."
+```
+
+## References and next steps
+
+- [FNC §2.7](https://fncbook.com/norms/)
+- [FNC §2.8](https://fncbook.com/condition-number/)
+- Next: Conditioning and stability laboratory.
+
+@@@ lesson
+slug: "conditioning-stability-laboratory"
+chapter: "ch2"
+kind: "lab"
+minutes: 55
+source_ref: "FNC §1.2; FNC §1.4; FNC §2.8"
+concepts: ["matrix-condition-number","forward-error","backward-error","residual"]
+requires: ["algorithm-stability-and-equivalent-formulas","matrix-norms-and-condition-number"]
+@@@
+@@@ fa
+title: "آزمایشگاه شرط‌پذیری و پایداری"
+summary: "آیا عدد باقیمانده کوچک تضمین می‌کند که مدل یا حل‌کننده به جواب درست رسیده است؟"
+objectives: ["خطای باقیمانده و جواب را جدا گزارش کن.","کران اغتشاش را با مرجع گویا آزمون کن.","دو روش محاسبه تابع را با مرجع سری مقایسه کن."]
+@@@
+آیا عدد :term[باقیمانده]{id=residual} کوچک تضمین می‌کند که مدل یا حل‌کننده به جواب درست رسیده است؟ در این آزمایشگاه هر دو محور فصل را کنار هم می‌آزمایی: هم نقش :term[عدد شرط ماتریس]{id=matrix-condition-number} در شکاف میان :term[خطای پسرو]{id=backward-error} و :term[خطای پیشرو]{id=forward-error}، و هم تفاوت فرمول مستقیم و :term[بازنویسی پایدار]{id=stable-reformulation} در جلوگیری از :term[حذف کاهشی]{id=cancellation}.
+
+## پیش‌بینی
+
+:::predict[این آزمایش عملکرد همه حل‌کننده‌های خطی را ارزیابی می‌کند.]
+```quiz
+id: "ch2-l06-p1"
+type: "tf"
+answer: false
+prompt: "آیا این آزمایش عملکرد حل‌کننده‌های خطی مختلف را محک می‌زند؟"
+explain: "خیر؛ در این آزمایش جواب تقریبی به‌صورت دستی ساخته شده تا حساسیت ذاتی مسئله را نشان دهد، نه عملکرد یک حل‌کننده خاص."
+```
+
+:::reveal
+ما اینجا عمداً یک جواب تقریبی با باقیمانده کنترل‌شده می‌سازیم تا ببینیم خودِ عدد شرط چگونه خطای پسرو را به خطای پیشرو تبدیل می‌کند؛ این یک آزمایش آموزشی حساسیت است، نه بنچمارک حل‌کننده.
+:::
+:::
+
+## شهود و بررسی
+
+در نمودار زیر $x = -\log_{10}(s)$ و $\delta = 10^{-8}$ ثابت است. لغزنده $k$ را جابه‌جا کن تا ببینی در $k=6$ خطای نسبی جواب به $0.01$ و در $k=8$ به $1$ می‌رسد.
+
+:::stage
+```widget plot
+id: "ch2-l06-s1"
+fns: ["10^(-x)","0.00000001*10^x"]
+x: [0,8]
+y: [0,1]
+params: {"k":[0,8,1,6]}
+points: [["k","0.00000001*10^k","Error"]]
+caption: "رشد نمایی خطای نسبی جواب $10^{-8} \\cdot 10^k$ با افزایش مرتبه بدشرطی $k=-\\log_{10}(s)$ در حالی که باقیمانده ثابت می‌ماند."
+alt: "نمودار در بازه صفر تا هشت که کاهش s و رشد هم‌زمان خطای نسبی جواب تا مقدار یک را نشان می‌دهد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+در بخش اول آزمایشگاه، دستگاه $A=\operatorname{diag}(1,s)$ با $0 < s \le 1$، بردار $b=(1,0)^T$ و جواب تقریبی ساخته‌شده $\hat{x}=(1, \delta/s)^T$ را بررسی می‌کنیم. باقیمانده برابر $r = b - A\hat{x} = (0, -\delta)^T$، خطای نسبی پسرو (فقط نسبت به $b$) برابر $|\delta|$ و خطای نسبی پیشرو برابر $|\delta|/s$ است. چون $\kappa_2(A)=1/s$، کران شرط‌پذیری در این مثال دقیقاً به تساوی می‌رسد.
+
+در بخش دوم، محاسبه $1-\cos x$ را با فرمول مستقیم و فرمول نیم‌زاویه $2\sin^2(x/2)$ مقایسه می‌کنیم. برای $|x| \le 1$، سری متناوب $x^2/2 - x^4/24 + x^6/720$ خطای قطعی حداکثر $|x|^8/40320$ دارد و با کنترل دقت در `Decimal` یا `Fraction` مرجع مطمئنی فراهم می‌کند.
+:::
+
+```pylab
+id: "nm-ch2-py1"
+title: "آزمایشگاه شرط‌پذیری دستگاه خطی و بازنویسی پایدار کسینوس"
+caption: "بخش اول با حساب گویای Fraction تساوی خطای پیشرو با $\\kappa_2 \\cdot \\text{bwd}$ را نشان می‌دهد و بخش دوم حذف کاهشی در $1-\\cos x$ را با فرم نیم‌زاویه مقایسه می‌کند."
+timeout: 5
+code: |
+  import math
+  from fractions import Fraction
+
+  delta = Fraction(1, 10**8)
+  for k in (2, 4, 6):
+      s = Fraction(1, 10**k)
+      fwd = float(delta / s)
+      bwd = float(delta)
+      kappa = 10**k
+      print(f"s=1e-{k}: kappa={kappa:<7d} bwd={bwd:.1e} fwd={fwd:.1e}")
+
+  for p in (7, 8, 9):
+      x = 10.0 ** (-p)
+      ref = 0.5 * x * x
+      direct = 1.0 - math.cos(x)
+      stable = 2.0 * math.sin(0.5 * x) ** 2
+      err_d = abs(direct - ref) / ref
+      err_s = abs(stable - ref) / ref
+      print(f"x=1e-{p}: direct_rel={err_d:.2e} stable_rel={err_s:.2e}")
+output: |
+  s=1e-2: kappa=100     bwd=1.0e-08 fwd=1.0e-06
+  s=1e-4: kappa=10000   bwd=1.0e-08 fwd=1.0e-04
+  s=1e-6: kappa=1000000 bwd=1.0e-08 fwd=1.0e-02
+  x=1e-7: direct_rel=7.99e-04 stable_rel=7.89e-16
+  x=1e-8: direct_rel=1.00e+00 stable_rel=0.00e+00
+  x=1e-9: direct_rel=1.00e+00 stable_rel=0.00e+00
+```
+
+## مثال حل‌شده
+
+::::example[تحلیل عددی یک نمونه بدشرط]
+در دستگاه بالا مقادیر $s=10^{-6}$ و $\delta=10^{-8}$ را انتخاب کن و خطاها را تفسیر کن.
+
+:::solution
+1. عدد شرط ماتریس برابر $\kappa_2(A) = 1/10^{-6} = 10^6$ است.
+2. باقیمانده نسبی برابر $10^{-8}$ است، اما خطای نسبی جواب به $10^{-8}/10^{-6} = 10^{-2}$ می‌رسد.
+3. اگر $s=1$ شود (ماتریس خوش‌شرط)، با همان اغتشاش $b$ خطای جواب به $10^{-8}$ کاهش می‌یابد.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+خودِ باقیمانده محاسبه‌شده در ممیز شناور نیز ممکن است خطای گردکردن داشته باشد. در کاربردهای واقعی، معیار توقف، مقیاس، نوع نرم و برآورد عدد شرط را هم‌زمان گزارش کن.
+:::
+
+## سنجش
+
+```quiz
+id: "ch2-l06-q1"
+type: "mcq"
+answer: 1
+prompt: "برای $A$ ثابت، کدام کمیت دقیقاً اغتشاش $d$ روی بردار $b$ را مشخص می‌کند؟"
+choices: ["دترمینان ماتریس $A$","$-r$ (منفی بردار باقیمانده)","زمان اجرا"]
+explain: "از $A\\hat{x} = b - r$ نتیجه می‌شود که $\\hat{x}$ جواب دقیق دستگاه $Ax = b + (-r)$ است."
+```
+
+```quiz
+id: "ch2-l06-q2"
+type: "numeric"
+answer: 0.01
+tol: 0.000001
+prompt: "اگر $s=10^{-4}$ و $\\delta=10^{-6}$ باشد، خطای نسبی جواب در این آزمایش چقدر است؟"
+explain: "خطای نسبی جواب برابر $\\delta / s = 10^{-6} / 10^{-4} = 0.01$ است."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch2-l06-q3"
+type: "numeric"
+answer: 10000
+tol: 0.000001
+prompt: "در مثال پرسش قبل با $s=10^{-4}$، عدد شرط $\\kappa_2(A)$ چقدر است؟"
+explain: "چون مقادیر منفرد $1$ و $10^{-4}$ هستند، داریم $\\kappa_2(A) = 1/s = 10^4 = 10000$."
+```
+
+:::hint
+بزرگ‌ترین مقدار منفرد برابر $1$ است.
+:::
+
+:::hint
+کوچک‌ترین مقدار منفرد برابر $s$ است.
+:::
+
+:::solution
+داریم $\kappa_2(A) = 1 / 10^{-4} = 10000$.
+:::
+::::
+
+## نقشه مفهومی فصل
+
+پیش از رفتن به فصل بعد، پیوند میان مفاهیم اصلی این فصل را در نقشه زیر مرور کن.
+
+:::stage
+نقشه مفهومی فصل ۲: شرط‌پذیری و پایداری
+
+```conceptmap
+nodes:
+- id: cond
+  label: شرط‌پذیری مسئله (κ)
+- id: ill
+  label: بدشرطی و انتشار خطا
+- id: bwd
+  label: خطای پسرو و پایداری پسرو
+- id: fwd
+  label: خطای پیشرو
+- id: stab
+  label: بازنویسی پایدار الگوریتم
+- id: mat
+  label: عدد شرط ماتریس و باقیمانده
+edges:
+- - cond
+  - ill
+- - cond
+  - fwd
+- - bwd
+  - fwd
+- - bwd
+  - stab
+- - cond
+  - mat
+- - mat
+  - fwd
+```
+
+- شرط‌پذیری مسئله (κ) → بدشرطی و انتشار خطا: نزدیک صفر خروجی
+- شرط‌پذیری مسئله (κ) → خطای پیشرو: تقویت خطا
+- خطای پسرو و پایداری پسرو → خطای پیشرو: fwd ≲ κ · bwd
+- خطای پسرو و پایداری پسرو → بازنویسی پایدار الگوریتم: جدا از حساسیت مسئله
+- شرط‌پذیری مسئله (κ) → عدد شرط ماتریس و باقیمانده: تعمیم به Ax=b
+- عدد شرط ماتریس و باقیمانده → خطای پیشرو: کران با باقیمانده r
+:::
+
+## مرور فعال
+
+:::summary
+- در آزمایش دستگاه قطری، `Fraction` امکان مقایسه دقیق خطای پیشرو و پسرو را بدون خطای گردکردن فراهم می‌کند.
+- برای $A$ ثابت، بردار باقیمانده $r=b-A\hat{x}$ همان منفی اغتشاش پسرو روی $b$ است.
+- برای ارزیابی فرمول‌های $1-\cos x$ در $x$ کوچک، سری تیلور با کران خطای قطعِ مشخص مرجع مطمئنی می‌سازد.
+:::
+
+```cards
+- id: ch2-l06-c1
+  kind: why
+  q: "چرا در آزمایشگاه دستگاه خطی از کتابخانه `Fraction` استفاده می‌کنیم؟"
+  a: "برای ساخت مرجع گویای دقیق بدون خطای گردکردن ممیز شناور."
+- id: ch2-l06-c2
+  kind: apply
+  q: "رابطه باقیمانده $r$ با اغتشاش $b$-محور چیست؟"
+  a: "$r = b - A\\hat{x}$، پس $\\hat{x}$ جواب دقیق $Ax = b - r$ است."
+- id: ch2-l06-c3
+  kind: apply
+  q: "مرجع سری برای $1-\\cos x$ در $|x| \\le 1$ چگونه کنترل می‌شود؟"
+  a: "با کران خطای قطع $|x|^8/40320$ و کنترل دقت حسابی در محاسبه جمله‌ها."
+```
+
+## منابع و ادامه
+
+- [FNC §1.2](https://fncbook.com/conditioning/)
+- [FNC §1.4](https://fncbook.com/stability/)
+- [FNC §2.8](https://fncbook.com/condition-number/)
+- کد آزمایشگاه: `labs/CH02-CONDITION.py`؛ راهنما: `labs/CH02-CONDITION.md`.
+- درس بعد: فصل ۳: حل دستگاه خطی و دستگاه‌های بزرگ.
+
+@@@ en
+title: "Conditioning and stability laboratory"
+summary: "Does a tiny residual guarantee that a model or solver has found the correct solution?"
+objectives: ["Report residual and solution errors separately.","Test the perturbation bound against a rational reference.","Compare function algorithms against a series reference."]
+@@@
+Does a tiny :term[residual]{id=residual} guarantee that a solver has found an accurate solution? In this lab you test both pillars of the chapter side by side: how the :term[matrix condition number]{id=matrix-condition-number} separates :term[backward error]{id=backward-error} from :term[forward error]{id=forward-error}, and how a :term[stable reformulation]{id=stable-reformulation} prevents :term[cancellation]{id=cancellation}.
+
+## Predict
+
+:::predict[This experiment evaluates every linear solver.]
+```quiz
+id: "ch2-l06-p1"
+prompt: "Does this experiment benchmark the performance of linear solvers?"
+explain: "No; the approximate solution is constructed by hand to illustrate problem sensitivity, not produced by a solver."
+```
+
+:::reveal
+Here we deliberately construct an approximate solution with a controlled residual so we can observe how conditioning alone turns backward error into forward error; it is a sensitivity experiment, not a solver benchmark.
+:::
+:::
+
+## Intuition and exploration
+
+In the plot below, $x = -\log_{10}(s)$ and $\delta = 10^{-8}$ is held fixed. Move the slider $k$ to see the relative solution error reach $0.01$ at $k=6$ and $1$ at $k=8$.
+
+:::stage
+```widget plot
+id: "ch2-l06-s1"
+caption: "Exponential growth of relative solution error $10^{-8} \\cdot 10^k$ as ill-conditioning $k=-\\log_{10}(s)$ increases at fixed residual."
+alt: "Plot over 0 to 8 showing s decaying while relative solution error climbs to 1."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+In the first part of the lab, we examine $A=\operatorname{diag}(1,s)$ with $0 < s \le 1$, right-hand side $b=(1,0)^T$, and the constructed approximate solution $\hat{x}=(1, \delta/s)^T$. The residual is $r = b - A\hat{x} = (0, -\delta)^T$, the $b$-only relative backward error is $|\delta|$, and the relative forward error is $|\delta|/s$. Since $\kappa_2(A)=1/s$, the conditioning bound is attained exactly.
+
+In the second part, we compare direct $1-\cos x$ against the half-angle form $2\sin^2(x/2)$. For $|x| \le 1$, the alternating series $x^2/2 - x^4/24 + x^6/720$ has truncation error at most $|x|^8/40320$ and provides a reliable reference when evaluated with controlled precision.
+:::
+
+```pylab
+id: "nm-ch2-py1"
+title: "Conditioning and stable reformulation laboratory"
+caption: "Part one uses exact rational Fraction arithmetic to verify $\\text{fwd} = \\kappa_2 \\cdot \\text{bwd}$, and part two compares direct $1-\\cos x$ against the half-angle identity."
+```
+
+## Worked example
+
+::::example[Reading an ill-conditioned test case]
+Choose $s=10^{-6}$ and $\delta=10^{-8}$ in the diagonal system above and interpret the errors.
+
+:::solution
+1. The matrix condition number is $\kappa_2(A) = 1/10^{-6} = 10^6$.
+2. The relative residual is $10^{-8}$, yet the relative solution error is $10^{-8}/10^{-6} = 10^{-2}$.
+3. Setting $s=1$ (a well-conditioned matrix) drops the solution error to $10^{-8}$ for the same $b$ perturbation.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A residual computed in floating point can itself suffer rounding error. In real applications, always report the stopping criterion, scaling, norm, and condition estimate together.
+:::
+
+## Checks
+
+```quiz
+id: "ch2-l06-q1"
+prompt: "For fixed $A$, which quantity directly specifies the perturbation $d$ to the right-hand side $b$?"
+choices: ["Determinant of $A$","$-r$ (negative residual vector)","Runtime"]
+explain: "From $A\\hat{x} = b - r$, the vector $\\hat{x}$ exactly solves $Ax = b + (-r)$."
+```
+
+```quiz
+id: "ch2-l06-q2"
+prompt: "With $s=10^{-4}$ and $\\delta=10^{-6}$, what is the relative solution error in this experiment?"
+explain: "The relative solution error is $\\delta / s = 10^{-6} / 10^{-4} = 0.01$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch2-l06-q3"
+prompt: "In the previous example with $s=10^{-4}$, what is the condition number $\\kappa_2(A)$?"
+explain: "With singular values $1$ and $10^{-4}$, we have $\\kappa_2(A) = 1/s = 10^4 = 10000$."
+```
+
+:::hint
+The largest singular value is $1$.
+:::
+
+:::hint
+The smallest singular value is $s$.
+:::
+
+:::solution
+We have $\kappa_2(A) = 1 / 10^{-4} = 10000$.
+:::
+::::
+
+## Chapter concept map
+
+Before moving on to Chapter 3, review how the main ideas of this chapter connect.
+
+:::stage
+Chapter 2 concept map: conditioning and stability
+
+```conceptmap
+nodes:
+- id: cond
+  label: Problem conditioning (κ)
+- id: ill
+  label: Ill-conditioning & propagation
+- id: bwd
+  label: Backward error & stability
+- id: fwd
+  label: Forward error
+- id: stab
+  label: Stable reformulation
+- id: mat
+  label: Matrix κ(A) & residual
+edges:
+- - cond
+  - ill
+- - cond
+  - fwd
+- - bwd
+  - fwd
+- - bwd
+  - stab
+- - cond
+  - mat
+- - mat
+  - fwd
+```
+
+- Problem conditioning (κ) → Ill-conditioning & propagation: near output zero
+- Problem conditioning (κ) → Forward error: amplifies error
+- Backward error & stability → Forward error: fwd ≲ κ · bwd
+- Backward error & stability → Stable reformulation: separate from problem
+- Problem conditioning (κ) → Matrix κ(A) & residual: extends to Ax=b
+- Matrix κ(A) & residual → Forward error: bounded via r
+:::
+
+## Active review
+
+:::summary
+- Using `Fraction` in the diagonal system lab provides an exact rational reference free of rounding error.
+- For fixed $A$, the residual $r = b - A\hat{x}$ is the negative of the $b$-only backward perturbation.
+- A truncated Taylor series with an explicit remainder bound gives a reliable reference for small-angle $1-\cos x$.
+:::
+
+```cards
+- id: ch2-l06-c1
+  q: "Why use Python's `Fraction` in the diagonal-system lab?"
+  a: "It provides an exact rational reference with zero floating-point rounding error."
+- id: ch2-l06-c2
+  q: "How does the residual $r$ relate to the $b$-only backward perturbation?"
+  a: "$r = b - A\\hat{x}$, so $\\hat{x}$ exactly solves $Ax = b - r$."
+- id: ch2-l06-c3
+  q: "How is accuracy controlled in the series reference for $1 - \\cos x$ on $|x| \\le 1$?"
+  a: "By pairing the truncation bound $|x|^8/40320$ with high-precision arithmetic."
+```
+
+## References and next steps
+
+- [FNC §1.2](https://fncbook.com/conditioning/)
+- [FNC §1.4](https://fncbook.com/stability/)
+- [FNC §2.8](https://fncbook.com/condition-number/)
+- Lab code: `labs/CH02-CONDITION.py`; guide: `labs/CH02-CONDITION.md`.
+- Next: Chapter 3: Linear solves and large systems.

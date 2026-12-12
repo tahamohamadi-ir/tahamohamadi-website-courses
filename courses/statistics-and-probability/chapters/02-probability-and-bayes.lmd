@@ -9,11 +9,11 @@ source_ref: "OpenStax Introductory Statistics 2e Ch. 3; MIT 18.05 readings 1b–
 @@@
 @@@ fa
 title: "احتمال و بیز"
-summary: "از پیامدهای ممکن تا استدلال شرطی و به‌روزرسانی احتمال."
+summary: "از ساخت فضای نمونه و قواعد شمارش تا استدلال شرطی، استقلال، قانون احتمال کل و به‌روزرسانی بیزی."
 @@@
 @@@ en
 title: "Probability and Bayes"
-summary: "From possible outcomes to conditional reasoning and probability updating."
+summary: "From sample spaces and counting rules to conditional reasoning, independence, total probability, and Bayesian updating."
 @@@
 @@@ lesson
 slug: "sample-space-events"
@@ -25,72 +25,92 @@ requires: ["twenty-observations-lab"]
 @@@
 @@@ fa
 title: "فضای نمونه و پیشامد"
-summary: "فضای نمونه و پیشامد را بنویس. متمم، اجتماع و اشتراک را محاسبه کن."
-objectives: ["فضای نمونه و پیشامد را بنویس.","متمم، اجتماع و اشتراک را محاسبه کن."]
+summary: "فضای نمونه و پیشامد را دقیق تعریف کن و احتمال متمم، اجتماع و اشتراک را بی‌خطا محاسبه کن."
+objectives:
+  - "فضای نمونه و پیشامدهای مرکب را برای یک آزمایش تصادفی مشخص بنویسی."
+  - "قواعد متمم و اجتماع (اصل شمول و عدم شمول) را به‌درستی به کار ببری."
+  - "مرز میان پیشامدهای ناسازگار و شرایط مجاز بودن شمارش هم‌احتمال را تشخیص دهی."
 @@@
 ## پیش‌بینی
 
-دو حسگر هرکدام می‌توانند سالم یا خراب باشند. آیا «حداقل یکی خراب» همان «هر دو خراب» است؟
+دو حسگرِ یک سامانه هرکدام در پایان روز یا سالم ($S$) می‌مانند یا خراب ($F$) می‌شوند. اگر بخواهیم پیشامد «حداقل یکی از دو حسگر خراب است» را ثبت کنیم، آیا حالتِ خراب شدن هر دو حسگر هم جزو این پیشامد حساب می‌شود؟
 
-:::predict
+:::predict[آیا «حداقل یکی خراب» شامل حالت خراب شدن هر دو حسگر نیز هست؟]
 ```quiz
 id: "st2-l01-p1"
 type: "tf"
 answer: true
 tags: ["sample-space"]
-prompt: "پیشامد «حداقل یکی خراب» شامل حالت هر دو خراب نیز هست."
-explain: "حداقل یکی یعنی یک یا دو خرابی."
+prompt: "در آزمایش دو حسگر، پیشامد «حداقل یکی خراب است» حالتِ خراب شدن هر دو حسگر را نیز در بر می‌گیرد."
+explain: "عبارت «حداقل یکی» یعنی تعداد خرابی‌ها $1$ یا بیشتر است؛ بنابراین در میان دو حسگر، هم حالت یک خرابی و هم حالت دو خرابی داخل این پیشامد قرار می‌گیرند."
 ```
 
 :::reveal
-حداقل یکی یعنی یک یا دو خرابی.
+در زبان روزمره گاهی «یکی خراب شده» را به معنای *دقیقاً* یکی به کار می‌بریم، اما در ریاضیات و احتمال، «حداقل یکی» (:en[at least one]) یعنی یک یا بیشتر ($k \ge 1$). دقیق‌تر بگویم، تنها حالتی که بیرون از این پیشامد می‌ماند این است که *هیچ‌کدام* خراب نشده باشند؛ همان نکته‌ای که خیلی زود کار ما را با قاعدهٔ متمم بسیار ساده می‌کند.
 :::
 :::
 
-## شهود و بررسی تعاملی
+## شهود و مفهوم
 
-:::intuition
-x احتمال A و y احتمال متمم آن است. جمع را در چند نقطه بررسی کن.
+:::intuition[شهود]
+همهٔ :term[احتمال]{id=probability} یک آزمایش مثل یک بودجهٔ ثابت به اندازهٔ دقیقاً $1$ است که میان پیامدهای ممکن تقسیم می‌شود. وقتی پیشامد $A$ سهم $p$ از این بودجه را برمی‌دارد، هر چیزی که بیرون از $A$ می‌ماند—یعنی متمم $A^c$—ناچار دقیقاً باقی‌ماندهٔ بودجه یعنی $1 - p$ را می‌گیرد. اسلایدر زیر را تکان بده و ببین هرچه احتمال $A$ بالا می‌رود، احتمال متمم آن دقیقاً به همان اندازه پایین می‌آید.
 :::
 
 :::stage
 ```widget plot
 id: "st2-l01-s1"
-fns: [{"f":"1-x","label":"متمم"}]
-x: [0,1]
-y: [0,1]
-caption: "x احتمال A و y احتمال متمم آن است. جمع را در چند نقطه بررسی کن."
-alt: "x احتمال A و y احتمال متمم آن است. جمع را در چند نقطه بررسی کن."
+fns: [{"f": "1-x", "label": "احتمال متمم P(A^c)"}]
+params: { p: [0, 1, 0.05, 0.3] }
+x: [0, 1]
+y: [0, 1]
+points: [["p", "1-p", "P"]]
+caption: "اسلایدر $p = P(A)$ را حرکت بده و ببین نقطهٔ $P$ همیشه روی خط $y = 1 - x$ می‌ماند، طوری که جمع دو مؤلفه همواره برابر $1$ است."
+alt: "خط نزولی y = 1 - x از نقطه (0, 1) تا (1, 0) با نقطه متحرک P در مختصات (p, 1 - p) و اسلایدر p بین ۰ و ۱."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-فضای نمونه $\Omega$ مجموعهٔ پیامدهای ممکن است. پیشامد $A$ زیرمجموعه‌ای از آن است. در مدل متناهی، احتمال هر پیامد نامنفی است و مجموعشان یک؛ احتمال پیشامد مجموع احتمال پیامدهای آن است. اگر همهٔ پیامدها هم‌احتمال باشند، $P(A)=|A|/|\Omega|$. برای هر دو پیشامد:
-
-$$P(A^c)=1-P(A),\qquad P(A\cup B)=P(A)+P(B)-P(A\cap B).$$
-
-اجتماع «یا» شامل اشتراک است. پیشامدهای ناسازگار اشتراک تهی دارند. احتمال صفر لزوماً ناممکن نیست، به‌ویژه در مدل پیوسته که بعداً بررسی می‌شود.
+:::definition[:term[فضای نمونه]{id=sample-space}، :term[پیشامد]{id=event} و اصول :term[احتمال]{id=probability}]
+- **فضای نمونه ($\Omega$):** مجموعهٔ تمام پیامدهای ممکن یک آزمایش تصادفی (هر بار اجرای آزمایش دقیقاً یکی از اعضای $\Omega$ را نتیجه می‌دهد).
+- **پیشامد ($A \subseteq \Omega$):** هر زیرمجموعهٔ قابل اندازه‌گیری از فضای نمونه. اگر پیامدِ رخ‌داده عضو $A$ باشد، می‌گوییم پیشامد $A$ رخ داده است.
+- **مدل احتمال متناهی:** به هر پیامد $\omega \in \Omega$ عددی نامنفی نسبت می‌دهیم به طوری که مجموع احتمال همهٔ پیامدها برابر $1$ باشد. احتمال هر پیشامد $A$ برابر مجموع احتمال پیامدهای درون آن است.
+- **حالت هم‌احتمال (کلاسیک):** تنها زمانی که همهٔ پیامدهای $\Omega$ متناهی و دارای شانس برابر باشند، می‌توان احتمال را با شمارش ساده نوشت:
+  $$P(A) = \frac{|A|}{|\Omega|}.$$
 :::
+
+برای ترکیب پیشامدها، سه رابطهٔ کلیدی همیشه (حتی وقتی پیامدها هم‌احتمال نباشند) برقرارند:
+
+$$P(A^c) = 1 - P(A), \qquad P(A \cup B) = P(A) + P(B) - P(A \cap B).$$
+
+اگر دو پیشامد $A$ و $B$ اشتراک تهی داشته باشند ($A \cap B = \emptyset$)، به آن‌ها :term[پیشامدهای ناسازگار]{id=mutually-exclusive} (:en[mutually exclusive]) می‌گوییم و رابطهٔ اجتماع به شکل سادهٔ $P(A \cup B) = P(A) + P(B)$ درمی‌آید. یادت باشد در احتمال، اجتماع «$A$ یا $B$» همیشه «یا»ی فراگیر (:en[inclusive OR]) است و حالت رخ دادنِ هر دو را هم شامل می‌شود.
+
+::::depth
+:::level[شهودی]
+چرا در فرمول اجتماع $P(A \cup B)$ باید $P(A \cap B)$ را یک بار کم کنیم؟ چون وقتی $P(A)$ و $P(B)$ را با هم جمع می‌زنی، ناحیهٔ مشترکِ وسط را یک بار داخل $A$ و یک بار دیگر داخل $B$ شمرده‌ای؛ با یک بار کم کردنِ آن، هر پیامد دقیقاً یک بار حساب می‌شود.
+:::
+:::level[دقیق]
+اصول سه‌گانهٔ کولموگوروف (:en[Kolmogorov axioms]) تعریف رسمی احتمال را می‌سازند: (۱) برای هر پیشامد $A$ داریم $P(A) \ge 0$؛ (۲) $P(\Omega) = 1$؛ (۳) برای هر دنبالهٔ شمارا از پیشامدهای دوبه‌دو ناسازگار، $P\left(\bigcup_{i=1}^{\infty} A_i\right) = \sum_{i=1}^{\infty} P(A_i)$. توجه کن که $P(A) = 0$ لزوماً به معنای تهی یا ناممکن بودن $A$ نیست؛ در مدل‌های پیوسته (فصل بعد)، احتمال افتادن روی یک عدد حقیقی دقیق برابر صفر است، هرچند آن عدد می‌تواند رخ بدهد.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-برای دو حسگر با چهار حالت هم‌احتمال SS، SF، FS، FF، احتمال حداقل یک خرابی را حساب کن (S سالم و F خراب).
+::::example[محاسبهٔ احتمال «حداقل یک خرابی» به دو روش]
+دو حسگر مستقل را در نظر بگیر که در مدلی متقارن، هر چهار وضعیت ممکن یعنی $SS$، $SF$، $FS$ و $FF$ را با احتمال برابر ایجاد می‌کنند ($S$ یعنی سالم و $F$ یعنی خراب). احتمال پیشامد $A$ یعنی «حداقل یکی از دو حسگر خراب است» را حساب کن.
 
 :::solution
-1. فضای نمونه چهار حالت دارد.
-2. پیشامد مورد نظر سه حالت SF، FS و FF است.
-3. احتمال $3/4=0.75$ است؛ یا از متمم SS استفاده کن.
+1. نخست فضای نمونه را کامل می‌نویسیم: $\Omega = \{SS, SF, FS, FF\}$ که $|\Omega| = 4$ عضو هم‌احتمال دارد.
+2. **روش مستقیم (شمارش اعضای پیشامد):** پیامدهایی که دست‌کم یک $F$ دارند عبارت‌اند از $A = \{SF, FS, FF\}$؛ پس $|A| = 3$ و $P(A) = \dfrac{3}{4} = 0.75$.
+3. **روش متمم (سریع‌تر در مسائل بزرگ):** متممِ «حداقل یک خرابی» دقیقاً «هیچ خرابی» یعنی $A^c = \{SS\}$ است. چون $P(A^c) = \dfrac{1}{4} = 0.25$، بی‌درنگ به همان پاسخ می‌رسیم:
+   $$P(A) = 1 - P(A^c) = 1 - 0.25 = 0.75.$$
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-فهرست کردن چهار پیامد به‌تنهایی هم‌احتمال بودنشان را ثابت نمی‌کند؛ احتمال‌ها باید از مدل یا شواهد تعیین شوند.
+:::pitfall[فرضِ خودکار هم‌احتمال بودن فقط به دلیل فهرست کردن پیامدها]
+نوشتنِ چهار پیامد $\{SS, SF, FS, FF\}$ هیچ تضمینی نمی‌دهد که هرکدام احتمال $\dfrac{1}{4}$ دارند! برای مثال اگر حسگرها بسیار مطمئن باشند، احتمال $SS$ ممکن است $0.96$ و احتمال $FF$ فقط $0.0004$ باشد. فرمول $|A|/|\Omega|$ تنها وقتی معتبر است که تقارن مدل یا شواهد مسئله، هم‌احتمال بودن پیامدهای پایه را توجیه کند.
 :::
 
 ## سنجش
@@ -101,8 +121,8 @@ type: "numeric"
 answer: 0.7
 tol: 0.000001
 tags: ["sample-space"]
-prompt: "اگر P(A)=0.3، احتمال متمم؟"
-explain: "$1-0.3=0.7$."
+prompt: "اگر در یک مدل احتمالاتی بدانیم $P(A) = 0.3$ است، احتمال متمم آن یعنی $P(A^c)$ چقدر است؟"
+explain: "طبق قاعدهٔ متمم داریم $P(A^c) = 1 - P(A) = 1 - 0.3 = 0.7$."
 ```
 
 ```quiz
@@ -110,165 +130,196 @@ id: "st2-l01-q2"
 type: "mcq"
 answer: 2
 tags: ["sample-space"]
-prompt: "«A یا B» شامل چه حالتی است؟"
-choices: ["فقط A","فقط B","A یا B یا هر دو"]
-explain: "هر حالت متعلق به دست‌کم یکی از پیشامدها."
+prompt: "در نظریهٔ احتمال، پیشامد اجتماع «$A$ یا $B$» یعنی $A \\cup B$ دقیقاً کدام پیامدها را شامل می‌شود؟"
+choices: ["فقط پیامدهای متعلق به $A$ بدون $B$", "فقط پیامدهای متعلق به $B$ بدون $A$", "پیامدهای متعلق به $A$، متعلق به $B$، یا متعلق به هر دو"]
+explain: "اجتماع در احتمال «یا»ی فراگیر است و هر پیامدی را که دست‌کم در یکی از دو پیشامد $A$ یا $B$ قرار بگیرد (از جمله اشتراک آن‌ها) در بر می‌گیرد."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ احتمال اجتماع دو پیشامدِ دارای هم‌پوشانی]
 ```quiz
 id: "st2-l01-q3"
 type: "numeric"
 answer: 0.7
 tol: 0.000001
 tags: ["sample-space"]
-prompt: "اگر P(A)=0.5، P(B)=0.4 و P(A∩B)=0.2 باشد، احتمال اجتماع؟"
-explain: "$0.5+0.4-0.2=0.7$."
+prompt: "فرض کن برای دو پیشامد $A$ و $B$ داشته باشیم $P(A) = 0.5$، $P(B) = 0.4$ و $P(A \\cap B) = 0.2$. احتمال اجتماع $P(A \\cup B)$ چقدر است؟"
+explain: "با اصل شمول و عدم شمول داریم $P(A \\cup B) = 0.5 + 0.4 - 0.2 = 0.7$."
 ```
 
 :::hint
-احتمال‌ها را جمع کن.
+ابتدا احتمال دو پیشامد $P(A)$ و $P(B)$ را با هم جمع بزن تا ببینی چه مقداری بیش از حد شمرده شده است.
 :::
 :::hint
-اشتراک دوبار شمرده شده است.
+چون پیامدهای داخل $A \cap B$ یک بار در $A$ و یک بار در $B$ حساب شده‌اند، مقدار $P(A \cap B) = 0.2$ را از مجموع $0.9$ کم کن.
 :::
 :::solution
-1. جمع اولیه ۰٫۹ است.
-2. اشتراک ۰٫۲ را کم کن.
-3. نتیجه ۰٫۷ است.
+1. مجموع سادهٔ دو احتمال برابر $P(A) + P(B) = 0.5 + 0.4 = 0.9$ است.
+2. اشتراک $P(A \cap B) = 0.2$ دو بار در این جمع وارد شده است؛ آن را یک بار کم می‌کنیم.
+3. بنابراین $P(A \cup B) = 0.9 - 0.2 = 0.7$.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **پیشامد چیست؟** زیرمجموعه‌ای از فضای نمونه.
-- **متمم A؟** همه پیامدهای خارج از A.
-- **چه زمانی شمارش ساده مجاز است؟** وقتی پیامدهای متناهی هم‌احتمال‌اند.
+- فضای نمونه $\Omega$ تمام پیامدهای ممکن مدل را مشخص می‌کند و هر پیشامد زیرمجموعه‌ای از $\Omega$ است.
+- قاعدهٔ متمم ($P(A^c) = 1 - P(A)$) و قاعدهٔ اجتماع ($P(A \cup B) = P(A) + P(B) - P(A \cap B)$) در هر مدل احتمالاتی معتبرند، چه پیامدها هم‌احتمال باشند و چه نباشند.
+- تنها در مدل متناهی با پیامدهای واقعاً هم‌احتمال می‌توان احتمال یک پیشامد را برابر نسبت $|A|/|\Omega|$ قرار داد.
 :::
 
 ```cards
-- {"id":"st2-l01-c1","kind":"why","q":"پیشامد چیست؟","a":"زیرمجموعه‌ای از فضای نمونه."}
-- {"id":"st2-l01-c2","kind":"apply","q":"متمم A؟","a":"همه پیامدهای خارج از A."}
-- {"id":"st2-l01-c3","kind":"apply","q":"چه زمانی شمارش ساده مجاز است؟","a":"وقتی پیامدهای متناهی هم‌احتمال‌اند."}
+- id: "st2-l01-c1"
+  kind: "why"
+  q: "چرا در محاسبهٔ $P(A \\cup B)$ برای دو پیشامدِ غیرناسازگار باید $P(A \\cap B)$ را کم کنیم؟"
+  a: "چون در مجموع $P(A) + P(B)$، پیامدهای ناحیهٔ مشترک $A \\cap B$ دو بار شمرده شده‌اند و کم کردن یک‌بارهٔ آن، شمارش را دقیق می‌کند."
+- id: "st2-l01-c2"
+  kind: "cloze"
+  q: "به دو پیشامد که اشتراکشان تهی است ($A \\cap B = \\emptyset$)، پیشامدهای {{ناسازگار}} می‌گویند و احتمال اجتماعشان برابر $P(A) + P(B)$ است."
+- id: "st2-l01-c3"
+  kind: "apply"
+  q: "اگر احتمال سالم ماندن هر دو حسگر برابر $0.82$ باشد، احتمال اینکه دست‌کم یکی خراب شود چقدر است؟"
+  a: "متمم «دست‌کم یکی خراب» همان «هر دو سالم» است؛ پس $1 - 0.82 = 0.18$."
 ```
 
 @@@ en
 title: "Sample space and events"
-summary: "Specify sample spaces and events. Compute complements, unions and intersections."
-objectives: ["Specify sample spaces and events.","Compute complements, unions and intersections."]
+summary: "Specify sample spaces and events cleanly, and compute complements, unions, and intersections without double-counting."
+objectives:
+  - "Write the sample space and compound events for a clearly defined random experiment."
+  - "Apply the complement and inclusion-exclusion (union) rules reliably."
+  - "Distinguish mutually exclusive events and verify when equally likely counting is valid."
 @@@
 ## Predict
 
-Two sensors can each pass or fail. Is at least one failure the same as both failing?
+Two sensors in a monitoring rig can each finish the day passing ($S$) or failing ($F$). If we track the event "at least one sensor fails," does the outcome where *both* sensors fail count inside that event?
 
-:::predict
+:::predict[Does "at least one failure" include both sensors failing?]
 ```quiz
 id: "st2-l01-p1"
-prompt: "The event at least one failure includes both failing."
-explain: "At least one means one or two failures."
+prompt: "In a two-sensor check, the event 'at least one failure' includes the outcome where both sensors fail."
+explain: "'At least one' means one or more failures ($k \\ge 1$), so with two sensors both single-failure and double-failure outcomes belong to the event."
 ```
 
 :::reveal
-At least one means one or two failures.
+In casual speech people sometimes say "one failed" to mean *only* one, but in probability "at least one" strictly means $k \ge 1$. The lone outcome outside this event is **zero failures** ($SS$), which is why the complement shortcut is so handy on larger systems.
 :::
 :::
 
 ## Intuition and exploration
 
-:::intuition
-x is P(A) and y is its complement. Check their sum at several points.
+:::intuition[Intuition]
+Total :term[probability]{id=probability} works like a fixed budget of exactly $1$ split across every possible outcome. Once event $A$ claims share $p$ of that budget, everything outside $A$—its complement $A^c$—must hold the remaining $1 - p$. Slide $p$ below and watch the point travel along the line where both shares always sum to $1$.
 :::
 
 :::stage
 ```widget plot
 id: "st2-l01-s1"
-fns: [{"label":"complement"}]
-caption: "x is P(A) and y is its complement. Check their sum at several points."
-alt: "x is P(A) and y is its complement. Check their sum at several points."
+fns: [{"label": "complement P(A^c)"}]
+caption: "Drag $p = P(A)$ and watch point $P$ stay on $y = 1 - x$, keeping the event and its complement summing to $1$."
+alt: "Downward-sloping line y = 1 - x from (0, 1) to (1, 0) with a movable point P at (p, 1 - p) controlled by slider p."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-The sample space $\Omega$ is the collection of possible outcomes. An event $A$ is a subset. In a finite model, outcome probabilities are nonnegative and sum to one; event probability is their sum. For equally likely outcomes, $P(A)=|A|/|\Omega|$. For any two events:
-
-$$P(A^c)=1-P(A),\qquad P(A\cup B)=P(A)+P(B)-P(A\cap B).$$
-
-The union uses inclusive OR. Mutually exclusive events have empty intersection. Probability zero need not mean impossible, especially in continuous models discussed later.
+:::definition[:term[Sample space]{id=sample-space}, :term[event]{id=event}, and :term[probability]{id=probability}]
+- **Sample space ($\Omega$):** the complete set of possible outcomes of a random experiment (each trial produces exactly one element of $\Omega$).
+- **Event ($A \subseteq \Omega$):** any measurable subset of the sample space; $A$ occurs whenever the realized outcome belongs to $A$.
+- **Finite probability model:** every outcome $\omega \in \Omega$ carries a nonnegative weight summing to $1$ across $\Omega$, and $P(A)$ is the sum of weights of outcomes inside $A$.
+- **Equally likely (classical) model:** only when $\Omega$ is finite and every outcome shares the exact same chance can you count directly:
+  $$P(A) = \frac{|A|}{|\Omega|}.$$
 :::
+
+Two identities hold in every valid probability model, equally likely or not:
+
+$$P(A^c) = 1 - P(A), \qquad P(A \cup B) = P(A) + P(B) - P(A \cap B).$$
+
+When $A \cap B = \emptyset$, we call $A$ and $B$ :term[mutually exclusive]{id=mutually-exclusive} (disjoint), and the union simplifies to $P(A \cup B) = P(A) + P(B)$. In probability, "$A$ or $B$" always means **inclusive OR**, covering outcomes in $A$, in $B$, or in both.
+
+::::depth
+:::level[Intuitive]
+Why subtract $P(A \cap B)$ when computing $P(A \cup B)$? Adding $P(A)$ and $P(B)$ counts every outcome in the overlap twice—once inside $A$ and once inside $B$. Subtracting the overlap once restores the exact total.
+:::
+:::level[Rigorous]
+Kolmogorov's axioms formalize probability as a function $P$ satisfying: (1) $P(A) \ge 0$ for every event $A$; (2) $P(\Omega) = 1$; and (3) countable additivity $P\left(\bigcup_{i=1}^{\infty} A_i\right) = \sum_{i=1}^{\infty} P(A_i)$ for pairwise disjoint events. Notice that $P(A) = 0$ does not automatically mean $A = \emptyset$: in continuous models, any single exact real number has probability zero even though it is a possible outcome.
+:::
+::::
 
 ## Worked example
 
-::::example
-For two sensors with four equally likely outcomes SS, SF, FS, FF, compute probability of at least one failure (S pass, F fail).
+::::example[Computing "at least one failure" two ways]
+Two sensors follow a symmetric model with four equally likely outcomes $SS$, $SF$, $FS$, and $FF$ ($S$ pass, $F$ fail). Find the probability of event $A$: at least one sensor fails.
 
 :::solution
-1. There are four outcomes.
-2. The event contains SF, FS and FF.
-3. Probability is $3/4=0.75$; alternatively take the complement of SS.
+1. Write the sample space explicitly: $\Omega = \{SS, SF, FS, FF\}$, with $|\Omega| = 4$ equally likely outcomes.
+2. **Direct enumeration:** the outcomes containing at least one $F$ are $A = \{SF, FS, FF\}$, so $|A| = 3$ and $P(A) = \dfrac{3}{4} = 0.75$.
+3. **Complement shortcut:** the complement of "at least one failure" is "no failures," $A^c = \{SS\}$, which has probability $\dfrac{1}{4} = 0.25$. Therefore
+   $$P(A) = 1 - P(A^c) = 1 - 0.25 = 0.75.$$
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Listing four outcomes does not establish equal probabilities; they must come from the model or evidence.
+:::pitfall[Assuming equal probabilities just because you listed the outcomes]
+Writing down four outcomes $\{SS, SF, FS, FF\}$ never proves each has probability $\dfrac{1}{4}$. For high-reliability hardware, $P(SS)$ might be $0.96$ while $P(FF)$ is $0.0004$. Use $|A|/|\Omega|$ only when the model's symmetry or empirical evidence supports equal weights.
 :::
 
 ## Check
 
 ```quiz
 id: "st2-l01-q1"
-prompt: "If P(A)=0.3, its complement?"
-explain: "$1-0.3=0.7$."
+prompt: "If an event $A$ has probability $P(A) = 0.3$, what is the probability of its complement $P(A^c)$?"
+explain: "By the complement rule, $P(A^c) = 1 - P(A) = 1 - 0.3 = 0.7$."
 ```
 
 ```quiz
 id: "st2-l01-q2"
-prompt: "Inclusive A or B includes what?"
-choices: ["Only A","Only B","A or B or both"]
-explain: "Any outcome belonging to at least one event."
+prompt: "In probability notation, which outcomes belong to the inclusive union $A \\cup B$?"
+choices: ["Only outcomes in $A$ outside $B$", "Only outcomes in $B$ outside $A$", "Outcomes in $A$, in $B$, or in both"]
+explain: "The union $A \\cup B$ uses inclusive OR, gathering every outcome that belongs to at least one of the two events."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Finding the union probability of two overlapping events]
 ```quiz
 id: "st2-l01-q3"
-prompt: "If P(A)=0.5, P(B)=0.4 and P(A∩B)=0.2, union probability?"
-explain: "$0.5+0.4-0.2=0.7$."
+prompt: "Suppose $P(A) = 0.5$, $P(B) = 0.4$, and $P(A \\cap B) = 0.2$. What is the union probability $P(A \\cup B)$?"
+explain: "Apply inclusion-exclusion: $P(A \\cup B) = 0.5 + 0.4 - 0.2 = 0.7$."
 ```
 
 :::hint
-Add the probabilities.
+Start by adding $P(A)$ and $P(B)$ together, then notice what got counted twice.
 :::
 :::hint
-The overlap was counted twice.
+Because outcomes in $A \cap B$ sit in both sets, subtract $P(A \cap B) = 0.2$ once from $0.9$.
 :::
 :::solution
-1. Initial sum is 0.9.
-2. Subtract overlap 0.2.
-3. Result is 0.7.
+1. Add the individual probabilities: $P(A) + P(B) = 0.5 + 0.4 = 0.9$.
+2. Subtract the double-counted overlap: $0.9 - 0.2 = 0.7$.
+3. Thus $P(A \cup B) = 0.7$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **What is an event?** A subset of the sample space.
-- **Complement of A?** All outcomes outside A.
-- **When is simple counting valid?** For finite equally likely outcomes.
+- The sample space $\Omega$ lists all possible outcomes under the model, and every event is a subset of $\Omega$.
+- The complement identity $P(A^c) = 1 - P(A)$ and inclusion-exclusion $P(A \cup B) = P(A) + P(B) - P(A \cap B)$ hold in every probability model.
+- Simple counting $P(A) = |A|/|\Omega|$ applies only to finite spaces whose elementary outcomes are equally likely.
 :::
 
 ```cards
-- {"id":"st2-l01-c1","q":"What is an event?","a":"A subset of the sample space."}
-- {"id":"st2-l01-c2","q":"Complement of A?","a":"All outcomes outside A."}
-- {"id":"st2-l01-c3","q":"When is simple counting valid?","a":"For finite equally likely outcomes."}
+- id: "st2-l01-c1"
+  q: "Why must we subtract $P(A \\cap B)$ when computing $P(A \\cup B)$ for overlapping events?"
+  a: "Adding $P(A) + P(B)$ counts outcomes in the overlap $A \\cap B$ twice, so subtracting it once removes the double-count."
+- id: "st2-l01-c2"
+  q: "Two events with an empty intersection ($A \\cap B = \\emptyset$) are called {{mutually exclusive}}, and their union probability is $P(A) + P(B)$."
+- id: "st2-l01-c3"
+  q: "If the probability that both sensors stay healthy is $0.82$, what is the probability that at least one fails?"
+  a: "Take the complement of 'both healthy': $1 - 0.82 = 0.18$."
 ```
 
 @@@ lesson
@@ -281,77 +332,99 @@ requires: ["sample-space-events"]
 @@@
 @@@ fa
 title: "شمارش و ترکیبیات"
-summary: "اصل ضرب را به کار ببر. ترتیب، تکرار و انتخاب بدون جایگذاری را تفکیک کن."
-objectives: ["اصل ضرب را به کار ببر.","ترتیب، تکرار و انتخاب بدون جایگذاری را تفکیک کن."]
+summary: "اصل ضرب شمارش را به کار ببر و انتخاب‌های مرتب، نامرتب، با تکرار و بدون تکرار را بی‌اشتباه از هم جدا کن."
+objectives:
+  - "تعداد حالت‌های فرایندهای چندمرحله‌ای را با اصل ضرب شمارش محاسبه کنی."
+  - "در هر مسئله تشخیص دهی آیا ترتیب و تکرار مهم‌اند یا نه و فرمول مناسب ($n^r$، $P(n,r)$ یا $\\binom{n}{r}$) را انتخاب کنی."
+  - "رابطهٔ دقیق میان جایگشت و ترکیب (تقسیم بر $r!$) را توضیح دهی."
 @@@
 ## پیش‌بینی
 
-از پنج حسگر دو حسگر را انتخاب می‌کنیم. آیا انتخاب A سپس B با B سپس A فرق دارد؟ پاسخ به تعریف مسئله وابسته است.
+از میان پنج حسگر متمایز می‌خواهیم دو حسگر را برای یک بستهٔ آزمایشی برداریم. آیا برداشتن حسگر $A$ و سپس $B$ با برداشتن $B$ و سپس $A$ دو حالت متفاوت به حساب می‌آید؟ پاسخ به این بستگی دارد که «کدام اول تست شود» برایت مهم باشد یا فقط «کدام دو حسگر در سبد هستند».
 
-:::predict
+:::predict[انتخاب دو حسگر بدون توجه به ترتیب کدام نوع شمارش است؟]
 ```quiz
 id: "st2-l02-p1"
 type: "mcq"
 answer: 1
 tags: ["multiplication-rule-counting"]
-prompt: "برای انتخاب دو حسگر بدون توجه به ترتیب از چه نوع شمارشی استفاده می‌کنیم؟"
-choices: ["جایگشت","ترکیب","ضرب احتمال‌های مستقل"]
-explain: "یک مجموعهٔ دو عضوی را یک‌بار می‌شماریم."
+prompt: "وقتی می‌خواهیم از میان پنج حسگر، دو حسگر را بدون توجه به ترتیب انتخاب کنیم، کدام روش شمارش مناسب است؟"
+choices: ["جایگشت (انتخاب مرتب)", "ترکیب (انتخاب نامرتب)", "ضرب احتمال‌های مستقل"]
+explain: "وقتی ترتیب اهمیت ندارد، دو چیدمان $(A,B)$ و $(B,A)$ هر دو یک مجموعهٔ دو عضوی $\\{A,B\\}$ را می‌سازند و باید فقط یک بار شمرده شوند؛ یعنی ترکیب."
 ```
 
 :::reveal
-یک مجموعهٔ دو عضوی را یک‌بار می‌شماریم.
+هر وقت در یک مسئلهٔ شمارش گیر کردی، پیش از نوشتن هر فرمول دو سؤال ساده از خودت بپرس: «آیا جابه‌جا کردن ترتیبِ انتخاب‌ها حالت تازه‌ای می‌سازد؟» و «آیا می‌توانم یک شیء را دوباره انتخاب کنم؟» پاسخ به همین دو پرسش، دقیقاً تو را به فرمول درست می‌رساند.
 :::
 :::
 
-## شهود و بررسی تعاملی
+## شهود و مفهوم
 
-:::intuition
-برای تعداد صحیح x≥2، منحنی‌ها شمارش زوج‌های مرتب و نامرتب بدون تکرارند؛ مقادیر غیرصحیح فقط اتصال بصری‌اند.
+:::intuition[شهود]
+هر زوج نامرتب مثل $\{A, B\}$ را می‌توان به دو ترتیب $(A, B)$ و $(B, A)$ چید. پس تعداد زوج‌های مرتب بدون تکرار یعنی $n(n-1)$ دقیقاً دو برابر تعداد زوج‌های نامرتب یعنی $\dfrac{n(n-1)}{2}$ است. در نمودار زیر $n$ را تغییر بده و ببین هر دو منحنی با رشد درجهٔ دوم بالا می‌روند، در حالی که منحنی ترکیب دقیقاً نصف منحنی جایگشت است.
 :::
 
 :::stage
 ```widget plot
 id: "st2-l02-s1"
-fns: [{"f":"x*(x-1)","label":"زوج مرتب"},{"f":"x*(x-1)/2","label":"زوج نامرتب"}]
-x: [2,10]
-y: [0,90]
-caption: "برای تعداد صحیح x≥2، منحنی‌ها شمارش زوج‌های مرتب و نامرتب بدون تکرارند؛ مقادیر غیرصحیح فقط اتصال بصری‌اند."
-alt: "برای تعداد صحیح x≥2، منحنی‌ها شمارش زوج‌های مرتب و نامرتب بدون تکرارند؛ مقادیر غیرصحیح فقط اتصال بصری‌اند."
+fns: [{"f": "x*(x-1)", "label": "زوج مرتب P(n,2)"}, {"f": "x*(x-1)/2", "label": "زوج نامرتب C(n,2)"}]
+params: { n: [2, 10, 1, 5] }
+x: [2, 10]
+y: [0, 90]
+points: [["n", "n*(n-1)", "P(n,2)"], ["n", "n*(n-1)/2", "C(n,2)"]]
+caption: "برای تعداد صحیح $n \\ge 2$، اسلایدر $n$ را جابه‌جا کن تا فاصلهٔ زوج‌های مرتب $P(n,2)$ و نامرتب $\\binom{n}{2}$ را مقایسه کنی (نقاط غیرصحیح فقط اتصال بصری‌اند)."
+alt: "دو منحنی درجه دوم روی بازه ۲ تا ۱۰ برای x*(x-1) و x*(x-1)/2 با دو نقطه متحرک متناظر با اسلایدر صحیح n."
 ```
-
 :::
+
+امتحانش کن: اگر $n =$ :num[5]{#nc min=2 max=10 step=1} حسگر متمایز داشته باشی، تعداد زوج‌های مرتب بدون تکرار برابر :out{e="nc*(nc-1)" digits=0} و تعداد زوج‌های نامرتب برابر :out{e="nc*(nc-1)/2" digits=0} است.
 
 ## تعریف و روش
 
-:::definition
-اگر مرحلهٔ اول m و برای هر انتخاب آن، مرحلهٔ دوم n گزینه داشته باشد، تعداد انتخاب‌های مرتب $mn$ است. برای n شیء متمایز، $n!=n(n-1)\cdots1$ و $0!=1$. انتخاب مرتب r شیء بدون تکرار:
-
-$$P(n,r)=\frac{n!}{(n-r)!}.$$
-
-انتخاب نامرتب:
-
-$$\binom nr=\frac{n!}{r!(n-r)!},\quad 0\le r\le n.$$
-
-اگر تکرار مجاز باشد و در هر r مرحله n گزینه وجود داشته باشد، تعداد دنباله‌ها $n^r$ است. رابطهٔ ترکیب از تقسیم شمارش مرتب بر $r!$ حاصل می‌شود؛ هر مجموعهٔ r عضوی دقیقاً r! ترتیب دارد.
+:::definition[:term[اصل ضرب شمارش]{id=multiplication-rule-counting}، :term[جایگشت]{id=permutation} و :term[ترکیب]{id=combination}]
+- **اصل ضرب شمارش:** اگر کاری در دو مرحله انجام شود به طوری که مرحلهٔ اول $m$ گزینه داشته باشد و *به ازای هر انتخابِ مرحلهٔ اول*، مرحلهٔ دوم دقیقاً $n$ گزینه داشته باشد، تعداد کل حالت‌های مرتب برابر $m \cdot n$ است (و برای $k$ مرحله، حاصل‌ضرب تعداد گزینه‌های مراحل).
+- **فاکتوریل:** برای $n$ شیء متمایز، تعداد همهٔ ترتیب‌های ممکن برابر $n! = n(n-1)\cdots 1$ است و قرارداد می‌کنیم $0! = 1$.
+- **جایگشت (انتخاب مرتب بدون تکرار):** انتخاب $r$ شیء متمایز از $n$ شیء با اهمیت ترتیب ($0 \le r \le n$):
+  $$P(n, r) = \frac{n!}{(n - r)!}.$$
+- **ترکیب (انتخاب نامرتب بدون تکرار):** انتخاب یک زیرمجموعهٔ $r$-عضوی از $n$ شیء بدون اهمیت ترتیب:
+  $$\binom{n}{r} = \frac{n!}{r!\,(n - r)!}, \qquad 0 \le r \le n.$$
 :::
+
+جدول زیر چهار حالت پایهٔ انتخاب $r$ شیء از $n$ شیء متمایز را یک‌جا کنار هم می‌گذارد:
+
+| آیا ترتیب مهم است؟ | تکرار مجاز است؟ | فرمول تعداد حالت‌ها | مثال آشنا |
+|---|---|---|---|
+| بله | بله | $n^r$ | کد سه‌رقمی با ارقام $0$ تا $9$ |
+| بله | خیر | $P(n, r) = \dfrac{n!}{(n-r)!}$ | رتبهٔ اول، دوم و سوم میان $n$ نفر |
+| خیر | خیر | $\binom{n}{r} = \dfrac{n!}{r!(n-r)!}$ | انتخاب یک تیم $r$-نفره از $n$ داوطلب |
+| خیر | بله | $\binom{n + r - 1}{r}$ | برداشتن $r$ مهره از $n$ رنگ با تکرار |
+
+::::depth
+:::level[شهودی]
+چرا فرمول ترکیب دقیقاً از تقسیم جایگشت بر $r!$ به‌دست می‌آید؟ هر مجموعهٔ $r$-عضویِ ثابت (مثل $\{A, B, C\}$) را می‌توان به $r!$ شیوهٔ مختلف در صف چید. وقتی همهٔ جایگشت‌ها را می‌شماری، هر زیرمجموعه را دقیقاً $r!$ بار شمرده‌ای؛ پس یک تقسیم بر $r!$ این تکرار را پاک می‌کند.
+:::
+:::level[دقیق]
+چرا $0! = 1$ و $\binom{n}{r} = \binom{n}{n - r}$؟ از نظر ترکیبیاتی، دقیقاً *یک* راه برای چیدن مجموعهٔ تهی وجود دارد (هیچ‌کاری نکردن!) و همین قرارداد باعث می‌شود فرمول $\binom{n}{n} = \dfrac{n!}{n!\,0!} = 1$ بی‌نقص کار کند. همچنین هر انتخابِ $r$ شیء برای «برداشتن» دقیقاً معادل انتخاب $n - r$ شیء برای «کنار گذاشتن» است؛ پس تقارن $\binom{n}{r} = \binom{n}{n-r}$ همیشه برقرار است.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-از پنج حسگر متمایز دو حسگر برای تست انتخاب می‌کنیم. تعداد حالت‌های مرتب و نامرتب چیست؟
+::::example[مقایسهٔ شمارش مرتب و نامرتب در آزمایش حسگرها]
+از میان $5$ حسگر متمایز می‌خواهیم $2$ حسگر برای تست انتخاب کنیم. (الف) اگر یکی به‌عنوان حسگر اصلی و دیگری به‌عنوان حسگر پشتیبان باشد چند حالت داریم؟ (ب) اگر هر دو نقش یکسانی داشته باشند چند حالت داریم؟
 
 :::solution
-1. برای انتخاب اول ۵ و برای دوم ۴ گزینه داریم: $5\times4=20$.
-2. اگر ترتیب مهم نباشد هر زوج دو بار شمرده شده است.
-3. $\binom52=20/2=10$.
+1. **انتخاب مرتب (اصلی و پشتیبان):** برای حسگر اصلی $5$ گزینه و پس از آن (بدون جایگذاری) برای حسگر پشتیبان $4$ گزینه باقی می‌ماند. با اصل ضرب داریم $P(5, 2) = 5 \times 4 = 20$.
+2. **انتخاب نامرتب (نقش یکسان):** در شمارش $20$-تایی، هر زوج مثل $\{S_1, S_2\}$ دقیقاً $2! = 2$ بار شمرده شده است ($(S_1, S_2)$ و $(S_2, S_1)$).
+3. بنابراین تعداد زیرمجموعه‌های دو عضوی برابر است با:
+   $$\binom{5}{2} = \frac{20}{2!} = 10.$$
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-اصل ضرب شمارش به معنی استقلال احتمالاتی نیست. بدون جایگذاری تعداد گزینه‌های مرحله دوم تغییر می‌کند.
+:::pitfall[خلط اصل ضرب شمارش با استقلال احتمالاتی]
+اصل ضرب در شمارش می‌گوید «اگر تعداد گزینه‌های مرحلهٔ دوم برای هر انتخابِ مرحلهٔ اول ثابت باشد، تعدادها را ضرب کن»؛ این هیچ ربطی به استقلال احتمالاتی ندارد! در انتخاب *بدون جایگذاری*، انتخاب مرحلهٔ اول مجموعهٔ گزینه‌های مرحلهٔ دوم را تغییر می‌دهد (وابستگی وجود دارد)، اما چون *تعداد* گزینه‌های باقی‌مانده همیشه $n - 1$ است، اصل ضرب شمارش همچنان کاملاً معتبر است.
 :::
 
 ## سنجش
@@ -362,8 +435,8 @@ type: "numeric"
 answer: 1000
 tol: 0.000001
 tags: ["multiplication-rule-counting"]
-prompt: "تعداد کد سه‌رقمی با ارقام ۰ تا ۹ و تکرار مجاز (صفر آغازین مجاز)؟"
-explain: "$10^3=1000$."
+prompt: "با استفاده از ارقام $0$ تا $9$ چند کد سه‌رقمی می‌توان ساخت اگر تکرار ارقام و نوشتن صفر در جایگاه اول مجاز باشد؟"
+explain: "ترتیب مهم و تکرار مجاز است؛ در هر یک از سه جایگاه $10$ گزینه داریم، پس طبق اصل ضرب تعداد کل برابر $10^3 = 1000$ است."
 ```
 
 ```quiz
@@ -372,169 +445,202 @@ type: "numeric"
 answer: 15
 tol: 0.000001
 tags: ["multiplication-rule-counting"]
-prompt: "تعداد انتخاب نامرتب دو عضو از شش عضو؟"
-explain: "$6\\times5/2=15$."
+prompt: "از میان $6$ عضو متمایز، به چند روش می‌توان یک زیرمجموعهٔ $2$-عضوی بدون توجه به ترتیب انتخاب کرد؟"
+explain: "چون ترتیب مهم نیست و تکرار نداریم، از ترکیب استفاده می‌کنیم: $\\binom{6}{2} = \\dfrac{6 \\times 5}{2} = 15$."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ ترکیب سه قطعه از هفت قطعهٔ متمایز]
 ```quiz
 id: "st2-l02-q3"
 type: "mcq"
 answer: 1
 tags: ["multiplication-rule-counting"]
-prompt: "از ۷ قطعه متمایز ۳ قطعه را برای مجموعه‌ای بدون ترتیب انتخاب کن. تعداد؟"
-choices: ["۲۱۰","۳۵","۳۴۳"]
-explain: "$\\binom73=7\\times6\\times5/(3\\times2)=35$."
+prompt: "از میان $7$ قطعهٔ متمایز، می‌خواهیم یک مجموعهٔ $3$-تایی بدون توجه به ترتیب و بدون تکرار انتخاب کنیم. چند مجموعهٔ متفاوت می‌توان ساخت؟"
+choices: ["$210$", "$35$", "$343$"]
+explain: "تعداد انتخاب‌های مرتب $7 \\times 6 \\times 5 = 210$ است و چون هر مجموعهٔ سه‌تایی $3! = 6$ ترتیب دارد، تعداد ترکیب‌ها $\\binom{7}{3} = \\dfrac{210}{6} = 35$ می‌شود ($343 = 7^3$ مربوط به تکرار مجاز است)."
 ```
 
 :::hint
-ابتدا انتخاب مرتب را بشمار.
+ابتدا فرض کن ترتیب مهم است و تعداد انتخاب‌های مرتب سه‌تایی بدون تکرار ($P(7, 3)$) را حساب کن.
 :::
 :::hint
-بر ۳! تقسیم کن.
+هر مجموعهٔ سه‌عضوی دقیقاً $3! = 6$ بار در شمارش مرتب ظاهر شده است؛ نتیجه را بر $6$ تقسیم کن.
 :::
 :::solution
-1. شمارش مرتب ۲۱۰ است.
-2. هر مجموعه ۶ ترتیب دارد.
-3. تعداد مجموعه‌ها ۳۵ است.
+1. شمارش مرتب بدون تکرار برابر $P(7, 3) = 7 \times 6 \times 5 = 210$ است.
+2. چون ترتیب در یک مجموعه اهمیتی ندارد، هر سه قطعه به $3! = 6$ ترتیب یکسان چیده می‌شوند.
+3. با تقسیم بر $6$ به تعداد ترکیب‌ها می‌رسیم: $\binom{7}{3} = \dfrac{210}{6} = 35$.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **ترکیب یا جایگشت؟** ترکیب ترتیب را نادیده می‌گیرد.
-- **مقدار ۰!؟** ۱.
-- **دو انتخاب از ۴ شیء بدون ترتیب؟** ۶.
+- در مسائل شمارش همیشه دو شرط را پیش از انتخاب فرمول چک کن: **اهمیت ترتیب** و **مجاز بودن تکرار**.
+- اصل ضرب تعداد گزینه‌های مراحل را در هم ضرب می‌کند، مشروط به اینکه تعداد گزینه‌های هر مرحله برای همهٔ انتخاب‌های قبلی یکسان بماند.
+- جایگشت $P(n, r)$ انتخاب مرتب بدون تکرار و ترکیب $\binom{n}{r} = \dfrac{P(n, r)}{r!}$ انتخاب نامرتب بدون تکرار است.
 :::
 
 ```cards
-- {"id":"st2-l02-c1","kind":"why","q":"ترکیب یا جایگشت؟","a":"ترکیب ترتیب را نادیده می‌گیرد."}
-- {"id":"st2-l02-c2","kind":"apply","q":"مقدار ۰!؟","a":"۱."}
-- {"id":"st2-l02-c3","kind":"apply","q":"دو انتخاب از ۴ شیء بدون ترتیب؟","a":"۶."}
+- id: "st2-l02-c1"
+  kind: "why"
+  q: "چرا در محاسبهٔ ترکیب $\\binom{n}{r}$، تعداد جایگشت‌های $P(n, r)$ را بر $r!$ تقسیم می‌کنیم؟"
+  a: "چون هر زیرمجموعهٔ $r$-عضوی دقیقاً $r!$ ترتیب مختلف دارد و در شمارش نامرتب باید همهٔ آن ترتیب‌ها فقط یک بار حساب شوند."
+- id: "st2-l02-c2"
+  kind: "cloze"
+  q: "برای انتخاب $r$ شیء از $n$ شیء متمایز وقتی ترتیب مهم و تکرار مجاز است، تعداد دنباله‌ها برابر {{$n^r$}} و قرارداد $0!$ برابر {{$1$}} است."
+- id: "st2-l02-c3"
+  kind: "apply"
+  q: "از $4$ حسگر متمایز، چند زوج نامرتب می‌توان انتخاب کرد؟"
+  a: "$\\binom{4}{2} = \\dfrac{4 \\times 3}{2} = 6$ زوج نامرتب."
 ```
 
 @@@ en
 title: "Counting and combinatorics"
-summary: "Apply the multiplication rule. Distinguish ordering, repetition and sampling without replacement."
-objectives: ["Apply the multiplication rule.","Distinguish ordering, repetition and sampling without replacement."]
+summary: "Apply the multiplication principle and cleanly separate ordered, unordered, with-replacement, and without-replacement counts."
+objectives:
+  - "Count multi-stage outcomes using the counting multiplication principle."
+  - "Identify whether order and repetition matter and pick the right formula ($n^r$, $P(n,r)$, or $\\binom{n}{r}$)."
+  - "Explain why combinations divide ordered permutations by $r!$."
 @@@
 ## Predict
 
-Choose two of five sensors. Is A then B different from B then A? It depends on the task.
+You need to pull two sensors from a batch of five distinct units for bench testing. Does picking sensor $A$ then $B$ count as different from picking $B$ then $A$? That depends entirely on whether the test assigns distinct roles (like first vs second) or treats the pair as a single set.
 
-:::predict
+:::predict[Which counting rule selects two sensors without regard to order?]
 ```quiz
 id: "st2-l02-p1"
-prompt: "Which counting method fits selecting two sensors without regard to order?"
-choices: ["Permutation","Combination","Multiply independent probabilities"]
-explain: "Count each two-element set once."
+prompt: "Which counting method gives the number of ways to pick two sensors from five when order does not matter?"
+choices: ["Permutation (ordered selection)", "Combination (unordered selection)", "Multiplying independent probabilities"]
+explain: "When order is irrelevant, $(A, B)$ and $(B, A)$ form the same two-element set $\\{A, B\\}$, so you count each pair once using combinations."
 ```
 
 :::reveal
-Count each two-element set once.
+Before grabbing any formula on a counting problem, ask two quick questions: *Does rearranging the chosen items create a new outcome?* and *Can an item be chosen more than once?* Those two yes/no answers lock in the exact formula every time.
 :::
 :::
 
 ## Intuition and exploration
 
-:::intuition
-For integer x≥2, the curves count ordered and unordered pairs without repetition; noninteger points only guide the eye.
+:::intuition[Intuition]
+Every unordered pair $\{A, B\}$ can be arranged in two orders, $(A, B)$ and $(B, A)$. As a result, the number of ordered pairs without repetition, $n(n-1)$, is always exactly twice the number of unordered pairs, $\dfrac{n(n-1)}{2}$. Move $n$ below and watch both quadratics climb together with the combination curve staying at exactly half the height.
 :::
 
 :::stage
 ```widget plot
 id: "st2-l02-s1"
-fns: [{"label":"ordered pairs"},{"label":"unordered pairs"}]
-caption: "For integer x≥2, the curves count ordered and unordered pairs without repetition; noninteger points only guide the eye."
-alt: "For integer x≥2, the curves count ordered and unordered pairs without repetition; noninteger points only guide the eye."
+fns: [{"label": "ordered pairs P(n,2)"}, {"label": "unordered pairs C(n,2)"}]
+caption: "Slide integer $n \\ge 2$ to compare ordered pairs $P(n,2)$ against unordered pairs $\\binom{n}{2}$ (non-integer points visually connect the curves)."
+alt: "Two upward-curving quadratics on [2, 10] plotting x*(x-1) and x*(x-1)/2 with two highlighted points driven by integer slider n."
 ```
-
 :::
+
+Try it inline: from $n =$ :num[5]{#nc min=2 max=10 step=1} distinct sensors, there are :out{e="nc*(nc-1)" digits=0} ordered pairs without repetition and :out{e="nc*(nc-1)/2" digits=0} unordered pairs.
 
 ## Definition and method
 
-:::definition
-If stage one has m options and each permits n second-stage options, there are mn ordered choices. For n distinct objects, $n!=n(n-1)\cdots1$ and $0!=1$. Ordered selection of r objects without repetition:
-
-$$P(n,r)=\frac{n!}{(n-r)!}.$$
-
-Unordered selection:
-
-$$\binom nr=\frac{n!}{r!(n-r)!},\quad 0\le r\le n.$$
-
-With repetition allowed and n options at each of r stages, there are $n^r$ sequences. Divide ordered counts by $r!$ because each r-element subset has exactly r! orderings.
+:::definition[:term[Multiplication principle]{id=multiplication-rule-counting}, :term[permutation]{id=permutation}, and :term[combination]{id=combination}]
+- **Counting multiplication principle:** if stage one offers $m$ choices and *for every stage-one choice* stage two offers exactly $n$ choices, there are $m \cdot n$ ordered pairs (extending by multiplication to any finite number of stages).
+- **Factorial:** $n$ distinct objects can be arranged in $n! = n(n-1)\cdots 1$ orders, with the convention $0! = 1$.
+- **Permutation (ordered, no repetition):** choosing $r$ objects from $n$ when order matters ($0 \le r \le n$):
+  $$P(n, r) = \frac{n!}{(n - r)!}.$$
+- **Combination (unordered, no repetition):** choosing an $r$-element subset from $n$ when order does not matter:
+  $$\binom{n}{r} = \frac{n!}{r!\,(n - r)!}, \qquad 0 \le r \le n.$$
 :::
+
+The decision table below compares the four standard ways to select $r$ items from $n$ distinct objects:
+
+| Order matters? | Repetition allowed? | Count formula | Everyday example |
+|---|---|---|---|
+| Yes | Yes | $n^r$ | 3-digit codes from digits $0$–$9$ |
+| Yes | No | $P(n, r) = \dfrac{n!}{(n-r)!}$ | Gold, silver, bronze among $n$ runners |
+| No | No | $\binom{n}{r} = \dfrac{n!}{r!(n-r)!}$ | A committee of $r$ people from $n$ |
+| No | Yes | $\binom{n + r - 1}{r}$ | Picking $r$ scoops from $n$ flavors |
+
+::::depth
+:::level[Intuitive]
+Why does the combination formula divide the permutation count by $r!$? Any fixed $r$-element set such as $\{A, B, C\}$ can be lined up in $r!$ distinct orders. Counting permutations tallies every subset $r!$ times, so dividing by $r!$ collapses each group of rearrangements back to $1$.
+:::
+:::level[Rigorous]
+Why set $0! = 1$ and why does $\binom{n}{r} = \binom{n}{n-r}$? Combinatorially, there is exactly one way to order the empty set (do nothing), which keeps $\binom{n}{n} = \dfrac{n!}{n!\,0!} = 1$ consistent. Meanwhile, picking $r$ objects to include automatically chooses the remaining $n - r$ objects to leave out, yielding the symmetry $\binom{n}{r} = \binom{n}{n-r}$.
+:::
+::::
 
 ## Worked example
 
-::::example
-From five distinct sensors choose two for testing. How many ordered and unordered choices?
+::::example[Ordered vs unordered sensor selections]
+From $5$ distinct sensors you select $2$ for testing. (a) How many ways if one is assigned as primary and the other as backup? (b) How many ways if both play identical roles?
 
 :::solution
-1. Five options first and four second: $5\times4=20$.
-2. If order is irrelevant, each pair was counted twice.
-3. $\binom52=20/2=10$.
+1. **Ordered selection (primary and backup):** there are $5$ options for the primary sensor and $4$ remaining for the backup (no repetition), giving $P(5, 2) = 5 \times 4 = 20$.
+2. **Unordered selection (identical roles):** the $20$ ordered outcomes list every pair $\{S_1, S_2\}$ twice—once as $(S_1, S_2)$ and once as $(S_2, S_1)$.
+3. Dividing by $2! = 2$ yields the number of unordered pairs:
+   $$\binom{5}{2} = \frac{20}{2!} = 10.$$
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-The counting multiplication principle is not probabilistic independence. Without replacement the second-stage option count changes.
+:::pitfall[Confusing the counting multiplication rule with probabilistic independence]
+Multiplying stage counts requires only that the *number* of options at stage two stays constant across stage-one choices—not that stages are probabilistically independent. When sampling without replacement, the first pick changes *which* items remain available, yet because the *count* of remaining items is always $n - 1$, the counting multiplication rule still applies.
 :::
 
 ## Check
 
 ```quiz
 id: "st2-l02-q1"
-prompt: "Number of three-digit codes using 0–9 with repetition and leading zeros allowed?"
-explain: "$10^3=1000$."
+prompt: "How many three-digit codes can be formed using digits $0$–$9$ if repetition and leading zeros are both allowed?"
+explain: "Order matters and repetition is allowed, leaving $10$ choices in each of three positions: $10^3 = 1000$."
 ```
 
 ```quiz
 id: "st2-l02-q2"
-prompt: "Unordered selections of two from six?"
-explain: "$6\\times5/2=15$."
+prompt: "How many unordered subsets of $2$ items can be chosen without repetition from $6$ distinct items?"
+explain: "Because order is irrelevant and items do not repeat, use combinations: $\\binom{6}{2} = \\dfrac{6 \\times 5}{2} = 15$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Counting unordered sets of three parts from seven]
 ```quiz
 id: "st2-l02-q3"
-prompt: "Choose an unordered set of 3 distinct parts from 7. Count?"
-choices: ["210","35","343"]
-explain: "$\\binom73=7\\times6\\times5/(3\\times2)=35$."
+prompt: "You choose an unordered set of $3$ distinct parts from $7$ available parts. How many different sets are possible?"
+choices: ["$210$", "$35$", "$343$"]
+explain: "Ordered selections give $7 \\times 6 \\times 5 = 210$; dividing by $3! = 6$ orderings per set gives $\\binom{7}{3} = 35$ (whereas $343 = 7^3$ allows repetition)."
 ```
 
 :::hint
-First count ordered choices.
+First count ordered selections of $3$ distinct parts from $7$ using $P(7, 3)$.
 :::
 :::hint
-Divide by 3!.
+Each 3-part set appears $3! = 6$ times in the ordered list—divide by $6$.
 :::
 :::solution
-1. Ordered count is 210.
-2. Each subset has six orderings.
-3. There are 35 subsets.
+1. Ordered count without repetition: $P(7, 3) = 7 \times 6 \times 5 = 210$.
+2. Every 3-element subset has $3! = 6$ internal orderings.
+3. Divide to remove ordering: $\binom{7}{3} = \dfrac{210}{6} = 35$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Combination versus permutation?** Combination ignores order.
-- **What is 0!?** 1.
-- **Two unordered choices from four?** 6.
+- Check two conditions before choosing a counting formula: **does order matter?** and **is repetition allowed?**
+- The multiplication principle multiplies stage counts whenever each stage's option count stays fixed across previous choices.
+- Permutations $P(n, r)$ count ordered selections without repetition; combinations $\binom{n}{r} = \dfrac{P(n, r)}{r!}$ count unordered subsets.
 :::
 
 ```cards
-- {"id":"st2-l02-c1","q":"Combination versus permutation?","a":"Combination ignores order."}
-- {"id":"st2-l02-c2","q":"What is 0!?","a":"1."}
-- {"id":"st2-l02-c3","q":"Two unordered choices from four?","a":"6."}
+- id: "st2-l02-c1"
+  q: "Why does the combination formula $\\binom{n}{r}$ divide the permutation count $P(n, r)$ by $r!$?"
+  a: "Because each $r$-element subset has $r!$ internal orderings, and dividing collapses all rearrangements of the same set into one."
+- id: "st2-l02-c2"
+  q: "When choosing $r$ items from $n$ with order important and repetition allowed, the number of sequences is {{$n^r$}}, and by convention $0! =$ {{$1$}}."
+- id: "st2-l02-c3"
+  q: "How many unordered pairs can be selected from $4$ distinct sensors?"
+  a: "$\\binom{4}{2} = \\dfrac{4 \\times 3}{2} = 6$ unordered pairs."
 ```
 
 @@@ lesson
@@ -547,78 +653,101 @@ requires: ["counting-and-combinatorics"]
 @@@
 @@@ fa
 title: "احتمال شرطی"
-summary: "فضای مرجع را پس از مشاهده شرط تشخیص بده. احتمال شرطی و احتمال مشترک را از جدول حساب کن."
-objectives: ["فضای مرجع را پس از مشاهده شرط تشخیص بده.","احتمال شرطی و احتمال مشترک را از جدول حساب کن."]
+summary: "فضای مرجع جدید را پس از دریافت شرط تشخیص بده و احتمال شرطی و احتمال مشترک را از جدول توافقی و قاعدهٔ ضرب محاسبه کن."
+objectives:
+  - "معنای هندسی و شهودی شرط کردن (کوچک کردن فضای نمونه به پیشامد شرط) را توضیح دهی."
+  - "تفاوت $P(A \\mid B)$ و $P(B \\mid A)$ را روی جدول توافقی نشان دهی."
+  - "احتمال مشترک $P(A \\cap B)$ را با قاعدهٔ ضرب شرطی محاسبه کنی."
 @@@
 ## پیش‌بینی
 
-در یک جدول خرابی، پرسش «خرابی در بین هشدارها» با «هشدار در بین خرابی‌ها» فرق دارد.
+در گزارش یک سامانهٔ پایش، دو پرسش شبیه به هم ولی کاملاً متفاوت مطرح می‌شود: «در میان دستگاه‌هایی که **خراب شده‌اند**، چند درصد هشدار داده‌اند؟» و «در میان مواردی که **هشدار روشن شده**، چند درصد واقعاً خراب بوده‌اند؟» آیا این دو احتمال همیشه با هم برابرند؟
 
-:::predict
+:::predict[آیا $P(A \mid B)$ همیشه برابر $P(B \mid A)$ است؟]
 ```quiz
 id: "st2-l03-p1"
 type: "tf"
 answer: false
 tags: ["conditional-probability"]
-prompt: "P(A|B) همیشه برابر P(B|A) است."
-explain: "مخرج‌ها متفاوت‌اند."
+prompt: "برای هر دو پیشامد با احتمال مثبت، مقدار $P(A \\mid B)$ همیشه برابر $P(B \\mid A)$ است."
+explain: "صورت هر دو کسر برابر $P(A \\cap B)$ است، اما مخرج اولی $P(B)$ و مخرج دومی $P(A)$ است؛ بنابراین هر وقت $P(A) \\ne P(B)$ باشد (و اشتراک مثبت باشد) این دو عدد متفاوت خواهند بود."
 ```
 
 :::reveal
-مخرج‌ها متفاوت‌اند.
+جابه‌جا کردن جای شرط و پیشامد یکی از رایج‌ترین خطاهای استدلالی است (تا حدی که به آن «مغالطهٔ دادستان» یا :en[prosecutor's fallacy] می‌گویند). مثال ساده: احتمال اینکه یک حیوان «چهار پا داشته باشد به شرط اینکه گربه باشد» بسیار نزدیک به $1$ است، اما احتمال اینکه «گربه باشد به شرط اینکه چهار پا داشته باشد» خیلی کمتر است! شرط همیشه **دنیای مرجع** تو را عوض می‌کند.
 :::
 :::
 
-## شهود و بررسی تعاملی
+## شهود و مفهوم
 
-:::intuition
-اشتراک ۰٫۱ ثابت است؛ x احتمال B است. با تغییر مخرج (از ۰٫۱ تا ۱)، احتمال شرطی تغییر می‌کند.
+:::intuition[شهود]
+شرط کردن روی پیشامد $B$ یعنی کل فضای نمونهٔ $\Omega$ را دور می‌ریزی و فقط دنیای درون $B$ را نگه می‌داری؛ سپس می‌پرسی چه کسری از $B$ در $A$ هم قرار دارد. در نمودار زیر، :term[احتمال مشترک]{id=joint-probability} روی $P(A \cap B) = 0.1$ ثابت است و $x = P(B)$ را تغییر می‌دهیم: هرچه دنیای شرط $B$ کوچک‌تر شود، همان اشتراک $0.1$ سهم بزرگ‌تری از آن را پر می‌کند و :term[احتمال شرطی]{id=conditional-probability} بالا می‌رود.
 :::
 
 :::stage
 ```widget plot
 id: "st2-l03-s1"
-fns: ["0.1/x"]
-x: [0.1,1]
-y: [0,1]
-caption: "اشتراک ۰٫۱ ثابت است؛ x احتمال B است. با تغییر مخرج (از ۰٫۱ تا ۱)، احتمال شرطی تغییر می‌کند."
-alt: "اشتراک ۰٫۱ ثابت است؛ x احتمال B است. با تغییر مخرج (از ۰٫۱ تا ۱)، احتمال شرطی تغییر می‌کند."
+fns: [{"f": "0.1/x", "label": "احتمال شرطی P(A|B)"}]
+params: { pb: [0.1, 1, 0.05, 0.4] }
+x: [0.1, 1]
+y: [0, 1]
+points: [["pb", "0.1/pb", "P(A|B)"]]
+caption: "با ثابت ماندن اشتراک روی $0.1$، اسلایدر $P(B)$ را تغییر بده و ببین هرچه مخرج کوچک‌تر می‌شود، $P(A \\mid B) = 0.1 / P(B)$ چگونه به سمت $1$ بالا می‌رود."
+alt: "منحنی نزولی y = 0.1 / x روی بازه [0.1, 1] با نقطه متحرک روی منحنی به ازای اسلایدر pb که اثر اندازه مخرج بر احتمال شرطی را نشان می‌دهد."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-اگر $P(B)>0$، تعریف احتمال شرطی:
+:::definition[:term[احتمال شرطی]{id=conditional-probability} و قاعدهٔ ضرب]
+برای هر دو پیشامد $A$ و $B$ به طوری که $P(B) > 0$، احتمال وقوع $A$ به شرط وقوع $B$ چنین تعریف می‌شود:
 
-$$P(A\mid B)=\frac{P(A\cap B)}{P(B)}.$$
+$$P(A \mid B) = \frac{P(A \cap B)}{P(B)}.$$
 
-شرط B فضای مرجع را محدود می‌کند. با ضرب طرفین، $P(A\cap B)=P(A\mid B)P(B)$ به دست می‌آید. برای جدول فراوانی، تعداد اشتراک را بر مجموع سطر یا ستون شرط تقسیم کن. اگر شرط احتمال صفر داشته باشد، این تعریف نسبتی قابل استفاده نیست. در توزیع‌های پیوسته روش‌های شرطی پیشرفته‌تری وجود دارد.
+با ضرب دو طرف در $P(B)$، **قاعدهٔ ضرب احتمال** (:en[multiplication rule]) به‌دست می‌آید که برای محاسبهٔ :term[احتمال مشترک]{id=joint-probability} به کار می‌رود:
+
+$$P(A \cap B) = P(A \mid B)\,P(B) = P(B \mid A)\,P(A).$$
+
+در یک :term[جدول توافقی]{id=contingency-table} (:en[contingency table])، برای محاسبهٔ $P(A \mid B)$ کافی است به **سطر یا ستونِ متناظر با $B$** محدود شوی و عدد خانهٔ مشترک $(A \cap B)$ را بر جمع همان سطر یا ستون تقسیم کنی (نه بر کل جدول!).
 :::
+
+::::depth
+:::level[شهودی]
+خط عمودی «$\mid$» را همیشه این‌طور بخوان: **«با این فرض که فقط در دنیای … هستیم»**. پس $P(F \mid A)$ یعنی «فقط به مواردی نگاه کن که هشدار ($A$) روشن شده؛ چه کسری از همین‌ها واقعاً خراب ($F$) هستند؟»
+:::
+:::level[دقیق]
+احتمال شرطی $P(\cdot \mid B)$ وقتی $P(B) > 0$ ثابت است، خود یک اندازهٔ احتمال معتبر روی $\Omega$ است و همهٔ اصول کولموگوروف را ارضا می‌کند (مثلاً $P(A^c \mid B) = 1 - P(A \mid B)$). همچنین قاعدهٔ ضرب به $k$ پیشامد تعمیم می‌یابد (قاعدهٔ زنجیره‌ای):
+$$P(A_1 \cap A_2 \cap A_3) = P(A_1)\,P(A_2 \mid A_1)\,P(A_3 \mid A_1 \cap A_2).$$
+اگر $P(B) = 0$ باشد این تعریف نسبتی بی‌معناست و در مدل‌های پیوسته، شرط کردن از طریق چگالی شرطی تعریف می‌شود.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-۱۰۰ ثبت ساختگی:
+::::example[استخراج احتمال مشترک و دو احتمال شرطی از جدول توافقی]
+جدول زیر نتایج $100$ ثبت ساختگی یک سامانهٔ هشدار خرابی را نشان می‌دهد. با تعریف $F$ برای «خراب» و $A$ برای «هشدار»، مقادیر $P(A \cap F)$، $P(A \mid F)$ و $P(F \mid A)$ را حساب کن و معنای هرکدام را بگو.
 
-| وضعیت | هشدار | بدون هشدار | کل |
+| وضعیت دستگاه | هشدار ($A$) | بدون هشدار ($A^c$) | جمع سطر |
 |---|---:|---:|---:|
-| خراب | ۱۸ | ۲ | ۲۰ |
-| سالم | ۸ | ۷۲ | ۸۰ |
-| کل | ۲۶ | ۷۴ | ۱۰۰ |
+| خراب ($F$) | $18$ | $2$ | $20$ |
+| سالم ($F^c$) | $8$ | $72$ | $80$ |
+| **جمع ستون** | **$26$** | **$74$** | **$100$** |
 
 :::solution
-1. P(هشدار و خرابی)=۱۸/۱۰۰=۰٫۱۸.
-2. P(هشدار|خرابی)=۱۸/۲۰=۰٫۹.
-3. P(خرابی|هشدار)=۱۸/۲۶≈۰٫۶۹۲۳.
+1. **احتمال مشترک $P(A \cap F)$:** چون شرطی در کار نیست، مخرج کل جدول ($100$) است و خانهٔ مشترک $18$ ثبت دارد:
+   $$P(A \cap F) = \frac{18}{100} = 0.18.$$
+2. **احتمال هشدار در میان خرابی‌ها، $P(A \mid F)$:** شرط $F$ ما را به سطر اول (مجموع $20$ دستگاه خراب) محدود می‌کند؛ از میان این $20$ دستگاه، $18$ تا هشدار داده‌اند:
+   $$P(A \mid F) = \frac{18}{20} = 0.90.$$
+3. **احتمال خرابی در میان هشدارها، $P(F \mid A)$:** این بار شرط $A$ ما را به ستون اول (مجموع $26$ هشدار) محدود می‌کند؛ از این $26$ هشدار، $18$ تا واقعاً خراب بوده‌اند:
+   $$P(F \mid A) = \frac{18}{26} = \frac{9}{13} \approx 0.6923.$$
+   می‌بینی که با یک صورت مشترک ($18$)، تغییر گروه مرجع ($20$ در برابر $26$) دو پاسخ کاملاً متفاوت ساخت!
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-مخرج کل نمونه را برای احتمال شرطی به کار نبر؛ ابتدا گروه شرط را مشخص کن.
+:::pitfall[تقسیم کردن روی کل نمونه به جای گروه شرط]
+وقتی از تو می‌پرسند «به شرط مشاهدهٔ هشدار، احتمال خرابی چقدر است؟»، تقسیم $18$ بر $100$ اشتباه است؛ آن عدد احتمالِ *مشترک* «هم هشدار و هم خرابی» را می‌دهد نه احتمال شرطی را. همیشه اول انگشتت را روی سطر یا ستونِ **پیشامد شرط** بگذار و جمع همان را در مخرج بنویس.
 :::
 
 ## سنجش
@@ -629,8 +758,8 @@ type: "numeric"
 answer: 0.1
 tol: 0.000001
 tags: ["conditional-probability"]
-prompt: "در جدول، احتمال هشدار در بین سالم‌ها؟"
-explain: "$8/80=0.1$."
+prompt: "در جدول توافقی مثال حل‌شده، احتمال روشن شدن هشدار در میان دستگاه‌های سالم یعنی $P(A \\mid F^c)$ چقدر است؟"
+explain: "گروه شرط دستگاه‌های سالم هستند که جمع سطرشان $80$ است و $8$ مورد از آن‌ها هشدار داشته‌اند؛ پس $P(A \\mid F^c) = \\dfrac{8}{80} = 0.1$."
 ```
 
 ```quiz
@@ -638,170 +767,205 @@ id: "st2-l03-q2"
 type: "mcq"
 answer: 1
 tags: ["conditional-probability"]
-prompt: "مخرج P(خرابی|هشدار) کدام تعداد است؟"
-choices: ["۲۰","۲۶","۱۰۰"]
-explain: "مجموع هشدارها ۲۶ است."
+prompt: "برای محاسبهٔ احتمال خرابی به شرط هشدار یعنی $P(F \\mid A)$ از روی جدول، کدام عدد در مخرج کسر قرار می‌گیرد؟"
+choices: ["$20$ (تعداد کل دستگاه‌های خراب)", "$26$ (تعداد کل موارد دارای هشدار)", "$100$ (تعداد کل ثبت‌های جدول)"]
+explain: "پیشامد شرط «هشدار» ($A$) است، پس دنیای مرجع به ستون هشدارها با جمع $26$ محدود می‌شود."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[به‌دست آوردن احتمال مشترک از احتمال شرطی]
 ```quiz
 id: "st2-l03-q3"
 type: "numeric"
 answer: 0.1
 tol: 0.000001
 tags: ["conditional-probability"]
-prompt: "اگر P(B)=0.4 و P(A|B)=0.25 باشد، احتمال اشتراک؟"
-explain: "$0.4\\times0.25=0.1$."
+prompt: "اگر در یک مدل احتمالاتی داشته باشیم $P(B) = 0.4$ و $P(A \\mid B) = 0.25$، احتمال وقوع هم‌زمان دو پیشامد یعنی $P(A \\cap B)$ چقدر است؟"
+explain: "از قاعدهٔ ضرب شرطی داریم $P(A \\cap B) = P(A \\mid B)\\,P(B) = 0.25 \\times 0.4 = 0.1$."
 ```
 
 :::hint
-از تعریف احتمال شرطی شروع کن.
+از تعریف $P(A \mid B) = \dfrac{P(A \cap B)}{P(B)}$ شروع کن و ببین چطور می‌توانی صورت کسر را تنها بگذاری.
 :::
 :::hint
-دو طرف را در P(B) ضرب کن.
+دو طرف رابطه را در مخرج یعنی $P(B) = 0.4$ ضرب کن.
 :::
 :::solution
-1. P(A∩B)=P(A|B)P(B).
-2. مقدارها را جایگذاری کن.
-3. نتیجه ۰٫۱ است.
+1. تعریف احتمال شرطی را به شکل قاعدهٔ ضرب بازنویسی می‌کنیم: $P(A \cap B) = P(A \mid B)\,P(B)$.
+2. مقادیر داده‌شده را جایگذاری می‌کنیم: $P(A \cap B) = 0.25 \times 0.4$.
+3. حاصل برابر $0.1$ است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **مخرج احتمال شرطی؟** احتمال پیشامد شرط، اگر مثبت باشد.
-- **آیا شرط قابل جابه‌جایی است؟** نه؛ عموماً احتمال تغییر می‌کند.
-- **احتمال مشترک از شرطی؟** احتمال شرطی ضربدر احتمال شرط.
+- شرط کردن روی $B$ فضای مرجع را به $B$ محدود می‌کند و تنها زمانی با نسبت $P(A \cap B)/P(B)$ تعریف می‌شود که $P(B) > 0$ باشد.
+- به‌طور کلی $P(A \mid B) \ne P(B \mid A)$، زیرا هرکدام گروه مرجع (مخرج) متفاوتی دارند.
+- قاعدهٔ ضرب $P(A \cap B) = P(A \mid B)\,P(B)$ پیوند مستقیم میان احتمال‌های شرطی و احتمال مشترک است.
 :::
 
 ```cards
-- {"id":"st2-l03-c1","kind":"why","q":"مخرج احتمال شرطی؟","a":"احتمال پیشامد شرط، اگر مثبت باشد."}
-- {"id":"st2-l03-c2","kind":"apply","q":"آیا شرط قابل جابه‌جایی است؟","a":"نه؛ عموماً احتمال تغییر می‌کند."}
-- {"id":"st2-l03-c3","kind":"apply","q":"احتمال مشترک از شرطی؟","a":"احتمال شرطی ضربدر احتمال شرط."}
+- id: "st2-l03-c1"
+  kind: "why"
+  q: "چرا در جدول توافقی، برای محاسبهٔ $P(A \\mid B)$ نباید بر کل تعداد مشاهدات جدول تقسیم کنیم؟"
+  a: "چون شرط $B$ فضای مرجع را به سطر یا ستون $B$ محدود کرده است؛ تقسیم بر کل جدول احتمال مشترک $P(A \\cap B)$ را می‌دهد نه احتمال شرطی را."
+- id: "st2-l03-c2"
+  kind: "cloze"
+  q: "بر اساس قاعدهٔ ضرب، احتمال مشترک دو پیشامد برابر {{$P(A \\mid B)\\,P(B)$}} است (به شرط $P(B) > 0$)."
+- id: "st2-l03-c3"
+  kind: "apply"
+  q: "اگر $P(A \\cap B) = 0.12$ و $P(B) = 0.30$ باشد، مقدار $P(A \\mid B)$ چقدر است؟"
+  a: "$P(A \\mid B) = \\dfrac{0.12}{0.30} = 0.40$."
 ```
 
 @@@ en
 title: "Conditional probability"
-summary: "Identify the reference group after conditioning. Compute conditional and joint probabilities from a table."
-objectives: ["Identify the reference group after conditioning.","Compute conditional and joint probabilities from a table."]
+summary: "Identify the updated reference set after conditioning, and compute conditional and joint probabilities from contingency tables and the multiplication rule."
+objectives:
+  - "Explain conditioning geometrically as shrinking the sample space to the given event."
+  - "Contrast $P(A \\mid B)$ and $P(B \\mid A)$ on a contingency table."
+  - "Compute joint probability $P(A \\cap B)$ using the conditional multiplication rule."
 @@@
 ## Predict
 
-In a fault table, failure among alerts differs from alert among failures.
+In a reliability report, two similar-sounding questions lead to very different numbers: "Among devices that **failed**, what fraction triggered an alert?" versus "Among cases where an **alert fired**, what fraction actually failed?" Are those two probabilities always equal?
 
-:::predict
+:::predict[Does $P(A \mid B)$ always equal $P(B \mid A)$?]
 ```quiz
 id: "st2-l03-p1"
-prompt: "P(A|B) always equals P(B|A)."
-explain: "Their denominators differ."
+prompt: "For any two positive-probability events, $P(A \\mid B)$ is always equal to $P(B \\mid A)$."
+explain: "Both fractions share the numerator $P(A \\cap B)$, but their denominators are $P(B)$ and $P(A)$; whenever $P(A) \\ne P(B)$ and the overlap is positive, the two values differ."
 ```
 
 :::reveal
-Their denominators differ.
+Swapping the event and the condition is one of the most common errors in probabilistic reasoning (often called the **prosecutor's fallacy**). A quick sanity check: the chance an animal has four legs given it is a cat is close to $1$, while the chance it is a cat given it has four legs is far smaller. Conditioning always changes your **reference world**.
 :::
 :::
 
 ## Intuition and exploration
 
-:::intuition
-The intersection is fixed at 0.1; x is P(B). Vary the denominator from 0.1 to 1 to see conditional probability change.
+:::intuition[Intuition]
+Conditioning on $B$ discards every outcome outside $B$ and asks what fraction of $B$ also lies in $A$. In the plot below, the :term[joint probability]{id=joint-probability} stays fixed at $P(A \cap B) = 0.1$ while $x = P(B)$ varies: as the conditioning set $B$ shrinks, that same $0.1$ overlap fills a larger share of it, pushing :term[conditional probability]{id=conditional-probability} upward.
 :::
 
 :::stage
 ```widget plot
 id: "st2-l03-s1"
-caption: "The intersection is fixed at 0.1; x is P(B). Vary the denominator from 0.1 to 1 to see conditional probability change."
-alt: "The intersection is fixed at 0.1; x is P(B). Vary the denominator from 0.1 to 1 to see conditional probability change."
+fns: [{"label": "conditional P(A|B)"}]
+caption: "With the intersection fixed at $0.1$, move slider $P(B)$ and watch $P(A \\mid B) = 0.1 / P(B)$ climb toward $1$ as the denominator shrinks."
+alt: "Decreasing curve y = 0.1 / x on [0.1, 1] with a movable point tracking slider pb to show how denominator size controls conditional probability."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-If $P(B)>0$, conditional probability is
+:::definition[:term[Conditional probability]{id=conditional-probability} and the multiplication rule]
+For any two events $A$ and $B$ with $P(B) > 0$, the conditional probability of $A$ given $B$ is
 
-$$P(A\mid B)=\frac{P(A\cap B)}{P(B)}.$$
+$$P(A \mid B) = \frac{P(A \cap B)}{P(B)}.$$
 
-Condition B restricts the reference set. Multiplication gives $P(A\cap B)=P(A\mid B)P(B)$. In a count table, divide the intersection count by the total for the conditioning row or column. When the condition has zero probability this ratio is undefined; continuous distributions have more advanced conditioning methods.
+Multiplying both sides by $P(B)$ gives the **multiplication rule** for :term[joint probability]{id=joint-probability}:
+
+$$P(A \cap B) = P(A \mid B)\,P(B) = P(B \mid A)\,P(A).$$
+
+On a :term[contingency table]{id=contingency-table}, compute $P(A \mid B)$ by restricting attention to the **row or column of $B$** and dividing the intersection cell $(A \cap B)$ by that row or column total—never by the grand total.
 :::
+
+::::depth
+:::level[Intuitive]
+Read the vertical bar "$\mid$" as **"restricting attention exclusively to …"**. So $P(F \mid A)$ asks: looking *only* inside the cases where an alert ($A$) fired, what proportion are genuine faults ($F$)?
+:::
+:::level[Rigorous]
+For a fixed event $B$ with $P(B) > 0$, the map $A \mapsto P(A \mid B)$ is itself a full probability measure obeying Kolmogorov's axioms (for instance, $P(A^c \mid B) = 1 - P(A \mid B)$). The multiplication rule also extends to $k$ events via the chain rule:
+$$P(A_1 \cap A_2 \cap A_3) = P(A_1)\,P(A_2 \mid A_1)\,P(A_3 \mid A_1 \cap A_2).$$
+When $P(B) = 0$, this ratio is undefined; continuous models handle conditioning through conditional densities.
+:::
+::::
 
 ## Worked example
 
-::::example
-100 synthetic records:
+::::example[Reading joint and conditional probabilities from a contingency table]
+The table below summarizes $100$ synthetic alert records. Writing $F$ for "Fault" and $A$ for "Alert," compute $P(A \cap F)$, $P(A \mid F)$, and $P(F \mid A)$ and interpret each number.
 
-| Status | Alert | No alert | Total |
+| Device status | Alert ($A$) | No alert ($A^c$) | Row total |
 |---|---:|---:|---:|
-| Fault | 18 | 2 | 20 |
-| Healthy | 8 | 72 | 80 |
-| Total | 26 | 74 | 100 |
+| Fault ($F$) | $18$ | $2$ | $20$ |
+| Healthy ($F^c$) | $8$ | $72$ | $80$ |
+| **Column total** | **$26$** | **$74$** | **$100$** |
 
 :::solution
-1. P(alert and fault)=18/100=0.18.
-2. P(alert|fault)=18/20=0.9.
-3. P(fault|alert)=18/26≈0.6923.
+1. **Joint probability $P(A \cap F)$:** with no conditioning, divide by all $100$ records:
+   $$P(A \cap F) = \frac{18}{100} = 0.18.$$
+2. **Alert rate among faults, $P(A \mid F)$:** conditioning on $F$ restricts us to row 1 ($20$ faulty devices), of which $18$ raised an alert:
+   $$P(A \mid F) = \frac{18}{20} = 0.90.$$
+3. **Fault rate among alerts, $P(F \mid A)$:** conditioning on $A$ restricts us to column 1 ($26$ alerts), of which $18$ were actual faults:
+   $$P(F \mid A) = \frac{18}{26} = \frac{9}{13} \approx 0.6923.$$
+   The numerator ($18$) never changed, yet switching the reference group ($20$ vs $26$) produced two very different probabilities.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Do not divide a conditional count by the whole sample; identify the conditioning group first.
+:::pitfall[Dividing by the grand total instead of the conditioning group]
+When asked for the probability of a fault *given* an alert, dividing $18$ by $100$ gives the *joint* probability of fault and alert together, not the conditional probability. Always locate the **conditioning row or column** first and use its total as the denominator.
 :::
 
 ## Check
 
 ```quiz
 id: "st2-l03-q1"
-prompt: "In the table, P(alert|healthy)?"
-explain: "$8/80=0.1$."
+prompt: "Using the worked contingency table, what is the probability of an alert among healthy devices, $P(A \\mid F^c)$?"
+explain: "Conditioning on healthy devices restricts to row 2 (total $80$), where $8$ alerts occurred, so $P(A \\mid F^c) = \\dfrac{8}{80} = 0.1$."
 ```
 
 ```quiz
 id: "st2-l03-q2"
-prompt: "Denominator of P(fault|alert) is which count?"
-choices: ["20","26","100"]
-explain: "There are 26 alerts."
+prompt: "Which total from the table serves as the denominator when computing $P(F \\mid A)$?"
+choices: ["$20$ (total faulty devices)", "$26$ (total alert records)", "$100$ (all table records)"]
+explain: "Because the conditioning event is 'alert' ($A$), the reference group is the alert column, which sums to $26$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Recovering joint probability from a conditional probability]
 ```quiz
 id: "st2-l03-q3"
-prompt: "If P(B)=0.4 and P(A|B)=0.25, intersection probability?"
-explain: "$0.4\\times0.25=0.1$."
+prompt: "In a probability model with $P(B) = 0.4$ and $P(A \\mid B) = 0.25$, what is the joint probability $P(A \\cap B)$?"
+explain: "Applying the multiplication rule gives $P(A \\cap B) = P(A \\mid B)\\,P(B) = 0.25 \\times 0.4 = 0.1$."
 ```
 
 :::hint
-Start with the conditional definition.
+Write down $P(A \mid B) = \dfrac{P(A \cap B)}{P(B)}$ and isolate the numerator.
 :::
 :::hint
-Multiply by P(B).
+Multiply both sides by the denominator $P(B) = 0.4$.
 :::
 :::solution
-1. P(A∩B)=P(A|B)P(B).
-2. Substitute values.
-3. Result is 0.1.
+1. Rewrite the conditional definition as the multiplication rule: $P(A \cap B) = P(A \mid B)\,P(B)$.
+2. Substitute the given values: $P(A \cap B) = 0.25 \times 0.4$.
+3. Multiply to obtain $0.1$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Conditional denominator?** The conditioning event probability, if positive.
-- **Can the condition be swapped?** Not generally.
-- **Joint from conditional?** Conditional probability times conditioning probability.
+- Conditioning on $B$ shrinks the reference universe to $B$, defined via $P(A \cap B)/P(B)$ whenever $P(B) > 0$.
+- In general $P(A \mid B) \ne P(B \mid A)$ because the two quantities divide by different reference groups.
+- The multiplication rule $P(A \cap B) = P(A \mid B)\,P(B)$ converts conditional probabilities directly into joint probabilities.
 :::
 
 ```cards
-- {"id":"st2-l03-c1","q":"Conditional denominator?","a":"The conditioning event probability, if positive."}
-- {"id":"st2-l03-c2","q":"Can the condition be swapped?","a":"Not generally."}
-- {"id":"st2-l03-c3","q":"Joint from conditional?","a":"Conditional probability times conditioning probability."}
+- id: "st2-l03-c1"
+  q: "Why shouldn't you divide by the grand table total when computing $P(A \\mid B)$ from a contingency table?"
+  a: "Conditioning on $B$ restricts the sample space to the row or column of $B$; dividing by the grand total yields the joint probability $P(A \\cap B)$ instead."
+- id: "st2-l03-c2"
+  q: "By the multiplication rule, the joint probability of $A$ and $B$ equals {{$P(A \\mid B)\\,P(B)$}} whenever $P(B) > 0$."
+- id: "st2-l03-c3"
+  q: "If $P(A \\cap B) = 0.12$ and $P(B) = 0.30$, find $P(A \\mid B)$."
+  a: "$P(A \\mid B) = \\dfrac{0.12}{0.30} = 0.40$."
 ```
 
 @@@ lesson
@@ -814,72 +978,92 @@ requires: ["conditional-probability"]
 @@@
 @@@ fa
 title: "استقلال پیشامدها"
-summary: "استقلال را با فرمول ضرب بررسی کن. ناسازگاری، استقلال و وابستگی را متمایز کن."
-objectives: ["استقلال را با فرمول ضرب بررسی کن.","ناسازگاری، استقلال و وابستگی را متمایز کن."]
+summary: "استقلال را با آزمون ضرب بررسی کن و مرز دقیق میان ناسازگاری، استقلال دوتایی، استقلال مشترک و وابستگی را تشخیص بده."
+objectives:
+  - "استقلال دو پیشامد را با رابطهٔ $P(A \\cap B) = P(A)P(B)$ یا معادل شرطی آن آزمایش کنی."
+  - "توضیح دهی چرا دو پیشامد ناسازگار با احتمال مثبت هیچ‌گاه مستقل نیستند."
+  - "تفاوت استقلال دوتایی و استقلال مشترک را در مسائل دارای سه پیشامد یا بیشتر بشناسی."
 @@@
 ## پیش‌بینی
 
-دو خطای حسگر ممکن است از یک منبع برق مشترک ناشی شوند. آیا جدا بودن حسگرها استقلال خطا را ثابت می‌کند؟
+دو حسگرِ مجزا در یک اتاق سرور به یک منبع تغذیهٔ مشترک وصل‌اند؛ اگر برق نوسان کند ممکن است هر دو هم‌زمان خطا بدهند. از طرف دیگر، دو پیشامدِ ناسازگار مثل «آمدن عدد ۱ در تاس» و «آمدن عدد ۲ در همان پرتاب» اصلاً نمی‌توانند با هم رخ دهند. آیا دو پیشامد ناسازگار با احتمال مثبت، مستقل محسوب می‌شوند؟
 
-:::predict
+:::predict[آیا دو پیشامد ناسازگار با احتمال مثبت، مستقل‌اند؟]
 ```quiz
 id: "st2-l04-p1"
 type: "tf"
 answer: false
 tags: ["independence"]
-prompt: "دو پیشامد ناسازگار با احتمال مثبت مستقل‌اند."
-explain: "اشتراک صفر است ولی حاصل‌ضرب احتمال‌ها مثبت."
+prompt: "دو پیشامد ناسازگار که هر دو احتمال مثبت دارند، الزاماً از یکدیگر مستقل هستند."
+explain: "وقتی دو پیشامد ناسازگارند، $P(A \\cap B) = 0$ است، اما چون $P(A) > 0$ و $P(B) > 0$ هستند حاصل‌ضرب $P(A)P(B)$ مثبت می‌شود؛ پس تساوی استقلال برقرار نیست."
 ```
 
 :::reveal
-اشتراک صفر است ولی حاصل‌ضرب احتمال‌ها مثبت.
+برعکسِ شهودِ اولیه‌ای که خیلی‌ها دارند، دو پیشامد ناسازگار با احتمال مثبت **به‌شدت به هم وابسته‌اند**! چرا؟ چون به‌محض اینکه بفهمی $B$ رخ داده، احتمال وقوع $A$ از یک عدد مثبت ناگهان به صفر سقوط می‌کند. استقلال یعنی دانستنِ یکی هیچ اطلاعاتی دربارهٔ احتمال دیگری ندهد.
 :::
 :::
 
-## شهود و بررسی تعاملی
+## شهود و مفهوم
 
-:::intuition
-اگر P(A)=0.2 و استقلال برقرار باشد، با تغییر P(B)=x احتمال اشتراک روی این خط است.
+:::intuition[شهود]
+تحت :term[استقلال]{id=independence}، دانستن وقوع $B$ شانس $A$ را عوض نمی‌کند؛ پس احتمال هم‌زمانیِ آن‌ها دقیقاً برابر حاصل‌ضرب $P(A)P(B)$ است. در نمودار زیر، با تغییر اسلایدر $P(A)$ شیب خط $y = P(A)\,x$ عوض می‌شود: هر نقطه که دقیقاً روی این خط بنشیند نشان‌دهندهٔ استقلال است، بالای خط وابستگی مثبت (هم‌افزایی خطاها) و پایین خط وابستگی منفی را نشان می‌دهد.
 :::
 
 :::stage
 ```widget plot
 id: "st2-l04-s1"
-fns: ["0.2*x"]
-x: [0,1]
-y: [0,0.25]
-caption: "اگر P(A)=0.2 و استقلال برقرار باشد، با تغییر P(B)=x احتمال اشتراک روی این خط است."
-alt: "اگر P(A)=0.2 و استقلال برقرار باشد، با تغییر P(B)=x احتمال اشتراک روی این خط است."
+fns: [{"f": "pa*x", "label": "اشتراک تحت استقلال"}]
+params: { pa: [0.1, 0.8, 0.1, 0.2] }
+x: [0, 1]
+y: [0, 0.8]
+points: [[0.5, "0.5*pa", "B=0.5"]]
+caption: "اسلایدر $P(A)$ را عوض کن: خط $y = P(A)\\,x$ مکانِ دقیق استقلال به ازای $x = P(B)$ است و نقطهٔ مشخص‌شده وضعیت $P(B) = 0.5$ را نشان می‌دهد."
+alt: "خط مستقیم y = pa * x از مبدأ روی بازه [0, 1] با اسلایدر pa از ۰٫۱ تا ۰٫۸ و نقطه متحرک در x = 0.5 که احتمال مشترک تحت استقلال را نمایش می‌دهد."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-تعریف استقلال دو پیشامد:
+:::definition[:term[استقلال]{id=independence} دو پیشامد و استقلال مشترک]
+دو پیشامد $A$ و $B$ را **مستقل** (:en[independent]) می‌گوییم هرگاه:
 
-$$P(A\cap B)=P(A)P(B).$$
+$$P(A \cap B) = P(A)\,P(B).$$
 
-اگر $P(B)>0$، معادل است با $P(A\mid B)=P(A)$. اگر A و B ناسازگار و احتمال هر دو مثبت باشد، مستقل نیستند. استقلال ادعایی دربارهٔ مدل احتمال است، نه صرفاً جدایی فیزیکی. برای بیش از دو پیشامد، استقلال دوتایی کافی نیست؛ استقلال مشترک نیازمند برابری ضرب برای هر زیرمجموعهٔ غیرتهی از پیشامدهاست. در دادهٔ مشاهده‌ای، برابری تقریبی فراوانی‌ها اثبات استقلال جامعه نیست.
+هرگاه $P(B) > 0$ باشد، این شرط دقیقاً معادل آن است که :term[احتمال شرطی]{id=conditional-probability} تغییری نکند:
+
+$$P(A \mid B) = P(A).$$
+
+نکات حیاتی برای کار در مدل‌های واقعی:
+- **ناسازگاری در برابر استقلال:** اگر $A$ و $B$ :term[پیشامدهای ناسازگار]{id=mutually-exclusive} باشند و هر دو احتمال مثبت داشته باشند، هیچ‌گاه مستقل نیستند (چون $0 \ne P(A)P(B)$).
+- **بیش از دو پیشامد:** برای سه پیشامد $A, B, C$، برقراری استقلال دوتایی ($P(A \cap B) = P(A)P(B)$ و دو جفت دیگر) کافی نیست؛ **استقلال مشترک** (:en[mutual independence]) علاوه بر آن مستلزم $P(A \cap B \cap C) = P(A)P(B)P(C)$ (و در حالت کلی، برابری ضرب برای هر زیرمجموعهٔ غیرتهی) است.
+- **مدل در برابر داده:** استقلال یک ویژگیِ **مدل احتمالاتی** است؛ صرفاً جدا بودن فیزیکی دو قطعه (اگر منبع برق یا دمای مشترک داشته باشند) یا نزدیک بودن فراوانی‌های نمونه، استقلال جامعه را ثابت نمی‌کند.
 :::
+
+::::depth
+:::level[شهودی]
+تفاوت کلیدی را در یک جمله به خاطر بسپار: **ناسازگاری** یعنی «نمی‌توانند با هم رخ بدهند» (روابط مجموعه‌ای)؛ **استقلال** یعنی «خبرِ رخ دادن یکی، شانس دیگری را عوض نمی‌کند» (روابط احتمالاتی).
+:::
+:::level[دقیق]
+چرا استقلال دوتایی، استقلال مشترک را نتیجه نمی‌دهد؟ مثال کلاسیک بِرنشتاین را ببین: یک سکهٔ متقارن را دو بار می‌اندازیم ($\Omega = \{HH, HT, TH, TT\}$). پیشامدهای $A$ («پرتاب اول شیر»)، $B$ («پرتاب دوم شیر») و $C$ («هر دو پرتاب یکسان») هر سه احتمال $\dfrac{1}{2}$ دارند و هر جفتشان اشتراک $\dfrac{1}{4} = \dfrac{1}{2}\cdot\dfrac{1}{2}$ دارد (پس دوبه‌دو مستقل‌اند). اما $P(A \cap B \cap C) = P(\{HH\}) = \dfrac{1}{4} \ne \dfrac{1}{8} = P(A)P(B)P(C)$؛ چون دانستن $A$ و $B$ رخ دادن $C$ را قطعی می‌کند!
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-مدل فرضی دو خطا: P(A)=0.2، P(B)=0.3 و P(A∩B)=0.12.
+::::example[آزمون استقلال دو خطای حسگر به دو شیوه]
+در یک مدل فرضی برای خطای دو حسگر، $P(A) = 0.2$، $P(B) = 0.3$ و $P(A \cap B) = 0.12$ داده شده است. بررسی کن آیا این دو خطا مستقل‌اند؟
 
 :::solution
-1. حاصل‌ضرب احتمال‌ها ۰٫۰۶ است.
-2. اشتراک ۰٫۱۲ است؛ با حاصل‌ضرب برابر نیست.
-3. P(A|B)=0.12/0.3=0.4؛ شرط احتمال A را تغییر داده است.
+1. **آزمون ضرب:** زیر فرض استقلال باید $P(A)P(B) = 0.2 \times 0.3 = 0.06$ باشد.
+2. **مقایسه با اشتراک واقعی:** مقدار واقعی $P(A \cap B) = 0.12$ دقیقاً دو برابر $0.06$ است؛ پس دو پیشامد **وابسته‌اند** (وابستگی مثبت: با هم بیشتر از حد تصادفی رخ می‌دهند).
+3. **تأیید با احتمال شرطی:** داریم $P(A \mid B) = \dfrac{0.12}{0.30} = 0.40$ که دو برابر $P(A) = 0.20$ است؛ یعنی مشاهدهٔ خطای $B$ ریسک خطای $A$ را دو برابر می‌کند.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-استقلال با ناسازگاری یا بی‌ارتباطی علّی مترادف نیست. هم‌زمانی خطاها می‌تواند به عامل مشترک مرتبط باشد؛ خود استقلال یا وابستگی جهت علیت را تعیین نمی‌کند.
+:::pitfall[یکسان گرفتن استقلال با ناسازگاری یا بی‌ارتباطی علّی]
+دو پیشامدِ جدا در نمودار ون (ناسازگار) تقریباً همیشه وابسته‌اند، نه مستقل! همچنین مشاهدهٔ وابستگی آماری میان خطای دو حسگر به‌تنهایی نمی‌گوید کدام یک علت دیگری است—خیلی وقت‌ها یک عامل سوم مشترک (مثل نوسان برق یا گرمای محیط) باعث هم‌زمانی هر دو شده است.
 :::
 
 ## سنجش
@@ -890,8 +1074,8 @@ type: "numeric"
 answer: 0.2
 tol: 0.000001
 tags: ["independence"]
-prompt: "اگر A و B مستقل و احتمال‌ها ۰٫۴ و ۰٫۵ باشند، اشتراک؟"
-explain: "$0.4\\times0.5=0.2$."
+prompt: "اگر دو پیشامد $A$ و $B$ از یکدیگر مستقل باشند و $P(A) = 0.4$ و $P(B) = 0.5$ باشد، احتمال اشتراک $P(A \\cap B)$ چقدر است؟"
+explain: "به دلیل استقلال دو پیشامد، احتمال اشتراک برابر حاصل‌ضرب احتمال‌هاست: $0.4 \\times 0.5 = 0.2$."
 ```
 
 ```quiz
@@ -899,163 +1083,195 @@ id: "st2-l04-q2"
 type: "mcq"
 answer: 1
 tags: ["independence"]
-prompt: "P(A)=0.4 و P(B)=0.5 و اشتراک صفر. رابطه؟"
-choices: ["مستقل","وابسته با اشتراک احتمال صفر","همان پیشامد"]
-explain: "ناسازگاری (در مدل متناهی با احتمال مثبت برای هر پیامد) و عدم استقلال؛ از احتمال صفر به تنهایی در مدل عمومی تهی بودن نتیجه نمی‌شود."
+prompt: "در یک مدل احتمالاتی داریم $P(A) = 0.4$، $P(B) = 0.5$ و $P(A \\cap B) = 0$. رابطهٔ این دو پیشامد کدام است؟"
+choices: ["از یکدیگر مستقل‌اند", "وابسته هستند و احتمال اشتراکشان صفر است", "دقیقاً همان یک پیشامد هستند"]
+explain: "چون $P(A)P(B) = 0.2 \\ne 0 = P(A \\cap B)$، دو پیشامد وابسته‌اند. در مدل متناهی با پیامدهای دارای احتمال مثبت این وضعیت معادل ناسازگاری است؛ در مدل عمومی احتمال صفرِ اشتراک به‌تنهایی تهی بودن مطلق مجموعه را تضمین نمی‌کند."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[بررسی عددی شرط استقلال دو پیشامد]
 ```quiz
 id: "st2-l04-q3"
 type: "tf"
 answer: true
 tags: ["independence"]
-prompt: "در مدل دو پیشامد با P(A)=0.25، P(B)=0.4 و P(A∩B)=0.1، استقلال برقرار است."
-explain: "حاصل‌ضرب ۰٫۱ است."
+prompt: "در مدلی که $P(A) = 0.25$، $P(B) = 0.4$ و $P(A \\cap B) = 0.1$ باشد، دو پیشامد $A$ و $B$ مستقل هستند."
+explain: "حاصل‌ضرب احتمال‌های حاشیه‌ای برابر $0.25 \\times 0.4 = 0.1$ است که دقیقاً با $P(A \\cap B) = 0.1$ برابر می‌شود؛ پس شرط استقلال برقرار است."
 ```
 
 :::hint
-دو احتمال حاشیه‌ای را ضرب کن.
+ابتدا حاصل‌ضرب دو احتمال حاشیه‌ای $P(A)$ و $P(B)$ را حساب کن.
 :::
 :::hint
-با اشتراک مقایسه کن.
+عدد حاصل را با مقدار داده‌شده برای $P(A \cap B) = 0.1$ مقایسه کن؛ اگر دقیقاً برابر باشند، استقلال برقرار است.
 :::
 :::solution
-1. ۰٫۲۵ ضربدر ۰٫۴ برابر ۰٫۱ است.
-2. اشتراک نیز ۰٫۱ است.
-3. طبق تعریف مستقل‌اند.
+1. حاصل‌ضرب احتمال‌های حاشیه‌ای: $P(A)\,P(B) = 0.25 \times 0.4 = 0.1$.
+2. مقدار داده‌شده برای اشتراک نیز $P(A \cap B) = 0.1$ است.
+3. چون $P(A \cap B) = P(A)\,P(B)$ برقرار است، دو پیشامد طبق تعریف مستقل‌اند (و همچنین $P(A \mid B) = \dfrac{0.1}{0.4} = 0.25 = P(A)$).
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **شرط استقلال؟** P(A∩B)=P(A)P(B).
-- **ناسازگار مثبت مستقل‌اند؟** خیر.
-- **استقلال دوتایی برای سه پیشامد کافی است؟** خیر؛ استقلال مشترک شرط قوی‌تری است.
+- دو پیشامد زمانی مستقل‌اند که $P(A \cap B) = P(A)P(B)$ باشد؛ برای $P(B) > 0$ این شرط دقیقاً معادل بی‌اثر بودن شرط است ($P(A \mid B) = P(A)$).
+- دو پیشامد ناسازگار با احتمال مثبت هرگز مستقل نیستند، زیرا وقوع یکی احتمال دیگری را صفر می‌کند.
+- برای سه پیشامد یا بیشتر، استقلال دوتایی کافی نیست و استقلال مشترک شرط قوی‌تری است؛ همچنین استقلال یک فرض مدل است نه نتیجهٔ خودکارِ جدایی فیزیکی.
 :::
 
 ```cards
-- {"id":"st2-l04-c1","kind":"why","q":"شرط استقلال؟","a":"P(A∩B)=P(A)P(B)."}
-- {"id":"st2-l04-c2","kind":"apply","q":"ناسازگار مثبت مستقل‌اند؟","a":"خیر."}
-- {"id":"st2-l04-c3","kind":"apply","q":"استقلال دوتایی برای سه پیشامد کافی است؟","a":"خیر؛ استقلال مشترک شرط قوی‌تری است."}
+- id: "st2-l04-c1"
+  kind: "why"
+  q: "چرا دو پیشامد ناسازگار با احتمال مثبت نمی‌توانند مستقل باشند؟"
+  a: "چون احتمال اشتراکشان صفر است در حالی که حاصل‌ضرب احتمال‌های مثبتشان بزرگ‌تر از صفر است؛ به‌عبارت دیگر وقوع یکی وقوع دیگری را غیرممکن می‌کند."
+- id: "st2-l04-c2"
+  kind: "cloze"
+  q: "وقتی $P(B) > 0$ است، استقلال $A$ و $B$ معادل آن است که احتمال شرطی $P(A \\mid B)$ دقیقاً برابر {{$P(A)$}} بماند."
+- id: "st2-l04-c3"
+  kind: "apply"
+  q: "اگر $P(A) = 0.2$، $P(B) = 0.5$ و $P(A \\cap B) = 0.15$ باشد، آیا $A$ و $B$ مستقل‌اند؟"
+  a: "خیر؛ چون $P(A)P(B) = 0.10 \\ne 0.15$، دو پیشامد وابستگی مثبت دارند."
 ```
 
 @@@ en
 title: "Independence of events"
-summary: "Check independence using the product condition. Distinguish exclusivity, independence and dependence."
-objectives: ["Check independence using the product condition.","Distinguish exclusivity, independence and dependence."]
+summary: "Verify independence with the product condition, and separate mutual exclusivity, pairwise independence, mutual independence, and dependence."
+objectives:
+  - "Test whether two events are independent using $P(A \\cap B) = P(A)P(B)$ or its conditional equivalent."
+  - "Explain why mutually exclusive events with positive probability are never independent."
+  - "Distinguish pairwise independence from mutual independence for three or more events."
 @@@
 ## Predict
 
-Two sensor faults may share a power supply. Does separate hardware establish independence?
+Two physically separate sensors in a server rack share one power rail: a voltage dip can knock both out together. Meanwhile, rolling a $1$ and rolling a $2$ on a single die cast can never happen at the same time. Are two mutually exclusive events with positive probability independent?
 
-:::predict
+:::predict[Are two mutually exclusive events with positive probability independent?]
 ```quiz
 id: "st2-l04-p1"
-prompt: "Two mutually exclusive events of positive probability are independent."
-explain: "Intersection is zero but product is positive."
+prompt: "Two mutually exclusive events that both have positive probability must be independent."
+explain: "Mutual exclusivity sets $P(A \\cap B) = 0$, while positive probabilities make $P(A)P(B) > 0$; because $0 \\ne P(A)P(B)$, the two events are dependent."
 ```
 
 :::reveal
-Intersection is zero but product is positive.
+Contrary to a common first guess, positive-probability disjoint events are **strongly dependent**. The moment you learn $B$ occurred, the probability of $A$ drops from a positive number straight to zero. Independence means learning one event carries zero information about the probability of the other.
 :::
 :::
 
 ## Intuition and exploration
 
-:::intuition
-If P(A)=0.2 and independence holds, intersection probability follows this line as P(B)=x varies.
+:::intuition[Intuition]
+Under :term[independence]{id=independence}, knowing $B$ happened leaves $A$'s chance untouched, so the joint probability lands right on the product $P(A)P(B)$. Adjust slider $P(A)$ below to tilt the independence line $y = P(A)\,x$: any joint probability above this line signals positive dependence (failures clustering together), while any point below it signals negative dependence.
 :::
 
 :::stage
 ```widget plot
 id: "st2-l04-s1"
-caption: "If P(A)=0.2 and independence holds, intersection probability follows this line as P(B)=x varies."
-alt: "If P(A)=0.2 and independence holds, intersection probability follows this line as P(B)=x varies."
+fns: [{"label": "independent joint P(A and B)"}]
+caption: "Adjust $P(A)$ to tilt the independence line $y = P(A)\\,x$ over $x = P(B)$, with the marked point tracking $P(B) = 0.5$."
+alt: "Straight line y = pa * x through the origin on [0, 1] with slider pa from 0.1 to 0.8 and a marked point at x = 0.5 showing the independent joint probability."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-Two events are independent when
+:::definition[:term[Independence]{id=independence} of events]
+Two events $A$ and $B$ are **independent** when
 
-$$P(A\cap B)=P(A)P(B).$$
+$$P(A \cap B) = P(A)\,P(B).$$
 
-If $P(B)>0$, this is equivalent to $P(A\mid B)=P(A)$. Mutually exclusive events with positive probabilities are not independent. Independence is a claim about a probability model, not physical separation. With more than two events, pairwise independence is insufficient; mutual independence requires the product equality for every nonempty subset. Approximate equality in observed counts does not prove population independence.
+Whenever $P(B) > 0$, this is equivalent to saying :term[conditional probability]{id=conditional-probability} does not change:
+
+$$P(A \mid B) = P(A).$$
+
+Three points to keep sharp in practice:
+- **Exclusivity vs independence:** if $A$ and $B$ are :term[mutually exclusive]{id=mutually-exclusive} and both have positive probability, they cannot be independent ($0 \ne P(A)P(B)$).
+- **Three or more events:** pairwise independence ($P(A \cap B) = P(A)P(B)$ for every pair) does not guarantee **mutual independence**; mutual independence requires the product identity for every nonempty subset, including $P(A \cap B \cap C) = P(A)P(B)P(C)$.
+- **Model vs data:** independence is a property of a **probability model**. Separate housings do not prove independent faults if they share power or heat, and approximate product equality in a finite sample does not prove population independence.
 :::
+
+::::depth
+:::level[Intuitive]
+Keep the two words cleanly separated: **mutually exclusive** is about *sets* ("they cannot occur together"), while **independent** is about *probabilities* ("knowing one occurred leaves the other's chance unchanged").
+:::
+:::level[Rigorous]
+Bernstein's classic counterexample shows why pairwise independence falls short of mutual independence. Toss a fair coin twice ($\Omega = \{HH, HT, TH, TT\}$) and let $A = \{\text{first flip } H\}$, $B = \{\text{second flip } H\}$, and $C = \{\text{both flips match}\}$. Each event has probability $\dfrac{1}{2}$ and every pair intersects with probability $\dfrac{1}{4} = \dfrac{1}{2}\cdot\dfrac{1}{2}$, yet $P(A \cap B \cap C) = P(\{HH\}) = \dfrac{1}{4} \ne \dfrac{1}{8} = P(A)P(B)P(C)$ because $A$ and $B$ together force $C$ to happen.
+:::
+::::
 
 ## Worked example
 
-::::example
-Hypothetical fault model: P(A)=0.2, P(B)=0.3 and P(A∩B)=0.12.
+::::example[Testing independence two ways on a fault model]
+A hypothetical fault model gives $P(A) = 0.2$, $P(B) = 0.3$, and $P(A \cap B) = 0.12$. Decide whether faults $A$ and $B$ are independent.
 
 :::solution
-1. The product is 0.06.
-2. Intersection is 0.12, unequal to the product.
-3. P(A|B)=0.12/0.3=0.4; conditioning changes A's probability.
+1. **Product check:** if the events were independent, their joint probability would be $P(A)\,P(B) = 0.2 \times 0.3 = 0.06$.
+2. **Compare with the model intersection:** the actual intersection is $P(A \cap B) = 0.12$, twice the product—so $A$ and $B$ are **positively dependent**.
+3. **Confirm via conditioning:** $P(A \mid B) = \dfrac{0.12}{0.30} = 0.40$, double the marginal $P(A) = 0.20$. Observing fault $B$ doubles the chance of fault $A$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Independence is not exclusivity or absence of causation. Shared factors can correlate failures; dependence alone does not identify causal direction.
+:::pitfall[Equating independence with disjointness or lack of causation]
+Non-overlapping circles on a Venn diagram almost always represent *dependent* events, not independent ones. Likewise, statistical dependence between two failures never identifies causal direction on its own—a shared upstream cause (such as power or heat) often drives both together.
 :::
 
 ## Check
 
 ```quiz
 id: "st2-l04-q1"
-prompt: "If A and B are independent with probabilities 0.4 and 0.5, intersection?"
-explain: "$0.4\\times0.5=0.2$."
+prompt: "If events $A$ and $B$ are independent with $P(A) = 0.4$ and $P(B) = 0.5$, what is their joint probability $P(A \\cap B)$?"
+explain: "For independent events, multiply the marginal probabilities: $P(A \\cap B) = 0.4 \\times 0.5 = 0.2$."
 ```
 
 ```quiz
 id: "st2-l04-q2"
-prompt: "P(A)=0.4, P(B)=0.5 and intersection zero. Relationship?"
-choices: ["Independent","Dependent with zero intersection probability","Identical events"]
-explain: "They are disjoint up to probability-zero outcomes, and dependent; zero intersection probability alone need not mean literal emptiness."
+prompt: "Suppose $P(A) = 0.4$, $P(B) = 0.5$, and $P(A \\cap B) = 0$. How are events $A$ and $B$ related?"
+choices: ["Independent", "Dependent with zero intersection probability", "Identical events"]
+explain: "Since $P(A)P(B) = 0.2 \\ne 0 = P(A \\cap B)$, they are dependent. In a finite model with positive outcome weights this implies disjointness, though in general models probability-zero overlap alone need not mean literal emptiness."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Checking independence from marginal and joint probabilities]
 ```quiz
 id: "st2-l04-q3"
-prompt: "In a model with P(A)=0.25, P(B)=0.4 and P(A∩B)=0.1, events are independent."
-explain: "Product is 0.1."
+prompt: "In a probability model with $P(A) = 0.25$, $P(B) = 0.4$, and $P(A \\cap B) = 0.1$, the events $A$ and $B$ are independent."
+explain: "The marginal product is $0.25 \\times 0.4 = 0.1$, matching $P(A \\cap B) = 0.1$ exactly, so the independence condition holds."
 ```
 
 :::hint
-Multiply the marginal probabilities.
+Multiply the two marginal probabilities $P(A)$ and $P(B)$ first.
 :::
 :::hint
-Compare with intersection.
+Compare that product against $P(A \cap B) = 0.1$; exact equality confirms independence.
 :::
 :::solution
-1. 0.25 times 0.4 is 0.1.
-2. Intersection is also 0.1.
-3. They are independent by definition.
+1. Compute the product of marginals: $P(A)\,P(B) = 0.25 \times 0.4 = 0.1$.
+2. Compare with the given intersection: $P(A \cap B) = 0.1$.
+3. Because $P(A \cap B) = P(A)\,P(B)$, the two events are independent by definition (equivalently, $P(A \mid B) = \dfrac{0.1}{0.4} = 0.25 = P(A)$).
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Independence condition?** P(A∩B)=P(A)P(B).
-- **Are disjoint positive-probability events independent?** No.
-- **Is pairwise independence enough for three events?** No; mutual independence is stronger.
+- Events $A$ and $B$ are independent iff $P(A \cap B) = P(A)P(B)$; when $P(B) > 0$, conditioning leaves $A$'s probability unchanged ($P(A \mid B) = P(A)$).
+- Positive-probability mutually exclusive events are never independent, because one occurring forces the other's probability to zero.
+- For three or more events, pairwise independence does not imply mutual independence; always verify independence as a model assumption rather than assuming physical separation guarantees it.
 :::
 
 ```cards
-- {"id":"st2-l04-c1","q":"Independence condition?","a":"P(A∩B)=P(A)P(B)."}
-- {"id":"st2-l04-c2","q":"Are disjoint positive-probability events independent?","a":"No."}
-- {"id":"st2-l04-c3","q":"Is pairwise independence enough for three events?","a":"No; mutual independence is stronger."}
+- id: "st2-l04-c1"
+  q: "Why can two mutually exclusive events with positive probabilities never be independent?"
+  a: "Their intersection has probability $0$ whereas $P(A)P(B) > 0$; knowing one occurred eliminates any chance of the other."
+- id: "st2-l04-c2"
+  q: "Whenever $P(B) > 0$, independence of $A$ and $B$ means the conditional probability $P(A \\mid B)$ stays equal to {{$P(A)$}}."
+- id: "st2-l04-c3"
+  q: "If $P(A) = 0.2$, $P(B) = 0.5$, and $P(A \\cap B) = 0.15$, are $A$ and $B$ independent?"
+  a: "No; $P(A)P(B) = 0.10 \\ne 0.15$, so the two events exhibit positive dependence."
 ```
 
 @@@ lesson
@@ -1068,72 +1284,135 @@ requires: ["independence"]
 @@@
 @@@ fa
 title: "قانون احتمال کل"
-summary: "افراز فضای نمونه را تشخیص بده. احتمال حاشیه‌ای را با میانگین وزنی محاسبه کن."
-objectives: ["افراز فضای نمونه را تشخیص بده.","احتمال حاشیه‌ای را با میانگین وزنی محاسبه کن."]
+summary: "افراز فضای نمونه را تشخیص بده و احتمال حاشیه‌ای یک پیشامد را به‌صورت میانگین وزنی احتمال‌های شرطی و روی درخت احتمال محاسبه کن."
+objectives:
+  - "شرط‌های دقیق یک افراز فضای نمونه (ناسازگاری دوبه‌دو و پوشش کامل) را بررسی کنی."
+  - "قانون احتمال کل را گام‌به‌گام اثبات و روی درخت احتمال پیاده کنی."
+  - "توضیح دهی چرا احتمال کل همیشه بین کمینه و بیشینهٔ نرخ‌های شرطی قرار می‌گیرد."
 @@@
 ## پیش‌بینی
 
-خط A بیشتر محصول را تولید می‌کند ولی خط B خرابی بیشتری دارد. نرخ کل را نمی‌توان با میانگین ساده نرخ‌ها پیدا کرد مگر سهم‌ها برابر باشند.
+کارخانه‌ای دو خط تولید دارد: خط $A$ بیشتر قطعات را می‌سازد و کیفیتش بالاست (خرابی $2\%$)، اما خط $B$ سهم تولید کمتری دارد و خرابی‌اش بیشتر است ($8\%$). اگر بخواهی نرخ کل خرابیِ کارخانه را پیدا کنی، آیا میانگین سادهٔ $2\%$ و $8\%$ (یعنی $5\%$) درست است؟
 
-:::predict
+:::predict[آیا سهم هر خط تولید بر نرخ کل خرابی اثر می‌گذارد؟]
 ```quiz
 id: "st2-l05-p1"
 type: "tf"
 answer: true
 tags: ["partition"]
-prompt: "برای نرخ کل خرابی، وزن هر خط تولید اهمیت دارد."
-explain: "نرخ کل میانگین وزنی نرخ‌های شرطی است."
+prompt: "برای محاسبهٔ نرخ کل خرابی در دو خط تولید، دانستن سهم تولید هر خط اهمیت تعیین‌کننده‌ای دارد."
+explain: "نرخ کل خرابی میانگین وزنی نرخ‌های شرطی است و وزن هر خط دقیقاً سهم تولید آن است؛ تنها وقتی سهم‌ها مساوی ($50/50$) باشند میانگین ساده جواب می‌دهد."
 ```
 
 :::reveal
-نرخ کل میانگین وزنی نرخ‌های شرطی است.
+میانگین ساده فقط وقتی کار می‌کند که هر دو خط دقیقاً به یک اندازه قطعه بسازند. اگر خط $A$ مثلاً $99\%$ کل تولید را بدهد، طبیعی است که نرخ خرابی کلِ کارخانه باید خیلی به $2\%$ نزدیک باشد نه به $5\%$! قانون احتمال کل دقیقاً همین وزن‌دهی منطقی را به زبان ریاضی می‌نویسد.
 :::
 :::
 
-## شهود و بررسی تعاملی
+## شهود و مفهوم
 
-:::intuition
-x سهم خط A با خرابی ۲٪ است؛ خط B نرخ ۸٪ دارد. نرخ کل را با تغییر سهم بررسی کن.
+:::intuition[شهود]
+تصور کن یک پیشامد $A$ مثل یک لکه روی نقشهٔ کل فضای نمونه است و یک :term[افراز]{id=partition} نقشه را به چند استان بدون هم‌پوشانی تقسیم می‌کند. برای پیدا کردن مساحت کل لکه، کافی است مساحت بخشِ افتاده در هر استان را جداگانه پیدا کنی و با هم جمع بزنی. در نمودار زیر $x$ سهم تولید خط $A$ است: با جابه‌جایی اسلایدر $w$ ببین نرخ کل خرابی چگونه به‌صورت خطی میان $8\%$ (وقتی همهٔ تولید از $B$ است) و $2\%$ (وقتی همهٔ تولید از $A$ است) حرکت می‌کند.
 :::
 
 :::stage
 ```widget plot
 id: "st2-l05-s1"
-fns: ["0.02*x+0.08*(1-x)"]
-x: [0,1]
-y: [0,0.1]
-caption: "x سهم خط A با خرابی ۲٪ است؛ خط B نرخ ۸٪ دارد. نرخ کل را با تغییر سهم بررسی کن."
-alt: "x سهم خط A با خرابی ۲٪ است؛ خط B نرخ ۸٪ دارد. نرخ کل را با تغییر سهم بررسی کن."
+fns: [{"f": "0.02*x+0.08*(1-x)", "label": "نرخ کل خرابی P(F)"}]
+params: { w: [0, 1, 0.05, 0.7] }
+x: [0, 1]
+y: [0, 0.1]
+points: [["w", "0.02*w+0.08*(1-w)", "w"]]
+caption: "اسلایدر $w$ (سهم خط $A$) را از $0$ تا $1$ جابه‌جا کن و ببین نرخ کل خرابی میان دو کران $0.08$ و $0.02$ حرکت می‌کند؛ در $w = 0.7$ مقدار آن دقیقاً $0.038$ است."
+alt: "خط مستقیم نزولی y = 0.02*x + 0.08*(1-x) از (0, 0.08) تا (1, 0.02) با نقطه متحرک w برای سهم خط A."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-پیشامدهای $B_1,\ldots,B_k$ یک افراز هستند اگر دوبه‌دو ناسازگار و اجتماعشان کل فضای نمونه باشد. برای هر بخش با احتمال مثبت:
+:::definition[:term[افراز]{id=partition} و :term[قانون احتمال کل]{id=total-probability}]
+پیشامدهای $B_1, B_2, \ldots, B_k$ یک **افراز** از فضای نمونهٔ $\Omega$ تشکیل می‌دهند اگر:
+1. **دوبه‌دو ناسازگار باشند:** برای هر $i \ne j$ داشته باشیم $B_i \cap B_j = \emptyset$؛
+2. **پوشش کامل داشته باشند:** $\bigcup_{i=1}^{k} B_i = \Omega$.
 
-$$P(A)=\sum_{i=1}^{k}P(A\mid B_i)P(B_i).$$
+در این صورت، برای هر پیشامد $A$ (وقتی هر بخش دارای احتمال مثبت است):
 
-بخش با احتمال صفر در جمع مشترک سهم صفر دارد و شرطی آن با تعریف نسبتی مشخص نیست. اثبات: A به قطعات ناسازگار $A\cap B_i$ تقسیم می‌شود؛ احتمال‌ها را جمع و قانون ضرب شرطی را جایگذاری می‌کنیم. وزن‌ها نامنفی و مجموعشان یک است؛ بنابراین نرخ کل بین کمینه و بیشینهٔ نرخ‌های شرطی قرار می‌گیرد.
+$$P(A) = \sum_{i=1}^{k} P(A \cap B_i) = \sum_{i=1}^{k} P(A \mid B_i)\,P(B_i).$$
+
+به هر $P(B_i)$ وزنِ بخش $i$-ام و به $P(A \mid B_i)$ :term[احتمال شرطی]{id=conditional-probability} در آن بخش می‌گوییم. چون وزن‌ها نامنفی‌اند و مجموعشان برابر $1$ است ($\sum P(B_i) = 1$)، مقدار $P(A)$ همواره یک **میانگین وزنی** است و ناچار بین کمینه و بیشینهٔ $P(A \mid B_i)$ قرار می‌گیرد.
 :::
 
-## مثال حل‌شده
+```derive
+id: "st2-l05-d1"
+steps:
+  - tex: "A = A \\cap \\Omega = A \\cap \\left(\\bigcup_{i=1}^{k} B_i\\right) = \\bigcup_{i=1}^{k} (A \\cap B_i)"
+    note: "تقسیم پیشامد A به قطعات جدا بر اساس افراز فضای نمونه"
+  - tex: "P(A) = \\sum_{i=1}^{k} P(A \\cap B_i)"
+    note: "جمع‌پذیری احتمال برای قطعات دوبه‌دو ناسازگار A ∩ B_i"
+  - tex: "P(A) = \\hl{\\sum_{i=1}^{k} P(A \\mid B_i)\\,P(B_i)}"
+    note: "جایگذاری قاعدهٔ ضرب شرطی برای هر بخش با P(B_i) > 0"
+```
 
-::::example
-خط A هفتاد درصد قطعات با نرخ خرابی ۲٪ و B سی درصد با نرخ خرابی ۸٪ تولید می‌کند.
-
-:::solution
-1. وزن‌ها ۰٫۷ و ۰٫۳ هستند.
-2. احتمال مشترک A و خرابی $0.7(0.02)=0.014$؛ برای B برابر $0.3(0.08)=0.024$.
-3. جمع ۰٫۰۳۸ یعنی ۳٫۸٪ است.
+::::depth
+:::level[شهودی]
+روی **درخت احتمال**، مسیر رسیدن به هر برگ از ریشه با ضرب احتمال‌های شاخه‌ها حساب می‌شود (قاعدهٔ ضرب)، و برای پیدا کردن احتمال یک پیشامدِ نهایی، کافی است احتمال همهٔ برگ‌هایی را که آن پیشامد در آن‌ها رخ داده با هم جمع بزنی!
+:::
+:::level[دقیق]
+قانون احتمال کل برای افرازهای شمارا ($B_1, B_2, \ldots$) نیز برقرار است. اگر یکی از بخش‌ها داشته باشد $P(B_j) = 0$، آنگاه $P(A \cap B_j) = 0$ است و گرچه کسر $P(A \mid B_j)$ تعریف نمی‌شود، کل آن جمله سهم صفر در مجموع $\sum P(A \cap B_i)$ دارد و کافی است جمعِ شرطی را تنها روی بخش‌های با $P(B_i) > 0$ بنویسیم.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[محاسبهٔ نرخ کل خرابی با دو خط تولید و درخت احتمال]
+خط $A$ دقیقاً $70\%$ قطعات را با نرخ خرابی $2\%$ و خط $B$ بقیهٔ قطعات ($30\%$) را با نرخ خرابی $8\%$ تولید می‌کند. احتمال اینکه قطعه‌ای به‌تصادف انتخاب‌شده خراب ($F$) باشد چقدر است؟
+
+:::solution
+1. **بررسی افراز:** هر قطعه دقیقاً از یکی از دو خط $A$ یا $B$ می‌آید، پس $\{A, B\}$ یک افراز با وزن‌های $P(A) = 0.70$ و $P(B) = 0.30$ است (جمع وزن‌ها $= 1$).
+2. **محاسبهٔ سهم مشترک هر شاخهٔ خرابی:**
+   - سهم خط $A$: $P(F \cap A) = P(F \mid A)\,P(A) = 0.02 \times 0.70 = 0.014$.
+   - سهم خط $B$: $P(F \cap B) = P(F \mid B)\,P(B) = 0.08 \times 0.30 = 0.024$.
+3. **جمع شاخه‌های خرابی:**
+   $$P(F) = 0.014 + 0.024 = 0.038 = 3.8\%.$$
+   توجه کن که $3.8\%$ واقعاً بین $2\%$ و $8\%$ است و چون خط $A$ سهم بزرگ‌تری دارد، به $2\%$ نزدیک‌تر است.
+:::
+::::
+
+```diagram
+id: "st2-l05-g1"
+view: [-0.5, 9.6, -0.5, 5.5]
+items:
+  - { segment: [[0.6, 2.5], [3.6, 4.0]], color: 1 }
+  - { segment: [[0.6, 2.5], [3.6, 1.0]], color: 2 }
+  - { segment: [[3.6, 4.0], [6.6, 4.7]], color: 3 }
+  - { segment: [[3.6, 4.0], [6.6, 3.3]], color: 1, dash: true }
+  - { segment: [[3.6, 1.0], [6.6, 1.7]], color: 3 }
+  - { segment: [[3.6, 1.0], [6.6, 0.3]], color: 2, dash: true }
+  - { point: [0.6, 2.5], label: "Ω", color: 1 }
+  - { point: [3.6, 4.0], label: "A", color: 1 }
+  - { point: [3.6, 1.0], label: "B", color: 2 }
+  - { point: [6.6, 4.7], label: "F", color: 3 }
+  - { point: [6.6, 3.3], label: "OK", color: 1 }
+  - { point: [6.6, 1.7], label: "F", color: 3 }
+  - { point: [6.6, 0.3], label: "OK", color: 2 }
+  - { text: "0.70", at: [1.8, 3.55] }
+  - { text: "0.30", at: [1.8, 1.45] }
+  - { text: "0.02", at: [5.0, 4.65] }
+  - { text: "0.98", at: [5.0, 3.35] }
+  - { text: "0.08", at: [5.0, 1.65] }
+  - { text: "0.92", at: [5.0, 0.35] }
+  - { text: "خراب: 0.014", at: [8.2, 4.7] }
+  - { text: "سالم: 0.686", at: [8.2, 3.3] }
+  - { text: "خراب: 0.024", at: [8.2, 1.7] }
+  - { text: "سالم: 0.276", at: [8.2, 0.3] }
+caption: "درخت احتمال دو خط تولید: ضرب احتمال‌های طول هر مسیر، احتمال مشترک برگ را می‌دهد و جمع دو برگ خرابی ($0.014 + 0.024 = 0.038$) برابر $P(F)$ است."
+alt: "درخت احتمال دوسطحی از ریشه امگا به دو خط A (وزن 0.70) و B (وزن 0.30) و سپس چهار برگ خراب و سالم با احتمال‌های مشترک 0.014، 0.686، 0.024 و 0.276."
+```
+
 ## دام رایج
 
-:::pitfall
-اگر گروه‌ها هم‌پوشانی داشته باشند یا همهٔ جامعه را پوشش ندهند، این جمع بدون اصلاح معتبر نیست.
+:::pitfall[استفاده از قانون احتمال کل روی گروه‌های هم‌پوشان یا ناقص]
+اگر دو زیرگروه هم‌پوشانی داشته باشند (مثلاً قطعه‌ای بتواند از هر دو خط رد شود) یا بخشی از جامعه در هیچ‌کدام از گروه‌ها نگنجد ($\sum P(B_i) \ne 1$)، دیگر افراز نداری و جمع سادهٔ $\sum P(A \mid B_i)P(B_i)$ پاسخ اشتباه می‌دهد. همیشه پیش از جمع زدن، چک کن وزن‌های $P(B_i)$ دقیقاً به $1$ برسند و گروه‌ها ناسازگار باشند.
 :::
 
 ## سنجش
@@ -1144,8 +1423,8 @@ type: "numeric"
 answer: 0.05
 tol: 0.000001
 tags: ["partition"]
-prompt: "اگر سهم دو خط برابر باشد، نرخ کل مثال؟"
-explain: "$0.5(0.02)+0.5(0.08)=0.05$."
+prompt: "در مثال دو خط تولید (با نرخ خرابی $2\\%$ برای $A$ و $8\\%$ برای $B$)، اگر سهم تولید دو خط برابر ($0.5$ و $0.5$) شود، نرخ کل خرابی چقدر است؟"
+explain: "با وزن‌های برابر داریم $P(F) = 0.5(0.02) + 0.5(0.08) = 0.01 + 0.04 = 0.05$."
 ```
 
 ```quiz
@@ -1153,164 +1432,238 @@ id: "st2-l05-q2"
 type: "mcq"
 answer: 0
 tags: ["partition"]
-prompt: "کدام شرط برای افراز لازم است؟"
-choices: ["پوشش کامل و بدون هم‌پوشانی","احتمال برابر همه بخش‌ها","استقلال همه بخش‌ها"]
-explain: "هر پیامد در دقیقاً یک بخش قرار می‌گیرد."
+prompt: "کدام ویژگی برای آنکه مجموعه‌ای از پیشامدها یک «افراز» فضای نمونه باشند، ضروری است؟"
+choices: ["بخش‌ها دوبه‌دو ناسازگار باشند و اجتماعشان کل فضای نمونه را پوشش دهد", "همهٔ بخش‌ها دقیقاً احتمال برابر داشته باشند", "همهٔ بخش‌ها از یکدیگر مستقل باشند"]
+explain: "تعریف افراز این است که هر پیامد فضای نمونه دقیقاً در یک بخش بیفتد (بدون هم‌پوشانی و بدون جا ماندن هیچ پیامدی)؛ احتمال بخش‌ها می‌تواند کاملاً نابرابر باشد."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ نرخ خطای کل در دو گروه با سهم‌های نابرابر]
 ```quiz
 id: "st2-l05-q3"
 type: "numeric"
 answer: 0.16
 tol: 0.000001
 tags: ["partition"]
-prompt: "دو گروه سهم ۰٫۲۵ و ۰٫۷۵ و نرخ خطای ۰٫۴ و ۰٫۰۸ دارند. نرخ کل؟"
-explain: "$0.25(0.4)+0.75(0.08)=0.16$."
+prompt: "یک جامعه به دو گروه ناسازگار و کامل با سهم‌های $0.25$ و $0.75$ تقسیم شده است. اگر نرخ خطا در گروه اول $0.40$ و در گروه دوم $0.08$ باشد، نرخ کل خطا چقدر است؟"
+explain: "سهم مشترک گروه اول $0.25(0.40) = 0.10$ و سهم گروه دوم $0.75(0.08) = 0.06$ است؛ جمع آن‌ها نرخ کل $0.16$ را می‌دهد."
 ```
 
 :::hint
-نرخ هر گروه را در سهم آن ضرب کن.
+نرخ خطای هر گروه را در وزن (سهم) همان گروه ضرب کن تا احتمال مشترک «تعلق به گروه و رخ دادن خطا» به‌دست بیاید.
 :::
 :::hint
-سهم‌های مشترک را جمع کن.
+دو عدد به‌دست‌آمده را با هم جمع بزن و چک کن پاسخ بین $0.08$ و $0.40$ باشد.
 :::
 :::solution
-1. گروه اول ۰٫۱۰.
-2. گروه دوم ۰٫۰۶.
-3. جمع ۰٫۱۶.
+1. سهم خطای گروه اول: $0.25 \times 0.40 = 0.10$.
+2. سهم خطای گروه دوم: $0.75 \times 0.08 = 0.06$.
+3. با جمع دو بخش ناسازگار، نرخ کل خطا برابر $0.10 + 0.06 = 0.16$ (یعنی $16\%$) است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **افراز چیست؟** بخش‌های ناسازگار و پوشش‌دهنده کل.
-- **چرا وزن‌ها مهم‌اند؟** سهم گروه‌ها متفاوت است.
-- **نرخ کل کجا قرار دارد؟** بین کمینه و بیشینه نرخ‌های شرطی.
+- یک افراز، فضای نمونه را به بخش‌های دوبه‌دو ناسازگار و کامل می‌شکند به طوری که وزن بخش‌ها دقیقاً جمع $1$ دارند.
+- قانون احتمال کل، احتمال حاشیه‌ای $P(A)$ را برابر میانگین وزنی احتمال‌های شرطی $P(A \mid B_i)$ با وزن‌های $P(B_i)$ قرار می‌دهد.
+- احتمال کل همیشه میان کمترین و بیشترین نرخ شرطی قرار می‌گیرد و روی درخت احتمال از جمع برگ‌های متناظر به‌دست می‌آید.
 :::
 
 ```cards
-- {"id":"st2-l05-c1","kind":"why","q":"افراز چیست؟","a":"بخش‌های ناسازگار و پوشش‌دهنده کل."}
-- {"id":"st2-l05-c2","kind":"apply","q":"چرا وزن‌ها مهم‌اند؟","a":"سهم گروه‌ها متفاوت است."}
-- {"id":"st2-l05-c3","kind":"apply","q":"نرخ کل کجا قرار دارد؟","a":"بین کمینه و بیشینه نرخ‌های شرطی."}
+- id: "st2-l05-c1"
+  kind: "why"
+  q: "چرا در قانون احتمال کل، مقدار $P(A)$ هیچ‌گاه از بیشینهٔ $P(A \\mid B_i)$ بزرگ‌تر و از کمینهٔ آن کوچک‌تر نمی‌شود؟"
+  a: "چون $P(A)$ میانگین وزنی مقادیر $P(A \\mid B_i)$ با وزن‌های نامنفیِ $P(B_i)$ است که مجموعشان برابر $1$ است."
+- id: "st2-l05-c2"
+  kind: "cloze"
+  q: "برای آنکه $B_1, \\ldots, B_k$ یک افراز باشند باید {{دوبه‌دو ناسازگار}} باشند و اجتماعشان کل فضای نمونه را بپوشاند."
+- id: "st2-l05-c3"
+  kind: "apply"
+  q: "اگر $60\\%$ کاربران از نسخهٔ جدید (نرخ خطا $1\\%$) و $40\\%$ از نسخهٔ قدیم (نرخ خطا $5\\%$) استفاده کنند، نرخ خطای کل چقدر است؟"
+  a: "$0.60(0.01) + 0.40(0.05) = 0.006 + 0.020 = 0.026$ (یعنی $2.6\\%$)."
 ```
 
 @@@ en
 title: "Law of total probability"
-summary: "Identify a partition of the sample space. Calculate marginal probability by weighted averaging."
-objectives: ["Identify a partition of the sample space.","Calculate marginal probability by weighted averaging."]
+summary: "Verify a partition of the sample space and compute marginal probability by weighted averaging of conditional rates and probability trees."
+objectives:
+  - "Check the two requirements of a sample-space partition (pairwise disjointness and full coverage)."
+  - "Derive the law of total probability step by step and map it onto a probability tree."
+  - "Explain why the overall probability always lies between the minimum and maximum conditional rates."
 @@@
 ## Predict
 
-Line A makes more units while line B has a higher fault rate. An unweighted average works only if production shares are equal.
+A factory runs two production lines: line $A$ makes most of the units and keeps faults low ($2\%$), while line $B$ produces a smaller share with a higher fault rate ($8\%$). Can you find the factory's overall fault rate by taking the plain midpoint of $2\%$ and $8\%$ ($5\%$)?
 
-:::predict
+:::predict[Do production shares affect the overall fault rate?]
 ```quiz
 id: "st2-l05-p1"
-prompt: "Production shares matter for the overall fault rate."
-explain: "Overall probability is a weighted average of conditional rates."
+prompt: "Knowing each production line's share of total output is essential for finding the overall fault rate."
+explain: "The overall fault probability is a weighted average of the conditional rates using production shares as weights; a plain average works only under a 50/50 split."
 ```
 
 :::reveal
-Overall probability is a weighted average of conditional rates.
+An unweighted midpoint works only if both lines make the exact same number of units. If line $A$ supplies $99\%$ of output, the overall fault rate must sit right next to $2\%$, nowhere near $5\%$. The law of total probability turns that weighting logic into an exact identity.
 :::
 :::
 
 ## Intuition and exploration
 
-:::intuition
-x is the share of line A with 2% faults; line B has 8%. Explore the overall rate as the share varies.
+:::intuition[Intuition]
+Picture event $A$ as a region inside the sample space, while a :term[partition]{id=partition} slices the space into non-overlapping provinces. To measure the total probability of $A$, add the slice of $A$ falling inside each province. In the interactive plot below, slide $w$ (line $A$'s share) and watch the overall fault rate glide linearly from $8\%$ down to $2\%$.
 :::
 
 :::stage
 ```widget plot
 id: "st2-l05-s1"
-caption: "x is the share of line A with 2% faults; line B has 8%. Explore the overall rate as the share varies."
-alt: "x is the share of line A with 2% faults; line B has 8%. Explore the overall rate as the share varies."
+fns: [{"label": "overall fault rate P(F)"}]
+caption: "Slide line $A$'s production share $w$ from $0$ to $1$: the overall fault rate moves linearly between $0.08$ and $0.02$, passing through $0.038$ at $w = 0.7$."
+alt: "Downward-sloping line y = 0.02*x + 0.08*(1-x) from (0, 0.08) to (1, 0.02) with a movable point tracking line A's share w."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-Events $B_1,\ldots,B_k$ form a partition when pairwise disjoint and their union is the sample space. For positive-probability parts:
+:::definition[:term[Partition]{id=partition} and the :term[law of total probability]{id=total-probability}]
+Events $B_1, B_2, \ldots, B_k$ form a **partition** of $\Omega$ when:
+1. **Pairwise disjoint:** $B_i \cap B_j = \emptyset$ for all $i \ne j$;
+2. **Exhaustive:** $\bigcup_{i=1}^{k} B_i = \Omega$.
 
-$$P(A)=\sum_{i=1}^{k}P(A\mid B_i)P(B_i).$$
+For any event $A$ (with positive-probability parts):
 
-A zero-probability part contributes zero joint probability and its conditional ratio is undefined. Proof: split A into disjoint pieces $A\cap B_i$, sum their probabilities and substitute the conditional product rule. Weights are nonnegative and sum to one, so the overall rate lies between the smallest and largest conditional rates.
+$$P(A) = \sum_{i=1}^{k} P(A \cap B_i) = \sum_{i=1}^{k} P(A \mid B_i)\,P(B_i).$$
+
+Each $P(B_i)$ acts as the weight of part $i$, multiplying its :term[conditional probability]{id=conditional-probability} $P(A \mid B_i)$. Because the weights are nonnegative and sum to $1$, $P(A)$ is a **weighted average** and is always trapped between the smallest and largest conditional rates.
 :::
 
-## Worked example
+```derive
+id: "st2-l05-d1"
+steps:
+  - tex: "A = A \\cap \\Omega = A \\cap \\left(\\bigcup_{i=1}^{k} B_i\\right) = \\bigcup_{i=1}^{k} (A \\cap B_i)"
+    note: "Decompose A into disjoint slices across the partition"
+  - tex: "P(A) = \\sum_{i=1}^{k} P(A \\cap B_i)"
+    note: "Apply finite additivity to the pairwise disjoint slices A ∩ B_i"
+  - tex: "P(A) = \\hl{\\sum_{i=1}^{k} P(A \\mid B_i)\\,P(B_i)}"
+    note: "Substitute the multiplication rule for each part with P(B_i) > 0"
+```
 
-::::example
-Line A makes 70% of parts at a 2% fault rate and B makes 30% at an 8% fault rate.
-
-:::solution
-1. Weights are 0.7 and 0.3.
-2. Joint A and fault is $0.7(0.02)=0.014$; B gives $0.3(0.08)=0.024$.
-3. Sum 0.038, or 3.8%.
+::::depth
+:::level[Intuitive]
+On a **probability tree**, multiply along each root-to-leaf path to get the joint probability of that leaf, then add all leaves where event $A$ occurs to get $P(A)$.
+:::
+:::level[Rigorous]
+The identity extends to countable partitions $B_1, B_2, \ldots$ by countable additivity. If some part has $P(B_j) = 0$, then $P(A \cap B_j) = 0$; although $P(A \mid B_j)$ is undefined, that term contributes zero to $\sum P(A \cap B_i)$, so you simply sum the conditional terms over parts with $P(B_i) > 0$.
 :::
 ::::
 
+## Worked example
+
+::::example[Computing overall fault probability with a probability tree]
+Line $A$ produces $70\%$ of parts at a $2\%$ fault rate, while line $B$ produces the remaining $30\%$ at an $8\%$ fault rate. Find the probability $P(F)$ that a randomly drawn part is faulty.
+
+:::solution
+1. **Verify the partition:** every part comes from exactly one line, so $\{A, B\}$ partitions the output with weights $P(A) = 0.70$ and $P(B) = 0.30$ (summing to $1$).
+2. **Compute each faulty leaf:**
+   - From line $A$: $P(F \cap A) = P(F \mid A)\,P(A) = 0.02 \times 0.70 = 0.014$.
+   - From line $B$: $P(F \cap B) = P(F \mid B)\,P(B) = 0.08 \times 0.30 = 0.024$.
+3. **Add the faulty leaves:**
+   $$P(F) = 0.014 + 0.024 = 0.038 = 3.8\%.$$
+   As expected, $3.8\%$ sits between $2\%$ and $8\%$, pulled closer to $2\%$ by line $A$'s larger share.
+:::
+::::
+
+```diagram
+id: "st2-l05-g1"
+caption: "Probability tree for the two production lines: multiply along each path for joint leaf probabilities, then sum the two fault leaves ($0.014 + 0.024 = 0.038$) to get $P(F)$."
+alt: "Two-stage probability tree from root Omega to line A (0.70) and line B (0.30), branching to four fault and healthy leaves with joint probabilities 0.014, 0.686, 0.024, and 0.276."
+items:
+  - {}
+  - {}
+  - {}
+  - {}
+  - {}
+  - {}
+  - { label: "Ω" }
+  - { label: "A" }
+  - { label: "B" }
+  - { label: "F" }
+  - { label: "OK" }
+  - { label: "F" }
+  - { label: "OK" }
+  - { text: "0.70" }
+  - { text: "0.30" }
+  - { text: "0.02" }
+  - { text: "0.98" }
+  - { text: "0.08" }
+  - { text: "0.92" }
+  - { text: "Fault: 0.014" }
+  - { text: "OK: 0.686" }
+  - { text: "Fault: 0.024" }
+  - { text: "OK: 0.276" }
+```
+
 ## Pitfall
 
-:::pitfall
-If groups overlap or omit some of the population, the sum is not valid without adjustment.
+:::pitfall[Applying total probability to overlapping or incomplete groups]
+If groups overlap (for example, a unit can be inspected by both teams) or leave part of the population uncovered ($\sum P(B_i) \ne 1$), they do not form a partition and $\sum P(A \mid B_i)P(B_i)$ is invalid. Always verify mutual exclusivity and check that the weights sum to $1$ before adding terms.
 :::
 
 ## Check
 
 ```quiz
 id: "st2-l05-q1"
-prompt: "If line shares are equal, overall fault probability in the example?"
-explain: "$0.5(0.02)+0.5(0.08)=0.05$."
+prompt: "In the two-line example ($2\\%$ faults on line $A$, $8\\%$ on line $B$), what is the overall fault probability if both lines have equal $0.5$ shares?"
+explain: "Equal weights give $P(F) = 0.5(0.02) + 0.5(0.08) = 0.01 + 0.04 = 0.05$."
 ```
 
 ```quiz
 id: "st2-l05-q2"
-prompt: "Which condition is required for a partition?"
-choices: ["Exhaustive and nonoverlapping","Equal probabilities for all parts","Independence of all parts"]
-explain: "Each outcome belongs to exactly one part."
+prompt: "Which requirement must a collection of events satisfy to form a partition of the sample space?"
+choices: ["Exhaustive coverage with pairwise disjoint parts", "Equal probabilities for every part", "Mutual independence across all parts"]
+explain: "A partition places every outcome of the sample space into exactly one part—disjoint and exhaustive—regardless of whether part probabilities are equal."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing an overall error probability across unequal groups]
 ```quiz
 id: "st2-l05-q3"
-prompt: "Two groups have shares 0.25, 0.75 and error rates 0.4, 0.08. Overall error probability?"
-explain: "$0.25(0.4)+0.75(0.08)=0.16$."
+prompt: "A population splits into two disjoint, exhaustive groups with shares $0.25$ and $0.75$ and error rates $0.40$ and $0.08$. What is the overall error probability?"
+explain: "Weighted contributions are $0.25(0.40) = 0.10$ and $0.75(0.08) = 0.06$, summing to $0.16$."
 ```
 
 :::hint
-Multiply each rate by its group share.
+Multiply each group's error rate by its population share to get its joint contribution.
 :::
 :::hint
-Sum the joint contributions.
+Add the two joint contributions and verify the result sits between $0.08$ and $0.40$.
 :::
 :::solution
-1. First group 0.10.
-2. Second group 0.06.
-3. Sum 0.16.
+1. First group's joint contribution: $0.25 \times 0.40 = 0.10$.
+2. Second group's joint contribution: $0.75 \times 0.08 = 0.06$.
+3. Sum the disjoint contributions to get $0.10 + 0.06 = 0.16$ ($16\%$).
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **What is a partition?** Disjoint parts exhausting the space.
-- **Why do weights matter?** Group shares can differ.
-- **Where is the overall rate?** Between minimum and maximum conditional rates.
+- A partition divides $\Omega$ into pairwise disjoint, exhaustive parts whose probabilities act as nonnegative weights summing to $1$.
+- The law of total probability expresses marginal probability $P(A)$ as the weighted average of conditional probabilities $P(A \mid B_i)$.
+- Overall probability always lies between the minimum and maximum conditional rates, and equals the sum of matching leaves on a probability tree.
 :::
 
 ```cards
-- {"id":"st2-l05-c1","q":"What is a partition?","a":"Disjoint parts exhausting the space."}
-- {"id":"st2-l05-c2","q":"Why do weights matter?","a":"Group shares can differ."}
-- {"id":"st2-l05-c3","q":"Where is the overall rate?","a":"Between minimum and maximum conditional rates."}
+- id: "st2-l05-c1"
+  q: "Why must $P(A)$ always fall between the smallest and largest conditional probabilities $P(A \\mid B_i)$?"
+  a: "Because $P(A)$ is a weighted average of the conditional probabilities using nonnegative weights $P(B_i)$ that sum to $1$."
+- id: "st2-l05-c2"
+  q: "Events $B_1, \\ldots, B_k$ form a partition when they are {{pairwise disjoint}} and their union equals the entire sample space."
+- id: "st2-l05-c3"
+  q: "If $60\\%$ of users run the new version ($1\\%$ error rate) and $40\\%$ run the old version ($5\\%$ error rate), what is the overall error rate?"
+  a: "$0.60(0.01) + 0.40(0.05) = 0.006 + 0.020 = 0.026$ ($2.6\\%$)."
 ```
 
 @@@ lesson
@@ -1323,76 +1676,174 @@ requires: ["total-probability"]
 @@@
 @@@ fa
 title: "قاعده بیز و نرخ پایه"
-summary: "احتمال پیشین، درست‌نمایی رویداد و پسین را جدا کن. اثر نرخ پایه بر اعتبار هشدار را محاسبه کن."
-objectives: ["احتمال پیشین، درست‌نمایی رویداد و پسین را جدا کن.","اثر نرخ پایه بر اعتبار هشدار را محاسبه کن."]
+summary: "احتمال پیشین، درست‌نمایی شواهد و احتمال پسین را جدا کن، قاعدهٔ بیز را اثبات و شبیه‌سازی کن و اثر شگفت‌انگیز نرخ پایه را بر اعتبار هشدار بسنج."
+objectives:
+  - "قاعدهٔ بیز را از تعریف احتمال شرطی و قانون احتمال کل گام‌به‌گام استنتاج کنی."
+  - "تفاوت نرخ پایه (پیشین)، حساسیت، نرخ هشدار کاذب و احتمال پسین را دقیق بیان کنی."
+  - "احتمال پسین را با روش فراوانی‌های طبیعی و شبیه‌سازی مونت‌کارلو در پایتون راستی‌آزمایی کنی."
 @@@
 ## پیش‌بینی
 
-یک آشکارساز ۹۰٪ خرابی‌ها را پیدا می‌کند. اگر خرابی بسیار نادر باشد، آیا ۹۰٪ هشدارها واقعاً خرابی‌اند؟
+آشکارسازی $90\%$ قطعات خراب را درست شناسایی می‌کند ($P(A \mid F) = 0.90$). حالا فرض کن خرابی در خط تولید بسیار نادر باشد (مثلاً فقط $1\%$ قطعات واقعاً خراب باشند) و آشکارساز روی $5\%$ قطعات سالم هم به‌اشتباه زنگ بزند. اگر همین الان چراغ هشدار روشن شد، آیا $90\%$ احتمال دارد که قطعه واقعاً خراب باشد؟
 
-:::predict
+:::predict[آیا حساسیت $90\%$ به معنای $90\%$ اعتبار هشدار است؟]
 ```quiz
 id: "st2-l06-p1"
 type: "tf"
 answer: false
 tags: ["bayes-rule"]
-prompt: "P(هشدار|خرابی)=0.9 الزاماً یعنی P(خرابی|هشدار)=0.9."
-explain: "پسین به نرخ پایه و نرخ هشدار کاذب نیز وابسته است."
+prompt: "اگر حساسیت آشکارساز $P(A \\mid F) = 0.9$ باشد، الزاماً احتمال خرابی پس از هشدار یعنی $P(F \\mid A)$ نیز برابر $0.9$ است."
+explain: "حساسیت فقط یکی از سه عدد لازم است؛ احتمال پسین $P(F \\mid A)$ به شدت به نرخ پایهٔ خرابی $P(F)$ و نرخ هشدار کاذب $P(A \\mid F^c)$ وابسته است."
 ```
 
 :::reveal
-پسین به نرخ پایه و نرخ هشدار کاذب نیز وابسته است.
+غافل‌گیری معروفِ :term[نرخ پایه]{id=base-rate} دقیقاً همین‌جاست! وقتی پدیدهٔ هدف بسیار نادر است، گروهِ سالم‌ها آن‌قدر بزرگ است که حتی یک نرخ خطای کوچکِ $5\%$ روی آن، سیلِ هشدارهای کاذب تولید می‌کند و تعداد هشدارهای واقعی را زیر سایه می‌برد. برای برگرداندنِ جهت شرط، به :term[قاعدهٔ بیز]{id=bayes-rule} نیاز داریم.
 :::
 :::
 
-## شهود و بررسی تعاملی
+## شهود و مفهوم
 
-:::intuition
-x نرخ پایه خرابی، حساسیت ۰٫۹ و نرخ هشدار کاذب ۰٫۰۵ است. تغییر نرخ پایه را روی احتمال خرابی پس از هشدار ببین.
+:::intuition[شهود]
+نمودار تعاملی زیر :term[احتمال پسین]{id=posterior-probability} خرابی پس از هشدار را برحسب نرخ پایهٔ $x = P(F)$ نشان می‌دهد. دو اسلایدر حساسیت (`sens`) و نرخ هشدار کاذب (`fpr`) را تغییر بده و ببین در نرخ پایهٔ کوچکِ $x = 0.01$ (نقطهٔ علامت‌گذاری‌شده)، پایین آوردنِ نرخ هشدار کاذب چقدر بیش از بالا بردنِ حساسیت، اعتبار هشدار را نجات می‌دهد!
 :::
 
 :::stage
 ```widget plot
 id: "st2-l06-s1"
-fns: ["0.9*x/(0.9*x+0.05*(1-x))"]
-x: [0,0.2]
-y: [0,1]
-caption: "x نرخ پایه خرابی، حساسیت ۰٫۹ و نرخ هشدار کاذب ۰٫۰۵ است. تغییر نرخ پایه را روی احتمال خرابی پس از هشدار ببین."
-alt: "x نرخ پایه خرابی، حساسیت ۰٫۹ و نرخ هشدار کاذب ۰٫۰۵ است. تغییر نرخ پایه را روی احتمال خرابی پس از هشدار ببین."
+fns: [{"f": "sens*x/(sens*x+fpr*(1-x))", "label": "احتمال پسین P(F|A)"}]
+params: { sens: [0.5, 0.99, 0.01, 0.9], fpr: [0.01, 0.2, 0.01, 0.05] }
+x: [0, 0.2]
+y: [0, 1]
+points: [[0.01, "sens*0.01/(sens*0.01+fpr*0.99)", "1%"]]
+caption: "محور افقی نرخ پایه $x = P(F)$ است. اسلایدر حساسیت (`sens`) و نرخ هشدار کاذب (`fpr`) را عوض کن تا ببینی نقطهٔ $x = 1\\%$ چگونه بالا و پایین می‌رود."
+alt: "منحنی مقعر صعودی احتمال پسین بیز برحسب نرخ پایه از ۰ تا ۰٫۲ با دو اسلایدر حساسیت و نرخ هشدار کاذب و نقطه مشخص‌شده در نرخ پایه ۱ درصد."
 ```
-
 :::
+
+ماشین‌حساب زندهٔ بیز را همین‌جا امتحان کن: اگر نرخ پایه $P(H) =$ :num[0.01]{#br min=0.01 max=0.50 step=0.01}، حساسیت $P(E \mid H) =$ :num[0.90]{#tp min=0.50 max=0.99 step=0.01} و نرخ هشدار کاذب $P(E \mid H^c) =$ :num[0.05]{#fp min=0.01 max=0.20 step=0.01} باشد، آنگاه احتمال کل شواهد $P(E) =$ :out{e="br*tp + (1-br)*fp" digits=4} و احتمال پسین $P(H \mid E) =$ :out{e="(br*tp)/(br*tp + (1-br)*fp)" digits=4} می‌شود.
 
 ## تعریف و روش
 
-:::definition
-از تعریف شرطی، اگر $P(E)>0$ و $P(H)>0$:
+:::definition[:term[قاعدهٔ بیز]{id=bayes-rule}، :term[نرخ پایه]{id=base-rate} و :term[احتمال پسین]{id=posterior-probability}]
+برای فرض $H$ و شواهد $E$ با $P(E) > 0$ و $P(H) > 0$:
 
-$$P(H\mid E)=\frac{P(E\mid H)P(H)}{P(E)}.$$
+$$P(H \mid E) = \frac{P(E \mid H)\,P(H)}{P(E)}.$$
 
-برای حالت دودویی با $0<P(H)<1$:
+در حالت دودویی ($0 < P(H) < 1$)، با باز کردن مخرج از طریق قانون احتمال کل داریم:
 
-$$P(H\mid E)=\frac{P(E\mid H)P(H)}{P(E\mid H)P(H)+P(E\mid H^c)P(H^c)}.$$
+$$P(H \mid E) = \frac{P(E \mid H)\,P(H)}{P(E \mid H)\,P(H) + P(E \mid H^c)\,P(H^c)}.$$
 
-$P(H)$ احتمال پیشین (نرخ پایه)، $P(E\mid H)$ احتمال شواهد تحت فرض و $P(H\mid E)$ احتمال پسین است. مخرج با قانون احتمال کل محاسبه می‌شود. در مدل ثابت، شواهدی که تحت H محتمل‌تر از متمم آن است، احتمال H را افزایش می‌دهد. این حساب فقط به اندازهٔ فرض‌های مدل و نرخ‌های ورودی معتبر است.
+نام سه جزءِ کلیدی را همیشه دقیق جدا کن:
+- **$P(H)$ — احتمال پیشین یا نرخ پایه (:en[prior / base rate]):** باور یا شیوع فرض پیش از دیدن شواهد $E$.
+- **$P(E \mid H)$ — درست‌نمایی شواهد (:en[likelihood]):** احتمال مشاهدهٔ شواهد $E$ اگر فرض $H$ درست باشد (در آشکارسازها همان حساسیت).
+- **$P(H \mid E)$ — احتمال پسین (:en[posterior]):** احتمال به‌روزشدهٔ فرض $H$ *پس از* مشاهدهٔ شواهد $E$.
 :::
 
-## مثال حل‌شده
+```derive
+id: "st2-l06-d1"
+steps:
+  - tex: "P(H \\mid E)\\,P(E) = P(H \\cap E) = P(E \\mid H)\\,P(H)"
+    note: "نوشتن احتمال مشترک به دو روش متقارن از قاعدهٔ ضرب"
+  - tex: "P(H \\mid E) = \\frac{P(E \\mid H)\\,P(H)}{P(E)}"
+    note: "تقسیم دو طرف بر P(E) > 0 برای به‌دست آوردن شکل پایهٔ قاعدهٔ بیز"
+  - tex: "P(H \\mid E) = \\hl{\\frac{P(E \\mid H)\\,P(H)}{P(E \\mid H)\\,P(H) + P(E \\mid H^c)\\,P(H^c)}}"
+    note: "باز کردن مخرج با قانون احتمال کل روی افراز {H, H^c}"
+```
 
-::::example
-در ۱۰٬۰۰۰ قطعه فرضی، خرابی ۱٪، حساسیت ۹۰٪ و نرخ هشدار کاذب ۵٪ است. احتمال خرابی در بین هشدارها چیست؟
-
-:::solution
-1. ۱۰۰ قطعه خراب و ۹٬۹۰۰ سالم؛ تعدادهای مورد انتظار را حساب می‌کنیم.
-2. ۹۰ هشدار واقعی و ۴۹۵ هشدار کاذب مورد انتظار؛ جمع ۵۸۵.
-3. پسین $90/585=2/13\approx0.153846$ یعنی حدود ۱۵٫۴٪.
+::::depth
+:::level[شهودی]
+در مدل ثابت، شواهد $E$ دقیقاً زمانی احتمال $H$ را **افزایش** می‌دهد که تحت $H$ محتمل‌تر از تحت $H^c$ باشد (یعنی $P(E \mid H) > P(E \mid H^c)$). در غیر این صورت، شواهد هیچ وزنی به سود $H$ اضافه نمی‌کند و حتی ممکن است به ضررش باشد.
+:::
+:::level[دقیق]
+شکلِ «نسبت شانس» (:en[odds form]) قاعدهٔ بیز مکانیزم به‌روزرسانی را بسیار شفاف می‌کند:
+$$\frac{P(H \mid E)}{P(H^c \mid E)} = \frac{P(H)}{P(H^c)} \times \frac{P(E \mid H)}{P(E \mid H^c)}.$$
+به عبارت دیگر، **شانس پسین = شانس پیشین × عامل بیز** (:en[Bayes factor]). در مثال $1\%$ ما، شانس پیشین $1 : 99$ و عامل بیز $\dfrac{0.90}{0.05} = 18$ است؛ پس شانس پسین $18 : 99 = 2 : 11$ می‌شود که دقیقاً معادل احتمال پسین $\dfrac{2}{2 + 11} = \dfrac{2}{13} \approx 15.4\%$ است!
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[محاسبهٔ احتمال پسین با روش فراوانی‌های طبیعی روی $10\,000$ قطعه]
+در یک خط تولید فرضی، شیوع خرابی $1\%$، حساسیت آشکارساز $90\%$ و نرخ هشدار کاذب روی قطعات سالم $5\%$ است. اگر چراغ هشدار روشن شود، احتمال خرابی واقعی قطعه چقدر است؟
+
+:::solution
+1. **تجسم روی $10\,000$ قطعهٔ فرضی:** از $10\,000$ قطعه، به‌طور مورد انتظار $100$ قطعه خراب ($1\%$) و $9\,900$ قطعه سالم ($99\%$) هستند.
+2. **شمارش هشدارهای واقعی و کاذب:**
+   - از $100$ قطعهٔ خراب، $90\%$ یعنی $90$ قطعه هشدار واقعی ایجاد می‌کنند ($10$ قطعه جا می‌مانند).
+   - از $9\,900$ قطعهٔ سالم، $5\%$ یعنی $495$ قطعه هشدار کاذب تولید می‌کنند ($9\,405$ قطعه بی‌هشدار می‌مانند).
+   - مجموع کل هشدارها برابر $90 + 495 = 585$ است.
+3. **نسبت پسین:** از میان $585$ هشدار، تنها $90$ مورد واقعاً خراب‌اند:
+   $$P(F \mid A) = \frac{90}{585} = \frac{2}{13} \approx 0.1538 \approx 15.4\%.$$
+   بنابراین بیش از $84\%$ هشدارها در این نرخ پایه کاذب هستند!
+:::
+::::
+
+```diagram
+id: "st2-l06-g1"
+view: [-0.4, 10.6, -0.7, 5.9]
+items:
+  - { polygon: [[0, 0.5], [1.0, 0.5], [1.0, 5.0], [0, 5.0]], fill: 3, opacity: 0.45 }
+  - { polygon: [[0, 0], [1.0, 0], [1.0, 0.5], [0, 0.5]], fill: 1, opacity: 0.15 }
+  - { polygon: [[1.0, 3.7], [10.0, 3.7], [10.0, 5.0], [1.0, 5.0]], fill: 2, opacity: 0.35 }
+  - { polygon: [[1.0, 0], [10.0, 0], [10.0, 3.7], [1.0, 3.7]], fill: 1, opacity: 0.08 }
+  - { segment: [[1.0, 0], [1.0, 5.0]], color: 1 }
+  - { segment: [[0, 0.5], [1.0, 0.5]], color: 3 }
+  - { segment: [[1.0, 3.7], [10.0, 3.7]], color: 2 }
+  - { text: "خراب: ۱۰۰", at: [0.5, 5.45] }
+  - { text: "سالم: ۹۹۰۰", at: [5.5, 5.45] }
+  - { text: "۹۰", at: [0.5, 2.75] }
+  - { text: "هشدار کاذب: ۴۹۵", at: [5.5, 4.35] }
+  - { text: "سالم بدون هشدار: ۹۴۰۵", at: [5.5, 1.85] }
+caption: "نمودار طرح‌وارهٔ $10\\,000$ قطعه: حتی یک نوار باریکِ $5\\%$ از جمعیت عظیم سالم‌ها ($495$ هشدار کاذب) بیش از پنج برابر هشدارهای واقعیِ ستون باریک خراب‌ها ($90$) است."
+alt: "مستطیل افرازشده به چهار ناحیه برای ۱۰٬۰۰۰ قطعه: ستون باریک خراب‌ها با ۹۰ هشدار واقعی و ۱۰ مورد جاافتاده، و ستون پهن سالم‌ها با ۴۹۵ هشدار کاذب و ۹۴۰۵ مورد بدون هشدار."
+```
+
+برای راستی‌آزمایی مستقلِ محاسبهٔ دستی، شبیه‌سازی مونت‌کارلوی زیر را روی $100\,000$ قطعه اجرا کن و نتیجهٔ تجربی را با فرمول دقیق بیز مقایسه کن:
+
+```pylab
+id: "st2-l06-py1"
+title: "شبیه‌سازی مونت‌کارلو برای راستی‌آزمایی قاعدهٔ بیز"
+caption: "تولید ۱۰۰٬۰۰۰ قطعهٔ تصادفی با نرخ پایه ۱٪، مقایسهٔ احتمال پسین شبیه‌سازی‌شده با فرمول دقیق بیز، و نمایش اثر افزایش نرخ پایه."
+timeout: 5
+code: |
+  import random
+
+  def bayes_exact(prior, sens, fpr):
+      tp = prior * sens
+      fp = (1 - prior) * fpr
+      return tp / (tp + fp)
+
+  rng = random.Random(42)
+  n, prior, sens, fpr = 100_000, 0.01, 0.90, 0.05
+  true_alerts = false_alerts = 0
+  for _ in range(n):
+      faulty = rng.random() < prior
+      if faulty:
+          if rng.random() < sens:
+              true_alerts += 1
+      else:
+          if rng.random() < fpr:
+              false_alerts += 1
+
+  alerts = true_alerts + false_alerts
+  sim_post = true_alerts / alerts
+  exact_post = bayes_exact(prior, sens, fpr)
+  print(f"n={n}, alerts={alerts}, true={true_alerts}, false={false_alerts}")
+  print(f"simulated P(fault|alert)={sim_post:.4f}, exact={exact_post:.4f}")
+  for p in (0.01, 0.05, 0.20):
+      print(f"prior={p:.2f} -> exact posterior={bayes_exact(p, sens, fpr):.4f}")
+output: |
+  n=100000, alerts=5760, true=865, false=4895
+  simulated P(fault|alert)=0.1502, exact=0.1538
+  prior=0.01 -> exact posterior=0.1538
+  prior=0.05 -> exact posterior=0.4865
+  prior=0.20 -> exact posterior=0.8182
+```
+
 ## دام رایج
 
-:::pitfall
-تعدادهای بالا امید مدل‌اند، نه دادهٔ آزمایش واقعی. دقت کلی نیز در مسائل نامتوازن کافی نیست؛ نرخ پایه و نرخ خطای شرطی باید روی جامعه هدف اعتبارسنجی شوند.
+:::pitfall[غفلت از نرخ پایه و اتکای کور به «دقت کلی» در مسائل نامتوازن]
+اعداد $90$ و $495$ در مثال بالا امیدِ مدل هستند نه گزارش یک کارخانهٔ واقعی، و خروجی بیز تنها به اندازهٔ اعتبار نرخ پایه و نرخ خطای ورودی در جامعهٔ هدف معتبر است. همچنین در مسائل نامتوازن (خرابی $1\%$)، مدلی که همیشه بگوید «سالم» دقت کلی $99\%$ می‌گیرد ولی هیچ خرابی را نمی‌گیرد! همیشه حساسیت، نرخ هشدار کاذب و نرخ پایه را کنار هم بررسی کن.
 :::
 
 ## سنجش
@@ -1403,8 +1854,8 @@ type: "numeric"
 answer: 0.26
 tol: 0.000001
 tags: ["bayes-rule"]
-prompt: "با نرخ پایه ۰٫۱، حساسیت ۰٫۸ و هشدار کاذب ۰٫۲، احتمال هشدار؟"
-explain: "$0.1(0.8)+0.9(0.2)=0.26$."
+prompt: "اگر نرخ پایهٔ خرابی $0.1$، حساسیت آشکارساز $0.8$ و نرخ هشدار کاذب $0.2$ باشد، احتمال کل روشن شدن هشدار یعنی $P(A)$ چقدر است؟"
+explain: "از قانون احتمال کل (مخرج بیز) داریم $P(A) = 0.1(0.8) + 0.9(0.2) = 0.08 + 0.18 = 0.26$."
 ```
 
 ```quiz
@@ -1412,167 +1863,275 @@ id: "st2-l06-q2"
 type: "mcq"
 answer: 0
 tags: ["bayes-rule"]
-prompt: "در مثال ۱٪، احتمال خرابی پس از هشدار تقریباً چقدر است؟"
-choices: ["۱۵٫۴٪","۹۰٪","۹۵٪"]
-explain: "$90/585\\approx15.4\\%$."
+prompt: "در مثال نرخ پایهٔ $1\\%$ (حساسیت $90\\%$ و هشدار کاذب $5\\%$)، احتمال خرابیِ واقعی پس از روشن شدن هشدار تقریباً چقدر بود؟"
+choices: ["$15.4\\%$", "$90\\%$", "$95\\%$"]
+explain: "از میان $585$ هشدار مورد انتظار، تنها $90$ مورد واقعاً خراب‌اند: $\\dfrac{90}{585} = \\dfrac{2}{13} \\approx 15.4\\%$."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ احتمال پسین در نرخ پایهٔ ۲۰٪]
 ```quiz
 id: "st2-l06-q3"
 type: "numeric"
 answer: 0.5
 tol: 0.000001
 tags: ["bayes-rule"]
-prompt: "نرخ پایه ۰٫۲، حساسیت ۰٫۸ و هشدار کاذب ۰٫۲. احتمال پسین خرابی با هشدار را به صورت اعشاری بنویس."
-explain: "$0.16/(0.16+0.16)=0.5$."
+prompt: "در یک سامانه، نرخ پایهٔ خرابی $0.2$، حساسیت آشکارساز $0.8$ و نرخ هشدار کاذب $0.2$ است. احتمال پسین خرابی پس از مشاهدهٔ هشدار را به‌صورت عدد اعشاری بنویس."
+explain: "سهم هشدار واقعی $0.2(0.8) = 0.16$ و سهم هشدار کاذب $0.8(0.2) = 0.16$ است؛ پس $P(F \\mid A) = \\dfrac{0.16}{0.16 + 0.16} = 0.5$."
 ```
 
 :::hint
-دو سهم هشدار واقعی و کاذب را جدا حساب کن.
+ابتدا دو سهم مخرج یعنی سهم هشدار واقعی $P(A \mid F)P(F)$ و سهم هشدار کاذب $P(A \mid F^c)P(F^c)$ را جداگانه حساب کن.
 :::
 :::hint
-سهم واقعی را بر کل هشدارها تقسیم کن.
+سهم هشدار واقعی را در صورت و مجموع هر دو سهم (کل هشدارها) را در مخرج بگذار.
 :::
 :::solution
-1. هشدار واقعی $0.2(0.8)=0.16$.
-2. هشدار کاذب $0.8(0.2)=0.16$.
-3. پسین ۰٫۱۶/۰٫۳۲=۰٫۵.
+1. سهم هشدار واقعی: $P(A \cap F) = 0.2 \times 0.8 = 0.16$.
+2. سهم هشدار کاذب: $P(A \cap F^c) = 0.8 \times 0.2 = 0.16$.
+3. احتمال پسین: $P(F \mid A) = \dfrac{0.16}{0.16 + 0.16} = \dfrac{0.16}{0.32} = 0.5$.
 :::
 ::::
 
 ## جمع‌بندی
 
+```conceptmap
+nodes:
+  - { id: omega, label: "فضای نمونه و پیشامد" }
+  - { id: count, label: "شمارش و ترکیبیات" }
+  - { id: cond, label: "احتمال شرطی و قاعدهٔ ضرب" }
+  - { id: indep, label: "استقلال در برابر ناسازگاری" }
+  - { id: total, label: "افراز و قانون احتمال کل" }
+  - { id: bayes, label: "قاعدهٔ بیز و نرخ پایه" }
+edges:
+  - [omega, count]
+  - [omega, cond]
+  - [cond, indep]
+  - [cond, total]
+  - [total, bayes]
+  - [cond, bayes]
+```
+
 :::summary
-- **نرخ پایه چیست؟** احتمال پیشین پیشامد هدف.
-- **مخرج بیز چیست؟** احتمال کل شواهد.
-- **حساسیت بالا اعتبار هشدار را تضمین می‌کند؟** خیر؛ نرخ پایه و هشدار کاذب نیز مهم‌اند.
+- قاعدهٔ بیز جهت شرط را معکوس می‌کند و احتمال پیشین (نرخ پایه) را با درست‌نمایی شواهد به احتمال پسین تبدیل می‌کند.
+- مخرج قاعدهٔ بیز دقیقاً احتمال کل شواهد $P(E)$ است که از قانون احتمال کل روی افراز فرض‌ها به‌دست می‌آید.
+- در پدیده‌های نادر، حتی آشکارساز با حساسیت بالا می‌تواند درصد زیادی هشدار کاذب تولید کند مگر آنکه نرخ هشدار کاذب بسیار کوچک باشد.
 :::
 
 ```cards
-- {"id":"st2-l06-c1","kind":"why","q":"نرخ پایه چیست؟","a":"احتمال پیشین پیشامد هدف."}
-- {"id":"st2-l06-c2","kind":"apply","q":"مخرج بیز چیست؟","a":"احتمال کل شواهد."}
-- {"id":"st2-l06-c3","kind":"apply","q":"حساسیت بالا اعتبار هشدار را تضمین می‌کند؟","a":"خیر؛ نرخ پایه و هشدار کاذب نیز مهم‌اند."}
+- id: "st2-l06-c1"
+  kind: "why"
+  q: "چرا در یک تست با حساسیت $90\\%$ و نرخ هشدار کاذب $5\\%$، ممکن است بیشتر هشدارها کاذب باشند؟"
+  a: "وقتی نرخ پایه بسیار کوچک باشد (مثلاً $1\\%$)، جمعیت سالم‌ها آن‌قدر بزرگ است که $5\\%$ هشدار کاذبِ آن از $90\\%$ هشدار واقعیِ گروه کوچک خراب‌ها بیشتر می‌شود."
+- id: "st2-l06-c2"
+  kind: "cloze"
+  q: "در قاعدهٔ بیز، نسبت $P(H \\mid E) = \\dfrac{P(E \\mid H)\\,P(H)}{P(E)}$ در مخرج خود {{احتمال کل شواهد}} را دارد."
+- id: "st2-l06-c3"
+  kind: "apply"
+  q: "اگر شانس پیشین فرض $H$ برابر $1 : 9$ و عامل بیز $\\dfrac{P(E \\mid H)}{P(E \\mid H^c)} = 9$ باشد، احتمال پسین $P(H \\mid E)$ چقدر می‌شود؟"
+  a: "شانس پسین برابر $(1/9) \\times 9 = 1 : 1$ می‌شود، یعنی احتمال پسین دقیقاً $0.5$ است."
 ```
 
 @@@ en
 title: "Bayes rule and base rates"
-summary: "Distinguish prior, event likelihood and posterior. Calculate how base rate affects alert reliability."
-objectives: ["Distinguish prior, event likelihood and posterior.","Calculate how base rate affects alert reliability."]
+summary: "Separate prior, likelihood, and posterior, derive and simulate Bayes' rule, and measure how base rates govern alert reliability."
+objectives:
+  - "Derive Bayes' rule step by step from conditional probability and the law of total probability."
+  - "Distinguish prior (base rate), sensitivity, false-alert rate, and posterior probability."
+  - "Verify posterior calculations with natural frequencies and a Monte Carlo Python simulation."
 @@@
 ## Predict
 
-A detector catches 90% of faults. If faults are rare, are 90% of alerts genuine faults?
+A fault detector catches $90\%$ of true faults ($P(A \mid F) = 0.90$). Now suppose faults are rare—only $1\%$ of parts are actually faulty—and the detector raises a false alert on $5\%$ of healthy parts. When the warning light flashes, is there a $90\%$ chance the part is genuinely faulty?
 
-:::predict
+:::predict[Does 90% sensitivity imply 90% alert reliability?]
 ```quiz
 id: "st2-l06-p1"
-prompt: "P(alert|fault)=0.9 necessarily means P(fault|alert)=0.9."
-explain: "Posterior also depends on the base rate and false-alert rate."
+prompt: "A detector sensitivity of $P(A \\mid F) = 0.9$ necessarily implies that $P(F \\mid A) = 0.9$ as well."
+explain: "Sensitivity is only one of three inputs; the posterior $P(F \\mid A)$ depends strongly on the fault base rate $P(F)$ and the false-alert rate $P(A \\mid F^c)$."
 ```
 
 :::reveal
-Posterior also depends on the base rate and false-alert rate.
+This is the classic :term[base rate]{id=base-rate} surprise. When faults are rare, the healthy pool is enormous, so even a modest $5\%$ false-alert rate generates a flood of false alarms that swamps the genuine ones. Reversing the conditioning direction requires :term[Bayes' rule]{id=bayes-rule}.
 :::
 :::
 
 ## Intuition and exploration
 
-:::intuition
-x is the fault base rate, detection probability 0.9, false-alert probability 0.05. Explore posterior fault probability after an alert.
+:::intuition[Intuition]
+The interactive curve below plots the :term[posterior probability]{id=posterior-probability} $P(F \mid A)$ against the fault base rate $x = P(F)$. Move the sliders for sensitivity (`sens`) and false-alert rate (`fpr`), watching the highlighted point at $x = 1\%$: when faults are rare, cutting the false-alert rate boosts reliability far more sharply than nudging sensitivity up.
 :::
 
 :::stage
 ```widget plot
 id: "st2-l06-s1"
-caption: "x is the fault base rate, detection probability 0.9, false-alert probability 0.05. Explore posterior fault probability after an alert."
-alt: "x is the fault base rate, detection probability 0.9, false-alert probability 0.05. Explore posterior fault probability after an alert."
+fns: [{"label": "posterior P(F|A)"}]
+caption: "The horizontal axis tracks base rate $x = P(F)$; vary sensitivity (`sens`) and false-alert rate (`fpr`) to watch the posterior at $x = 1\\%$ respond."
+alt: "Concave rising curve of Bayesian posterior probability versus base rate from 0 to 0.2 with sliders for sensitivity and false-alert rate and a marked point at 1%."
 ```
-
 :::
+
+Try the live Bayes calculator inline: with base rate $P(H) =$ :num[0.01]{#br min=0.01 max=0.50 step=0.01}, sensitivity $P(E \mid H) =$ :num[0.90]{#tp min=0.50 max=0.99 step=0.01}, and false-alert rate $P(E \mid H^c) =$ :num[0.05]{#fp min=0.01 max=0.20 step=0.01}, the total evidence probability is $P(E) =$ :out{e="br*tp + (1-br)*fp" digits=4} and the posterior probability is $P(H \mid E) =$ :out{e="(br*tp)/(br*tp + (1-br)*fp)" digits=4}.
 
 ## Definition and method
 
-:::definition
-From conditional probability, when $P(E)>0$ and $P(H)>0$:
+:::definition[:term[Bayes' rule]{id=bayes-rule}, :term[base rate]{id=base-rate}, and :term[posterior probability]{id=posterior-probability}]
+For a hypothesis $H$ and evidence $E$ with $P(E) > 0$ and $P(H) > 0$:
 
-$$P(H\mid E)=\frac{P(E\mid H)P(H)}{P(E)}.$$
+$$P(H \mid E) = \frac{P(E \mid H)\,P(H)}{P(E)}.$$
 
-For a binary model with $0<P(H)<1$:
+In a binary model ($0 < P(H) < 1$), expanding the denominator via the law of total probability yields:
 
-$$P(H\mid E)=\frac{P(E\mid H)P(H)}{P(E\mid H)P(H)+P(E\mid H^c)P(H^c)}.$$
+$$P(H \mid E) = \frac{P(E \mid H)\,P(H)}{P(E \mid H)\,P(H) + P(E \mid H^c)\,P(H^c)}.$$
 
-$P(H)$ is the prior (base rate), $P(E\mid H)$ the probability of evidence under the hypothesis, and $P(H\mid E)$ the posterior. Total probability supplies the denominator. In a fixed model, evidence more likely under H than its complement raises H's probability. The calculation is only as sound as its assumptions and input rates.
+Keep the three quantities clearly named:
+- **$P(H)$ — prior probability (base rate):** the probability of $H$ before observing $E$.
+- **$P(E \mid H)$ — likelihood of the evidence:** the probability of seeing $E$ if $H$ holds (sensitivity in screening).
+- **$P(H \mid E)$ — posterior probability:** the updated probability of $H$ *after* observing $E$.
 :::
 
-## Worked example
+```derive
+id: "st2-l06-d1"
+steps:
+  - tex: "P(H \\mid E)\\,P(E) = P(H \\cap E) = P(E \\mid H)\\,P(H)"
+    note: "Write the joint probability both ways using the multiplication rule"
+  - tex: "P(H \\mid E) = \\frac{P(E \\mid H)\\,P(H)}{P(E)}"
+    note: "Divide both sides by P(E) > 0 to isolate the posterior"
+  - tex: "P(H \\mid E) = \\hl{\\frac{P(E \\mid H)\\,P(H)}{P(E \\mid H)\\,P(H) + P(E \\mid H^c)\\,P(H^c)}}"
+    note: "Expand P(E) via total probability over the partition {H, H^c}"
+```
 
-::::example
-For 10,000 hypothetical parts, fault prevalence is 1%, detection probability 90%, false-alert probability 5%. What is fault probability among alerts?
-
-:::solution
-1. 100 faulty and 9,900 healthy; compute expected counts.
-2. Expected true alerts 90 and false alerts 495; total 585.
-3. Posterior $90/585=2/13\approx0.153846$, about 15.4%.
+::::depth
+:::level[Intuitive]
+In a fixed model, observing $E$ **raises** the probability of $H$ exactly when $E$ is more likely under $H$ than under $H^c$—that is, when $P(E \mid H) > P(E \mid H^c)$. Otherwise the evidence fails to support $H$.
+:::
+:::level[Rigorous]
+The **odds form** of Bayes' rule exposes the update mechanism in one multiplication:
+$$\frac{P(H \mid E)}{P(H^c \mid E)} = \frac{P(H)}{P(H^c)} \times \frac{P(E \mid H)}{P(E \mid H^c)}.$$
+In words, **posterior odds = prior odds × Bayes factor**. For our $1\%$ fault example, prior odds are $1 : 99$ and the Bayes factor is $\dfrac{0.90}{0.05} = 18$, producing posterior odds of $18 : 99 = 2 : 11$—which converts directly to $\dfrac{2}{2 + 11} = \dfrac{2}{13} \approx 15.4\%$.
 :::
 ::::
 
+## Worked example
+
+::::example[Natural-frequency Bayes calculation on $10\,000$ parts]
+In a hypothetical fleet of $10\,000$ parts, fault prevalence is $1\%$, detector sensitivity is $90\%$, and the false-alert rate on healthy parts is $5\%$. What is the probability that an alerted part is genuinely faulty?
+
+:::solution
+1. **Split $10\,000$ parts by base rate:** expected counts are $100$ faulty parts ($1\%$) and $9\,900$ healthy parts ($99\%$).
+2. **Count true and false alerts:**
+   - Among the $100$ faulty parts, $90\%$ trigger alerts: $90$ true alerts ($10$ missed faults).
+   - Among the $9\,900$ healthy parts, $5\%$ trigger false alerts: $495$ false alerts ($9\,405$ quiet healthy parts).
+   - Total expected alerts: $90 + 495 = 585$.
+3. **Compute the posterior ratio:** among all $585$ alerts, only $90$ are genuine faults:
+   $$P(F \mid A) = \frac{90}{585} = \frac{2}{13} \approx 0.1538 \approx 15.4\%.$$
+   Over $84\%$ of alerts at this base rate are false alarms.
+:::
+::::
+
+```diagram
+id: "st2-l06-g1"
+caption: "Schematic partition of $10\\,000$ parts: even a thin $5\\%$ false-alert band across the huge healthy group ($495$) is over five times larger than the $90$ true alerts from the narrow faulty strip."
+alt: "Four-region partitioned rectangle for 10,000 parts: a narrow faulty column with 90 true alerts and 10 missed faults, beside a wide healthy column with 495 false alerts and 9,405 quiet healthy parts."
+items:
+  - {}
+  - {}
+  - {}
+  - {}
+  - {}
+  - {}
+  - {}
+  - { text: "Faulty: 100" }
+  - { text: "Healthy: 9,900" }
+  - { text: "90" }
+  - { text: "False alerts: 495" }
+  - { text: "Healthy, no alert: 9,405" }
+```
+
+Run the standard-library Monte Carlo lab below on $100\,000$ simulated parts to check the empirical posterior against exact Bayes' rule and see how rising base rates transform reliability:
+
+```pylab
+id: "st2-l06-py1"
+title: "Monte Carlo verification of Bayes' rule"
+caption: "Simulates 100,000 parts at a 1% base rate, compares simulated and exact posteriors, and prints exact posteriors across three base rates."
+```
+
 ## Pitfall
 
-:::pitfall
-The counts are model expectations, not empirical observations. Overall accuracy alone is insufficient in imbalanced tasks; validate base rates and conditional error rates for the target population.
+:::pitfall[Base-rate neglect and relying on raw accuracy in imbalanced problems]
+The counts $90$ and $495$ above are model expectations, not empirical plant data; a Bayesian answer is only as trustworthy as its validated base rate and error rates on the target population. In imbalanced screening ($1\%$ faults), a trivial rule that never raises an alert scores $99\%$ overall accuracy while missing every fault—always report sensitivity, false-alert rate, and base rate together.
 :::
 
 ## Check
 
 ```quiz
 id: "st2-l06-q1"
-prompt: "Prior 0.1, detection probability 0.8, false-alert probability 0.2. Alert probability?"
-explain: "$0.1(0.8)+0.9(0.2)=0.26$."
+prompt: "Suppose fault prevalence is $0.1$, detector sensitivity is $0.8$, and the false-alert rate is $0.2$. What is the overall probability of an alert, $P(A)$?"
+explain: "Total probability (Bayes' denominator) gives $P(A) = 0.1(0.8) + 0.9(0.2) = 0.08 + 0.18 = 0.26$."
 ```
 
 ```quiz
 id: "st2-l06-q2"
-prompt: "In the 1% example, approximate fault probability given an alert?"
-choices: ["15.4%","90%","95%"]
-explain: "$90/585\\approx15.4\\%$."
+prompt: "In the $1\\%$ prevalence example ($90\\%$ sensitivity, $5\\%$ false-alert rate), roughly what fraction of alerts are genuine faults?"
+choices: ["$15.4\\%$", "$90\\%$", "$95\\%$"]
+explain: "Out of $585$ expected alerts, $90$ are genuine faults: $\\dfrac{90}{585} = \\dfrac{2}{13} \\approx 15.4\\%$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing a posterior probability at a 20% base rate]
 ```quiz
 id: "st2-l06-q3"
-prompt: "Prior 0.2, detection probability 0.8, false-alert rate 0.2. Give the posterior given an alert as a decimal."
-explain: "$0.16/(0.16+0.16)=0.5$."
+prompt: "A detector runs with fault base rate $0.2$, sensitivity $0.8$, and false-alert rate $0.2$. Enter the posterior probability of a fault given an alert as a decimal."
+explain: "True-alert share is $0.2(0.8) = 0.16$ and false-alert share is $0.8(0.2) = 0.16$, so $P(F \\mid A) = \\dfrac{0.16}{0.16 + 0.16} = 0.5$."
 ```
 
 :::hint
-Compute true and false alert contributions separately.
+Compute the true-alert contribution $P(A \mid F)P(F)$ and the false-alert contribution $P(A \mid F^c)P(F^c)$ separately.
 :::
 :::hint
-Divide the true-alert contribution by all alerts.
+Place the true-alert share in the numerator and the sum of both shares (all alerts) in the denominator.
 :::
 :::solution
-1. True-alert contribution $0.2(0.8)=0.16$.
-2. False-alert contribution $0.8(0.2)=0.16$.
-3. Posterior 0.16/0.32=0.5.
+1. True-alert contribution: $P(A \cap F) = 0.2 \times 0.8 = 0.16$.
+2. False-alert contribution: $P(A \cap F^c) = 0.8 \times 0.2 = 0.16$.
+3. Posterior probability: $P(F \mid A) = \dfrac{0.16}{0.16 + 0.16} = \dfrac{0.16}{0.32} = 0.5$.
 :::
 ::::
 
 ## Summary
 
+```conceptmap
+nodes:
+  - { id: omega, label: "Sample space & events" }
+  - { id: count, label: "Counting & combinatorics" }
+  - { id: cond, label: "Conditional probability & multiplication" }
+  - { id: indep, label: "Independence vs exclusivity" }
+  - { id: total, label: "Partitions & total probability" }
+  - { id: bayes, label: "Bayes' rule & base rates" }
+edges:
+  - [omega, count]
+  - [omega, cond]
+  - [cond, indep]
+  - [cond, total]
+  - [total, bayes]
+  - [cond, bayes]
+```
+
 :::summary
-- **What is the base rate?** Prior probability of the target event.
-- **Bayes denominator?** Total probability of the evidence.
-- **Does high detection guarantee reliable alerts?** No; base rate and false-alert rate matter.
+- Bayes' rule flips the conditioning direction, combining prior probability (base rate) with evidence likelihood to produce the posterior.
+- The denominator of Bayes' rule is the total probability of the evidence $P(E)$, computed via total probability across the hypothesis partition.
+- When a target event is rare, high sensitivity alone does not make alerts reliable unless the false-alert rate is tiny relative to the base rate.
 :::
 
 ```cards
-- {"id":"st2-l06-c1","q":"What is the base rate?","a":"Prior probability of the target event."}
-- {"id":"st2-l06-c2","q":"Bayes denominator?","a":"Total probability of the evidence."}
-- {"id":"st2-l06-c3","q":"Does high detection guarantee reliable alerts?","a":"No; base rate and false-alert rate matter."}
+- id: "st2-l06-c1"
+  q: "Why can most alerts from a detector with $90\\%$ sensitivity and a $5\\%$ false-alert rate still be false alarms?"
+  a: "When the base rate is tiny (e.g., $1\\%$), the healthy pool is so large that $5\\%$ false alerts outnumber $90\\%$ true alerts from the small faulty group."
+- id: "st2-l06-c2"
+  q: "In Bayes' formula $P(H \\mid E) = \\dfrac{P(E \\mid H)\\,P(H)}{P(E)}$, the denominator $P(E)$ equals the {{total probability of the evidence}}."
+- id: "st2-l06-c3"
+  q: "If the prior odds for hypothesis $H$ are $1 : 9$ and the Bayes factor $\\dfrac{P(E \\mid H)}{P(E \\mid H^c)}$ equals $9$, what is the posterior probability $P(H \\mid E)$?"
+  a: "Posterior odds become $(1/9) \\times 9 = 1 : 1$, which corresponds to a posterior probability of $0.5$."
 ```
-

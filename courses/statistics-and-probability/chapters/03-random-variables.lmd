@@ -9,11 +9,11 @@ source_ref: "OpenStax Introductory Statistics 2e Ch. 4–6; MIT 18.05 readings 4
 @@@
 @@@ fa
 title: "متغیرهای تصادفی و توزیع"
-summary: "جرم، چگالی، احتمال تجمعی و انتخاب مدل."
+summary: "از نگاشت پیامدها به عدد و ساخت تابع توزیع تجمعی تا مدل‌های گسسته (برنولی، دوجمله‌ای، پواسون)، چگالی‌های پیوسته (یکنواخت، نرمال) و انتخاب مدل بر پایهٔ سازوکار داده."
 @@@
 @@@ en
 title: "Random variables and distributions"
-summary: "Mass, density, cumulative probability and model selection."
+summary: "From mapping outcomes to numbers and building CDFs to discrete laws (Bernoulli, binomial, Poisson), continuous densities (uniform, normal), and mechanism-driven model selection."
 @@@
 @@@ lesson
 slug: "random-variables"
@@ -25,69 +25,97 @@ requires: ["bayes-rule"]
 @@@
 @@@ fa
 title: "متغیر تصادفی و تابع توزیع"
-summary: "متغیر تصادفی را به صورت نگاشت تعریف کن. تابع توزیع تجمعی را بساز و احتمال بازه را حساب کن."
-objectives: ["متغیر تصادفی را به صورت نگاشت تعریف کن.","تابع توزیع تجمعی را بساز و احتمال بازه را حساب کن."]
+summary: "چطور یک متغیر تصادفی را به‌عنوان نگاشت پیامد به عدد تعریف کنی، تکیه‌گاهش را بشناسی و با تابع توزیع تجمعی احتمال هر بازه را دقیق به‌دست آوری."
+objectives:
+  - "متغیر تصادفی را به‌صورت نگاشتی از فضای نمونه به اعداد حقیقی تعریف کنی و از خود فضای نمونه جدا کنی."
+  - "تابع توزیع تجمعی ($F_X$) را بسازی و ویژگی‌های ساختاری آن (نامنزولی بودن، راست‌پیوستگی و حدها) را بررسی کنی."
+  - "احتمال بازه‌های نیم‌باز را با تفاضل مقادیر $F_X$ و احتمال نقاط گسسته را از اندازهٔ پرش‌ها حساب کنی."
 @@@
 ## پیش‌بینی
 
-دو حسگر سالم یا خراب‌اند. به جای ذخیره ترتیب خرابی، تعداد خرابی‌ها را ثبت می‌کنیم. چگونه چهار پیامد به سه عدد نگاشت می‌شوند؟
+دو حسگر کنار هم کار می‌کنند و هرکدام یا سالم می‌مانند ($S$) یا خراب می‌شوند ($F$). به‌جای آنکه ترتیب دقیق خرابی‌ها را نگه داریم، فقط **تعداد کل خرابی‌ها** را ثبت می‌کنیم. وقتی چهار پیامد ممکن به سه عدد خلاصه می‌شوند، آیا این کمیت عددی همان فضای نمونه است؟
 
-:::predict
+:::predict[آیا متغیر تصادفی همان فضای نمونه است؟]
 ```quiz
 id: "st3-l01-p1"
 type: "tf"
 answer: false
 tags: ["random-variable"]
-prompt: "متغیر تصادفی و فضای نمونه همیشه یک مجموعه‌اند."
-explain: "متغیر تصادفی یک تابع است، نه فضای پیامد."
+prompt: "متغیر تصادفی و فضای نمونهٔ آزمایش همیشه یک مجموعهٔ یکسان هستند."
+explain: "فضای نمونه مجموعهٔ پیامدهای خام آزمایش است، اما متغیر تصادفی تابعی است که به هر پیامد یک عدد حقیقی نسبت می‌دهد."
 ```
 
 :::reveal
-متغیر تصادفی یک تابع است، نه فضای پیامد.
+اصلاً یکسان نیستند! :term[فضای نمونه]{id=sample-space} شامل پیامدهای توصیفی مانند $SS, SF, FS, FF$ است، در حالی که :term[متغیر تصادفی]{id=random-variable} یک **قانون شمارش یا اندازه‌گیری** است که هر پیامد را به یک عدد می‌برد. به‌همین دلیل دو پیامد متفاوت ($SF$ و $FS$) می‌توانند روی یک عدد مشترک ($1$) بنشینند.
 :::
 :::
 
-## شهود و بررسی بصری
+## شهود و مفهوم
 
-:::intuition
-مقادیر CDF تعداد خرابی‌ها در نقاط صحیح؛ میله‌ها مقادیر تجمعی‌اند، نه احتمال نقطه‌ای. بین نقاط، تابع پله‌ای است.
+:::intuition[شهود]
+تصور کن یک نوار عددی داری و هرچه روی محور افقی از چپ به راست جلو می‌روی، تمام جرم احتمالی را که تا نقطهٔ $x$ پشت سر گذاشته‌ای در یک سبد جمع می‌کنی. این جمعِ انباشته همان :term[تابع توزیع تجمعی]{id=cdf} (:en[CDF]) است: قبل از کوچک‌ترین مقدار ممکن، سبد خالی است ($0$)؛ روی هر مقدار گسسته با جرم مثبت، ارتفاع سبد ناگهان به اندازهٔ همان جرم بالا می‌پرد؛ و پس از بزرگ‌ترین مقدار، سبد برای همیشه پر می‌ماند ($1$).
 :::
 
 ```chart
 id: "st3-l01-s1"
 kind: "bar"
 x: ["-1","0","1","2","3"]
-series: [{"name":"احتمال مدل","values":[0,0.25,0.75,1,1]}]
-caption: "مقادیر CDF تعداد خرابی‌ها در نقاط صحیح؛ میله‌ها مقادیر تجمعی‌اند، نه احتمال نقطه‌ای. بین نقاط، تابع پله‌ای است."
-alt: "مقادیر CDF تعداد خرابی‌ها در نقاط صحیح؛ میله‌ها مقادیر تجمعی‌اند، نه احتمال نقطه‌ای. بین نقاط، تابع پله‌ای است."
+series: [{"name":"مقدار تجمعی F(x)","values":[0,0.25,0.75,1,1]}]
+y: { min: 0, max: 1.1, unit: "" }
+caption: "ارتفاع هر ستون نشان می‌دهد چه سهمی از احتمال تا آن نقطهٔ صحیح انباشته شده است؛ بین دو عدد صحیح، مقدار واقعی $F_X(x)$ ثابت می‌ماند و شکل پله‌ای می‌سازد."
+alt: "نمودار ستونی پنج نقطه‌ای در x برابر منفی یک، صفر، یک، دو و سه با ارتفاع‌های تجمعی ۰، ۰٫۲۵، ۰٫۷۵، ۱ و ۱ برای تعداد خرابی دو حسگر."
 ```
 
 ## تعریف و روش
 
-:::definition
-متغیر تصادفی $X$ تابعی اندازه‌پذیر از فضای نمونه به اعداد حقیقی است. در مدل متناهی، به هر پیامد عددی نسبت می‌دهد. در مدل گسسته، مجموعه نقاط با جرم مثبت را تکیه‌گاه جرمی می‌نامیم. تکیه‌گاه توپولوژیک توزیع روی خط حقیقی، نقاطی است که هر همسایگی بازشان احتمال مثبت دارد؛ ممکن است نقاط حدی با جرم صفر را هم شامل شود. تابع توزیع تجمعی (CDF) برای هر نوع متغیر تعریف می‌شود:
+:::definition[متغیر تصادفی، تکیه‌گاه و تابع توزیع تجمعی]
+- **:term[متغیر تصادفی]{id=random-variable} ($X$):** تابعی از :term[فضای نمونه]{id=sample-space} $\Omega$ به اعداد حقیقی $\mathbb{R}$ که به هر پیامد $\omega \in \Omega$ عدد $X(\omega)$ را نسبت می‌دهد (در فضای احتمال عمومی، شرط اندازه‌پذیری لازم است تا برای هر $x$ پیشامد $\{X \le x\}$ احتمال خوش‌تعریف داشته باشد).
+- **:term[تکیه‌گاه]{id=support} (:en[support]):** در مدل‌های گسسته، مجموعهٔ نقاطی که جرم احتمال مثبت دارند **تکیه‌گاه جرمی** (:en[mass support]) نامیده می‌شود.
+- **:term[تابع توزیع تجمعی]{id=cdf} (:en[CDF]):** برای هر متغیر تصادفی (گسسته، پیوسته یا آمیخته) به‌صورت زیر تعریف می‌شود:
 
-$$F_X(x)=P(X\le x).$$
+$$F_X(x) = P(X \le x), \qquad x \in \mathbb{R}.$$
 
-این تابع نامنزولی، راست‌پیوسته و بین صفر و یک است؛ حد آن در منفی بی‌نهایت صفر و در مثبت بی‌نهایت یک است. برای $a<b$ داریم $P(a<X\le b)=F_X(b)-F_X(a)$. در نقطهٔ گسسته، اندازهٔ پرش برابر جرم احتمال آن نقطه است.
+هر $F_X$ معتبر چهار ویژگیِ الزامی دارد: نامنزولی است (اگر $x_1 < x_2$، آنگاه $F_X(x_1) \le F_X(x_2)$)، راست‌پیوسته است، مقدارش همیشه در $[0, 1]$ قرار دارد، و حدهایش در $-\infty$ و $+\infty$ به ترتیب $0$ و $1$ هستند.
 :::
+
+از روی $F_X$ می‌توان احتمال هر بازهٔ نیم‌باز $(a, b]$ را مستقیم حساب کرد، چون پیشامدهای $\{X \le a\}$ و $\{a < X \le b\}$ ناسازگارند و اجتماعشان دقیقاً $\{X \le b\}$ است:
+
+```derive
+id: "st3-l01-d1"
+steps:
+  - tex: "\\{X \\le b\\} = \\{X \\le a\\} \\cup \\{a < X \\le b\\}"
+    note: "برای a < b، پیشامد «کمتر یا مساوی b» به دو بخش ناسازگار افراز می‌شود"
+  - tex: "P(X \\le b) = P(X \\le a) + P(a < X \\le b)"
+    note: "جمع‌پذیری احتمال برای دو پیشامد ناسازگار"
+  - tex: "P(a < X \\le b) = \\hl{F_X(b) - F_X(a)}"
+    note: "جایگذاری تعریف CDF و تنها کردن احتمال بازه"
+```
+
+::::depth
+:::level[شهودی]
+به‌جای آنکه هر بار بپرسی «احتمال دقیق این عدد چقدر است؟»، تابع $F_X(x)$ یک پرسش واحد می‌پرسد که هم برای شمارش‌های گسسته جواب می‌دهد و هم برای زمان‌ها و طول‌های پیوسته: «با چه احتمالی مقدار $X$ از $x$ بیشتر نمی‌شود؟»
+:::
+:::level[دقیق]
+در توپولوژی خط حقیقی، **تکیه‌گاه توپولوژیک** (:en[topological support]) یک توزیع مجموعهٔ تمام نقاطی است که هر همسایگی باز آن‌ها احتمال مثبت دارد؛ بنابراین ممکن است نقاط حدیِ دارای جرم صفر را هم در بر بگیرد. همچنین در هر نقطهٔ $x$، اندازهٔ پرش تابع توزیع تجمعی دقیقاً برابر جرم احتمال آن نقطه است: $P(X = x) = F_X(x) - F_X(x^-)$، که در آن $F_X(x^-) = \lim_{t \to x^-} F_X(t)$.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-چهار پیامد SS، SF، FS و FF هم‌احتمال‌اند. X تعداد F است.
+::::example[ساخت نگاشت و تابع توزیع تجمعی برای دو حسگر]
+فرض کن دو حسگر مستقل و یکسان داریم که چهار پیامد $SS, SF, FS, FF$ با احتمال برابر $\dfrac{1}{4}$ رخ می‌دهند و $X$ تعداد حسگرهای خراب ($F$) است. مقادیر $F_X$ را روی $\{0, 1, 2\}$ و احتمال $P(0 < X \le 1)$ را پیدا کن.
 
 :::solution
-1. نگاشت به ترتیب ۰،۱،۱،۲ است؛ جرم‌ها ۱/۴،۱/۲،۱/۴.
-2. $F_X(0)=0.25$ و $F_X(1)=0.75$ و $F_X(2)=1$.
-3. $P(0<X\le1)=0.75-0.25=0.5$.
+1. **نگاشت پیامدها به عدد:** $X(SS) = 0$، $X(SF) = 1$، $X(FS) = 1$ و $X(FF) = 2$. چون دو پیامد جداگانه روی عدد $1$ می‌افتند، جرم‌های احتمال برابرند با $P(X = 0) = \dfrac{1}{4}$، $P(X = 1) = \dfrac{2}{4} = \dfrac{1}{2}$ و $P(X = 2) = \dfrac{1}{4}$.
+2. **انباشتن جرم‌ها برای ساخت $F_X$:** در $x = 0$ فقط جرم صفر را داریم، پس $F_X(0) = 0.25$. در $x = 1$ جرم‌های $0$ و $1$ با هم جمع می‌شوند: $F_X(1) = 0.25 + 0.50 = 0.75$. در $x = 2$ کل فضای نمونه پوشش داده می‌شود: $F_X(2) = 1$.
+3. **احتمال بازهٔ $(0, 1]$:** با استفاده از تفاضل مقادیر تجمعی داریم $P(0 < X \le 1) = F_X(1) - F_X(0) = 0.75 - 0.25 = 0.50$، که دقیقاً برابر جرم نقطهٔ $1$ است چون تنها عدد صحیح درون $(0, 1]$ همین $1$ است.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-برای دادهٔ گسسته، P(X≤1) با P(X=1) متفاوت است. تغییر علامت نابرابری می‌تواند جرم نقطه مرزی را حذف کند.
+:::pitfall[یکی گرفتن $P(X \le 1)$ با $P(X = 1)$ و بی‌توجهی به مرز بازه]
+در متغیرهای گسسته، $F_X(1) = P(X \le 1)$ تمام مقادیر تا $1$ را با هم جمع می‌کند و معمولاً از احتمال نقطه‌ای $P(X = 1)$ بزرگ‌تر است. همچنین عوض کردن علامت $<$ به $\le$ در یک مرز گسسته می‌تواند جرم آن نقطهٔ مرزی را به پاسخ اضافه یا از آن کم کند؛ همیشه پیش از تفریق، بررسی کن کدام مرزها در پیشامد حضور دارند.
 :::
 
 ## سنجش
@@ -98,8 +126,8 @@ type: "numeric"
 answer: 0.75
 tol: 0.000001
 tags: ["random-variable"]
-prompt: "در مثال، F(1)؟"
-explain: "جرم ۰ و ۱ را جمع کن."
+prompt: "در مثال دو حسگر هم‌احتمال (که $X$ تعداد خرابی‌هاست)، مقدار تابع توزیع تجمعی در $x = 1$ یعنی $F_X(1)$ چقدر است؟"
+explain: "تابع توزیع تجمعی در $1$ برابر $P(X \\le 1) = P(X = 0) + P(X = 1) = 0.25 + 0.50 = 0.75$ است."
 ```
 
 ```quiz
@@ -107,163 +135,203 @@ id: "st3-l01-q2"
 type: "mcq"
 answer: 1
 tags: ["random-variable"]
-prompt: "کدام ویژگی CDF لازم است؟"
-choices: ["نزولی بودن","نامنزولی بودن","مساحت یک"]
-explain: "پیشامدهای X≤x با x بزرگ‌تر گسترش می‌یابند."
+prompt: "کدام یک از ویژگی‌های زیر برای هر تابع توزیع تجمعی معتبر ($F_X$) الزامی است؟"
+choices: ["با افزایش $x$ به‌تدریج نزولی شود", "در سراسر محور حقیقی نامنزولی باشد", "مساحت زیر نمودارش دقیقاً برابر یک باشد"]
+explain: "با بزرگ‌تر شدن $x$، پیشامد $\\{X \\le x\\}$ هیچ‌گاه کوچک نمی‌شود، پس $F_X(x)$ الزاماً نامنزولی است (مساحت یک ویژگیِ چگالی است، نه CDF)."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ احتمال یک بازهٔ نیم‌باز از روی مقادیر CDF]
 ```quiz
 id: "st3-l01-q3"
 type: "numeric"
 answer: 0.5
 tol: 0.000001
 tags: ["random-variable"]
-prompt: "اگر F(2)=0.8 و F(0)=0.3، احتمال 0<X≤2؟"
-explain: "$0.8-0.3=0.5$."
+prompt: "برای یک متغیر تصادفی، می‌دانیم $F_X(2) = 0.8$ و $F_X(0) = 0.3$ است. احتمال پیشامد $0 < X \\le 2$ چقدر است؟"
+explain: "با رابطهٔ بازهٔ نیم‌باز داریم $P(0 < X \\le 2) = F_X(2) - F_X(0) = 0.8 - 0.3 = 0.5$."
 ```
 
 :::hint
-از احتمال تجمعی استفاده کن.
+ببین کدام دو پیشامد تجمعی اگر از هم کم شوند، دقیقاً بازهٔ $(0, 2]$ باقی می‌ماند.
 :::
 :::hint
-مقدار CDF مرز پایین را کم کن.
+از اتحاد $P(a < X \le b) = F_X(b) - F_X(a)$ با $a = 0$ و $b = 2$ استفاده کن.
 :::
 :::solution
-1. از تعریف بازه استفاده کن.
-2. ۰٫۸ منهای ۰٫۳.
-3. نتیجه ۰٫۵ است.
+1. پیشامد $\{0 < X \le 2\}$ شامل همهٔ مقادیر تا $2$ است به‌جز مقادیری که از $0$ کمتر یا مساوی‌اند.
+2. بنابراین $P(0 < X \le 2) = F_X(2) - F_X(0) = 0.8 - 0.3$.
+3. حاصل برابر $0.5$ است، و این نتیجه بدون نیاز به دانستن گسسته یا پیوسته بودن $X$ برقرار است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **متغیر تصادفی چیست؟** نگاشت اندازه‌پذیر پیامد به عدد.
-- **CDF چیست؟** P(X≤x).
-- **پرش CDF چه معنی دارد؟** جرم احتمال نقطه.
+- متغیر تصادفی یک نگاشت از فضای نمونه به اعداد حقیقی است؛ چند پیامد متمایز می‌توانند روی یک مقدار عددی مشترک بنشینند.
+- تابع توزیع تجمعی $F_X(x) = P(X \le x)$ زبان مشترکی برای همهٔ توزیع‌هاست، همیشه نامنزولی و راست‌پیوسته است و از $0$ به $1$ می‌رسد.
+- احتمال هر بازهٔ نیم‌باز $(a, b]$ برابر تفاضل $F_X(b) - F_X(a)$ است و در متغیرهای گسسته، پرش نمودار در هر نقطه جرم همان نقطه را می‌دهد.
 :::
 
 ```cards
-- {"id":"st3-l01-c1","kind":"why","q":"متغیر تصادفی چیست؟","a":"نگاشت اندازه‌پذیر پیامد به عدد."}
-- {"id":"st3-l01-c2","kind":"apply","q":"CDF چیست؟","a":"P(X≤x)."}
-- {"id":"st3-l01-c3","kind":"apply","q":"پرش CDF چه معنی دارد؟","a":"جرم احتمال نقطه."}
+- id: "st3-l01-c1"
+  kind: "why"
+  q: "چرا متغیر تصادفی $X$ با فضای نمونهٔ $\\Omega$ یکی نیست؟"
+  a: "چون $\\Omega$ مجموعهٔ پیامدهای خام آزمایش است، اما $X$ تابعی است که به هر پیامد یک عدد حقیقی نسبت می‌دهد."
+- id: "st3-l01-c2"
+  kind: "cloze"
+  q: "برای هر دو عدد $a < b$، احتمال بازهٔ نیم‌باز $P(a < X \\le b)$ همواره برابر {{$F_X(b) - F_X(a)$}} است."
+- id: "st3-l01-c3"
+  kind: "apply"
+  q: "اگر نمودار پله‌ای $F_X$ در نقطهٔ $x = 3$ از $0.60$ به $0.85$ بپرد، احتمال نقطه‌ای $P(X = 3)$ چقدر است؟"
+  a: "اندازهٔ پرش برابر جرم احتمال آن نقطه است: $P(X = 3) = 0.85 - 0.60 = 0.25$."
 ```
 
 @@@ en
 title: "Random variables and CDF"
-summary: "Define a random variable as a mapping. Construct a CDF and compute interval probabilities."
-objectives: ["Define a random variable as a mapping.","Construct a CDF and compute interval probabilities."]
+summary: "Define a random variable as an outcome-to-number map, recognize its support, and use the cumulative distribution function to find interval probabilities."
+objectives:
+  - "Define a random variable as a function from the sample space to the real numbers, distinct from the sample space itself."
+  - "Construct a cumulative distribution function ($F_X$) and verify its structural properties (monotonicity, right-continuity, limits)."
+  - "Compute half-open interval probabilities by differencing $F_X$ and point masses from jump sizes."
 @@@
 ## Predict
 
-Two sensors pass or fail. Instead of storing the order, record the number of failures. How do four outcomes map to three numbers?
+Two sensors operate side by side, and each either passes ($S$) or fails ($F$). Instead of storing the full sequence of passes and failures, we log only the **total failure count**. When four distinct outcomes collapse into three numbers, is that numeric count the same thing as the sample space?
 
-:::predict
+:::predict[Is a random variable the same set as the sample space?]
 ```quiz
 id: "st3-l01-p1"
-prompt: "A random variable and its sample space are always the same set."
-explain: "A random variable is a function, not the outcome space."
+prompt: "A random variable and its underlying sample space are always the exact same set."
+explain: "The sample space holds raw experimental outcomes, whereas a random variable is a function mapping each outcome to a real number."
 ```
 
 :::reveal
-A random variable is a function, not the outcome space.
+They live in two different roles. The :term[sample space]{id=sample-space} lists descriptive outcomes ($SS, SF, FS, FF$), while a :term[random variable]{id=random-variable} is a **rule** that assigns a number to each outcome. Because a function can send distinct inputs to the same output, both $SF$ and $FS$ map to the single number $1$.
 :::
 :::
 
-## Intuition and visual exploration
+## Intuition and exploration
 
-:::intuition
-CDF values for the fault count at integer points. Bars show cumulative probabilities, not point masses; the actual CDF is a step function.
+:::intuition[Intuition]
+Picture walking along the number line from left to right and collecting every piece of probability mass you pass up to point $x$. That running total is the :term[cumulative distribution function]{id=cdf} (CDF): before the smallest possible value, your basket is empty ($0$); at every discrete atom with positive probability, the level jumps upward by that atom's mass; past the largest value, it stays full at $1$.
 :::
 
 ```chart
 id: "st3-l01-s1"
 x: ["-1","0","1","2","3"]
-series: [{"name":"Model probability"}]
-caption: "CDF values for the fault count at integer points. Bars show cumulative probabilities, not point masses; the actual CDF is a step function."
-alt: "CDF values for the fault count at integer points. Bars show cumulative probabilities, not point masses; the actual CDF is a step function."
+series: [{"name":"Cumulative value F(x)"}]
+caption: "Each bar records the total probability accumulated up to that integer; between consecutive integers, the true CDF $F_X(x)$ stays flat, forming a staircase."
+alt: "Five-bar chart at x = -1, 0, 1, 2, and 3 showing cumulative probabilities 0, 0.25, 0.75, 1, and 1 for the two-sensor failure count."
 ```
 
 ## Definition and method
 
-:::definition
-A random variable $X$ is a measurable function from the sample space to the real numbers. In a finite model it assigns a number to each outcome. For a discrete law, the mass support is the set of positive-mass values. The topological support on the real line consists of points whose every open neighborhood has positive probability; it may include zero-mass limit points. The cumulative distribution function (CDF) applies to any random variable:
+:::definition[Random variable, support, and CDF]
+- **:term[Random variable]{id=random-variable} ($X$):** a function from the :term[sample space]{id=sample-space} $\Omega$ to $\mathbb{R}$ assigning a real number $X(\omega)$ to each outcome $\omega \in \Omega$ (in general probability spaces, measurability ensures every event $\{X \le x\}$ has a well-defined probability).
+- **:term[Support]{id=support}:** for a discrete law, the **mass support** is the set of values carrying strictly positive probability mass.
+- **:term[Cumulative distribution function]{id=cdf} (CDF):** defined uniformly for discrete, continuous, and mixed variables as
 
-$$F_X(x)=P(X\le x).$$
+$$F_X(x) = P(X \le x), \qquad x \in \mathbb{R}.$$
 
-It is nondecreasing, right-continuous, lies between zero and one, and has limits zero and one at negative and positive infinity. For $a<b$, $P(a<X\le b)=F_X(b)-F_X(a)$. At a discrete atom, the jump size is its probability mass.
+Every valid $F_X$ is nondecreasing ($x_1 < x_2 \implies F_X(x_1) \le F_X(x_2)$), right-continuous, bounded between $0$ and $1$, and satisfies $\lim_{x \to -\infty} F_X(x) = 0$ and $\lim_{x \to +\infty} F_X(x) = 1$.
 :::
+
+You can read any half-open interval probability directly from $F_X$, because $\{X \le a\}$ and $\{a < X \le b\}$ partition $\{X \le b\}$ cleanly:
+
+```derive
+id: "st3-l01-d1"
+steps:
+  - tex: "\\{X \\le b\\} = \\{X \\le a\\} \\cup \\{a < X \\le b\\}"
+    note: "For a < b, split the event X <= b into two disjoint parts"
+  - tex: "P(X \\le b) = P(X \\le a) + P(a < X \\le b)"
+    note: "Add probabilities of disjoint events"
+  - tex: "P(a < X \\le b) = \\hl{F_X(b) - F_X(a)}"
+    note: "Substitute the CDF definition and isolate the interval probability"
+```
+
+::::depth
+:::level[Intuitive]
+Instead of asking "what is the chance of this single value?", $F_X(x)$ asks one question that works seamlessly for both discrete counts and continuous measurements: "how likely is $X$ to land at or below $x$?"
+:::
+:::level[Rigorous]
+On the real line, the **topological support** of a law is the set of points whose every open neighborhood has positive probability; it can include limit points that individually carry zero mass. At any real $x$, the jump height equals the point mass: $P(X = x) = F_X(x) - F_X(x^-)$, where $F_X(x^-) = \lim_{t \to x^-} F_X(t)$.
+:::
+::::
 
 ## Worked example
 
-::::example
-Four outcomes SS, SF, FS and FF are equally likely. X counts F.
+::::example[Building the mapping and CDF for two sensors]
+Suppose two independent, identical sensors produce four equally likely outcomes $SS, SF, FS, FF$ (each with probability $\dfrac{1}{4}$), and $X$ counts how many sensors fail ($F$). Find $F_X$ at $0, 1, 2$ and compute $P(0 < X \le 1)$.
 
 :::solution
-1. The mapping is 0,1,1,2; masses are 1/4,1/2,1/4.
-2. $F_X(0)=0.25$, $F_X(1)=0.75$, $F_X(2)=1$.
-3. $P(0<X\le1)=0.75-0.25=0.5$.
+1. **Map outcomes to numbers:** $X(SS) = 0$, $X(SF) = 1$, $X(FS) = 1$, and $X(FF) = 2$. Because two distinct outcomes map to $1$, their probabilities combine: $P(X = 0) = \dfrac{1}{4}$, $P(X = 1) = \dfrac{2}{4} = \dfrac{1}{2}$, and $P(X = 2) = \dfrac{1}{4}$.
+2. **Accumulate masses to get $F_X$:** at $x = 0$, only the mass at $0$ counts, so $F_X(0) = 0.25$. At $x = 1$, add masses at $0$ and $1$: $F_X(1) = 0.25 + 0.50 = 0.75$. At $x = 2$, all outcomes are included: $F_X(2) = 1$.
+3. **Evaluate the interval $(0, 1]$:** differencing the CDF gives $P(0 < X \le 1) = F_X(1) - F_X(0) = 0.75 - 0.25 = 0.50$, which matches $P(X = 1)$ because $1$ is the only integer inside $(0, 1]$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-For discrete data P(X≤1) differs from P(X=1). Changing an inequality may remove a boundary mass.
+:::pitfall[Confusing $P(X \le 1)$ with $P(X = 1)$ and dropping boundary masses]
+For a discrete variable, $F_X(1) = P(X \le 1)$ sums every mass up through $1$ and generally exceeds the single-point probability $P(X = 1)$. Flipping $<$ to $\le$ at a discrete endpoint can include or exclude that endpoint's mass, so check strict versus non-strict inequalities carefully before subtracting CDF values.
 :::
 
 ## Check
 
 ```quiz
 id: "st3-l01-q1"
-prompt: "In the example, F(1)?"
-explain: "Sum masses at 0 and 1."
+prompt: "In the two-sensor fault-count example, what is the cumulative probability $F_X(1)$?"
+explain: "The CDF at $1$ sums all masses at or below $1$: $F_X(1) = P(X = 0) + P(X = 1) = 0.25 + 0.50 = 0.75$."
 ```
 
 ```quiz
 id: "st3-l01-q2"
-prompt: "Which property is required of a CDF?"
-choices: ["Decreasing","Nondecreasing","Unit area"]
-explain: "Events X≤x grow as x increases."
+prompt: "Which property must every valid cumulative distribution function ($F_X$) satisfy?"
+choices: ["It decreases as $x$ grows", "It is nondecreasing across the real line", "Its graph encloses unit area"]
+explain: "As $x$ increases, the event $\\{X \\le x\\}$ can only grow, forcing $F_X$ to be nondecreasing (unit total area belongs to a density, not a CDF)."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Finding a half-open interval probability from CDF values]
 ```quiz
 id: "st3-l01-q3"
-prompt: "If F(2)=0.8 and F(0)=0.3, P(0<X≤2)?"
-explain: "$0.8-0.3=0.5$."
+prompt: "Suppose a random variable satisfies $F_X(2) = 0.8$ and $F_X(0) = 0.3$. What is $P(0 < X \\le 2)$?"
+explain: "By the half-open interval identity, $P(0 < X \\le 2) = F_X(2) - F_X(0) = 0.8 - 0.3 = 0.5$."
 ```
 
 :::hint
-Use cumulative probability.
+Think about which two cumulative events leave exactly $(0, 2]$ when you subtract the smaller from the larger.
 :::
 :::hint
-Subtract the lower CDF value.
+Apply $P(a < X \le b) = F_X(b) - F_X(a)$ with $a = 0$ and $b = 2$.
 :::
 :::solution
-1. Apply the interval identity.
-2. Subtract 0.3 from 0.8.
-3. Result 0.5.
+1. The event $\{0 < X \le 2\}$ keeps every outcome up to $2$ except those at or below $0$.
+2. Subtracting cumulative probabilities gives $P(0 < X \le 2) = F_X(2) - F_X(0) = 0.8 - 0.3$.
+3. The result is $0.5$, regardless of whether $X$ is discrete or continuous.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **What is a random variable?** A measurable outcome-to-number mapping.
-- **What is a CDF?** P(X≤x).
-- **What is a CDF jump?** Probability mass at that point.
+- A random variable maps raw sample-space outcomes onto real numbers; distinct outcomes may share the same numeric value.
+- The CDF $F_X(x) = P(X \le x)$ applies universally to every distribution, rises nondecreasingly and right-continuously from $0$ to $1$, and fixes interval probabilities.
+- For any $a < b$, $P(a < X \le b) = F_X(b) - F_X(a)$, and any jump in a discrete CDF equals the probability mass at that point.
 :::
 
 ```cards
-- {"id":"st3-l01-c1","q":"What is a random variable?","a":"A measurable outcome-to-number mapping."}
-- {"id":"st3-l01-c2","q":"What is a CDF?","a":"P(X≤x)."}
-- {"id":"st3-l01-c3","q":"What is a CDF jump?","a":"Probability mass at that point."}
+- id: "st3-l01-c1"
+  q: "Why is a random variable $X$ distinct from the sample space $\\Omega$?"
+  a: "$\\Omega$ is the set of raw experimental outcomes, whereas $X$ is a function mapping each outcome to a real number."
+- id: "st3-l01-c2"
+  q: "For any real numbers $a < b$, the half-open interval probability $P(a < X \\le b)$ equals {{$F_X(b) - F_X(a)$}}."
+- id: "st3-l01-c3"
+  q: "If a step-function CDF jumps from $0.60$ to $0.85$ at $x = 3$, what is the point mass $P(X = 3)$?"
+  a: "The jump size gives the point probability: $P(X = 3) = 0.85 - 0.60 = 0.25$."
 ```
 
 @@@ lesson
@@ -276,69 +344,90 @@ requires: ["random-variables"]
 @@@
 @@@ fa
 title: "PMF و توزیع گسسته"
-summary: "شرط اعتبار PMF را بررسی کن. جرم احتمال و احتمال تجمعی را محاسبه کن."
-objectives: ["شرط اعتبار PMF را بررسی کن.","جرم احتمال و احتمال تجمعی را محاسبه کن."]
+summary: "چطور اعتبار یک تابع جرم احتمال را بسنجی، احتمال پیشامدهای چندنقطه‌ای و تجمعی را حساب کنی و مدل نظری را از هیستوگرام تجربی جدا بدانی."
+objectives:
+  - "دو شرط لازم و کافی اعتبار یک تابع جرم احتمال (نامنفی بودن و جمع‌پذیری به یک) را بررسی کنی."
+  - "احتمال یک پیشامد مرکب و مقادیر تابع توزیع تجمعی را با جمع جرم‌های نقطه‌ای محاسبه کنی."
+  - "تفاوت تابع جرم احتمال جامعه با هیستوگرام فراوانی نسبی یک نمونه را توضیح دهی."
 @@@
 ## پیش‌بینی
 
-جدول تعداد هشدارها به هر مقدار یک احتمال می‌دهد. چگونه بفهمیم جدول یک مدل احتمال معتبر است؟
+جدولی برای تعداد هشدارهای یک سامانه در هر دقیقه، روبه‌روی هر عدد صحیح یک مقدار احتمال نوشته است. اگر مجموع عددهای جدول دقیقاً برابر $1$ باشد ولی یکی از آن‌ها منفی باشد، آیا هنوز یک مدل احتمال معتبر داریم؟
 
-:::predict
+:::predict[آیا مجموع یک به‌تنهایی اعتبار جدول احتمال را تضمین می‌کند؟]
 ```quiz
 id: "st3-l02-p1"
 type: "tf"
 answer: false
 tags: ["pmf"]
-prompt: "PMF می‌تواند احتمال منفی داشته باشد اگر مجموع احتمال‌ها یک باشد."
-explain: "همه جرم‌ها باید نامنفی باشند."
+prompt: "یک تابع جرم احتمال می‌تواند مقدار منفی داشته باشد، به شرط آنکه مجموع همهٔ مقادیرش دقیقاً یک شود."
+explain: "هر جرم احتمال باید نامنفی باشد؛ مجموع یک بدون نامنفی بودن، مدل احتمال معتبری نمی‌سازد."
 ```
 
 :::reveal
-همه جرم‌ها باید نامنفی باشند.
+خیر؛ شرط «مجموع برابر $1$» فقط نیمی از ماجراست. احتمال هر مقدار باید بزرگ‌تر یا مساوی صفر باشد، وگرنه جرم‌های مثبت و منفی می‌توانند یکدیگر را خنثی کنند و حتی احتمال یک مقدارِ دیگر از $1$ بیشتر شود.
 :::
 :::
 
-## شهود و بررسی بصری
+## شهود و مفهوم
 
-:::intuition
-جرم‌های احتمال در چهار مقدار صحیح. مجموع ارتفاع‌ها یک است؛ برای احتمال دو مقدار، جرم‌هایشان را جمع کن.
+:::intuition[شهود]
+:term[توزیع گسسته]{id=discrete-distribution} را مثل پخش کردن یک کیلوگرم وزنِ کامل روی چند نقطهٔ جداگانهٔ خط اعداد تصور کن. روی هر نقطهٔ مجاز $k$، مقداری وزن به اندازهٔ $p_X(k)$ می‌گذاری که نه می‌تواند منفی باشد و نه جمعِ کلش می‌تواند از $1$ کمتر یا بیشتر شود. هر وقت احتمال یک پیشامد مثل $X \ge 2$ را بخواهی، کافی است وزنِ نقطه‌های متعلق به آن پیشامد را روی هم بریزی.
 :::
 
 ```chart
 id: "st3-l02-s1"
 kind: "bar"
 x: ["0","1","2","3"]
-series: [{"name":"احتمال مدل","values":[0.2,0.3,0.4,0.1]}]
-caption: "جرم‌های احتمال در چهار مقدار صحیح. مجموع ارتفاع‌ها یک است؛ برای احتمال دو مقدار، جرم‌هایشان را جمع کن."
-alt: "جرم‌های احتمال در چهار مقدار صحیح. مجموع ارتفاع‌ها یک است؛ برای احتمال دو مقدار، جرم‌هایشان را جمع کن."
+series: [{"name":"جرم احتمال p(k)","values":[0.2,0.3,0.4,0.1]}]
+y: { min: 0, max: 0.5, unit: "" }
+caption: "بیشترین جرم در $k = 2$ متمرکز است ($0.4$) و مجموع ارتفاع هر چهار ستون دقیقاً $1$ می‌شود."
+alt: "نمودار ستونی تابع جرم احتمال روی چهار مقدار صحیح ۰، ۱، ۲ و ۳ با جرم‌های ۰٫۲، ۰٫۳، ۰٫۴ و ۰٫۱."
 ```
+
+فرض کن یک مدل سه‌حالتی روی $\{0, 1, 2\}$ داری. اگر جرم صفر را $p_X(0) =$ :num[0.20]{#pzero min=0.05 max=0.45 step=0.05} و جرم یک را $p_X(1) =$ :num[0.30]{#pone min=0.05 max=0.45 step=0.05} بگذاری، شرط نرمال‌سازی جرم باقی‌مانده را خودکار تعیین می‌کند: $p_X(2) = 1 - p_X(0) - p_X(1) =$ :out{e="1-pzero-pone" digits=2} و احتمال تجمعی تا یک برابر $F_X(1) =$ :out{e="pzero+pone" digits=2} می‌شود.
 
 ## تعریف و روش
 
-:::definition
-برای متغیر گسسته، تابع جرم احتمال (PMF) برابر $p_X(k)=P(X=k)$ است. مجموعه نقاط با جرم مثبت متناهی یا شمارا است. شرط اعتبار:
+:::definition[تابع جرم احتمال (:en[PMF]) و پیوند آن با :en[CDF]]
+متغیر تصادفی $X$ **گسسته** است هرگاه تمام جرم احتمالش روی مجموعه‌ای متناهی یا شمارا قرار گیرد. **:term[تابع جرم احتمال]{id=pmf}** (:en[PMF]) احتمال دقیق هر مقدار $k$ را می‌دهد:
 
-$$p_X(k)\ge0,\qquad\sum_k p_X(k)=1.$$
+$$p_X(k) = P(X = k).$$
 
-برای پیشامد $X\in A$ جرم نقاط متعلق به A را جمع می‌کنیم. $F_X(x)=\sum_{k\le x}p_X(k)$. بعضی کتاب‌های مقدماتی از اصطلاح PDF برای توزیع گسسته نیز استفاده می‌کنند؛ در این دوره PMF برای جرم و PDF برای چگالی پیوسته به کار می‌رود. یک هیستوگرام فراوانی نسبی از داده، تخمین تجربی است، نه الزاماً PMF واقعی جامعه.
+این تابع دقیقاً زمانی یک مدل گسستهٔ معتبر است که هر دو شرط زیر برقرار باشند:
+
+$$p_X(k) \ge 0 \quad (\forall k), \qquad \sum_k p_X(k) = 1.$$
+
+برای هر زیرمجموعهٔ $A$ از مقادیر ممکن، احتمال پیشامد $\{X \in A\}$ از جمع جرم‌های درون $A$ به‌دست می‌آید، و :term[تابع توزیع تجمعی]{id=cdf} از جمع جرم‌ها تا نقطهٔ $x$ ساخته می‌شود:
+
+$$P(X \in A) = \sum_{k \in A} p_X(k), \qquad F_X(x) = \sum_{k \le x} p_X(k).$$
 :::
+
+::::depth
+:::level[شهودی]
+در بعضی کتاب‌های مقدماتی به تابع جرم گسسته هم :en[PDF] می‌گویند، اما در این دوره مرز واژگان را شفاف نگه می‌داریم: **:en[PMF]** ویژهٔ متغیرهای گسسته است (احتمال نقطه‌ایِ مستقیم) و **:en[PDF]** ویژهٔ متغیرهای پیوسته (چگالی، نه احتمال نقطه).
+:::
+:::level[دقیق]
+تکیه‌گاه یک توزیع گسسته الزاماً متناهی نیست؛ می‌تواند شمارا و نامتناهی باشد (مثل $k = 0, 1, 2, \ldots$ در توزیع پواسون یا هندسی). در این حالت شرط نرمال‌سازی یک سری همگرا است: $\sum_{k=0}^{\infty} p_X(k) = 1$. همچنین :term[هیستوگرام]{id=histogram} :term[فراوانی نسبی]{id=relative-frequency} یک نمونه تنها برآورد تجربی است و با :en[PMF] واقعی جامعه یکی نیست.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-مدل X تعداد هشدار در یک بازه است: برای ۰،۱،۲،۳ به ترتیب جرم ۰٫۲،۰٫۳،۰٫۴،۰٫۱.
+::::example[بررسی اعتبار و محاسبهٔ احتمال در مدل تعداد هشدار]
+فرض کن متغیر تصادفی $X$ تعداد هشدارها در یک بازهٔ زمانی را با جرم‌های زیر مدل می‌کند: $p_X(0) = 0.2$، $p_X(1) = 0.3$، $p_X(2) = 0.4$ و $p_X(3) = 0.1$. اعتبار مدل را بررسی کن و $P(X \ge 2)$ و $F_X(1)$ را به‌دست آور.
 
 :::solution
-1. همه نامنفی و مجموع یک؛ مدل معتبر است.
-2. $P(X\ge2)=0.4+0.1=0.5$.
-3. $F_X(1)=0.2+0.3=0.5$.
+1. **بررسی اعتبار :en[PMF]:** هر چهار عدد نامنفی‌اند و مجموعشان برابر $0.2 + 0.3 + 0.4 + 0.1 = 1.0$ است؛ بنابراین مدل از نظر اصول احتمال کاملاً معتبر است.
+2. **محاسبهٔ $P(X \ge 2)$:** مقادیرِ درون پیشامد $\{X \ge 2\}$ فقط $2$ و $3$ هستند، پس جرم‌هایشان را جمع می‌زنیم: $P(X \ge 2) = p_X(2) + p_X(3) = 0.4 + 0.1 = 0.5$.
+3. **محاسبهٔ $F_X(1)$:** تمام مقادیر کمتر یا مساوی $1$ یعنی $0$ و $1$ را جمع می‌کنیم: $F_X(1) = p_X(0) + p_X(1) = 0.2 + 0.3 = 0.5$. (توجه کن که $F_X(1) + P(X \ge 2) = 1$ چون این دو پیشامد مکمل یکدیگرند.)
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-در مدل شمارا ممکن است بی‌نهایت مقدار ممکن وجود داشته باشد. قطع یک دنباله از جرم‌ها بدون حساب احتمال دُم، نرمال‌سازی را مخدوش می‌کند.
+:::pitfall[بریدن دُم توزیع‌های شمارا و خلط فراوانی نمونه با جرم نظری]
+در مدل‌هایی که بی‌نهایت مقدار ممکن دارند، اگر جدول را در یک عدد مثل $k = 5$ قطع کنی و احتمال دُم ($k \ge 6$) را کنار بگذاری، مجموع ستون‌های باقی‌مانده کمتر از $1$ می‌شود و نرمال‌سازی می‌شکند. همچنین نسبت‌های مشاهده‌شده در یک نمونهٔ کوچک همیشه نوسان دارند و نباید آن‌ها را بی‌تأمل برابر :en[PMF] حقیقی جامعه فرض کرد.
 :::
 
 ## سنجش
@@ -349,8 +438,8 @@ type: "numeric"
 answer: 0.4
 tol: 0.000001
 tags: ["pmf"]
-prompt: "در مثال P(X=2)؟"
-explain: "جرم نقطه ۲ را بخوان."
+prompt: "در مثال مدل تعداد هشدارها روی $\\{0, 1, 2, 3\\}$، احتمال وقوع دقیقاً دو هشدار یعنی $P(X = 2)$ چقدر است؟"
+explain: "برای متغیر گسسته، احتمال نقطه‌ای مستقیماً از جدول جرم خوانده می‌شود: $p_X(2) = 0.4$."
 ```
 
 ```quiz
@@ -358,161 +447,194 @@ id: "st3-l02-q2"
 type: "tf"
 answer: false
 tags: ["pmf"]
-prompt: "جرم‌های ۰٫۲ و ۰٫۹ به‌تنهایی یک PMF دوحالتی معتبرند."
-explain: "مجموع ۱٫۱ است."
+prompt: "دو مقدار جرم $0.2$ و $0.9$ به‌تنهایی می‌توانند یک تابع جرم احتمال معتبر برای یک متغیر دوحالتی بسازند."
+explain: "مجموع جرم‌ها برابر $0.2 + 0.9 = 1.1$ است که از $1$ بیشتر می‌شود، پس شرط نرمال‌سازی برقرار نیست."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[پیدا کردن جرم گم‌شده با شرط نرمال‌سازی]
 ```quiz
 id: "st3-l02-q3"
 type: "numeric"
 answer: 0.5
 tol: 0.000001
 tags: ["pmf"]
-prompt: "جرم X=0 برابر ۰٫۱۵ و X=1 برابر ۰٫۳۵ است؛ اگر فقط ۰،۱،۲ ممکن‌اند، جرم ۲؟"
-explain: "$1-0.15-0.35=0.5$."
+prompt: "متغیر گسستهٔ $X$ فقط مقادیر $0$، $1$ و $2$ را می‌گیرد. اگر $p_X(0) = 0.15$ و $p_X(1) = 0.35$ باشد، مقدار $p_X(2)$ چقدر است؟"
+explain: "چون مجموع همهٔ جرم‌ها باید $1$ باشد، داریم $p_X(2) = 1 - (0.15 + 0.35) = 0.5$."
 ```
 
 :::hint
-از نرمال‌سازی استفاده کن.
+از شرط نرمال‌سازی تابع جرم احتمال ($\sum_k p_X(k) = 1$) کمک بگیر.
 :::
 :::hint
-مجموع دو جرم معلوم را از یک کم کن.
+ابتدا دو جرم معلوم ($0.15$ و $0.35$) را با هم جمع کن و حاصل را از $1$ کم کن.
 :::
 :::solution
-1. مجموع معلوم ۰٫۵.
-2. مجموع همه باید یک باشد.
-3. جرم باقی‌مانده ۰٫۵ است.
+1. مجموع جرم‌های معلوم در نقاط $0$ و $1$ برابر $0.15 + 0.35 = 0.50$ است.
+2. چون هیچ مقدار دیگری جز $\{0, 1, 2\}$ ممکن نیست، مجموع هر سه جرم باید دقیقاً $1$ شود.
+3. در نتیجه $p_X(2) = 1 - 0.50 = 0.50$ است که نامنفی و معتبر است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **PMF چیست؟** P(X=k).
-- **شرط نرمال‌سازی؟** مجموع جرم‌ها یک.
-- **احتمال چند مقدار؟** جمع جرم آن‌ها.
+- یک تابع جرم احتمال (:en[PMF]) تنها زمانی معتبر است که هر جرم نامنفی باشد و مجموع کل جرم‌ها روی کل تکیه‌گاه دقیقاً $1$ شود.
+- برای محاسبهٔ احتمال هر پیشامد گسسته، جرم نقاط عضو آن پیشامد را جمع بزن؛ و برای رسیدن به :en[CDF]، جرم‌ها را از کوچک‌ترین مقدار تا $x$ انباشته کن.
+- هیستوگرام فراوانی نسبیِ داده یک برآورد تجربی است و نباید با :en[PMF] نظری جامعه اشتباه گرفته شود.
 :::
 
 ```cards
-- {"id":"st3-l02-c1","kind":"why","q":"PMF چیست؟","a":"P(X=k)."}
-- {"id":"st3-l02-c2","kind":"apply","q":"شرط نرمال‌سازی؟","a":"مجموع جرم‌ها یک."}
-- {"id":"st3-l02-c3","kind":"apply","q":"احتمال چند مقدار؟","a":"جمع جرم آن‌ها."}
+- id: "st3-l02-c1"
+  kind: "why"
+  q: "چرا یک جدول احتمال با مقادیر $-0.1, 0.5, 0.6$ با وجود داشتن مجموع $1$ نامعتبر است؟"
+  a: "چون هر جرم احتمال باید نامنفی باشد ($p_X(k) \\ge 0$)؛ مقدار منفی اصول احتمال را نقض می‌کند."
+- id: "st3-l02-c2"
+  kind: "cloze"
+  q: "برای یک متغیر گسسته، مقدار تابع توزیع تجمعی $F_X(x)$ از جمع {{جرم‌های احتمال $p_X(k)$ برای همهٔ $k \\le x$}} به‌دست می‌آید."
+- id: "st3-l02-c3"
+  kind: "apply"
+  q: "اگر $p_X(0) = 0.25$، $p_X(1) = 0.45$ و $p_X(2) = 0.30$ باشد، احتمال پیشامد $X \\ge 1$ چقدر است؟"
+  a: "جرم نقاط $1$ و $2$ را جمع می‌زنیم: $P(X \\ge 1) = 0.45 + 0.30 = 0.75$."
 ```
 
 @@@ en
 title: "PMF and discrete distributions"
-summary: "Check PMF validity. Compute point and cumulative probabilities."
-objectives: ["Check PMF validity.","Compute point and cumulative probabilities."]
+summary: "Verify whether a probability mass function is valid, sum point masses for compound and cumulative events, and separate a theoretical PMF from an empirical histogram."
+objectives:
+  - "Check the two necessary and sufficient conditions for a valid PMF (nonnegativity and unit total mass)."
+  - "Compute probabilities of multi-value events and CDF values by summing point masses."
+  - "Distinguish a population PMF from a sample relative-frequency histogram."
 @@@
 ## Predict
 
-A table assigns probabilities to alert counts. How do we know it is a valid probability model?
+A table lists a probability next to each integer alert count. If the entries add up to $1$, yet one entry is negative, do those numbers still define a valid probability model?
 
-:::predict
+:::predict[Does summing to one alone guarantee a valid probability table?]
 ```quiz
 id: "st3-l02-p1"
-prompt: "A PMF may have negative probabilities if they sum to one."
-explain: "All masses must be nonnegative."
+prompt: "A probability mass function may include negative entries as long as all entries sum to one."
+explain: "Every individual mass must be nonnegative; summing to one without nonnegativity violates the axioms of probability."
 ```
 
 :::reveal
-All masses must be nonnegative.
+No—summing to $1$ is only half of the requirement. Every mass must also stay nonnegative; otherwise positive and negative entries can cancel each other out and let another outcome exceed $1$.
 :::
 :::
 
-## Intuition and visual exploration
+## Intuition and exploration
 
-:::intuition
-Probability masses at four integer values. Heights sum to one; add masses to obtain a two-value event probability.
+:::intuition[Intuition]
+Think of a :term[discrete distribution]{id=discrete-distribution} as distributing exactly one kilogram of probability weight across separate points on the number line. Each allowable point $k$ receives a nonnegative lump $p_X(k)$, and the total weight across all points equals $1$. To find the probability of an event such as $X \ge 2$, simply add the weights sitting on the points inside that event.
 :::
 
 ```chart
 id: "st3-l02-s1"
 x: ["0","1","2","3"]
-series: [{"name":"Model probability"}]
-caption: "Probability masses at four integer values. Heights sum to one; add masses to obtain a two-value event probability."
-alt: "Probability masses at four integer values. Heights sum to one; add masses to obtain a two-value event probability."
+series: [{"name":"Probability mass p(k)"}]
+caption: "Mass peaks at $k = 2$ ($0.4$), and the heights of all four bars sum cleanly to $1$."
+alt: "Four-bar probability mass chart over integers 0, 1, 2, and 3 with bar heights 0.2, 0.3, 0.4, and 0.1."
 ```
+
+Suppose a three-state model lives on $\{0, 1, 2\}$. If you set $p_X(0) =$ :num[0.20]{#pzero min=0.05 max=0.45 step=0.05} and $p_X(1) =$ :num[0.30]{#pone min=0.05 max=0.45 step=0.05}, normalization locks in the remaining mass: $p_X(2) = 1 - p_X(0) - p_X(1) =$ :out{e="1-pzero-pone" digits=2}, and the cumulative probability up to $1$ is $F_X(1) =$ :out{e="pzero+pone" digits=2}.
 
 ## Definition and method
 
-:::definition
-For a discrete variable, the probability mass function (PMF) is $p_X(k)=P(X=k)$. Its set of positive-mass values is finite or countable. Validity requires
+:::definition[Probability mass function (PMF) and its link to the CDF]
+A random variable $X$ is **discrete** when all of its probability mass concentrates on a finite or countable set of values. Its **:term[probability mass function]{id=pmf}** (PMF) assigns each value $k$ its exact point probability:
 
-$$p_X(k)\ge0,\qquad\sum_k p_X(k)=1.$$
+$$p_X(k) = P(X = k).$$
 
-For $X\in A$ sum masses belonging to A. $F_X(x)=\sum_{k\le x}p_X(k)$. Some introductory texts use PDF for discrete distributions too; here PMF denotes mass and PDF continuous density. An empirical relative-frequency histogram is an estimate, not necessarily the population PMF.
+A function $p_X$ defines a valid discrete law if and only if both conditions hold:
+
+$$p_X(k) \ge 0 \quad \text{for every } k, \qquad \sum_k p_X(k) = 1.$$
+
+For any subset $A$ of possible values, event probabilities come from summing masses in $A$, and the :term[CDF]{id=cdf} sums masses up through $x$:
+
+$$P(X \in A) = \sum_{k \in A} p_X(k), \qquad F_X(x) = \sum_{k \le x} p_X(k).$$
 :::
+
+::::depth
+:::level[Intuitive]
+Some introductory textbooks call discrete probability tables "PDFs," too. In this course we keep the terminology crisp: **PMF** refers to discrete point masses, while **PDF** is reserved for continuous densities.
+:::
+:::level[Rigorous]
+Discrete support need not be finite—countably infinite laws (like Poisson or geometric) require a convergent series $\sum_{k=0}^{\infty} p_X(k) = 1$. Also remember that an empirical :term[relative-frequency]{id=relative-frequency} :term[histogram]{id=histogram} computed from a sample estimates the underlying law; it is not automatically the true population PMF.
+:::
+::::
 
 ## Worked example
 
-::::example
-Model X counts alerts in a window: masses for 0,1,2,3 are 0.2,0.3,0.4,0.1.
+::::example[Validating and querying an alert-count PMF]
+Suppose $X$ models alert counts in a monitoring window with masses $p_X(0) = 0.2$, $p_X(1) = 0.3$, $p_X(2) = 0.4$, and $p_X(3) = 0.1$. Verify that the model is valid, then compute $P(X \ge 2)$ and $F_X(1)$.
 
 :::solution
-1. All nonnegative and total one; valid model.
-2. $P(X\ge2)=0.4+0.1=0.5$.
-3. $F_X(1)=0.2+0.3=0.5$.
+1. **Check PMF validity:** all four values are nonnegative, and $0.2 + 0.3 + 0.4 + 0.1 = 1.0$, so the table defines a valid discrete distribution.
+2. **Compute $P(X \ge 2)$:** only $k = 2$ and $k = 3$ satisfy $X \ge 2$, so sum their masses: $P(X \ge 2) = p_X(2) + p_X(3) = 0.4 + 0.1 = 0.5$.
+3. **Compute $F_X(1)$:** accumulate every value at or below $1$: $F_X(1) = p_X(0) + p_X(1) = 0.2 + 0.3 = 0.5$. (Notice $F_X(1) + P(X \ge 2) = 1$, confirming the two events are complements.)
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-A countable model can have infinitely many values. Truncating masses without accounting for the tail can break normalization.
+:::pitfall[Truncating countable tails and mistaking sample proportions for a PMF]
+When a discrete model allows infinitely many counts, cutting off the table at some maximum $k$ without accounting for the remaining tail leaves a sum strictly below $1$ and breaks normalization. Likewise, sample relative frequencies fluctuate from batch to batch and should never be equated blindly with the population PMF.
 :::
 
 ## Check
 
 ```quiz
 id: "st3-l02-q1"
-prompt: "In the example, P(X=2)?"
-explain: "Read the mass at 2."
+prompt: "In the alert-count model on $\\{0, 1, 2, 3\\}$, what is the point probability $P(X = 2)$?"
+explain: "For a discrete distribution, read the probability of a single value directly from its mass: $p_X(2) = 0.4$."
 ```
 
 ```quiz
 id: "st3-l02-q2"
-prompt: "Masses 0.2 and 0.9 alone form a valid two-outcome PMF."
-explain: "They sum to 1.1."
+prompt: "The masses $0.2$ and $0.9$ by themselves form a valid two-outcome PMF."
+explain: "Their total is $0.2 + 0.9 = 1.1$, which exceeds $1$ and violates normalization."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Recovering a missing probability mass via normalization]
 ```quiz
 id: "st3-l02-q3"
-prompt: "Mass at 0 is 0.15 and at 1 is 0.35; if only 0,1,2 are possible, mass at 2?"
-explain: "$1-0.15-0.35=0.5$."
+prompt: "A discrete variable $X$ takes only the values $0$, $1$, and $2$. If $p_X(0) = 0.15$ and $p_X(1) = 0.35$, what must $p_X(2)$ equal?"
+explain: "Normalization requires all masses to sum to $1$, so $p_X(2) = 1 - (0.15 + 0.35) = 0.5$."
 ```
 
 :::hint
-Use normalization.
+Use the normalization rule for a discrete PMF: all point masses must total $1$.
 :::
 :::hint
-Subtract known masses from one.
+Add the two known masses ($0.15$ and $0.35$), then subtract that sum from $1$.
 :::
 :::solution
-1. Known sum 0.5.
-2. Total must be one.
-3. Remaining mass 0.5.
+1. The known masses at $0$ and $1$ sum to $0.15 + 0.35 = 0.50$.
+2. Because $\{0, 1, 2\}$ exhausts all possible outcomes, all three masses must sum to $1$.
+3. Thus $p_X(2) = 1 - 0.50 = 0.50$, which is nonnegative and completes a valid PMF.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **What is PMF?** P(X=k).
-- **Normalization?** Masses sum to one.
-- **Probability of several values?** Sum their masses.
+- A valid PMF assigns nonnegative mass to every possible value and sums to $1$ across its entire support.
+- Sum point masses inside an event to obtain its probability, and sum masses up to $x$ to build the CDF $F_X(x)$.
+- An empirical relative-frequency histogram estimates the data-generating distribution; it is not guaranteed to equal the population PMF.
 :::
 
 ```cards
-- {"id":"st3-l02-c1","q":"What is PMF?","a":"P(X=k)."}
-- {"id":"st3-l02-c2","q":"Normalization?","a":"Masses sum to one."}
-- {"id":"st3-l02-c3","q":"Probability of several values?","a":"Sum their masses."}
+- id: "st3-l02-c1"
+  q: "Why is a probability table with entries $-0.1, 0.5, 0.6$ invalid even though its entries sum to $1$?"
+  a: "Because every point mass must be nonnegative ($p_X(k) \\ge 0$); negative values violate probability axioms."
+- id: "st3-l02-c2"
+  q: "For a discrete random variable, the cumulative value $F_X(x)$ is found by summing {{all point masses $p_X(k)$ with $k \\le x$}}."
+- id: "st3-l02-c3"
+  q: "Given $p_X(0) = 0.25$, $p_X(1) = 0.45$, and $p_X(2) = 0.30$, what is $P(X \\ge 1)$?"
+  a: "Sum the masses at $1$ and $2$: $P(X \\ge 1) = 0.45 + 0.30 = 0.75$."
 ```
 
 @@@ lesson
@@ -525,72 +647,104 @@ requires: ["discrete-distributions"]
 @@@
 @@@ fa
 title: "برنولی و دوجمله‌ای"
-summary: "شرط‌های مدل دوجمله‌ای را تشخیص بده. احتمال تعداد موفقیت‌ها را با ترکیب محاسبه کن."
-objectives: ["شرط‌های مدل دوجمله‌ای را تشخیص بده.","احتمال تعداد موفقیت‌ها را با ترکیب محاسبه کن."]
+summary: "شرط‌های دقیق مدل دوجمله‌ای را تشخیص بده، احتمال تعداد موفقیت‌ها را با ضریب ترکیبی حساب کن و رفتار توزیع را هم به‌صورت نمودار جرم و هم به‌صورت منحنی ریسک بررسی کن."
+objectives:
+  - "توزیع برنولی و سه فرض اصلی مدل دوجمله‌ای ($n$ ثابت، استقلال و $p$ یکسان) را تشخیص دهی."
+  - "احتمال دقیق $k$ موفقیت را با ترکیب و احتمال دست‌کم یک موفقیت را با قاعدهٔ متمم حساب کنی."
+  - "مواردی را که نمونه‌گیری بدون جایگذاری یا تغییر $p$ مدل دوجمله‌ای را نقض می‌کند شناسایی کنی."
 @@@
 ## پیش‌بینی
 
-اگر پنج تست مستقل هرکدام با احتمال ۰٫۲ ناموفق شوند، احتمال دقیقاً دو شکست چیست؟
+پنج آزمون مستقل روی یک سامانه اجرا می‌شود و هر آزمون با احتمال $0.2$ ناموفق می‌شود. وقتی می‌خواهیم احتمال «دقیقاً دو شکست» را حساب کنیم، آیا هر مجموعه آزمون دودویی (موفق/ناموفق) به‌طور خودکار از توزیع دوجمله‌ای پیروی می‌کند؟
 
-:::predict
+:::predict[آیا شمارش موفقیت در هر مجموعه آزمون دودویی لزوماً دوجمله‌ای است؟]
 ```quiz
 id: "st3-l03-p1"
 type: "tf"
 answer: false
 tags: ["bernoulli"]
-prompt: "شمارش موفقیت‌ها در هر مجموعه آزمون دودویی لزوماً دوجمله‌ای است."
-explain: "تعداد ثابت، استقلال و احتمال ثابت لازم‌اند."
+prompt: "شمارش تعداد موفقیت‌ها در هر مجموعه آزمون دودویی لزوماً از توزیع دوجمله‌ای پیروی می‌کند."
+explain: "مدل دوجمله‌ای به سه شرط هم‌زمان نیاز دارد: تعداد آزمون ثابت ($n$)، استقلال آزمون‌ها و احتمال موفقیت یکسان ($p$) در همهٔ آزمون‌ها."
 ```
 
 :::reveal
-تعداد ثابت، استقلال و احتمال ثابت لازم‌اند.
+فقط دودویی بودنِ هر نتیجه کافی نیست! اگر تعداد آزمون‌ها از پیش ثابت نباشد، یا نتیجهٔ یک آزمون روی بعدی اثر بگذارد، یا احتمال موفقیت در میانهٔ کار تغییر کند، فرمول دوجمله‌ای دیگر دقیق نخواهد بود.
 :::
 :::
 
-## شهود و بررسی بصری
+## شهود و مفهوم
 
-:::intuition
-برای ۵ آزمون مستقل، محور x احتمال خرابی یک آزمون و منحنی احتمال حداقل یک خرابی است؛ این منحنی PMF نیست.
+:::intuition[شهود]
+پیش از آنکه جرم تک‌تک شمارش‌ها را ببینی، به یک پرسش مهندسی ساده نگاه کن: اگر $n$ آزمون مستقل داشته باشیم و احتمال خرابیِ هر آزمون $x$ باشد، احتمال آنکه **دست‌کم یک** آزمون خراب شود برابر $1 - (1 - x)^n$ است (متّممِ «همه سالم بمانند»). با حرکت دادن اسلایدر $n$ می‌بینی حتی وقتی احتمال خرابیِ تک‌آزمون کوچک است، تکرار زیاد آزمون‌ها چطور احتمال بروز دست‌کم یک خطا را سریع بالا می‌برد.
 :::
 
 :::stage
 ```widget plot
 id: "st3-l03-s1"
-fns: ["1-(1-x)^5"]
-x: [0,1]
-y: [0,1]
-caption: "برای ۵ آزمون مستقل، محور x احتمال خرابی یک آزمون و منحنی احتمال حداقل یک خرابی است؛ این منحنی PMF نیست."
-alt: "برای ۵ آزمون مستقل، محور x احتمال خرابی یک آزمون و منحنی احتمال حداقل یک خرابی است؛ این منحنی PMF نیست."
+fns: [{"f": "1-(1-x)^n", "label": "احتمال دست‌کم یک خرابی"}]
+params: { n: [1, 10, 1, 5] }
+x: [0, 1]
+y: [0, 1]
+points: [[0.2, "1-0.8^n", "p=0.2"]]
+caption: "اسلایدر تعداد آزمون‌ها ($n$) را تغییر بده و ببین نقطهٔ $p = 0.2$ روی منحنی $1 - (1 - x)^n$ چطور بالا می‌رود؛ این نمودار تابع ریسک بر حسب $p$ است، نه :en[PMF]."
+alt: "منحنی صعودی 1-(1-x)^n روی بازه [0,1] برای احتمال دست‌کم یک خرابی با اسلایدر تعداد آزمون n بین ۱ تا ۱۰ و نقطهٔ مشخص‌شده در p=0.2."
 ```
-
 :::
+
+با $n$ آزمونِ انتخاب‌شده در نمودار و احتمال خرابیِ تک‌آزمون $p =$ :num[0.20]{#pfail min=0.05 max=0.50 step=0.05}، احتمال آنکه هیچ خرابی رخ ندهد برابر $(1 - p)^n =$ :out{e="(1-pfail)^n" digits=4} و احتمال بروز دست‌کم یک خرابی برابر $1 - (1 - p)^n =$ :out{e="1-(1-pfail)^n" digits=4} است.
 
 ## تعریف و روش
 
-:::definition
-برنولی با پارامتر $p\in[0,1]$ مقدار ۱ با احتمال p و صفر با احتمال 1−p می‌گیرد. اگر n آزمون مستقل برنولی با p مشترک داشته باشیم، مجموع موفقیت‌ها $X\sim\mathrm{Bin}(n,p)$ است:
+:::definition[توزیع برنولی و توزیع دوجمله‌ای]
+- **:term[برنولی]{id=bernoulli} ($\mathrm{Bernoulli}(p)$):** ساده‌ترین متغیر دودویی با پارامتر $p \in [0, 1]$ که با احتمال $p$ مقدار $1$ («موفقیت» یا رویداد هدف) و با احتمال $1 - p$ مقدار $0$ می‌گیرد.
+- **:term[دوجمله‌ای]{id=binomial} ($X \sim \mathrm{Bin}(n, p)$):** اگر $n$ آزمون برنولی **مستقل** (:term[استقلال]{id=independence}) با پارامتر **ثابت** $p$ اجرا کنیم و $X$ تعداد کل موفقیت‌ها باشد، :term[تابع جرم احتمال]{id=pmf} آن برابر است با:
 
-$$P(X=k)=\binom nk p^k(1-p)^{n-k},\quad k=0,\ldots,n.$$
+$$P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}, \qquad k = 0, 1, \ldots, n.$$
 
-در حالت‌های p=0 یا p=1 توزیع در یک نقطه متمرکز است. برای $0<p<1$، هر دنباله با k موفقیت احتمال یکسان $p^k(1-p)^{n-k}$ دارد و تعدادشان $\binom nk$ است. احتمال حداقل یک موفقیت $1-(1-p)^n$ است. واژه موفقیت فقط نام رویداد هدف است و می‌تواند خرابی باشد.
+چرا این دو بخش در هم ضرب می‌شوند؟ هر دنبالهٔ خاص با دقیقاً $k$ موفقیت و $n - k$ شکست به دلیل استقلال دقیقاً احتمال $p^k (1 - p)^{n - k}$ دارد، و تعداد :term[ترکیب]{id=combination}‌های انتخاب جایگاه این $k$ موفقیت از میان $n$ جایگاه برابر $\binom{n}{k} = \dfrac{n!}{k!(n-k)!}$ است. واژهٔ «موفقیت» صرفاً برچسب رویداد هدف است و می‌تواند خرابی یا کشف خطا باشد.
 :::
+
+در نمودار زیر خودِ :en[PMF] دوجمله‌ای را برای $n = 5$ و $p = 0.2$ می‌بینی؛ برخلاف منحنیِ بالا، اینجا محور افقی تعداد خرابی‌ها ($k$) است و مجموع ارتفاع ستون‌ها برابر $1$ می‌شود:
+
+```chart
+id: "st3-l03-ch1"
+kind: "bar"
+x: ["0","1","2","3","4","5"]
+series: [{"name":"جرم Bin(5, 0.2)","values":[0.32768,0.4096,0.2048,0.0512,0.0064,0.00032]}]
+y: { min: 0, max: 0.45, unit: "" }
+caption: "توزیع دوجمله‌ای با $n = 5$ و $p = 0.2$ به راست چوله است: بیشترین احتمال روی $k = 1$ قرار دارد ($0.4096$) و احتمال پنج خرابی تقریباً ناچیز است."
+alt: "نمودار ستونی تابع جرم احتمال دوجمله‌ای با n=5 و p=0.2 روی k از ۰ تا ۵ با مقادیر ۰٫۳۲۷۶۸، ۰٫۴۰۹۶، ۰٫۲۰۴۸، ۰٫۰۵۱۲، ۰٫۰۰۶۴ و ۰٫۰۰۰۳۲."
+```
+
+::::depth
+:::level[شهودی]
+ضریب $\binom{n}{k}$ همان نقش «شمردن مسیرهای هم‌وزن» را بازی می‌کند: اگر فقط $p^k(1-p)^{n-k}$ را بنویسی، فقط احتمال *یک* ترتیب مشخص (مثلاً دو شکستِ اول و سه موفقیتِ آخر) را حساب کرده‌ای، نه همهٔ ترتیب‌های ممکن را.
+:::
+:::level[دقیق]
+مجموع جرم‌های دوجمله‌ای دقیقاً با قضیهٔ بسط دوجمله‌ای برابر $1$ می‌شود:
+$$\sum_{k=0}^{n} \binom{n}{k} p^k (1 - p)^{n - k} = \bigl(p + (1 - p)\bigr)^n = 1^n = 1.$$
+در حالت‌های حدی $p = 0$ یا $p = 1$ (با قرارداد $0^0 = 1$)، تمام جرم احتمال روی یک نقطه ($k = 0$ یا $k = n$) متمرکز می‌شود.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-n=5 و p=0.2. احتمال دقیقاً دو خرابی و دست‌کم یک خرابی را بیاب.
+::::example[محاسبهٔ احتمال دقیقاً دو خرابی و دست‌کم یک خرابی در ۵ آزمون]
+در $n = 5$ آزمون مستقل که هرکدام با احتمال $p = 0.2$ خراب می‌شوند، احتمال وقوع **دقیقاً دو خرابی** و احتمال **دست‌کم یک خرابی** را حساب کن.
 
 :::solution
-1. تعداد جایگاه‌های دو خرابی $\binom52=10$.
-2. $10(0.2)^2(0.8)^3=0.2048$.
-3. $P(X\ge1)=1-0.8^5=0.67232$.
+1. **شمردن جایگاه‌های دو خرابی:** چون هر دو جایگاه از ۵ آزمون می‌توانند خراب شوند، تعداد دنباله‌های ممکن برابر $\binom{5}{2} = \dfrac{5 \times 4}{2} = 10$ است.
+2. **ضرب در احتمال هر دنباله:** در هر دنباله دو خرابی (هرکدام با احتمال $0.2$) و سه آزمون سالم (هرکدام با احتمال $0.8$) داریم؛ پس:
+   $$P(X = 2) = 10 \times (0.2)^2 (0.8)^3 = 10 \times 0.04 \times 0.512 = 0.2048.$$
+3. **استفاده از متمم برای «دست‌کم یک خرابی»:** به‌جای جمع کردن پنج جرم $k = 1, \ldots, 5$، متممِ «صفر خرابی» را حساب می‌کنیم:
+   $$P(X \ge 1) = 1 - P(X = 0) = 1 - (0.8)^5 = 1 - 0.32768 = 0.67232.$$
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-نمونه‌گیری بدون جایگذاری از جامعه کوچک معمولاً آزمون‌های مستقل ایجاد نمی‌کند. p متغیر بین آزمون‌ها نیز فرمول استاندارد را نامعتبر می‌کند.
+:::pitfall[به‌کار بردن فرمول دوجمله‌ای هنگام نمونه‌گیری بدون جایگذاری یا تغییر $p$]
+وقتی از یک جامعهٔ کوچک بدون جایگذاری نمونه می‌گیری، برداشتن هر عضو نسبت باقی‌مانده را عوض می‌کند و استقلال از بین می‌رود (اینجا مدل دقیق، توزیع فوق‌هندسی است). همچنین اگر احتمال خرابی در طول زمان بر اثر فرسودگی دستگاه زیاد شود، فرض «$p$ ثابت» نقض شده و فرمول $\mathrm{Bin}(n, p)$ نامعتبر است.
 :::
 
 ## سنجش
@@ -601,8 +755,8 @@ type: "numeric"
 answer: 0.7
 tol: 0.000001
 tags: ["bernoulli"]
-prompt: "برای برنولی با p=0.3، P(X=0)؟"
-explain: "$1-p=0.7$."
+prompt: "برای یک متغیر تصادفی برنولی با پارامتر موفقیت $p = 0.3$، مقدار احتمال $P(X = 0)$ چقدر است؟"
+explain: "در توزیع برنولی فقط دو مقدار $0$ و $1$ ممکن است، پس $P(X = 0) = 1 - p = 1 - 0.3 = 0.7$."
 ```
 
 ```quiz
@@ -611,162 +765,204 @@ type: "numeric"
 answer: 0.125
 tol: 0.000001
 tags: ["bernoulli"]
-prompt: "برای سه آزمون مستقل با p=0.5، احتمال سه موفقیت؟"
-explain: "$0.5^3=0.125$."
+prompt: "اگر سه آزمون برنولی مستقل هرکدام با احتمال موفقیت $p = 0.5$ اجرا شوند، احتمال وقوع هر سه موفقیت چقدر است؟"
+explain: "تنها یک دنباله با سه موفقیت وجود دارد ($\\binom{3}{3} = 1$) و به دلیل استقلال داریم $P(X = 3) = (0.5)^3 = 0.125$."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ یک جرم دوجمله‌ای با چهار آزمون]
 ```quiz
 id: "st3-l03-q3"
 type: "numeric"
 answer: 0.421875
 tol: 0.000001
 tags: ["bernoulli"]
-prompt: "برای n=4 و p=0.25، احتمال دقیقاً یک موفقیت؟"
-explain: "$4(0.25)(0.75)^3=0.421875$."
+prompt: "اگر $X \\sim \\mathrm{Bin}(n = 4, p = 0.25)$ باشد، احتمال وقوع دقیقاً یک موفقیت یعنی $P(X = 1)$ چقدر است؟"
+explain: "چهار جایگاه برای تک‌موفقیت وجود دارد و سه آزمون دیگر هرکدام با احتمال $0.75$ شکست می‌خورند: $4 \\times 0.25 \\times (0.75)^3 = 0.421875$."
 ```
 
 :::hint
-تعداد جایگاه‌های یک موفقیت را پیدا کن.
+ابتدا تعداد راه‌های انتخاب جایگاهِ آن یک موفقیت از میان $4$ آزمون را پیدا کن ($\binom{4}{1}$).
 :::
 :::hint
-سه شکست احتمال ۰٫۷۵ دارند.
+احتمال شکست در هر یک از سه آزمون دیگر برابر $1 - 0.25 = 0.75$ است.
 :::
 :::solution
-1. چهار جایگاه ممکن.
-2. احتمال هر دنباله ۰٫۲۵ ضربدر ۰٫۷۵ به توان سه.
-3. نتیجه ۰٫۴۲۱۸۷۵.
+1. تعداد جایگاه‌های ممکن برای یک موفقیت برابر $\binom{4}{1} = 4$ است.
+2. احتمال هر دنباله با یک موفقیت و سه شکست برابر $0.25 \times (0.75)^3 = 0.25 \times 0.421875 = 0.10546875$ می‌شود.
+3. با ضرب در $4$ داریم $P(X = 1) = 4 \times 0.10546875 = 0.421875$.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **برنولی چند مقدار دارد؟** ۰ و ۱.
-- **فرض‌های دوجمله‌ای؟** n ثابت، آزمون‌های مستقل، p ثابت.
-- **احتمال حداقل یک؟** 1−(1−p)^n.
+- متغیر برنولی مدل یک آزمون دودویی با دو مقدار $0$ و $1$ است و سنگ‌بنای مدل دوجمله‌ای را می‌سازد.
+- توزیع دوجمله‌ای $\mathrm{Bin}(n, p)$ تنها زمانی دقیق است که $n$ از پیش ثابت باشد، آزمون‌ها مستقل باشند و احتمال موفقیت $p$ در همهٔ آن‌ها یکسان بماند.
+- برای «دست‌کم یک موفقیت»، قاعدهٔ متمم $1 - (1 - p)^n$ محاسبه را از جمع چندین جمله به یک تفریق ساده تبدیل می‌کند.
 :::
 
 ```cards
-- {"id":"st3-l03-c1","kind":"why","q":"برنولی چند مقدار دارد؟","a":"۰ و ۱."}
-- {"id":"st3-l03-c2","kind":"apply","q":"فرض‌های دوجمله‌ای؟","a":"n ثابت، آزمون‌های مستقل، p ثابت."}
-- {"id":"st3-l03-c3","kind":"apply","q":"احتمال حداقل یک؟","a":"1−(1−p)^n."}
+- id: "st3-l03-c1"
+  kind: "why"
+  q: "چرا در فرمول دوجمله‌ای $\\binom{n}{k} p^k (1-p)^{n-k}$ ضریب ترکیبی $\\binom{n}{k}$ ضروری است؟"
+  a: "چون $p^k(1-p)^{n-k}$ فقط احتمال یک ترتیب مشخص است و $\\binom{n}{k}$ همهٔ جایگاه‌های متمایز برای $k$ موفقیت را می‌شمارد."
+- id: "st3-l03-c2"
+  kind: "cloze"
+  q: "سه شرط مدل دوجمله‌ای عبارت‌اند از: تعداد آزمون ثابت $n$، {{استقلال آزمون‌ها}}، و احتمال موفقیت مشترک $p$."
+- id: "st3-l03-c3"
+  kind: "apply"
+  q: "اگر $n$ آزمون مستقل هرکدام با احتمال $p$ خراب شوند، فرمول احتمال بروز دست‌کم یک خرابی چیست؟"
+  a: "با متمم «همه سالم باشند»، برابر $1 - (1 - p)^n$ است."
 ```
 
 @@@ en
 title: "Bernoulli and binomial"
-summary: "Identify binomial assumptions. Compute success-count probabilities using combinations."
-objectives: ["Identify binomial assumptions.","Compute success-count probabilities using combinations."]
+summary: "Check the exact assumptions of the binomial model, compute success-count probabilities with combinations, and inspect both the PMF bars and the risk curve."
+objectives:
+  - "Identify a Bernoulli trial and the three core binomial assumptions (fixed $n$, independence, constant $p$)."
+  - "Compute exact probabilities of $k$ successes via combinations and at-least-one probabilities via complements."
+  - "Spot settings where sampling without replacement or drifting $p$ breaks the binomial model."
 @@@
 ## Predict
 
-Five independent tests each fail with probability 0.2. What is the probability of exactly two failures?
+Five independent tests run on a system, and each fails with probability $0.2$. Before computing the chance of "exactly two failures," ask yourself: does counting successes in *any* collection of binary trials automatically follow a binomial distribution?
 
-:::predict
+:::predict[Is every count of binary outcomes necessarily binomial?]
 ```quiz
 id: "st3-l03-p1"
-prompt: "Any count of successes in binary trials is necessarily binomial."
-explain: "Fixed trial count, independence and constant probability are required."
+prompt: "Any count of successes across a set of binary trials is necessarily a binomial random variable."
+explain: "A binomial law requires three conditions simultaneously: a fixed trial count $n$, independent trials, and a common success probability $p$."
 ```
 
 :::reveal
-Fixed trial count, independence and constant probability are required.
+Binary outcomes alone are not enough. If the number of trials is random, earlier results affect later trials, or the success probability shifts midway, the standard binomial formula no longer holds.
 :::
 :::
 
-## Intuition and visual exploration
+## Intuition and exploration
 
-:::intuition
-For five independent trials, x is the single-test failure probability and the curve is the chance of at least one failure; this curve is not a PMF.
+:::intuition[Intuition]
+Before examining individual count masses, look at a classic reliability question: across $n$ independent tests, each failing with probability $x$, the probability of **at least one** failure is $1 - (1 - x)^n$ (the complement of all $n$ passing). Drag the slider for $n$ and watch how rapidly the risk of seeing at least one fault climbs even when single-test failure risk stays modest.
 :::
 
 :::stage
 ```widget plot
 id: "st3-l03-s1"
-caption: "For five independent trials, x is the single-test failure probability and the curve is the chance of at least one failure; this curve is not a PMF."
-alt: "For five independent trials, x is the single-test failure probability and the curve is the chance of at least one failure; this curve is not a PMF."
+fns: [{"label": "P(at least one failure)"}]
+caption: "Move slider $n$ to see the marked point at $p = 0.2$ climb along $1 - (1 - x)^n$; notice this curve plots event risk against $p$, not a PMF."
+alt: "Increasing curve 1-(1-x)^n on [0, 1] showing at-least-one failure probability with a slider for trial count n from 1 to 10 and a highlighted point at p = 0.2."
 ```
-
 :::
+
+With the current $n$ trials and single-test failure probability $p =$ :num[0.20]{#pfail min=0.05 max=0.50 step=0.05}, the chance of zero failures is $(1 - p)^n =$ :out{e="(1-pfail)^n" digits=4}, and the chance of at least one failure is $1 - (1 - p)^n =$ :out{e="1-(1-pfail)^n" digits=4}.
 
 ## Definition and method
 
-:::definition
-A Bernoulli variable with $p\in[0,1]$ equals 1 with probability p and 0 with probability 1−p. The sum of n independent Bernoulli trials with a common p is $X\sim\mathrm{Bin}(n,p)$:
+:::definition[Bernoulli and binomial distributions]
+- **:term[Bernoulli]{id=bernoulli} ($\mathrm{Bernoulli}(p)$):** a single binary indicator with parameter $p \in [0, 1]$ taking value $1$ ("success," the target event) with probability $p$ and $0$ with probability $1 - p$.
+- **:term[Binomial]{id=binomial} ($X \sim \mathrm{Bin}(n, p)$):** the total count of successes in $n$ :term[independent]{id=independence} Bernoulli trials sharing a common probability $p$. Its :term[PMF]{id=pmf} is
 
-$$P(X=k)=\binom nk p^k(1-p)^{n-k},\quad k=0,\ldots,n.$$
+$$P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}, \qquad k = 0, 1, \ldots, n.$$
 
-At p=0 or p=1 the distribution is concentrated at one point. For $0<p<1$ each sequence with k successes has probability $p^k(1-p)^{n-k}$ and there are $\binom nk$ sequences. At least one success has probability $1-(1-p)^n$. Success is only a label for the target event and may represent failure.
+Why do these two pieces multiply? Independence gives every specific sequence with $k$ successes and $n - k$ failures the exact same probability $p^k (1 - p)^{n - k}$, while the :term[combination]{id=combination} $\binom{n}{k} = \dfrac{n!}{k!(n-k)!}$ counts how many distinct positions those $k$ successes can occupy. "Success" is purely a label for the event you are counting—it can stand for a failure or defect.
 :::
+
+Below is the discrete binomial PMF for $n = 5$ and $p = 0.2$: unlike the risk curve above, the horizontal axis now lists integer counts $k$ and the bar heights sum to $1$:
+
+```chart
+id: "st3-l03-ch1"
+x: ["0","1","2","3","4","5"]
+series: [{"name":"Bin(5, 0.2) mass"}]
+caption: "The $\\mathrm{Bin}(5, 0.2)$ PMF is right-skewed: probability peaks at $k = 1$ ($0.4096$), while five failures is vanishingly rare."
+alt: "Six-bar PMF chart for Bin(5, 0.2) across k = 0 to 5 with heights 0.32768, 0.4096, 0.2048, 0.0512, 0.0064, and 0.00032."
+```
+
+::::depth
+:::level[Intuitive]
+The factor $\binom{n}{k}$ counts equally likely orderings: writing only $p^k(1-p)^{n-k}$ would measure just *one* fixed pattern (say, two failures first and three passes after) instead of every way two failures can occur.
+:::
+:::level[Rigorous]
+The binomial theorem guarantees normalization automatically:
+$$\sum_{k=0}^{n} \binom{n}{k} p^k (1 - p)^{n - k} = \bigl(p + (1 - p)\bigr)^n = 1^n = 1.$$
+At the boundary cases $p = 0$ or $p = 1$ (under $0^0 = 1$), all probability collapses onto a single point ($k = 0$ or $k = n$).
+:::
+::::
 
 ## Worked example
 
-::::example
-n=5 and p=0.2. Find exactly two failures and at least one failure.
+::::example[Computing exact and at-least-one failure probabilities for 5 tests]
+Five independent tests each fail with probability $p = 0.2$. Find the probability of **exactly two failures** and the probability of **at least one failure**.
 
 :::solution
-1. There are $\binom52=10$ positions for two failures.
-2. $10(0.2)^2(0.8)^3=0.2048$.
-3. $P(X\ge1)=1-0.8^5=0.67232$.
+1. **Count positions for two failures:** choosing which $2$ of the $5$ tests fail yields $\binom{5}{2} = \dfrac{5 \times 4}{2} = 10$ distinct sequences.
+2. **Multiply by the sequence probability:** each sequence has two failures ($0.2$ each) and three passes ($0.8$ each), so
+   $$P(X = 2) = 10 \times (0.2)^2 (0.8)^3 = 10 \times 0.04 \times 0.512 = 0.2048.$$
+3. **Use the complement for "at least one":** rather than summing five terms ($k = 1, \ldots, 5$), subtract the zero-failure case from $1$:
+   $$P(X \ge 1) = 1 - P(X = 0) = 1 - (0.8)^5 = 1 - 0.32768 = 0.67232.$$
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Sampling without replacement from a small population generally does not give independent trials. Varying p also invalidates the standard formula.
+:::pitfall[Applying the binomial formula without replacement or with shifting $p$]
+Drawing without replacement from a small finite batch changes the remaining composition after every pick, breaking independence (the exact law there is hypergeometric). Similarly, if failure risk drifts upward as components wear out, $p$ is no longer constant and $\mathrm{Bin}(n, p)$ becomes invalid.
 :::
 
 ## Check
 
 ```quiz
 id: "st3-l03-q1"
-prompt: "For Bernoulli p=0.3, P(X=0)?"
-explain: "$1-p=0.7$."
+prompt: "For a Bernoulli random variable with success parameter $p = 0.3$, what is $P(X = 0)$?"
+explain: "A Bernoulli variable takes only $0$ and $1$, so $P(X = 0) = 1 - p = 1 - 0.3 = 0.7$."
 ```
 
 ```quiz
 id: "st3-l03-q2"
-prompt: "For three independent trials with p=0.5, P(three successes)?"
-explain: "$0.5^3=0.125$."
+prompt: "For three independent Bernoulli trials with $p = 0.5$, what is the probability of getting all three successes?"
+explain: "Only one sequence gives three successes ($\\binom{3}{3} = 1$), and independence gives $P(X = 3) = (0.5)^3 = 0.125$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Evaluating a binomial point probability for four trials]
 ```quiz
 id: "st3-l03-q3"
-prompt: "For n=4 and p=0.25, probability of exactly one success?"
-explain: "$4(0.25)(0.75)^3=0.421875$."
+prompt: "Suppose $X \\sim \\mathrm{Bin}(n = 4, p = 0.25)$. What is the probability of observing exactly one success, $P(X = 1)$?"
+explain: "There are four slots for the single success, and the remaining three trials fail with probability $0.75$ each: $4 \\times 0.25 \\times (0.75)^3 = 0.421875$."
 ```
 
 :::hint
-Count positions for one success.
+Count how many positions among $4$ trials can hold the single success ($\binom{4}{1}$).
 :::
 :::hint
-Three failures each have probability 0.75.
+Each of the three failures occurs with probability $1 - 0.25 = 0.75$.
 :::
 :::solution
-1. Four possible positions.
-2. Each sequence has probability 0.25 times 0.75 cubed.
-3. Result 0.421875.
+1. There are $\binom{4}{1} = 4$ possible sequences containing one success.
+2. Each individual sequence has probability $0.25 \times (0.75)^3 = 0.25 \times 0.421875 = 0.10546875$.
+3. Multiplying by $4$ gives $P(X = 1) = 4 \times 0.10546875 = 0.421875$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Bernoulli values?** 0 and 1.
-- **Binomial assumptions?** Fixed n, independent trials, common p.
-- **At least one?** 1−(1−p)^n.
+- A Bernoulli variable models one binary trial ($0$ or $1$) and forms the building block of the binomial law.
+- The binomial model $\mathrm{Bin}(n, p)$ applies when $n$ is fixed in advance, trials are independent, and $p$ stays constant across trials.
+- For "at least one success," the complement rule $1 - (1 - p)^n$ replaces a multi-term sum with a single subtraction.
 :::
 
 ```cards
-- {"id":"st3-l03-c1","q":"Bernoulli values?","a":"0 and 1."}
-- {"id":"st3-l03-c2","q":"Binomial assumptions?","a":"Fixed n, independent trials, common p."}
-- {"id":"st3-l03-c3","q":"At least one?","a":"1−(1−p)^n."}
+- id: "st3-l03-c1"
+  q: "Why is the combination factor $\\binom{n}{k}$ needed in the binomial formula $\\binom{n}{k} p^k (1-p)^{n-k}$?"
+  a: "Because $p^k(1-p)^{n-k}$ gives the probability of just one ordered sequence, and $\\binom{n}{k}$ counts all distinct ways to place $k$ successes in $n$ trials."
+- id: "st3-l03-c2"
+  q: "The three binomial assumptions are a fixed trial count $n$, {{independent trials}}, and a constant success probability $p$."
+- id: "st3-l03-c3"
+  q: "In $n$ independent trials with failure probability $p$ each, what is the probability of at least one failure?"
+  a: "Take the complement of zero failures: $1 - (1 - p)^n$."
 ```
 
 @@@ lesson
@@ -779,72 +975,105 @@ requires: ["bernoulli-binomial"]
 @@@
 @@@ fa
 title: "توزیع پواسون"
-summary: "پارامتر نرخ و طول بازه را تفکیک کن. احتمال شمارش رویدادها را محاسبه و فرض مدل را ارزیابی کن."
-objectives: ["پارامتر نرخ و طول بازه را تفکیک کن.","احتمال شمارش رویدادها را محاسبه و فرض مدل را ارزیابی کن."]
+summary: "تفاوت نرخ رویداد و طول بازه را دقیق بشناس، احتمال شمارش رویدادها را با مدل پواسون حساب کن و نشانه‌های نقض فرض‌های مدل را تشخیص بده."
+objectives:
+  - "پارامتر $\\lambda = r t$ را با هم‌واحد کردن نرخ رویداد و طول بازه درست محاسبه کنی."
+  - "احتمال شمارش‌های گسسته (از جمله $P(X = 0) = e^{-\\lambda}$) را با تابع جرم پواسون به‌دست آوری."
+  - "تفاوت محور شمارش $k$ با محور پارامتر $\\lambda$ و محدودیت‌های مدل پواسون همگن را تحلیل کنی."
 @@@
 ## پیش‌بینی
 
-به‌طور میانگین دو هشدار در هر دقیقه ثبت می‌شود. آیا این یعنی دقیقاً دو هشدار در هر دقیقه رخ می‌دهد؟
+یک سامانهٔ پایش به‌طور میانگین $2$ هشدار در هر دقیقه ثبت می‌کند. آیا این به این معناست که در هر دقیقه دقیقاً $2$ هشدار رخ می‌دهد، و آیا پارامتر میانگین مدل پواسون باید حتماً یک عدد صحیح باشد؟
 
-:::predict
+:::predict[آیا پارامتر مدل پواسون باید عدد صحیح باشد؟]
 ```quiz
 id: "st3-l04-p1"
 type: "tf"
 answer: false
 tags: ["poisson"]
-prompt: "پارامتر پواسون لزوماً عدد صحیح است."
-explain: "λ میانگین مورد انتظار شمارش است و می‌تواند غیرصحیح باشد."
+prompt: "پارامتر $\\lambda$ در توزیع پواسون الزاماً باید یک عدد صحیح باشد."
+explain: "پارامتر $\\lambda$ تعداد مورد انتظار (میانگین) رویدادها در بازه است و می‌تواند هر عدد حقیقی نامنفی مانند $0.5$ یا $2.4$ باشد."
 ```
 
 :::reveal
-λ میانگین مورد انتظار شمارش است و می‌تواند غیرصحیح باشد.
+شمارش‌های واقعیِ مشاهده‌شده ($k = 0, 1, 2, \ldots$) همیشه عدد صحیح‌اند، اما پارامتر $\lambda$ **میانگین مورد انتظار** است و هیچ الزامی ندارد صحیح باشد—مثلاً با نرخ $2$ هشدار در دقیقه، میانگین مورد انتظار در یک بازهٔ $15$ ثانیه‌ای برابر $\lambda = 0.5$ است.
 :::
 :::
 
-## شهود و بررسی بصری
+## شهود و مفهوم
 
-:::intuition
-با تغییر λ روی محور x، منحنی‌ها احتمال صفر و یک رویداد را نشان می‌دهند؛ این محور شمارش k نیست.
+:::intuition[شهود]
+وقتی نرخ میانگین رویدادها در یک بازه ($\lambda$) بزرگ‌تر می‌شود، احتمال اینکه «هیچ رویدادی رخ ندهد» ($e^{-\lambda}$) به‌سرعت افت می‌کند، اما احتمال «دقیقاً یک رویداد» ($\lambda e^{-\lambda}$) ابتدا بالا می‌رود، در $\lambda = 1$ به اوج می‌رسد و سپس دوباره پایین می‌آید چون شمارش‌های بزرگ‌تر محتمل‌تر می‌شوند. در نمودار تعاملی زیر، محور افقی پارامتر $\lambda$ است (نه شمارش $k$).
 :::
 
 :::stage
 ```widget plot
 id: "st3-l04-s1"
-fns: ["exp(-x)","x*exp(-x)"]
-x: [0,8]
-y: [0,1]
-caption: "با تغییر λ روی محور x، منحنی‌ها احتمال صفر و یک رویداد را نشان می‌دهند؛ این محور شمارش k نیست."
-alt: "با تغییر λ روی محور x، منحنی‌ها احتمال صفر و یک رویداد را نشان می‌دهند؛ این محور شمارش k نیست."
+fns: [{"f": "exp(-x)", "label": "P(X = 0)"}, {"f": "x*exp(-x)", "label": "P(X = 1)"}]
+params: { lam: [0.5, 6, 0.5, 2] }
+x: [0, 8]
+y: [0, 1]
+points: [["lam", "exp(-lam)", "P(0)"], ["lam", "lam*exp(-lam)", "P(1)"]]
+caption: "اسلایدر $\\lambda$ را حرکت بده و ببین دو نقطهٔ $P(X = 0) = e^{-\\lambda}$ و $P(X = 1) = \\lambda e^{-\\lambda}$ هم‌زمان روی منحنی‌ها چطور جابه‌جا می‌شوند."
+alt: "دو منحنی پیوسته exp(-x) و x*exp(-x) بر حسب پارامتر لامبدا از ۰ تا ۸ با دو نقطهٔ متحرک روی منحنی‌ها که با اسلایدر کنترل می‌شوند."
 ```
-
 :::
+
+برای محاسبهٔ زندهٔ پارامتر، فرض کن :term[نرخ رویداد]{id=event-rate} برابر $r =$ :num[2]{#rate min=0.5 max=6 step=0.5} هشدار در دقیقه و طول بازه $t =$ :num[0.5]{#dur min=0.5 max=4 step=0.5} دقیقه است. آنگاه تعداد مورد انتظار رویدادها برابر $\lambda = r t =$ :out{e="rate*dur" digits=2} و احتمال سکوت کامل (صفر هشدار) برابر $P(X = 0) = e^{-\lambda} =$ :out{e="exp(-rate*dur)" digits=4} می‌شود.
 
 ## تعریف و روش
 
-:::definition
-برای $X\sim\mathrm{Poisson}(\lambda)$ با $\lambda>0$،
+:::definition[توزیع پواسون و فرایند نرخ ثابت]
+برای شمارش رویدادهایی که در یک بازهٔ زمانی یا مکانی به‌طور مستقل و با :term[نرخ رویداد]{id=event-rate} ثابت $r$ رخ می‌دهند، شمارش $X$ در بازه‌ای به طول $t$ با پارامتر $\lambda = r t > 0$ از توزیع :term[پواسون]{id=poisson} ($X \sim \mathrm{Poisson}(\lambda)$) پیروی می‌کند و :term[تابع جرم احتمال]{id=pmf} آن برابر است با:
 
-$$P(X=k)=e^{-\lambda}\frac{\lambda^k}{k!},\quad k=0,1,2,\ldots$$
+$$P(X = k) = e^{-\lambda} \frac{\lambda^k}{k!}, \qquad k = 0, 1, 2, \ldots$$
 
-جرم‌ها با بسط سری نمایی به یک جمع می‌شوند. در فرایند پواسون همگن، افزایش‌ها در بازه‌های جدا مستقل‌اند و نرخ r ثابت است؛ شمارش در بازه طول t پارامتر $\lambda=rt$ دارد. برای λ=0 شمارش همواره صفر است. احتمال هیچ رویدادی $e^{-\lambda}$ است. نرخ متغیر، خوشه‌بندی، زمان مردهٔ دستگاه و وابستگی می‌توانند مدل ساده را نامناسب کنند. پواسون می‌تواند تقریب دوجمله‌ای با n بزرگ و p کوچک باشد؛ دقت تقریب را برای مسئله بسنج.
+به‌ویژه احتمال رخ ندادن هیچ رویدادی $P(X = 0) = e^{-\lambda}$ است (چون $0! = 1$ و $\lambda^0 = 1$). در حالت حدی $\lambda = 0$ شمارش با احتمال $1$ برابر صفر می‌ماند.
 :::
+
+برای آنکه شکل خودِ :en[PMF] را روی محور شمارش $k$ ببینی، مقایسهٔ دو توزیع $\mathrm{Poisson}(1)$ و $\mathrm{Poisson}(3)$ بسیار روشنگر است:
+
+```chart
+id: "st3-l04-ch1"
+kind: "bar"
+x: ["0","1","2","3","4","5","6"]
+series:
+  - { name: "Poisson(1)", values: [0.3679, 0.3679, 0.1839, 0.0613, 0.0153, 0.0031, 0.0005] }
+  - { name: "Poisson(3)", values: [0.0498, 0.1494, 0.2240, 0.2240, 0.1680, 0.1008, 0.0504] }
+y: { min: 0, max: 0.42, unit: "" }
+caption: "با افزایش $\\lambda$ از $1$ به $3$، قلهٔ توزیع به راست منتقل می‌شود و شکل ستون‌ها متقارن‌تر می‌گردد؛ در $\\lambda = 3$ بخش کوچکی از احتمال ($0.0336$) در دُم $k \\ge 7$ قرار دارد."
+alt: "نمودار ستونی مقایسه‌ای تابع جرم احتمال پواسون با پارامتر ۱ و پارامتر ۳ برای شمارش‌های ۰ تا ۶."
+```
+
+::::depth
+:::level[شهودی]
+بازهٔ زمانی را به هزاران برش بسیار کوتاه تقسیم کن که در هر برش حداکثر یک رویداد با احتمال بسیار کوچک $p = \lambda / n$ ممکن باشد. شمارش کل در این برش‌ها یک توزیع :term[دوجمله‌ای]{id=binomial} با $n$ خیلی بزرگ و $p$ خیلی کوچک است که شکلش دقیقاً به پواسون میل می‌کند.
+:::
+:::level[دقیق]
+نرمال‌سازی پواسون مستقیم از سری تیلور تابع نمایی می‌آید:
+$$\sum_{k=0}^{\infty} e^{-\lambda}\frac{\lambda^k}{k!} = e^{-\lambda} \sum_{k=0}^{\infty} \frac{\lambda^k}{k!} = e^{-\lambda} e^{\lambda} = 1.$$
+همچنین در فرایند پواسون همگن، شمارش‌های دو بازهٔ مجزا مستقل‌اند. اگر نرخ با زمان تغییر کند، رویدادها خوشه‌ای (:en[clustered]) بیایند یا آشکارساز زمان مرده (:en[dead time]) داشته باشد، مدل پواسون همگن ساده نقض می‌شود. برای تقریب دوجمله‌ای با پواسون، همیشه خطای تقریب را با $n$ و $p$ مسئله بسنج.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-مدل پواسون همگن با نرخ ۲ هشدار در دقیقه؛ بازه ۳۰ ثانیه.
+::::example[هم‌واحد کردن نرخ و بازه در یک سامانهٔ هشدار]
+فرض کن هشدارها طبق فرایند پواسون همگن با نرخ $r = 2$ هشدار در دقیقه ثبت می‌شوند. برای یک بازهٔ $30$ ثانیه‌ای، مقدار $\lambda$، احتمال صفر هشدار و احتمال دقیقاً دو هشدار را حساب کن.
 
 :::solution
-1. زمان ۰٫۵ دقیقه و λ=۲×۰٫۵=۱.
-2. $P(X=0)=e^{-1}\approx0.367879$.
-3. $P(X=2)=e^{-1}/2\approx0.183940$.
+1. **یکسان‌سازی واحد زمان:** چون نرخ بر حسب «دقیقه» داده شده، بازهٔ $30$ ثانیه را به دقیقه تبدیل می‌کنیم: $t = \dfrac{30}{60} = 0.5$ دقیقه. بنابراین $\lambda = r t = 2 \times 0.5 = 1$.
+2. **احتمال صفر هشدار ($k = 0$):** با جایگذاری $\lambda = 1$ و $k = 0$ در فرمول پواسون داریم:
+   $$P(X = 0) = e^{-1}\frac{1^0}{0!} = e^{-1} \approx 0.367879.$$
+3. **احتمال دقیقاً دو هشدار ($k = 2$):** با $k = 2$ و $2! = 2$ داریم:
+   $$P(X = 2) = e^{-1}\frac{1^2}{2!} = \frac{e^{-1}}{2} \approx 0.183940.$$
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-نرخ ۲ در دقیقه برای بازه ۳۰ ثانیه λ=۲ نیست. واحد نرخ و زمان را یکسان کن. میانگین و واریانس مشابه در داده نیز به تنهایی مدل پواسون را اثبات نمی‌کند.
+:::pitfall[نادیده گرفتن واحد زمان و استناد صرف به برابری میانگین و واریانس]
+اگر نرخ $2$ هشدار در دقیقه باشد، برای بازهٔ $30$ ثانیه‌ای هرگز نباید $\lambda = 2$ بگذاری؛ همیشه قبل از ضرب $r t$، واحد نرخ و طول بازه را یکسان کن. علاوه بر این، هرچند در پواسونِ نظری میانگین و واریانس هر دو برابر $\lambda$ هستند، نزدیک بودن میانگین و واریانس در یک نمونهٔ داده به‌تنهایی اثبات نمی‌کند که داده‌ها واقعاً از فرایند پواسون آمده‌اند.
 :::
 
 ## سنجش
@@ -855,8 +1084,8 @@ type: "numeric"
 answer: 6
 tol: 0.000001
 tags: ["poisson"]
-prompt: "نرخ ۳ رویداد در ساعت، بازه ۲ ساعت. λ؟"
-explain: "$3\\times2=6$."
+prompt: "اگر نرخ وقوع رویدادها $3$ مورد در ساعت باشد، مقدار پارامتر $\\lambda$ برای یک بازهٔ $2$ ساعته چقدر است؟"
+explain: "واحد نرخ و بازه هر دو ساعت است، پس تعداد مورد انتظار برابر $\\lambda = r t = 3 \\times 2 = 6$ می‌شود."
 ```
 
 ```quiz
@@ -864,164 +1093,207 @@ id: "st3-l04-q2"
 type: "mcq"
 answer: 1
 tags: ["poisson"]
-prompt: "شمارش‌ها به‌شدت خوشه‌ای هستند. اقدام مناسب؟"
-choices: ["پواسون را بدون بررسی بپذیر","مدل و وابستگی را بررسی کن","λ را همیشه صفر قرار بده"]
-explain: "خوشه‌بندی می‌تواند فرض افزایش مستقل را نقض کند."
+prompt: "در داده‌های شمارشی، رویدادها به‌صورت رگباری و به‌شدت خوشه‌ای رخ می‌دهند. اقدام آماریِ درست کدام است؟"
+choices: ["مدل پواسون همگن را بدون هیچ بررسی بپذیری", "وابستگی میان رویدادها و مناسب بودن مدل را بررسی کنی", "پارامتر $\\lambda$ را همواره برابر صفر قرار دهی"]
+explain: "خوشه‌بندی شدید می‌تواند فرض استقلال افزایش‌ها یا ثابت بودن نرخ را نقض کند؛ پس باید سازوکار وابستگی و مدل‌های جایگزین را بررسی کنی."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ احتمال رخ ندادن هیچ رویدادی در مدل پواسون]
 ```quiz
 id: "st3-l04-q3"
 type: "numeric"
 answer: 0.135335
 tol: 0.000001
 tags: ["poisson"]
-prompt: "با λ=2، احتمال صفر رویداد را تا ۶ رقم اعشار بنویس."
-explain: "$e^{-2}\\approx0.135335$."
+prompt: "در یک توزیع پواسون با پارامتر $\\lambda = 2$، احتمال وقوع صفر رویداد یعنی $P(X = 0)$ را تا شش رقم اعشار بنویس."
+explain: "با قرار دادن $k = 0$ در فرمول پواسون داریم $P(X = 0) = e^{-2} \\cdot 2^0 / 0! = e^{-2} \\approx 0.135335$."
 ```
 
 :::hint
-k=0 بگذار.
+در فرمول $P(X = k) = e^{-\lambda}\dfrac{\lambda^k}{k!}$ مقدار $k = 0$ بگذار.
 :::
 :::hint
-0!=1 و λ به توان صفر یک است.
+به یاد بیاور که $0! = 1$ و برای هر عدد مثبت $\lambda^0 = 1$ است؛ پس فقط $e^{-2}$ می‌ماند.
 :::
 :::solution
-1. فرمول به e به توان منفی λ ساده می‌شود.
-2. λ=۲ را جایگذاری کن.
-3. تقریب ۰٫۱۳۵۳۳۵.
+1. با قرار دادن $k = 0$، فرمول پواسون به $P(X = 0) = e^{-\lambda}$ ساده می‌شود.
+2. مقدار $\lambda = 2$ را جایگذاری می‌کنیم: $P(X = 0) = e^{-2}$.
+3. با دقت شش رقم اعشار، $e^{-2} \approx 0.135335$ به‌دست می‌آید.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **λ چیست؟** تعداد مورد انتظار رویداد در بازه.
-- **نرخ ضربدر چه؟** طول بازه در واحد سازگار.
-- **احتمال صفر؟** exp(−λ).
+- پارامتر $\lambda = r t$ تعداد مورد انتظار رویداد در بازهٔ هدف است و می‌تواند هر عدد حقیقی مثبت باشد؛ پیش از محاسبه حتماً واحد $r$ و $t$ را هم‌سان کن.
+- احتمال رخ ندادن هیچ رویدادی برابر $e^{-\lambda}$ است و با افزایش $\lambda$ به‌سرعت کاهش می‌یابد.
+- مدل پواسون همگن به نرخ ثابت و استقلال بازه‌های مجزا متکی است؛ خوشه‌بندی، نرخ متغیر یا زمان مردهٔ حسگر این فرض‌ها را به چالش می‌کشند.
 :::
 
 ```cards
-- {"id":"st3-l04-c1","kind":"why","q":"λ چیست؟","a":"تعداد مورد انتظار رویداد در بازه."}
-- {"id":"st3-l04-c2","kind":"apply","q":"نرخ ضربدر چه؟","a":"طول بازه در واحد سازگار."}
-- {"id":"st3-l04-c3","kind":"apply","q":"احتمال صفر؟","a":"exp(−λ)."}
+- id: "st3-l04-c1"
+  kind: "why"
+  q: "چرا در توزیع پواسون مقدار $\\lambda$ می‌تواند عدد غیرصحیح (مثل $1.5$) باشد؟"
+  a: "چون $\\lambda$ میانگین مورد انتظار شمارش در بازه است، نه یک شمارش مشاهده‌شدهٔ منفرد."
+- id: "st3-l04-c2"
+  kind: "cloze"
+  q: "اگر نرخ رویداد $r$ در واحد زمان ثابت باشد، پارامتر پواسون برای بازه‌ای به طول $t$ (با واحد سازگار) برابر {{$r t$}} است."
+- id: "st3-l04-c3"
+  kind: "apply"
+  q: "اگر به‌طور میانگین $4$ پیام در ساعت برسد، فرمول دقیق احتمال رسیدن صفر پیام در $15$ دقیقه چیست؟"
+  a: "طول بازه $t = 0.25$ ساعت و $\\lambda = 4 \\times 0.25 = 1$ است، پس $P(X = 0) = e^{-1} \\approx 0.3679$."
 ```
 
 @@@ en
 title: "Poisson distribution"
-summary: "Distinguish rate from interval length. Compute count probabilities and assess model assumptions."
-objectives: ["Distinguish rate from interval length.","Compute count probabilities and assess model assumptions."]
+summary: "Keep event rate and interval length in matching units, compute count probabilities with the Poisson PMF, and spot when homogeneous Poisson assumptions break down."
+objectives:
+  - "Compute the mean count parameter $\\lambda = r t$ cleanly after aligning rate and duration units."
+  - "Evaluate discrete count probabilities—including $P(X = 0) = e^{-\\lambda}$—using the Poisson PMF."
+  - "Distinguish plots over parameter $\\lambda$ from PMF plots over count $k$, and diagnose violations of model assumptions."
 @@@
 ## Predict
 
-An average of two alerts per minute is recorded. Does this mean exactly two alerts occur each minute?
+A monitoring dashboard logs an average of $2$ alerts per minute. Does that mean exactly $2$ alerts arrive every single minute, and must the Poisson rate parameter always be a whole number?
 
-:::predict
+:::predict[Must the Poisson parameter be an integer?]
 ```quiz
 id: "st3-l04-p1"
-prompt: "A Poisson parameter must be an integer."
-explain: "λ is an expected count and may be noninteger."
+prompt: "The parameter $\\lambda$ of a Poisson distribution must always be a whole integer."
+explain: "$\\lambda$ is the expected count over the window and can be any nonnegative real number, such as $0.5$ or $2.4$."
 ```
 
 :::reveal
-λ is an expected count and may be noninteger.
+Observed counts ($k = 0, 1, 2, \ldots$) are always integers, but $\lambda$ is an **expected average**, so fractional values are completely normal. At $2$ alerts per minute, a $15$-second window has expected count $\lambda = 0.5$.
 :::
 :::
 
-## Intuition and visual exploration
+## Intuition and exploration
 
-:::intuition
-As λ varies on x, curves show probabilities of zero and one event; the axis is not count k.
+:::intuition[Intuition]
+As the expected count $\lambda$ rises, the chance of seeing zero events ($e^{-\lambda}$) drops off steadily, whereas the chance of seeing exactly one event ($\lambda e^{-\lambda}$) climbs to a peak at $\lambda = 1$ before falling as higher counts take over. Notice that the horizontal axis in the interactive plot below varies $\lambda$, not the integer count $k$.
 :::
 
 :::stage
 ```widget plot
 id: "st3-l04-s1"
-caption: "As λ varies on x, curves show probabilities of zero and one event; the axis is not count k."
-alt: "As λ varies on x, curves show probabilities of zero and one event; the axis is not count k."
+fns: [{"label": "P(X = 0)"}, {"label": "P(X = 1)"}]
+caption: "Move slider $\\lambda$ to track both $P(X = 0) = e^{-\\lambda}$ and $P(X = 1) = \\lambda e^{-\\lambda}$ simultaneously as the expected count changes."
+alt: "Two smooth curves exp(-x) and x*exp(-x) plotted against parameter lambda from 0 to 8 with two synchronized moving points controlled by a slider."
 ```
-
 :::
+
+Try computing $\lambda$ live: with an :term[event rate]{id=event-rate} of $r =$ :num[2]{#rate min=0.5 max=6 step=0.5} alerts per minute over a window of $t =$ :num[0.5]{#dur min=0.5 max=4 step=0.5} minutes, the expected count is $\lambda = r t =$ :out{e="rate*dur" digits=2} and the chance of complete silence (zero alerts) is $P(X = 0) = e^{-\lambda} =$ :out{e="exp(-rate*dur)" digits=4}.
 
 ## Definition and method
 
-:::definition
-For $X\sim\mathrm{Poisson}(\lambda)$ with $\lambda>0$,
+:::definition[The Poisson law and constant-rate counts]
+When events occur independently across time or space at a constant :term[event rate]{id=event-rate} $r$, the count $X$ inside an interval of length $t$ follows a :term[Poisson]{id=poisson} distribution $X \sim \mathrm{Poisson}(\lambda)$ with parameter $\lambda = r t > 0$ and :term[PMF]{id=pmf}:
 
-$$P(X=k)=e^{-\lambda}\frac{\lambda^k}{k!},\quad k=0,1,2,\ldots$$
+$$P(X = k) = e^{-\lambda} \frac{\lambda^k}{k!}, \qquad k = 0, 1, 2, \ldots$$
 
-The exponential series shows masses sum to one. In a homogeneous Poisson process, increments in disjoint intervals are independent and rate r is constant; counts in duration t have parameter $\lambda=rt$. At λ=0 the count is always zero. The probability of no events is $e^{-\lambda}$. Changing rates, clustering, detector dead time and dependence can invalidate the simple model. Poisson can approximate a binomial for large n and small p; assess approximation accuracy for the task.
+In particular, the probability of observing no events is $P(X = 0) = e^{-\lambda}$ (since $0! = 1$ and $\lambda^0 = 1$). At the degenerate limit $\lambda = 0$, the count equals $0$ with probability $1$.
 :::
+
+To see the actual PMF over integer counts $k$, compare $\mathrm{Poisson}(1)$ against $\mathrm{Poisson}(3)$ side by side:
+
+```chart
+id: "st3-l04-ch1"
+x: ["0","1","2","3","4","5","6"]
+series:
+  - { name: "Poisson(1)" }
+  - { name: "Poisson(3)" }
+caption: "Raising $\\lambda$ from $1$ to $3$ shifts the peak rightward and softens the skew; for $\\lambda = 3$, a small tail mass ($0.0336$) lies beyond $k = 6$."
+alt: "Grouped bar chart comparing Poisson(1) and Poisson(3) probability masses across counts k = 0 through 6."
+```
+
+::::depth
+:::level[Intuitive]
+Slice the time window into thousands of tiny subintervals so each slice holds at most one rare event with probability $p = \lambda / n$. Counting events across all slices gives a :term[binomial]{id=binomial} model with very large $n$ and very small $p$, whose probabilities converge directly to the Poisson PMF.
+:::
+:::level[Rigorous]
+Normalization follows immediately from the exponential power series:
+$$\sum_{k=0}^{\infty} e^{-\lambda}\frac{\lambda^k}{k!} = e^{-\lambda} \sum_{k=0}^{\infty} \frac{\lambda^k}{k!} = e^{-\lambda} e^{\lambda} = 1.$$
+In a homogeneous Poisson process, counts in disjoint intervals are independent. Time-varying rates, bursty clustering, or detector dead time can all violate the simple model. When using Poisson to approximate a binomial law, verify that the approximation error is acceptable for your specific $n$ and $p$.
+:::
+::::
 
 ## Worked example
 
-::::example
-Homogeneous Poisson model with two alerts per minute; window of 30 seconds.
+::::example[Aligning rate and window units for alert counts]
+Alerts arrive according to a homogeneous Poisson process at $r = 2$ alerts per minute. For a $30$-second window, find $\lambda$, the probability of zero alerts, and the probability of exactly two alerts.
 
 :::solution
-1. Time is 0.5 minute and λ=2×0.5=1.
-2. $P(X=0)=e^{-1}\approx0.367879$.
-3. $P(X=2)=e^{-1}/2\approx0.183940$.
+1. **Align time units:** because the rate is per minute, convert $30$ seconds to $t = \dfrac{30}{60} = 0.5$ minutes. Thus $\lambda = r t = 2 \times 0.5 = 1$.
+2. **Zero alerts ($k = 0$):** substitute $\lambda = 1$ and $k = 0$ into the Poisson PMF:
+   $$P(X = 0) = e^{-1}\frac{1^0}{0!} = e^{-1} \approx 0.367879.$$
+3. **Exactly two alerts ($k = 2$):** with $k = 2$ and $2! = 2$,
+   $$P(X = 2) = e^{-1}\frac{1^2}{2!} = \frac{e^{-1}}{2} \approx 0.183940.$$
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-A rate of 2 per minute does not imply λ=2 for 30 seconds. Match rate and time units. Similar empirical mean and variance alone do not prove a Poisson model.
+:::pitfall[Mismatched time units and over-reading equal mean and variance]
+A rate of $2$ alerts per minute does not give $\lambda = 2$ over $30$ seconds; convert rate and window length to the same unit before multiplying. Also, although a theoretical Poisson law has equal mean and variance ($\lambda$), observing similar sample mean and variance in data never proves by itself that the process is truly Poisson.
 :::
 
 ## Check
 
 ```quiz
 id: "st3-l04-q1"
-prompt: "Rate 3 events/hour, window 2 hours. λ?"
-explain: "$3\\times2=6$."
+prompt: "If events arrive at a constant rate of $3$ per hour, what is the Poisson parameter $\\lambda$ for a $2$-hour window?"
+explain: "Both rate and duration are already in hours, so the expected count is $\\lambda = r t = 3 \\times 2 = 6$."
 ```
 
 ```quiz
 id: "st3-l04-q2"
-prompt: "Counts are strongly clustered. Appropriate action?"
-choices: ["Accept Poisson without checking","Assess the model and dependence","Always set λ to zero"]
-explain: "Clustering can violate independent increments."
+prompt: "Observed event counts arrive in tight bursts and appear strongly clustered. What is the soundest statistical response?"
+choices: ["Accept a homogeneous Poisson model without further checks", "Assess dependence among events and check whether the model fits", "Set the parameter $\\lambda$ equal to zero"]
+explain: "Strong clustering signals possible dependence or changing rates, violating homogeneous Poisson assumptions and calling for model assessment."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing the zero-event probability in a Poisson model]
 ```quiz
 id: "st3-l04-q3"
-prompt: "For λ=2, give probability of no events to six decimals."
-explain: "$e^{-2}\\approx0.135335$."
+prompt: "For a Poisson random variable with $\\lambda = 2$, give the probability of observing zero events, $P(X = 0)$, to six decimal places."
+explain: "Setting $k = 0$ gives $P(X = 0) = e^{-2} \\cdot 2^0 / 0! = e^{-2} \\approx 0.135335$."
 ```
 
 :::hint
-Set k=0.
+Substitute $k = 0$ into $P(X = k) = e^{-\lambda}\dfrac{\lambda^k}{k!}$.
 :::
 :::hint
-0!=1 and λ to power zero is one.
+Recall that $0! = 1$ and $\lambda^0 = 1$, leaving simply $e^{-2}$.
 :::
 :::solution
-1. Formula reduces to exp(−λ).
-2. Substitute λ=2.
-3. Approximation 0.135335.
+1. With $k = 0$, the Poisson formula simplifies to $P(X = 0) = e^{-\lambda}$.
+2. Substituting $\lambda = 2$ yields $P(X = 0) = e^{-2}$.
+3. Evaluating to six decimal places gives $0.135335$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **What is λ?** Expected event count in the interval.
-- **Rate multiplied by what?** Duration in matching units.
-- **Probability of zero?** exp(−λ).
+- The parameter $\lambda = r t$ represents the expected count over the target window and can be any positive real number once rate and duration share the same unit.
+- The probability of zero events equals $e^{-\lambda}$ and decays exponentially as $\lambda$ grows.
+- Homogeneous Poisson models assume constant rates and independent increments; bursty clustering, shifting rates, or sensor dead time undermine those assumptions.
 :::
 
 ```cards
-- {"id":"st3-l04-c1","q":"What is λ?","a":"Expected event count in the interval."}
-- {"id":"st3-l04-c2","q":"Rate multiplied by what?","a":"Duration in matching units."}
-- {"id":"st3-l04-c3","q":"Probability of zero?","a":"exp(−λ)."}
+- id: "st3-l04-c1"
+  q: "Why can the Poisson parameter $\\lambda$ be a noninteger like $1.5$ even though counts are whole numbers?"
+  a: "Because $\\lambda$ is the expected average count over the interval, not a single realized integer observation."
+- id: "st3-l04-c2"
+  q: "For a constant event rate $r$ and a window of length $t$ in matching units, the Poisson parameter equals {{$r t$}}."
+- id: "st3-l04-c3"
+  q: "If messages arrive at $4$ per hour under a homogeneous Poisson model, what is the probability of zero messages in $15$ minutes?"
+  a: "Here $t = 0.25$ hours so $\\lambda = 4 \\times 0.25 = 1$, giving $P(X = 0) = e^{-1} \\approx 0.3679$."
 ```
 
 @@@ lesson
@@ -1034,73 +1306,92 @@ requires: ["poisson"]
 @@@
 @@@ fa
 title: "چگالی پیوسته و احتمال بازه"
-summary: "چگالی را از احتمال متمایز کن. مساحت زیر چگالی یکنواخت را محاسبه کن."
-objectives: ["چگالی را از احتمال متمایز کن.","مساحت زیر چگالی یکنواخت را محاسبه کن."]
+summary: "تفاوت چگالی احتمال و خودِ احتمال را عمیق درک کن، احتمال بازه‌ها را از مساحت زیر منحنی یکنواخت حساب کن و دلیل صفر بودن احتمال تک‌نقطه را ببین."
+objectives:
+  - "تفاوت ارتفاع تابع چگالی احتمال (:en[PDF]) با احتمال یک بازه را توضیح دهی و نشان دهی چرا چگالی می‌تواند از یک بیشتر شود."
+  - "احتمال هر زیربازه در توزیع یکنواخت پیوسته را از نسبت طول‌ها (مساحت مستطیل) محاسبه کنی."
+  - "تفاوت مدل پیوستهٔ آرمانی با داده‌های گردشدهٔ ثبت‌شده در آزمایش را تشخیص دهی."
 @@@
 ## پیش‌بینی
 
-زمان پاسخ در بازه‌ای پیوسته اندازه‌گیری می‌شود. احتمال دقیقاً ۱۰٫۰۰۰… میلی‌ثانیه چیست؟
+زمان پاسخ یک حسگر روی یک بازهٔ پیوسته اندازه گرفته می‌شود. پیش از آنکه سراغ فرمول انتگرال برویم، بگو آیا ارتفاع منحنیِ چگالیِ احتمال (:en[PDF]) می‌تواند در جایی از محور از عدد $1$ بزرگ‌تر شود؟
 
-:::predict
+:::predict[آیا ارتفاع تابع چگالی همیشه کمتر یا مساوی یک است؟]
 ```quiz
 id: "st3-l05-p1"
 type: "tf"
 answer: false
 tags: ["pdf"]
-prompt: "ارتفاع چگالی احتمال همیشه حداکثر یک است."
-explain: "مساحت کل یک است؛ ارتفاع می‌تواند بزرگ‌تر از یک باشد."
+prompt: "ارتفاع تابع چگالی احتمال در هر نقطه از تکیه‌گاه همواره حداکثر برابر یک است."
+explain: "آنچه باید برابر یک باشد مساحت کل زیر منحنی است، نه ارتفاع آن؛ روی یک بازهٔ باریک‌تر از واحد، ارتفاع چگالی حتماً از یک بیشتر می‌شود."
 ```
 
 :::reveal
-مساحت کل یک است؛ ارتفاع می‌تواند بزرگ‌تر از یک باشد.
+ارتفاع چگالی **احتمال نیست**؛ بلکه «احتمال در واحد طول» است! درست مثل چگالی فیزیکی که می‌تواند از $1$ بیشتر باشد، اگر تمام مساحتِ $1$ را درون بازهٔ باریک $[0, 0.5]$ جا بدهی، ارتفاع مستطیل ناچار برابر $2$ می‌شود تا مساحت $0.5 \times 2 = 1$ حفظ شود.
 :::
 :::
 
-## شهود و بررسی بصری
+## شهود و مفهوم
 
-:::intuition
-چگالی یکنواخت در تکیه‌گاه [0,4]؛ خارج آن صفر است. ناحیه رنگی ۱ تا ۳ مساحت ۰٫۵ دارد.
+:::intuition[شهود]
+در دنیای پیوسته، احتمال یک بازه همان **مساحتِ** زیر منحنی چگالی در آن بازه است. در نمودار تعاملی زیر، یک توزیع یکنواخت روی $[0, w]$ داری که ناحیهٔ $[1, 3]$ زیر آن رنگی شده است. هرچه عرض کل تکیه‌گاه ($w$) را با اسلایدر بزرگ‌تر کنی، سقف مستطیل ($1/w$) پایین‌تر می‌آید تا مساحت کل روی $[0, w]$ دقیقاً $1$ بماند، و در نتیجه مساحت ناحیهٔ رنگی $[1, 3]$ نیز کوچک‌تر می‌شود.
 :::
 
 :::stage
 ```widget plot
 id: "st3-l05-s1"
-fns: ["0.25"]
-x: [0,4]
-y: [0,0.5]
-shade: {"fn":0,"from":1,"to":3}
-caption: "چگالی یکنواخت در تکیه‌گاه [0,4]؛ خارج آن صفر است. ناحیه رنگی ۱ تا ۳ مساحت ۰٫۵ دارد."
-alt: "چگالی یکنواخت در تکیه‌گاه [0,4]؛ خارج آن صفر است. ناحیه رنگی ۱ تا ۳ مساحت ۰٫۵ دارد."
+fns: [{"f": "1/w", "label": "چگالی 1/w"}]
+params: { w: [3, 6, 0.5, 4] }
+x: [0, 6]
+y: [0, 0.4]
+shade: {"fn": 0, "from": 1, "to": 3}
+points: [[1, "1/w", "1"], [3, "1/w", "3"]]
+caption: "با تغییر عرض تکیه‌گاه $w$ از $3$ تا $6$، ارتفاع چگالی $1/w$ و مساحت ناحیهٔ رنگی بین $1$ و $3$ هم‌زمان تغییر می‌کنند؛ در $w = 4$ ارتفاع $0.25$ و مساحت $0.5$ است."
+alt: "خط افقی تابع چگالی یکنواخت 1/w روی محور x از ۰ تا ۶ با ناحیهٔ هاشورخورده میان ۱ و ۳ و اسلایدر تنظیم عرض w بین ۳ تا ۶."
 ```
-
 :::
+
+با عرض انتخاب‌شده در نمودار، ارتفاع چگالی برابر $1/w =$ :out{e="1/w" digits=3} و احتمال بازهٔ رنگی $[1, 3]$ برابر $2/w =$ :out{e="2/w" digits=3} است. حالا تصور کن تکیه‌گاه خیلی باریک‌تر شود: برای یک توزیع یکنواخت روی $[0, L]$ با طول $L =$ :num[0.50]{#ulen min=0.25 max=2.0 step=0.25}، ارتفاع چگالی برابر $f(x) = 1/L =$ :out{e="1/ulen" digits=2} می‌شود—وقتی $L < 1$ است، ارتفاع از $1$ عبور می‌کند در حالی که کل مساحت $L \cdot (1/L) = 1$ ثابت می‌ماند.
 
 ## تعریف و روش
 
-:::definition
-برای توزیع دارای چگالی PDF، تابع $f_X(x)\ge0$ و $\int_{-\infty}^{\infty}f_X(x)\,dx=1$. احتمال بازه مساحت است:
+:::definition[تابع چگالی احتمال (:en[PDF]) و توزیع یکنواخت پیوسته]
+برای یک :term[توزیع پیوسته]{id=continuous-distribution} دارای :term[تابع چگالی احتمال]{id=pdf} ($f_X$)، چگالی در همهٔ نقاط نامنفی است ($f_X(x) \ge 0$) و مساحت کل زیر آن دقیقاً یک می‌شود ($\int_{-\infty}^{\infty} f_X(x)\,dx = 1$). احتمال افتادن $X$ در هر بازه برابر مساحت زیر منحنی در همان بازه است:
 
-$$P(a<X<b)=\int_a^b f_X(x)\,dx.$$
+$$P(a < X < b) = \int_a^b f_X(x)\,dx.$$
 
-احتمال نقطه صفر است و باز یا بسته بودن انتهای بازه اثری ندارد. CDF برابر مساحت تجمعی از منفی بی‌نهایت تا x است. برای یکنواخت روی [a,b] با a<b، چگالی در بازه $1/(b-a)$ و خارج صفر است. احتمال بازهٔ درون تکیه‌گاه برابر طول بازه تقسیم بر طول کل است. برای حل مقدماتی فقط مساحت مستطیل لازم است؛ انتگرال عمومی مسیر تکمیلی حسابان است. همه توزیع‌های پیوسته به معنای CDF پیوسته الزاماً چگالی ندارند؛ این درس فقط مدل‌های دارای چگالی را پوشش می‌دهد.
+چون یک تک‌نقطه عرضِ صفر دارد، برای هر عدد $c$ داریم $P(X = c) = 0$؛ بنابراین باز یا بسته بودنِ دو سر بازه (نوشتن $<$ به‌جای $\le$) هیچ تفاوتی در احتمال ایجاد نمی‌کند. :term[تابع توزیع تجمعی]{id=cdf} نیز مساحت انباشته از $-\infty$ تا $x$ است: $F_X(x) = \int_{-\infty}^x f_X(t)\,dt$.
+
+**توزیع :term[یکنواخت پیوسته]{id=uniform-distribution} روی $[a, b]$ ($a < b$):** چگالی درون :term[تکیه‌گاه]{id=support} ثابت و برابر $f_X(x) = \dfrac{1}{b - a}$ و خارج آن صفر است. احتمال هر زیربازهٔ $[c, d] \subseteq [a, b]$ ساده برابر نسبت طول‌هاست:
+
+$$P(c < X < d) = \frac{d - c}{b - a}.$$
 :::
+
+::::depth
+:::level[شهودی]
+در گام مقدماتی، برای توزیع یکنواخت اصلاً به انتگرال‌گیری پیچیده نیاز نداری: کافی است مساحت یک مستطیل (عرض بازه ضربدر ارتفاع ثابت $\dfrac{1}{b - a}$) را حساب کنی. فرمول انتگرالِ عمومی همان منطق را به منحنی‌های خمیده مانند توزیع نرمال تعمیم می‌دهد.
+:::
+:::level[دقیق]
+در نظریهٔ اندازه، هر توزیعی که :en[CDF] پیوسته دارد الزاماً دارای چگالی (:en[PDF]) نیست (نمونهٔ معروف آن توزیع کانتورِ تکین است). در این دوره، منظور از «مدل پیوسته» توزیع‌های مطلقاً پیوسته است که چگالیِ انتگرال‌پذیر $f_X$ دارند و در نقاط پیوستگی $f_X$ رابطهٔ $F_X'(x) = f_X(x)$ برقرار است.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-مدل زمان تأخیر یکنواخت روی [0,4] میلی‌ثانیه؛ احتمال بین ۱ و ۳ چیست؟
+::::example[محاسبهٔ احتمال بازه برای زمان تأخیر یکنواخت]
+فرض کن زمان تأخیر یک فرایند روی بازهٔ $[0, 4]$ میلی‌ثانیه به‌صورت یکنواخت پیوسته مدل شده است. احتمال اینکه تأخیر بین $1$ تا $3$ میلی‌ثانیه بیفتد چقدر است؟
 
 :::solution
-1. چگالی ۱/۴=۰٫۲۵ بر میلی‌ثانیه.
-2. طول بازه ۲ میلی‌ثانیه.
-3. مساحت ۲×۰٫۲۵=۰٫۵.
+1. **یافتن ارتفاع چگالی:** طول کل تکیه‌گاه $b - a = 4 - 0 = 4\;\text{ms}$ است؛ چون مساحت کل مستطیل باید $1$ باشد، ارتفاع چگالی برابر $f_X(x) = \dfrac{1}{4} = 0.25$ بر میلی‌ثانیه می‌شود.
+2. **یافتن عرض بازهٔ مطلوب:** بازهٔ $(1, 3)$ طولی برابر $3 - 1 = 2\;\text{ms}$ دارد و کاملاً درون $[0, 4]$ قرار گرفته است.
+3. **محاسبهٔ مساحت مستطیل:** عرض را در ارتفاع ضرب می‌کنیم: $P(1 < X < 3) = 2 \times 0.25 = 0.5$ (یا مستقیم از نسبت طول‌ها: $\dfrac{2}{4} = 0.5$).
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-f(2)=0.25 به معنی P(X=2)=0.25 نیست. در ثبت گرد‌شده، عدد ۲ ممکن است نماینده یک بازه باشد و جرم مثبت پیدا کند؛ مدل اندازه‌گیری را مشخص کن.
+:::pitfall[تفسیر کردن $f_X(2) = 0.25$ به‌عنوان احتمال نقطه‌ای $P(X = 2)$]
+در مثال بالا، نوشتن $f_X(2) = 0.25$ هرگز به معنای $P(X = 2) = 0.25$ نیست؛ در مدل پیوسته $P(X = 2) = 0$ است و $0.25$ تنها ارتفاع منحنیِ چگالی در نقطهٔ $2$ است. البته وقتی دستگاه اندازه‌گیری عددها را به نزدیک‌ترین عدد صحیح گرد می‌کند، مقدار ثبت‌شدهٔ «$2$» در واقع نمایندهٔ یک بازه (مثلاً $[1.5, 2.5)$) است و می‌تواند احتمال مثبت بگیرد—پس همیشه بین کمیت پیوستهٔ واقعی و قرائتِ گردشدهٔ دستگاه تفکیک قائل شو.
 :::
 
 ## سنجش
@@ -1111,8 +1402,8 @@ type: "numeric"
 answer: 2
 tol: 0.000001
 tags: ["pdf"]
-prompt: "برای یکنواخت روی [0,0.5] ارتفاع چگالی؟"
-explain: "$1/0.5=2$."
+prompt: "برای یک توزیع یکنواخت پیوسته روی بازهٔ $[0, 0.5]$، ارتفاع ثابت چگالی احتمال در این بازه چقدر است؟"
+explain: "عرض تکیه‌گاه $0.5$ است و برای آنکه مساحت کل برابر یک شود، ارتفاع باید برابر $1 / 0.5 = 2$ باشد."
 ```
 
 ```quiz
@@ -1121,162 +1412,193 @@ type: "numeric"
 answer: 0
 tol: 0.000001
 tags: ["pdf"]
-prompt: "در مدل دارای چگالی، P(X=2)؟"
-explain: "بازه با طول صفر مساحت صفر دارد."
+prompt: "در هر مدل پیوسته که تابع چگالی احتمال دارد، مقدار دقیق احتمال نقطه‌ای $P(X = 2)$ برابر با چه عددی است؟"
+explain: "یک تک‌نقطه بازه‌ای با عرض صفر است و انتگرال روی بازه‌ای با عرض صفر همیشه برابر $0$ می‌شود."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ احتمال زیربازه در یک توزیع یکنواخت]
 ```quiz
 id: "st3-l05-q3"
 type: "numeric"
 answer: 0.5
 tol: 0.000001
 tags: ["pdf"]
-prompt: "X یکنواخت روی [2,8] است. P(4<X<7)؟"
-explain: "$3/6=0.5$."
+prompt: "اگر متغیر تصادفی $X$ روی بازهٔ $[2, 8]$ توزیع یکنواخت پیوسته داشته باشد، احتمال $P(4 < X < 7)$ چقدر است؟"
+explain: "طول بازهٔ مطلوب $7 - 4 = 3$ و طول کل تکیه‌گاه $8 - 2 = 6$ است، پس احتمال برابر $3 / 6 = 0.5$ می‌شود."
 ```
 
 :::hint
-طول تکیه‌گاه را محاسبه کن.
+ابتدا طول کل تکیه‌گاه $[2, 8]$ را حساب کن تا ارتفاع چگالی (یا مخرج نسبت طول‌ها) مشخص شود.
 :::
 :::hint
-طول بازه مطلوب را بر آن تقسیم کن.
+طول بازهٔ مطلوب ($7 - 4$) را بر طول کل تکیه‌گاه ($8 - 2$) تقسیم کن.
 :::
 :::solution
-1. طول کل ۶.
-2. طول بازه ۳.
-3. احتمال ۰٫۵.
+1. طول کل تکیه‌گاه برابر $8 - 2 = 6$ است، پس ارتفاع چگالی برابر $\dfrac{1}{6}$ می‌شود.
+2. طول بازهٔ مطلوب $(4, 7)$ برابر $7 - 4 = 3$ است.
+3. مساحت زیر چگالی (و احتمال بازه) برابر $3 \times \dfrac{1}{6} = 0.5$ است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **PDF چه چیزی است؟** چگالی؛ احتمال بازه از انتگرال.
-- **آیا چگالی می‌تواند بیشتر از یک باشد؟** بله، مساحت کل باید یک باشد.
-- **چگالی یکنواخت؟** 1/(b−a) در تکیه‌گاه.
+- تابع چگالی احتمال (:en[PDF]) نامنفی است و مساحت کل زیر آن دقیقاً $1$ است؛ ارتفاع منحنی می‌تواند از $1$ بیشتر شود و خودِ احتمال نیست.
+- در هر مدل دارای چگالی، احتمال هر تک‌نقطه برابر صفر است و احتمال هر بازه از مساحت (انتگرال) زیر منحنی روی آن بازه به‌دست می‌آید.
+- برای توزیع یکنواخت روی $[a, b]$، چگالی برابر $\dfrac{1}{b - a}$ است و احتمال هر زیربازه ساده برابر نسبت طول زیربازه به طول کل است.
 :::
 
 ```cards
-- {"id":"st3-l05-c1","kind":"why","q":"PDF چه چیزی است؟","a":"چگالی؛ احتمال بازه از انتگرال."}
-- {"id":"st3-l05-c2","kind":"apply","q":"آیا چگالی می‌تواند بیشتر از یک باشد؟","a":"بله، مساحت کل باید یک باشد."}
-- {"id":"st3-l05-c3","kind":"apply","q":"چگالی یکنواخت؟","a":"1/(b−a) در تکیه‌گاه."}
+- id: "st3-l05-c1"
+  kind: "why"
+  q: "چرا در توزیع پیوسته، تفاوتی میان $P(a < X < b)$ و $P(a \\le X \\le b)$ وجود ندارد؟"
+  a: "چون در مدل‌های دارای چگالی، احتمال هر تک‌نقطه ($P(X = a)$ و $P(X = b)$) دقیقاً صفر است."
+- id: "st3-l05-c2"
+  kind: "cloze"
+  q: "برای توزیع یکنواخت پیوسته روی $[a, b]$ با $a < b$، ارتفاع چگالی درون تکیه‌گاه برابر {{$\\frac{1}{b - a}$}} است."
+- id: "st3-l05-c3"
+  kind: "apply"
+  q: "اگر $X$ یکنواخت روی $[0, 0.25]$ باشد، ارتفاع چگالی چقدر است و آیا این مقدار معتبر است؟"
+  a: "ارتفاع برابر $1 / 0.25 = 4$ است و کاملاً معتبر است، چون چگالی می‌تواند از $1$ بیشتر باشد به شرطی که مساحت کل $0.25 \\times 4 = 1$ بماند."
 ```
 
 @@@ en
 title: "Continuous density and interval probability"
-summary: "Distinguish density from probability. Compute areas under a uniform density."
-objectives: ["Distinguish density from probability.","Compute areas under a uniform density."]
+summary: "Separate probability density from probability itself, find interval probabilities as areas under a uniform curve, and see why single points carry zero probability."
+objectives:
+  - "Contrast the height of a probability density function (PDF) with interval probability, and explain why density can exceed one."
+  - "Compute interval probabilities for a continuous uniform law using rectangle area (ratio of lengths)."
+  - "Distinguish an idealized continuous model from rounded measurements recorded in practice."
 @@@
 ## Predict
 
-Response time is measured on a continuous interval. What is the probability of exactly 10.000… milliseconds?
+A sensor's response time is modeled on a continuous interval. Before touching any integrals, decide: can the height of a probability density curve (PDF) ever rise above $1$?
 
-:::predict
+:::predict[Must a probability density height stay at or below one?]
 ```quiz
 id: "st3-l05-p1"
-prompt: "A probability density height can never exceed one."
-explain: "Total area is one; height may exceed one."
+prompt: "A probability density function can never take a height greater than one anywhere on its support."
+explain: "Only the total area under the curve must equal one; on an interval narrower than width one, the density height must exceed one."
 ```
 
 :::reveal
-Total area is one; height may exceed one.
+Density height is **probability per unit length**, not probability itself. Just like physical mass density can exceed $1$, packing a total area of $1$ into the narrow interval $[0, 0.5]$ forces the rectangle's height up to $2$ so that $0.5 \times 2 = 1$.
 :::
 :::
 
-## Intuition and visual exploration
+## Intuition and exploration
 
-:::intuition
-Uniform density on support [0,4], zero outside. The shaded region 1 to 3 has area 0.5.
+:::intuition[Intuition]
+For a continuous law, interval probability equals **area** under the density curve. In the interactive plot below, a uniform density sits on $[0, w]$ with the subinterval $[1, 3]$ shaded. As you drag slider $w$ wider, the flat top ($1/w$) drops to keep total area on $[0, w]$ fixed at $1$, shrinking the shaded area over $[1, 3]$ at the same time.
 :::
 
 :::stage
 ```widget plot
 id: "st3-l05-s1"
-caption: "Uniform density on support [0,4], zero outside. The shaded region 1 to 3 has area 0.5."
-alt: "Uniform density on support [0,4], zero outside. The shaded region 1 to 3 has area 0.5."
+fns: [{"label": "density 1/w"}]
+caption: "Drag support width $w$ between $3$ and $6$ and watch the density height $1/w$ and the shaded probability over $[1, 3]$ adjust together; at $w = 4$, height is $0.25$ and area is $0.5$."
+alt: "Horizontal uniform density line 1/w on [0, 6] with the region from x = 1 to x = 3 shaded and a slider adjusting support width w between 3 and 6."
 ```
-
 :::
+
+For the current width in the plot, the density height is $1/w =$ :out{e="1/w" digits=3} and the shaded probability on $[1, 3]$ is $2/w =$ :out{e="2/w" digits=3}. Now shrink the support below unit width: for a uniform model on $[0, L]$ with $L =$ :num[0.50]{#ulen min=0.25 max=2.0 step=0.25}, the density height reaches $f(x) = 1/L =$ :out{e="1/ulen" digits=2}—climbing above $1$ whenever $L < 1$ while keeping total area $L \cdot (1/L) = 1$.
 
 ## Definition and method
 
-:::definition
-For a distribution with PDF, $f_X(x)\ge0$ and $\int_{-\infty}^{\infty}f_X(x)\,dx=1$. Interval probability is area:
+:::definition[Probability density function (PDF) and continuous uniform law]
+For a :term[continuous distribution]{id=continuous-distribution} possessing a :term[probability density function]{id=pdf} ($f_X$), the density is nonnegative ($f_X(x) \ge 0$) and integrates to one ($\int_{-\infty}^{\infty} f_X(x)\,dx = 1$). The probability that $X$ falls in an interval equals the area under $f_X$ across that interval:
 
-$$P(a<X<b)=\int_a^b f_X(x)\,dx.$$
+$$P(a < X < b) = \int_a^b f_X(x)\,dx.$$
 
-Point probability is zero; open or closed endpoints make no difference. The CDF is accumulated area from negative infinity to x. For a uniform law on [a,b], a<b, the density is $1/(b-a)$ within the interval and zero outside. Probability of an interval inside the support is its length divided by total length. The beginner route uses rectangle area; general integration is a calculus extension. Not every distribution with a continuous CDF has a density; this lesson covers laws that do.
+Because a single point has zero width, $P(X = c) = 0$ for every real $c$; swapping $<$ for $\le$ at endpoints never changes the probability. The :term[CDF]{id=cdf} accumulates area from $-\infty$ up to $x$: $F_X(x) = \int_{-\infty}^x f_X(t)\,dt$.
+
+**:term[Continuous uniform distribution]{id=uniform-distribution} on $[a, b]$ ($a < b$):** the density stays flat at $f_X(x) = \dfrac{1}{b - a}$ across the :term[support]{id=support} $[a, b]$ and vanishes outside. For any subinterval $[c, d] \subseteq [a, b]$, probability is simply the ratio of lengths:
+
+$$P(c < X < d) = \frac{d - c}{b - a}.$$
 :::
+
+::::depth
+:::level[Intuitive]
+For uniform laws, you do not need calculus machinery at all: just multiply the interval's width by the constant height $\dfrac{1}{b - a}$. General integration extends that exact area logic to curved shapes like the normal bell curve.
+:::
+:::level[Rigorous]
+In measure theory, having a continuous CDF does not automatically guarantee a PDF (singular continuous laws such as the Cantor distribution have no density). Here, "continuous model" refers to absolutely continuous laws with an integrable density $f_X$, where $F_X'(x) = f_X(x)$ at every continuity point of $f_X$.
+:::
+::::
 
 ## Worked example
 
-::::example
-Uniform latency model on [0,4] milliseconds; probability between 1 and 3?
+::::example[Finding an interval probability for uniform latency]
+Suppose latency is modeled as continuous uniform on $[0, 4]$ milliseconds. What is the probability that latency falls between $1$ and $3$ milliseconds?
 
 :::solution
-1. Density is 1/4=0.25 per millisecond.
-2. Interval length is 2 ms.
-3. Area 2×0.25=0.5.
+1. **Find the density height:** the support spans $b - a = 4 - 0 = 4\;\text{ms}$; for total rectangle area to equal $1$, the density height must be $f_X(x) = \dfrac{1}{4} = 0.25\;\text{ms}^{-1}$.
+2. **Measure the target interval:** $(1, 3)$ lies wholly inside $[0, 4]$ and has width $3 - 1 = 2\;\text{ms}$.
+3. **Compute the area:** multiply width by height to get $P(1 < X < 3) = 2 \times 0.25 = 0.5$ (equivalently, the length ratio $\dfrac{2}{4} = 0.5$).
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-f(2)=0.25 does not mean P(X=2)=0.25. A rounded recorded value of 2 can represent an interval and have positive mass; specify the measurement model.
+:::pitfall[Reading $f_X(2) = 0.25$ as the point probability $P(X = 2)$]
+In the example above, $f_X(2) = 0.25$ never means $P(X = 2) = 0.25$; under the continuous model, $P(X = 2) = 0$ and $0.25$ is only the curve's height at $2$. In real logs where instruments round to the nearest integer, a recorded "$2$" actually represents an interval (such as $[1.5, 2.5)$) and therefore acquires positive probability—always separate the underlying continuous quantity from its rounded readout.
 :::
 
 ## Check
 
 ```quiz
 id: "st3-l05-q1"
-prompt: "Uniform on [0,0.5]: density height?"
-explain: "$1/0.5=2$."
+prompt: "For a continuous uniform distribution on the interval $[0, 0.5]$, what is the constant density height?"
+explain: "The support width is $0.5$, so total area equals one only when the height is $1 / 0.5 = 2$."
 ```
 
 ```quiz
 id: "st3-l05-q2"
-prompt: "For a model with a density, P(X=2)?"
-explain: "A zero-width interval has zero area."
+prompt: "Under any continuous distribution that has a probability density function, what is the exact value of $P(X = 2)$?"
+explain: "A single point is a zero-width interval, and integrating over zero width always produces area $0$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing a subinterval probability for a uniform law]
 ```quiz
 id: "st3-l05-q3"
-prompt: "X is uniform on [2,8]. P(4<X<7)?"
-explain: "$3/6=0.5$."
+prompt: "Suppose $X$ follows a continuous uniform distribution on $[2, 8]$. What is the interval probability $P(4 < X < 7)$?"
+explain: "The desired interval has width $7 - 4 = 3$ out of total support width $8 - 2 = 6$, giving $3 / 6 = 0.5$."
 ```
 
 :::hint
-Find support length.
+Compute the total length of the support $[2, 8]$ first to determine the uniform density height.
 :::
 :::hint
-Divide desired interval length by it.
+Divide the desired interval length ($7 - 4$) by the total support length ($8 - 2$).
 :::
 :::solution
-1. Total length 6.
-2. Target length 3.
-3. Probability 0.5.
+1. The total support length is $8 - 2 = 6$, giving constant density $\dfrac{1}{6}$.
+2. The target interval $(4, 7)$ has length $7 - 4 = 3$.
+3. Multiplying length by height gives $P(4 < X < 7) = 3 \times \dfrac{1}{6} = 0.5$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **What is a PDF?** Density; interval probability is its integral.
-- **Can density exceed one?** Yes; total area must be one.
-- **Uniform density?** 1/(b−a) on support.
+- A PDF is nonnegative with total area $1$; its height represents probability per unit length and may exceed $1$ on narrow supports.
+- Every single point carries probability $0$ under a density model, so interval probabilities come from area (integration) and ignore endpoint inclusion.
+- A continuous uniform law on $[a, b]$ has constant density $\dfrac{1}{b - a}$, making any subinterval probability simply its length divided by $b - a$.
 :::
 
 ```cards
-- {"id":"st3-l05-c1","q":"What is a PDF?","a":"Density; interval probability is its integral."}
-- {"id":"st3-l05-c2","q":"Can density exceed one?","a":"Yes; total area must be one."}
-- {"id":"st3-l05-c3","q":"Uniform density?","a":"1/(b−a) on support."}
+- id: "st3-l05-c1"
+  q: "Why do $P(a < X < b)$ and $P(a \\le X \\le b)$ always agree for a distribution with a PDF?"
+  a: "Because individual endpoints carry zero probability ($P(X = a) = P(X = b) = 0$) in any density model."
+- id: "st3-l05-c2"
+  q: "For a continuous uniform distribution on $[a, b]$ with $a < b$, the density height inside the support is {{$\\frac{1}{b - a}$}}."
+- id: "st3-l05-c3"
+  q: "If $X$ is uniform on $[0, 0.25]$, what is its density height and why is that value valid?"
+  a: "The height is $1 / 0.25 = 4$, which is valid because density may exceed $1$ as long as total area $0.25 \\times 4 = 1$."
 ```
 
 @@@ lesson
@@ -1289,77 +1611,101 @@ requires: ["continuous-density"]
 @@@
 @@@ fa
 title: "توزیع نرمال و نمره استاندارد"
-summary: "پارامترهای نرمال و نمره z را تفسیر کن. با CDF نرمال احتمال بازه را حساب کن."
-objectives: ["پارامترهای نرمال و نمره z را تفسیر کن.","با CDF نرمال احتمال بازه را حساب کن."]
+summary: "نقش میانگین و انحراف معیار را در شکل منحنی نرمال ببین، مقادیر را به نمرهٔ $z$ استاندارد کن و با تابع تجمعی $\\Phi$ احتمال هر بازه را حساب کن."
+objectives:
+  - "اثر پارامترهای $\\mu$ (مرکز) و $\\sigma$ (پراکندگی) را بر مکان، عرض و ارتفاع منحنی نرمال تفسیر کنی."
+  - "نمرهٔ استاندارد $z = (x - \\mu)/\\sigma$ را محاسبه و تفسیر کنی و تفاوت آن را با احتمال بشناسی."
+  - "احتمال بازه‌ها را با تبدیل به نرمال استاندارد و تفاضل مقادیر $\\Phi$ حساب کنی."
 @@@
 ## پیش‌بینی
 
-دو حسگر خطای متفاوتی دارند. چگونه فاصله خطا از مرکز را در واحد پراکندگی هر حسگر مقایسه کنیم؟
+دو حسگر مختلف خطای اندازه‌گیری با مقیاس‌های متفاوت دارند: یکی پراکندگی $2\;\text{ms}$ و دیگری پراکندگی $10\;\text{ms}$ دارد. اگر بخواهیم انحراف هر حسگر از مرکز خودش را در واحد پراکندگی خودش بسنجیم، نمرهٔ $z$ منفی چه خبری به ما می‌دهد؟
 
-:::predict
+:::predict[نمرهٔ $z$ منفی چه معنایی دارد؟]
 ```quiz
 id: "st3-l06-p1"
 type: "tf"
 answer: true
 tags: ["normal-distribution"]
-prompt: "نمره z منفی یعنی مقدار مشاهده‌شده زیر میانگین است، اگر انحراف معیار مثبت باشد."
-explain: "مخرج مثبت و صورت منفی است."
+prompt: "وقتی انحراف معیار مثبت است، منفی بودن نمرهٔ $z$ به معنای قرار گرفتن مقدار مشاهده‌شده زیر میانگین است."
+explain: "چون مخرج $\\sigma > 0$ مثبت است، کسر $(x - \\mu)/\\sigma$ دقیقاً زمانی منفی می‌شود که $x < \\mu$ باشد."
 ```
 
 :::reveal
-مخرج مثبت و صورت منفی است.
+علامت نمرهٔ :en[z-score] جهت انحراف از مرکز را نشان می‌دهد و قدر مطلقش فاصله را در واحد :term[انحراف معیار]{id=standard-deviation} اندازه می‌گیرد: پس $z = -1.5$ یعنی مشاهده دقیقاً یک‌ونیم انحراف معیار **پایین‌تر** از میانگین نشسته است.
 :::
 :::
 
-## شهود و بررسی بصری
+## شهود و مفهوم
 
-:::intuition
-چگالی نرمال استاندارد و مساحت بین −۱ و ۱؛ این مساحت حدود ۰٫۶۸۲۷ است، نه ارتفاع منحنی.
+:::intuition[شهود]
+منحنی زنگوله‌ای :term[توزیع نرمال]{id=normal-distribution} تنها با دو پیچ تنظیم کنترل می‌شود: $\mu$ کل زنگوله را بدون تغییر شکل به چپ و راست می‌لغزاند، و $\sigma$ آن را پهن یا باریک می‌کند. نکتهٔ کلیدی این است که وقتی $\sigma$ را کوچک‌تر می‌کنی، قلهٔ منحنی ناچار بلندتر می‌شود تا مساحت کل زیر زنگوله دقیقاً برابر $1$ باقی بماند!
 :::
 
 :::stage
 ```widget plot
 id: "st3-l06-s1"
-fns: ["0.3989422804014327*exp(-x^2/2)"]
-x: [-4,4]
-y: [0,0.45]
-shade: {"fn":0,"from":-1,"to":1}
-caption: "چگالی نرمال استاندارد و مساحت بین −۱ و ۱؛ این مساحت حدود ۰٫۶۸۲۷ است، نه ارتفاع منحنی."
-alt: "چگالی نرمال استاندارد و مساحت بین −۱ و ۱؛ این مساحت حدود ۰٫۶۸۲۷ است، نه ارتفاع منحنی."
+fns: [{"f": "(1/(sd*sqrt(2*pi)))*exp(-((x-mu)^2)/(2*sd^2))", "label": "چگالی نرمال"}]
+params: { mu: [-2, 2, 0.5, 0], sd: [0.5, 2, 0.25, 1] }
+x: [-5, 5]
+y: [0, 0.85]
+shade: {"fn": 0, "from": -1, "to": 1}
+points: [["mu", "1/(sd*sqrt(2*pi))", "peak"]]
+caption: "اسلایدرهای $\\mu$ و $\\sigma$ را جابه‌جا کن و ببین چگونه کوچک شدن $\\sigma$ قله را تیزتر و بلندتر می‌کند؛ در حالت استاندارد ($\\mu = 0, \\sigma = 1$) مساحت ناحیهٔ رنگی $[-1, 1]$ حدود $0.6827$ است."
+alt: "منحنی زنگوله‌ای چگالی نرمال با قلهٔ مشخص‌شده در مرکز، ناحیهٔ رنگی میان منفی یک و یک، و دو اسلایدر برای تنظیم میانگین و انحراف معیار."
 ```
-
 :::
+
+برای محاسبهٔ زندهٔ :term[نمره استاندارد]{id=z-score}، مقدار مشاهده‌شده $x =$ :num[14]{#xv min=4 max=18 step=1}، میانگین $\mu =$ :num[10]{#mv min=6 max=14 step=1} و انحراف معیار $\sigma =$ :num[2]{#sv min=0.5 max=4 step=0.5} را تغییر بده و ببین نمرهٔ استاندارد $z = \dfrac{x - \mu}{\sigma} =$ :out{e="(xv-mv)/sv" digits=2} چگونه بی‌واحد و مستقل از مقیاس اصلی محاسبه می‌شود.
 
 ## تعریف و روش
 
-:::definition
-توزیع $X\sim N(\mu,\sigma^2)$ با $\sigma>0$ چگالی
+:::definition[توزیع نرمال، نرمال استاندارد و تابع $\Phi$]
+متغیر تصادفی $X \sim N(\mu, \sigma^2)$ با $\sigma > 0$ دارای تابع چگالی زیر است:
 
-$$f(x)=\frac{1}{\sigma\sqrt{2\pi}}\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)$$
+$$f_X(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\!\left(-\frac{(x - \mu)^2}{2\sigma^2}\right), \qquad x \in \mathbb{R}.$$
 
-دارد. μ مرکز و σ انحراف معیار است. استانداردسازی $Z=(X-\mu)/\sigma$ در مدل نرمال به $N(0,1)$ منجر می‌شود. با تابع تجمعی استاندارد $\Phi$:
-
-$$P(a<X<b)=\Phi((b-\mu)/\sigma)-\Phi((a-\mu)/\sigma).$$
-
-در نرمال حدود ۶۸٫۲۷٪، ۹۵٫۴۵٪ و ۹۹٫۷۳٪ جرم در فاصله یک، دو و سه انحراف معیار از مرکز است. استانداردسازی داده غیرنرمال آن را نرمال نمی‌کند. برای محاسبه Φ از جدول یا نرم‌افزار استفاده کن.
+در این مدل، $\mu$ محور تقارن (میانگین) و $\sigma$ انحراف معیار است. با تبدیل خطی **استانداردسازی** $Z = \dfrac{X - \mu}{\sigma}$ به توزیع **:term[نرمال استاندارد]{id=standard-normal}** $N(0, 1)$ می‌رسیم که :term[تابع توزیع تجمعی]{id=cdf} آن را با $\Phi(z) = P(Z \le z)$ نشان می‌دهند. در هر توزیع نرمال، حدود $68.27\%$، $95.45\%$ و $99.73\%$ مساحت به ترتیب در بازه‌های $\mu \pm \sigma$، $\mu \pm 2\sigma$ و $\mu \pm 3\sigma$ جای می‌گیرد.
 :::
+
+چرا یک جدول واحد برای $\Phi$ پاسخ‌گوی تمام توزیع‌های نرمال با هر $\mu$ و $\sigma$ است؟ مراحل تبدیل زیر این پیوند را روشن می‌کند:
+
+```derive
+id: "st3-l06-d1"
+steps:
+  - tex: "P(a < X < b) = P\\!\\left(\\frac{a - \\mu}{\\sigma} < \\frac{X - \\mu}{\\sigma} < \\frac{b - \\mu}{\\sigma}\\right)"
+    note: "کم کردن μ و تقسیم بر σ > 0 جهت نابرابری‌ها را حفظ می‌کند"
+  - tex: "= P\\!\\left(z_1 < Z < z_2\\right), \\quad Z \\sim N(0, 1)"
+    note: "نام‌گذاری کران‌های استانداردشده z1 و z2 و تبدیل X به نرمال استاندارد Z"
+  - tex: "= \\hl{\\Phi\\!\\left(\\frac{b - \\mu}{\\sigma}\\right) - \\Phi\\!\\left(\\frac{a - \\mu}{\\sigma}\\right)}"
+    note: "اعمال رابطهٔ بازهٔ CDF روی تابع تجمعی نرمال استاندارد Φ"
+```
+
+::::depth
+:::level[شهودی]
+استانداردسازی مثل ترجمه کردن دماها یا خطاهای دو دستگاه به یک زبان مشترک است: به جای «چند میلی‌ثانیه از میانگین فاصله دارم؟» می‌پرسی «چند قدمِ به اندازهٔ یک $\sigma$ از مرکز فاصله دارم؟»
+:::
+:::level[دقیق]
+چگالی نرمال پاد‌مشتقِ مقدماتیِ بسته ندارد؛ به همین دلیل مقادیر $\Phi(z)$ را با جدول یا نرم‌افزار (از طریق تابع خطای $\mathrm{erf}$) محاسبه می‌کنند. همچنین استانداردسازی یک تبدیل خطیِ اکیداً صعودی است: فقط میانگین را صفر و انحراف معیار را یک می‌کند، اما **شکل توزیع و چولگی را تغییر نمی‌دهد**—پس استانداردسازی یک دادهٔ چوله آن را نرمال نمی‌کند.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-خطای اندازه‌گیری فرضی با μ=10 و σ=2 نرمال است. P(8<X<12)؟
+::::example[یافتن احتمال بازه در مدل نرمال با استانداردسازی]
+خطای اندازه‌گیری یک ابزار با مدل $X \sim N(\mu = 10, \sigma^2 = 4)$ (یعنی $\sigma = 2$) توصیف می‌شود. احتمال $P(8 < X < 12)$ را پیدا کن.
 
 :::solution
-1. کران‌ها را استاندارد کن: z پایین −۱ و بالا ۱.
-2. از جدول Φ: Φ(1)≈0.841345 و Φ(−1)≈0.158655.
-3. تفاضل تقریباً ۰٫۶۸۲۶۹ است.
+1. **استاندارد کردن دو کران بازه:** کران پایین به $z_1 = \dfrac{8 - 10}{2} = -1$ و کران بالا به $z_2 = \dfrac{12 - 10}{2} = +1$ نگاشت می‌شوند.
+2. **خواندن مقادیر $\Phi$ از جدول یا نرم‌افزار:** برای نرمال استاندارد داریم $\Phi(1) \approx 0.841345$ و به دلیل تقارن، $\Phi(-1) = 1 - \Phi(1) \approx 0.158655$.
+3. **تفریق مساحت‌ها:** احتمال بازه برابر $\Phi(1) - \Phi(-1) \approx 0.841345 - 0.158655 = 0.68269$ (حدود $68.27\%$) است که همان مساحت میان یک انحراف معیار پایین و بالای مرکز است.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-نمره z احتمال نیست؛ می‌تواند هر عدد حقیقی باشد. قاعده ۶۸–۹۵–۹۹٫۷ را بدون فرض نرمال به داده‌های دلخواه تعمیم نده.
+:::pitfall[یکی دانستن نمرهٔ $z$ با احتمال و تعمیم بی‌مورد قاعدهٔ ۶۸–۹۵–۹۹٫۷]
+نمرهٔ $z$ یک احتمال نیست؛ می‌تواند منفی باشد یا از $1$ بسیار بزرگ‌تر شود (مثلاً $z = -2.4$ یا $z = +3.1$). برای تبدیل $z$ به احتمالِ تجمعی حتماً باید آن را به تابع $\Phi$ بدهی. همچنین درصدهای $68.27\%$، $95.45\%$ و $99.73\%$ ویژهٔ مدل نرمال هستند و نباید بدون بررسی تقارن و شکل توزیع، آن‌ها را به هر مجموعه دادهٔ دلخواه تعمیم دهی.
 :::
 
 ## سنجش
@@ -1370,8 +1716,8 @@ type: "numeric"
 answer: 2
 tol: 0.000001
 tags: ["normal-distribution"]
-prompt: "اگر x=14، μ=10 و σ=2، z؟"
-explain: "$(14-10)/2=2$."
+prompt: "اگر مقدار مشاهده‌شده $x = 14$، میانگین $\\mu = 10$ و انحراف معیار $\\sigma = 2$ باشد، نمرهٔ استاندارد $z$ چقدر است؟"
+explain: "فاصله از میانگین $14 - 10 = 4$ است و با تقسیم بر انحراف معیار $\\sigma = 2$، نمرهٔ استاندارد برابر $z = 2$ می‌شود."
 ```
 
 ```quiz
@@ -1379,166 +1725,202 @@ id: "st3-l06-q2"
 type: "tf"
 answer: false
 tags: ["normal-distribution"]
-prompt: "استانداردسازی به تنهایی چولگی داده را برطرف می‌کند."
-explain: "تبدیل خطی شکل توزیع را نرمال نمی‌کند."
+prompt: "استانداردسازی داده‌ها با فرمول $(x - \\mu)/\\sigma$ به‌تنهایی چولگی یک توزیع را برطرف و آن را نرمال می‌کند."
+explain: "استانداردسازی تنها یک انتقال و تغییر مقیاس خطی است؛ مکان و پهنا را استاندارد می‌کند اما شکل و چولگی توزیع را عوض نمی‌کند."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[استفاده از تقارن منحنی نرمال حول مرکز]
 ```quiz
 id: "st3-l06-q3"
 type: "numeric"
 answer: 0.5
 tol: 0.000001
 tags: ["normal-distribution"]
-prompt: "برای نرمال پیوسته، P(X>μ)؟"
-explain: "تقارن و نبود جرم نقطه‌ای."
+prompt: "برای هر متغیر تصادفی با توزیع نرمال پیوسته $X \\sim N(\\mu, \\sigma^2)$، مقدار احتمال $P(X > \\mu)$ چقدر است؟"
+explain: "چگالی نرمال حول خط $x = \\mu$ کاملاً متقارن است و نقطهٔ مرکز احتمال صفر دارد، پس دقیقاً نیمی از مساحت ($0.5$) در سمت راست $\\mu$ قرار می‌گیرد."
 ```
 
 :::hint
-مرکز توزیع محور تقارن است.
+محور تقارن منحنی زنگوله‌ای نرمال دقیقاً از کدام نقطه می‌گذرد؟
 :::
 :::hint
-مساحت دو طرف برابر است.
+مساحت کل زیر منحنی $1$ است و در توزیع پیوسته $P(X = \mu) = 0$ است؛ مساحت دو نیمهٔ چپ و راست با هم برابرند.
 :::
 :::solution
-1. مساحت کل یک.
-2. مرکز احتمال نقطه‌ای صفر دارد.
-3. نیمه راست ۰٫۵.
+1. مساحت کل زیر چگالی نرمال برابر $1$ و خط $x = \mu$ محور تقارن دقیق آن است.
+2. چون مدل پیوسته است، جرم نقطهٔ مرکز صفر است ($P(X = \mu) = 0$).
+3. بنابراین دو نیمهٔ چپ و راست مساحت برابر دارند و $P(X > \mu) = 0.5$ می‌شود.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **فرمول z؟** (x−μ)/σ.
-- **آیا z احتمال است؟** خیر؛ نمره استاندارد.
-- **در نرمال P(X>μ)؟** ۰٫۵.
+- در توزیع نرمال $N(\mu, \sigma^2)$، پارامتر $\mu$ مرکز تقارن و $\sigma$ مقیاس پراکندگی است؛ کوچک‌تر شدن $\sigma$ منحنی را باریک‌تر و قله‌اش را بلندتر می‌کند تا مساحت $1$ حفظ شود.
+- نمرهٔ استاندارد $z = (x - \mu)/\sigma$ فاصلهٔ علامت‌دار از میانگین را در واحد $\sigma$ می‌سنجد و احتمال بازهٔ $(a, b)$ را به تفاضل $\Phi(z_2) - \Phi(z_1)$ برمی‌گرداند.
+- استانداردسازی شکل یک دادهٔ غیرنرمال را نرمال نمی‌کند و قاعدهٔ ۶۸–۹۵–۹۹٫۷ تنها تحت فرض نرمال معتبر است.
 :::
 
 ```cards
-- {"id":"st3-l06-c1","kind":"why","q":"فرمول z؟","a":"(x−μ)/σ."}
-- {"id":"st3-l06-c2","kind":"apply","q":"آیا z احتمال است؟","a":"خیر؛ نمره استاندارد."}
-- {"id":"st3-l06-c3","kind":"apply","q":"در نرمال P(X>μ)؟","a":"۰٫۵."}
+- id: "st3-l06-c1"
+  kind: "why"
+  q: "چرا با وجود داشتن بی‌نهایت توزیع نرمال با $\\mu$ و $\\sigma$ مختلف، یک جدول واحد $\\Phi$ برای همهٔ آن‌ها کافی است؟"
+  a: "چون تبدیل خطی $Z = (X - \\mu)/\\sigma$ هر متغیر نرمال $N(\\mu, \\sigma^2)$ را دقیقاً به نرمال استاندارد $N(0, 1)$ می‌برد."
+- id: "st3-l06-c2"
+  kind: "cloze"
+  q: "برای $X \\sim N(\\mu, \\sigma^2)$، فاصلهٔ علامت‌دار $x$ از میانگین در واحد انحراف معیار یعنی $z = \\frac{x - \\mu}{\\sigma}$ را {{نمرهٔ استاندارد}} می‌نامند."
+- id: "st3-l06-c3"
+  kind: "apply"
+  q: "اگر $X \\sim N(50, 25)$ باشد، نمرهٔ استاندارد مقدار $x = 40$ چقدر است؟ (دقت کن $\\sigma^2 = 25$ است.)"
+  a: "چون انحراف معیار $\\sigma = \\sqrt{25} = 5$ است، داریم $z = (40 - 50)/5 = -2$."
 ```
 
 @@@ en
 title: "Normal and z-scores"
-summary: "Interpret normal parameters and z-scores. Compute interval probabilities using the normal CDF."
-objectives: ["Interpret normal parameters and z-scores.","Compute interval probabilities using the normal CDF."]
+summary: "See how mean and standard deviation shape the normal curve, standardize observations into z-scores, and compute interval probabilities with the standard normal CDF $\\Phi$."
+objectives:
+  - "Interpret how $\\mu$ (center) and $\\sigma$ (spread) control the location, width, and peak height of a normal density."
+  - "Compute and interpret standardized scores $z = (x - \\mu)/\\sigma$ without confusing them with probabilities."
+  - "Evaluate normal interval probabilities by standardizing endpoints and differencing $\\Phi$."
 @@@
 ## Predict
 
-Two sensors have different error scales. How can we compare deviation from center in each sensor's own spread units?
+Two instruments measure error on different scales: one has spread $2\;\text{ms}$, while the other has spread $10\;\text{ms}$. When we express each instrument's deviation in its own spread units via a $z$-score, what does a negative $z$-score tell us?
 
-:::predict
+:::predict[What does a negative z-score mean?]
 ```quiz
 id: "st3-l06-p1"
-prompt: "A negative z-score means the observed value is below the mean when standard deviation is positive."
-explain: "The denominator is positive and numerator negative."
+prompt: "A negative z-score means the observed value lies below the mean whenever the standard deviation is positive."
+explain: "With $\\sigma > 0$ in the denominator, $(x - \\mu)/\\sigma$ is negative if and only if $x < \\mu$."
 ```
 
 :::reveal
-The denominator is positive and numerator negative.
+The sign of a :term[z-score]{id=z-score} shows direction relative to the center, and its magnitude measures distance in units of :term[standard deviation]{id=standard-deviation}: $z = -1.5$ means the observation sits $1.5$ standard deviations **below** the mean.
 :::
 :::
 
-## Intuition and visual exploration
+## Intuition and exploration
 
-:::intuition
-Standard normal density and area from −1 to 1; the area is about 0.6827, not the curve height.
+:::intuition[Intuition]
+Two dials completely determine a :term[normal distribution]{id=normal-distribution} bell curve: $\mu$ slides the curve left or right without changing its shape, and $\sigma$ stretches or compresses its width. Notice the conservation of area: shrinking $\sigma$ forces the peak upward so that the total area under the bell stays locked at $1$.
 :::
 
 :::stage
 ```widget plot
 id: "st3-l06-s1"
-caption: "Standard normal density and area from −1 to 1; the area is about 0.6827, not the curve height."
-alt: "Standard normal density and area from −1 to 1; the area is about 0.6827, not the curve height."
+fns: [{"label": "normal density"}]
+caption: "Adjust sliders $\\mu$ and $\\sigma$ to watch smaller $\\sigma$ sharpen and lift the peak; at the standard setting ($\\mu = 0, \\sigma = 1$), the shaded region $[-1, 1]$ holds area $\\approx 0.6827$."
+alt: "Bell-shaped normal density curve with its peak marked, the interval from -1 to 1 shaded, and sliders controlling mean mu and standard deviation sigma."
 ```
-
 :::
+
+Compute a :term[z-score]{id=z-score} interactively: set observation $x =$ :num[14]{#xv min=4 max=18 step=1}, mean $\mu =$ :num[10]{#mv min=6 max=14 step=1}, and standard deviation $\sigma =$ :num[2]{#sv min=0.5 max=4 step=0.5} to obtain the unitless score $z = \dfrac{x - \mu}{\sigma} =$ :out{e="(xv-mv)/sv" digits=2}.
 
 ## Definition and method
 
-:::definition
-A law $X\sim N(\mu,\sigma^2)$ with $\sigma>0$ has density
+:::definition[Normal density, standard normal, and $\Phi$]
+A random variable $X \sim N(\mu, \sigma^2)$ with $\sigma > 0$ has probability density
 
-$$f(x)=\frac{1}{\sigma\sqrt{2\pi}}\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right).$$
+$$f_X(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\!\left(-\frac{(x - \mu)^2}{2\sigma^2}\right), \qquad x \in \mathbb{R}.$$
 
-μ is center and σ standard deviation. Standardizing $Z=(X-\mu)/\sigma$ gives $N(0,1)$ under the normal model. With standard normal CDF $\Phi$:
-
-$$P(a<X<b)=\Phi((b-\mu)/\sigma)-\Phi((a-\mu)/\sigma).$$
-
-About 68.27%, 95.45% and 99.73% of normal mass is within one, two and three standard deviations of center. Standardization does not make non-normal data normal. Use a table or software for Φ.
+Here $\mu$ is the symmetry center (mean) and $\sigma$ is the standard deviation. Standardizing via $Z = \dfrac{X - \mu}{\sigma}$ produces the **:term[standard normal]{id=standard-normal}** law $N(0, 1)$, whose :term[CDF]{id=cdf} is written $\Phi(z) = P(Z \le z)$. In any normal distribution, roughly $68.27\%$, $95.45\%$, and $99.73\%$ of probability mass lies within $\mu \pm \sigma$, $\mu \pm 2\sigma$, and $\mu \pm 3\sigma$, respectively.
 :::
+
+Why does a single $\Phi$ table handle every normal curve regardless of $\mu$ and $\sigma$? Step through the standardization identity:
+
+```derive
+id: "st3-l06-d1"
+steps:
+  - tex: "P(a < X < b) = P\\!\\left(\\frac{a - \\mu}{\\sigma} < \\frac{X - \\mu}{\\sigma} < \\frac{b - \\mu}{\\sigma}\\right)"
+    note: "Subtracting mu and dividing by sigma > 0 preserves both inequalities"
+  - tex: "= P\\!\\left(z_1 < Z < z_2\\right), \\quad Z \\sim N(0, 1)"
+    note: "Label standardized endpoints z1, z2 and replace the middle ratio with standard normal Z"
+  - tex: "= \\hl{\\Phi\\!\\left(\\frac{b - \\mu}{\\sigma}\\right) - \\Phi\\!\\left(\\frac{a - \\mu}{\\sigma}\\right)}"
+    note: "Apply the CDF interval identity using the standard normal CDF Phi"
+```
+
+::::depth
+:::level[Intuitive]
+Standardization translates measurements from different instruments into one common ruler: instead of asking "how many milliseconds away from average?", it asks "how many $\sigma$-steps away from center?"
+:::
+:::level[Rigorous]
+The normal density has no elementary closed-form antiderivative, so $\Phi(z)$ is evaluated via tables or numerical software (through the error function $\mathrm{erf}$). Because $z = (x - \mu)/\sigma$ is a strictly increasing linear rescaling, it sets the mean to $0$ and standard deviation to $1$ **without altering distribution shape or skewness**—standardizing skewed data never makes it normal.
+:::
+::::
 
 ## Worked example
 
-::::example
-Hypothetical measurement error is normal with μ=10 and σ=2. P(8<X<12)?
+::::example[Computing a normal interval probability by standardizing]
+Suppose an instrument's measurement error follows $X \sim N(\mu = 10, \sigma^2 = 4)$ (so $\sigma = 2$). Find $P(8 < X < 12)$.
 
 :::solution
-1. Standardize bounds: lower z −1 and upper z 1.
-2. From Φ: Φ(1)≈0.841345 and Φ(−1)≈0.158655.
-3. Difference approximately 0.68269.
+1. **Standardize both bounds:** the lower bound maps to $z_1 = \dfrac{8 - 10}{2} = -1$ and the upper bound maps to $z_2 = \dfrac{12 - 10}{2} = +1$.
+2. **Look up $\Phi$ values:** for the standard normal, $\Phi(1) \approx 0.841345$, and by symmetry $\Phi(-1) = 1 - \Phi(1) \approx 0.158655$.
+3. **Subtract cumulative areas:** $P(8 < X < 12) = \Phi(1) - \Phi(-1) \approx 0.841345 - 0.158655 = 0.68269$ (about $68.27\%$), matching the central one-$\sigma$ band.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-A z-score is not a probability; it may be any real number. Do not apply the 68–95–99.7 rule to arbitrary data without a normal assumption.
+:::pitfall[Mistaking a z-score for a probability and over-applying 68–95–99.7]
+A $z$-score is not a probability: it can be negative or much larger than $1$ (such as $z = -2.4$ or $z = +3.1$). Always pass $z$ through $\Phi$ to obtain a cumulative probability. Likewise, the $68.27\%$–$95.45\%$–$99.73\%$ benchmarks belong to normal laws—never apply them blindly to skewed or heavy-tailed datasets.
 :::
 
 ## Check
 
 ```quiz
 id: "st3-l06-q1"
-prompt: "If x=14, μ=10 and σ=2, z?"
-explain: "$(14-10)/2=2$."
+prompt: "If an observed value is $x = 14$ from a distribution with $\\mu = 10$ and $\\sigma = 2$, what is its z-score?"
+explain: "The deviation is $14 - 10 = 4$; dividing by $\\sigma = 2$ gives $z = 2$."
 ```
 
 ```quiz
 id: "st3-l06-q2"
-prompt: "Standardization alone removes skewness."
-explain: "A linear transform does not make the shape normal."
+prompt: "Standardizing a skewed dataset with $(x - \\mu)/\\sigma$ removes its skewness and makes it normal."
+explain: "Standardization is a linear shift and rescale; it changes location and scale, never distribution shape or skewness."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Using symmetry around the mean of a normal law]
 ```quiz
 id: "st3-l06-q3"
-prompt: "For a continuous normal law, P(X>μ)?"
-explain: "Symmetry and no point mass."
+prompt: "For any continuous normal random variable $X \\sim N(\\mu, \\sigma^2)$, what is the probability $P(X > \\mu)$?"
+explain: "The normal density is symmetric about $x = \\mu$ and places zero mass at the point $\\mu$, leaving area $0.5$ to the right."
 ```
 
 :::hint
-The center is the symmetry axis.
+Which vertical line splits the normal bell curve into two mirror-image halves?
 :::
 :::hint
-Areas on both sides are equal.
+Total area is $1$, the center point carries probability $0$, and both sides hold identical area.
 :::
 :::solution
-1. Total area one.
-2. The center has zero point mass.
-3. Right half 0.5.
+1. Total area under the normal density equals $1$, with exact symmetry around $x = \mu$.
+2. Because the distribution is continuous, $P(X = \mu) = 0$.
+3. Each half carries equal area, so $P(X > \mu) = 0.5$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **z formula?** (x−μ)/σ.
-- **Is z a probability?** No; standardized score.
-- **Normal P(X>μ)?** 0.5.
+- In $N(\mu, \sigma^2)$, $\mu$ shifts the center and $\sigma$ controls spread; shrinking $\sigma$ narrows the bell and raises its peak so total area remains $1$.
+- The standardized score $z = (x - \mu)/\sigma$ expresses distance from the mean in $\sigma$ units, turning any interval probability into $\Phi(z_2) - \Phi(z_1)$.
+- Standardizing non-normal data never removes skewness, and the 68–95–99.7 rule relies strictly on normality.
 :::
 
 ```cards
-- {"id":"st3-l06-c1","q":"z formula?","a":"(x−μ)/σ."}
-- {"id":"st3-l06-c2","q":"Is z a probability?","a":"No; standardized score."}
-- {"id":"st3-l06-c3","q":"Normal P(X>μ)?","a":"0.5."}
+- id: "st3-l06-c1"
+  q: "Why does one single $\\Phi$ table cover every normal distribution $N(\\mu, \\sigma^2)$ regardless of $\\mu$ and $\\sigma$?"
+  a: "Because the linear transformation $Z = (X - \\mu)/\\sigma$ maps every normal variable exactly onto the standard normal $N(0, 1)$."
+- id: "st3-l06-c2"
+  q: "For $X \\sim N(\\mu, \\sigma^2)$, the signed distance from the mean measured in standard-deviation units, $(x - \\mu)/\\sigma$, is called the {{z-score}}."
+- id: "st3-l06-c3"
+  q: "If $X \\sim N(50, 25)$, what is the z-score of $x = 40$? (Watch that $\\sigma^2 = 25$.)"
+  a: "Since $\\sigma = \\sqrt{25} = 5$, we get $z = (40 - 50)/5 = -2$."
 ```
 
 @@@ lesson
@@ -1551,73 +1933,129 @@ requires: ["normal-and-z-scores"]
 @@@
 @@@ fa
 title: "انتخاب مدل توزیع"
-summary: "مدل را بر اساس سازوکار داده و فرض‌ها انتخاب کن. با بررسی پیش‌بینی مدل و محدودیت، از انتخاب صرفاً شکلی اجتناب کن."
-objectives: ["مدل را بر اساس سازوکار داده و فرض‌ها انتخاب کن.","با بررسی پیش‌بینی مدل و محدودیت، از انتخاب صرفاً شکلی اجتناب کن."]
+summary: "مدل احتمال را بر اساس سازوکار تولید داده، تکیه‌گاه و فرض‌های وابستگی انتخاب کن؛ تفاوت نمونه‌گیری بدون جایگذاری و تقریب‌های توزیعی را با پایتون بیازما."
+objectives:
+  - "مدل مناسب (برنولی، دوجمله‌ای، پواسون، یکنواخت، نرمال، هندسی و فوق‌هندسی) را از روی سازوکار تولید داده تشخیص دهی."
+  - "احتمال نمونه‌گیری بدون جایگذاری را با مدل فوق‌هندسی حساب کنی و تفاوتش را با تقریب دوجمله‌ای بسنجی."
+  - "لزوم ارزیابی مدل روی دادهٔ جدا (آزمون) و نابسندگی نگاه چشمی به هیستوگرام را توضیح دهی."
 @@@
 ## پیش‌بینی
 
-تعداد خطا در ۱۰ تست با تعداد خطا در یک ساعت فرق دارد. آیا صرفاً چون هر دو عدد صحیح‌اند باید یک توزیع داشته باشند؟
+تعداد خطا در $10$ آزمون مستقل با تعداد خطا در طول یک ساعت کاری، هر دو به شکل عدد صحیح نامنفی ثبت می‌شوند. آیا صرفاً چون هر دو شمارشِ صحیح‌اند یا هیستوگرام مشابهی دارند، می‌توانیم مدل توزیع را تنها از روی شکل هیستوگرام انتخاب کنیم؟
 
-:::predict
+:::predict[آیا شکل هیستوگرام به‌تنهایی برای انتخاب توزیع کافی است؟]
 ```quiz
 id: "st3-l07-p1"
 type: "tf"
 answer: false
 tags: ["distribution-model"]
-prompt: "برای انتخاب توزیع، شکل هیستوگرام به تنهایی کافی است."
-explain: "تکیه‌گاه، سازوکار و وابستگی نیز اهمیت دارند."
+prompt: "برای انتخاب مدل توزیع مناسب، نگاه کردن به شکل هیستوگرام داده‌ها به‌تنهایی کافی است."
+explain: "شکل هیستوگرام ممکن است بین چند مدل کاملاً متفاوت مشترک باشد؛ تکیه‌گاه، سازوکار تولید داده و ساختار وابستگی تعیین‌کننده‌اند."
 ```
 
 :::reveal
-تکیه‌گاه، سازوکار و وابستگی نیز اهمیت دارند.
+شکل ظاهری داده‌ها فقط یک سرنخ اولیه است. شمارش در $10$ آزمون سقفِ قطعیِ $10$ دارد (دوجمله‌ای)، اما شمارش در یک ساعت سقف ثابتی ندارد (پواسون)—دو مدل با :term[تکیه‌گاه]{id=support} و سازوکار متفاوت که در نمونه‌های کوچک می‌توانند هیستوگرام شبیه هم بسازند.
 :::
 :::
 
-## شهود و بررسی بصری
+## شهود و مفهوم
 
-:::intuition
-جرم‌های دقیق دوجمله‌ای n=4,p=0.2 و فراوانی نسبی ساختگی مقایسه شده‌اند. اختلاف نمونه با مدل به‌تنهایی آزمون رسمی برازش نیست.
+:::intuition[شهود]
+حتی وقتی مدل دقیقاً درست باشد، نسبت‌های یک نمونهٔ محدود با جرم‌های نظری دقیقاً منطبق نمی‌شوند و نوسان طبیعی دارند. در نمودار زیر، جرم‌های دقیق $\mathrm{Bin}(4, 0.2)$ کنار فراوانی‌های نسبیِ یک نمونهٔ ساختگی گذاشته شده‌اند: وجود فاصلهٔ کوچک بین ستون‌ها به‌تنهایی مدل را رد نمی‌کند و شبیه بودن ظاهری نیز جای آزمون رسمی :term[برازش توزیع]{id=goodness-of-fit} را نمی‌گیرد.
 :::
 
 ```chart
 id: "st3-l07-s1"
 kind: "bar"
 x: ["0","1","2","3","4"]
-series: [{"name":"احتمال مدل","values":[0.4096,0.4096,0.1536,0.0256,0.0016]},{"name":"نسبت ساختگی","values":[0.45,0.3,0.15,0.07,0.03]}]
-caption: "جرم‌های دقیق دوجمله‌ای n=4,p=0.2 و فراوانی نسبی ساختگی مقایسه شده‌اند. اختلاف نمونه با مدل به‌تنهایی آزمون رسمی برازش نیست."
-alt: "جرم‌های دقیق دوجمله‌ای n=4,p=0.2 و فراوانی نسبی ساختگی مقایسه شده‌اند. اختلاف نمونه با مدل به‌تنهایی آزمون رسمی برازش نیست."
+series: [{"name":"احتمال مدل Bin(4, 0.2)","values":[0.4096,0.4096,0.1536,0.0256,0.0016]},{"name":"نسبت ساختگی نمونه","values":[0.45,0.3,0.15,0.07,0.03]}]
+y: { min: 0, max: 0.5, unit: "" }
+caption: "مقایسهٔ ستون‌های جرم دقیق $\\mathrm{Bin}(4, 0.2)$ با نسبت‌های یک نمونهٔ ساختگی: در $k = 3$ و $k = 4$ دُم نمونه سنگین‌تر است، اما داوری قطعی به حجم نمونه و روش رسمی برازش نیاز دارد."
+alt: "نمودار ستونی دوگانه روی k از ۰ تا ۴ که احتمال‌های دقیق دوجمله‌ای (۰٫۴۰۹۶، ۰٫۴۰۹۶، ۰٫۱۵۳۶، ۰٫۰۲۵۶، ۰٫۰۰۱۶) را کنار نسبت‌های ساختگی (۰٫۴۵، ۰٫۳۰، ۰٫۱۵، ۰٫۰۷، ۰٫۰۳) نشان می‌دهد."
 ```
 
 ## تعریف و روش
 
-:::definition
-| مدل | سازوکار مناسب | هشدار |
-|---|---|---|
-| برنولی | یک رویداد دودویی | احتمال وابسته به شرایط |
-| دوجمله‌ای | n آزمون مستقل با p ثابت | بدون جایگذاری یا p متغیر |
-| پواسون | شمارش در بازه با نرخ مناسب | خوشه‌بندی یا نرخ متغیر |
-| یکنواخت پیوسته | چگالی ثابت روی بازه محدود | تراکم غیریکنواخت |
-| نرمال | مقدار حقیقی تقریباً متقارن و زنگوله‌ای | کران فیزیکی نزدیک، دُم سنگین |
+:::definition[راهنمای انتخاب :term[مدل توزیع]{id=distribution-model} بر پایهٔ سازوکار]
+برای انتخاب مدل، نخست **واحد مشاهده، تکیه‌گاه، شرایط ثبت و استقلال** را بررسی کن و سپس از جدول زیر برای تطبیق :term[فرض مدل]{id=model-assumption} کمک بگیر:
 
-مدل‌های دیگر هم وجود دارند: هندسی برای تعداد آزمون تا اولین موفقیت با p ثابت و مستقل؛ فوق‌هندسی برای تعداد موفقیت در نمونه‌گیری تصادفی ساده بدون جایگذاری از جامعه محدود. این دو فقط معرفی می‌شوند. انتخاب را با تعریف واحد، تکیه‌گاه، شرایط ثبت، وابستگی، تخمین پارامتر از داده آموزش و بررسی روی داده مستقل تکمیل کن. برای مدل شمارش پواسون، میانگین و واریانس نظری برابر λ هستند، اما برابری تقریبی در داده تشخیص قطعی نیست.
+| مدل | تکیه‌گاه | سازوکار تولید داده | هشدار کلیدی (نقض فرض) |
+|---|---|---|---|
+| **برنولی** | $\{0, 1\}$ | یک رویداد دودویی منفرد | تغییر احتمال با شرایط ثبت |
+| **دوجمله‌ای** | $\{0, 1, \ldots, n\}$ | شمارش موفقیت در $n$ آزمون مستقل با $p$ ثابت | نمونه‌گیری بدون جایگذاری یا $p$ متغیر |
+| **پواسون** | $\{0, 1, 2, \ldots\}$ | شمارش در بازه با نرخ ثابت و افزایش‌های مستقل | خوشه‌بندی، نرخ متغیر یا زمان مرده |
+| **یکنواخت پیوسته** | $[a, b]$ | چگالی ثابت روی بازهٔ محدود | تراکم بیشتر در مرکز یا لبه‌ها |
+| **نرمال** | $(-\infty, +\infty)$ | کمیت پیوستهٔ تقریباً متقارن و زنگوله‌ای | کران فیزیکی نزدیک (مثل صفر) یا دُم سنگین |
+
+دو مدل گسستهٔ کاربردی دیگر را نیز در ذهن داشته باش (در فصل‌های بعد عمیق‌تر می‌شوند): **:term[توزیع هندسی]{id=geometric-distribution}** برای تعداد آزمون مستقل با $p$ ثابت تا نخستین موفقیت، و **:term[توزیع فوق‌هندسی]{id=hypergeometric-distribution}** برای تعداد موفقیت هنگام نمونه‌گیری تصادفی ساده **بدون جایگذاری** از یک جامعهٔ محدود. پس از برآورد پارامترها روی دادهٔ آموزش، پیش‌بینی مدل را روی :term[مجموعه آزمون]{id=test-set} جدا بیازما.
 :::
 
-## مثال حل‌شده
-
-::::example
-۲۰ قطعه شامل ۴ خراب داریم. سه قطعه به‌طور تصادفی و بدون جایگذاری انتخاب می‌شوند؛ مدل را تعیین کن و احتمال صفر خرابی را محاسبه کن.
-
-:::solution
-1. تعداد قطعات ثابت و انتخاب بدون جایگذاری است؛ فوق‌هندسی، نه دوجمله‌ای دقیق.
-2. کل انتخاب‌های نامرتب $\binom{20}{3}=1140$.
-3. انتخاب سه سالم $\binom{16}{3}=560$؛ احتمال $560/1140=28/57\approx0.491228$.
+::::depth
+:::level[شهودی]
+پیش از هر فرمولی این چهار پرسش سریع را از خودت بپرس: ۱) داده گسسته است یا پیوسته؟ ۲) سقف طبیعی دارد یا نامحدود است؟ ۳) انتخاب‌ها با جایگذاری/مستقل‌اند یا بدون جایگذاری؟ ۴) آیا داده‌ها در زمان خوشه تشکیل می‌دهند؟ پاسخ این چهار سؤال معمولاً مدل نامزد را بلافاصله مشخص می‌کند.
+:::
+:::level[دقیق]
+وقتی از جامعه‌ای به اندازهٔ $N$ نمونه‌ای به اندازهٔ $n$ بدون جایگذاری می‌گیری، توزیع دقیق فوق‌هندسی است؛ تقریب دوجمله‌ای تنها وقتی خطای اندک دارد که کسر نمونه‌گیری $n / N$ کوچک باشد (به‌طور تجربی $n / N \le 0.05$). در مدل شمارشی پواسون نیز میانگین و واریانس نظری هر دو برابر $\lambda$ هستند؛ اگر واریانس تجربی خیلی از میانگین بزرگ‌تر باشد (بیش‌پراکندگی یا :en[overdispersion])، معمولاً نشانهٔ خوشه‌بندی یا نرخ متغیر است، هرچند برابری تقریبیِ آن‌ها به‌تنهایی اثبات پواسون نیست.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[تشخیص مدل فوق‌هندسی و محاسبهٔ احتمال بدون جایگذاری]
+در یک بستهٔ $20$ قطعه‌ای دقیقاً $4$ قطعهٔ خراب وجود دارد. سه قطعه را به‌طور تصادفی و **بدون جایگذاری** برمی‌داریم. مدل دقیق تعداد قطعات خراب چیست و احتمال اینکه هر سه قطعه سالم باشند ($X = 0$) چقدر است؟
+
+:::solution
+1. **تشخیص سازوکار و مدل:** چون جامعه کوچک ($N = 20$) و نمونه‌گیری بدون جایگذاری است ($n / N = 3/20 = 15\%$)، با برداشتن هر قطعه نسبت قطعات خراب عوض می‌شود و آزمون‌ها مستقل نیستند؛ پس مدل دقیق **فوق‌هندسی** است، نه دوجمله‌ای.
+2. **شمردن کل انتخاب‌های هم‌احتمال:** تعداد راه‌های نامرتب انتخاب $3$ قطعه از $20$ قطعه برابر $\binom{20}{3} = \dfrac{20 \times 19 \times 18}{6} = 1140$ است.
+3. **شمردن انتخاب‌های کاملاً سالم:** تعداد قطعه‌های سالم $20 - 4 = 16$ است، پس تعداد انتخاب‌های دارای سه قطعهٔ سالم برابر $\binom{16}{3} = \dfrac{16 \times 15 \times 14}{6} = 560$ می‌شود. در نتیجه:
+   $$P(X = 0) = \frac{560}{1140} = \frac{28}{57} \approx 0.491228.$$
+:::
+::::
+
+در آزمایشگاه پایتون زیر، اختلاف مدل دقیق فوق‌هندسی این مثال با تقریب دوجمله‌ای ($n = 3, p = 0.2$) را ببین و در بخش دوم ببین چرا برای $n = 100$ و $p = 0.02$ تقریب پواسون ($\lambda = 2$) این‌قدر به دوجمله‌ای نزدیک است:
+
+```pylab
+id: "st3-l07-py1"
+title: "مقایسهٔ عددی فوق‌هندسی با دوجمله‌ای و دوجمله‌ای با پواسون"
+caption: "محاسبهٔ دقیق جرم‌های فوق‌هندسی (N=20, K=4, n=3) در برابر دوجمله‌ای (n=3, p=0.2)، و بررسی تقریب پواسون(2) برای دوجمله‌ای(100, 0.02)."
+timeout: 5
+code: |
+  import math
+
+  # 1) Exact Hypergeometric vs Binomial when sampling 3/20 (15%) without replacement
+  N, K, n = 20, 4, 3
+  p = K / N
+  print("k | Hypergeom | Binomial")
+  for k in range(n + 1):
+      hg = math.comb(K, k) * math.comb(N - K, n - k) / math.comb(N, n)
+      bn = math.comb(n, k) * (p ** k) * ((1 - p) ** (n - k))
+      print(f"{k} | {hg:.6f}  | {bn:.6f}")
+
+  # 2) Binomial(100, 0.02) vs Poisson(lambda=2)
+  lam, n2, p2 = 2.0, 100, 0.02
+  print("k | Bin(100,0.02) | Poisson(2)")
+  for k in range(5):
+      bn2 = math.comb(n2, k) * (p2 ** k) * ((1 - p2) ** (n2 - k))
+      ps2 = math.exp(-lam) * (lam ** k) / math.factorial(k)
+      print(f"{k} | {bn2:.6f}      | {ps2:.6f}")
+output: |
+  k | Hypergeom | Binomial
+  0 | 0.491228  | 0.512000
+  1 | 0.421053  | 0.384000
+  2 | 0.084211  | 0.096000
+  3 | 0.003509  | 0.008000
+  k | Bin(100,0.02) | Poisson(2)
+  0 | 0.132620      | 0.135335
+  1 | 0.270652      | 0.270671
+  2 | 0.273414      | 0.270671
+  3 | 0.182276      | 0.180447
+  4 | 0.090208      | 0.090224
+```
+
 ## دام رایج
 
-:::pitfall
-اگر مدل روی همان داده‌ای که با آن انتخاب شده ارزیابی شود، برازش ممکن است خوش‌بینانه باشد. در داده وابسته به زمان، تفکیک زمانی یا گروهی لازم است؛ مدل را با شواهد جدید دوباره بررسی کن.
+:::pitfall[ارزیابی مدل روی همان داده‌ای که مدل با آن انتخاب شده است]
+اگر از یک مجموعه داده برای انتخاب خانوادهٔ توزیع و برآورد پارامترها استفاده کنی و سپس کیفیت برازش را روی **همان داده** بسنجی، نتیجه معمولاً بیش از حد خوش‌بینانه درمی‌آید. در داده‌های وابسته به زمان یا گروه‌بندی‌شده، از تفکیک زمانی (:en[temporal split]) یا گروهی استفاده کن و هر بار شواهد تازه می‌رسد، فرض‌های مدل را دوباره بازبینی کن.
 :::
 
 ## سنجش
@@ -1627,9 +2065,9 @@ id: "st3-l07-q1"
 type: "mcq"
 answer: 1
 tags: ["distribution-model"]
-prompt: "تعداد موفقیت در ۱۲ آزمون مستقل با p ثابت؛ مدل؟"
-choices: ["نرمال دقیق","دوجمله‌ای","یکنواخت پیوسته"]
-explain: "شمارش موفقیت در n آزمون مستقل با p ثابت."
+prompt: "کدام مدل برای شمارش تعداد موفقیت‌ها در $12$ آزمون مستقل با احتمال موفقیت ثابت $p$ مناسب است؟"
+choices: ["توزیع نرمال دقیق", "توزیع دوجمله‌ای", "توزیع یکنواخت پیوسته"]
+explain: "شمارش موفقیت در تعداد ثابت $n = 12$ آزمون مستقل با $p$ مشترک دقیقاً تعریف توزیع دوجمله‌ای است."
 ```
 
 ```quiz
@@ -1637,167 +2075,240 @@ id: "st3-l07-q2"
 type: "mcq"
 answer: 2
 tags: ["distribution-model"]
-prompt: "برای داده شمارش با خوشه‌بندی شدید، کدام اقدام درست است؟"
-choices: ["پواسون را قطعی بدان","صرفاً میانگین را گزارش کن","وابستگی و مدل‌های جایگزین را ارزیابی کن"]
-explain: "خوشه‌بندی می‌تواند فرض مدل را نقض کند."
+prompt: "اگر در داده‌های شمارشی مشاهده کنی که رویدادها به‌صورت رگباری و با خوشه‌بندی شدید رخ می‌دهند، کدام اقدام درست است؟"
+choices: ["مدل پواسون همگن را قطعی و نهایی بدان", "صرفاً میانگین شمارش‌ها را بدون مدل گزارش کن", "ساختار وابستگی را بررسی کن و مدل‌های جایگزین را بسنج"]
+explain: "خوشه‌بندی شدید فرض استقلال افزایش‌های پواسون همگن را زیر سؤال می‌برد و نیازمند بررسی وابستگی و ارزیابی مدل‌های جایگزین است."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ احتمال در نمونه‌گیری بدون جایگذاری از بستهٔ ۶ قطعه‌ای]
 ```quiz
 id: "st3-l07-q3"
 type: "numeric"
 answer: 0.4
 tol: 0.000001
 tags: ["distribution-model"]
-prompt: "از ۶ قطعه شامل ۲ خراب، دو قطعه بدون جایگذاری به‌طور یکنواخت انتخاب می‌شوند. احتمال هر دو سالم؟"
-explain: "$\\binom42/\\binom62=6/15=0.4$."
+prompt: "از میان $6$ قطعه که $2$ تای آن‌ها خراب‌اند، دو قطعه به‌طور تصادفی و بدون جایگذاری انتخاب می‌شوند. احتمال اینکه هر دو قطعه سالم باشند چقدر است؟"
+explain: "چهار قطعهٔ سالم داریم؛ تعداد انتخاب‌های دو قطعهٔ سالم $\\binom{4}{2} = 6$ و کل انتخاب‌های دوتایی $\\binom{6}{2} = 15$ است، پس احتمال برابر $6/15 = 0.4$ می‌شود."
 ```
 
 :::hint
-چهار قطعه سالم وجود دارد.
+ابتدا تعداد قطعات سالم را مشخص کن ($6 - 2 = 4$ قطعهٔ سالم).
 :::
 :::hint
-نسبت انتخاب‌های دو سالم به کل انتخاب‌ها را حساب کن.
+نسبت تعداد جفت‌های کاملاً سالم ($\binom{4}{2}$) به کل جفت‌های ممکن ($\binom{6}{2}$) را حساب کن.
 :::
 :::solution
-1. کل انتخاب‌ها ۱۵.
-2. انتخاب دو سالم ۶.
-3. احتمال ۰٫۴.
+1. کل انتخاب‌های نامرتب دو قطعه از $6$ قطعه برابر $\binom{6}{2} = \dfrac{6 \times 5}{2} = 15$ است.
+2. چون $4$ قطعه سالم‌اند، تعداد انتخاب‌های دو قطعهٔ سالم برابر $\binom{4}{2} = \dfrac{4 \times 3}{2} = 6$ می‌شود.
+3. نسبت این دو مقدار احتمال مطلوب را می‌دهد: $\dfrac{6}{15} = \dfrac{2}{5} = 0.4$.
 :::
 ::::
 
 ## جمع‌بندی
 
+```conceptmap
+nodes:
+  - { id: rv, label: "متغیر تصادفی و تکیه‌گاه" }
+  - { id: cdf, label: "تابع توزیع تجمعی (CDF)" }
+  - { id: pmf, label: "توزیع گسسته (PMF)" }
+  - { id: pdf, label: "چگالی پیوسته (PDF)" }
+  - { id: disc_models, label: "برنولی، دوجمله‌ای، پواسون، فوق‌هندسی" }
+  - { id: cont_models, label: "یکنواخت و نرمال (نمره z)" }
+  - { id: select, label: "انتخاب مدل و ارزیابی روی دادهٔ جدا" }
+edges:
+  - [rv, cdf]
+  - [cdf, pmf]
+  - [cdf, pdf]
+  - [pmf, disc_models]
+  - [pdf, cont_models]
+  - [disc_models, select]
+  - [cont_models, select]
+```
+
 :::summary
-- **مدل فقط با هیستوگرام انتخاب می‌شود؟** خیر؛ سازوکار و فرض‌ها نیز مهم‌اند.
-- **بدون جایگذاری از جامعه محدود؟** فوق‌هندسی برای شمارش موفقیت.
-- **نقش داده مستقل؟** بررسی پیش‌بینی و تعمیم مدل.
+- انتخاب مدل توزیع با بررسی سازوکار تولید داده، تکیه‌گاه و استقلال آغاز می‌شود؛ شکل هیستوگرام تنها یک نشانهٔ اولیه است و کافی نیست.
+- نمونه‌گیری بدون جایگذاری از جامعهٔ محدود از مدل فوق‌هندسی پیروی می‌کند و با بزرگ شدن کسر نمونه‌گیری از تقریب دوجمله‌ای فاصله می‌گیرد.
+- برای جلوگیری از برآورد بیش از حد خوش‌بینانه، مدل انتخاب‌شده را روی دادهٔ مستقل (یا تفکیک زمانی/گروهی) بسنج.
 :::
 
 ```cards
-- {"id":"st3-l07-c1","kind":"why","q":"مدل فقط با هیستوگرام انتخاب می‌شود؟","a":"خیر؛ سازوکار و فرض‌ها نیز مهم‌اند."}
-- {"id":"st3-l07-c2","kind":"apply","q":"بدون جایگذاری از جامعه محدود؟","a":"فوق‌هندسی برای شمارش موفقیت."}
-- {"id":"st3-l07-c3","kind":"apply","q":"نقش داده مستقل؟","a":"بررسی پیش‌بینی و تعمیم مدل."}
+- id: "st3-l07-c1"
+  kind: "why"
+  q: "چرا نمی‌توان مدل توزیع یک متغیر را صرفاً از روی شکل ظاهری هیستوگرام انتخاب کرد؟"
+  a: "چون مدل‌هایی با تکیه‌گاه و سازوکار متفاوت می‌توانند هیستوگرام مشابهی تولید کنند؛ باید فرض‌های استقلال، جایگذاری و محدودیت‌های فیزیکی را هم بررسی کرد."
+- id: "st3-l07-c2"
+  kind: "cloze"
+  q: "شمارش تعداد موفقیت‌ها در نمونه‌گیری تصادفی ساده بدون جایگذاری از یک جامعهٔ محدود از توزیع {{فوق‌هندسی}} پیروی می‌کند."
+- id: "st3-l07-c3"
+  kind: "apply"
+  q: "مدلی را روی داده‌های شش ماه اول یک سامانه انتخاب و برازش کرده‌ای؛ بهترین راه برای ارزیابی واقعی برازش آن چیست؟"
+  a: "ارزیابی پیش‌بینی مدل روی یک بازهٔ زمانی بعدیِ جداشده (مجموعهٔ آزمون زمانی)، نه روی همان شش ماه اول."
 ```
 
 @@@ en
 title: "Choosing a distribution"
-summary: "Choose models by data-generating mechanism and assumptions. Check model predictions and limitations instead of selecting by shape alone."
-objectives: ["Choose models by data-generating mechanism and assumptions.","Check model predictions and limitations instead of selecting by shape alone."]
+summary: "Select probability models from the data-generating mechanism, support, and dependence structure, and test finite-population and Poisson approximations in Python."
+objectives:
+  - "Match a data-generating process to the right family (Bernoulli, binomial, Poisson, uniform, normal, geometric, hypergeometric)."
+  - "Compute exact without-replacement probabilities with the hypergeometric model and measure their gap from a binomial approximation."
+  - "Explain why held-out evaluation is needed and why visual histogram shape alone never settles model selection."
 @@@
 ## Predict
 
-Failures among 10 tests differ from failures during an hour. Should they share a distribution just because both are integers?
+Faults across $10$ independent tests and faults arriving during one hour both yield nonnegative integer counts. Because both produce whole numbers—and might even show similar histograms—is histogram shape by itself enough to pick the distribution?
 
-:::predict
+:::predict[Is histogram shape alone enough to choose a distribution?]
 ```quiz
 id: "st3-l07-p1"
-prompt: "Histogram shape alone is sufficient for choosing a distribution."
-explain: "Support, mechanism and dependence also matter."
+prompt: "Inspecting the shape of an empirical histogram alone is sufficient for selecting a probability distribution."
+explain: "Distinct models can produce very similar sample histograms; support bounds, data-generating mechanism, and dependence are decisive."
 ```
 
 :::reveal
-Support, mechanism and dependence also matter.
+Visual shape is only a first clue. Counting faults across $10$ trials has a hard ceiling at $10$ (binomial), whereas counting arrivals over an hour has no upper cap (Poisson)—different :term[supports]{id=support} and mechanisms that can still look deceptively alike in small samples.
 :::
 :::
 
-## Intuition and visual exploration
+## Intuition and exploration
 
-:::intuition
-Exact Binomial(n=4,p=0.2) masses compared with synthetic relative frequencies. Sample-model differences alone are not a formal goodness-of-fit test.
+:::intuition[Intuition]
+Even when a theoretical model is dead-on, finite-sample proportions fluctuate around exact model probabilities. The chart below pairs exact $\mathrm{Bin}(4, 0.2)$ masses with synthetic sample proportions: modest discrepancies neither automatically refute the model nor replace a formal :term[goodness-of-fit]{id=goodness-of-fit} assessment.
 :::
 
 ```chart
 id: "st3-l07-s1"
 x: ["0","1","2","3","4"]
-series: [{"name":"Model probability"},{"name":"Synthetic proportion"}]
-caption: "Exact Binomial(n=4,p=0.2) masses compared with synthetic relative frequencies. Sample-model differences alone are not a formal goodness-of-fit test."
-alt: "Exact Binomial(n=4,p=0.2) masses compared with synthetic relative frequencies. Sample-model differences alone are not a formal goodness-of-fit test."
+series: [{"name":"Model Bin(4, 0.2)"},{"name":"Synthetic sample"}]
+caption: "Exact $\\mathrm{Bin}(4, 0.2)$ masses alongside synthetic sample proportions: the synthetic tail at $k = 3, 4$ runs higher, yet judging fit properly requires sample size and formal testing."
+alt: "Grouped bar chart over k = 0 to 4 comparing exact Bin(4, 0.2) probabilities (0.4096, 0.4096, 0.1536, 0.0256, 0.0016) with synthetic proportions (0.45, 0.30, 0.15, 0.07, 0.03)."
 ```
 
 ## Definition and method
 
-:::definition
-| Model | Suitable mechanism | Warning |
-|---|---|---|
-| Bernoulli | One binary event | Condition-dependent probabilities |
-| Binomial | n independent trials with common p | Without replacement or varying p |
-| Poisson | Counts over an interval with suitable rate | Clustering or changing rate |
-| Continuous uniform | Constant density over bounded interval | Uneven density |
-| Normal | Approximately symmetric bell-shaped real values | Nearby physical bound or heavy tails |
+:::definition[Mechanism-first guide to choosing a :term[distribution model]{id=distribution-model}]
+Start by pinning down the observation unit, support, recording process, and independence, then check each candidate's :term[model assumptions]{id=model-assumption}:
 
-Other models exist: geometric for trials until first success with independent constant-p trials; hypergeometric for successes in simple random sampling without replacement from a finite population. These are previews only. Complete model selection with units, support, acquisition conditions, dependence, parameter estimation on training data and checks on independent data. In a Poisson count model theoretical mean and variance both equal λ, but approximate empirical equality is not conclusive.
+| Model | Support | Generating mechanism | Key warning sign |
+|---|---|---|---|
+| **Bernoulli** | $\{0, 1\}$ | One binary outcome | Probability varies across conditions |
+| **Binomial** | $\{0, 1, \ldots, n\}$ | Success count in $n$ independent trials with fixed $p$ | Without replacement or shifting $p$ |
+| **Poisson** | $\{0, 1, 2, \ldots\}$ | Counts in a window with constant rate and independent increments | Bursting/clustering, drifting rate, or dead time |
+| **Continuous uniform** | $[a, b]$ | Flat density on a bounded interval | Uneven concentration inside $[a, b]$ |
+| **Normal** | $(-\infty, +\infty)$ | Roughly symmetric, bell-shaped continuous measurements | Nearby physical boundary (e.g., zero) or heavy tails |
+
+Keep two additional discrete families on your radar (developed further later): the **:term[geometric distribution]{id=geometric-distribution}** for the trial count until the first success in independent constant-$p$ trials, and the **:term[hypergeometric distribution]{id=hypergeometric-distribution}** for successes drawn **without replacement** from a finite population. After estimating parameters on training data, test model predictions on a separate :term[test set]{id=test-set}.
 :::
 
-## Worked example
-
-::::example
-There are 20 parts including four faulty ones. Three are randomly selected without replacement; choose the model and compute probability of zero faults.
-
-:::solution
-1. Finite population, no replacement: hypergeometric, not exact binomial.
-2. Total unordered selections $\binom{20}{3}=1140$.
-3. Three healthy selections $\binom{16}{3}=560$; probability $560/1140=28/57\approx0.491228$.
+::::depth
+:::level[Intuitive]
+Ask four quick diagnostic questions before writing any formula: (1) discrete counts or continuous measurements? (2) hard upper/lower bounds or unbounded? (3) independent/with replacement or without replacement from a finite batch? (4) steady rate or bursty clusters? Those four answers narrow the field immediately.
+:::
+:::level[Rigorous]
+Drawing a sample of size $n$ without replacement from a population of size $N$ follows an exact hypergeometric law; a binomial approximation stays accurate only when the sampling fraction $n / N$ is small (commonly $n / N \le 0.05$). Similarly, while a Poisson law satisfies $\text{Var}(X) = E[X] = \lambda$, sample variance far exceeding the mean (overdispersion) points toward clustering or varying rates—yet approximate equality alone never proves a Poisson process.
 :::
 ::::
 
+## Worked example
+
+::::example[Recognizing a hypergeometric draw and computing zero-fault probability]
+A batch of $20$ parts contains exactly $4$ defective units. Three parts are drawn uniformly at random **without replacement**. Identify the exact model for the fault count and compute the probability that all three parts are healthy ($X = 0$).
+
+:::solution
+1. **Identify the mechanism:** the population is small ($N = 20$) and draws happen without replacement ($n / N = 3/20 = 15\%$), so each pick alters the remaining defect ratio and breaks independence. The exact law is **hypergeometric**, not binomial.
+2. **Count all equally likely triples:** the total number of unordered selections of $3$ parts from $20$ is $\binom{20}{3} = \dfrac{20 \times 19 \times 18}{6} = 1140$.
+3. **Count all-healthy triples:** with $20 - 4 = 16$ healthy parts, there are $\binom{16}{3} = \dfrac{16 \times 15 \times 14}{6} = 560$ zero-fault selections, giving
+   $$P(X = 0) = \frac{560}{1140} = \frac{28}{57} \approx 0.491228.$$
+:::
+::::
+
+Run the Python lab below to compare this exact hypergeometric distribution against the binomial approximation ($n = 3, p = 0.2$), and see how tightly $\mathrm{Poisson}(2)$ tracks $\mathrm{Bin}(100, 0.02)$:
+
+```pylab
+id: "st3-l07-py1"
+title: "Compare hypergeometric vs binomial and binomial vs Poisson in Python"
+caption: "Computes exact hypergeometric (N=20, K=4, n=3) alongside Bin(3, 0.2), then checks the Poisson(2) approximation to Bin(100, 0.02)."
+```
+
 ## Pitfall
 
-:::pitfall
-Evaluating a model on the data used to choose it can be optimistic. For temporally dependent data, use temporal or grouped splits; reassess against fresh evidence.
+:::pitfall[Evaluating a distribution model on the same data used to pick it]
+Choosing a model family and tuning its parameters on a dataset, then scoring goodness of fit on that **exact same dataset**, produces overly optimistic diagnostics. For time-ordered or grouped records, use a temporal or grouped split and revisit assumptions whenever fresh data arrives.
 :::
 
 ## Check
 
 ```quiz
 id: "st3-l07-q1"
-prompt: "Successes in 12 independent trials with common p; model?"
-choices: ["Exact normal","Binomial","Continuous uniform"]
-explain: "Fixed n independent common-p success count."
+prompt: "Which distribution models the number of successes across $12$ independent trials with a constant success probability $p$?"
+choices: ["Exact normal", "Binomial", "Continuous uniform"]
+explain: "Counting successes across a fixed $n = 12$ independent trials with common $p$ is the exact definition of a binomial distribution."
 ```
 
 ```quiz
 id: "st3-l07-q2"
-prompt: "For highly clustered counts, which action is sound?"
-choices: ["Assume Poisson is certain","Report only the mean","Assess dependence and alternative models"]
-explain: "Clustering may violate model assumptions."
+prompt: "When observed count data arrive in heavy bursts with strong clustering, which action is statistically sound?"
+choices: ["Treat the homogeneous Poisson model as certain", "Report only the sample mean without checking models", "Assess dependence and evaluate alternative count models"]
+explain: "Strong clustering challenges the independent-increments assumption of homogeneous Poisson models, calling for dependence checks and alternatives."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing a without-replacement probability from a 6-part lot]
 ```quiz
 id: "st3-l07-q3"
-prompt: "From six parts including two faulty, choose two uniformly without replacement. Probability both healthy?"
-explain: "$\\binom42/\\binom62=6/15=0.4$."
+prompt: "From a lot of $6$ parts containing $2$ defective units, two parts are chosen uniformly without replacement. What is the probability that both are healthy?"
+explain: "With $4$ healthy parts, there are $\\binom{4}{2} = 6$ healthy pairs out of $\\binom{6}{2} = 15$ total pairs, giving $6/15 = 0.4$."
 ```
 
 :::hint
-There are four healthy parts.
+Count how many healthy parts are in the lot ($6 - 2 = 4$).
 :::
 :::hint
-Divide healthy pair selections by all pair selections.
+Divide the number of healthy pairs ($\binom{4}{2}$) by the total number of possible pairs ($\binom{6}{2}$).
 :::
 :::solution
-1. Total selections 15.
-2. Healthy pair selections 6.
-3. Probability 0.4.
+1. Total unordered pairs from $6$ parts: $\binom{6}{2} = \dfrac{6 \times 5}{2} = 15$.
+2. Healthy pairs from the $4$ healthy parts: $\binom{4}{2} = \dfrac{4 \times 3}{2} = 6$.
+3. Dividing gives $P(\text{both healthy}) = \dfrac{6}{15} = \dfrac{2}{5} = 0.4$.
 :::
 ::::
 
 ## Summary
 
+```conceptmap
+nodes:
+  - { id: rv, label: "Random variable & support" }
+  - { id: cdf, label: "Cumulative distribution (CDF)" }
+  - { id: pmf, label: "Discrete mass (PMF)" }
+  - { id: pdf, label: "Continuous density (PDF)" }
+  - { id: disc_models, label: "Bernoulli, binomial, Poisson, hypergeometric" }
+  - { id: cont_models, label: "Uniform & normal (z-score)" }
+  - { id: select, label: "Model selection & held-out checks" }
+edges:
+  - [rv, cdf]
+  - [cdf, pmf]
+  - [cdf, pdf]
+  - [pmf, disc_models]
+  - [pdf, cont_models]
+  - [disc_models, select]
+  - [cont_models, select]
+```
+
 :::summary
-- **Model choice by histogram alone?** No; mechanism and assumptions matter.
-- **Without replacement from finite population?** Hypergeometric for successes.
-- **Role of independent data?** Check model prediction and generalization.
+- Choose a distribution by inspecting the generating mechanism, support, and independence—histogram shape alone is never decisive.
+- Sampling without replacement from a finite lot follows a hypergeometric law and diverges from the binomial approximation as the sampling fraction grows.
+- Validate chosen models on independent or temporally held-out data so fit diagnostics do not flatter a model tuned to the same sample.
 :::
 
 ```cards
-- {"id":"st3-l07-c1","q":"Model choice by histogram alone?","a":"No; mechanism and assumptions matter."}
-- {"id":"st3-l07-c2","q":"Without replacement from finite population?","a":"Hypergeometric for successes."}
-- {"id":"st3-l07-c3","q":"Role of independent data?","a":"Check model prediction and generalization."}
+- id: "st3-l07-c1"
+  q: "Why is empirical histogram shape alone not enough to select a probability distribution?"
+  a: "Models with different supports and generating mechanisms can yield similar sample histograms; you must also verify independence, replacement, and physical bounds."
+- id: "st3-l07-c2"
+  q: "Counting successes in simple random sampling without replacement from a finite population follows the {{hypergeometric}} distribution."
+- id: "st3-l07-c3"
+  q: "After selecting and fitting a distribution on six months of sensor logs, how should you evaluate its fit honestly?"
+  a: "Test its predictions on a separate later time window (temporal test set) rather than rescoring the same six-month training period."
 ```
-

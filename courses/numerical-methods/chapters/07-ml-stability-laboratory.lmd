@@ -1,0 +1,2742 @@
+@@@ bundle
+version: 2
+course: "numerical-methods"
+@@@
+@@@ chapter
+slug: "ch7"
+position: 7
+source_ref: "Blanchard et al. (2021); FNC §5.5; D2L §5.4; SciPy, JAX, NumPy, PyTorch and scikit-learn API references"
+@@@
+@@@ fa
+title: "آزمایشگاه پایداری ML"
+summary: "ارزیابی پایدار، گرادیان، دقت ترکیبی، شرط‌پذیری، پروژه و آزمون تجمعی."
+@@@
+@@@ en
+title: "ML stability laboratory"
+summary: "Stable evaluation, gradients, mixed precision, conditioning, capstone and cumulative assessment."
+@@@
+@@@ lesson
+slug: "stable-softmax-and-logsumexp"
+chapter: "ch7"
+minutes: 50
+source_ref: "Blanchard, D. Higham & N. Higham (2021), IMA JNA 41:2311–2330, §§1,4; SciPy logsumexp and softmax (logsumexp); SciPy softmax"
+concepts: ["logit","softmax","logsumexp","shift-invariance"]
+requires: ["cancellation-and-stable-reformulation"]
+@@@
+@@@ fa
+title: "Softmax پایدار و LogSumExp"
+summary: "اگر همهٔ امتیازها را هزار واحد افزایش دهیم، آیا پیش‌بینی مدل باید تغییر کند؟"
+objectives: ["اثبات ناوردایی شیفت","محاسبهٔ احتمال بدون نمایی بزرگ","توضیح کران و محدودیت دقت"]
+@@@
+اگر همهٔ امتیازهای یک مدل را هزار واحد بالا ببریم، آیا پیش‌بینی مدل باید تغییری کند؟ در ریاضیات محض نه، اما در حساب ممیز شناور ممکن است کل محاسبه به `NaN` تبدیل شود.
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l01-p1"
+type: "tf"
+answer: false
+prompt: "اگر یک ثابت مشترک به همهٔ لاجیت‌ها اضافه کنیم، احتمال‌های حقیقی سافت‌مکس تغییر می‌کنند."
+explain: "در نسبت سافت‌مکس، عامل مشترک $e^c$ هم در صورت و هم در مخرج ظاهر می‌شود و دقیقاً خط می‌خورد."
+```
+
+:::reveal
+در حساب حقیقی، افزودن یک ثابت مشترک به همهٔ ورودی‌ها تنها هر جملهٔ نمایی را در عامل مثبت یکسانی ضرب می‌کند و نسبت نهایی بی‌تغییر می‌ماند.
+:::
+::::
+
+## شهود و بررسی
+
+در مسئلهٔ دوکلاسه، فقط اختلاف $d = z_1 - z_2$ تعیین‌کننده است. وقتی $d = 0$ باشد، دو کلاس احتمال برابر می‌گیرند و هرچه $d$ بزرگ‌تر شود، جرم احتمال به سمت کلاس اول می‌رود.
+
+:::stage
+```widget plot
+id: "ch7-l01-s1"
+fns: ["1/(1+exp(-x))","1/(1+exp(x))"]
+x: [-8,8]
+y: [0,1.05]
+params: {"d":[-8,8,0.25,2]}
+points: [["d","1/(1+exp(-d))","p1"],["d","1/(1+exp(d))","p2"]]
+caption: "وابستگی احتمال دو کلاس به اختلاف لاجیت‌ها روی بازهٔ $[-8, 8]$؛ این نمودار تابع حقیقی را نشان می‌دهد و شبیه‌ساز سرریز نیست."
+alt: "دو منحنی سیگموید متقارن روی بازه منفی هشت تا هشت که در نقطه صفر با ارتفاع نیم یکدیگر را قطع می‌کنند و با لغزنده d مقدار احتمال دو کلاس مشخص می‌شود."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای بردار متناهی و ناتهی $z \in \mathbb{R}^K$ شامل :term[لاجیت]{id=logit}ها، تابع :term[سافت‌مکس]{id=softmax} و :term[لگاریتم مجموع نمایی‌ها]{id=logsumexp} به صورت $p_i = e^{z_i} / \sum_{j=1}^K e^{z_j}$ و $L(z) = \log \sum_{j=1}^K e^{z_j}$ تعریف می‌شوند. با قرار دادن $m = \max_j z_j$ و $d_i = z_i - m \le 0$، عامل مشترک $e^m$ در نسبت حذف می‌شود و به فرمول پایدار $p_i = e^{d_i} / S$ و $L(z) = m + \log S$ با $S = \sum_{j=1}^K e^{d_j}$ می‌رسیم.
+
+در حساب حقیقی داریم $1 \le S \le K$، بنابراین $m \le L(z) \le m + \log K$ و خاصیت :term[ناوردایی شیفت]{id=shift-invariance} به شکل $p(z + c\mathbf{1}) = p(z)$ برقرار است. مشتق جزئی $L$ نسبت به $z_i$ برابر $p_i$ است؛ از قضیهٔ مقدار میانگین روی پاره‌خط و واحد بودن مجموع گرادیان نتیجه می‌شود $|L(z + \Delta) - L(z)| \le \|\Delta\|_\infty$. شیفت از :term[سرریز]{id=overflow} نمایی مثبت جلوگیری می‌کند، اما دقت نسبی احتمال‌های بسیار کوچک را تضمین نمی‌کند. اگر یک جمله کاملاً غالب باشد، نوشتن $\log(1 + \sum_{j \ne k} e^{d_j})$ با `log1p` جزئیات دنبالهٔ کوچک را بهتر حفظ می‌کند. در داده‌های دسته‌ای همیشه محور کلاس را صریح مشخص کن.
+:::
+
+```derive
+id: "ch7-l01-d1"
+steps:
+  - tex: "L(z) = \\log \\sum_{j=1}^K e^{z_j}, \\quad m = \\max_j z_j"
+    note: "تعریف LogSumExp و انتخاب بزرگ‌ترین لاجیت به عنوان شیفت"
+  - tex: "L(z) = \\log \\left( e^m \\sum_{j=1}^K e^{z_j - m} \\right) = m + \\log \\sum_{j=1}^K e^{d_j}"
+    note: "فاکتورگیری از e^m باعث می‌شود همهٔ توان‌های d_j = z_j - m نامثبت باشند"
+  - tex: "1 \\le S = \\sum_{j=1}^K e^{d_j} \\le K"
+    note: "دست‌کم یک جمله برابر e^0 = 1 است و هر جمله حداکثر 1 است، پس سرریز رخ نمی‌دهد"
+  - tex: "m \\le L(z) \\le m + \\log K, \\quad p_i = \\frac{e^{d_i}}{S}"
+    note: "کران دوطرفهٔ L(z) و فرمول پایدار احتمال‌های سافت‌مکس"
+```
+
+::::depth
+:::level[شهودی]
+وقتی همهٔ نمره‌ها اطراف $1000$ باشند، محاسبهٔ مستقیم $e^{1000}$ از سقف `binary64` رد می‌شود و به $\infty$ می‌رسد. با کم کردن بیشترین نمره، بزرگ‌ترین توان دقیقاً صفر می‌شود و همهٔ نمایی‌ها در بازهٔ امن $(0, 1]$ قرار می‌گیرند.
+:::
+:::level[دقیق]
+کران $|L(z + \Delta) - L(z)| \le \|\Delta\|_\infty$ نشان می‌دهد که تابع $L$ نسبت به نرم بی‌نهایت، $1$-لیپشیتز است؛ یعنی از نظر ریاضی بسیار خوش‌شرط است. با این حال، اگر اختلاف دو ورودی بزرگ در خود نمایش ممیز شناور پیش از شیفت از دست رفته باشد، شیفت نمی‌تواند آن اطلاعات ازدست‌رفته را بازیابی کند.
+:::
+:::level[کاربرد در هوش مصنوعی]
+در لایه‌های توجه (Attention) مدل‌های ترنسفورمر، حاصل‌ضرب داخلی بردارها اگر بر $\sqrt{d_k}$ تقسیم نشود می‌تواند لاجیت‌های بسیار بزرگی بسازد. کتابخانه‌های مدرن مانند SciPy و PyTorch همیشه نسخهٔ شیفت‌یافتهٔ `logsumexp` و `softmax` را اجرا می‌کنند.
+:::
+::::
+
+## مثال حل‌شده
+
+::::example
+برای بردار لاجیت $z = (1002, 1000, 998)$، مقدار احتمال‌های سافت‌مکس و $L(z)$ را بدون سرریز محاسبه کن.
+
+:::solution
+1. بیشترین مؤلفه $m = 1002$ است، پس بردار شیفت‌یافته برابر $d = (0, -2, -4)$ می‌شود.
+2. مجموع نمایی‌ها $S = 1 + e^{-2} + e^{-4} \approx 1.15365$ است و بردار احتمال به صورت $p \approx (0.866813, 0.117310, 0.015876)$ به دست می‌آید.
+3. مقدار $L(z) = 1002 + \log S \approx 1002.142932$ است؛ اگر از ابتدا بردار $z - 1000 = (2, 0, -2)$ را می‌دادی، دقیقاً به همین احتمال‌ها می‌رسیدی.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+ناوردایی شیفت در حساب حقیقی دقیق است، اما اگر عمل $z + c$ پیش از رسیدن به سافت‌مکس در ممیز شناور باعث حذف رقم‌های کم‌ارزش شده باشد، کم کردن $m$ دیگر نمی‌تواند اختلاف‌های ازدست‌رفته را برگرداند. همچنین حالت‌هایی مانند ماسک‌شدن همهٔ کلاس‌ها، وجود `NaN` یا $\pm\infty$ به سیاست مدیریت جداگانه نیاز دارند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l01-q1"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "در حساب حقیقی، مجموع همهٔ احتمال‌های خروجی سافت‌مکس برای هر بردار متناهی برابر چه عددی است؟"
+explain: "چون هر مؤلفه برابر $e^{d_i} / S$ و $S = \\sum_j e^{d_j}$ است، مجموع کل برابر $S / S = 1$ می‌شود."
+```
+
+```quiz
+id: "ch7-l01-q2"
+type: "numeric"
+answer: 0.5
+tol: 0.000001
+prompt: "اگر در یک مسئلهٔ دوکلاسه، دو لاجیت با هم برابر باشند، احتمال کلاس اول چقدر است؟"
+explain: "پس از کم کردن بیشینه، هر دو تفاضل صفر می‌شوند و هر نمایی برابر $1$ است؛ بنابراین احتمال کلاس اول $1 / 2 = 0.5$ می‌شود."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch7-l01-q3"
+type: "numeric"
+answer: 0.86681333
+tol: 0.000001
+prompt: "برای بردار لاجیت $z = (1002, 1000, 998)$، احتمال کلاس اول را تا شش رقم اعشار حساب کن."
+explain: "با شیفت $m = 1002$ داریم $p_1 = 1 / (1 + e^{-2} + e^{-4}) \\approx 0.86681333$."
+```
+
+:::hint
+ابتدا بیشترین لاجیت یعنی $m = 1002$ را از همهٔ مؤلفه‌ها کم کن تا توان‌ها به $0$، $-2$ و $-4$ برسند.
+:::
+
+:::hint
+مقدار $S = 1 + e^{-2} + e^{-4}$ را حساب کن و سپس $e^0 = 1$ را بر $S$ تقسیم کن.
+:::
+
+:::solution
+$$p_1 = \frac{1}{1 + e^{-2} + e^{-4}} \approx 0.86681333.$$
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- کم کردن $m = \max_j z_j$ از همهٔ لاجیت‌ها، توان‌ها را نامثبت می‌کند و از سرریز تابع نمایی جلوگیری می‌کند.
+- مقدار $L(z)$ همیشه در بازهٔ بستهٔ $[m, m + \log K]$ قرار دارد و نسبت به اغتشاش در نرم بی‌نهایت، $1$-لیپشیتز است.
+- شیفت مشترک احتمال‌های حقیقی را تغییر نمی‌دهد، اما خطای گردکردنی را که پیش‌تر در ورودی رخ داده باشد جبران نمی‌کند.
+:::
+
+```cards
+- id: ch7-l01-c1
+  kind: why
+  q: "چرا در محاسبهٔ LogSumExp ابتدا بیشترین مؤلفهٔ $m$ را از همهٔ ورودی‌ها کم می‌کنیم؟"
+  a: "تا بزرگ‌ترین توان نمایی صفر شود و $S = \\sum e^{z_j - m}$ بین $1$ و $K$ بماند و سرریز رخ ندهد."
+- id: ch7-l01-c2
+  kind: apply
+  q: "برای بردار $K$-مؤلفه‌ای با بیشینهٔ $m$، کران پایین و بالای $L(z)$ چیست؟"
+  a: "چون $1 \\le S \\le K$ است، همیشه $m \\le L(z) \\le m + \\log K$."
+- id: ch7-l01-c3
+  kind: apply
+  q: "وقتی یک مؤلفهٔ نمایی کاملاً غالب است، کدام تابع کتابخانه‌ای دقت دنبالهٔ کوچک را در $L(z)$ بهتر حفظ می‌کند؟"
+  a: "استفاده از `log1p` روی مجموع جمله‌های غیرغالب: $m + \\operatorname{log1p}(\\sum_{j \\ne k} e^{d_j})$."
+```
+
+## منابع و ادامه
+
+- [Blanchard, D. Higham & N. Higham (2021), IMA JNA 41:2311–2330, §§1,4](https://academic.oup.com/imajna/article/41/4/2311/5893596)
+- [SciPy logsumexp and softmax (logsumexp)](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.logsumexp.html)
+- [SciPy softmax](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.softmax.html)
+- درس بعد: تابع زیان پایدار از لاجیت‌ها.
+
+@@@ en
+title: "Stable softmax and log-sum-exp"
+summary: "If all scores increase by a thousand, should model predictions change?"
+objectives: ["Prove shift invariance","Compute probabilities without large exponentials","Explain bounds and accuracy limitations"]
+@@@
+If you add a thousand to every class score, should the model's predicted probabilities change? Mathematically, no—yet in floating-point arithmetic, a naive evaluation can immediately overflow to `NaN`.
+
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l01-p1"
+prompt: "Adding the same constant to every logit changes the exact real-valued softmax probabilities."
+explain: "Multiplying numerator and denominator by the common positive factor $e^c$ leaves every ratio unchanged."
+```
+
+:::reveal
+Shifting all inputs by a constant simply scales every exponential term by the same positive factor, which cancels completely in the normalization step.
+:::
+::::
+
+## Intuition and exploration
+
+With two classes, only the logit gap $d = z_1 - z_2$ matters. At $d = 0$ both classes share equal probability, while large positive $d$ pushes nearly all probability mass onto class one.
+
+:::stage
+```widget plot
+id: "ch7-l01-s1"
+caption: "Two-class probabilities as functions of the logit gap on $[-8, 8]$; this plots the exact real functions rather than simulating floating-point overflow."
+alt: "Two symmetric sigmoid curves over minus eight to eight intersecting at height one half, with slider d marking the two class probabilities."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For a finite nonempty vector of :term[logits]{id=logit} $z \in \mathbb{R}^K$, the :term[softmax]{id=softmax} probabilities and :term[log-sum-exp]{id=logsumexp} function are $p_i = e^{z_i} / \sum_{j=1}^K e^{z_j}$ and $L(z) = \log \sum_{j=1}^K e^{z_j}$. Setting $m = \max_j z_j$ and $d_i = z_i - m \le 0$ cancels the common factor $e^m$, yielding the overflow-safe formulas $p_i = e^{d_i} / S$ and $L(z) = m + \log S$, where $S = \sum_{j=1}^K e^{d_j}$.
+
+In real arithmetic, $1 \le S \le K$, so $m \le L(z) \le m + \log K$ and :term[shift invariance]{id=shift-invariance} holds: $p(z + c\mathbf{1}) = p(z)$. Because $\partial L / \partial z_i = p_i$ and $\sum_i p_i = 1$, the mean value theorem along a line segment gives $|L(z + \Delta) - L(z)| \le \|\Delta\|_\infty$. Shifting prevents positive exponential :term[overflow]{id=overflow}, though it does not guarantee relative accuracy for tiny tail probabilities. When one term dominates, computing $m + \operatorname{log1p}(\sum_{j \ne k} e^{d_j})$ preserves small tail contributions more accurately. In batched tensors, always specify the class axis explicitly.
+:::
+
+```derive
+id: "ch7-l01-d1"
+steps:
+  - tex: "L(z) = \\log \\sum_{j=1}^K e^{z_j}, \\quad m = \\max_j z_j"
+    note: "Start from the definition of log-sum-exp and pick the maximum logit as shift"
+  - tex: "L(z) = \\log \\left( e^m \\sum_{j=1}^K e^{z_j - m} \\right) = m + \\log \\sum_{j=1}^K e^{d_j}"
+    note: "Factoring out e^m forces every shifted exponent d_j = z_j - m to be nonpositive"
+  - tex: "1 \\le S = \\sum_{j=1}^K e^{d_j} \\le K"
+    note: "At least one term equals e^0 = 1 and each term is at most 1, preventing overflow"
+  - tex: "m \\le L(z) \\le m + \\log K, \\quad p_i = \\frac{e^{d_i}}{S}"
+    note: "Two-sided bound on L(z) and the shifted softmax formula"
+```
+
+::::depth
+:::level[Intuitive]
+When all scores sit near $1000$, evaluating $e^{1000}$ directly exceeds the ceiling of `binary64` and turns into $\infty$. Subtracting the largest score pulls the maximum exponent down to $0$, keeping every exponential safely inside $(0, 1]$.
+:::
+:::level[Rigorous]
+The bound $|L(z + \Delta) - L(z)| \le \|\Delta\|_\infty$ proves that $L$ is $1$-Lipschitz in the infinity norm, so the mathematical problem is well-conditioned. Even so, if adding a huge constant to $z$ already rounded away small differences before reaching softmax, subtracting $m$ cannot recover the lost bits.
+:::
+:::level[AI & ML application]
+In transformer attention layers, unscaled dot products can easily produce large logits. Production libraries such as SciPy and PyTorch always implement shifted `logsumexp` and `softmax` internally.
+:::
+::::
+
+## Worked example
+
+::::example
+Compute the softmax probabilities and $L(z)$ for $z = (1002, 1000, 998)$ without triggering exponential overflow.
+
+:::solution
+1. The maximum entry is $m = 1002$, giving the shifted vector $d = (0, -2, -4)$.
+2. The shifted sum is $S = 1 + e^{-2} + e^{-4} \approx 1.15365$, so $p \approx (0.866813, 0.117310, 0.015876)$.
+3. Therefore $L(z) = 1002 + \log S \approx 1002.142932$. Evaluating $z - 1000 = (2, 0, -2)$ yields the exact same probabilities.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Shift invariance holds in exact real arithmetic, not when floating-point rounding has already erased differences inside $z + c$. In addition, all-masked classes, `NaN`, and $\pm\infty$ inputs require explicit handling policies.
+:::
+
+## Checks
+
+```quiz
+id: "ch7-l01-q1"
+prompt: "In exact real arithmetic, what is the sum of all softmax probabilities for any finite input vector?"
+explain: "Since each entry is $e^{d_i} / S$ with $S = \\sum_j e^{d_j}$, the total sum equals $S / S = 1$."
+```
+
+```quiz
+id: "ch7-l01-q2"
+prompt: "If two logits in a binary classification problem are equal, what is the probability of the first class?"
+explain: "After subtracting the maximum, both shifted logits are $0$, so both exponentials equal $1$ and the first-class probability is $1 / 2 = 0.5$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch7-l01-q3"
+prompt: "For the logit vector $z = (1002, 1000, 998)$, compute the first-class probability to six decimal places."
+explain: "Subtracting $m = 1002$ gives $p_1 = 1 / (1 + e^{-2} + e^{-4}) \\approx 0.86681333$."
+```
+
+:::hint
+Subtract the maximum logit $m = 1002$ from every component so the exponents become $0$, $-2$, and $-4$.
+:::
+
+:::hint
+Compute $S = 1 + e^{-2} + e^{-4}$ and divide $e^0 = 1$ by $S$.
+:::
+
+:::solution
+$$p_1 = \frac{1}{1 + e^{-2} + e^{-4}} \approx 0.86681333.$$
+:::
+::::
+
+## Active review
+
+:::summary
+- Subtracting $m = \max_j z_j$ makes every shifted exponent nonpositive and eliminates positive exponential overflow.
+- The log-sum-exp value always lies in $[m, m + \log K]$ and is $1$-Lipschitz with respect to the infinity norm.
+- Shift invariance holds in exact arithmetic, but shifting cannot restore precision already lost when $z + c$ was formed in floating point.
+:::
+
+```cards
+- id: ch7-l01-c1
+  q: "Why do we subtract the maximum logit $m$ before exponentiating in log-sum-exp?"
+  a: "So the largest exponent becomes $0$, keeping $S = \\sum e^{z_j - m} \\in [1, K]$ and preventing overflow."
+- id: ch7-l01-c2
+  q: "What are the guaranteed lower and upper bounds on $L(z)$ for a $K$-vector with maximum $m$?"
+  a: "Because $1 \\le S \\le K$, we always have $m \\le L(z) \\le m + \\log K$."
+- id: ch7-l01-c3
+  q: "When one exponential term dominates, how can you preserve small tail contributions in $L(z)$?"
+  a: "Use `log1p` on the sum of the non-dominant terms: $m + \\operatorname{log1p}(\\sum_{j \\ne k} e^{d_j})$."
+```
+
+## References and next steps
+
+- [Blanchard, D. Higham & N. Higham (2021), IMA JNA 41:2311–2330, §§1,4](https://academic.oup.com/imajna/article/41/4/2311/5893596)
+- [SciPy logsumexp and softmax (logsumexp)](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.logsumexp.html)
+- [SciPy softmax](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.softmax.html)
+- Next: Stable cross-entropy from logits.
+
+@@@ lesson
+slug: "cross-entropy-from-logits"
+chapter: "ch7"
+minutes: 55
+source_ref: "Blanchard, D. Higham & N. Higham (2021), IMA JNA 41:2311–2330, §§1,4; SciPy logsumexp and softmax (logsumexp); PyTorch 2.15 CrossEntropyLoss"
+concepts: ["cross-entropy-loss","log-softmax","loss-from-logits","one-hot-target"]
+requires: ["stable-softmax-and-logsumexp"]
+@@@
+@@@ fa
+title: "تابع زیان پایدار از لاجیت‌ها"
+summary: "اگر احتمال کلاس صحیح به صفر گرد شود، آیا تابع زیان باید بی‌نهایت باشد؟"
+objectives: ["استخراج زیان و گرادیان از لاجیت‌ها","پرهیز از لگاریتم احتمال‌های گرد‌شده","کنترل محور و نوع هدف در API کتابخانه‌ها"]
+@@@
+اگر احتمال پیش‌بینی‌شدهٔ کلاس صحیح در ممیز شناور به صفر گرد شود، آیا مقدار واقعی تابع زیان هم باید بی‌نهایت باشد؟ در محاسبهٔ مستقیم از :term[لاجیت]{id=logit}ها، پاسخ منفی است.
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l02-p1"
+type: "tf"
+answer: false
+prompt: "تابع `CrossEntropyLoss` در PyTorch باید ورودی‌هایی را بگیرد که پیش‌تر از سافت‌مکس عبور کرده‌اند."
+explain: "این تابع خود عملیات `log-softmax` را به شکل پایدار انجام می‌دهد، بنابراین باید لاجیت‌های خام را به آن بدهی."
+```
+
+:::reveal
+اعمال سافت‌مکس پیش از فراخوانی `CrossEntropyLoss`، نرمال‌سازی نمایی را دو بار اجرا می‌کند و مسئلهٔ بهینه‌سازی را عوض می‌کند؛ ورودی درست همان امتیازهای خام پیش از سافت‌مکس است.
+:::
+::::
+
+## شهود و بررسی
+
+اگر $d$ اختلاف لاجیت هدف از لاجیت رقیب باشد، منحنی اول زیان دوکلاسه و منحنی دوم بزرگی مشتق آن را نشان می‌دهد. هرچه $d$ منفی‌تر شود، زیان تقریباً خطی رشد می‌کند و شیب آن به $1$ نزدیک می‌شود.
+
+:::stage
+```widget plot
+id: "ch7-l02-s1"
+fns: ["log(1+exp(-x))","1/(1+exp(x))"]
+x: [-8,8]
+y: [0,8.5]
+params: {"d":[-8,8,0.25,2]}
+points: [["d","log(1+exp(-d))","Loss"]]
+caption: "رفتار تابع زیان دوکلاسه $\\log(1 + e^{-d})$ و قدرمطلق مشتق آن روی بازهٔ $[-8, 8]$."
+alt: "دو منحنی روی بازه منفی هشت تا هشت؛ منحنی اول از حدود هشت در سمت چپ به صفر در سمت راست می‌رسد و منحنی دوم از یک به صفر کاهش می‌یابد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای :term[هدف یک‌فعال]{id=one-hot-target} در کلاس $t$ (بدون وزن‌دهی کلاس یا هموارسازی برچسب)، :term[زیان آنتروپی متقاطع]{id=cross-entropy-loss} برابر $\ell = -\log p_t = L(z) - z_t$ است. با تعریف $m = \max_j z_j$ و $d = z - m$، ارزیابی مستقیم :term[زیان از لاجیت‌ها]{id=loss-from-logits} به شکل $\ell = \log S - d_t$ و :term[لگاریتم سافت‌مکس]{id=log-softmax} به صورت $(\operatorname{log-softmax}(z))_i = d_i - \log S$ نوشته می‌شود؛ این فرم علاوه بر حذف :term[زیرریز]{id=underflow} در $p_t$، از تفریق دو عدد بزرگ نزدیک به $m$ نیز پرهیز می‌کند.
+
+با مشتق‌گیری از $L$ داریم $\partial \ell / \partial z_i = p_i - \mathbf{1}_{i=t}$؛ بنابراین مجموع مؤلفه‌های گرادیان دقیقاً صفر است. ماتریس هسین برابر $H = \operatorname{diag}(p) - p p^T$ است که برای هر بردار $v$ داریم $v^T H v = \sum_i p_i v_i^2 - (\sum_i p_i v_i)^2 \ge 0$ (واریانس وزن‌دار)، پس زیان نسبت به لاجیت‌ها محدب است. برای هدف توزیعی $q$ با $q_i \ge 0$ و $\sum_i q_i = 1$، زیان برابر $-\sum_i q_i \log p_i$ و گرادیان برابر $p - q$ است. در PyTorch، تابع `CrossEntropyLoss` لاجیت خام می‌گیرد و نباید پیش از آن سافت‌مکس بزنی.
+:::
+
+## مثال حل‌شده
+
+::::example
+برای $z = (1000, -1000)$ و کلاس هدف دوم ($t = 2$)، زیان پایدار و گرادیان را حساب کن.
+
+:::solution
+1. با $m = 1000$ داریم $d = (0, -2000)$. مقدار $e^{-2000}$ در `binary64` به صفر گرد می‌شود.
+2. پس $S \approx 1$ و $\log S \approx 0$؛ در نتیجه زیان پایدار برابر $\ell = 0 - (-2000) = 2000$ است، در حالی که محاسبهٔ مستقیم $-\log(p_2)$ به دلیل صفر شدن $p_2$ شکست می‌خورد.
+3. گرادیان تقریباً برابر $(1, -1)$ است که مجموع مؤلفه‌های آن صفر می‌شود.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+برای هدف توزیعی، همیشه نامنفی بودن و مجموع یکِ بردار $q$ را بررسی کن و در زیان دسته‌ای نوع `reduction` و وزن کلاس را صریح مشخص کن. برش دادن (clipping) احتمال‌ها به بازهٔ $[\epsilon, 1]$ تابع هدف را عوض می‌کند و جایگزین بازنویسی جبری از لاجیت‌ها نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l02-q1"
+type: "numeric"
+answer: 2000
+tol: 0.000001
+prompt: "برای بردار لاجیت $z = (1000, -1000)$ و کلاس هدف دوم، مقدار زیان آنتروپی متقاطع پایدار چقدر است؟"
+explain: "با شیفت $m = 1000$ داریم $d_2 = -2000$ و $\\log S \\approx 0$، پس $\\ell = 0 - (-2000) = 2000$."
+```
+
+```quiz
+id: "ch7-l02-q2"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "مجموع همهٔ مؤلفه‌های گرادیان زیان آنتروپی متقاطع برای یک نمونه برابر چه عددی است؟"
+explain: "چون گرادیان برابر $p - q$ است و هر دو بردار مجموع برابر $1$ دارند، مجموع مؤلفه‌ها برابر $1 - 1 = 0$ می‌شود."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch7-l02-q3"
+type: "numeric"
+answer: -0.75
+tol: 0.000001
+prompt: "اگر در یک هدف یک‌فعال، احتمال پیش‌بینی‌شدهٔ کلاس هدف برابر $p_t = 0.25$ باشد، مشتق زیان نسبت به لاجیت کلاس هدف چقدر است؟"
+explain: "برای هدف یک‌فعال داریم $\\partial \\ell / \\partial z_t = p_t - 1 = 0.25 - 1 = -0.75$."
+```
+
+:::hint
+در حالت تک‌کلاسه، بردار هدف یک‌فعال است و مؤلفهٔ متناظر با کلاس صحیح برابر $1$ است.
+:::
+
+:::hint
+از رابطهٔ $\nabla_z \ell = p - q$ برای مؤلفهٔ کلاس هدف استفاده کن.
+:::
+
+:::solution
+$$\frac{\partial \ell}{\partial z_t} = p_t - 1 = 0.25 - 1 = -0.75.$$
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- محاسبهٔ مستقیم $\ell = \log S - d_t$ از لاجیت‌ها از گرفتن لگاریتم احتمال‌های گرد‌شده به صفر جلوگیری می‌کند.
+- گرادیان زیان نسبت به لاجیت‌ها به سادگی برابر $p - q$ است و مجموع مؤلفه‌های آن صفر می‌شود.
+- هسین $\operatorname{diag}(p) - p p^T$ مثبت نیمه‌معین است، پس زیان آنتروپی متقاطع نسبت به لاجیت‌ها محدب است.
+:::
+
+```cards
+- id: ch7-l02-c1
+  kind: why
+  q: "چرا نباید ابتدا سافت‌مکس را حساب کنیم و سپس $-\\log p_t$ بگیریم؟"
+  a: "زیرا $p_t$ ممکن است به صفر زیرریز کند و $\\log 0$ خطای بی‌نهایت یا `NaN` بدهد، در حالی که $\\log S - d_t$ متناهی و دقیق می‌ماند."
+- id: ch7-l02-c2
+  kind: apply
+  q: "فرمول گرادیان زیان آنتروپی متقاطع نسبت به بردار لاجیت $z$ برای هدف توزیعی $q$ چیست؟"
+  a: "برابر $p - q$ که در آن $p = \\operatorname{softmax}(z)$ است."
+- id: ch7-l02-c3
+  kind: apply
+  q: "چرا ماتریس هسین $H = \\operatorname{diag}(p) - p p^T$ مثبت نیمه‌معین است؟"
+  a: "زیرا برای هر بردار $v$، مقدار $v^T H v$ برابر واریانس وزن‌دار مؤلفه‌های $v$ تحت توزیع $p$ است که همواره نامنفی است."
+```
+
+## منابع و ادامه
+
+- [Blanchard, D. Higham & N. Higham (2021), IMA JNA 41:2311–2330, §§1,4](https://academic.oup.com/imajna/article/41/4/2311/5893596)
+- [SciPy logsumexp and softmax (logsumexp)](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.logsumexp.html)
+- [PyTorch 2.15 CrossEntropyLoss](https://docs.pytorch.org/docs/2.15/generated/torch.nn.CrossEntropyLoss.html)
+- درس بعد: تفاضلات متناهی و آزمون گرادیان.
+
+@@@ en
+title: "Stable cross-entropy from logits"
+summary: "If the correct-class probability rounds to zero, must the loss be infinite?"
+objectives: ["Derive loss and gradient","Avoid logs of rounded probabilities","Check axis and target in APIs"]
+@@@
+If the predicted probability of the true class rounds to zero in floating point, should the loss explode to infinity? When you evaluate directly from :term[logits]{id=logit}, the true loss remains completely finite.
+
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l02-p1"
+prompt: "PyTorch's `CrossEntropyLoss` expects inputs that have already been passed through softmax."
+explain: "It applies `log-softmax` internally for numerical stability, so you must pass raw unnormalized logits."
+```
+
+:::reveal
+Applying softmax before `CrossEntropyLoss` normalizes the scores twice and changes the optimization objective; the API expects raw logits directly.
+:::
+::::
+
+## Intuition and exploration
+
+Let $d$ be the target logit minus the rival logit. The first curve tracks binary cross-entropy loss and the second tracks its derivative magnitude; as $d$ becomes strongly negative, the loss grows almost linearly with slope approaching $1$.
+
+:::stage
+```widget plot
+id: "ch7-l02-s1"
+caption: "Binary cross-entropy $\\log(1 + e^{-d})$ and its derivative magnitude over $[-8, 8]$."
+alt: "Two curves on minus eight to eight: the loss drops from about eight on the left toward zero on the right, while its derivative magnitude decays from one to zero."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For a :term[one-hot target]{id=one-hot-target} at class $t$ (without class weights or label smoothing), the :term[cross-entropy loss]{id=cross-entropy-loss} is $\ell = -\log p_t = L(z) - z_t$. With $m = \max_j z_j$ and $d = z - m$, evaluating the :term[loss from logits]{id=loss-from-logits} directly gives $\ell = \log S - d_t$, and :term[log-softmax]{id=log-softmax} is $(\operatorname{log-softmax}(z))_i = d_i - \log S$. This avoids both :term[underflow]{id=underflow} in $p_t$ and catastrophic cancellation between two large numbers near $m$.
+
+Differentiating $L$ yields $\partial \ell / \partial z_i = p_i - \mathbf{1}_{i=t}$, whose components sum to zero. The Hessian is $H = \operatorname{diag}(p) - p p^T$; for any vector $v$, $v^T H v = \sum_i p_i v_i^2 - (\sum_i p_i v_i)^2 \ge 0$ is a weighted variance, proving convexity in the logits. For a distributional target $q$ with $q_i \ge 0$ and $\sum_i q_i = 1$, the loss is $-\sum_i q_i \log p_i$ and the gradient is $p - q$. In PyTorch, `CrossEntropyLoss` expects raw logits rather than probabilities.
+:::
+
+## Worked example
+
+::::example
+For $z = (1000, -1000)$ with target class $t = 2$, compute the stable loss and gradient.
+
+:::solution
+1. With $m = 1000$, we get $d = (0, -2000)$, and $e^{-2000}$ rounds to zero in `binary64`.
+2. Hence $S \approx 1$ and $\log S \approx 0$, so the stable loss is $\ell = 0 - (-2000) = 2000$. Taking $-\log(p_2)$ after rounding $p_2$ to zero would fail.
+3. The gradient is approximately $(1, -1)$, whose entries sum to zero.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Always validate that a distributional target $q$ is nonnegative and sums to one, and specify `reduction` and class weights explicitly in batched losses. Clipping probabilities to $[\epsilon, 1]$ alters the objective and is not a substitute for the algebraic logit formulation.
+:::
+
+## Checks
+
+```quiz
+id: "ch7-l02-q1"
+prompt: "For the logit vector $z = (1000, -1000)$ with target class $2$, what is the stable cross-entropy loss?"
+explain: "With $m = 1000$, we have $d_2 = -2000$ and $\\log S \\approx 0$, so $\\ell = 0 - (-2000) = 2000$."
+```
+
+```quiz
+id: "ch7-l02-q2"
+prompt: "What is the sum of all components of the single-example cross-entropy gradient with respect to the logits?"
+explain: "Because the gradient is $p - q$ and both distributions sum to $1$, the component sum is $1 - 1 = 0$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch7-l02-q3"
+prompt: "For a one-hot target where the predicted target-class probability is $p_t = 0.25$, what is the partial derivative of the loss with respect to the target logit?"
+explain: "For a one-hot target, $\\partial \\ell / \\partial z_t = p_t - 1 = 0.25 - 1 = -0.75$."
+```
+
+:::hint
+In the single-class case, the target vector is one-hot with $1$ at the true class.
+:::
+
+:::hint
+Apply $\nabla_z \ell = p - q$ to the target component.
+:::
+
+:::solution
+$$\frac{\partial \ell}{\partial z_t} = p_t - 1 = 0.25 - 1 = -0.75.$$
+:::
+::::
+
+## Active review
+
+:::summary
+- Computing $\ell = \log S - d_t$ directly from logits avoids taking the logarithm of probabilities that underflowed to zero.
+- The gradient with respect to logits is $p - q$, and its entries always sum to zero.
+- Because $H = \operatorname{diag}(p) - p p^T$ is positive semidefinite, cross-entropy is convex in the logits.
+:::
+
+```cards
+- id: ch7-l02-c1
+  q: "Why should you avoid computing softmax first and then taking $-\\log p_t$?"
+  a: "Because $p_t$ can underflow to zero, causing $\\log 0$ to blow up, whereas $\\log S - d_t$ stays finite and accurate."
+- id: ch7-l02-c2
+  q: "What is the gradient of cross-entropy loss with respect to logits $z$ for a target distribution $q$?"
+  a: "It is $p - q$, where $p = \\operatorname{softmax}(z)$."
+- id: ch7-l02-c3
+  q: "Why is the Hessian $H = \\operatorname{diag}(p) - p p^T$ positive semidefinite?"
+  a: "For any vector $v$, $v^T H v$ equals the $p$-weighted variance of the entries of $v$, which is always nonnegative."
+```
+
+## References and next steps
+
+- [Blanchard, D. Higham & N. Higham (2021), IMA JNA 41:2311–2330, §§1,4](https://academic.oup.com/imajna/article/41/4/2311/5893596)
+- [SciPy logsumexp and softmax (logsumexp)](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.logsumexp.html)
+- [PyTorch 2.15 CrossEntropyLoss](https://docs.pytorch.org/docs/2.15/generated/torch.nn.CrossEntropyLoss.html)
+- Next: Finite differences and gradient checking.
+
+@@@ lesson
+slug: "finite-differences-and-gradient-checking"
+chapter: "ch7"
+minutes: 55
+source_ref: "FNC §5.5 finite differences; JAX automatic differentiation, §5 gradient checks"
+concepts: ["finite-difference","central-difference","gradient-check","directional-derivative"]
+requires: ["convergence-order-multiplicity-and-stopping","cross-entropy-from-logits"]
+@@@
+@@@ fa
+title: "تفاضلات متناهی و آزمون گرادیان"
+summary: "چرا کوچک‌ترین گام ممکن الزاماً بهترین مشتق عددی را نمی‌دهد؟"
+objectives: ["استخراج مرتبهٔ تفاضل پیشرو و مرکزی","توازن میان گام و خطای گردکردن","آزمون مشتق جهت‌دار با دقت بالا"]
+@@@
+چرا کوچک‌تر کردنِ بی‌حدِ اندازهٔ گام $h$ الزاماً تقریب بهتری از مشتق به تو نمی‌دهد؟ در حساب ممیز شناور، دو خطای رقیب روبه‌روی هم قرار می‌گیرند.
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l03-p1"
+type: "tf"
+answer: false
+prompt: "هرچه اندازهٔ گام $h$ را کوچک‌تر انتخاب کنیم، مشتق عددی همیشه دقیق‌تر می‌شود."
+explain: "با کوچک شدن بیش از حد $h$، خطای گردکردن و حذف کاهشی در صورت کسر بر خطای قطع غلبه می‌کنند و خطا دوباره بالا می‌رود."
+```
+
+:::reveal
+وقتی $h$ خیلی کوچک شود، دو مقدار $f(x+h)$ و $f(x-h)$ تقریباً هم‌اندازه می‌شوند و تقسیم تفاضلِ آلوده به گردکردن بر $2h$ خطا را به شدت بزرگ می‌کند.
+:::
+::::
+
+## شهود و بررسی
+
+در نمودار لگاریتمی زیر، محور افقی $\log_{10} h$ و محور عمودی $\log_{10}(\text{error})$ است. دو خط مستقیم مدل خطای قطع $h^2$ و خطای گردکردن $10^{-12}/h$ را نشان می‌دهند و منحنی سوم جمع آن‌هاست که یک درهٔ بهینه می‌سازد.
+
+:::stage
+```widget plot
+id: "ch7-l03-s1"
+fns: ["2*x","-12-x","log(10^(2*x)+10^(-12-x))/log(10)"]
+x: [-12,-1]
+y: [-12,1]
+params: {"k":[-12,-1,0.5,-4]}
+points: [["k","log(10^(2*k)+10^(-12-k))/log(10)","Model"]]
+caption: "منحنی V-شکل توازن خطای قطع $O(h^2)$ و خطای گردکردن $O(u/h)$ در مقیاس لگاریتمی با ضرایب آموزشی."
+alt: "نمودار لگاریتمی با دو خط متقاطع با شیب مثبت دو و منفی یک و یک منحنی V شکل که کمینه آن نزدیک منفی چهار است."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+از بسط تیلور برای تابع هموار، :term[تفاضل متناهی]{id=finite-difference} پیشرو به شکل $D_h^+ f = [f(x+h) - f(x)] / h = f'(x) + \frac{1}{2} h f''(x) + O(h^2)$ است و :term[تفاضل مرکزی]{id=central-difference} به صورت $D_h^0 f = [f(x+h) - f(x-h)] / (2h) = f'(x) + \frac{1}{6} h^2 f'''(x) + O(h^4)$ به دست می‌آید. اگر :term[خطای گردکردن]{id=roundoff-error} در ارزیابی تابع در مقیاس $M$ حدود $uM$ باشد، مدل خطای کل در برابر :term[خطای قطع تقریب]{id=truncation-error} برابر $A h^p + B u / h$ است. با صفر قرار دادن مشتق نسبت به $h$ برای $A, B > 0$، گام بهینه $h_* = (B u / (p A))^{1/(p+1)}$ می‌شود؛ این یک قاعدهٔ مقیاس‌دار است، نه یک عدد ثابت جادویی.
+
+برای انجام :term[آزمون گرادیان]{id=gradient-check} روی تابع زیان برداری $L(\theta)$، در جهت واحد $v$ مقدار :term[مشتق جهت‌دار]{id=directional-derivative} عددی $[L(\theta + h v) - L(\theta - h v)] / (2h)$ را با $g^T v$ مقایسه کن. همیشه از همان نمونهٔ داده، حالت قطعی (بدون dropout تصادفی) و دقت `float64` استفاده کن و چند جهت و چند گام را بسنج.
+:::
+
+::::depth
+:::level[شهودی]
+اگر بخواهی شیب یک جاده را با مترِ میلی‌متری اندازه بگیری، دو نقطهٔ خیلی دور انحنای جاده را قاطی می‌کنند و دو نقطهٔ خیلی نزدیک در خطای اندازه‌گیری خط‌کش گم می‌شوند؛ بهترین فاصله جایی میان این دو حد است.
+:::
+:::level[دقیق]
+در `binary64` با $u \approx 1.11 \times 10^{-16}$، برای تفاضل پیشرو ($p = 1$) گام بهینه از مرتبهٔ $u^{1/2} \approx 10^{-8}$ است، اما برای تفاضل مرکزی ($p = 2$) به $u^{1/3} \approx 5 \times 10^{-6}$ می‌رسد و خطای کمینه از $O(u^{1/2})$ به $O(u^{2/3}) \approx 10^{-11}$ بهبود می‌یابد.
+:::
+:::level[کاربرد در هوش مصنوعی]
+هر زمان لایه یا تابع زیان سفارشی با مشتق دستی می‌نویسی، پیش از آموزش مدل یک آزمون گرادیان مرکزی در `float64` با چند جهت تصادفی اجرا کن؛ این کار باگ‌های ظریف علامت یا ابعاد را در چند ثانیه آشکار می‌کند.
+:::
+::::
+
+## مثال حل‌شده
+
+::::example
+برای $f(x) = x^3$ در نقطهٔ $x = 2$ با گام $h = 0.1$، تقریب پیشرو و مرکزی را با مشتق دقیق مقایسه کن.
+
+:::solution
+1. تفاضل پیشرو: $(2.1^3 - 8) / 0.1 = 12.61$.
+2. تفاضل مرکزی: $(2.1^3 - 1.9^3) / 0.2 = 12.01$، در حالی که مشتق دقیق برابر $3 \cdot 2^2 = 12$ است.
+3. خطای پیشرو $0.61$ و خطای مرکزی $0.01$ است؛ چون $f'''(x) = 6$ ثابت است، خطای مرکزی دقیقاً برابر $h^2$ می‌شود.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+در نقاط غیرهموار مانند نقطهٔ صفر در `ReLU`، مشتق کلاسیک وجود ندارد و تفاضل عددی ممکن است با قرارداد مشتق‌گیری خودکار فرق کند. همچنین اجرای آزمون گرادیان با `dropout` فعال یا مینی‌بچ متغیر بدون ثابت کردن حالت تصادفی بی‌اعتبار است.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l03-q1"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "مرتبهٔ خطای قطع تفاضل مرکزی برای تابع هموار چقدر است؟"
+explain: "جمله‌های زوج در بسط تیلور خط می‌خورند و نخستین جملهٔ باقی‌مانده از مرتبهٔ $O(h^2)$ است، پس مرتبه برابر $2$ می‌شود."
+```
+
+```quiz
+id: "ch7-l03-q2"
+type: "numeric"
+answer: 12.01
+tol: 0.000001
+prompt: "مقدار تقریب تفاضل مرکزی برای $f(x) = x^3$ در $x = 2$ با گام $h = 0.1$ چقدر است؟"
+explain: "داریم $(2.1^3 - 1.9^3) / 0.2 = (9.261 - 6.859) / 0.2 = 12.01$."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch7-l03-q3"
+type: "numeric"
+answer: 0.0001
+tol: 1e-8
+prompt: "برای $f(x) = x^3$ و گام $h = 0.01$، خطای دقیق تفاضل مرکزی چقدر است؟"
+explain: "از بسط مکعب‌ها داریم $[(x+h)^3 - (x-h)^3]/(2h) = 3x^2 + h^2$، بنابراین خطا دقیقاً برابر $h^2 = 0.0001$ است."
+```
+
+:::hint
+عبارت $(x+h)^3 - (x-h)^3$ را باز کن و بر $2h$ تقسیم کن.
+:::
+
+:::hint
+اختلاف نتیجه با مشتق دقیق $3x^2$ دقیقاً برابر $h^2$ می‌شود.
+:::
+
+:::solution
+$$h^2 = (0.01)^2 = 0.0001.$$
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- تفاضل پیشرو خطای قطع $O(h)$ دارد، اما تفاضل مرکزی با دو ارزیابی متقارن آن را به $O(h^2)$ کاهش می‌دهد.
+- گام بهینهٔ عددی از تعادل خطای قطع و گردکردن به دست می‌آید و متناسب با $u^{1/(p+1)}$ و مقیاس مسئله است.
+- آزمون گرادیان باید در دقت بالا، حالت قطعی و در چند جهت مختلف انجام شود.
+:::
+
+```cards
+- id: ch7-l03-c1
+  kind: why
+  q: "چرا تفاضل مرکزی از تفاضل پیشرو دقیق‌تر است؟"
+  a: "زیرا در تفاضل متقارن، جملهٔ مرتبهٔ اول $h f''(x)$ حذف می‌شود و خطای قطع به $O(h^2)$ می‌رسد."
+- id: ch7-l03-c2
+  kind: apply
+  q: "گام بهینهٔ مدل خطای $A h^p + B u / h$ چه نسبتی با واحد گردکردن $u$ دارد؟"
+  a: "متناسب با $u^{1/(p+1)}$ است؛ یعنی $u^{1/2}$ برای پیشرو و $u^{1/3}$ برای مرکزی."
+- id: ch7-l03-c3
+  kind: apply
+  q: "برای آزمون گرادیان یک تابع زیان برداری در جهت واحد $v$ چه دو مقداری را مقایسه می‌کنیم؟"
+  a: "مقدار $[L(\\theta + h v) - L(\\theta - h v)] / (2h)$ را با ضرب داخلی $g^T v$."
+```
+
+## منابع و ادامه
+
+- [FNC §5.5 finite differences](https://fncbook.com/fd-converge/)
+- [JAX automatic differentiation, §5 gradient checks](https://docs.jax.dev/en/latest/automatic-differentiation.html)
+- درس بعد: مشتق‌گیری خودکار: مسیر پیشرو و پسرو.
+
+@@@ en
+title: "Finite differences and gradient checking"
+summary: "Why is the smallest possible step not necessarily the best numerical derivative?"
+objectives: ["Derive forward and central order","Balance step with roundoff","Check directional derivative"]
+@@@
+Why does shrinking the step size $h$ as far as possible fail to give the best numerical derivative? In floating-point arithmetic, two competing error sources pull in opposite directions.
+
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l03-p1"
+prompt: "Choosing a smaller step size $h$ always produces a more accurate finite-difference derivative."
+explain: "Once $h$ becomes too small, roundoff and cancellation in the numerator overtake truncation error and the total error climbs again."
+```
+
+:::reveal
+When $h$ is tiny, $f(x+h)$ and $f(x-h)$ nearly match, so dividing their rounded difference by $2h$ magnifies floating-point noise.
+:::
+::::
+
+## Intuition and exploration
+
+In the log-log plot below, the horizontal axis is $\log_{10} h$ and the vertical axis is $\log_{10}(\text{error})$. The two straight lines model $h^2$ truncation error and $10^{-12}/h$ roundoff error, while their sum forms a V-shaped curve with an optimal step valley.
+
+:::stage
+```widget plot
+id: "ch7-l03-s1"
+caption: "V-shaped trade-off between $O(h^2)$ truncation error and $O(u/h)$ roundoff error on a log-log scale with illustrative constants."
+alt: "Log-log plot showing two straight lines of slope plus two and minus one together with a V-shaped sum whose minimum lies near minus four."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+By Taylor expansion for a smooth function, the forward :term[finite difference]{id=finite-difference} is $D_h^+ f = [f(x+h) - f(x)] / h = f'(x) + \frac{1}{2} h f''(x) + O(h^2)$, while the :term[central difference]{id=central-difference} is $D_h^0 f = [f(x+h) - f(x-h)] / (2h) = f'(x) + \frac{1}{6} h^2 f'''(x) + O(h^4)$. If the absolute :term[roundoff error]{id=roundoff-error} at scale $M$ is roughly $uM$, balancing it against :term[truncation error]{id=truncation-error} yields the model $A h^p + B u / h$. Differentiating for $A, B > 0$ gives the optimal step $h_* = (B u / (p A))^{1/(p+1)}$—a scale-aware guideline rather than a magic constant.
+
+To run a :term[gradient check]{id=gradient-check} on a vector-input loss $L(\theta)$, compare the central :term[directional derivative]{id=directional-derivative} $[L(\theta + h v) - L(\theta - h v)] / (2h)$ with $g^T v$ along unit directions $v$. Always use the same data batch, deterministic mode (no active dropout), and `float64` precision across multiple directions and steps.
+:::
+
+::::depth
+:::level[Intuitive]
+Measuring a road's slope with a millimeter ruler fails if the two points are too far apart (curvature distorts the slope) or too close together (ruler noise dominates). The sweet spot sits right between the two extremes.
+:::
+:::level[Rigorous]
+In `binary64` ($u \approx 1.11 \times 10^{-16}$), forward differences ($p = 1$) reach their minimum error near $h \sim u^{1/2} \approx 10^{-8}$, whereas central differences ($p = 2$) peak near $h \sim u^{1/3} \approx 5 \times 10^{-6}$ and achieve a much smaller error floor of $O(u^{2/3}) \approx 10^{-11}$.
+:::
+:::level[AI & ML application]
+Whenever you implement a custom layer or backward pass, run a central-difference gradient check in `float64` along several random unit directions before training; sign bugs and shape mismatches surface immediately.
+:::
+::::
+
+## Worked example
+
+::::example
+For $f(x) = x^3$ at $x = 2$ with step $h = 0.1$, compare the forward and central difference approximations against the exact derivative.
+
+:::solution
+1. Forward difference: $(2.1^3 - 8) / 0.1 = 12.61$.
+2. Central difference: $(2.1^3 - 1.9^3) / 0.2 = 12.01$, compared with the exact derivative $3 \cdot 2^2 = 12$.
+3. The errors are $0.61$ and $0.01$; since $f'''(x) = 6$ is constant, the central error is exactly $h^2$.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+At nonsmooth points such as `ReLU` at zero, no classical derivative exists and finite differences may disagree with autodiff subgradient conventions. Running gradient checks with stochastic dropout or changing mini-batches is also invalid.
+:::
+
+## Checks
+
+```quiz
+id: "ch7-l03-q1"
+prompt: "What is the truncation error order of the central difference formula for a smooth function?"
+explain: "Even-order terms cancel by symmetry, leaving a leading truncation error of $O(h^2)$, so the order is $2$."
+```
+
+```quiz
+id: "ch7-l03-q2"
+prompt: "What is the central-difference derivative estimate for $f(x) = x^3$ at $x = 2$ with $h = 0.1$?"
+explain: "Computing $(2.1^3 - 1.9^3) / 0.2 = (9.261 - 6.859) / 0.2$ gives $12.01$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch7-l03-q3"
+prompt: "For $f(x) = x^3$ and $h = 0.01$, what is the exact error of the central-difference approximation?"
+explain: "Expanding the cubes gives $[(x+h)^3 - (x-h)^3]/(2h) = 3x^2 + h^2$, so the exact error is $h^2 = 0.0001$."
+```
+
+:::hint
+Expand $(x+h)^3 - (x-h)^3$ and divide by $2h$.
+:::
+
+:::hint
+Subtract the exact derivative $3x^2$; the remainder is simply $h^2$.
+:::
+
+:::solution
+$$h^2 = (0.01)^2 = 0.0001.$$
+:::
+::::
+
+## Active review
+
+:::summary
+- Forward differences have $O(h)$ truncation error, while symmetric central differences improve this to $O(h^2)$.
+- The optimal step balances truncation against roundoff and scales with $u^{1/(p+1)}$ times the problem scale.
+- Gradient checks should be run in `float64`, in deterministic mode, and across multiple directions.
+:::
+
+```cards
+- id: ch7-l03-c1
+  q: "Why does the central difference achieve higher order than the forward difference?"
+  a: "Symmetric evaluation cancels the first-order $h f''(x)$ term, reducing truncation error to $O(h^2)$."
+- id: ch7-l03-c2
+  q: "How does the optimal step $h_*$ scale with unit roundoff $u$ under the model $A h^p + B u / h$?"
+  a: "It scales as $u^{1/(p+1)}$: roughly $u^{1/2}$ for forward differences and $u^{1/3}$ for central differences."
+- id: ch7-l03-c3
+  q: "In a directional gradient check along a unit vector $v$, which two quantities are compared?"
+  a: "The central difference $[L(\\theta + h v) - L(\\theta - h v)] / (2h)$ and the inner product $g^T v$."
+```
+
+## References and next steps
+
+- [FNC §5.5 finite differences](https://fncbook.com/fd-converge/)
+- [JAX automatic differentiation, §5 gradient checks](https://docs.jax.dev/en/latest/automatic-differentiation.html)
+- Next: Automatic differentiation: forward and reverse modes.
+
+@@@ lesson
+slug: "automatic-differentiation-forward-reverse"
+chapter: "ch7"
+minutes: 55
+source_ref: "JAX automatic differentiation, §5 gradient checks; PyTorch numerical accuracy"
+concepts: ["automatic-differentiation","computational-graph","forward-mode","reverse-mode"]
+requires: ["finite-differences-and-gradient-checking"]
+@@@
+@@@ fa
+title: "مشتق‌گیری خودکار: مسیر پیشرو و پسرو"
+summary: "آیا backpropagation همان مشتق عددی با تفاضل متناهی است؟"
+objectives: ["اجرای قانون زنجیره روی گراف محاسباتی","تمایز میان JVP و VJP","تشخیص خطای شناور و مشتق غیرهموار در AD"]
+@@@
+آیا پس‌انتشار خطا (`backpropagation`) همان مشتق‌گیری عددی با تفاضل متناهی است؟ نه—پشت آن ساختار کاملاً متفاوتی روی گراف عملیات قرار دارد.
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l04-p1"
+type: "tf"
+answer: false
+prompt: "مشتق‌گیری خودکار برای هر پارامتر باید تابع را دو بار با گام کوچک $h$ ارزیابی کند."
+explain: "مشتق‌گیری خودکار از تفاضل متناهی استفاده نمی‌کند؛ بلکه قواعد دقیق مشتق عملیات اولیه را روی گراف محاسباتی ترکیب می‌کند."
+```
+
+:::reveal
+مشتق‌گیری خودکار هیچ گام اغتشاشی $h$ به کار نمی‌برد؛ به جای آن، مشتق هر عملگر ابتدایی را با قانون زنجیره در طول گراف منتشر می‌کند.
+:::
+::::
+
+## شهود و بررسی
+
+در نمودار زیر مقدار $y = k$ را ثابت در نظر بگیر؛ منحنی اول تابع $q(x, k) = (xk + \sin x)^2$ و منحنی دوم مشتق آن نسبت به $x$ است. تغییر $k$ سهم مسیر ضرب $xy$ را نسبت به مسیر $\sin x$ تغییر می‌دهد.
+
+:::stage
+```widget plot
+id: "ch7-l04-s1"
+fns: ["(x*k+sin(x))^2","2*(x*k+sin(x))*(k+cos(x))"]
+params: {"k":[-2,2,0.25,1]}
+x: [-2,2]
+y: [-15,15]
+points: [[0,0,"0"]]
+caption: "مقایسهٔ تابع $q = (kx + \\sin x)^2$ و مشتق آن نسبت به $x$ برای پارامتر متغیر $k$."
+alt: "دو منحنی روی بازه منفی دو تا دو؛ یکی مقدار تابع q و دیگری مشتق آن نسبت به x که هر دو از مبدا می‌گذرند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+:term[مشتق‌گیری خودکار]{id=automatic-differentiation} (AD) قواعد مشتق عملیات اولیه را روی یک :term[گراف محاسباتی]{id=computational-graph} ترکیب می‌کند؛ بنابراین نه تفاضل متناهی است و نه الزاماً تولید عبارت نمادین طولانی. برای نگاشت $F: \mathbb{R}^n \to \mathbb{R}^m$ با :term[ژاکوبین]{id=jacobian} $J$، :term[حالت پیشرو]{id=forward-mode} با بردار تانژانت $v$ حاصل‌ضرب $Jv$ (JVP) را حساب می‌کند و :term[حالت پسرو]{id=reverse-mode} با بردار کوتانژانت $w$ حاصل‌ضرب $J^T w$ (VJP) را به دست می‌دهد.
+
+برای تابع زیان اسکالر با میلیون‌ها پارامتر ($m = 1, n \gg 1$)، حالت پسرو در یک گذر کامل کل گرادیان را می‌دهد، البته به بهای حافظه برای ذخیره یا بازسازی مقادیر میانی. در مثال $q = (xy + \sin x)^2$ با متغیرهای میانی $w = xy$، $s = \sin x$، $a = w + s$ و $q = a^2$:
+- مسیر پیشرو برای $v = (1, 0)$: $\dot{w} = y$، $\dot{s} = \cos x$، $\dot{a} = y + \cos x$ و $\dot{q} = 2a(y + \cos x)$.
+- مسیر پسرو با $\bar{q} = 1$: $\bar{a} = 2a$، $\bar{w} = \bar{s} = 2a$ و در نهایت $\bar{x} = 2ay + 2a\cos x$ و $\bar{y} = 2ax$. در گره مشترک $x$، سهم دو مسیر با هم جمع می‌شود.
+
+در حساب حقیقی هموار هر دو روش دقیقاً قانون زنجیره‌اند، اما در ممیز شناور مشتق‌ها نیز گرد می‌شوند و AD نمی‌تواند گراف ناپایدار یا مشتق تعریف‌نشده را به صورت جادویی اصلاح کند.
+:::
+
+```diagram
+id: "ch7-l04-g1"
+view: [0, 12, -0.5, 4.5]
+items:
+  - { segment: [[1.4, 3.2], [4.0, 3.2]], color: 1 }
+  - { segment: [[1.4, 3.0], [4.0, 1.3]], color: 1 }
+  - { segment: [[1.4, 1.0], [4.0, 3.0]], color: 2 }
+  - { segment: [[5.2, 3.2], [7.2, 2.2]], color: 1 }
+  - { segment: [[5.2, 1.2], [7.2, 2.0]], color: 1 }
+  - { segment: [[8.4, 2.1], [10.2, 2.1]], color: 3 }
+  - { text: "x", at: [0.9, 3.1] }
+  - { text: "y", at: [0.9, 1.0] }
+  - { text: "w = x*y", at: [4.6, 3.2] }
+  - { text: "s = sin(x)", at: [4.6, 1.2] }
+  - { text: "a = w + s", at: [7.8, 2.1] }
+  - { text: "q = a^2", at: [10.9, 2.1] }
+  - { text: "Forward: values & tangents -->", at: [6.0, 4.0] }
+  - { text: "<-- Reverse: cotangents (sum at x)", at: [6.0, 0.1] }
+caption: "گراف محاسباتی $q = (xy + \\sin x)^2$ که نشان می‌دهد ورودی $x$ از دو مسیر به خروجی می‌رسد و در مسیر پسرو سهم هر دو شاخه جمع می‌شود."
+alt: "گراف جهت‌دار از ورودی‌های x و y به گره‌های میانی w و s سپس به جمع a و خروجی q با دو فلش متنی برای مسیر پیشرو و پسرو."
+```
+
+## مثال حل‌شده
+
+::::example
+گراف $q = (xy + \sin x)^2$ و مشتق‌های جزئی آن را ابتدا در $(x, y) = (0, 2)$ و سپس در $(x, y) = (\pi/2, 0)$ حساب کن.
+
+:::solution
+1. در $x = 0$ و $y = 2$ داریم $w = 0$، $s = 0$ و $a = 0$؛ بنابراین $\partial q / \partial x = 0$ و $\partial q / \partial y = 0$.
+2. در $x = \pi/2$ و $y = 0$ داریم $w = 0$، $s = 1$ و $a = 1$؛ در نتیجه $\partial q / \partial x = 2(1)(0 + \cos(\pi/2)) = 0$ و $\partial q / \partial y = 2(1)(\pi/2) = \pi$.
+3. مشتق جهت‌دار در راستای $(0, 1)$ برابر $\pi$ است و سهم دو شاخهٔ $x$ در این نقطه هر دو صفر می‌شوند.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+مشتق‌گیری خودکار در یک نقطه تنها مشتق برنامهٔ اجراشده را تحت قراردادهای عملگرهای اولیه برمی‌گرداند؛ بنابراین به تنهایی صحت ریاضی مدل یا نبود باگ در منطق پیاده‌سازی را تضمین نمی‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l04-q1"
+type: "mcq"
+answer: 1
+prompt: "برای یک تابع زیان با خروجی اسکالر و میلیون‌ها پارامتر، کدام روش برای محاسبهٔ کل گرادیان کارآمدتر است؟"
+choices: ["تفاضل متناهی روی تک‌تک مختصات","حالت پسرو (reverse-mode)","محاسبهٔ صریح وارون ژاکوبین"]
+explain: "حالت پسرو با یک بذر اولیه برابر $1$، تمام مؤلفه‌های گرادیان $J^T w$ را در یک گذر پسرو محاسبه می‌کند."
+```
+
+```quiz
+id: "ch7-l04-q2"
+type: "numeric"
+answer: 0
+tol: 0.000001
+prompt: "برای $q = (xy + \\sin x)^2$ در نقطهٔ $x = 0$ و $y = 2$، مقدار $\\partial q / \\partial x$ چقدر است؟"
+explain: "در این نقطه $a = xy + \\sin x = 0$ است، پس $2a(y + \\cos x) = 0$."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch7-l04-q3"
+type: "numeric"
+answer: 3.1415926536
+tol: 0.000001
+prompt: "برای $q = (xy + \\sin x)^2$ در نقطهٔ $x = \\pi / 2$ و $y = 0$، مقدار $\\partial q / \\partial y$ را تا شش رقم اعشار حساب کن."
+explain: "چون $a = 1$ است، داریم $\\partial q / \\partial y = 2 a x = 2(1)(\\pi / 2) = \\pi \\approx 3.141593$."
+```
+
+:::hint
+ابتدا مقدار متغیر میانی $a = xy + \sin x$ را در $x = \pi/2$ و $y = 0$ حساب کن که برابر $1$ می‌شود.
+:::
+
+:::hint
+از رابطهٔ $\bar{y} = 2ax$ در مسیر پسرو استفاده کن.
+:::
+
+:::solution
+$$\frac{\partial q}{\partial y} = 2 a x = 2(1)\left(\frac{\pi}{2}\right) = \pi \approx 3.1415926536.$$
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- حالت پیشرو (JVP) حاصل‌ضرب $Jv$ را هم‌زمان با محاسبهٔ مقادیر جلو می‌برد و برای ورودی کم و خروجی زیاد مناسب است.
+- حالت پسرو (VJP) حاصل‌ضرب $J^T w$ را به عقب برمی‌گرداند و برای زیان اسکالر با پارامترهای بسیار زیاد استاندارد است.
+- هرگاه یک متغیر از چند شاخه در گراف استفاده شود، در گذر پسرو سهم گرادیان همهٔ شاخه‌ها با هم جمع می‌شود.
+:::
+
+```cards
+- id: ch7-l04-c1
+  kind: why
+  q: "چرا در آموزش شبکه‌های عصبی عمیق، حالت پسرو بر حالت پیشرو ترجیح داده می‌شود؟"
+  a: "زیرا خروجی تابع زیان اسکالر ($m = 1$) و تعداد پارامترها بسیار زیاد ($n \\gg 1$) است، پس یک گذر پسرو کل گرادیان را می‌دهد."
+- id: ch7-l04-c2
+  kind: apply
+  q: "تفاوت خروجی ریاضی JVP و VJP برای نگاشتی با ژاکوبین $J$ چیست؟"
+  a: "JVP حاصل‌ضرب $J v$ (در مسیر پیشرو) و VJP حاصل‌ضرب $J^T w$ (در مسیر پسرو) را محاسبه می‌کند."
+- id: ch7-l04-c3
+  kind: apply
+  q: "در یک گراف محاسباتی، اگر گره $x$ به دو عملگر جداگانه تغذیه شود، در گذر پسرو چگونه $\\bar{x}$ به دست می‌آید؟"
+  a: "کوتانژانت‌های برگشتی از هر دو شاخه با یکدیگر جمع می‌شوند."
+```
+
+## منابع و ادامه
+
+- [JAX automatic differentiation, §5 gradient checks](https://docs.jax.dev/en/latest/automatic-differentiation.html)
+- [PyTorch numerical accuracy](https://docs.pytorch.org/docs/2.15/notes/numerical_accuracy.html)
+- درس بعد: دقت ترکیبی، FP16 و BF16.
+
+@@@ en
+title: "Automatic differentiation: forward and reverse modes"
+summary: "Is backpropagation the same as finite differences?"
+objectives: ["Apply chain rule on graph","Distinguish JVP and VJP","Identify roundoff and nonsmooth differentiation"]
+@@@
+Is backpropagation just finite differences under another name? Not at all—it propagates exact elementary derivative rules directly through the program's computational graph.
+
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l04-p1"
+prompt: "Automatic differentiation must evaluate two perturbed function values per parameter using a small step $h$."
+explain: "AD never uses a perturbation step $h$; it applies exact elementary derivative rules along the computational graph."
+```
+
+:::reveal
+Instead of perturbing each parameter numerically, automatic differentiation decomposes the program into elementary operations and chains their local derivatives together.
+:::
+::::
+
+## Intuition and exploration
+
+Fix $y = k$ in the plot below: the first curve shows $q(x, k) = (xk + \sin x)^2$ and the second shows its $x$-derivative. Varying $k$ changes the strength of the multiplication branch $xy$ relative to the $\sin x$ branch.
+
+:::stage
+```widget plot
+id: "ch7-l04-s1"
+caption: "Comparison of $q = (kx + \\sin x)^2$ and its $x$-derivative as the parameter $k$ varies."
+alt: "Two curves over minus two to two plotting the function q and its x-derivative, both passing through the origin."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+:term[Automatic differentiation]{id=automatic-differentiation} (AD) composes elementary derivative rules over a :term[computational graph]{id=computational-graph}; it is neither finite differencing nor necessarily symbolic expression expansion. For a map $F: \mathbb{R}^n \to \mathbb{R}^m$ with :term[Jacobian]{id=jacobian} $J$, :term[forward mode]{id=forward-mode} propagates a tangent vector $v$ to compute the Jacobian-vector product $Jv$ (JVP), whereas :term[reverse mode]{id=reverse-mode} propagates a cotangent vector $w$ to compute the vector-Jacobian product $J^T w$ (VJP).
+
+For a scalar loss with millions of parameters ($m = 1, n \gg 1$), reverse mode delivers the full gradient in a single backward pass, trading memory to store or recompute intermediate activations. On $q = (xy + \sin x)^2$ with intermediates $w = xy$, $s = \sin x$, $a = w + s$, and $q = a^2$:
+- Forward mode for $v = (1, 0)$ gives $\dot{w} = y$, $\dot{s} = \cos x$, $\dot{a} = y + \cos x$, and $\dot{q} = 2a(y + \cos x)$.
+- Reverse mode with $\bar{q} = 1$ gives $\bar{a} = 2a$, $\bar{w} = \bar{s} = 2a$, $\bar{x} = 2ay + 2a\cos x$, and $\bar{y} = 2ax$; contributions from both branches sum at the shared node $x$.
+
+In smooth real arithmetic both modes implement the exact chain rule; in floating point, derivatives still suffer roundoff and AD cannot magically repair unstable graphs or undefined derivatives.
+:::
+
+```diagram
+id: "ch7-l04-g1"
+caption: "Computational graph of $q = (xy + \\sin x)^2$, illustrating how $x$ splits into two branches whose cotangents sum during reverse mode."
+alt: "Directed graph from inputs x and y to intermediate nodes w and s, merging at a and ending at q, with forward and reverse pass annotations."
+```
+
+## Worked example
+
+::::example
+Evaluate the graph of $q = (xy + \sin x)^2$ and its partial derivatives at $(x, y) = (0, 2)$ and at $(x, y) = (\pi/2, 0)$.
+
+:::solution
+1. At $x = 0, y = 2$, we have $w = 0$, $s = 0$, and $a = 0$, so both $\partial q / \partial x$ and $\partial q / \partial y$ vanish.
+2. At $x = \pi/2, y = 0$, we have $w = 0$, $s = 1$, and $a = 1$, giving $\partial q / \partial x = 2(1)(0 + \cos(\pi/2)) = 0$ and $\partial q / \partial y = 2(1)(\pi/2) = \pi$.
+3. The directional derivative along $(0, 1)$ is $\pi$, and both $x$-branches contribute zero at this point.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+AD at a point computes the derivative of the executed program under primitive conventions; it does not prove that your mathematical model or implementation is bug-free.
+:::
+
+## Checks
+
+```quiz
+id: "ch7-l04-q1"
+prompt: "For a scalar loss function with millions of parameters, which method is usually most efficient for computing the full gradient?"
+choices: ["Difference every coordinate","Reverse mode","Explicit Jacobian inverse"]
+explain: "Reverse mode computes the full gradient $J^T w$ in one backward pass using a single seed $w = 1$."
+```
+
+```quiz
+id: "ch7-l04-q2"
+prompt: "For $q = (xy + \\sin x)^2$ at $x = 0$ and $y = 2$, what is $\\partial q / \\partial x$?"
+explain: "At this point $a = xy + \\sin x = 0$, so $2a(y + \\cos x) = 0$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch7-l04-q3"
+prompt: "For $q = (xy + \\sin x)^2$ at $x = \\pi / 2$ and $y = 0$, compute $\\partial q / \\partial y$ to six decimal places."
+explain: "Since $a = 1$, we obtain $\\partial q / \\partial y = 2 a x = 2(1)(\\pi / 2) = \\pi \\approx 3.141593$."
+```
+
+:::hint
+First evaluate the intermediate node $a = xy + \sin x$ at $x = \pi/2, y = 0$, which equals $1$.
+:::
+
+:::hint
+Use the reverse-mode formula $\bar{y} = 2ax$.
+:::
+
+:::solution
+$$\frac{\partial q}{\partial y} = 2 a x = 2(1)\left(\frac{\pi}{2}\right) = \pi \approx 3.1415926536.$$
+:::
+::::
+
+## Active review
+
+:::summary
+- Forward mode (JVP) pushes $Jv$ alongside primal values and shines when inputs are few and outputs are many.
+- Reverse mode (VJP) pulls $J^T w$ backward and is the workhorse for scalar losses with many parameters.
+- Whenever a node feeds multiple downstream operations, reverse mode sums the incoming cotangents from every branch.
+:::
+
+```cards
+- id: ch7-l04-c1
+  q: "Why does deep learning rely on reverse-mode AD rather than forward-mode AD?"
+  a: "Because the loss is scalar ($m = 1$) while parameter count $n$ is huge, so one reverse pass yields the entire gradient."
+- id: ch7-l04-c2
+  q: "How do JVP and VJP differ mathematically for a map with Jacobian $J$?"
+  a: "JVP computes $J v$ in forward mode, whereas VJP computes $J^T w$ in reverse mode."
+- id: ch7-l04-c3
+  q: "When a variable $x$ feeds two branches of a computational graph, how is $\\bar{x}$ formed in reverse mode?"
+  a: "By adding the cotangent contributions returning from both branches."
+```
+
+## References and next steps
+
+- [JAX automatic differentiation, §5 gradient checks](https://docs.jax.dev/en/latest/automatic-differentiation.html)
+- [PyTorch numerical accuracy](https://docs.pytorch.org/docs/2.15/notes/numerical_accuracy.html)
+- Next: Mixed precision, FP16 and BF16.
+
+@@@ lesson
+slug: "mixed-precision-and-loss-scaling"
+chapter: "ch7"
+minutes: 55
+source_ref: "NumPy finfo; PyTorch mixed precision; Google Cloud BF16 format; PyTorch numerical accuracy"
+concepts: ["mixed-precision","binary16","bfloat16","loss-scaling"]
+requires: ["automatic-differentiation-forward-reverse","range-overflow-underflow-and-special-values"]
+@@@
+@@@ fa
+title: "دقت ترکیبی، FP16 و BF16"
+summary: "چرا BF16 با همان ۱۶ بیت FP16 رفتار متفاوتی دارد؟"
+objectives: ["تفکیک دامنهٔ نما و دقت معنی‌دار","توضیح سازوکار مقیاس‌دهی زیان","تمایز آزمون اسکالر FP16 از AMP واقعی"]
+@@@
+چرا `BF16` با وجود آنکه دقیقاً مانند `FP16` فقط ۱۶ بیت فضا می‌گیرد، در آموزش شبکه‌های عمیق بسیار کمتر دچار سرریز و زیرریز می‌شود؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l05-p1"
+type: "tf"
+answer: false
+prompt: "قالب‌های `BF16` و `FP16` چون هر دو ۱۶ بیتی هستند، دقت معنی‌دار یکسانی دارند."
+explain: "توزیع بیت‌ها متفاوت است: `BF16` هفت بیت کسر و هشت بیت نما دارد، در حالی که `FP16` ده بیت کسر و پنج بیت نما دارد."
+```
+
+:::reveal
+هر دو قالب ۱۶ بیتی‌اند، اما `BF16` سه بیت از دقت کسری را به میدان نما می‌دهد تا دامنهٔ عددی آن تقریباً هم‌اندازهٔ `FP32` شود.
+:::
+::::
+
+## شهود و بررسی
+
+در نمودار زیر $x$ توان مقیاس $S = 2^x$ و $y = \log_2(Sg)$ برای گرادیان کوچک $g = 2^{-30}$ است. دو خط افقی $-24$ و $-14$ مرز اعداد زیرنرمال و نرمال `FP16` را نشان می‌دهند.
+
+:::stage
+```widget plot
+id: "ch7-l05-s1"
+fns: ["x-30","-24","-14"]
+x: [0,20]
+y: [-32,-8]
+params: {"k":[0,20,1,16]}
+points: [["k","k-30","Scaled exponent"]]
+caption: "جابه‌جایی نمای گرادیان $g = 2^{-30}$ با مقیاس $S = 2^k$ به بالای مرزهای $-24$ و $-14$ در `FP16`؛ این نمودار گردکردن سخت‌افزاری را شبیه‌سازی نمی‌کند."
+alt: "خط مورب صعودی از منفی سی تا منفی ده که دو خط افقی در ارتفاع منفی بیست و چهار و منفی چهارده را قطع می‌کند."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+چیدمان بیت‌های علامت/نما/کسر در قالب‌های رایج چنین است: `binary64` برابر `1/11/52`، `binary32` برابر `1/8/23`، :term[ممیز شناور نیم‌دقت]{id=binary16} (`FP16`) برابر `1/5/10` و :term[بی‌فلو‌ت۱۶]{id=bfloat16} (`BF16`) برابر `1/8/7`. برای اعداد نرمال داریم $p = 1 + \text{fraction}$ و واحد گردکردن در گردکردن به نزدیک‌ترین برابر $u = 2^{-p}$ است. بنابراین `BF16` دامنهٔ نمایی بسیار گسترده‌تری از `FP16` دارد، اما دقت معنی‌دار آن کمتر است.
+
+در `binary16` بیشینهٔ قابل نمایش $65504$، کمینهٔ نرمال مثبت $2^{-14}$ و کمینهٔ :term[زیرنرمال]{id=subnormal} مثبت $2^{-24}$ است (البته برخی سخت‌افزارها زیرنرمال‌ها را به صفر می‌برند). در آموزش با :term[دقت ترکیبی]{id=mixed-precision}، عملیات مناسب مانند ضرب ماتریس‌ها با دقت کمتر و عملیات حساس، انباشت جمع‌ها و وزن‌های مرجع با دقت بالاتر اجرا می‌شوند. در :term[مقیاس‌دهی زیان]{id=loss-scaling} با ضریب $S > 0$ داریم $\nabla(S\ell) = S\nabla\ell$؛ پیش از برش گرادیان و به‌روزرسانی وزن‌ها، گرادیان را در دقت بالاتر بر $S$ تقسیم می‌کنیم، متناهی بودن آن را می‌سنجیم و در صورت بروز سرریز، گام به‌روزرسانی را رد می‌کنیم.
+:::
+
+::::depth
+:::level[شهودی]
+`FP16` شبیه خط‌کشی با درجه‌بندی ظریف‌تر اما طول کوتاه است: اعداد خیلی بزرگ یا خیلی کوچک از دو سر آن بیرون می‌افتند. `BF16` طول همان خط‌کش `FP32` را نگه می‌دارد، اما درجه‌بندی آن درشت‌تر است.
+:::
+:::level[دقیق]
+چون `FP16` فقط ۵ بیت نما دارد، گرادیان‌های کوچک‌تر از $2^{-24} \approx 6 \times 10^{-8}$ به صفر گرد می‌شوند و یادگیری متوقف می‌شود. ضرب زیان در $S$ پیش از گذر پسرو، گرادیان‌های میانی را به بازهٔ نرمال `FP16` بالا می‌کشد و سپس در `FP32` دوباره بر $S$ تقسیم می‌شود.
+:::
+:::level[کاربرد در هوش مصنوعی]
+روی GPUهای جدید و TPUها، `BF16` به دلیل دامنهٔ نمایی هم‌سنگ با `FP32` اغلب بدون نیاز به `GradScaler` پایدار می‌ماند؛ اما در `FP16` استفاده از مقیاس‌دهی پویا (Dynamic Loss Scaling) تقریباً ضروری است.
+:::
+::::
+
+## مثال حل‌شده
+
+::::example
+گرادیان کوچک $g = 2^{-30}$ و ضریب مقیاس $S = 2^{16}$ را در نظر بگیر.
+
+:::solution
+1. در گردکردن به نزدیک‌ترینِ `FP16`، مقدار $g = 2^{-30}$ به صفر گرد می‌شود و کاملاً از بین می‌رود.
+2. مقدار مقیاس‌یافته $Sg = 2^{-14}$ دقیقاً برابر کمینهٔ عدد نرمال در `FP16` است و بدون از دست رفتن ذخیره می‌شود.
+3. پس از تبدیل به `FP32` و تقسیم بر $S = 2^{16}$، مقدار دقیق $2^{-30}$ بازیابی می‌شود. توجه کن که این یک مدل اسکالر ساده است، نه محک کامل آموزش شبکه.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+مقیاس‌دهی را هرگز پس از آنکه گرادیان در `FP16` به صفر گرد شده اعمال نکن؛ چون $S \cdot 0 = 0$ است و اطلاعات برگشت‌پذیر نیست. همچنین متناهی ماندن گرادیان‌ها به تنهایی کیفیت همگرایی آموزش را تضمین نمی‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l05-q1"
+type: "numeric"
+answer: 8
+tol: 0.000001
+prompt: "قالب `BF16` چند بیت به میدان نما (exponent) اختصاص می‌دهد؟"
+explain: "قالب `BF16` ساختار `1/8/7` دارد، یعنی دقیقاً $8$ بیت نما (هم‌اندازه با `binary32`)."
+```
+
+```quiz
+id: "ch7-l05-q2"
+type: "numeric"
+answer: 16
+tol: 0.000001
+prompt: "برای رساندن گرادیان $g = 2^{-30}$ به کمینهٔ نرمال `FP16` ($2^{-14}$)، توان $k$ در مقیاس $S = 2^k$ چقدر باید باشد؟"
+explain: "چون $-30 + k = -14$ است، داریم $k = 16$."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch7-l05-q3"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "اگر گرادیان مقیاس‌یافته برابر $32$ و ضریب مقیاس زیان $S = 8$ باشد، مقدار گرادیان اصلی پس از unscale چقدر است؟"
+explain: "با تقسیم گرادیان مقیاس‌یافته بر $S$ داریم $32 / 8 = 4$."
+```
+
+:::hint
+گرادیان حاصل از زیان مقیاس‌یافته برابر $Sg$ است.
+:::
+
+:::hint
+برای بازیابی $g$، کافی است مقدار مقیاس‌یافته را بر $S$ تقسیم کنی.
+:::
+
+:::solution
+$$g = \frac{32}{8} = 4.$$
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- در مقایسهٔ دو قالب ۱۶ بیتی، `FP16` بیت کسری بیشتری دارد اما `BF16` دامنهٔ نمایی بسیار گسترده‌تری ارائه می‌دهد.
+- مقیاس‌دهی زیان باید پیش از گذر پسرو اعمال شود و پیش از برش گرادیان یا به‌روزرسانی وزن‌ها خنثی گردد.
+- انباشت جمع‌ها و عملیات حساس در دقت ترکیبی باید در دقت بالاتر (معمولاً `FP32`) انجام شود.
+:::
+
+```cards
+- id: ch7-l05-c1
+  kind: why
+  q: "تفاوت کلیدی چیدمان بیت در `FP16` و `BF16` چیست؟"
+  a: "`FP16` ساختار `1/5/10` (دقت بیشتر، دامنه کوچک‌تر) و `BF16` ساختار `1/8/7` (دامنه هم‌سنگ `FP32`، دقت کمتر) دارد."
+- id: ch7-l05-c2
+  kind: apply
+  q: "در آموزش با `FP16`، مقیاس‌دهی زیان در چه مرحله‌ای اعمال و در چه مرحله‌ای خنثی می‌شود؟"
+  a: "زیان پیش از گذر پسرو در $S$ ضرب می‌شود و گرادیان‌ها پیش از clipping و به‌روزرسانی وزن‌ها بر $S$ تقسیم می‌شوند."
+- id: ch7-l05-c3
+  kind: apply
+  q: "چرا در دقت ترکیبی، انباشت جمع‌ها و وزن‌های مرجع معمولاً در `FP32` نگه داشته می‌شوند؟"
+  a: "تا به‌روزرسانی‌های کوچک گرادیان در وزن‌های بزرگ جذب نشوند و خطای گردکردن در جمع‌های طولانی انباشته نشود."
+```
+
+## منابع و ادامه
+
+- [NumPy finfo](https://numpy.org/doc/stable/reference/generated/numpy.finfo.html)
+- [PyTorch mixed precision](https://docs.pytorch.org/docs/2.15/amp.html)
+- [Google Cloud BF16 format](https://docs.cloud.google.com/tpu/docs/bfloat16)
+- [PyTorch numerical accuracy](https://docs.pytorch.org/docs/2.15/notes/numerical_accuracy.html)
+- درس بعد: محوشدن و انفجار گرادیان.
+
+@@@ en
+title: "Mixed precision, FP16 and BF16"
+summary: "Why does BF16 behave differently from FP16 with the same 16 bits?"
+objectives: ["Separate range and significand precision","Explain loss scaling","Distinguish FP16 tests from real AMP"]
+@@@
+Why does `BF16` rarely suffer the overflow and underflow problems of `FP16`, even though both formats occupy exactly 16 bits?
+
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l05-p1"
+prompt: "Because `BF16` and `FP16` are both 16-bit formats, they have the same significand precision."
+explain: "They allocate bits differently: `BF16` uses 7 fraction bits and 8 exponent bits, whereas `FP16` uses 10 fraction bits and 5 exponent bits."
+```
+
+:::reveal
+Both formats use 16 bits total, but `BF16` trades three bits of fractional precision for three extra exponent bits to match the dynamic range of `FP32`.
+:::
+::::
+
+## Intuition and exploration
+
+In the plot below, $x$ is the scale exponent in $S = 2^x$ and $y = \log_2(Sg)$ for a tiny gradient $g = 2^{-30}$. The horizontal lines at $-24$ and $-14$ mark the `FP16` subnormal and normal floors.
+
+:::stage
+```widget plot
+id: "ch7-l05-s1"
+caption: "Shifting the exponent of $g = 2^{-30}$ via $S = 2^k$ above the `FP16` floors at $-24$ and $-14$; this is an exponent diagram, not a hardware rounding simulator."
+alt: "Rising diagonal line from minus thirty to minus ten crossing two horizontal threshold lines at minus twenty-four and minus fourteen."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+The sign/exponent/fraction bit layouts are `1/11/52` for `binary64`, `1/8/23` for `binary32`, `1/5/10` for :term[binary16]{id=binary16} (`FP16`), and `1/8/7` for :term[bfloat16]{id=bfloat16} (`BF16`). For normal numbers, $p = 1 + \text{fraction}$ and nearest-rounding unit roundoff is $u = 2^{-p}$. Thus `BF16` offers a far wider exponent range than `FP16` at the cost of coarser significand precision.
+
+In `binary16`, the maximum finite value is $65504$, the smallest positive normal is $2^{-14}$, and the smallest positive :term[subnormal]{id=subnormal} is $2^{-24}$ (unless hardware flushes subnormals to zero). In :term[mixed-precision]{id=mixed-precision} training, compute-heavy operations run in 16-bit while sensitive reductions, accumulations, and master weights stay in higher precision. Under :term[loss scaling]{id=loss-scaling} with $S > 0$, we have $\nabla(S\ell) = S\nabla\ell$; before gradient clipping or optimizer updates, cast gradients to higher precision, divide by $S$, check for nonfinite values, and skip the step if overflow occurred.
+:::
+
+::::depth
+:::level[Intuitive]
+`FP16` is like a short ruler with fine tick marks: numbers easily fall off either end. `BF16` keeps the full length of the `FP32` ruler, accepting coarser ticks in return.
+:::
+:::level[Rigorous]
+With only 5 exponent bits, `FP16` rounds gradients smaller than $2^{-24} \approx 6 \times 10^{-8}$ to zero, stalling learning. Multiplying the loss by $S$ before backpropagation lifts intermediate gradients into the normal `FP16` range, after which they are unscaled in `FP32`.
+:::
+:::level[AI & ML application]
+On modern GPUs and TPUs, `BF16` usually trains stably without a `GradScaler` because its exponent range matches `FP32`, whereas `FP16` almost always requires dynamic loss scaling.
+:::
+::::
+
+## Worked example
+
+::::example
+Consider a small gradient $g = 2^{-30}$ and a loss scale factor $S = 2^{16}$.
+
+:::solution
+1. Under nearest rounding in `FP16`, $g = 2^{-30}$ underflows completely to zero.
+2. The scaled value $Sg = 2^{-14}$ equals the exact minimum normal of `FP16` and survives without precision loss.
+3. Casting to `FP32` and dividing by $S = 2^{16}$ recovers $2^{-30}$ exactly. Note that this is a scalar CPU illustration, not a full training benchmark.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Never apply loss scaling after a gradient has already rounded to zero in `FP16`, because $S \cdot 0 = 0$ cannot be recovered. Moreover, having finite gradients alone does not prove that training quality is unaffected.
+:::
+
+## Checks
+
+```quiz
+id: "ch7-l05-q1"
+prompt: "How many exponent bits does the `BF16` floating-point format allocate?"
+explain: "`BF16` uses the `1/8/7` layout, giving it $8$ exponent bits—the same as `binary32`."
+```
+
+```quiz
+id: "ch7-l05-q2"
+prompt: "What scale exponent $k$ in $S = 2^k$ lifts $g = 2^{-30}$ to the minimum `FP16` normal value $2^{-14}$?"
+explain: "Solving $-30 + k = -14$ gives $k = 16$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch7-l05-q3"
+prompt: "If a scaled gradient equals $32$ under a loss scale of $S = 8$, what is the unscaled gradient?"
+explain: "Dividing the scaled gradient by $S$ gives $32 / 8 = 4$."
+```
+
+:::hint
+The gradient of the scaled loss $S\ell$ equals $Sg$.
+:::
+
+:::hint
+Divide the scaled gradient by $S$ to recover $g$.
+:::
+
+:::solution
+$$g = \frac{32}{8} = 4.$$
+:::
+::::
+
+## Active review
+
+:::summary
+- Between the two 16-bit formats, `FP16` provides more significand bits while `BF16` provides a much wider exponent range.
+- Loss scaling multiplies the loss before the backward pass and divides the gradients by $S$ before clipping or updating weights.
+- Sensitive reductions and master weights should remain in higher precision (typically `FP32`) to prevent update absorption.
+:::
+
+```cards
+- id: ch7-l05-c1
+  q: "What is the key bit-layout difference between `FP16` and `BF16`?"
+  a: "`FP16` is `1/5/10` (finer precision, narrow range), whereas `BF16` is `1/8/7` (`FP32` range, coarser precision)."
+- id: ch7-l05-c2
+  q: "When is loss scaling applied and when is it undone during `FP16` training?"
+  a: "The loss is multiplied by $S$ before backpropagation, and gradients are divided by $S$ before clipping and the optimizer step."
+- id: ch7-l05-c3
+  q: "Why are accumulations and master weights usually kept in `FP32` during mixed-precision training?"
+  a: "To prevent small gradient updates from being absorbed by large weights and to limit roundoff buildup in long sums."
+```
+
+## References and next steps
+
+- [NumPy finfo](https://numpy.org/doc/stable/reference/generated/numpy.finfo.html)
+- [PyTorch mixed precision](https://docs.pytorch.org/docs/2.15/amp.html)
+- [Google Cloud BF16 format](https://docs.cloud.google.com/tpu/docs/bfloat16)
+- [PyTorch numerical accuracy](https://docs.pytorch.org/docs/2.15/notes/numerical_accuracy.html)
+- Next: Vanishing and exploding gradients.
+
+@@@ lesson
+slug: "gradient-vanishing-explosion-and-clipping"
+chapter: "ch7"
+minutes: 55
+source_ref: "D2L §5.4 numerical stability and initialization; PyTorch numerical accuracy"
+concepts: ["vanishing-gradient","exploding-gradient","gradient-clipping"]
+requires: ["automatic-differentiation-forward-reverse","mixed-precision-and-loss-scaling"]
+@@@
+@@@ fa
+title: "محوشدن و انفجار گرادیان"
+summary: "یک ضرب تکراری با عامل ۰٫۸ یا ۱٫۲ بعد از ۵۰ لایه چه می‌شود؟"
+objectives: ["استخراج کران ضرب ژاکوبین‌ها","تفکیک گرادیان کوچک ریاضی از زیرریز","توضیح اثر برش گرادیان و محدودیت‌های آن"]
+@@@
+اگر یک عامل سادهٔ $0.8$ یا $1.2$ پنجاه بار پیاپی در خودش ضرب شود، چه اتفاقی برای اندازهٔ گرادیان می‌افتد؟ همین رفتار نمایی ریشهٔ دو پدیدهٔ معروف در شبکه‌های عمیق است.
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l06-p1"
+type: "tf"
+answer: false
+prompt: "اگر نرم یک ژاکوبین میانی بزرگ‌تر از $1$ باشد، انفجار گرادیان حتماً رخ می‌دهد."
+explain: "بزرگی گرادیان به جهت بردار و کل حاصل‌ضرب ژاکوبین‌ها بستگی دارد؛ یک نرم بزرگ‌تر از یک به تنهایی کافی نیست."
+```
+
+:::reveal
+نرم ماتریس تنها بیشترین کشیدگی در بدترین جهت را اندازه می‌گیرد؛ ممکن است بردار گرادیان در جهت کوچک‌شونده بیفتد یا لایه‌های دیگر آن را خنثی کنند.
+:::
+::::
+
+## شهود و بررسی
+
+در نمودار زیر محور افقی تعداد لایه $x$ و محور عمودی لگاریتم ده‌دهی نسبت بزرگی گرادیان در یک زنجیرهٔ اسکالر است؛ نقاط صحیح $x$ تکرارهای واقعی لایه‌ها هستند.
+
+:::stage
+```widget plot
+id: "ch7-l06-s1"
+fns: ["x*log(0.8)/log(10)","x*log(1.2)/log(10)","0"]
+x: [0,50]
+y: [-5,4.2]
+params: {"n":[0,50,1,20]}
+points: [["n","n*log(0.8)/log(10)","Decay"],["n","n*log(1.2)/log(10)","Growth"]]
+caption: "افت و رشد نمایی گرادیان در مقیاس لگاریتمی برای عوامل ثابت $0.8$ و $1.2$ تا $50$ لایه."
+alt: "دو خط مستقیم از مبدا روی بازه صفر تا پنجاه؛ یکی با شیب منفی به زیر منفی چهار می‌رود و دیگری با شیب مثبت به نزدیک چهار می‌رسد."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+در زنجیرهٔ لایه‌های $x_l = f_l(x_{l-1})$، گرادیان پسرو از رابطهٔ $g_{l-1} = J_l^T g_l$ پیروی می‌کند. از خاصیت زیرضربی :term[نرم القایی]{id=induced-norm} اقلیدسی نتیجه می‌شود $\|g_0\|_2 \le \left(\prod_{l=1}^L \|J_l\|_2\right) \|g_L\|_2$. اگر همهٔ نرم‌ها حداکثر $q < 1$ باشند، کران بالا به شکل نمایی افت می‌کند و پدیدهٔ :term[محوشدن گرادیان]{id=vanishing-gradient} رخ می‌دهد. در مقابل، اگر حاصل‌ضرب ژاکوبین‌ها در جهت گرادیان رشد کند، :term[انفجار گرادیان]{id=exploding-gradient} پیش می‌آید.
+
+در مدل اسکالر ثابت با ضریب $a$، نسبت دقیق برابر $|a|^L$ است. تابع سیگموید مشتق $s(1 - s) \le 1/4$ دارد، اما وزن‌های ماتریسی نیز در $J_l$ دخیل‌اند. انتخاب فعال‌سازهایی مانند `ReLU`، مقداردهی اولیهٔ متناسب با معماری، اتصال‌های باقیمانده (residual) و نرمال‌سازی لایه‌ها به مهار این پدیده کمک می‌کنند، هرچند تضمین همگانی نیستند. :term[برش گرادیان]{id=gradient-clipping} بر اساس نرم سراسری برای $g$ متناهی و آستانهٔ $C > 0$ به صورت $g' = g \min(1, C / \|g\|_2)$ تعریف می‌شود (برای $g = 0$ همان صفر می‌ماند). این کار جهت کلی را حفظ و بزرگی گام را مهار می‌کند، اما محوشدن گرادیان یا `NaN` را درمان نمی‌کند.
+:::
+
+## مثال حل‌شده
+
+::::example
+در یک زنجیرهٔ اسکالر ۵۰ لایه با $g_L = 1$، اثر $a = 0.8$ و $a = 1.2$ را بررسی کن و سپس گرادیان $g = (3, 4)$ را با آستانهٔ $C = 2$ برش بده.
+
+:::solution
+1. برای $a = 0.8$ داریم $0.8^{50} \approx 1.427 \times 10^{-5}$.
+2. برای $a = 1.2$ داریم $1.2^{50} \approx 9100.44$.
+3. برای $g = (3, 4)$ نرم اقلیدسی برابر $5$ است؛ با $C = 2$ ضریب مقیاس برابر $2/5 = 0.4$ می‌شود و گرادیان برش‌خورده به $g' = (1.2, 1.6)$ می‌رسد.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+کوچک بودن گرادیان همیشه به معنای خطای ممیز شناور یا زیرریز نیست؛ ممکن است مشتق حقیقی تابع به دلیل اشباع یا عمق شبکه واقعاً بسیار کوچک باشد. همچنین برش گرادیان جهت را نگه می‌دارد، اما اندازهٔ گام به‌روزرسانی را تغییر می‌دهد.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l06-q1"
+type: "numeric"
+answer: 5
+tol: 0.000001
+prompt: "نرم اقلیدسی بردار گرادیان $g = (3, 4)$ برابر چه عددی است؟"
+explain: "داریم $\\|g\\|_2 = \\sqrt{3^2 + 4^2} = \\sqrt{25} = 5$."
+```
+
+```quiz
+id: "ch7-l06-q2"
+type: "numeric"
+answer: 2
+tol: 0.000001
+prompt: "اگر بردار $g = (3, 4)$ را با آستانهٔ نرم سراسری $C = 2$ برش دهیم، نرم بردار حاصل چقدر خواهد شد؟"
+explain: "چون نرم اولیه $5 > 2$ است، بردار در $2/5$ ضرب می‌شود و نرم جدید دقیقاً برابر $C = 2$ می‌شود."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch7-l06-q3"
+type: "numeric"
+answer: 0.125
+tol: 0.000001
+prompt: "در یک زنجیرهٔ سه لایه با ضریب اسکالر ثابت $0.5$ و گرادیان نهایی $g_3 = 1$، مقدار گرادیان اولیه $g_0$ چقدر است؟"
+explain: "از قانون زنجیره در حالت اسکالر داریم $g_0 = (0.5)^3 \\cdot 1 = 0.125$."
+```
+
+:::hint
+در زنجیرهٔ اسکالر، قانون زنجیره به ضرب سادهٔ مشتق‌های لایه‌ها تبدیل می‌شود.
+:::
+
+:::hint
+سه عامل $0.5$ را در هم ضرب کن.
+:::
+
+:::solution
+$$g_0 = (0.5)^3 = 0.125.$$
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- کران بالای نرم گرادیان پسرو از حاصل‌ضرب نرم القایی ژاکوبین‌های لایه‌ها به دست می‌آید.
+- برش گرادیان نرم را به آستانهٔ $C$ محدود می‌کند و جهت را نگه می‌دارد، اما `NaN` یا محوشدن را برطرف نمی‌کند.
+- افت ریاضی گرادیان و زیرریز ممیز شناور دو پدیدهٔ جداگانه هستند و باید جداگانه عیب‌یابی شوند.
+:::
+
+```cards
+- id: ch7-l06-c1
+  kind: why
+  q: "چرا در شبکه‌های عمیق ممکن است گرادیان لایه‌های ابتدایی به صورت نمایی کوچک شود؟"
+  a: "زیرا در گذر پسرو، ژاکوبین لایه‌ها در هم ضرب می‌شوند و اگر نرم آن‌ها پیوسته کمتر از $1$ باشد، حاصل‌ضرب به صورت نمایی افت می‌کند."
+- id: ch7-l06-c2
+  kind: apply
+  q: "فرمول برش نرم سراسری (global norm clipping) برای بردار گرادیان ناصفر $g$ با آستانهٔ $C > 0$ چیست؟"
+  a: "برابر $g' = g \\min(1, C / \\|g\\|_2)$ که جهت را حفظ و نرم را حداکثر برابر $C$ می‌کند."
+- id: ch7-l06-c3
+  kind: apply
+  q: "آیا برش گرادیان همان مقیاس‌دهی زیان (loss scaling) است؟"
+  a: "خیر؛ مقیاس‌دهی زیان برای جلوگیری از زیرریز `FP16` است و خنثی می‌شود، اما برش گرادیان اندازهٔ گرادیان‌های منفجرشده را واقعاً محدود می‌کند."
+```
+
+## منابع و ادامه
+
+- [D2L §5.4 numerical stability and initialization](https://d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html)
+- [PyTorch numerical accuracy](https://docs.pytorch.org/docs/2.15/notes/numerical_accuracy.html)
+- درس بعد: مقیاس‌بندی ویژگی و شرط‌پذیری در ML.
+
+@@@ en
+title: "Vanishing and exploding gradients"
+summary: "What happens to repeated factors 0.8 and 1.2 after 50 layers?"
+objectives: ["Derive Jacobian-product bound","Separate mathematically small gradients from underflow","Explain clipping and its limitations"]
+@@@
+What happens when a simple factor like $0.8$ or $1.2$ is multiplied by itself fifty times? That exponential compounding drives both vanishing and exploding gradients in deep networks.
+
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l06-p1"
+prompt: "Having a single layer Jacobian with norm greater than $1$ guarantees that gradients will explode."
+explain: "Gradient growth depends on vector alignment and the full product of Jacobians, not a single layer's operator norm."
+```
+
+:::reveal
+An induced matrix norm only measures worst-case stretching along one direction; the actual gradient vector may lie in a contracting direction or be balanced by other layers.
+:::
+::::
+
+## Intuition and exploration
+
+In the plot below, the horizontal axis is layer depth $x$ and the vertical axis is the base-10 logarithm of the gradient ratio in a scalar chain; integer values of $x$ correspond to discrete layers.
+
+:::stage
+```widget plot
+id: "ch7-l06-s1"
+caption: "Exponential decay and growth of gradients on a $\\log_{10}$ scale for constant scalar factors $0.8$ and $1.2$ up to $50$ layers."
+alt: "Two straight lines from the origin over zero to fifty: one slopes down below minus four and the other climbs near plus four."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For a chain of layers $x_l = f_l(x_{l-1})$, the reverse-mode gradient satisfies $g_{l-1} = J_l^T g_l$. By submultiplicativity of the Euclidean :term[induced norm]{id=induced-norm}, $\|g_0\|_2 \le \left(\prod_{l=1}^L \|J_l\|_2\right) \|g_L\|_2$. If every norm stays at most $q < 1$, the upper bound decays exponentially, causing :term[vanishing gradients]{id=vanishing-gradient}; conversely, sustained growth along the gradient direction produces :term[exploding gradients]{id=exploding-gradient}.
+
+In a constant scalar chain with factor $a$, the exact ratio is $|a|^L$. The sigmoid activation has derivative $s(1 - s) \le 1/4$, though weight matrices also enter $J_l$. `ReLU` activations, architecture-aware initialization, residual connections, and normalization layers help mitigate these effects without offering a universal guarantee. Global norm :term[gradient clipping]{id=gradient-clipping} for finite $g$ and threshold $C > 0$ sets $g' = g \min(1, C / \|g\|_2)$ for $g \ne 0$ (leaving $0$ unchanged). It preserves direction and caps magnitude, but cannot fix vanishing gradients or `NaN` values.
+:::
+
+## Worked example
+
+::::example
+In a 50-layer scalar chain with $g_L = 1$, evaluate the factors $a = 0.8$ and $a = 1.2$, then clip $g = (3, 4)$ with threshold $C = 2$.
+
+:::solution
+1. For $a = 0.8$, $0.8^{50} \approx 1.427 \times 10^{-5}$.
+2. For $a = 1.2$, $1.2^{50} \approx 9100.44$.
+3. For $g = (3, 4)$, the Euclidean norm is $5$; clipping with $C = 2$ multiplies by $2/5 = 0.4$, yielding $g' = (1.2, 1.6)$.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A tiny gradient is not automatically a floating-point underflow bug; the true mathematical derivative may genuinely be tiny due to saturation or depth. Likewise, clipping preserves global direction but changes the effective step size.
+:::
+
+## Checks
+
+```quiz
+id: "ch7-l06-q1"
+prompt: "What is the Euclidean norm of the gradient vector $g = (3, 4)$?"
+explain: "We have $\\|g\\|_2 = \\sqrt{3^2 + 4^2} = \\sqrt{25} = 5$."
+```
+
+```quiz
+id: "ch7-l06-q2"
+prompt: "After applying global norm clipping with threshold $C = 2$ to $g = (3, 4)$, what is the norm of the clipped vector?"
+explain: "Because the initial norm $5$ exceeds $2$, the vector is scaled by $2/5$, giving an exact norm of $2$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch7-l06-q3"
+prompt: "In a three-layer scalar chain with constant factor $0.5$ and final gradient $g_3 = 1$, what is the initial gradient $g_0$?"
+explain: "By the scalar chain rule, $g_0 = (0.5)^3 \\cdot 1 = 0.125$."
+```
+
+:::hint
+In a scalar chain, backpropagation multiplies the layer derivatives together.
+:::
+
+:::hint
+Multiply three factors of $0.5$.
+:::
+
+:::solution
+$$g_0 = (0.5)^3 = 0.125.$$
+:::
+::::
+
+## Active review
+
+:::summary
+- The norm of the backpropagated gradient is bounded by the product of the induced norms of the layer Jacobians.
+- Global norm clipping caps gradient magnitude at $C$ while preserving direction, but it does not cure `NaN` or vanishing gradients.
+- Mathematically small gradients and floating-point underflow are distinct phenomena that require different diagnoses.
+:::
+
+```cards
+- id: ch7-l06-c1
+  q: "Why can gradients in early layers of a deep network shrink exponentially?"
+  a: "Backpropagation multiplies layer Jacobians; when their norms stay below $1$, the product decays exponentially with depth."
+- id: ch7-l06-c2
+  q: "What is the formula for global norm clipping of a nonzero gradient $g$ with threshold $C > 0$?"
+  a: "$g' = g \\min(1, C / \\|g\\|_2)$, which keeps the direction intact and caps the norm at $C$."
+- id: ch7-l06-c3
+  q: "How does gradient clipping differ from loss scaling?"
+  a: "Loss scaling temporarily shifts gradients out of `FP16` underflow and is undone before the step; clipping permanently caps large gradients."
+```
+
+## References and next steps
+
+- [D2L §5.4 numerical stability and initialization](https://d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html)
+- [PyTorch numerical accuracy](https://docs.pytorch.org/docs/2.15/notes/numerical_accuracy.html)
+- Next: Feature scaling and conditioning in ML.
+
+@@@ lesson
+slug: "feature-scaling-and-conditioning-in-ml"
+chapter: "ch7"
+minutes: 55
+source_ref: "scikit-learn StandardScaler; PyTorch numerical accuracy"
+concepts: ["feature-scaling","standardization","data-leakage"]
+requires: ["qr-least-squares-and-conditioning","gradient-vanishing-explosion-and-clipping"]
+@@@
+@@@ fa
+title: "مقیاس‌بندی ویژگی و شرط‌پذیری در ML"
+summary: "اگر یک ویژگی با متر و دیگری با میلی‌متر اندازه‌گیری شود، چرا آموزش ممکن است سخت‌تر شود؟"
+objectives: ["استخراج تبدیل ضرایب رگرسیون پس از مقیاس‌بندی","تحلیل اثر مقیاس بر عدد شرط و هسین","پرهیز از نشت داده و تغییر ناخواستهٔ جریمه"]
+@@@
+اگر یک ویژگی با متر و ویژگی دیگر با میلی‌متر اندازه‌گیری شود، چرا گرادیان کاهشی و حل‌کننده‌های عددی ممکن است بسیار کندتر یا ناپایدارتر عمل کنند؟
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l07-p1"
+type: "tf"
+answer: false
+prompt: "تقسیم کردن ستون‌های ماتریس ویژگی بر عددهای مثبت، وابستگی خطی دقیق میان ستون‌ها را از بین می‌برد."
+explain: "ضرب از راست در ماتریس قطری وارون‌پذیر $D^{-1}$ رتبهٔ ماتریس را دقیقاً حفظ می‌کند."
+```
+
+:::reveal
+مقیاس‌بندی ستونی تنها یک تغییر مقیاس خطی وارون‌پذیر است؛ اگر دو ستون دقیقاً هم‌خط باشند، پس از تقسیم بر هر عدد مثبتی همچنان هم‌خط باقی می‌مانند.
+:::
+::::
+
+## شهود و بررسی
+
+برش‌های یک تابع درجهٔ دوم با انحنای نامتوازن را در نمودار زیر ببین؛ $k$ نسبت مقیاس دو محور است. با تغییر مختصات مناسب می‌توان انحنای هر دو محور را هم‌تراز کرد تا سطح‌های تراز از بیضی کشیده به دایره نزدیک شوند.
+
+:::stage
+```widget plot
+id: "ch7-l07-s1"
+fns: ["x^2","x^2/k^2"]
+x: [-3,3]
+y: [0,9]
+params: {"k":[1,10,1,5]}
+points: [[1,1,"Axis 1"],[1,"1/k^2","Axis 2"]]
+caption: "مقایسهٔ دو برش سهموی $x^2$ و $x^2 / k^2$ برای نمایش نامتوازنی انحنا در تابع هدف درجهٔ دوم."
+alt: "دو سهمی رو به بالا روی بازه منفی سه تا سه؛ یکی تند با انحنای زیاد و دیگری بسیار پهن که با لغزنده k پهن‌تر می‌شود."
+```
+:::
+
+## تعریف و استدلال
+
+:::definition
+برای ماتریس ویژگی $X$ با ستون‌های ناصفر، ماتریس قطری $D = \operatorname{diag}(s_j) > 0$ و :term[مقیاس‌بندی ویژگی]{id=feature-scaling} به شکل $X_s = X D^{-1}$ را در نظر بگیر. در کمترین مربعات بدون قید و جریمه، با تغییر متغیر $\theta = D \beta$ داریم $X_s \theta = X \beta$، پس ضرایب اصلی از $\beta = D^{-1} \theta$ بازیابی می‌شوند. در :term[استانداردسازی]{id=standardization}، میانگین آموزشی $\mu_j$ نیز کم می‌شود؛ در مدل دارای عرض از مبدأ داریم $b_{\mathrm{orig}} = b_s - \sum_j \mu_j \theta_j / s_j$.
+
+برای تابع هدف $J(\beta) = \frac{1}{2} \|X\beta - y\|_2^2$، ماتریس هسین برابر $H = X^T X$ است و در حالت رتبهٔ ستونی کامل، :term[عدد شرط ماتریس]{id=matrix-condition-number} هسین برابر $\kappa_2(H) = \kappa_2(X)^2$ می‌شود. مقیاس‌بندی می‌تواند :term[بدشرطی]{id=ill-conditioning} ناشی از تفاوت واحدها را به شدت کم کند، اما هم‌خطی دقیق ستون‌ها را برطرف نمی‌کند. برای جلوگیری از :term[نشت داده]{id=data-leakage}، میانگین و انحراف معیار را فقط روی دادهٔ آموزش (`train`) برازش کن و روی دادهٔ اعتبارسنجی و آزمون فقط `transform` بزن. همچنین جریمهٔ $\lambda \|\theta\|_2^2$ در مختصات مقیاس‌شده معادل $\lambda \|D\beta\|_2^2$ است نه $\lambda \|\beta\|_2^2$؛ پس اثر تغییر مختصات بر regularization را همیشه صریح بررسی کن.
+:::
+
+## مثال حل‌شده
+
+::::example
+ماتریس $X$ را با دو ستون مستقل و متعامد با نرم‌های $2$ و $2000$ در نظر بگیر.
+
+:::solution
+1. مقادیر منفرد $X$ برابر $2$ و $2000$ هستند، پس $\kappa_2(X) = 1000$ و برای هسین داریم $\kappa_2(H) = 10^6$.
+2. با تقسیم هر ستون بر نرم خودش، دو ستون متعامد یکه به دست می‌آیند و عدد شرط به $\kappa_2(X_s) = 1$ کاهش می‌یابد.
+3. اگر بردار ضرایب در فضای مقیاس‌شده $\theta = (4, 6)$ باشد، در فضای اصلی داریم $\beta = (4/2, 6/2000) = (2, 0.003)$. این یک حالت ایدئال است؛ ستون‌های هم‌خط با مقیاس‌بندی مستقل نمی‌شوند.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+آمار دادهٔ آزمون (`test`) را هرگز در مرحلهٔ `fit` استانداردسازی وارد نکن؛ این کار نشت داده است. همچنین استانداردسازی شکل توزیع داده را گاوسی نمی‌کند و در حضور جریمهٔ $L_2$ یا $L_1$، تغییر مقیاس عملاً وزن جریمهٔ هر ویژگی را عوض می‌کند.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l07-q1"
+type: "numeric"
+answer: 1000
+tol: 0.000001
+prompt: "برای ماتریس $X$ با دو ستون متعامد به نرم‌های $2$ و $2000$، عدد شرط $\\kappa_2(X)$ چقدر است؟"
+explain: "نسبت بزرگ‌ترین مقدار منفرد به کوچک‌ترین مقدار منفرد برابر $2000 / 2 = 1000$ است."
+```
+
+```quiz
+id: "ch7-l07-q2"
+type: "numeric"
+answer: 1000000
+tol: 0.000001
+prompt: "برای همان ماتریس $X$ با $\\kappa_2(X) = 1000$، عدد شرط ماتریس هسین $X^T X$ چقدر است؟"
+explain: "در رتبهٔ ستونی کامل داریم $\\kappa_2(X^T X) = \\kappa_2(X)^2 = 1000^2 = 10^6$."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch7-l07-q3"
+type: "numeric"
+answer: 0.003
+tol: 0.000001
+prompt: "اگر در رگرسیون مقیاس‌شده $\\theta_2 = 6$ و ضریب مقیاس ستون دوم $s_2 = 2000$ باشد، ضریب اصلی $\\beta_2$ چقدر است؟"
+explain: "چون $\\beta = D^{-1} \\theta$ است، داریم $\\beta_2 = 6 / 2000 = 0.003$."
+```
+
+:::hint
+در مقیاس‌بندی $X_s = X D^{-1}$، رابطهٔ ضرایب برابر $\theta = D \beta$ است.
+:::
+
+:::hint
+برای برگشت به مختصات اصلی، $\theta_2$ را بر $s_2$ تقسیم کن.
+:::
+
+:::solution
+$$\beta_2 = \frac{6}{2000} = 0.003.$$
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- مقیاس‌بندی ویژگی یک تغییر مختصات وارون‌پذیر است که بدشرطی ناشی از واحدها را کم می‌کند اما رتبهٔ ماتریس را عوض نمی‌کند.
+- پارامترهای استانداردسازی باید فقط از مجموعهٔ آموزش برآورد شوند تا نشت داده رخ ندهد.
+- در حضور جریمهٔ regularization، تغییر مختصات معنای جریمه را تغییر می‌دهد و باید صریح بازتعبیر شود.
+:::
+
+```cards
+- id: ch7-l07-c1
+  kind: why
+  q: "چرا مقیاس‌بندی ستون‌های ماتریس $X$ نمی‌تواند هم‌خطی دقیق ویژگی‌ها را برطرف کند؟"
+  a: "زیرا $X_s = X D^{-1}$ ضرب در ماتریس قطری وارون‌پذیر است و رتبهٔ ماتریس را دقیقاً حفظ می‌کند."
+- id: ch7-l07-c2
+  kind: apply
+  q: "برای جلوگیری از نشت داده، میانگین و انحراف معیار `StandardScaler` را روی کدام بخش از داده برازش می‌کنیم؟"
+  a: "تنها روی مجموعهٔ آموزش (`train`)، و روی اعتبارسنجی و آزمون فقط `transform` اعمال می‌شود."
+- id: ch7-l07-c3
+  kind: apply
+  q: "جریمهٔ $\\lambda \\|\\theta\\|_2^2$ در فضای مقیاس‌شده معادل چه جریمه‌ای بر حسب ضرایب اصلی $\\beta$ است؟"
+  a: "معادل $\\lambda \\|D \\beta\\|_2^2$ است، نه $\\lambda \\|\\beta\\|_2^2$."
+```
+
+## منابع و ادامه
+
+- [scikit-learn StandardScaler](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html)
+- [PyTorch numerical accuracy](https://docs.pytorch.org/docs/2.15/notes/numerical_accuracy.html)
+- درس بعد: پروژهٔ جامع پایداری عددی یادگیری ماشین.
+
+@@@ en
+title: "Feature scaling and conditioning in ML"
+summary: "If one feature uses meters and another millimeters, why can training become harder?"
+objectives: ["Derive coefficient transformation","Analyze scale effects on conditioning and Hessian","Avoid leakage and unintended regularization changes"]
+@@@
+If one feature is measured in meters and another in millimeters, why can gradient descent and linear solvers slow down or lose accuracy?
+
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l07-p1"
+prompt: "Dividing the columns of a feature matrix by positive scale factors eliminates exact linear dependence among features."
+explain: "Right-multiplying by an invertible diagonal matrix $D^{-1}$ always preserves matrix rank."
+```
+
+:::reveal
+Column scaling is an invertible linear change of coordinates; if two columns are exactly collinear before scaling, they remain collinear afterward.
+:::
+::::
+
+## Intuition and exploration
+
+Inspect the two quadratic slices below, where $k$ is the scale ratio between axes. Reparameterizing the coordinates equalizes the curvature along both directions, turning stretched elliptical contours into circles.
+
+:::stage
+```widget plot
+id: "ch7-l07-s1"
+caption: "Two parabolic slices $x^2$ and $x^2 / k^2$ illustrating unequal curvature in a quadratic objective."
+alt: "Two upward parabolas on minus three to three, one steep and narrow and the other flattened by the slider parameter k."
+```
+:::
+
+## Definition and reasoning
+
+:::definition
+For a feature matrix $X$ with nonzero columns, let $D = \operatorname{diag}(s_j) > 0$ and apply :term[feature scaling]{id=feature-scaling} via $X_s = X D^{-1}$. In unconstrained, unpenalized least squares, setting $\theta = D\beta$ preserves $X_s \theta = X \beta$, so original coefficients recover via $\beta = D^{-1}\theta$. :term[Standardization]{id=standardization} also subtracts training means $\mu_j$; with an intercept, $b_{\mathrm{orig}} = b_s - \sum_j \mu_j \theta_j / s_j$.
+
+For $J(\beta) = \frac{1}{2} \|X\beta - y\|_2^2$, the Hessian is $H = X^T X$, and at full column rank its :term[matrix condition number]{id=matrix-condition-number} is $\kappa_2(H) = \kappa_2(X)^2$. Scaling can dramatically reduce unit-induced :term[ill-conditioning]{id=ill-conditioning}, but cannot fix exact collinearity. To prevent :term[data leakage]{id=data-leakage}, fit means and scales exclusively on the training split and only call `transform` on validation and test splits. Finally, an $L_2$ penalty $\lambda \|\theta\|_2^2$ in scaled coordinates equals $\lambda \|D\beta\|_2^2$ rather than $\lambda \|\beta\|_2^2$, so always reinterpret regularization explicitly.
+:::
+
+## Worked example
+
+::::example
+Consider a matrix $X$ with two orthogonal columns of norms $2$ and $2000$.
+
+:::solution
+1. The singular values of $X$ are $2$ and $2000$, giving $\kappa_2(X) = 1000$ and $\kappa_2(H) = 10^6$.
+2. Dividing each column by its own norm yields orthonormal columns with $\kappa_2(X_s) = 1$.
+3. If the scaled solution is $\theta = (4, 6)$, mapping back gives $\beta = (4/2, 6/2000) = (2, 0.003)$. This is an ideal orthogonal case; collinear columns remain dependent after scaling.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+Never include test-set statistics when fitting a scaler—that introduces data leakage. Moreover, standardization does not make a distribution Gaussian, and in regularized models it changes the effective penalty weight on each feature.
+:::
+
+## Checks
+
+```quiz
+id: "ch7-l07-q1"
+prompt: "For a matrix $X$ with two orthogonal columns of norms $2$ and $2000$, what is the condition number $\\kappa_2(X)$?"
+explain: "The ratio of the largest to smallest singular value is $2000 / 2 = 1000$."
+```
+
+```quiz
+id: "ch7-l07-q2"
+prompt: "For the same matrix $X$ with $\\kappa_2(X) = 1000$, what is the condition number of the Hessian $X^T X$?"
+explain: "At full column rank, $\\kappa_2(X^T X) = \\kappa_2(X)^2 = 1000^2 = 10^6$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch7-l07-q3"
+prompt: "If the scaled regression coefficient is $\\theta_2 = 6$ and the column scale factor is $s_2 = 2000$, what is the original coefficient $\\beta_2$?"
+explain: "Since $\\beta = D^{-1} \\theta$, we get $\\beta_2 = 6 / 2000 = 0.003$."
+```
+
+:::hint
+Under $X_s = X D^{-1}$, the scaled and original coefficients satisfy $\theta = D \beta$.
+:::
+
+:::hint
+Divide $\theta_2$ by $s_2$ to map back to the original units.
+:::
+
+:::solution
+$$\beta_2 = \frac{6}{2000} = 0.003.$$
+:::
+::::
+
+## Active review
+
+:::summary
+- Feature scaling is an invertible coordinate change that reduces unit-induced ill-conditioning without altering matrix rank.
+- Standardization statistics must be estimated on the training split alone to avoid data leakage.
+- When regularization is present, rescaling coordinates changes the effective penalty and must be reinterpreted explicitly.
+:::
+
+```cards
+- id: ch7-l07-c1
+  q: "Why can column scaling never remove exact collinearity in a design matrix $X$?"
+  a: "Because $X_s = X D^{-1}$ multiplies by an invertible diagonal matrix, which leaves the rank unchanged."
+- id: ch7-l07-c2
+  q: "Which data split should be used to fit the mean and standard deviation in `StandardScaler`?"
+  a: "Only the training split; validation and test splits should only be transformed using those training statistics."
+- id: ch7-l07-c3
+  q: "What penalty on the original weights $\\beta$ corresponds to $\\lambda \\|\\theta\\|_2^2$ in scaled coordinates?"
+  a: "It corresponds to $\\lambda \\|D \\beta\\|_2^2$ rather than $\\lambda \\|\\beta\\|_2^2$."
+```
+
+## References and next steps
+
+- [scikit-learn StandardScaler](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html)
+- [PyTorch numerical accuracy](https://docs.pytorch.org/docs/2.15/notes/numerical_accuracy.html)
+- Next: ML numerical stability capstone.
+
+@@@ lesson
+slug: "ml-numerical-stability-capstone"
+chapter: "ch7"
+kind: "lab"
+minutes: 70
+source_ref: "Blanchard, D. Higham & N. Higham (2021), IMA JNA 41:2311–2330, §§1,4; PyTorch 2.15 CrossEntropyLoss; FNC §5.5 finite differences; JAX automatic differentiation, §5 gradient checks; NumPy finfo; D2L §5.4 numerical stability and initialization; scikit-learn StandardScaler; PyTorch numerical accuracy"
+concepts: ["gradient-check","mixed-precision","conditioning","backward-error"]
+requires: ["feature-scaling-and-conditioning-in-ml","ode-solver-comparison-laboratory"]
+@@@
+@@@ fa
+title: "پروژه جامع پایداری عددی یادگیری ماشین"
+summary: "یک مدل کلاس‌بندی ممکن است خروجی نامعتبر داشته باشد، حتی اگر ریاضیات مدل درست باشد. چگونه علت را تشخیص دهیم؟"
+objectives: ["بازتولید آزمایش‌های پایدار و ناپایدار","ثبت مرجع، dtype و معیار خطا","نگارش گزارش همراه با آزمون‌های شکست"]
+@@@
+یک مدل کلاس‌بندی ممکن است خروجی `NaN` یا بی‌نهایت بدهد، حتی وقتی معادلات ریاضی آن کاملاً درست است. در این آزمایشگاه جامع، همهٔ ابزارهای این فصل را کنار هم می‌گذاری تا علت را دقیق تشخیص دهی.
+
+## پیش‌بینی
+
+::::predict
+```quiz
+id: "ch7-l08-p1"
+type: "tf"
+answer: false
+prompt: "موفقیت در این آزمایش‌های مصنوعی تضمین می‌کند که هر مدل یادگیری ماشین در محیط تولید نیز پایدار خواهد بود."
+explain: "این آزمایش‌ها روی داده‌های مصنوعی و محیط محدود CPU اجرا می‌شوند و جایگزین آزمون روی مدل و سخت‌افزار واقعی نیستند."
+```
+
+:::reveal
+گذشتن از یک مجموعه آزمون کوچک و مصنوعی تنها صحت واحدهای پایه را می‌سنجد؛ پایداری در تولید به توزیع دادهٔ واقعی، معماری و سخت‌افزار هدف نیز وابسته است.
+:::
+::::
+
+## شهود و بررسی
+
+جدول نتایج مرجع زیر را بخوان و سپس در آزمایشگاه پایتون زیر، بخش‌های کلیدی :term[بازنویسی پایدار]{id=stable-reformulation} و :term[آزمون گرادیان]{id=gradient-check} را زنده اجرا کن.
+
+| آزمایش | نتیجهٔ ثبت‌شده |
+|---|---|
+| احتمال‌های پایدار | $0.86681333$ / $0.11731043$ / $0.01587624$ |
+| زیان هدف سوم | $4.1429316285$ |
+| زیان با احتمال گرد‌شده به صفر | $2000$ |
+| خطای مشتق جهت‌دار | $1.297 \times 10^{-10}$ |
+| بهترین $h$ نمونه‌ای / خطا | $10^{-5}$ / $2.672 \times 10^{-11}$ |
+| $h = 10^{-17}$ | خطا $2.165$ |
+| $\kappa_2$ قبل / بعد | $1000$ / $1$ |
+
+```pylab
+id: "nm-ch7-py1"
+title: "آزمایشگاه پایداری Softmax، زیان از لاجیت‌ها و جاروب گام تفاضل مرکزی"
+code: |
+  import math
+
+  def stable_softmax_and_lse(z):
+      m = max(z)
+      exps = [math.exp(v - m) for v in z]
+      s = sum(exps)
+      lse = m + math.log(s)
+      probs = [e / s for e in exps]
+      return probs, lse
+
+  probs, lse = stable_softmax_and_lse([1002.0, 1000.0, 998.0])
+  print(f"probs = {[round(p, 6) for p in probs]}")
+  print(f"lse   = {lse:.6f}")
+
+  _, lse2 = stable_softmax_and_lse([1000.0, -1000.0])
+  loss_target1 = lse2 - (-1000.0)
+  print(f"loss(target=1) = {loss_target1:.1f}")
+
+  f = lambda x: math.sin(x) + x * x
+  df_exact = math.cos(0.7) + 1.4
+  for k in (1, 5, 16):
+      h = 10.0 ** (-k)
+      df_num = (f(0.7 + h) - f(0.7 - h)) / (2.0 * h)
+      print(f"h=1e-{k:<2d} err={abs(df_num - df_exact):.3e}")
+output: |
+  probs = [0.866813, 0.11731, 0.015876]
+  lse   = 1002.142932
+  loss(target=1) = 2000.0
+  h=1e-1  err=1.274e-03
+  h=1e-5  err=2.672e-11
+  h=1e-16 err=5.560e-02
+```
+
+## تعریف و استدلال
+
+:::definition
+این پروژهٔ مصنوعی روی CPU شش بخش دارد: (۱) بردار $z = (1002, 1000, 998)$، مقایسهٔ محاسبهٔ مستقیم و :term[لگاریتم مجموع نمایی‌ها]{id=logsumexp} شیفت‌یافته با `scipy.special`؛ (۲) بردار $z = (1000, -1000)$ با هدف دوم و به‌دست‌آوردن زیان متناهی $2000$ از `log-softmax`؛ (۳) :term[آزمون گرادیان]{id=gradient-check} جهت‌دار و جاروب $h$ برای $f(x) = \sin(x) + x^2$ در $x = 0.7$ با مرجع $\cos(0.7) + 1.4$؛ (۴) اجرای دستی مسیر پیشرو و پسرو برای $q = (xy + \sin x)^2$؛ (۵) مثال اسکالر :term[دقت ترکیبی]{id=mixed-precision} در `FP16` با مقیاس‌دهی پیش از تبدیل؛ و (۶) بررسی :term[شرط‌پذیری]{id=conditioning} ماتریس $X$ با نسبت مقیاس $1000$، حل کمترین مربعات و بازگردانی ضرایب.
+
+در هر بخش فرض‌ها، مرجع مستقل، `dtype`، وضعیت متناهی بودن، :term[خطای پسرو]{id=backward-error} یا پیشرو و محدودیت‌ها را ثبت کن. ورودی‌های نامعتبر مانند لاجیت خالی، `NaN` و $\pm\infty$ باید رد شوند. سپس آزمایش را روی ورودی مستقل $(-800, -803, -805)$، جهت جدید و یک ماتریس تقریباً هم‌خط تکرار کن.
+:::
+
+## مثال حل‌شده
+
+::::example
+نتایج ثبت‌شده در جدول آزمایشگاه را تفسیر کن.
+
+:::solution
+1. سافت‌مکس شیفت‌یافته احتمال‌های $[0.86681333, 0.11731043, 0.01587624]$ و زیان هدف سوم $4.1429316285$ را بدون سرریز تولید می‌کند.
+2. خطای آزمون جهت‌دار $1.297 \times 10^{-10}$ است؛ در جاروب $h$، بهترین گام نمونه‌برداری‌شده $10^{-5}$ با خطای $2.672 \times 10^{-11}$ است، در حالی که در $h = 10^{-17}$ خطا به حدود $2.165$ می‌رسد.
+3. در `FP16` مقدار $g = 2^{-30}$ صفر می‌شود، اما مقیاس‌دهی پیش از تبدیل و unscale در `float64` آن را دقیق بازمی‌گرداند؛ همچنین مقیاس‌بندی ستون‌ها $\kappa_2$ را از $1000$ به $1$ می‌رساند.
+:::
+::::
+
+## خطای رایج
+
+:::pitfall
+موفقیت یک آزمون مصنوعی روی CPU به معنای اثبات سرعت GPU، صحت کامل آموزش AMP، بی‌نقص بودن فریم‌ورک AD یا کیفیت پیش‌بینی یک مدل واقعی نیست.
+:::
+
+## سنجش
+
+```quiz
+id: "ch7-l08-q1"
+type: "numeric"
+answer: 2000
+tol: 0.000001
+prompt: "برای بردار لاجیت $z = (1000, -1000)$ و هدف کلاس دوم، مقدار زیان آنتروپی متقاطع پایدار چقدر است؟"
+explain: "از فرمول پایدار $\\log S - d_2$ داریم $0 - (-2000) = 2000$ که کاملاً متناهی است."
+```
+
+```quiz
+id: "ch7-l08-q2"
+type: "numeric"
+answer: 1
+tol: 0.000001
+prompt: "در بخش ششم پروژه، پس از تقسیم ستون‌های متعامد بر نرم خودشان، عدد شرط ماتریس مقیاس‌شده $X_s$ چقدر می‌شود؟"
+explain: "ستون‌ها متعامد و یکه می‌شوند، بنابراین همهٔ مقادیر منفرد برابر $1$ و عدد شرط برابر $1$ است."
+```
+
+## تمرین هدایت‌شده
+
+::::exercise
+```quiz
+id: "ch7-l08-q3"
+type: "numeric"
+answer: 0.00001
+tol: 1e-8
+prompt: "بر اساس جدول نتایج ثبت‌شده، بهترین گام $h$ در جاروب تفاضل مرکزی کدام مقدار است؟"
+explain: "در جدول ثبت‌شده، کمترین خطا ($2.672 \\times 10^{-11}$) در $h = 10^{-5} = 0.00001$ رخ می‌دهد؛ البته این مقدار به تابع و محیط وابسته است."
+```
+
+:::hint
+ردیف مربوط به بهترین $h$ نمونه‌ای را در جدول شهود و بررسی بخوان.
+:::
+
+:::hint
+توجه کن که کوچک‌ترین $h$ ($10^{-17}$) بدترین خطا را می‌دهد و با بهترین $h$ فرق دارد.
+:::
+
+:::solution
+$$h = 10^{-5} = 0.00001.$$
+:::
+::::
+
+## مرور فعال
+
+:::summary
+- در هر آزمایش عددی باید مرجع تحلیلی یا کتابخانه‌ای مستقل و نوع داده (`dtype`) را صریح ثبت کنی.
+- مقیاس‌دهی زیان فقط زمانی مؤثر است که پیش از گردشدن در دقت پایین اعمال و سپس خنثی شود.
+- یک گزارش مهندسی معتبر علاوه بر خطای عددی، محدودیت‌ها و آزمون‌های ورودی نامعتبر را نیز در بر می‌گیرد.
+:::
+
+```cards
+- id: ch7-l08-c1
+  kind: why
+  q: "چرا در آزمایشگاه پایداری عددی باید برای هر آزمایش مرجع مستقل و `dtype` را ثبت کنیم؟"
+  a: "زیرا بدون مرجع دقیق و دانستن قالب ممیز شناور، نمی‌توان خطای گردکردن را از باگ الگوریتم تفکیک کرد."
+- id: ch7-l08-c2
+  kind: apply
+  q: "چرا در جاروب $h$ برای $f(x) = \\sin(x) + x^2$، خطا در $h = 10^{-17}$ به حدود $2.165$ جهش می‌کند؟"
+  a: "زیرا در `binary64` مقدار $0.7 \\pm 10^{-17}$ دقیقاً به $0.7$ گرد می‌شود و صورت تفاضل مرکزی صفر شده و کل مشتق از بین می‌رود."
+- id: ch7-l08-c3
+  kind: apply
+  q: "چه ورودی‌های نامعتبری باید در آزمون شکست پیاده‌سازی سافت‌مکس بررسی شوند؟"
+  a: "بردار خالی، مقادیر `NaN` و مقادیر $\\pm\\infty$."
+```
+
+## منابع و ادامه
+
+- [Blanchard, D. Higham & N. Higham (2021), IMA JNA 41:2311–2330, §§1,4](https://academic.oup.com/imajna/article/41/4/2311/5893596)
+- [PyTorch 2.15 CrossEntropyLoss](https://docs.pytorch.org/docs/2.15/generated/torch.nn.CrossEntropyLoss.html)
+- [FNC §5.5 finite differences](https://fncbook.com/fd-converge/)
+- [JAX automatic differentiation, §5 gradient checks](https://docs.jax.dev/en/latest/automatic-differentiation.html)
+- [NumPy finfo](https://numpy.org/doc/stable/reference/generated/numpy.finfo.html)
+- [D2L §5.4 numerical stability and initialization](https://d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html)
+- [scikit-learn StandardScaler](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html)
+- [PyTorch numerical accuracy](https://docs.pytorch.org/docs/2.15/notes/numerical_accuracy.html)
+- کد آزمایشگاه: `labs/CH07-ML.py` و راهنمای `labs/CH07-ML.md`. معیار پروژه در `assessments/FINAL.md`.
+- درس بعد: آزمون تجمعی.
+
+@@@ en
+title: "ML numerical stability capstone"
+summary: "A classifier may produce invalid output even if its mathematics is correct. How do we diagnose the cause?"
+objectives: ["Reproduce stable and unstable computations","Report reference, dtype and error","Write report with rubric and failure tests"]
+@@@
+A classifier can output `NaN` or infinity even when its equations are completely sound. In this capstone lab, you bring together every diagnostic tool from Chapter 7 to pinpoint why.
+
+## Predict
+
+::::predict
+```quiz
+id: "ch7-l08-p1"
+prompt: "Passing these synthetic experiments guarantees numerical stability for all production ML models."
+explain: "These tests run on synthetic data in a limited CPU setup and cannot substitute for testing on real workloads and hardware."
+```
+
+:::reveal
+Passing a small synthetic test suite verifies individual numerical building blocks, but production stability also depends on real data distributions, architecture, and target hardware.
+:::
+::::
+
+## Intuition and exploration
+
+Review the recorded reference results below, then run the interactive Python lab to verify :term[stable reformulation]{id=stable-reformulation} and :term[gradient checking]{id=gradient-check} live.
+
+| Experiment | Recorded result |
+|---|---|
+| Stable probabilities | $0.86681333$ / $0.11731043$ / $0.01587624$ |
+| Third-target loss | $4.1429316285$ |
+| Loss with rounded zero probability | $2000$ |
+| Directional error | $1.297 \times 10^{-10}$ |
+| Best sampled $h$ / error | $10^{-5}$ / $2.672 \times 10^{-11}$ |
+| $h = 10^{-17}$ | error $2.165$ |
+| $\kappa_2$ before / after | $1000$ / $1$ |
+
+```pylab
+id: "nm-ch7-py1"
+title: "Stability lab: shifted softmax, loss from logits, and central-difference step sweep"
+```
+
+## Definition and reasoning
+
+:::definition
+This CPU synthetic capstone has six parts: (1) $z = (1002, 1000, 998)$, comparing naive evaluation against shifted :term[log-sum-exp]{id=logsumexp} and `scipy.special`; (2) $z = (1000, -1000)$ with target class $2$, recovering the finite loss $2000$ via `log-softmax`; (3) a directional :term[gradient check]{id=gradient-check} and $h$ sweep for $f(x) = \sin(x) + x^2$ at $x = 0.7$ against $\cos(0.7) + 1.4$; (4) manual forward and reverse passes on $q = (xy + \sin x)^2$; (5) a scalar :term[mixed-precision]{id=mixed-precision} `FP16` scaling test before casting; and (6) :term[conditioning]{id=conditioning} of an orthogonal-column matrix $X$ with scale ratio $1000$, least squares, and coefficient recovery.
+
+For every part, record assumptions, independent reference, `dtype`, finiteness status, :term[backward error]{id=backward-error} or forward error, and limitations. Reject invalid empty, `NaN`, and $\pm\infty$ logits, then repeat on independent inputs $(-800, -803, -805)$, a new direction, and a nearly collinear matrix.
+:::
+
+## Worked example
+
+::::example
+Interpret the recorded capstone baseline table.
+
+:::solution
+1. Shifted softmax yields $[0.86681333, 0.11731043, 0.01587624]$ and third-target loss $4.1429316285$ without overflow.
+2. The directional gradient error is $1.297 \times 10^{-10}$; the best sampled step is $h = 10^{-5}$ with error $2.672 \times 10^{-11}$, whereas $h = 10^{-17}$ degrades to error $2.165$.
+3. `FP16` rounds $g = 2^{-30}$ to zero, but scaling before casting and unscaling in `float64` restores it exactly; column scaling lowers $\kappa_2$ from $1000$ to $1$.
+:::
+::::
+
+## Common pitfall
+
+:::pitfall
+A passing synthetic CPU benchmark is not a claim about GPU throughput, full AMP training, AD framework correctness, or real-world predictive accuracy.
+:::
+
+## Checks
+
+```quiz
+id: "ch7-l08-q1"
+prompt: "For logits $z = (1000, -1000)$ with target class $2$, what is the stable cross-entropy loss?"
+explain: "Using $\\log S - d_2$ yields $0 - (-2000) = 2000$, which is completely finite."
+```
+
+```quiz
+id: "ch7-l08-q2"
+prompt: "In part 6 of the capstone, what is the condition number of $X_s$ after normalizing the two orthogonal columns?"
+explain: "The columns become orthonormal, so all singular values equal $1$ and $\\kappa_2(X_s) = 1$."
+```
+
+## Guided practice
+
+::::exercise
+```quiz
+id: "ch7-l08-q3"
+prompt: "According to the recorded baseline table, which sampled step size $h$ achieved the smallest central-difference error?"
+explain: "The table records the smallest error ($2.672 \\times 10^{-11}$) at $h = 10^{-5} = 0.00001$, though this depends on the function and precision."
+```
+
+:::hint
+Look at the row for the best sampled $h$ in the baseline table.
+:::
+
+:::hint
+Notice that the smallest step $h = 10^{-17}$ produces the worst error, not the best.
+:::
+
+:::solution
+$$h = 10^{-5} = 0.00001.$$
+:::
+::::
+
+## Active review
+
+:::summary
+- Every numerical experiment should explicitly log its independent reference, `dtype`, and finiteness checks.
+- Loss scaling only works when applied before low-precision rounding and undone before updating weights.
+- A rigorous engineering report documents limitations and failure-mode tests alongside numerical errors.
+:::
+
+```cards
+- id: ch7-l08-c1
+  q: "Why must every stability experiment record both an independent reference and the `dtype`?"
+  a: "Without an independent reference and known floating-point format, you cannot separate roundoff from algorithmic bugs."
+- id: ch7-l08-c2
+  q: "Why does the central-difference error for $f(x) = \\sin(x) + x^2$ jump to $2.165$ at $h = 10^{-17}$?"
+  a: "In `binary64`, $0.7 \\pm 10^{-17}$ rounds back to $0.7$, making the numerator zero and wiping out the entire derivative."
+- id: ch7-l08-c3
+  q: "Which invalid inputs should a failure-mode test suite check for softmax?"
+  a: "Empty logit vectors, `NaN` entries, and $\\pm\\infty$ entries."
+```
+
+## References and next steps
+
+- [Blanchard, D. Higham & N. Higham (2021), IMA JNA 41:2311–2330, §§1,4](https://academic.oup.com/imajna/article/41/4/2311/5893596)
+- [PyTorch 2.15 CrossEntropyLoss](https://docs.pytorch.org/docs/2.15/generated/torch.nn.CrossEntropyLoss.html)
+- [FNC §5.5 finite differences](https://fncbook.com/fd-converge/)
+- [JAX automatic differentiation, §5 gradient checks](https://docs.jax.dev/en/latest/automatic-differentiation.html)
+- [NumPy finfo](https://numpy.org/doc/stable/reference/generated/numpy.finfo.html)
+- [D2L §5.4 numerical stability and initialization](https://d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html)
+- [scikit-learn StandardScaler](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html)
+- [PyTorch numerical accuracy](https://docs.pytorch.org/docs/2.15/notes/numerical_accuracy.html)
+- Lab: `labs/CH07-ML.py` and guide `labs/CH07-ML.md`. Project rubric: `assessments/FINAL.md`.
+- Next: Cumulative assessment.
+
+@@@ lesson
+slug: "numerical-methods-cumulative-exam"
+chapter: "ch7"
+kind: "exam"
+minutes: 45
+source_ref: "Original cumulative assessment of chapters 1–7; chapter review source maps"
+concepts: ["conditioning","algorithm-stability","quadrature-error","absolute-stability","gradient-check"]
+requires: ["ml-numerical-stability-capstone"]
+@@@
+@@@ fa
+title: "آزمون تجمعی محاسبات عددی"
+summary: "چهارده سؤال مستقل، دو سؤال برای هر فصل."
+objectives: ["تشخیص شکاف مفهومی در هفت فصل","تحلیل خطا و انتخاب روش","برنامهٔ مرور هدفمند"]
+@@@
+## دستورالعمل
+
+بدون مشاهدهٔ پاسخ‌ها حل کن. هر سؤال یک امتیاز دارد و مفاهیم کلیدی دوره از جمله :term[شرط‌پذیری]{id=conditioning}، :term[پایداری الگوریتم]{id=algorithm-stability}، :term[خطای انتگرال‌گیری عددی]{id=quadrature-error}، :term[پایداری مطلق]{id=absolute-stability} و :term[آزمون گرادیان]{id=gradient-check} را می‌سنجد. معیار پیشنهادی آمادگی ۱۲ از ۱۴ و دست‌کم یک پاسخ درست در هر فصل است؛ این یک معیار آموزشی است و اعتبارسنجی روان‌سنجی نشده است. وضعیت هر فصل را جداگانه ثبت کن.
+
+## فصل ۱
+
+```quiz
+id: "ch7-exam-01"
+type: "numeric"
+answer: 0.5
+tol: 0.000001
+prompt: "اگر $\\varepsilon$ فاصلهٔ عدد $1$ تا عدد قابل نمایش بعدی باشد، نسبت $u / \\varepsilon$ در گردکردن به نزدیک‌ترین چقدر است؟"
+explain: "واحد گردکردن نصف اپسیلون ماشین است، یعنی $u = \\varepsilon / 2$ و بنابراین $u / \\varepsilon = 0.5$."
+```
+
+```quiz
+id: "ch7-exam-02"
+type: "tf"
+answer: true
+prompt: "برای $x$ کوچک، بازنویسی $\\sqrt{1+x} - 1$ به شکل $x / (\\sqrt{1+x} + 1)$ می‌تواند حذف کاهشی را کاهش دهد."
+explain: "با ضرب در مزدوج، تفریق دو عدد بسیار نزدیک به $1$ به جمع دو عدد مثبت تبدیل می‌شود."
+```
+
+## فصل ۲
+
+```quiz
+id: "ch7-exam-03"
+type: "numeric"
+answer: 0.1
+tol: 0.000001
+prompt: "اگر در یک دستگاه خطی وارون‌پذیر، عدد شرط $\\kappa = 1000$ و باقیماندهٔ نسبی برابر $10^{-4}$ باشد، کران نسبی خطای جواب چقدر است؟"
+explain: "کران خطای نسبی از حاصل‌ضرب عدد شرط در باقیماندهٔ نسبی به دست می‌آید: $1000 \\times 10^{-4} = 0.1$."
+```
+
+```quiz
+id: "ch7-exam-04"
+type: "tf"
+answer: false
+prompt: "یک الگوریتم پایدار الزاماً هر مسئلهٔ بدشرط را با خطای پیشرو کوچک حل می‌کند."
+explain: "پایداری ویژگی الگوریتم است و بدشرطی ویژگی ذاتی مسئله؛ حتی یک الگوریتم پایدار پسرو در مسئلهٔ بدشرط می‌تواند خطای پیشرو بزرگ داشته باشد."
+```
+
+## فصل ۳
+
+```quiz
+id: "ch7-exam-05"
+type: "numeric"
+answer: 88
+tol: 0.000001
+prompt: "یک ماتریس سه‌قطری کامل به اندازهٔ $n = 30$ چند درایهٔ غیرصفر دارد؟"
+explain: "روی قطر اصلی $n$ درایه و روی دو قطر فرعی مجموعاً $2(n-1)$ درایه داریم؛ پس $3n - 2 = 88$."
+```
+
+```quiz
+id: "ch7-exam-06"
+type: "tf"
+answer: false
+prompt: "روش گرادیان مزدوج استاندارد (CG) برای هر ماتریس متقارن نامعین مناسب است."
+explain: "گرادیان مزدوج استاندارد برای ماتریس‌های متقارن مثبت معین (SPD) طراحی شده است و در ماتریس نامعین ممکن است دچار شکست یا واگرایی شود."
+```
+
+## فصل ۴
+
+```quiz
+id: "ch7-exam-07"
+type: "numeric"
+answer: 0.03125
+tol: 0.000001
+prompt: "اگر بازهٔ اولیهٔ نصف‌کردن به طول $1$ باشد و چهار بار آن را نصف کنیم، کران خطای نقطهٔ میانی جدید چقدر است؟"
+explain: "پس از $4$ بار نصف‌کردن، طول بازه $2^{-4}$ و کران خطای نقطهٔ میانی نصف آن یعنی $2^{-5} = 0.03125$ است."
+```
+
+```quiz
+id: "ch7-exam-08"
+type: "numeric"
+answer: 0.75
+tol: 0.000001
+prompt: "در روش نیوتن عادی برای ریشهٔ چهارگانهٔ $(x - r)^4 = 0$، نسبت مجانبی خطای بعدی به خطای قبلی چقدر است؟"
+explain: "برای ریشه با مرتبهٔ تکرار $m = 4$، همگرایی خطی با ضریب $1 - 1/m = 1 - 1/4 = 0.75$ است."
+```
+
+## فصل ۵
+
+```quiz
+id: "ch7-exam-09"
+type: "numeric"
+answer: 7
+tol: 0.000001
+prompt: "قاعدهٔ انتگرال‌گیری گاوس–لژاندر چهارگرهی تا چه درجه‌ای برای همهٔ چندجمله‌ای‌ها دقیق است؟"
+explain: "قاعدهٔ $m$-گرهی گاوس–لژاندر تا درجهٔ $2m - 1$ دقیق است؛ برای $m = 4$ داریم $2(4) - 1 = 7$."
+```
+
+```quiz
+id: "ch7-exam-10"
+type: "tf"
+answer: false
+prompt: "بیشینهٔ خطا روی یک شبکهٔ محدود از نقاط، همیشه کران تضمینی خطای پیوسته روی کل بازه است."
+explain: "تابع ممکن است میان نقاط نمونه نوسان یا خطای بسیار بزرگ‌تری نسبت به مقادیر روی شبکه داشته باشد."
+```
+
+## فصل ۶
+
+```quiz
+id: "ch7-exam-11"
+type: "numeric"
+answer: 0.2
+tol: 0.000001
+prompt: "برای معادلهٔ آزمون $y' = \\lambda y$ با $\\lambda = -10$، کران بالای باز اندازهٔ گام $h$ برای افت در اویلر صریح چقدر است؟"
+explain: "شرط $|1 + h\\lambda| < 1$ برای $\\lambda = -10$ می‌دهد $h < 2 / 10 = 0.2$."
+```
+
+```quiz
+id: "ch7-exam-12"
+type: "tf"
+answer: false
+prompt: "تلرانس محلی تنظیم‌شده در یک حل‌کنندهٔ تطبیقی ODE همیشه کران تضمینی خطای کلی است."
+explain: "تلرانس محلی تنها خطای تک‌گام را کنترل می‌کند؛ انباشت خطا در طول زمان و حساسیت مسئله به آن جداگانه عمل می‌کنند."
+```
+
+## فصل ۷
+
+```quiz
+id: "ch7-exam-13"
+type: "numeric"
+answer: 1200
+tol: 0.000001
+prompt: "برای بردار لاجیت $z = (600, -600)$ و کلاس هدف دوم، مقدار تقریبی زیان آنتروپی متقاطع پایدار چقدر است؟"
+explain: "با شیفت $m = 600$ داریم $\\ell = 1200 + \\log(1 + e^{-1200}) \\approx 1200$."
+```
+
+```quiz
+id: "ch7-exam-14"
+type: "numeric"
+answer: 4
+tol: 0.000001
+prompt: "اگر گرادیان مقیاس‌شده برابر $64$ و ضریب مقیاس زیان $S = 16$ باشد، مقدار گرادیان اصلی چقدر است؟"
+explain: "با تقسیم گرادیان مقیاس‌شده بر $S$ به دست می‌آید $64 / 16 = 4$."
+```
+
+## نقشهٔ جامع دورهٔ محاسبات عددی
+
+:::stage
+نقشهٔ جامع دورهٔ محاسبات عددی: از ممیز شناور تا پایداری یادگیری ماشین
+
+```conceptmap
+nodes:
+- id: ch1
+  label: 'فصل ۱: ممیز شناور و خطا'
+- id: ch2
+  label: 'فصل ۲: شرط‌پذیری و پایداری'
+- id: ch3
+  label: 'فصل ۳: دستگاه‌های خطی و تنک'
+- id: ch4
+  label: 'فصل ۴: ریشه‌یابی غیرخطی'
+- id: ch5
+  label: 'فصل ۵: درون‌یابی و انتگرال‌گیری'
+- id: ch6
+  label: 'فصل ۶: معادلات دیفرانسیل (ODE)'
+- id: ch7
+  label: 'فصل ۷: آزمایشگاه پایداری ML'
+edges:
+- - ch1
+  - ch2
+- - ch2
+  - ch3
+- - ch2
+  - ch4
+- - ch1
+  - ch5
+- - ch4
+  - ch6
+- - ch5
+  - ch6
+- - ch1
+  - ch7
+- - ch2
+  - ch7
+- - ch5
+  - ch7
+```
+
+- فصل ۱: ممیز شناور و خطا → فصل ۲: شرط‌پذیری و پایداری: واحد گردکردن u و انتشار خطا
+- فصل ۲: شرط‌پذیری و پایداری → فصل ۳: دستگاه‌های خطی و تنک: عدد شرط κ و تجزیه‌های پایدار
+- فصل ۲: شرط‌پذیری و پایداری → فصل ۴: ریشه‌یابی غیرخطی: حساسیت ریشه و معیار توقف
+- فصل ۱: ممیز شناور و خطا → فصل ۵: درون‌یابی و انتگرال‌گیری: توازن خطای قطع و گردکردن
+- فصل ۴: ریشه‌یابی غیرخطی → فصل ۶: معادلات دیفرانسیل (ODE): حل گام‌های ضمنی با نیوتن
+- فصل ۵: درون‌یابی و انتگرال‌گیری → فصل ۶: معادلات دیفرانسیل (ODE): تقریب انتگرالی در روش‌های RK
+- فصل ۱: ممیز شناور و خطا → فصل ۷: آزمایشگاه پایداری ML: FP16/BF16، سرریز و LogSumExp
+- فصل ۲: شرط‌پذیری و پایداری → فصل ۷: آزمایشگاه پایداری ML: مقیاس‌بندی ویژگی و شرط‌پذیری هسین
+- فصل ۵: درون‌یابی و انتگرال‌گیری → فصل ۷: آزمایشگاه پایداری ML: تفاضل مرکزی و آزمون گرادیان
+:::
+
+## پس از آزمون
+
+برای هر سؤال نادرست، درس متناظر در `assessments/FINAL.md` را مرور کن. یک مثال با دادهٔ متفاوت حل کن، دلیل خطایت را بنویس و پس از مرور دوباره خودت را بسنج. آمادگی برای دورهٔ بهینه‌سازی افزون بر این آزمون، به تسلط بر جبر خطی و حسابان نیز وابسته است.
+
+@@@ en
+title: "Cumulative numerical methods assessment"
+summary: "Fourteen independent items, two per chapter."
+objectives: ["Identify gaps in seven chapters","Analyze error and select methods","Plan targeted remediation"]
+@@@
+## Instructions
+
+Solve every item without checking the answers first. Each item is worth one point and tests core ideas across the course, including :term[conditioning]{id=conditioning}, :term[algorithm stability]{id=algorithm-stability}, :term[quadrature error]{id=quadrature-error}, :term[absolute stability]{id=absolute-stability}, and :term[gradient checking]{id=gradient-check}. The recommended readiness benchmark is 12 out of 14 with at least one correct item per chapter; this is an instructional guideline rather than a psychometrically validated cutoff. Record your chapter-level scores separately.
+
+## Chapter 1
+
+```quiz
+id: "ch7-exam-01"
+prompt: "If $\\varepsilon$ is the gap from $1$ to the next representable floating-point number, what is the ratio $u / \\varepsilon$ under round-to-nearest?"
+explain: "Unit roundoff is half of machine epsilon, so $u = \\varepsilon / 2$ and $u / \\varepsilon = 0.5$."
+```
+
+```quiz
+id: "ch7-exam-02"
+prompt: "For small $x$, rewriting $\\sqrt{1+x} - 1$ as $x / (\\sqrt{1+x} + 1)$ can reduce catastrophic cancellation."
+explain: "Multiplying by the conjugate replaces subtraction of two nearly equal numbers with addition of two positive terms."
+```
+
+## Chapter 2
+
+```quiz
+id: "ch7-exam-03"
+prompt: "If an invertible linear system has condition number $\\kappa = 1000$ and relative residual $10^{-4}$, what is the relative solution error bound?"
+explain: "Multiplying the condition number by the relative residual gives $1000 \\times 10^{-4} = 0.1$."
+```
+
+```quiz
+id: "ch7-exam-04"
+prompt: "A stable algorithm necessarily solves every ill-conditioned problem with small forward error."
+explain: "Stability is a property of the algorithm while ill-conditioning is intrinsic to the problem; even a backward-stable algorithm can incur large forward error when $\\kappa$ is huge."
+```
+
+## Chapter 3
+
+```quiz
+id: "ch7-exam-05"
+prompt: "How many nonzero entries does a full tridiagonal matrix of size $n = 30$ contain?"
+explain: "There are $n$ entries on the main diagonal and $2(n-1)$ on the two off-diagonals, totaling $3n - 2 = 88$."
+```
+
+```quiz
+id: "ch7-exam-06"
+prompt: "Standard conjugate gradients (CG) is appropriate for every symmetric indefinite matrix."
+explain: "Standard CG requires a symmetric positive definite (SPD) matrix; on indefinite matrices it can break down or diverge."
+```
+
+## Chapter 4
+
+```quiz
+id: "ch7-exam-07"
+prompt: "Starting from a bracket of width $1$, what is the midpoint error bound after four bisection halvings?"
+explain: "After $4$ halvings the bracket width is $2^{-4}$, and the midpoint error bound is half of that: $2^{-5} = 0.03125$."
+```
+
+```quiz
+id: "ch7-exam-08"
+prompt: "For ordinary Newton's method on a multiplicity-$4$ root $(x - r)^4 = 0$, what is the asymptotic ratio of successive errors?"
+explain: "For a root of multiplicity $m = 4$, Newton converges linearly with asymptotic factor $1 - 1/m = 1 - 1/4 = 0.75$."
+```
+
+## Chapter 5
+
+```quiz
+id: "ch7-exam-09"
+prompt: "Through what polynomial degree is four-node Gauss–Legendre quadrature guaranteed to be exact?"
+explain: "An $m$-node Gauss–Legendre rule is exact through degree $2m - 1$; for $m = 4$, that gives $2(4) - 1 = 7$."
+```
+
+```quiz
+id: "ch7-exam-10"
+prompt: "The maximum error measured on a finite grid of points is always a certified bound on the continuous error."
+explain: "The function can oscillate or peak between grid points, producing larger errors than those observed on the sample grid."
+```
+
+## Chapter 6
+
+```quiz
+id: "ch7-exam-11"
+prompt: "For the linear test equation $y' = \\lambda y$ with $\\lambda = -10$, what is the open upper bound on step size $h$ for explicit Euler decay?"
+explain: "Requiring $|1 + h\\lambda| < 1$ for $\\lambda = -10$ yields $h < 2 / 10 = 0.2$."
+```
+
+```quiz
+id: "ch7-exam-12"
+prompt: "The local tolerance of an adaptive ODE solver is a certified bound on the global error."
+explain: "Local tolerance controls one-step error only; global error also depends on error accumulation and problem sensitivity over time."
+```
+
+## Chapter 7
+
+```quiz
+id: "ch7-exam-13"
+prompt: "For logits $z = (600, -600)$ with target class $2$, what is the approximate stable cross-entropy loss?"
+explain: "Shifting by $m = 600$ gives $\\ell = 1200 + \\log(1 + e^{-1200}) \\approx 1200$."
+```
+
+```quiz
+id: "ch7-exam-14"
+prompt: "If a scaled gradient equals $64$ under a loss scale of $S = 16$, what is the unscaled gradient?"
+explain: "Dividing the scaled gradient by $S$ gives $64 / 16 = 4$."
+```
+
+## Course-wide concept map
+
+:::stage
+Numerical Methods synthesis: from floating point to ML stability
+
+```conceptmap
+nodes:
+- id: ch1
+  label: 'Ch 1: Floating Point & Error'
+- id: ch2
+  label: 'Ch 2: Conditioning & Stability'
+- id: ch3
+  label: 'Ch 3: Linear & Sparse Systems'
+- id: ch4
+  label: 'Ch 4: Nonlinear Root Finding'
+- id: ch5
+  label: 'Ch 5: Interpolation & Quadrature'
+- id: ch6
+  label: 'Ch 6: Differential Equations (ODE)'
+- id: ch7
+  label: 'Ch 7: ML Stability Lab'
+edges:
+- - ch1
+  - ch2
+- - ch2
+  - ch3
+- - ch2
+  - ch4
+- - ch1
+  - ch5
+- - ch4
+  - ch6
+- - ch5
+  - ch6
+- - ch1
+  - ch7
+- - ch2
+  - ch7
+- - ch5
+  - ch7
+```
+
+- Ch 1: Floating Point & Error → Ch 2: Conditioning & Stability: Unit roundoff u & error propagation
+- Ch 2: Conditioning & Stability → Ch 3: Linear & Sparse Systems: Condition number κ & stable factorizations
+- Ch 2: Conditioning & Stability → Ch 4: Nonlinear Root Finding: Root sensitivity & stopping criteria
+- Ch 1: Floating Point & Error → Ch 5: Interpolation & Quadrature: Truncation vs roundoff balance
+- Ch 4: Nonlinear Root Finding → Ch 6: Differential Equations (ODE): Newton solves for implicit steps
+- Ch 5: Interpolation & Quadrature → Ch 6: Differential Equations (ODE): Quadrature viewpoint of RK methods
+- Ch 1: Floating Point & Error → Ch 7: ML Stability Lab: FP16/BF16, overflow & LogSumExp
+- Ch 2: Conditioning & Stability → Ch 7: ML Stability Lab: Feature scaling & Hessian conditioning
+- Ch 5: Interpolation & Quadrature → Ch 7: ML Stability Lab: Central differences & gradient checks
+:::
+
+## After the exam
+
+For each incorrect item, revisit the mapped lesson in `assessments/FINAL.md`. Solve a fresh example with different numbers, write down why your first answer missed, and reassess after remediation. Readiness for optimization also depends on solid linear algebra and calculus foundations.
+
