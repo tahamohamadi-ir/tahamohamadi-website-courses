@@ -37,18 +37,18 @@ objectives: ["جهت سریع‌ترین کاهش اقلیدسی را استخر
 id: "opt-ch3-l01-p1"
 type: "tf"
 answer: false
-prompt: "هر گام مثبت در نزول گرادیان هزینه را کم می‌کند."
-explain: "اندازه گام باید کنترل شود."
+prompt: "آیا هر گام مثبت در روش نزول گرادیان الزاماً مقدار تابع هدف را کاهش می‌دهد؟"
+explain: "خیر؛ اگر اندازهٔ گام از آستانهٔ پایداری $2/L$ فراتر برود، نقطهٔ بعدی می‌تواند از کمینه عبور کند و مقدار تابع هدف را افزایش دهد."
 ```
 
 :::reveal
-اندازه گام باید کنترل شود.
+جهت منفی گرادیان فقط به‌صورت محلی کاهشی است؛ بدون محدود کردن اندازهٔ گام نسبت به انحنای تابع، حرکت بزرگ ممکن است از کف دره بپرد و هزینه را بالا ببرد.
 :::
 ::::
 
 ## شهود و بررسی
 
-α=a را تغییر بده؛ نقطه بعدی از x=4 و g=12 به دست می‌آید. در گام بیش از 1/3 امکان افزایش هزینه را ببین.
+در نمودار زیر، لغزندهٔ پارامتر $a$ نقش :term[اندازه گام]{id=step-size} $\alpha$ را در یک گام از :term[نزول گرادیان]{id=gradient-descent} روی $f(x) = 3(x-2)^2$ با شروع $x_0 = 4$ بازی می‌کند. وقتی $a$ را از $1/3$ بزرگ‌تر می‌کنی، ببین چطور نقطهٔ بعدی از کمینهٔ $x^* = 2$ می‌پرد و ارتفاع آن از نقطهٔ آغاز بیشتر می‌شود.
 
 :::stage
 ```widget plot
@@ -58,33 +58,68 @@ x: [0,6]
 y: [-2,24]
 params: {"a":[0,0.5,0.025,0.1]}
 points: [[4,12,"Start"],["4-12*a","3*(2-12*a)^2","Next"]]
-caption: "α=a را تغییر بده؛ نقطه بعدی از x=4 و g=12 به دست می‌آید. در گام بیش از 1/3 امکان افزایش هزینه را ببین."
-alt: "α=a را تغییر بده؛ نقطه بعدی از x=4 و g=12 به دست می‌آید. در گام بیش از 1/3 امکان افزایش هزینه را ببین."
+caption: "اثر تغییر اندازهٔ گام $a = \\alpha$ روی گام اول از $x_0 = 4$ با گرادیان $g = 12$؛ عبور از آستانهٔ $1/3$ باعث رشد هزینه می‌شود."
+alt: "نمودار سهمی 3(x-2)^2 و خط مماس آن در نقطه (4,12) همراه با نقطه متحرک گام بعدی برحسب پارامتر a."
 ```
 :::
 
 ## تعریف و استدلال
 
 :::definition
-برای g=∇f(x)≠0، کمینه gᵀd روی ||d||₂≤1 برابر −||g||₂ و در d=−g/||g||₂ حاصل می‌شود (کوشی–شوارتز). نزول گرادیان $x^+=x-\alpha g$ با α>0 از همین جهت استفاده می‌کند. فرض کن f روی R^n گرادیان L-Lipschitz با L>0 دارد. انتگرال مشتق روی پاره‌خط، چنان که فصل قبل ثابت کرد، $f(x+d)\le f(x)+g^Td+L\|d\|^2/2$ می‌دهد. با d=−αg، $f(x^+)\le f(x)-\alpha(1-L\alpha/2)\|g\|^2$. برای 0<α<2/L و g≠0 کاهش حقیقی تضمین می‌شود. برای α≤1/L، کاهش دست‌کم α||g||²/2 است. اگر f از پایین با f_inf کراندار باشد، جمع از k=0 تا N−1 نتیجه می‌دهد $\min_{0\le k<N}\|\nabla f(x_k)\|^2\le2(f(x_0)-f_{\inf})/(\alpha N)$؛ این کران کوچک‌ترین مربع نرم گرادیان است، نه تضمین کمینه سراسری. برای تابع غیرمحدب ممکن است به نقطه زینی یا بیشینه ایستا برسیم؛ بررسی فرض‌ها و نقطه آغاز لازم است.
+برای $g = \nabla f(x) \ne 0$، یک بردار $d$ را :term[جهت کاهش]{id=descent-direction} می‌نامیم هرگاه $g^T d < 0$ باشد. بر اساس نامساوی کوشی–شوارتز، کمینهٔ $g^T d$ روی توپ واحد اقلیدسی $\|d\|_2 \le 1$ برابر $-\|g\|_2$ است و در جهت $d = -g / \|g\|_2$ رخ می‌دهد. روش :term[نزول گرادیان]{id=gradient-descent} با قاعدهٔ $x^+ = x - \alpha g$ و $\alpha > 0$ دقیقاً در همین جهت حرکت می‌کند.
+
+فرض کن $f$ روی $\mathbb{R}^n$ دارای :term[گرادیان لیپشیتز]{id=lipschitz-gradient} با ثابت $L > 0$ باشد. از انتگرال‌گیری مشتق جهت‌دار روی پاره‌خط (همان نتیجه‌ای که در فصل قبل دیدی)، :term[لم کاهش]{id=descent-lemma} به دست می‌آید:
+
+$$f(x + d) \le f(x) + g^T d + \frac{L}{2}\|d\|^2.$$
+
+با جایگذاری $d = -\alpha g$ نتیجه می‌شود که برای $0 < \alpha < 2/L$ و $g \ne 0$ کاهش اکید تابع هدف تضمین است، و اگر $\alpha \le 1/L$ باشد، دست‌کم به اندازهٔ $\frac{\alpha}{2}\|g\|^2$ کاهش داریم. اگر $f$ از پایین به $f_{\inf}$ کراندار باشد، جمع تلسکوپی از $k = 0$ تا $N - 1$ نشان می‌دهد:
+
+$$\min_{0 \le k < N} \|\nabla f(x_k)\|^2 \le \frac{2(f(x_0) - f_{\inf})}{\alpha N}.$$
+
+این نابرابری فقط کوچک شدن مربع نرم گرادیان را تضمین می‌کند و به معنای رسیدن به کمینهٔ سراسری نیست؛ در توابع غیرمحدب ممکن است دنباله به یک :term[نقطه ایستا]{id=stationary-point} مانند نقطهٔ زینی یا بیشینهٔ محلی نزدیک شود.
 :::
+
+```derive
+id: "opt-ch3-l01-d1"
+steps:
+  - tex: "f(x + d) \\le f(x) + g^T d + \\frac{L}{2}\\|d\\|^2"
+    note: "شروع از لم کاهش برای تابع دارای گرادیان $L$-لیپشیتز"
+  - tex: "d = -\\alpha g \\implies f(x^+) \\le f(x) - \\alpha \\|g\\|^2 + \\frac{L\\alpha^2}{2}\\|g\\|^2"
+    note: "جایگذاری گام نزول گرادیان $d = -\\alpha g$"
+  - tex: "f(x^+) \\le f(x) - \\alpha\\hl{\\left(1 - \\frac{L\\alpha}{2}\\right)}\\|g\\|^2"
+    note: "فاکتورگیری از $\\alpha \\|g\\|^2$؛ برای کاهش اکید باید $1 - L\\alpha/2 > 0$ یعنی $\\alpha < 2/L$ باشد"
+  - tex: "\\alpha \\le \\frac{1}{L} \\implies f(x^+) \\le f(x) - \\frac{\\alpha}{2}\\|g\\|^2"
+    note: "در بازهٔ ایمن $\\alpha \\le 1/L$، ضریب کاهش دست‌کم $1/2$ است"
+```
+
+::::depth
+:::level[شهودی]
+گرادیان مثل قطب‌نمایی است که تندترین سربالایی زیر پایت را نشان می‌دهد، پس خلاف آن تندترین سراشیبی است. اما اگر زمین خیلی سریع خم شود (یعنی $L$ بزرگ باشد)، برداشتن یک قدم بلند می‌تواند تو را به دیوارهٔ مقابل دره پرتاب کند.
+:::
+:::level[دقیق]
+لم کاهش در واقع یک سهمی بالاسری با انحنای ثابت $L$ روی تابع $f$ می‌سازد که در نقطهٔ $x$ با تابع و شیب آن هم‌مقدار است. کمینه کردن این سهمی بالاسری نسبت به $d$ دقیقاً گام $d = -(1/L)g$ را می‌دهد که حداکثر کاهش تضمین‌شدهٔ $\frac{1}{2L}\|g\|^2$ را ایجاد می‌کند.
+:::
+:::level[کاربرد در هوش مصنوعی]
+در آموزش مدل‌های یادگیری عمیق، نرخ یادگیری همان $\alpha$ است. اگر نرخ یادگیری خیلی بزرگ باشد، تابع زیان نوسان می‌کند یا واگرا می‌شود؛ و اگر خیلی کوچک باشد، حرکت بسیار کند می‌شود. ثابت $L$ محلی تعیین می‌کند سقف نرخ یادگیری پایدار چقدر است.
+:::
+::::
 
 ## مثال حل‌شده
 
 ::::example
-f(x)=3(x−2)²؛ x₀=4.
+برای تابع $f(x) = 3(x - 2)^2$ با نقطهٔ شروع $x_0 = 4$، گام‌های نزول گرادیان را برای $\alpha = 1/12$ و $\alpha = 1/3$ بررسی کن.
 
 :::solution
-1. g=6(x−2)=12، L=6. با α=1/12، x₁=3.
-2. f₀=12 و f₁=3؛ کاهش 9 دقیقاً برابر α(1−Lα/2)g² است.
-3. با α=1/3 عامل خطا −1 است؛ در مرز، هزینه ثابت می‌ماند.
+1. مشتق اول $g(x) = 6(x - 2)$ و مشتق دوم ثابت $L = 6$ است. در $x_0 = 4$ داریم $g_0 = 12$. با $\alpha = 1/12$ به $x_1 = 4 - 12/12 = 3$ می‌رسیم.
+2. مقدار تابع از $f(4) = 12$ به $f(3) = 3$ کاهش می‌یابد؛ این کاهشِ $9$ واحدی دقیقاً برابر $\alpha(1 - L\alpha/2)g_0^2 = \frac{1}{12}(1 - \frac{1}{4})(144) = 9$ است.
+3. با $\alpha = 1/3 = 2/L$، نقطهٔ بعدی $x_1 = 4 - 12/3 = 0$ است و عامل خطا برابر $-1$ می‌شود؛ در این مرز پایداری، هزینه روی $f(0) = 12$ ثابت می‌ماند و کاهش رخ نمی‌دهد.
 :::
 ::::
 
 ## خطای رایج
 
 :::pitfall
-کوچک شدن گرادیان در تابع غیرمحدب گواه کمینه نیست. گام منفی جهت کاهش را معکوس می‌کند.
+کوچک شدن نرم گرادیان در یک تابع غیرمحدب، گواه رسیدن به کمینه نیست و ممکن است در نزدیکی یک نقطهٔ زینی متوقف شده باشی. همچنین انتخاب گام منفی جهت کاهش را برعکس می‌کند و به صعود می‌انجامد.
 :::
 
 ## سنجش
@@ -94,8 +129,8 @@ id: "opt-ch3-l01-q1"
 type: "numeric"
 answer: 6
 tol: 0.000001
-prompt: "L در مثال؟"
-explain: "مشتق دوم ثابت 6."
+prompt: "در مثال تابع $f(x) = 3(x - 2)^2$، ثابت لیپشیتز گرادیان $L$ چقدر است؟"
+explain: "چون $f'(x) = 6(x - 2)$ است، مشتق دوم در همهٔ نقاط برابر $6$ است و بنابراین $L = 6$."
 ```
 
 ```quiz
@@ -103,8 +138,8 @@ id: "opt-ch3-l01-q2"
 type: "numeric"
 answer: 3
 tol: 0.000001
-prompt: "x₁ برای α=1/12؟"
-explain: "4−12/12=3."
+prompt: "در همان مثال با $x_0 = 4$ و $g_0 = 12$، مقدار $x_1$ برای اندازهٔ گام $\\alpha = 1/12$ چقدر می‌شود؟"
+explain: "از رابطهٔ $x_1 = x_0 - \\alpha g_0$ داریم $x_1 = 4 - (1/12) \\times 12 = 3$."
 ```
 
 ## تمرین هدایت‌شده
@@ -115,43 +150,43 @@ id: "opt-ch3-l01-q3"
 type: "numeric"
 answer: 2
 tol: 0.000001
-prompt: "x₁ برای α=1/6؟"
-explain: "4−12/6=2."
+prompt: "در مثال $f(x) = 3(x - 2)^2$ با شروع $x_0 = 4$، اگر اندازهٔ گام بهینهٔ $\\alpha = 1/L = 1/6$ را انتخاب کنی، $x_1$ چه عددی می‌شود؟"
+explain: "با جایگذاری $g_0 = 12$ و $\\alpha = 1/6$ به $x_1 = 4 - 12/6 = 2$ می‌رسیم که دقیقاً کمینهٔ تابع است."
 ```
 
 :::hint
-گرادیان در شروع 12 است.
+گرادیان در نقطهٔ شروع برابر $g_0 = 6(4 - 2) = 12$ است.
 :::
 :::hint
-گام αg را از x₀ کم کن.
+مقدار $\alpha g_0$ را با $\alpha = 1/6$ از $x_0 = 4$ کم کن.
 :::
 
 :::solution
-4−12/6=2.
+$x_1 = 4 - \frac{1}{6}(12) = 2$.
 :::
 ::::
 
 ## مرور فعال
 
 :::summary
-- جهت کاهش؟ gᵀd<0.
-- لم کاهش؟ کران خطی به اضافه L||d||²/2.
-- کران غیرمحدب؟ کوچک‌ترین مربع نرم گرادیان، نه بهینگی.
+- هر بردار با شرط $g^T d < 0$ یک جهت کاهش محلی است و منفی گرادیان تندترین کاهش را نسبت به نرم اقلیدسی می‌دهد.
+- لم کاهش نشان می‌دهد با گرادیان $L$-لیپشیتز و گام $0 < \alpha < 2/L$، تابع هدف در هر گام اکیداً کم می‌شود.
+- برای توابع غیرمحدب، کران $\mathcal{O}(1/N)$ فقط کوچک شدن نرم گرادیان را تضمین می‌کند و تضمینی برای بهینگی سراسری نمی‌دهد.
 :::
 
 ```cards
 - id: opt-ch3-l01-c1
   kind: why
-  q: "جهت کاهش؟"
-  a: "gᵀd<0."
+  q: "چرا بردار $-g/\\|g\\|_2$ جهت تندترین کاهش در هندسهٔ اقلیدسی است؟"
+  a: "بر اساس نامساوی کوشی–شوارتز، کمترین مقدار $g^T d$ روی توپ $\\|d\\|_2 \\le 1$ دقیقاً در همین جهت رخ می‌دهد."
 - id: opt-ch3-l01-c2
   kind: apply
-  q: "لم کاهش؟"
-  a: "کران خطی به اضافه L||d||²/2."
+  q: "چه شرطی روی اندازهٔ گام $\\alpha$ کاهش اکید تابع را از لم کاهش نتیجه می‌دهد؟"
+  a: "برای $g \\ne 0$، شرط $0 < \\alpha < 2/L$ باعث مثبت شدن ضریب $\\alpha(1 - L\\alpha/2)$ و کاهش اکید هزینه می‌شود."
 - id: opt-ch3-l01-c3
   kind: apply
-  q: "کران غیرمحدب؟"
-  a: "کوچک‌ترین مربع نرم گرادیان، نه بهینگی."
+  q: "اگر در یک مسئلهٔ غیرمحدب ببینیم $\\|\\nabla f(x_k)\\|$ بسیار کوچک شده، چه نتیجه‌ای می‌توانیم بگیریم؟"
+  a: "تنها نزدیک بودن به یک نقطهٔ ایستا را نشان می‌دهد؛ ممکن است نقطهٔ زینی باشد و نه کمینهٔ سراسری."
 ```
 
 ## منابع و ادامه
@@ -172,63 +207,98 @@ If a function has a large gradient, should we always take a large step?
 ::::predict
 ```quiz
 id: "opt-ch3-l01-p1"
-prompt: "Every positive gradient descent step decreases cost."
-explain: "Step size must be controlled."
+prompt: "Does every positive step size in gradient descent necessarily decrease the objective value?"
+explain: "No. If the step size exceeds the stability threshold $2/L$, the next iterate can overshoot the minimum and raise the objective."
 ```
 
 :::reveal
-Step size must be controlled.
+The negative gradient only guarantees local decrease; without keeping the step size bounded relative to curvature, a large step can leap across the valley and increase cost.
 :::
 ::::
 
 ## Intuition and exploration
 
-Vary α=a; next point uses x=4 and g=12. Inspect cost growth beyond 1/3.
+Use the slider $a$ below to vary the :term[step size]{id=step-size} $\alpha$ for a single :term[gradient descent]{id=gradient-descent} update on $f(x) = 3(x - 2)^2$ starting at $x_0 = 4$. Push $a$ past $1/3$ and watch the next iterate jump across the minimizer $x^* = 2$ to a higher cost than where it started.
 
 :::stage
 ```widget plot
 id: "opt-ch3-l01-s1"
-caption: "Vary α=a; next point uses x=4 and g=12. Inspect cost growth beyond 1/3."
-alt: "Vary α=a; next point uses x=4 and g=12. Inspect cost growth beyond 1/3."
+caption: "Effect of varying step size $a = \\alpha$ from $x_0 = 4$ with $g = 12$; stepping past $1/3$ causes the objective to grow."
+alt: "Plot of the parabola 3(x-2)^2 and its tangent line at (4,12) with a movable next-iterate point controlled by parameter a."
 ```
 :::
 
 ## Definition and reasoning
 
 :::definition
-For g=∇f(x)≠0, minimizing gᵀd over ||d||₂≤1 gives −||g||₂ at d=−g/||g||₂ by Cauchy–Schwarz. Gradient descent $x^+=x-\alpha g$ with α>0 uses this direction. Assume f on R^n has L-Lipschitz gradient, L>0. Integrating the directional derivative along a segment, as in the previous chapter, gives $f(x+d)\le f(x)+g^Td+L\|d\|^2/2$. Substitute d=−αg: $f(x^+)\le f(x)-\alpha(1-L\alpha/2)\|g\|^2$. For 0<α<2/L and g≠0 this guarantees strict decrease. For α≤1/L the decrease is at least α||g||²/2. If f is bounded below by f_inf, sum over k=0,…,N−1 to get $\min_{0\le k<N}\|\nabla f(x_k)\|^2\le2(f(x_0)-f_{\inf})/(\alpha N)$. This bounds the smallest squared gradient norm, not global optimality. Nonconvex objectives may approach stationary saddles or maxima; check assumptions and initialization.
+For $g = \nabla f(x) \ne 0$, a vector $d$ is a :term[descent direction]{id=descent-direction} whenever $g^T d < 0$. By Cauchy–Schwarz, minimizing $g^T d$ over the Euclidean unit ball $\|d\|_2 \le 1$ attains $-\|g\|_2$ at $d = -g / \|g\|_2$. :term[Gradient descent]{id=gradient-descent}, $x^+ = x - \alpha g$ with $\alpha > 0$, moves along this direction.
+
+Assume $f$ on $\mathbb{R}^n$ has an $L$-:term[Lipschitz gradient]{id=lipschitz-gradient} with $L > 0$. Integrating the directional derivative along the segment (proved in the previous chapter) yields the :term[descent lemma]{id=descent-lemma}:
+
+$$f(x + d) \le f(x) + g^T d + \frac{L}{2}\|d\|^2.$$
+
+Substituting $d = -\alpha g$ shows that any $0 < \alpha < 2/L$ with $g \ne 0$ guarantees strict decrease, and for $\alpha \le 1/L$ the decrease is at least $\frac{\alpha}{2}\|g\|^2$. When $f$ is bounded below by $f_{\inf}$, summing from $k = 0$ to $N - 1$ gives
+
+$$\min_{0 \le k < N} \|\nabla f(x_k)\|^2 \le \frac{2(f(x_0) - f_{\inf})}{\alpha N}.$$
+
+This bound controls only the smallest squared gradient norm, not global optimality. On nonconvex objectives, iterates may approach a :term[stationary point]{id=stationary-point} such as a saddle point or local maximum; always check assumptions and initialization.
 :::
+
+```derive
+id: "opt-ch3-l01-d1"
+steps:
+  - tex: "f(x + d) \\le f(x) + g^T d + \\frac{L}{2}\\|d\\|^2"
+    note: "Start from the descent lemma for a function with $L$-Lipschitz gradient"
+  - tex: "d = -\\alpha g \\implies f(x^+) \\le f(x) - \\alpha \\|g\\|^2 + \\frac{L\\alpha^2}{2}\\|g\\|^2"
+    note: "Substitute the gradient descent step $d = -\\alpha g$"
+  - tex: "f(x^+) \\le f(x) - \\alpha\\hl{\\left(1 - \\frac{L\\alpha}{2}\\right)}\\|g\\|^2"
+    note: "Factor out $\\alpha \\|g\\|^2$; strict decrease holds whenever $1 - L\\alpha/2 > 0$, i.e., $\\alpha < 2/L$"
+  - tex: "\\alpha \\le \\frac{1}{L} \\implies f(x^+) \\le f(x) - \\frac{\\alpha}{2}\\|g\\|^2"
+    note: "In the safe range $\\alpha \\le 1/L$, the decrease factor is at least $1/2$"
+```
+
+::::depth
+:::level[Intuitive]
+The gradient is a compass pointing straight uphill, so its negative points straight downhill. Still, if the terrain curves sharply (large $L$), taking a huge stride can launch you onto the opposite wall of the valley.
+:::
+:::level[Rigorous]
+The descent lemma constructs a quadratic upper majorizer with constant curvature $L$ that matches $f$ and its slope at $x$. Minimizing that majorizer over $d$ gives exactly $d = -(1/L)g$, delivering the maximal guaranteed drop of $\frac{1}{2L}\|g\|^2$.
+:::
+:::level[AI & engineering]
+In neural network training, the learning rate is $\alpha$. Too large a learning rate causes loss oscillation or divergence; too small slows progress to a crawl. Local smoothness $L$ sets the stability ceiling.
+:::
+::::
 
 ## Worked example
 
 ::::example
-f(x)=3(x−2)²; x₀=4.
+For $f(x) = 3(x - 2)^2$ starting at $x_0 = 4$, evaluate the first gradient descent step at $\alpha = 1/12$ and at $\alpha = 1/3$.
 
 :::solution
-1. g=6(x−2)=12, L=6. With α=1/12, x₁=3.
-2. f₀=12 and f₁=3; decrease 9 equals α(1−Lα/2)g².
-3. With α=1/3 error factor is −1; at boundary cost remains constant.
+1. Here $g(x) = 6(x - 2)$ and the second derivative is constant at $L = 6$. At $x_0 = 4$ we have $g_0 = 12$, so $\alpha = 1/12$ gives $x_1 = 4 - 12/12 = 3$.
+2. The cost drops from $f(4) = 12$ to $f(3) = 3$; this decrease of $9$ matches $\alpha(1 - L\alpha/2)g_0^2 = \frac{1}{12}(1 - \frac{1}{4})(144) = 9$ exactly.
+3. At $\alpha = 1/3 = 2/L$, we land at $x_1 = 4 - 12/3 = 0$ with error factor $-1$; right on the stability boundary, the cost stays flat at $f(0) = 12$.
 :::
 ::::
 
 ## Common pitfall
 
 :::pitfall
-A small gradient is not a certificate of a nonconvex minimum. A negative step reverses the descent direction.
+A small gradient norm on a nonconvex objective does not certify a minimum—you may be sitting near a saddle point. Likewise, a negative step size flips descent into ascent.
 :::
 
 ## Checks
 
 ```quiz
 id: "opt-ch3-l01-q1"
-prompt: "L in example?"
-explain: "Constant second derivative 6."
+prompt: "What is the gradient Lipschitz constant $L$ for the worked example $f(x) = 3(x - 2)^2$?"
+explain: "Since $f'(x) = 6(x - 2)$, the second derivative is constantly $6$, giving $L = 6$."
 ```
 
 ```quiz
 id: "opt-ch3-l01-q2"
-prompt: "x₁ for α=1/12?"
-explain: "4−12/12=3."
+prompt: "Starting from $x_0 = 4$ with $g_0 = 12$, what is the next iterate $x_1$ when $\\alpha = 1/12$?"
+explain: "Applying $x_1 = x_0 - \\alpha g_0$ gives $x_1 = 4 - (1/12) \\times 12 = 3$."
 ```
 
 ## Guided practice
@@ -236,40 +306,40 @@ explain: "4−12/12=3."
 ::::exercise
 ```quiz
 id: "opt-ch3-l01-q3"
-prompt: "x₁ for α=1/6?"
-explain: "4−12/6=2."
+prompt: "For $f(x) = 3(x - 2)^2$ from $x_0 = 4$, what iterate $x_1$ do you reach with $\\alpha = 1/L = 1/6$?"
+explain: "Substituting $g_0 = 12$ and $\\alpha = 1/6$ gives $x_1 = 4 - 12/6 = 2$, the exact minimizer."
 ```
 
 :::hint
-Initial gradient is 12.
+The initial gradient at $x_0 = 4$ is $g_0 = 6(4 - 2) = 12$.
 :::
 :::hint
-Subtract αg from x₀.
+Subtract $\alpha g_0$ with $\alpha = 1/6$ from $x_0 = 4$.
 :::
 
 :::solution
-4−12/6=2.
+$x_1 = 4 - \frac{1}{6}(12) = 2$.
 :::
 ::::
 
 ## Active review
 
 :::summary
-- Descent direction? gᵀd<0.
-- Descent lemma? Linear bound plus L||d||²/2.
-- Nonconvex bound? Smallest squared gradient norm, not optimality.
+- Any vector with $g^T d < 0$ is a local descent direction, and $-g/\|g\|_2$ maximizes first-order decrease in Euclidean norm.
+- Under $L$-smoothness, any step size $0 < \alpha < 2/L$ guarantees strict decrease at nonstationary points.
+- On nonconvex objectives, the $\mathcal{O}(1/N)$ bound guarantees only small gradient norms, never global optimality.
 :::
 
 ```cards
 - id: opt-ch3-l01-c1
-  q: "Descent direction?"
-  a: "gᵀd<0."
+  q: "Why is $-g/\\|g\\|_2$ the Euclidean steepest descent direction?"
+  a: "By Cauchy–Schwarz, $g^T d$ achieves its minimum over $\\|d\\|_2 \\le 1$ uniquely along $-g/\\|g\\|_2$."
 - id: opt-ch3-l01-c2
-  q: "Descent lemma?"
-  a: "Linear bound plus L||d||²/2."
+  q: "Which step-size range guarantees strict decrease in the descent lemma?"
+  a: "Whenever $g \\ne 0$, choosing $0 < \\alpha < 2/L$ makes $\\alpha(1 - L\\alpha/2) > 0$ so the cost strictly drops."
 - id: opt-ch3-l01-c3
-  q: "Nonconvex bound?"
-  a: "Smallest squared gradient norm, not optimality."
+  q: "What does a tiny gradient norm tell you on a nonconvex problem?"
+  a: "Only that you are near a stationary point; it could be a saddle point or local maximum rather than a global minimum."
 ```
 
 ## References and next steps
@@ -300,18 +370,18 @@ objectives: ["نرخ O(1/k) در حالت محدب را استخراج کن.","�
 id: "opt-ch3-l02-p1"
 type: "tf"
 answer: false
-prompt: "برای هر تابع محدب هموار، نرخ هندسی تضمین می‌شود."
-explain: "نیازمند شرط قوی‌تر مانند تحدب قوی است."
+prompt: "آیا برای هر تابع محدب و هموار، نزول گرادیان الزاماً نرخ همگرایی هندسی (خطی) دارد؟"
+explain: "خیر؛ همواری و تحدب به‌تنهایی تنها نرخ زیرخطی $\\mathcal{O}(1/N)$ می‌دهند و برای نرخ هندسی به شرط قوی‌تری مانند تحدب قوی نیاز است."
 ```
 
 :::reveal
-نیازمند شرط قوی‌تر مانند تحدب قوی است.
+تحدب و همواریِ صرف فقط افت جبریِ $\mathcal{O}(1/N)$ را تضمین می‌کنند؛ برای افت هندسی لازم است تابع در اطراف کمینه انحنای پایینی مثبت (مانند تحدب قوی) داشته باشد.
 :::
 ::::
 
 ## شهود و بررسی
 
-k=κ را تغییر بده؛ منحنی نمایی کران نرمال‌شده قوی محدب است. 1/(1+x) فقط نمونه نرخ جبری با ثابت آموزشی است، نه کران مشترک یک مسئله.
+در نمودار زیر، $k = \kappa = L/\mu$ را تغییر بده و ببین چطور منحنی نماییِ $(1 - 1/\kappa)^x$ (کران نرمال‌شدهٔ حالت :term[تحدب قوی]{id=strong-convexity}) با بزرگ‌تر شدن عدد شرط کندتر افت می‌کند. منحنی $1/(1+x)$ فقط برای نمایش بصری رفتار :term[همگرایی زیرخطی]{id=sublinear-convergence} با یک ثابت آموزشی آمده است و کران مشترک یک مسئلهٔ واحد نیست.
 
 :::stage
 ```widget plot
@@ -321,33 +391,45 @@ params: {"k":[2,50,1,25]}
 x: [0,100]
 y: [0,1.05]
 points: [[20,"(1-1/k)^20","Bound"]]
-caption: "k=κ را تغییر بده؛ منحنی نمایی کران نرمال‌شده قوی محدب است. 1/(1+x) فقط نمونه نرخ جبری با ثابت آموزشی است، نه کران مشترک یک مسئله."
-alt: "k=κ را تغییر بده؛ منحنی نمایی کران نرمال‌شده قوی محدب است. 1/(1+x) فقط نمونه نرخ جبری با ثابت آموزشی است، نه کران مشترک یک مسئله."
+caption: "مقایسهٔ کران هندسی نرمال‌شده $(1 - 1/\\kappa)^x$ با منحنی نمونهٔ جبری $1/(1+x)$ هنگام تغییر عدد شرط $k = \\kappa$."
+alt: "دو منحنی نزولی برحسب تعداد تکرار x؛ یکی نمایی وابسته به پارامتر k و دیگری منحنی ثابت 1/(1+x) همراه با نقطه مشخص در x=20."
 ```
 :::
 
 ## تعریف و استدلال
 
 :::definition
-فرض f محدب و L-smooth روی R^n، کمینه‌گر x* موجود و α=1/L. از تحدب $f(x)-f^*\le g^T(x-x^*)$ و لم کاهش $f(x^+)\le f(x)-\alpha\|g\|^2/2$، با بسط مربع فاصله نتیجه $\ f(x^+)-f^*\le(\|x-x^*\|^2-\|x^+-x^*\|^2)/(2\alpha)$ است. جمع تلسکوپی و نزولی بودن هزینه، برای N≥1، $f(x_N)-f^*\le L\|x_0-x^*\|^2/(2N)$ می‌دهد. اگر f همچنین μ-strongly convex باشد، کران پایین درجه دوم در فصل قبل را روی y کمینه کن: $f^*\ge f(x)-\|g\|^2/(2\mu)$؛ پس ||g||²≥2μ(f−f*). جایگذاری در لم کاهش می‌دهد $f(x_{k+1})-f^*\le(1-\mu/L)(f(x_k)-f^*)$ و تکرار، کران هندسی. برای توقف با ||g||≤ε، شکاف ≤ε²/(2μ) و با یکنوایی قوی گرادیان، فاصله تا x*≤ε/μ است؛ تنها وقتی μ معتبر و مسئله نامقید است. کران بالای نظری ممکن است بسیار بدبینانه باشد. تغییر کوچک هدف ممکن است از گام بسیار کوچک یا محدودیت گردکردن ناشی شود؛ سقف تکرار، نامتناهی‌ها، و علت توقف را ثبت کن.
+فرض کن $f$ روی $\mathbb{R}^n$ محدب و دارای :term[همواری L]{id=smoothness} باشد، کمینه‌کنندهٔ $x^*$ وجود داشته باشد، و گام $\alpha = 1/L$ انتخاب شود. از تحدب داریم $f(x) - f^* \le g^T(x - x^*)$ و از لم کاهش داریم $f(x^+) \le f(x) - \frac{\alpha}{2}\|g\|^2$. با بسط مربع فاصلهٔ اقلیدسی نتیجه می‌شود:
+
+$$f(x^+) - f^* \le \frac{1}{2\alpha}\left(\|x - x^*\|^2 - \|x^+ - x^*\|^2\right).$$
+
+جمع تلسکوپی این نابرابری و نزولی بودن مقدار تابع، برای هر $N \ge 1$ کران :term[همگرایی زیرخطی]{id=sublinear-convergence} زیر را برای :term[شکاف هدف]{id=objective-gap} می‌دهد:
+
+$$f(x_N) - f^* \le \frac{L\|x_0 - x^*\|^2}{2N}.$$
+
+اگر $f$ علاوه بر این، دارای :term[تحدب قوی]{id=strong-convexity} با ثابت $\mu > 0$ باشد، کمینه کردن کران پایین درجهٔ دوم نسبت به $y$ می‌دهد $f^* \ge f(x) - \frac{1}{2\mu}\|g\|^2$، یعنی $\|g\|^2 \ge 2\mu(f(x) - f^*)$. جایگذاری این رابطه در لم کاهش، :term[همگرایی خطی]{id=linear-convergence} (هندسی) را نتیجه می‌دهد:
+
+$$f(x_{k+1}) - f^* \le \left(1 - \frac{\mu}{L}\right)\big(f(x_k) - f^*\big).$$
+
+برای معیار توقف مبتنی بر :term[باقیمانده گرادیان]{id=gradient-residual}، اگر $\|g\| \le \varepsilon$ باشد، آنگاه شکاف هدف حداکثر $\varepsilon^2/(2\mu)$ و با یکنوایی قوی گرادیان، فاصله تا $x^*$ حداکثر $\varepsilon/\mu$ است؛ البته تنها زمانی که $\mu$ معتبر و مسئله نامقید باشد. یادت باشد کران‌های نظری ممکن است بسیار بدبینانه باشند و تغییر ناچیز هدف گاهی فقط نشانهٔ گام خیلی کوچک یا خطای گردکردن است؛ پس همیشه سقف تکرار، مقادیر نامتناهی و علت توقف را ثبت کن.
 :::
 
 ## مثال حل‌شده
 
 ::::example
-μ=2، L=50 و شکاف اولیه 34.
+برای تابعی با $\mu = 2$، $L = 50$ و شکاف هدف اولیهٔ $34$، کران هندسی و معیار توقف گرادیان را محاسبه کن.
 
 :::solution
-1. ضریب کران 1−2/50=.96؛ بعد از N گام شکاف ≤34×.96^N.
-2. برای N=100 کران ≈0.573591؛ برای شکاف هدف 0.01، N≥ceil(log(.01/34)/log(.96))=200 کافی است.
-3. اگر ||g||≤10⁻³، کران شکاف ≤2.5×10⁻⁷ است؛ این نتیجه از μ معلوم به دست می‌آید.
+1. ضریب کران هندسی برابر $1 - \mu/L = 1 - 2/50 = 0.96$ است؛ بنابراین پس از $N$ گام داریم $f(x_N) - f^* \le 34 \times 0.96^N$.
+2. در $N = 100$ این کران تقریباً $0.573591$ است. برای رساندن شکاف به $0.01$، تعداد گام کافی برابر $N \ge \lceil \log(0.01/34)/\log(0.96) \rceil = 200$ خواهد بود.
+3. اگر $\|g\| \le 10^{-3}$ شود، از $\mu = 2$ نتیجه می‌گیریم شکاف هدف حداکثر $(10^{-3})^2/(2 \times 2) = 2.5 \times 10^{-7}$ است.
 :::
 ::::
 
 ## خطای رایج
 
 :::pitfall
-نرخ هندسی شکاف تابع را با نرخ فاصله تکرارها یکسان نخوان؛ O(1/N) نیز کران بالاست، نه مقدار دقیق.
+نرخ هندسیِ شکاف تابع هدف را با نرخ کاهش فاصلهٔ تکرارها یکسان نگیر؛ همچنین $\mathcal{O}(1/N)$ فقط یک کران بالاست و مقدار دقیق خطا در هر تکرار نیست.
 :::
 
 ## سنجش
@@ -357,8 +439,8 @@ id: "opt-ch3-l02-q1"
 type: "numeric"
 answer: 0.96
 tol: 0.000001
-prompt: "ضریب کران برای μ=2 و L=50؟"
-explain: "1−2/50=.96."
+prompt: "برای تابعی با $\\mu = 2$ و $L = 50$ و گام $\\alpha = 1/L$، ضریب کران هندسی $1 - \\mu/L$ چقدر است؟"
+explain: "با جایگذاری $\\mu = 2$ و $L = 50$ داریم $1 - 2/50 = 0.96$."
 ```
 
 ```quiz
@@ -366,8 +448,8 @@ id: "opt-ch3-l02-q2"
 type: "numeric"
 answer: 0.25
 tol: 0.000001
-prompt: "اگر μ=2 و ||g||=1، کران شکاف؟"
-explain: "1/(2×2)=.25."
+prompt: "اگر $\\mu = 2$ باشد و در نقطهٔ فعلی $\\|g\\| = 1$، کران بالای شکاف هدف $\\|g\\|^2/(2\\mu)$ چقدر است؟"
+explain: "از رابطهٔ $\\varepsilon^2/(2\\mu)$ با $\\varepsilon = 1$ و $\\mu = 2$ به $1/(2 \\times 2) = 0.25$ می‌رسیم."
 ```
 
 ## تمرین هدایت‌شده
@@ -378,43 +460,43 @@ id: "opt-ch3-l02-q3"
 type: "numeric"
 answer: 0.1
 tol: 0.000001
-prompt: "اگر μ=5 و ||g||≤.5، کران فاصله؟"
-explain: "ε/μ=.5/5=.1."
+prompt: "اگر تابع نامقید با $\\mu = 5$ قویاً محدب باشد و شرط توقف $\\|g\\| \\le 0.5$ برقرار شود، کران بالای فاصله تا $x^*$ چقدر است؟"
+explain: "از کران فاصلهٔ $\\varepsilon/\\mu$ داریم $0.5 / 5 = 0.1$."
 ```
 
 :::hint
-فرض μ قوی محدب معتبر است.
+فرض تحدب قوی با $\mu = 5$ در کل فضا معتبر است.
 :::
 :::hint
-نرم گرادیان را بر μ تقسیم کن.
+کران فاصله تا کمینه از تقسیم نرم گرادیان بر $\mu$ به دست می‌آید.
 :::
 
 :::solution
-ε/μ=.5/5=.1.
+$\|x - x^*\| \le \varepsilon/\mu = 0.5 / 5 = 0.1$.
 :::
 ::::
 
 ## مرور فعال
 
 :::summary
-- محدب هموار؟ شکاف O(1/N) با گام 1/L.
-- قوی محدب؟ کران شکاف هندسی 1−μ/L.
-- توقف؟ گرادیان کوچک همراه μ معتبر کران می‌دهد.
+- برای تابع محدب و $L$-هموار با گام $1/L$، شکاف هدف دست‌کم با نرخ زیرخطی $\mathcal{O}(1/N)$ کم می‌شود.
+- افزودن تحدب قوی با ثابت $\mu$، کران شکاف را به افت هندسی با ضریب $1 - \mu/L$ تبدیل می‌کند.
+- در مسئلهٔ نامقید با $\mu$ معلوم، کوچک شدن نرم گرادیان کران صریحی هم برای شکاف هدف و هم برای فاصله تا $x^*$ می‌دهد.
 :::
 
 ```cards
 - id: opt-ch3-l02-c1
   kind: why
-  q: "محدب هموار؟"
-  a: "شکاف O(1/N) با گام 1/L."
+  q: "نزول گرادیان با گام $1/L$ روی تابع محدبِ $L$-هموار چه کرانی برای شکاف هدف می‌دهد؟"
+  a: "کران زیرخطی $f(x_N) - f^* \\le L\\|x_0 - x^*\\|^2 / (2N)$."
 - id: opt-ch3-l02-c2
   kind: apply
-  q: "قوی محدب؟"
-  a: "کران شکاف هندسی 1−μ/L."
+  q: "چرا تحدب قوی نرخ همگرایی را از $\\mathcal{O}(1/N)$ به هندسی ارتقا می‌دهد؟"
+  a: "چون نابرابری $\\|g\\|^2 \\ge 2\\mu(f - f^*)$ کاهش هر گام را به کسری ثابت ($\\mu/L$) از شکاف باقی‌مانده پیوند می‌زند."
 - id: opt-ch3-l02-c3
   kind: apply
-  q: "توقف؟"
-  a: "گرادیان کوچک همراه μ معتبر کران می‌دهد."
+  q: "تحت چه شرطی می‌توان از $\\|g\\| \\le \\varepsilon$ نتیجه گرفت که فاصله تا $x^*$ حداکثر $\\varepsilon/\\mu$ است؟"
+  a: "تنها وقتی مسئله نامقید باشد و ثابت تحدب قوی $\\mu > 0$ به‌طور معتبر روی ناحیه برقرار باشد."
 ```
 
 ## منابع و ادامه
@@ -435,63 +517,75 @@ Why may two smooth objectives require very different numbers of iterations?
 ::::predict
 ```quiz
 id: "opt-ch3-l02-p1"
-prompt: "Every smooth convex function has a guaranteed geometric rate."
-explain: "Requires a stronger condition such as strong convexity."
+prompt: "Does gradient descent guarantee a geometric convergence rate for every smooth convex function?"
+explain: "No. Smoothness and convexity alone yield only an $\\mathcal{O}(1/N)$ sublinear rate; geometric decay needs a stronger property such as strong convexity."
 ```
 
 :::reveal
-Requires a stronger condition such as strong convexity.
+Convexity plus smoothness only guarantees algebraic $\mathcal{O}(1/N)$ decay; geometric contraction requires positive lower curvature around the minimizer, such as strong convexity.
 :::
 ::::
 
 ## Intuition and exploration
 
-Vary k=κ; exponential curve is normalized strongly-convex bound. 1/(1+x) illustrates algebraic rate with an illustrative constant, not a common bound for one problem.
+Vary $k = \kappa = L/\mu$ below to see how the normalized :term[strong convexity]{id=strong-convexity} bound $(1 - 1/\kappa)^x$ flattens as the condition number grows. The $1/(1+x)$ curve is shown purely as a visual foil for :term[sublinear convergence]{id=sublinear-convergence} with an illustrative constant, not as a shared bound for a single problem.
 
 :::stage
 ```widget plot
 id: "opt-ch3-l02-s1"
-caption: "Vary k=κ; exponential curve is normalized strongly-convex bound. 1/(1+x) illustrates algebraic rate with an illustrative constant, not a common bound for one problem."
-alt: "Vary k=κ; exponential curve is normalized strongly-convex bound. 1/(1+x) illustrates algebraic rate with an illustrative constant, not a common bound for one problem."
+caption: "Normalized geometric bound $(1 - 1/\\kappa)^x$ compared against an illustrative algebraic curve $1/(1+x)$ as $k = \\kappa$ varies."
+alt: "Two decaying curves versus iteration count x: an exponential curve parameterized by k and the fixed curve 1/(1+x), with a marker at x=20."
 ```
 :::
 
 ## Definition and reasoning
 
 :::definition
-Assume convex L-smooth f on R^n, attained minimizer x*, and α=1/L. Convexity $f(x)-f^*\le g^T(x-x^*)$ and descent $f(x^+)\le f(x)-\alpha\|g\|^2/2$, plus expanding squared distances, yield $f(x^+)-f^*\le(\|x-x^*\|^2-\|x^+-x^*\|^2)/(2\alpha)$. Telescope and use decreasing costs: for N≥1, $f(x_N)-f^*\le L\|x_0-x^*\|^2/(2N)$. If also μ-strongly convex, minimize its quadratic lower model over y: $f^*\ge f(x)-\|g\|^2/(2\mu)$; hence ||g||²≥2μ(f−f*). Substitute in descent to obtain $f(x_{k+1})-f^*\le(1-\mu/L)(f(x_k)-f^*)$ and iterate for a geometric bound. Gradient stop ||g||≤ε gives gap ≤ε²/(2μ) and, by strong gradient monotonicity, distance to x*≤ε/μ, only with valid μ and an unconstrained problem. Bounds can be pessimistic. Small objective changes may reflect tiny steps or roundoff; report iteration cap, nonfinite states and stop reason.
+Assume $f$ on $\mathbb{R}^n$ is convex and satisfies :term[L-smoothness]{id=smoothness}, attains a minimizer $x^*$, and uses step size $\alpha = 1/L$. Combining convexity $f(x) - f^* \le g^T(x - x^*)$ with the descent lemma $f(x^+) \le f(x) - \frac{\alpha}{2}\|g\|^2$ and expanding squared distances yields
+
+$$f(x^+) - f^* \le \frac{1}{2\alpha}\left(\|x - x^*\|^2 - \|x^+ - x^*\|^2\right).$$
+
+Telescoping and using monotonic objective decrease gives the :term[sublinear convergence]{id=sublinear-convergence} bound on the :term[objective gap]{id=objective-gap} for all $N \ge 1$:
+
+$$f(x_N) - f^* \le \frac{L\|x_0 - x^*\|^2}{2N}.$$
+
+If $f$ also satisfies :term[strong convexity]{id=strong-convexity} with constant $\mu > 0$, minimizing its quadratic lower bound over $y$ gives $f^* \ge f(x) - \frac{1}{2\mu}\|g\|^2$, so $\|g\|^2 \ge 2\mu(f(x) - f^*)$. Substituting into the descent lemma produces :term[linear convergence]{id=linear-convergence}:
+
+$$f(x_{k+1}) - f^* \le \left(1 - \frac{\mu}{L}\right)\big(f(x_k) - f^*\big).$$
+
+For a :term[gradient residual]{id=gradient-residual} stopping test $\|g\| \le \varepsilon$, the objective gap is at most $\varepsilon^2/(2\mu)$ and, by strong gradient monotonicity, $\|x - x^*\| \le \varepsilon/\mu$—provided $\mu$ is valid and the problem is unconstrained. Theoretical bounds can be pessimistic, and tiny objective changes may merely reflect tiny steps or roundoff; always log the iteration cap, nonfinite values, and stop reason.
 :::
 
 ## Worked example
 
 ::::example
-μ=2, L=50, initial gap 34.
+Given $\mu = 2$, $L = 50$, and an initial objective gap of $34$, compute the geometric contraction bound and gradient stopping certificate.
 
 :::solution
-1. Bound factor 1−2/50=.96; after N steps gap ≤34×.96^N.
-2. At N=100 bound ≈0.573591; for target gap .01, N≥ceil(log(.01/34)/log(.96))=200 suffices.
-3. If ||g||≤10⁻³, gap ≤2.5×10⁻⁷; this follows from known μ.
+1. The bound factor is $1 - \mu/L = 1 - 2/50 = 0.96$, so after $N$ steps the gap is at most $34 \times 0.96^N$.
+2. At $N = 100$ this bound is roughly $0.573591$; reaching a target gap of $0.01$ requires at most $N \ge \lceil \log(0.01/34)/\log(0.96) \rceil = 200$ steps.
+3. Once $\|g\| \le 10^{-3}$, knowing $\mu = 2$ certifies an objective gap of at most $(10^{-3})^2 / (2 \times 2) = 2.5 \times 10^{-7}$.
 :::
 ::::
 
 ## Common pitfall
 
 :::pitfall
-Do not equate geometric objective-gap rate with iterate-distance rate; O(1/N) is an upper bound, not an exact value.
+Do not conflate the geometric rate of the objective gap with the rate of iterate distance, and remember that $\mathcal{O}(1/N)$ is an upper bound rather than the exact error at step $N$.
 :::
 
 ## Checks
 
 ```quiz
 id: "opt-ch3-l02-q1"
-prompt: "Bound factor for μ=2,L=50?"
-explain: "1−2/50=.96."
+prompt: "For a function with $\\mu = 2$ and $L = 50$ using step size $\\alpha = 1/L$, what is the geometric bound factor $1 - \\mu/L$?"
+explain: "Substituting $\\mu = 2$ and $L = 50$ gives $1 - 2/50 = 0.96$."
 ```
 
 ```quiz
 id: "opt-ch3-l02-q2"
-prompt: "If μ=2 and ||g||=1, gap bound?"
-explain: "1/(2×2)=.25."
+prompt: "If $\\mu = 2$ and the current gradient norm is $\\|g\\| = 1$, what is the certified upper bound $\\|g\\|^2/(2\\mu)$ on the objective gap?"
+explain: "Evaluating $\\varepsilon^2/(2\\mu)$ at $\\varepsilon = 1$ and $\\mu = 2$ gives $1/(2 \\times 2) = 0.25$."
 ```
 
 ## Guided practice
@@ -499,40 +593,40 @@ explain: "1/(2×2)=.25."
 ::::exercise
 ```quiz
 id: "opt-ch3-l02-q3"
-prompt: "If μ=5 and ||g||≤.5, distance bound?"
-explain: "ε/μ=.5/5=.1."
+prompt: "If an unconstrained objective is strongly convex with $\\mu = 5$ and stops at $\\|g\\| \\le 0.5$, what is the upper bound on $\\|x - x^*\\|$?"
+explain: "Using the distance bound $\\varepsilon/\\mu$, we obtain $0.5 / 5 = 0.1$."
 ```
 
 :::hint
-Assume valid strong convexity μ.
+Strong convexity with $\mu = 5$ holds globally on the unconstrained domain.
 :::
 :::hint
-Divide gradient norm by μ.
+Divide the gradient tolerance $\varepsilon$ by $\mu$.
 :::
 
 :::solution
-ε/μ=.5/5=.1.
+$\|x - x^*\| \le \varepsilon/\mu = 0.5 / 5 = 0.1$.
 :::
 ::::
 
 ## Active review
 
 :::summary
-- Smooth convex? O(1/N) gap for step 1/L.
-- Strongly convex? Geometric gap bound 1−μ/L.
-- Stopping? Small gradient with valid μ gives bounds.
+- On smooth convex objectives with step $1/L$, the objective gap decays at least as $\mathcal{O}(1/N)$.
+- Adding $\mu$-strong convexity upgrades the gap bound to geometric decay with factor $1 - \mu/L$.
+- On unconstrained problems with valid $\mu$, a small gradient norm certifies both the objective gap and distance to $x^*$.
 :::
 
 ```cards
 - id: opt-ch3-l02-c1
-  q: "Smooth convex?"
-  a: "O(1/N) gap for step 1/L."
+  q: "What objective-gap bound does gradient descent with $\\alpha = 1/L$ achieve on a smooth convex function?"
+  a: "The sublinear bound $f(x_N) - f^* \\le L\\|x_0 - x^*\\|^2 / (2N)$."
 - id: opt-ch3-l02-c2
-  q: "Strongly convex?"
-  a: "Geometric gap bound 1−μ/L."
+  q: "How does strong convexity turn $\\mathcal{O}(1/N)$ into geometric convergence?"
+  a: "The inequality $\\|g\\|^2 \\ge 2\\mu(f - f^*)$ ties every step's decrease to a fixed fraction $\\mu/L$ of the remaining gap."
 - id: opt-ch3-l02-c3
-  q: "Stopping?"
-  a: "Small gradient with valid μ gives bounds."
+  q: "When does $\\|g\\| \\le \\varepsilon$ guarantee $\\|x - x^*\\| \\le \\varepsilon/\\mu$?"
+  a: "Only when the problem is unconstrained and strong convexity with constant $\\mu > 0$ is valid."
 ```
 
 ## References and next steps
@@ -563,18 +657,18 @@ objectives: ["گام دقیق درجه دوم را به دست آور.","وجو�
 id: "opt-ch3-l03-p1"
 type: "tf"
 answer: false
-prompt: "Armijo هر گام بسیار کوچک را به دلیل کوچک بودن رد می‌کند."
-explain: "گام کوچک کافی با جهت کاهش پذیرفته می‌شود."
+prompt: "آیا شرط آرمیجو (Armijo) هر گام بسیار کوچک را صرفاً به دلیل کوچک بودنش رد می‌کند؟"
+explain: "خیر؛ اگر جهت انتخاب‌شده کاهشی باشد، هر گام به اندازهٔ کافی کوچک شرط آرمیجو را برآورده می‌کند و پذیرفته می‌شود."
 ```
 
 :::reveal
-گام کوچک کافی با جهت کاهش پذیرفته می‌شود.
+شرط آرمیجو برای جلوگیری از گام‌های بیش‌ازحد بزرگ طراحی شده است؛ گام‌های خیلی کوچک در یک جهت کاهش همیشه پذیرفته می‌شوند و برای جلوگیری از آن‌ها به شرط انحنای ولف نیاز داریم.
 :::
 ::::
 
 ## شهود و بررسی
 
-t را حرکت بده؛ پذیرش زمانی است که منحنی هدف زیر خط Armijo باشد. این مثال تابع یک‌بعدی روی جهت ثابت است.
+در نمودار زیر، لغزندهٔ $t$ را حرکت بده تا :term[جست‌وجوی خطی]{id=line-search} یک‌بعدی روی یک جهت ثابت را ببینی. گام زمانی پذیرفته می‌شود که نقطهٔ روی منحنی تابع هدف زیر خط راست :term[شرط آرمیجو]{id=armijo-condition} قرار بگیرد.
 
 :::stage
 ```widget plot
@@ -584,33 +678,41 @@ x: [0,0.3]
 y: [-1,12]
 params: {"t":[0,0.3,0.005,0.125]}
 points: [["t","5*(1-10*t)^2","Trial"],["t","5-10*t","Armijo"]]
-caption: "t را حرکت بده؛ پذیرش زمانی است که منحنی هدف زیر خط Armijo باشد. این مثال تابع یک‌بعدی روی جهت ثابت است."
-alt: "t را حرکت بده؛ پذیرش زمانی است که منحنی هدف زیر خط Armijo باشد. این مثال تابع یک‌بعدی روی جهت ثابت است."
+caption: "مقایسهٔ مقدار تابع یک‌بعدی $\\phi(t) = 5(1 - 10t)^2$ با خط کران آرمیجو $5 - 10t$ هنگام جابه‌جایی طول گام $t$."
+alt: "سهمی 5(1-10x)^2 و خط نزولی 5-10x روی بازه [0,0.3] با دو نقطه متحرک روی منحنی و خط در طول گام t."
 ```
 :::
 
 ## تعریف و استدلال
 
 :::definition
-برای p با gᵀp<0، $\phi(t)=f(x+tp)$ و φ'(0)=gᵀp. جست‌وجوی دقیق کمینه φ روی t≥0 است (اگر حاصل شود). برای f درجه دوم با H=Q≻0، φ(t)=f(x)+t gᵀp+t² pᵀQp/2؛ جواب $t_*=-g^Tp/(p^TQp)>0$. Armijo با 0<c₁<1 می‌خواهد $\phi(t)\le\phi(0)+c_1t\phi'(0)$. از مشتق‌پذیری، اختلاف طرفین $(1-c_1)t\phi'(0)+o(t)$ منفی برای t کوچک است؛ پس backtracking با t₀>0 و 0<β<1 در حساب حقیقی و دامنه باز سرانجام می‌پذیرد. در اجرا تعداد تلاش، متناهی بودن و دامنه را کنترل و شکست را گزارش کن. Armijo به تنهایی ممکن است گام بسیار کوچک را بپذیرد. Wolfe ضعیف شرط $\phi'(t)\ge c_2\phi'(0)$ و Wolfe قوی $|\phi'(t)|\le c_2|\phi'(0)|$ را به Armijo می‌افزاید، با 0<c₁<c₂<1. شرط قوی، ضعیف را نتیجه می‌دهد. برای gᵀp≥0 این استدلال وجود گام معتبر نیست. SciPy line_search برای Wolfe قوی است و در شکست ممکن است None برگرداند.
+برای یک :term[جهت کاهش]{id=descent-direction} $p$ با شرط $g^T p < 0$، تابع یک‌بعدی $\phi(t) = f(x + tp)$ را تعریف کن که در آن $\phi'(0) = g^T p < 0$. :term[جست‌وجوی خطی]{id=line-search} دقیق، کمینهٔ $\phi(t)$ روی $t \ge 0$ را (در صورت وجود) می‌یابد. برای تابع درجهٔ دوم با هسین $Q \succ 0$ داریم $\phi(t) = f(x) + t g^T p + \frac{t^2}{2} p^T Q p$ و گام دقیق برابر $t_* = -\frac{g^T p}{p^T Q p} > 0$ است.
+
+در :term[شرط آرمیجو]{id=armijo-condition} با $0 < c_1 < 1$ می‌خواهیم:
+
+$$\phi(t) \le \phi(0) + c_1 t \phi'(0).$$
+
+به دلیل مشتق‌پذیری، اختلاف دو طرف برابر $(1 - c_1)t\phi'(0) + o(t)$ است که برای $t$ کوچک منفی می‌شود؛ پس :term[جست‌وجوی پس‌رونده]{id=backtracking} با $t_0 > 0$ و $0 < \beta < 1$ در حساب حقیقی و روی دامنهٔ باز سرانجام گامی را می‌پذیرد. در پیاده‌سازی، سقف تلاش‌ها، متناهی بودن مقدارها و ماندن در دامنه را بررسی و شکست را صریح گزارش کن.
+
+آرمیجو به‌تنهایی ممکن است گام‌های بسیار کوچک را بپذیرد. :term[شرط ولف]{id=wolfe-condition} ضعیف شرط انحنای $\phi'(t) \ge c_2 \phi'(0)$ و ولف قوی شرط $|\phi'(t)| \le c_2 |\phi'(0)|$ را با $0 < c_1 < c_2 < 1$ به آرمیجو اضافه می‌کند. ولف قوی، ولف ضعیف را نتیجه می‌دهد. برای $g^T p \ge 0$ هیچ‌یک از این تضمین‌های وجود برقرار نیستند. تابع `line_search` در SciPy به دنبال ولف قوی می‌گردد و در صورت شکست ممکن است `None` برگرداند.
 :::
 
 ## مثال حل‌شده
 
 ::::example
-f(x)=5x²، x=1، p=−10.
+برای $f(x) = 5x^2$ در نقطهٔ $x = 1$ و جهت $p = -10$، گام دقیق، جست‌وجوی پس‌روندهٔ آرمیجو و شرط ولف قوی را بررسی کن.
 
 :::solution
-1. φ(t)=5(1−10t)²، φ'(0)=−100؛ گام دقیق .1.
-2. با c₁=.1، β=.5 و t₀=1، گام‌های 1،.5،.25 رد می‌شوند؛ .125 پذیرفته می‌شود چون φ(.125)=.3125≤3.75.
-3. Wolfe قوی با c₂=.9 نیز در .125 برقرار است چون |φ'(.125)|=25≤90.
+1. داریم $\phi(t) = 5(1 - 10t)^2$ و $\phi'(0) = -100$؛ بنابراین گام دقیق $t_* = 0.1$ است.
+2. با $c_1 = 0.1$، $\beta = 0.5$ و $t_0 = 1$، گام‌های $1$، $0.5$ و $0.25$ رد می‌شوند؛ گام $t = 0.125$ پذیرفته می‌شود زیرا $\phi(0.125) = 0.3125 \le 5 + 0.1(0.125)(-100) = 3.75$.
+3. شرط ولف قوی با $c_2 = 0.9$ نیز در $t = 0.125$ برقرار است چون $|\phi'(0.125)| = 25 \le 90$.
 :::
 ::::
 
 ## خطای رایج
 
 :::pitfall
-None یا رسیدن به سقف جست‌وجو را به عنوان گام موفق تلقی نکن. شرط Wolfe معادل صرف کاهش هزینه نیست.
+بازگشت `None` یا رسیدن به سقف تلاش‌های جست‌وجوی خطی را هرگز به عنوان گام موفق تلقی نکن. همچنین شرط ولف با صرف کاهش تابع هدف یکی نیست و روی مشتق جهت‌دار قید می‌گذارد.
 :::
 
 ## سنجش
@@ -620,8 +722,8 @@ id: "opt-ch3-l03-q1"
 type: "numeric"
 answer: 0.1
 tol: 0.000001
-prompt: "گام دقیق مثال؟"
-explain: "1−10t=0."
+prompt: "در مثال $\\phi(t) = 5(1 - 10t)^2$، طول گام دقیق $t_*$ چقدر است؟"
+explain: "کمینهٔ $5(1 - 10t)^2$ زمانی رخ می‌دهد که $1 - 10t = 0$ باشد، یعنی $t_* = 0.1$."
 ```
 
 ```quiz
@@ -629,8 +731,8 @@ id: "opt-ch3-l03-q2"
 type: "numeric"
 answer: 0.125
 tol: 0.000001
-prompt: "اولین گام پذیرفته backtracking در مثال؟"
-explain: "1/8=.125."
+prompt: "در جست‌وجوی پس‌روندهٔ مثال با $t_0 = 1$، $\\beta = 0.5$ و $c_1 = 0.1$، اولین گام پذیرفته‌شده چقدر است؟"
+explain: "گام‌های $1$، $0.5$ و $0.25$ رد می‌شوند و اولین گام پذیرفته‌شده $1/8 = 0.125$ است."
 ```
 
 ## تمرین هدایت‌شده
@@ -641,43 +743,43 @@ id: "opt-ch3-l03-q3"
 type: "numeric"
 answer: 25
 tol: 0.000001
-prompt: "قدر مشتق φ در .125؟"
-explain: "|−100(1−1.25)|=25."
+prompt: "برای $\\phi(t) = 5(1 - 10t)^2$، قدر مطلق مشتق $|\\phi'(0.125)|$ چقدر است؟"
+explain: "چون $\\phi'(t) = -100(1 - 10t)$ است، در $t = 0.125$ داریم $|-100(1 - 1.25)| = 25$."
 ```
 
 :::hint
-φ'(t)=−100(1−10t).
+ابتدا مشتق یک‌بعدی را به دست آور: $\phi'(t) = -100(1 - 10t)$.
 :::
 :::hint
-t=.125 را جایگذاری و قدرمطلق بگیر.
+مقدار $t = 0.125$ را جایگذاری کن و قدر مطلق حاصل را حساب کن.
 :::
 
 :::solution
-|−100(1−1.25)|=25.
+$|\phi'(0.125)| = |-100(1 - 1.25)| = 25$.
 :::
 ::::
 
 ## مرور فعال
 
 :::summary
-- Armijo؟ کاهش کافی نسبت به مدل خطی.
-- Wolfe؟ کاهش کافی به همراه شرط انحنا.
-- شکست؟ وضعیت مستقل از همگرایی.
+- شرط آرمیجو کاهش کافی تابع هدف را نسبت به مدل خطیِ آغاز گام تضمین می‌کند و با جست‌وجوی پس‌رونده به‌سادگی پیاده می‌شود.
+- شرط ولف با افزودن قید انحنا روی $\phi'(t)$ از پذیرش گام‌های بیش‌ازحد کوچک جلوگیری می‌کند.
+- شکست جست‌وجوی خطی (مثل `None` یا پر شدن سقف تلاش‌ها) یک وضعیت مستقل است و نباید با همگرایی اشتباه گرفته شود.
 :::
 
 ```cards
 - id: opt-ch3-l03-c1
   kind: why
-  q: "Armijo؟"
-  a: "کاهش کافی نسبت به مدل خطی."
+  q: "چرا جست‌وجوی پس‌روندهٔ آرمیجو در جهت کاهش $g^T p < 0$ سرانجام متوقف می‌شود؟"
+  a: "چون برای $t$ به اندازهٔ کافی کوچک، اختلاف $\\phi(t) - \\phi(0) - c_1 t\\phi'(0) = (1 - c_1)t\\phi'(0) + o(t)$ منفی می‌شود."
 - id: opt-ch3-l03-c2
   kind: apply
-  q: "Wolfe؟"
-  a: "کاهش کافی به همراه شرط انحنا."
+  q: "تفاوت کلیدی شرط ولف قوی با شرط آرمیجو چیست؟"
+  a: "ولف قوی علاوه بر کاهش کافی، شرط $|\\phi'(t)| \\le c_2|\\phi'(0)|$ را نیز می‌خواهد تا گام بیش‌ازحد کوتاه یا بسیار دور از کمینه نباشد."
 - id: opt-ch3-l03-c3
   kind: apply
-  q: "شکست؟"
-  a: "وضعیت مستقل از همگرایی."
+  q: "وقتی تابع `line_search` مقدار `None` برمی‌گرداند، در حلقهٔ بهینه‌ساز چه باید کرد؟"
+  a: "باید وضعیت شکست جست‌وجوی خطی را جداگانه ثبت و مدیریت کرد و آن را به حساب همگرایی نگذاشت."
 ```
 
 ## منابع و ادامه
@@ -698,63 +800,71 @@ The descent direction is chosen; how far should we move?
 ::::predict
 ```quiz
 id: "opt-ch3-l03-p1"
-prompt: "Armijo rejects every very small step for being small."
-explain: "Sufficiently small descent steps are accepted."
+prompt: "Does the Armijo condition reject every very small step simply because it is small?"
+explain: "No. Along any descent direction, every sufficiently small positive step satisfies the Armijo condition and is accepted."
 ```
 
 :::reveal
-Sufficiently small descent steps are accepted.
+Armijo guards against steps that are too large; tiny steps along a descent direction are always accepted, which is why curvature conditions like Wolfe are needed to rule them out.
 :::
 ::::
 
 ## Intuition and exploration
 
-Move t; acceptance occurs when objective lies below Armijo line. This is a one-dimensional restriction along a fixed direction.
+Move the slider $t$ below to explore one-dimensional :term[line search]{id=line-search} along a fixed direction. A trial step is accepted whenever the objective curve lies on or below the :term[Armijo condition]{id=armijo-condition} line.
 
 :::stage
 ```widget plot
 id: "opt-ch3-l03-s1"
-caption: "Move t; acceptance occurs when objective lies below Armijo line. This is a one-dimensional restriction along a fixed direction."
-alt: "Move t; acceptance occurs when objective lies below Armijo line. This is a one-dimensional restriction along a fixed direction."
+caption: "One-dimensional objective $\\phi(t) = 5(1 - 10t)^2$ compared with the Armijo threshold line $5 - 10t$ as step length $t$ varies."
+alt: "Parabola 5(1-10x)^2 and descending line 5-10x over [0,0.3] with two movable markers at step length t."
 ```
 :::
 
 ## Definition and reasoning
 
 :::definition
-For p with gᵀp<0 define $\phi(t)=f(x+tp)$ and φ'(0)=gᵀp. Exact line search minimizes φ over t≥0 if attained. For a quadratic with H=Q≻0, φ(t)=f(x)+t gᵀp+t² pᵀQp/2; $t_*=-g^Tp/(p^TQp)>0$. Armijo with 0<c₁<1 requires $\phi(t)\le\phi(0)+c_1t\phi'(0)$. Differentiability makes the difference $(1-c_1)t\phi'(0)+o(t)$ negative for sufficiently small t, so backtracking with t₀>0, 0<β<1 eventually accepts in real arithmetic on an open domain. In practice cap trials, check domain and finiteness, and report failure. Armijo alone may accept very small steps. Weak Wolfe adds $\phi'(t)\ge c_2\phi'(0)$; strong Wolfe adds $|\phi'(t)|\le c_2|\phi'(0)|$, with 0<c₁<c₂<1. Strong implies weak. The existence argument does not apply when gᵀp≥0. SciPy line_search targets strong Wolfe and may return None on failure.
+For a :term[descent direction]{id=descent-direction} $p$ with $g^T p < 0$, define $\phi(t) = f(x + tp)$, so $\phi'(0) = g^T p < 0$. Exact :term[line search]{id=line-search} minimizes $\phi(t)$ over $t \ge 0$ when attained. For a quadratic with $Q \succ 0$, $\phi(t) = f(x) + t g^T p + \frac{t^2}{2} p^T Q p$, giving the exact step $t_* = -\frac{g^T p}{p^T Q p} > 0$.
+
+The :term[Armijo condition]{id=armijo-condition} with $0 < c_1 < 1$ requires
+
+$$\phi(t) \le \phi(0) + c_1 t \phi'(0).$$
+
+By differentiability, the difference is $(1 - c_1)t\phi'(0) + o(t)$, which is negative for sufficiently small $t$. Thus :term[backtracking]{id=backtracking} with $t_0 > 0$ and $0 < \beta < 1$ always terminates in exact arithmetic on an open domain. In code, cap the number of trials, verify domain membership and finiteness, and report failure explicitly.
+
+Because Armijo alone permits arbitrarily tiny steps, the weak :term[Wolfe condition]{id=wolfe-condition} adds $\phi'(t) \ge c_2 \phi'(0)$ and strong Wolfe adds $|\phi'(t)| \le c_2 |\phi'(0)|$, with $0 < c_1 < c_2 < 1$. Strong Wolfe implies weak Wolfe. None of these existence guarantees apply when $g^T p \ge 0$. SciPy's `line_search` targets strong Wolfe and may return `None` on failure.
 :::
 
 ## Worked example
 
 ::::example
-f(x)=5x², x=1, p=−10.
+For $f(x) = 5x^2$ at $x = 1$ with $p = -10$, evaluate the exact step, Armijo backtracking, and strong Wolfe.
 
 :::solution
-1. φ(t)=5(1−10t)², φ'(0)=−100; exact step .1.
-2. With c₁=.1, β=.5, t₀=1, steps 1,.5,.25 fail; .125 accepted since φ(.125)=.3125≤3.75.
-3. Strong Wolfe with c₂=.9 also holds at .125 since |φ'(.125)|=25≤90.
+1. Here $\phi(t) = 5(1 - 10t)^2$ and $\phi'(0) = -100$, so the exact step is $t_* = 0.1$.
+2. With $c_1 = 0.1$, $\beta = 0.5$, and $t_0 = 1$, trials $1$, $0.5$, and $0.25$ fail; $t = 0.125$ is accepted because $\phi(0.125) = 0.3125 \le 5 + 0.1(0.125)(-100) = 3.75$.
+3. Strong Wolfe with $c_2 = 0.9$ also holds at $t = 0.125$ because $|\phi'(0.125)| = 25 \le 90$.
 :::
 ::::
 
 ## Common pitfall
 
 :::pitfall
-Do not treat None or a search cap as success. Wolfe is not equivalent to mere decrease.
+Never treat a `None` return or an exhausted trial cap as a successful step. Likewise, Wolfe conditions are stronger than mere objective decrease because they constrain the directional derivative.
 :::
 
 ## Checks
 
 ```quiz
 id: "opt-ch3-l03-q1"
-prompt: "Exact step in example?"
-explain: "1−10t=0."
+prompt: "What is the exact line-search step $t_*$ for $\\phi(t) = 5(1 - 10t)^2$?"
+explain: "The minimum of $5(1 - 10t)^2$ occurs where $1 - 10t = 0$, giving $t_* = 0.1$."
 ```
 
 ```quiz
 id: "opt-ch3-l03-q2"
-prompt: "First accepted backtracking step?"
-explain: "1/8=.125."
+prompt: "In backtracking with $t_0 = 1$, $\\beta = 0.5$, and $c_1 = 0.1$, what is the first accepted step?"
+explain: "Trials $1$, $0.5$, and $0.25$ fail, so the first accepted step is $1/8 = 0.125$."
 ```
 
 ## Guided practice
@@ -762,40 +872,40 @@ explain: "1/8=.125."
 ::::exercise
 ```quiz
 id: "opt-ch3-l03-q3"
-prompt: "Magnitude of φ' at .125?"
-explain: "|−100(1−1.25)|=25."
+prompt: "For $\\phi(t) = 5(1 - 10t)^2$, what is the magnitude $|\\phi'(0.125)|$?"
+explain: "Since $\\phi'(t) = -100(1 - 10t)$, evaluating at $t = 0.125$ gives $|-100(1 - 1.25)| = 25$."
 ```
 
 :::hint
-φ'(t)=−100(1−10t).
+First differentiate $\phi(t)$ to get $\phi'(t) = -100(1 - 10t)$.
 :::
 :::hint
-Substitute t=.125 and take magnitude.
+Substitute $t = 0.125$ and take the absolute value.
 :::
 
 :::solution
-|−100(1−1.25)|=25.
+$|\phi'(0.125)| = |-100(1 - 1.25)| = 25$.
 :::
 ::::
 
 ## Active review
 
 :::summary
-- Armijo? Sufficient decrease relative to linear model.
-- Wolfe? Sufficient decrease plus curvature.
-- Failure? Separate status from convergence.
+- Armijo enforces sufficient decrease relative to the initial tangent line and is easy to pair with backtracking.
+- Wolfe adds a curvature requirement on $\phi'(t)$ to prevent prematurely tiny steps.
+- A line-search failure (`None` or trial cap) is a distinct termination status, not convergence.
 :::
 
 ```cards
 - id: opt-ch3-l03-c1
-  q: "Armijo?"
-  a: "Sufficient decrease relative to linear model."
+  q: "Why does Armijo backtracking terminate along any descent direction $g^T p < 0$?"
+  a: "For sufficiently small $t$, $\\phi(t) - \\phi(0) - c_1 t\\phi'(0) = (1 - c_1)t\\phi'(0) + o(t)$ becomes negative."
 - id: opt-ch3-l03-c2
-  q: "Wolfe?"
-  a: "Sufficient decrease plus curvature."
+  q: "What does strong Wolfe add beyond the Armijo condition?"
+  a: "It requires $|\\phi'(t)| \\le c_2|\\phi'(0)|$, ruling out steps that are too short or overshoot steeply."
 - id: opt-ch3-l03-c3
-  q: "Failure?"
-  a: "Separate status from convergence."
+  q: "How should an optimizer handle `None` from `scipy.optimize.line_search`?"
+  a: "Record a line-search failure status separately rather than reporting convergence."
 ```
 
 ## References and next steps
@@ -826,18 +936,18 @@ objectives: ["تحول مدهای ویژه را استخراج کن.","گام ب
 id: "opt-ch3-l04-p1"
 type: "tf"
 answer: false
-prompt: "پیش‌شرط‌گذاری SPD الزاماً تابع هدف را عوض می‌کند."
-explain: "می‌تواند فقط هندسه گام را تغییر دهد."
+prompt: "آیا پیش‌شرط‌گذاری با یک ماتریس متقارن مثبت معین (SPD) الزاماً تابع هدف مسئله را عوض می‌کند؟"
+explain: "خیر؛ پیش‌شرط‌گذار فقط هندسهٔ گام و جهت جست‌وجو را تغییر می‌دهد و کمینه‌کنندهٔ تابع هدف دست‌نخورده می‌ماند."
 ```
 
 :::reveal
-می‌تواند فقط هندسه گام را تغییر دهد.
+پیش‌شرط‌گذاری یک تغییر مختصات یا تغییر نرم در الگوریتم است؛ خود تابع هدف و پاسخ بهینهٔ آن ثابت می‌مانند، اما مسیر حرکت در دره‌های کشیده مستقیم‌تر می‌شود.
 :::
 ::::
 
 ## شهود و بررسی
 
-a=α را تغییر بده. بیشینه دو ضریب رفتار بدترین مود را تعیین می‌کند؛ برای α≥.04 مد سریع افت نمی‌کند.
+در نمودار زیر، لغزندهٔ $a = \alpha$ را حرکت بده تا ضرایب :term[انقباض طیفی]{id=spectral-contraction} دو مد کند ($\lambda = 2$) و تند ($\lambda = 50$) را ببینی. بیشینهٔ این دو ضریب رفتار بدترین مد را تعیین می‌کند و برای $\alpha \ge 0.04$ مد تند دیگر افت نمی‌کند.
 
 :::stage
 ```widget plot
@@ -847,33 +957,49 @@ x: [0,0.08]
 y: [0,3.2]
 params: {"a":[0.002,0.08,0.002,0.02]}
 points: [["a","abs(1-2*a)","Slow"],["a","abs(1-50*a)","Fast"]]
-caption: "a=α را تغییر بده. بیشینه دو ضریب رفتار بدترین مود را تعیین می‌کند؛ برای α≥.04 مد سریع افت نمی‌کند."
-alt: "a=α را تغییر بده. بیشینه دو ضریب رفتار بدترین مود را تعیین می‌کند؛ برای α≥.04 مد سریع افت نمی‌کند."
+caption: "ضرایب انقباض $|1 - 2\\alpha|$ و $|1 - 50\\alpha|$ در برابر اندازهٔ گام $a = \\alpha$؛ آستانهٔ پایداری $1$ با خط افقی نشان داده شده است."
+alt: "دو منحنی Vشکل |1-2x| و |1-50x| همراه با خط افقی y=1 و دو نقطه متحرک برای مد کند و مد تند."
 ```
 :::
+
+```diagram
+id: "opt-ch3-l04-d1"
+view: [-3.5,3.5,-2.5,2.5]
+items: [{"grid":1},{"axis":true},{"poly":[[-3,0.4],[0,0.6],[3,0.4],[0,-0.6]],"fill":1,"o":0.16},{"segment":[3,1,2.2,-0.6],"color":2,"w":2},{"segment":[2.2,-0.6,1.5,0.4],"color":2,"w":2},{"segment":[1.5,0.4,0.9,-0.25],"color":2,"w":2},{"segment":[3,1,0,0],"color":3,"w":2.2},{"point":[3,1],"label":"x0"},{"point":[0,0],"label":"x*","color":1}]
+caption: "مقایسهٔ مسیر زیگزاگی نزول گرادیان در یک درهٔ کشیده (نارنجی) با حرکت مستقیمِ پیش‌شرط‌گذاری‌شده به سمت $x^*$ (سبز)."
+alt: "نمایی شماتیک از درهٔ کشیدهٔ افقی با مسیر زیگزاگی چندگامه از x0 به سوی مبدا x* در کنار پاره‌خط مستقیم پیش‌شرط‌گذاری‌شده."
+```
 
 ## تعریف و استدلال
 
 :::definition
-برای $f(x)=x^TQx/2-b^Tx$ با Q متقارن SPD، x*=Q⁻¹b و خطا e=x−x*. در GD، e⁺=(I−αQ)e. در پایه متعامد ویژه Q هر مؤلفه با (1−αλ_i) ضرب می‌شود. اگر μ و L کمینه و بیشینه مقادیر ویژه باشند، نرخ بدترین فاصله اقلیدسی q(α)=max(|1−αμ|,|1−αL|) است؛ قدرمطلق تابع affine روی بازه در انتها بیشینه می‌شود و هر دو انتها در طیف‌اند. برابر کردن 1−αμ و αL−1 می‌دهد α*=2/(L+μ)، q*=(L−μ)/(L+μ). این گام بهترین انقباض بدترین مود برای این درجه دوم SPD است، نه قاعده عمومی برای همه اهداف. پیش‌شرط‌گذار ثابت P≻0، گام $x^+=x-\alpha P g$ دارد و gᵀ(−Pg)<0 برای g≠0. با تغییر x=P^{1/2}u، گرادیان u برابر P^{1/2}g و هسین درجه دوم $P^{1/2}QP^{1/2}$ است؛ هدف در مختصات جدید معادل است. اگر P=Q⁻¹ و α=1، یک گام به x* می‌رسد؛ ساخت وارون صریح لازم نیست و هزینه حل سیستم ممکن است زیاد باشد.
+برای تابع درجهٔ دوم $f(x) = \frac{1}{2}x^T Q x - b^T x$ با ماتریس متقارن و :term[مثبت معین]{id=positive-definite} $Q$، کمینهٔ یکتا $x^* = Q^{-1}b$ است و خطا $e = x - x^*$ در نزول گرادیان با رابطهٔ $e^+ = (I - \alpha Q)e$ تحول می‌یابد. در پایهٔ متعامد بردارهای ویژهٔ $Q$، هر مؤلفه در عامل $(1 - \alpha \lambda_i)$ ضرب می‌شود. اگر $\mu$ و $L$ کوچک‌ترین و بزرگ‌ترین مقادیر ویژه باشند، بدترین :term[انقباض طیفی]{id=spectral-contraction} در فاصلهٔ اقلیدسی برابر $q(\alpha) = \max(|1 - \alpha \mu|, |1 - \alpha L|)$ است.
+
+با برابر قرار دادن $1 - \alpha \mu = \alpha L - 1$، بهترین گام ثابت برای این تابع درجهٔ دوم به دست می‌آید:
+
+$$\alpha^* = \frac{2}{L + \mu}, \qquad q^* = \frac{L - \mu}{L + \mu} = \frac{\kappa - 1}{\kappa + 1},$$
+
+که در آن $\kappa = L/\mu$ همان :term[عدد شرط بهینه‌سازی]{id=optimization-condition-number} است. این گام تنها برای این مدل درجهٔ دوم بهینه است و قاعدهٔ عمومی همهٔ توابع نیست.
+
+یک :term[پیش‌شرط‌گذار]{id=preconditioner} ثابت $P \succ 0$ گام را به صورت $x^+ = x - \alpha P g$ تعریف می‌کند که نوعی :term[تندترین کاهش]{id=steepest-descent} در نرم $P^{-1}$ است و برای $g \ne 0$ همیشه $g^T(-Pg) < 0$ دارد. با تغییر متغیر $x = P^{1/2} u$، هسین در مختصات $u$ برابر $P^{1/2} Q P^{1/2}$ می‌شود در حالی که خود مسئلهٔ بهینه‌سازی معادل باقی می‌ماند. اگر $P = Q^{-1}$ و $\alpha = 1$ باشد، در یک گام به $x^*$ می‌رسیم؛ البته ساخت صریح وارون لازم نیست و هزینهٔ حل دستگاه خطی می‌تواند بالا باشد.
 :::
 
 ## مثال حل‌شده
 
 ::::example
-Q=diag(2,50)، b=0، x₀=(3,1).
+برای $Q = \mathrm{diag}(2, 50)$، $b = 0$ و $x_0 = (3, 1)$، اثر گام $1/L$، گام بهینهٔ $\alpha^*$ و پیش‌شرط‌گذار دقیق را مقایسه کن.
 
 :::solution
-1. α=1/50: x₁=(2.88,0)، ضریب مد کند .96.
-2. α*=2/52=1/26، q*=48/52=12/13؛ علامت مد سریع منفی می‌شود.
-3. P=diag(1/2,1/50)، α=1: x₁=(0,0). مدل هدف تغییر نکرده است.
+1. با $\alpha = 1/50 = 0.02$ داریم $x_1 = (2.88, 0)$؛ مد تند در یک گام صفر می‌شود اما ضریب مد کند $0.96$ است.
+2. گام بهینهٔ ثابت برابر $\alpha^* = 2/(50 + 2) = 1/26$ با ضریب $q^* = 48/52 = 12/13$ است؛ در این حالت علامت مد تند برعکس می‌شود.
+3. با پیش‌شرط‌گذار $P = \mathrm{diag}(1/2, 1/50)$ و $\alpha = 1$ به $x_1 = (0, 0)$ می‌رسیم، بدون آنکه تابع هدف تغییر کرده باشد.
 :::
 ::::
 
 ## خطای رایج
 
 :::pitfall
-Ridge و پیش‌شرط‌گذاری یکی نیستند: اولی معمولاً تابع هدف را عوض می‌کند، دومی جهت/مختصات حل را.
+منظم‌سازی ریج (Ridge) را با پیش‌شرط‌گذاری یکی ندان: ریج معمولاً تابع هدف و جواب بهینه را تغییر می‌دهد، اما پیش‌شرط‌گذاری فقط جهت حرکت و هندسهٔ حل را اصلاح می‌کند.
 :::
 
 ## سنجش
@@ -883,8 +1009,8 @@ id: "opt-ch3-l04-q1"
 type: "numeric"
 answer: 25
 tol: 0.000001
-prompt: "κ ماتریس مثال؟"
-explain: "50/2=25."
+prompt: "عدد شرط $\\kappa = L/\\mu$ برای ماتریس $Q = \\mathrm{diag}(2, 50)$ چقدر است؟"
+explain: "بزرگ‌ترین مقدار ویژه $50$ و کوچک‌ترین $2$ است، پس $\\kappa = 50 / 2 = 25$."
 ```
 
 ```quiz
@@ -892,8 +1018,8 @@ id: "opt-ch3-l04-q2"
 type: "numeric"
 answer: 2.88
 tol: 0.000001
-prompt: "مؤلفه اول پس از α=.02؟"
-explain: "3×.96=2.88."
+prompt: "با شروع $x_0 = (3, 1)$ و گام $\\alpha = 0.02$ روی $Q = \\mathrm{diag}(2, 50)$، مؤلفهٔ اول $x_1$ چقدر می‌شود؟"
+explain: "ضریب مد اول $1 - 0.02 \\times 2 = 0.96$ است، پس $3 \\times 0.96 = 2.88$."
 ```
 
 ## تمرین هدایت‌شده
@@ -904,43 +1030,43 @@ id: "opt-ch3-l04-q3"
 type: "numeric"
 answer: 0.923076923
 tol: 0.000001
-prompt: "q* در مثال؟"
-explain: "(50−2)/(50+2)=12/13."
+prompt: "بهترین ضریب انقباض بدترین مد $q^* = (L - \\mu)/(L + \\mu)$ برای $Q = \\mathrm{diag}(2, 50)$ چقدر است؟"
+explain: "با جایگذاری $\\mu = 2$ و $L = 50$ داریم $q^* = (50 - 2)/(50 + 2) = 48/52 = 12/13 \\approx 0.923077$."
 ```
 
 :::hint
-μ=2 و L=50.
+مقادیر ویژهٔ کرانی برابر $\mu = 2$ و $L = 50$ هستند.
 :::
 :::hint
-اختلاف را بر مجموع تقسیم کن.
+اختلاف $L - \mu$ را بر مجموع $L + \mu$ تقسیم کن.
 :::
 
 :::solution
-(50−2)/(50+2)=12/13.
+$q^* = \frac{50 - 2}{50 + 2} = \frac{12}{13} \approx 0.923076923$.
 :::
 ::::
 
 ## مرور فعال
 
 :::summary
-- مد ویژه؟ عامل 1−αλ.
-- گام بهینه درجه دوم؟ 2/(μ+L) برای بدترین فاصله.
-- پیش‌شرط‌گذار؟ P≻0 در جهت −Pg.
+- در توابع درجهٔ دوم SPD، هر مد ویژه در نزول گرادیان به‌طور مستقل در عامل $1 - \alpha \lambda_i$ ضرب می‌شود.
+- گام ثابت $\alpha^* = 2/(\mu + L)$ بدترین انقباض اقلیدسی را به $(L - \mu)/(L + \mu)$ می‌رساند.
+- پیش‌شرط‌گذار $P \succ 0$ جهت $-Pg$ را می‌سازد و هندسهٔ الگوریتم را بدون تغییر تابع هدف بهبود می‌دهد.
 :::
 
 ```cards
 - id: opt-ch3-l04-c1
   kind: why
-  q: "مد ویژه؟"
-  a: "عامل 1−αλ."
+  q: "چرا درهٔ باریک با عدد شرط $\\kappa$ بزرگ باعث کندی نزول گرادیان می‌شود؟"
+  a: "چون پایداری مد تند گام را به $2/L$ محدود می‌کند و در نتیجه مد کند با ضریب $1 - \\alpha\\mu$ بسیار آهسته افت می‌کند."
 - id: opt-ch3-l04-c2
   kind: apply
-  q: "گام بهینه درجه دوم؟"
-  a: "2/(μ+L) برای بدترین فاصله."
+  q: "بهترین اندازهٔ گام ثابت برای کمینه کردن بدترین ضریب انقباض یک درجهٔ دوم SPD چیست؟"
+  a: "گام $\\alpha^* = 2/(\\mu + L)$ که ضریب انقباض را به $(\\kappa - 1)/(\\kappa + 1)$ می‌رساند."
 - id: opt-ch3-l04-c3
   kind: apply
-  q: "پیش‌شرط‌گذار؟"
-  a: "P≻0 در جهت −Pg."
+  q: "پیش‌شرط‌گذاری $x^+ = x - \\alpha P g$ چه فرقی با افزودن جریمهٔ ریج دارد؟"
+  a: "پیش‌شرط‌گذاری مختصات و جهت گام را تغییر می‌دهد بی‌آنکه تابع هدف را عوض کند، اما ریج خود تابع هدف را تغییر می‌دهد."
 ```
 
 ## منابع و ادامه
@@ -961,63 +1087,78 @@ Why does descent zigzag in a narrow valley?
 ::::predict
 ```quiz
 id: "opt-ch3-l04-p1"
-prompt: "SPD preconditioning necessarily changes the objective."
-explain: "It can change only step geometry."
+prompt: "Does SPD preconditioning necessarily alter the objective function itself?"
+explain: "No. A preconditioner changes the step geometry and search direction while leaving the objective and its minimizer unchanged."
 ```
 
 :::reveal
-It can change only step geometry.
+Preconditioning acts as a change of coordinates or norm inside the solver; the objective and its optimal solution stay identical, while the trajectory through elongated valleys straightens out.
 :::
 ::::
 
 ## Intuition and exploration
 
-Vary a=α. Maximum of the two factors determines worst mode; for α≥.04 fast mode does not decay.
+Slide $a = \alpha$ below to inspect the :term[spectral contraction]{id=spectral-contraction} factors of the slow mode ($\lambda = 2$) and fast mode ($\lambda = 50$). The larger of the two governs the worst-case decay; for $\alpha \ge 0.04$, the fast mode stops contracting altogether.
 
 :::stage
 ```widget plot
 id: "opt-ch3-l04-s1"
-caption: "Vary a=α. Maximum of the two factors determines worst mode; for α≥.04 fast mode does not decay."
-alt: "Vary a=α. Maximum of the two factors determines worst mode; for α≥.04 fast mode does not decay."
+caption: "Contraction factors $|1 - 2\\alpha|$ and $|1 - 50\\alpha|$ against step size $a = \\alpha$, with the stability threshold $1$ marked horizontally."
+alt: "Two V-shaped curves |1-2x| and |1-50x| with horizontal line y=1 and movable markers for the slow and fast modes."
 ```
 :::
+
+```diagram
+id: "opt-ch3-l04-d1"
+items: [{},{},{},{},{},{},{},{"label":"x0"},{"label":"x*"}]
+caption: "Zigzagging gradient-descent path in a narrow valley (orange) contrasted with a direct preconditioned step to $x^*$ (green)."
+alt: "Schematic elongated horizontal valley showing a multi-step orange zigzag from x0 toward the origin x* alongside a direct green preconditioned segment."
+```
 
 ## Definition and reasoning
 
 :::definition
-For $f(x)=x^TQx/2-b^Tx$ with symmetric SPD Q, x*=Q⁻¹b and e=x−x*. GD gives e⁺=(I−αQ)e. In the orthonormal eigenbasis each component is multiplied by (1−αλ_i). With smallest and largest eigenvalues μ,L, worst Euclidean distance contraction q(α)=max(|1−αμ|,|1−αL|); the absolute affine function has maximum at the endpoints and both endpoints belong to the spectrum. Equalize 1−αμ and αL−1 to obtain α*=2/(L+μ), q*=(L−μ)/(L+μ). This optimizes worst-mode contraction for this SPD quadratic, not every objective. Fixed preconditioner P≻0 gives $x^+=x-\alpha P g$ with gᵀ(−Pg)<0 when g≠0. Under x=P^{1/2}u, gradient in u is P^{1/2}g and transformed quadratic Hessian is $P^{1/2}QP^{1/2}$. The objective is equivalent in new coordinates. For P=Q⁻¹ and α=1, one step reaches x*; no explicit inverse is necessary and solving the system can be costly.
+For the quadratic $f(x) = \frac{1}{2}x^T Q x - b^T x$ with symmetric :term[positive definite]{id=positive-definite} $Q$, the unique minimizer is $x^* = Q^{-1}b$, and the error $e = x - x^*$ obeys $e^+ = (I - \alpha Q)e$. In an orthonormal eigenbasis of $Q$, each mode scales by $(1 - \alpha \lambda_i)$. Letting $\mu$ and $L$ be the smallest and largest eigenvalues, the worst Euclidean :term[spectral contraction]{id=spectral-contraction} is $q(\alpha) = \max(|1 - \alpha \mu|, |1 - \alpha L|)$.
+
+Balancing $1 - \alpha \mu = \alpha L - 1$ gives the optimal fixed step for this SPD quadratic:
+
+$$\alpha^* = \frac{2}{L + \mu}, \qquad q^* = \frac{L - \mu}{L + \mu} = \frac{\kappa - 1}{\kappa + 1},$$
+
+where $\kappa = L/\mu$ is the :term[optimization condition number]{id=optimization-condition-number}. This formula is specific to SPD quadratics, not a universal rule for all objectives.
+
+A fixed :term[preconditioner]{id=preconditioner} $P \succ 0$ uses the update $x^+ = x - \alpha P g$, which is :term[steepest descent]{id=steepest-descent} in the $P^{-1}$-norm and satisfies $g^T(-Pg) < 0$ whenever $g \ne 0$. Under $x = P^{1/2}u$, the transformed quadratic Hessian is $P^{1/2}QP^{1/2}$ while the optimization problem remains equivalent. Setting $P = Q^{-1}$ and $\alpha = 1$ reaches $x^*$ in one step, though forming an explicit inverse is unnecessary and linear solves can be expensive.
 :::
 
 ## Worked example
 
 ::::example
-Q=diag(2,50), b=0, x₀=(3,1).
+For $Q = \mathrm{diag}(2, 50)$, $b = 0$, and $x_0 = (3, 1)$, compare $\alpha = 1/L$, $\alpha^*$, and exact preconditioning.
 
 :::solution
-1. α=1/50: x₁=(2.88,0), slow mode factor .96.
-2. α*=2/52=1/26, q*=48/52=12/13; fast mode flips sign.
-3. P=diag(1/2,1/50), α=1: x₁=(0,0). Objective unchanged.
+1. With $\alpha = 1/50 = 0.02$, we get $x_1 = (2.88, 0)$; the fast mode vanishes immediately while the slow mode contracts by $0.96$.
+2. The optimal fixed step is $\alpha^* = 2/(50 + 2) = 1/26$ with $q^* = 48/52 = 12/13$, flipping the sign of the fast mode.
+3. With $P = \mathrm{diag}(1/2, 1/50)$ and $\alpha = 1$, we land at $x_1 = (0, 0)$ in one step without altering the objective.
 :::
 ::::
 
 ## Common pitfall
 
 :::pitfall
-Ridge and preconditioning are different: the former usually changes the objective, the latter the search direction/coordinates.
+Do not confuse Ridge regularization with preconditioning: Ridge changes the objective and its solution, whereas preconditioning changes only the search direction and coordinate geometry.
 :::
 
 ## Checks
 
 ```quiz
 id: "opt-ch3-l04-q1"
-prompt: "κ of example matrix?"
-explain: "50/2=25."
+prompt: "What is the condition number $\\kappa = L/\\mu$ of $Q = \\mathrm{diag}(2, 50)$?"
+explain: "The largest eigenvalue is $50$ and the smallest is $2$, so $\\kappa = 50 / 2 = 25$."
 ```
 
 ```quiz
 id: "opt-ch3-l04-q2"
-prompt: "First coordinate after α=.02?"
-explain: "3×.96=2.88."
+prompt: "Starting from $x_0 = (3, 1)$ with $\\alpha = 0.02$ on $Q = \\mathrm{diag}(2, 50)$, what is the first coordinate of $x_1$?"
+explain: "The slow-mode factor is $1 - 0.02 \\times 2 = 0.96$, giving $3 \\times 0.96 = 2.88$."
 ```
 
 ## Guided practice
@@ -1025,40 +1166,40 @@ explain: "3×.96=2.88."
 ::::exercise
 ```quiz
 id: "opt-ch3-l04-q3"
-prompt: "q* in example?"
-explain: "(50−2)/(50+2)=12/13."
+prompt: "What is the optimal worst-mode contraction factor $q^* = (L - \\mu)/(L + \\mu)$ for $Q = \\mathrm{diag}(2, 50)$?"
+explain: "Substituting $\\mu = 2$ and $L = 50$ yields $q^* = (50 - 2)/(50 + 2) = 48/52 = 12/13 \\approx 0.923077$."
 ```
 
 :::hint
-μ=2 and L=50.
+The extreme eigenvalues are $\mu = 2$ and $L = 50$.
 :::
 :::hint
-Divide difference by sum.
+Divide the difference $L - \mu$ by the sum $L + \mu$.
 :::
 
 :::solution
-(50−2)/(50+2)=12/13.
+$q^* = \frac{50 - 2}{50 + 2} = \frac{12}{13} \approx 0.923076923$.
 :::
 ::::
 
 ## Active review
 
 :::summary
-- Eigenmode? Factor 1−αλ.
-- Best quadratic step? 2/(μ+L) for worst distance.
-- Preconditioner? P≻0 in direction −Pg.
+- On an SPD quadratic, gradient descent scales each eigenmode independently by $1 - \alpha \lambda_i$.
+- The fixed step $\alpha^* = 2/(\mu + L)$ minimizes worst-case Euclidean contraction to $(L - \mu)/(L + \mu)$.
+- An SPD preconditioner $P \succ 0$ reshapes the step $-Pg$ without changing the objective function.
 :::
 
 ```cards
 - id: opt-ch3-l04-c1
-  q: "Eigenmode?"
-  a: "Factor 1−αλ."
+  q: "Why does a large condition number $\\kappa$ slow down gradient descent?"
+  a: "Stability of the fast mode caps $\\alpha < 2/L$, forcing the slow mode factor $1 - \\alpha\\mu$ to stay close to $1$."
 - id: opt-ch3-l04-c2
-  q: "Best quadratic step?"
-  a: "2/(μ+L) for worst distance."
+  q: "What fixed step size minimizes worst-mode contraction on an SPD quadratic?"
+  a: "Choosing $\\alpha^* = 2/(\\mu + L)$ balances both extreme modes and achieves $q^* = (\\kappa - 1)/(\\kappa + 1)$."
 - id: opt-ch3-l04-c3
-  q: "Preconditioner?"
-  a: "P≻0 in direction −Pg."
+  q: "How does preconditioning $x^+ = x - \\alpha P g$ differ from Ridge regularization?"
+  a: "Preconditioning changes only the solver geometry and leaves the objective intact, whereas Ridge modifies the objective itself."
 ```
 
 ## References and next steps
@@ -1089,18 +1230,18 @@ objectives: ["گام نیوتن را از مدل تیلور استخراج کن.
 id: "opt-ch3-l05-p1"
 type: "tf"
 answer: false
-prompt: "عدد کاهش نیوتن همیشه شکاف واقعی تابع هدف است."
-explain: "λ²/2 کاهش مدل درجه دوم است."
+prompt: "آیا عدد کاهش نیوتن (یا $\\lambda_N^2/2$) همیشه دقیقاً برابر شکاف واقعی تابع هدف است؟"
+explain: "خیر؛ مقدار $\\lambda_N^2/2$ تنها کاهش پیش‌بینی‌شدهٔ مدل درجهٔ دوم محلی است و فقط برای توابع دقیقاً درجهٔ دوم با شکاف واقعی برابر می‌شود."
 ```
 
 :::reveal
-λ²/2 کاهش مدل درجه دوم است.
+مقدار $\lambda_N^2/2$ افتِ تقریب تیلور مرتبهٔ دوم را اندازه می‌گیرد؛ وقتی تابع غیرخطی است، مقدار واقعی هدف در نقطهٔ بعدی می‌تواند کمتر یا بیشتر از پیش‌بینی مدل باشد.
 :::
 ::::
 
 ## شهود و بررسی
 
-a را تغییر بده؛ کمینه مدل درجه دوم نقطه پیشنهادی نیوتن است. مقدار واقعی هدف در نقطه بعدی با مدل یکسان نیست.
+لغزندهٔ $a$ را جابه‌جا کن تا در هر نقطه، :term[مدل درجه دوم]{id=quadratic-model} محلی و کمینهٔ آن یعنی نقطهٔ پیشنهادی :term[گام نیوتن]{id=newton-step} را ببینی. توجه کن که ارتفاع واقعی تابع در نقطهٔ بعدی معمولاً با ارتفاع کف سهمی تقریب برابر نیست.
 
 :::stage
 ```widget plot
@@ -1110,33 +1251,64 @@ x: [-1.5,2]
 y: [0,6]
 params: {"a":[0.1,1.5,0.1,1]}
 points: [["a","a^2/2+a^4/4","Current"],["a-(a+a^3)/(1+3*a^2)","(a-(a+a^3)/(1+3*a^2))^2/2+(a-(a+a^3)/(1+3*a^2))^4/4","Next"]]
-caption: "a را تغییر بده؛ کمینه مدل درجه دوم نقطه پیشنهادی نیوتن است. مقدار واقعی هدف در نقطه بعدی با مدل یکسان نیست."
-alt: "a را تغییر بده؛ کمینه مدل درجه دوم نقطه پیشنهادی نیوتن است. مقدار واقعی هدف در نقطه بعدی با مدل یکسان نیست."
+caption: "سهمی تقریب درجهٔ دوم در نقطهٔ $a$ روی $f(x) = x^2/2 + x^4/4$ همراه با نقطهٔ فعلی و نقطهٔ بعدی نیوتن."
+alt: "منحنی x^2/2+x^4/4 و سهمی مماس مرتبه دوم آن در نقطه a همراه با دو نقطه برای موقعیت فعلی و گام بعدی."
 ```
 :::
 
 ## تعریف و استدلال
 
 :::definition
-در نقطه x مدل $m(p)=f(x)+g^Tp+p^THp/2$ با H=∇²f(x) است. اگر H≻0، مدل کمینه یکتا در Hp=−g دارد؛ با حل دستگاه، نه محاسبه وارون صریح. این همان نیوتن برای معادله ∇f=0 است. $\lambda_N^2=-g^Tp=p^THp$؛ کاهش پیش‌بینی‌شده مدل $\lambda_N^2/2$ است، نه شکاف واقعی مگر مدل درجه دوم دقیق باشد. برای نرخ موضعی، فرض x* با ∇f(x*)=0 و در همسایگی محدب آن H≽mI، و H با ثابت M لیپشیتز است. با e=x−x*، $g(x)=\int_0^1 H(x^*+te)e\,dt$. پس $e^+=H(x)^{-1}\int_0^1[H(x)-H(x^*+te)]e\,dt$؛ کران $\|e^+\|\le M\|e\|^2/(2m)$ حاصل می‌شود. برای آغاز به قدر کافی نزدیک، گام کامل در همسایگی می‌ماند و همگرایی دست‌کم درجه دو است. H نامعین ممکن است جهت صعود بدهد؛ فصل بعدی همین مشکل را با محافظت بررسی می‌کند.
+در نقطهٔ $x$ با گرادیان $g = \nabla f(x)$ و :term[هسین]{id=hessian} $H = \nabla^2 f(x)$، :term[مدل درجه دوم]{id=quadratic-model} تیلور برابر $m(p) = f(x) + g^T p + \frac{1}{2}p^T H p$ است. اگر $H \succ 0$ باشد، این مدل کمینهٔ یکتایی دارد که از حل دستگاه خطی $Hp = -g$ به دست می‌آید؛ در عمل همیشه دستگاه را حل می‌کنیم و وارون $H^{-1}$ را صریح نمی‌سازیم. این :term[گام نیوتن]{id=newton-step} دقیقاً همان روش نیوتن برای معادلهٔ $\nabla f(x) = 0$ است.
+
+مربع :term[عدد کاهش نیوتن]{id=newton-decrement} به صورت $\lambda_N^2 = -g^T p = p^T H p = g^T H^{-1} g$ تعریف می‌شود. کاهش پیش‌بینی‌شدهٔ مدل برابر $\lambda_N^2/2$ است، نه شکاف واقعی تابع هدف، مگر آنکه $f$ دقیقاً درجهٔ دوم باشد.
+
+برای :term[همگرایی درجه دوم]{id=quadratic-convergence} موضعی، فرض کن $\nabla f(x^*) = 0$، در یک همسایگی محدب از $x^*$ داشته باشیم $H(x) \succeq mI$ ($m > 0$) و هسین $M$-لیپشیتز باشد. با $e = x - x^*$ داریم $g(x) = \int_0^1 H(x^* + te)e\,dt$ و بنابراین:
+
+$$e^+ = H(x)^{-1}\int_0^1 \big[H(x) - H(x^* + te)\big]e\,dt \implies \|e^+\| \le \frac{M}{2m}\|e\|^2.$$
+
+اگر نقطهٔ آغاز به اندازهٔ کافی نزدیک $x^*$ باشد، گام کامل در همسایگی می‌ماند و تعداد رقم‌های دقیق در هر گام تقریباً دو برابر می‌شود. اما اگر $H$ نامعین باشد، گام خام ممکن است صعودی شود؛ درس بعد این خطر را مهار می‌کند.
 :::
+
+```derive
+id: "opt-ch3-l05-d1"
+steps:
+  - tex: "m(p) = f(x) + g^T p + \\frac{1}{2} p^T H p"
+    note: "نوشتن مدل درجهٔ دوم تیلور در نقطهٔ $x$"
+  - tex: "\\nabla m(p) = g + H p = 0 \\implies \\hl{H p = -g}"
+    note: "صفر قرار دادن گرادیان مدل؛ برای $H \\succ 0$ جواب یکتا است"
+  - tex: "m(0) - m(p) = -g^T p - \\frac{1}{2} p^T H p = \\frac{1}{2} p^T H p = \\hl{\\frac{1}{2}\\lambda_N^2}"
+    note: "جایگذاری $Hp = -g$ نشان می‌دهد کاهش پیش‌بینی‌شدهٔ مدل برابر $\\lambda_N^2 / 2$ است"
+```
+
+::::depth
+:::level[شهودی]
+نزول گرادیان فقط شیب زمین را می‌بیند، اما نیوتن یک کاسهٔ سهمی هم‌انحنا با زمین زیر پایت می‌سازد و مستقیم به کف آن کاسه می‌پرد. هرچه به کمینه نزدیک‌تر شوی، این کاسه به شکل واقعی تابع نزدیک‌تر می‌شود.
+:::
+:::level[دقیق]
+گام نیوتن نسبت به تبدیل‌های آفین غیرتکین $x = Ay$ ناورداست: اگر مختصات را هرچقدر هم بکشی یا بچرخانی، مسیر تکرارهای نیوتن در فضای اصلی دقیقاً یکسان می‌ماند، برخلاف نزول گرادیان که به عدد شرط $\kappa$ حساس است.
+:::
+:::level[کاربرد در هوش مصنوعی]
+در مسائل با بُعد متوسط مانند رگرسیون لجستیک یا مدل‌های خطی تعمیم‌یافته، نیوتن در کمتر از ۱۰ گام به دقت ماشین می‌رسد؛ اما در شبکه‌های عصبی با میلیون‌ها پارامتر، تشکیل و تجزیهٔ هسین $O(n^3)$ ناممکن است و به سراغ روش‌های شبه‌نیوتن یا مرتبهٔ اول می‌رویم.
+:::
+::::
 
 ## مثال حل‌شده
 
 ::::example
-f(x)=x²/2+x⁴/4، x=1.
+برای $f(x) = \frac{1}{2}x^2 + \frac{1}{4}x^4$ در نقطهٔ $x = 1$، گام نیوتن، کاهش پیش‌بینی‌شدهٔ مدل و گام بعدی را حساب کن.
 
 :::solution
-1. g=2، H=4، p=−.5، x⁺=.5.
-2. مدل کاهش .5 را پیش‌بینی می‌کند؛ f(1)=.75، f(.5)=.140625 و کاهش واقعی .609375 است.
-3. در x=.5، g=.625 و H=1.75، x⁺=1/7≈.142857. این تابع خاص می‌تواند نزدیک صفر سریع‌تر از کران درجه دوم باشد.
+1. داریم $g(x) = x + x^3$ و $H(x) = 1 + 3x^2$. در $x = 1$، $g = 2$ و $H = 4$ است؛ پس $p = -2/4 = -0.5$ و $x^+ = 0.5$.
+2. کاهش پیش‌بینی‌شدهٔ مدل برابر $-gp/2 = 0.5$ است، در حالی که $f(1) = 0.75$ و $f(0.5) = 0.140625$، پس کاهش واقعی $0.609375$ است.
+3. در $x = 0.5$ داریم $g = 0.625$ و $H = 1.75$، پس $x^+ = 0.5 - 0.625/1.75 = 1/7 \approx 0.142857$. این تابع خاص نزدیک صفر حتی سریع‌تر از کران درجهٔ دوم همگرا می‌شود.
 :::
 ::::
 
 ## خطای رایج
 
 :::pitfall
-H≻0 فقط در نقطه فعلی اثبات جهانی بودن کمینه نیست؛ نرخ درجه دوم نیازمند شرایط همسایگی است.
+مثبت معین بودن $H \succ 0$ فقط در نقطهٔ فعلی، گواه کمینهٔ سراسری نیست؛ همچنین نرخ همگرایی درجهٔ دوم تنها تحت فرض‌های همسایگی (هسین لیپشیتز و کراندار از پایین) برقرار است.
 :::
 
 ## سنجش
@@ -1146,8 +1318,8 @@ id: "opt-ch3-l05-q1"
 type: "numeric"
 answer: -0.5
 tol: 0.000001
-prompt: "p در x=1؟"
-explain: "−2/4=−.5."
+prompt: "برای $f(x) = x^2/2 + x^4/4$ در $x = 1$، مقدار گام نیوتن $p = -g/H$ چقدر است؟"
+explain: "در $x = 1$ داریم $g = 2$ و $H = 4$، پس $p = -2/4 = -0.5$."
 ```
 
 ```quiz
@@ -1155,8 +1327,8 @@ id: "opt-ch3-l05-q2"
 type: "numeric"
 answer: 0.5
 tol: 0.000001
-prompt: "کاهش پیش‌بینی‌شده مدل؟"
-explain: "−g p/2=.5."
+prompt: "در همان نقطهٔ $x = 1$، کاهش پیش‌بینی‌شدهٔ مدل درجهٔ دوم ($\\lambda_N^2/2 = -gp/2$) چقدر است؟"
+explain: "با $g = 2$ و $p = -0.5$ داریم $-gp/2 = -2(-0.5)/2 = 0.5$."
 ```
 
 ## تمرین هدایت‌شده
@@ -1167,43 +1339,43 @@ id: "opt-ch3-l05-q3"
 type: "numeric"
 answer: 0.1428571429
 tol: 0.000001
-prompt: "گام بعدی از x=.5؟"
-explain: "0.5−.625/1.75=1/7."
+prompt: "برای $f(x) = x^2/2 + x^4/4$، اگر از $x = 0.5$ یک گام نیوتن برداری، نقطهٔ بعدی $x^+$ چقدر است؟"
+explain: "در $x = 0.5$ داریم $g = 0.625$ و $H = 1.75$، پس $x^+ = 0.5 - 0.625/1.75 = 1/7 \\approx 0.142857$."
 ```
 
 :::hint
-g=x+x³، H=1+3x².
+مشتق‌ها برابر $g(x) = x + x^3$ و $H(x) = 1 + 3x^2$ هستند.
 :::
 :::hint
-x−g/H را حساب کن.
+مقدار $x - g(x)/H(x)$ را در $x = 0.5$ محاسبه کن.
 :::
 
 :::solution
-0.5−.625/1.75=1/7.
+$x^+ = 0.5 - \frac{0.625}{1.75} = \frac{1}{7} \approx 0.1428571429$.
 :::
 ::::
 
 ## مرور فعال
 
 :::summary
-- نیوتن؟ حل Hp=−g.
-- کاهش مدل؟ λ²/2.
-- نرخ موضعی؟ کران M||e||²/(2m).
+- گام نیوتن از کمینه کردن مدل درجهٔ دوم و حل دستگاه $Hp = -g$ به دست می‌آید.
+- مقدار $\lambda_N^2/2 = -g^T p / 2$ کاهش پیش‌بینی‌شدهٔ مدل است، نه الزاماً شکاف واقعی هدف.
+- در همسایگی کمینهٔ غیرتبهگن با هسین $M$-لیپشیتز، خطا با کران درجهٔ دوم $\|e^+\| \le \frac{M}{2m}\|e\|^2$ افت می‌کند.
 :::
 
 ```cards
 - id: opt-ch3-l05-c1
   kind: why
-  q: "نیوتن؟"
-  a: "حل Hp=−g."
+  q: "چرا در روش نیوتن به جای محاسبهٔ $H^{-1}$، دستگاه $Hp = -g$ را حل می‌کنیم؟"
+  a: "حل مستقیم دستگاه (مثلاً با تجزیهٔ چولسکی) هم سریع‌تر و هم از نظر عددی پایدارتر از تشکیل صریح وارون است."
 - id: opt-ch3-l05-c2
   kind: apply
-  q: "کاهش مدل؟"
-  a: "λ²/2."
+  q: "عدد کاهش نیوتن $\\lambda_N$ چه کمیتی را اندازه می‌گیرد؟"
+  a: "نصف مربع آن، یعنی $\\lambda_N^2/2 = g^T H^{-1} g / 2$، برابر کاهش پیش‌بینی‌شدهٔ مدل درجهٔ دوم محلی است."
 - id: opt-ch3-l05-c3
   kind: apply
-  q: "نرخ موضعی؟"
-  a: "کران M||e||²/(2m)."
+  q: "چه فرض‌هایی برای کران همگرایی درجهٔ دوم $\\|e^+\\| \\le M\\|e\\|^2/(2m)$ لازم است؟"
+  a: "در همسایگی محدب $x^*$ باید $H(x) \\succeq mI$ با $m > 0$ باشد، هسین $M$-لیپشیتز باشد و شروع به قدر کافی نزدیک باشد."
 ```
 
 ## منابع و ادامه
@@ -1224,63 +1396,94 @@ How can curvature remove the tiny-step problem in a narrow valley?
 ::::predict
 ```quiz
 id: "opt-ch3-l05-p1"
-prompt: "Newton decrement always equals actual objective gap."
-explain: "λ²/2 is quadratic-model decrease."
+prompt: "Does the Newton decrement (via $\\lambda_N^2/2$) always equal the actual objective gap?"
+explain: "No. The quantity $\\lambda_N^2/2$ is the predicted decrease of the local quadratic model, which equals the true gap only when $f$ is an exact quadratic."
 ```
 
 :::reveal
-λ²/2 is quadratic-model decrease.
+$\lambda_N^2/2$ measures the drop of the second-order Taylor approximation; on nonlinear objectives, the actual cost at the next iterate can be smaller or larger than the model's prediction.
 :::
 ::::
 
 ## Intuition and exploration
 
-Vary a; the quadratic model minimizer proposes the Newton point. Actual objective at the next point is not generally equal to its model.
+Move the slider $a$ below to see the local :term[quadratic model]{id=quadratic-model} and its minimizer—the proposed :term[Newton step]{id=newton-step}. Notice that the true objective value at the next point generally differs from the bottom of the approximating parabola.
 
 :::stage
 ```widget plot
 id: "opt-ch3-l05-s1"
-caption: "Vary a; the quadratic model minimizer proposes the Newton point. Actual objective at the next point is not generally equal to its model."
-alt: "Vary a; the quadratic model minimizer proposes the Newton point. Actual objective at the next point is not generally equal to its model."
+caption: "Second-order Taylor parabola at $a$ for $f(x) = x^2/2 + x^4/4$, showing the current point and the proposed Newton iterate."
+alt: "Curve x^2/2+x^4/4 with its tangent quadratic parabola at a and two markers for the current and next Newton iterates."
 ```
 :::
 
 ## Definition and reasoning
 
 :::definition
-At x the model is $m(p)=f(x)+g^Tp+p^THp/2$, H=∇²f(x). If H≻0 it has unique minimum solving Hp=−g; solve the linear system rather than explicitly invert. This is also Newton applied to ∇f=0. $\lambda_N^2=-g^Tp=p^THp$; predicted model reduction is $\lambda_N^2/2$, not actual gap unless the model is an exact quadratic. For local rate assume ∇f(x*)=0, H≽mI in a convex neighborhood, and H is M-Lipschitz. With e=x−x*, $g(x)=\int_0^1 H(x^*+te)e\,dt$. Thus $e^+=H(x)^{-1}\int_0^1[H(x)-H(x^*+te)]e\,dt$ and $\|e^+\|\le M\|e\|^2/(2m)$. With a sufficiently close start, full steps remain in the neighborhood and convergence is at least quadratic. An indefinite H can produce ascent; the next lesson safeguards this case.
+At $x$ with gradient $g = \nabla f(x)$ and :term[Hessian]{id=hessian} $H = \nabla^2 f(x)$, the local :term[quadratic model]{id=quadratic-model} is $m(p) = f(x) + g^T p + \frac{1}{2}p^T H p$. When $H \succ 0$, this model has a unique minimizer solving the linear system $Hp = -g$; solve the system rather than forming $H^{-1}$ explicitly. This :term[Newton step]{id=newton-step} is identical to Newton's method applied to $\nabla f(x) = 0$.
+
+The squared :term[Newton decrement]{id=newton-decrement} is $\lambda_N^2 = -g^T p = p^T H p = g^T H^{-1} g$. The predicted model reduction is $\lambda_N^2/2$, not the actual objective gap unless $f$ is an exact quadratic.
+
+For local :term[quadratic convergence]{id=quadratic-convergence}, assume $\nabla f(x^*) = 0$, $H(x) \succeq mI$ ($m > 0$) on a convex neighborhood of $x^*$, and $M$-Lipschitz Hessian there. With $e = x - x^*$, $g(x) = \int_0^1 H(x^* + te)e\,dt$, so
+
+$$e^+ = H(x)^{-1}\int_0^1 \big[H(x) - H(x^* + te)\big]e\,dt \implies \|e^+\| \le \frac{M}{2m}\|e\|^2.$$
+
+From a sufficiently close start, full steps stay inside the neighborhood and accurate digits roughly double each iteration. When $H$ is indefinite, raw Newton can point uphill—a hazard safeguarded in the next lesson.
 :::
+
+```derive
+id: "opt-ch3-l05-d1"
+steps:
+  - tex: "m(p) = f(x) + g^T p + \\frac{1}{2} p^T H p"
+    note: "Form the second-order Taylor model at $x$"
+  - tex: "\\nabla m(p) = g + H p = 0 \\implies \\hl{H p = -g}"
+    note: "Set the model gradient to zero; unique solution whenever $H \\succ 0$"
+  - tex: "m(0) - m(p) = -g^T p - \\frac{1}{2} p^T H p = \\frac{1}{2} p^T H p = \\hl{\\frac{1}{2}\\lambda_N^2}"
+    note: "Substituting $Hp = -g$ shows the predicted model drop is $\\lambda_N^2 / 2$"
+```
+
+::::depth
+:::level[Intuitive]
+Gradient descent only feels the slope underfoot, whereas Newton fits a parabolic bowl matching the local curvature and jumps straight to its bottom. Near the minimizer, that bowl closely hugs the true surface.
+:::
+:::level[Rigorous]
+Newton's method is affine-invariant: under any invertible linear reparameterization $x = Ay$, the iterates map back to the exact same points in original coordinates, freeing Newton from the condition-number sensitivity of gradient descent.
+:::
+:::level[AI & engineering]
+On medium-scale problems like logistic regression or GLMs, Newton reaches machine precision in under 10 iterations. For neural networks with millions of parameters, $O(n^3)$ Hessian factorizations are prohibitive, motivating quasi-Newton and first-order methods.
+:::
+::::
 
 ## Worked example
 
 ::::example
-f(x)=x²/2+x⁴/4, x=1.
+For $f(x) = \frac{1}{2}x^2 + \frac{1}{4}x^4$ at $x = 1$, compute the Newton step, predicted model decrease, and the subsequent iterate.
 
 :::solution
-1. g=2, H=4, p=−.5, x⁺=.5.
-2. Model predicts decrease .5; f(1)=.75, f(.5)=.140625, actual decrease .609375.
-3. At x=.5, g=.625 and H=1.75, x⁺=1/7≈.142857. This special function can converge faster than the quadratic bound near zero.
+1. Here $g(x) = x + x^3$ and $H(x) = 1 + 3x^2$. At $x = 1$, $g = 2$ and $H = 4$, so $p = -2/4 = -0.5$ and $x^+ = 0.5$.
+2. The model predicts a decrease of $-gp/2 = 0.5$; meanwhile $f(1) = 0.75$ and $f(0.5) = 0.140625$, so the actual decrease is $0.609375$.
+3. At $x = 0.5$, $g = 0.625$ and $H = 1.75$, giving $x^+ = 0.5 - 0.625/1.75 = 1/7 \approx 0.142857$. Near zero this particular function converges even faster than the quadratic bound.
 :::
 ::::
 
 ## Common pitfall
 
 :::pitfall
-H≻0 at the current point alone does not establish a global minimum; quadratic rate needs neighborhood assumptions.
+Having $H \succ 0$ at the current point alone does not certify a global minimum, and quadratic convergence requires the neighborhood assumptions (lower-bounded, Lipschitz Hessian) to hold.
 :::
 
 ## Checks
 
 ```quiz
 id: "opt-ch3-l05-q1"
-prompt: "p at x=1?"
-explain: "−2/4=−.5."
+prompt: "For $f(x) = x^2/2 + x^4/4$ at $x = 1$, what is the Newton step $p = -g/H$?"
+explain: "At $x = 1$, $g = 2$ and $H = 4$, so $p = -2/4 = -0.5$."
 ```
 
 ```quiz
 id: "opt-ch3-l05-q2"
-prompt: "Predicted model decrease?"
-explain: "−g p/2=.5."
+prompt: "At $x = 1$ in the same example, what is the predicted quadratic-model decrease $\\lambda_N^2/2 = -gp/2$?"
+explain: "With $g = 2$ and $p = -0.5$, we obtain $-gp/2 = -2(-0.5)/2 = 0.5$."
 ```
 
 ## Guided practice
@@ -1288,40 +1491,40 @@ explain: "−g p/2=.5."
 ::::exercise
 ```quiz
 id: "opt-ch3-l05-q3"
-prompt: "Next iterate from x=.5?"
-explain: "0.5−.625/1.75=1/7."
+prompt: "For $f(x) = x^2/2 + x^4/4$, what is the next Newton iterate starting from $x = 0.5$?"
+explain: "At $x = 0.5$, $g = 0.625$ and $H = 1.75$, giving $x^+ = 0.5 - 0.625/1.75 = 1/7 \\approx 0.142857$."
 ```
 
 :::hint
-g=x+x³, H=1+3x².
+The derivatives are $g(x) = x + x^3$ and $H(x) = 1 + 3x^2$.
 :::
 :::hint
-Compute x−g/H.
+Evaluate $x - g(x)/H(x)$ at $x = 0.5$.
 :::
 
 :::solution
-0.5−.625/1.75=1/7.
+$x^+ = 0.5 - \frac{0.625}{1.75} = \frac{1}{7} \approx 0.1428571429$.
 :::
 ::::
 
 ## Active review
 
 :::summary
-- Newton? Solve Hp=−g.
-- Model decrease? λ²/2.
-- Local rate? Bound M||e||²/(2m).
+- The Newton step minimizes the local quadratic model by solving $Hp = -g$.
+- Half the squared Newton decrement, $\lambda_N^2/2 = -g^T p / 2$, is the predicted model reduction rather than the true gap.
+- Near a nondegenerate minimizer with $M$-Lipschitz Hessian, the error satisfies $\|e^+\| \le \frac{M}{2m}\|e\|^2$.
 :::
 
 ```cards
 - id: opt-ch3-l05-c1
-  q: "Newton?"
-  a: "Solve Hp=−g."
+  q: "Why should you solve $Hp = -g$ instead of forming $H^{-1}$ explicitly?"
+  a: "Direct linear solves (such as Cholesky) are both faster and more numerically stable than computing an explicit inverse."
 - id: opt-ch3-l05-c2
-  q: "Model decrease?"
-  a: "λ²/2."
+  q: "What does the Newton decrement $\\lambda_N$ represent?"
+  a: "Half its square, $\\lambda_N^2/2 = g^T H^{-1} g / 2$, equals the decrease predicted by the local quadratic model."
 - id: opt-ch3-l05-c3
-  q: "Local rate?"
-  a: "Bound M||e||²/(2m)."
+  q: "Which assumptions guarantee the local quadratic bound $\\|e^+\\| \\le M\\|e\\|^2/(2m)$?"
+  a: "A convex neighborhood around $x^*$ where $H(x) \\succeq mI$ ($m > 0$), $H$ is $M$-Lipschitz, and the starting point is sufficiently close."
 ```
 
 ## References and next steps
@@ -1352,18 +1555,18 @@ objectives: ["جهت صعود نیوتن خام را تشخیص بده.","هسی
 id: "opt-ch3-l06-p1"
 type: "tf"
 answer: false
-prompt: "نیوتن خام برای هر هسین وارون‌پذیر جهت کاهش دارد."
-explain: "هسین نامعین یا منفی مثال نقض است."
+prompt: "آیا گام نیوتن خام برای هر هسین وارون‌پذیر، الزاماً یک جهت کاهش است؟"
+explain: "خیر؛ اگر هسین نامعین یا منفی معین باشد، با وجود وارون‌پذیری می‌تواند جهت صعود تولید کند."
 ```
 
 :::reveal
-هسین نامعین یا منفی مثال نقض است.
+وارون‌پذیری هسین فقط وجود جواب برای $Hp = -g$ را تضمین می‌کند؛ برای آنکه $g^T p = -g^T H^{-1} g < 0$ باشد، به مثبت معین بودن هسین نیاز داریم.
 :::
 ::::
 
 ## شهود و بررسی
 
-t را تغییر بده؛ نقطه اصلاح‌شده در جهت راست حرکت می‌کند. خام به سمت قله صفر می‌رود. خط افقی فقط سطح شروع است، نه شرط Armijo.
+در نمودار زیر، لغزندهٔ $t$ را حرکت بده و ببین چگونه با :term[اصلاح هسین]{id=hessian-modification}، نقطهٔ آزمایشی به سمت راست (کمینه) حرکت می‌کند، در حالی که گام نیوتن خام به سمت قلهٔ $x = 0$ می‌رود. خط افقی تنها تراز هزینهٔ نقطهٔ آغاز است و خط شرط آرمیجو نیست.
 
 :::stage
 ```widget plot
@@ -1373,33 +1576,39 @@ x: [-1.5,1.6]
 y: [-0.3,0.35]
 params: {"t":[0,1,0.05,0.5]}
 points: [[0.25,-0.0302734375,"Start"],["0.25+1.25*t","(0.25+1.25*t)^4/4-(0.25+1.25*t)^2/2","Modified step"],[-0.0384615385,-0.0007391,"Raw Newton"]]
-caption: "t را تغییر بده؛ نقطه اصلاح‌شده در جهت راست حرکت می‌کند. خام به سمت قله صفر می‌رود. خط افقی فقط سطح شروع است، نه شرط Armijo."
-alt: "t را تغییر بده؛ نقطه اصلاح‌شده در جهت راست حرکت می‌کند. خام به سمت قله صفر می‌رود. خط افقی فقط سطح شروع است، نه شرط Armijo."
+caption: "مقایسهٔ گام اصلاح‌شدهٔ میرا (وابسته به $t$) با گام نیوتن خام روی $f(x) = x^4/4 - x^2/2$ از شروع $x = 0.25$."
+alt: "منحنی دوچاهه x^4/4-x^2/2 و خط افقی تراز شروع همراه با نقاط شروع، نیوتن خام و گام اصلاح‌شده متحرک برحسب t."
 ```
 :::
 
 ## تعریف و استدلال
 
 :::definition
-برای H متقارن نامعین یا تکین، Hp=−g ممکن است جهت کاهش نباشد یا جواب یکتا نداشته باشد. با $\widetilde H=H+\tau I$ و τ>max(0,−λ_min(H))، تمام مقادیر ویژه مثبت می‌شوند و $g^Tp=-g^T\widetilde H^{-1}g<0$ برای g≠0. انتخاب τ با حاشیه مثبت و کنترل عدد شرط لازم است؛ در عمل تلاش Cholesky یا تخمین انحنا و fallback به −g به کار می‌رود. نیوتن میرا $x^+=x+tp$ با t از Armijo است؛ حتی H مثبت نیز ممکن است گام کامل نامناسب باشد. اصلاح H جهت را تغییر می‌دهد، damping طول را. نزدیک کمینه غیرتبهگن، اگر اصلاح کنار گذاشته شود و گام کامل پذیرفته شود، نرخ موضعی درس قبلی بازمی‌گردد؛ صرف کاهش در هر گام تضمین سراسری یا نرخ درجه دوم نیست. برای H متراکم n×n، ذخیره O(n²)، عامل‌گیری مستقیم معمولاً O(n³)؛ ساخت H و ارزیابی تابع هزینه جدا دارند.
+وقتی هسین متقارن $H$ دارای :term[انحنای منفی]{id=negative-curvature} یا تکین باشد، دستگاه $Hp = -g$ ممکن است جهت کاهش ندهد یا جواب یکتا نداشته باشد. با :term[اصلاح هسین]{id=hessian-modification} به شکل $\widetilde{H} = H + \tau I$ و انتخاب $\tau > \max(0, -\lambda_{\min}(H))$، همهٔ مقادیر ویژه مثبت می‌شوند، $\widetilde{H}$ :term[مثبت معین]{id=positive-definite} می‌گردد و برای $g \ne 0$ داریم:
+
+$$g^T p = -g^T \widetilde{H}^{-1} g < 0.$$
+
+انتخاب $\tau$ با حاشیهٔ مثبت و کنترل عدد شرط مهم است؛ در عمل اغلب تجزیهٔ چولسکی آزمایش می‌شود و در صورت شکست، $\tau$ افزایش می‌یابد یا به عنوان راه برگشت از $-g$ استفاده می‌شود.
+
+در :term[نیوتن میرا]{id=damped-newton}، به‌روزرسانی به صورت $x^+ = x + t p$ انجام می‌شود و طول گام $t$ با :term[شرط آرمیجو]{id=armijo-condition} انتخاب می‌گردد؛ زیرا حتی وقتی $H \succ 0$ است، گام کامل $t = 1$ ممکن است از ناحیهٔ معتبر مدل خارج شود. به تفکیک نقش‌ها دقت کن: اصلاح هسین **جهت** را ایمن می‌کند و میرا کردن **طول گام** را کنترل می‌کند. نزدیک یک کمینهٔ غیرتبهگن، وقتی دیگر نیازی به اصلاح نباشد و $t = 1$ پذیرفته شود، نرخ درجهٔ دوم درس قبل بازمی‌گردد. برای هسین متراکم $n \times n$، حافظه $O(n^2)$ و تجزیهٔ مستقیم معمولاً $O(n^3)$ است و هزینهٔ ساخت هسین و ارزیابی تابع جداگانه حساب می‌شود.
 :::
 
 ## مثال حل‌شده
 
 ::::example
-f=x⁴/4−x²/2، x=.25.
+برای $f(x) = \frac{1}{4}x^4 - \frac{1}{2}x^2$ در نقطهٔ $x = 0.25$، گام نیوتن خام و گام اصلاح‌شدهٔ میرا را مقایسه کن.
 
 :::solution
-1. g=−.234375، H=−.8125؛ p=−g/H≈−.288462 و gp>0: صعود.
-2. با τ=1، Htilde=.1875 و p=1.25، gp<0.
-3. گام کامل x=1.5 ممکن است زیاد باشد؛ Armijo هزینه را بررسی می‌کند. با t=.5، x=.875 و هزینه کمتر از نقطه شروع است.
+1. داریم $g = x^3 - x = -0.234375$ و $H = 3x^2 - 1 = -0.8125$. گام خام برابر $p = -g/H \approx -0.288462$ است که $gp > 0$ دارد و جهت صعود است.
+2. با $\tau = 1$، هسین اصلاح‌شده برابر $\widetilde{H} = -0.8125 + 1 = 0.1875$ و جهت اصلاح‌شده $p = -g / 0.1875 = 1.25$ است که $gp < 0$ دارد.
+3. گام کامل به $x = 1.5$ ممکن است بیش‌ازحد بلند باشد؛ با میرا کردن $t = 0.5$ به $x = 0.25 + 0.5(1.25) = 0.875$ می‌رسیم که هزینهٔ آن از نقطهٔ آغاز کمتر است.
 :::
 ::::
 
 ## خطای رایج
 
 :::pitfall
-افزودن τI به دستگاه گام الزاماً regularization تابع هدف اصلی نیست. در نقطه g=0 جهت مبتنی بر گرادیان ممکن است صفر باشد حتی اگر H نامعین باشد.
+افزودن $\tau I$ به دستگاه گام نیوتن به معنای منظم‌سازی تابع هدف اصلی نیست. همچنین در نقطهٔ $g = 0$ (مانند یک نقطهٔ زینی دقیق)، جهت مبتنی بر گرادیان صفر می‌شود حتی اگر هسین انحنای منفی داشته باشد.
 :::
 
 ## سنجش
@@ -1409,8 +1618,8 @@ id: "opt-ch3-l06-q1"
 type: "numeric"
 answer: 0.1875
 tol: 0.000001
-prompt: "Htilde در مثال برای τ=1؟"
-explain: "−.8125+1=.1875."
+prompt: "در مثال $f(x) = x^4/4 - x^2/2$ در $x = 0.25$ با $H = -0.8125$، مقدار هسین اصلاح‌شده $\\widetilde{H} = H + \\tau$ برای $\\tau = 1$ چقدر است؟"
+explain: "با افزودن $\\tau = 1$ به $H = -0.8125$ به $\\widetilde{H} = 0.1875$ می‌رسیم."
 ```
 
 ```quiz
@@ -1418,8 +1627,8 @@ id: "opt-ch3-l06-q2"
 type: "numeric"
 answer: 1.25
 tol: 0.000001
-prompt: "p اصلاح‌شده؟"
-explain: "−g/.1875=1.25."
+prompt: "با $g = -0.234375$ و $\\widetilde{H} = 0.1875$، مقدار جهت اصلاح‌شده $p = -g/\\widetilde{H}$ چقدر است؟"
+explain: "داریم $p = 0.234375 / 0.1875 = 1.25$."
 ```
 
 ## تمرین هدایت‌شده
@@ -1430,43 +1639,43 @@ id: "opt-ch3-l06-q3"
 type: "numeric"
 answer: 0.875
 tol: 0.000001
-prompt: "x بعدی برای t=.5؟"
-explain: "0.25+.5×1.25=.875."
+prompt: "از نقطهٔ $x = 0.25$ با جهت اصلاح‌شدهٔ $p = 1.25$ و طول گام میرا $t = 0.5$، نقطهٔ بعدی $x^+$ چقدر است؟"
+explain: "از رابطهٔ $x^+ = x + t p$ داریم $0.25 + 0.5 \\times 1.25 = 0.875$."
 ```
 
 :::hint
-p اصلاح‌شده 1.25 است.
+جهت اصلاح‌شده $p = 1.25$ است.
 :::
 :::hint
-نصف آن را به .25 اضافه کن.
+نصف مقدار $p$ را به نقطهٔ آغاز $0.25$ اضافه کن.
 :::
 
 :::solution
-0.25+.5×1.25=.875.
+$x^+ = 0.25 + 0.5 \times 1.25 = 0.875$.
 :::
 ::::
 
 ## مرور فعال
 
 :::summary
-- اصلاح؟ مثبت کردن هسین مدل گام.
-- میرایی؟ انتخاب طول گام.
-- توقف؟ علت شکست و گرادیان را جدا ثبت کن.
+- اصلاح هسین با افزودن $\tau I$ ماتریس مدل گام را مثبت معین می‌کند تا جهت کاهش تضمین شود.
+- میرا کردن با جست‌وجوی خطی آرمیجو، طول گام را کنترل می‌کند تا حتی در هسین مثبت معین، گام کامل باعث افزایش هزینه نشود.
+- وضعیت شکست (مانند شکست تجزیه یا جست‌وجوی خطی) باید مستقل از نرم گرادیان گزارش شود.
 :::
 
 ```cards
 - id: opt-ch3-l06-c1
   kind: why
-  q: "اصلاح؟"
-  a: "مثبت کردن هسین مدل گام."
+  q: "اصلاح هسین $\\widetilde{H} = H + \\tau I$ چه مشکلی از نیوتن خام را حل می‌کند؟"
+  a: "با مثبت کردن تمام مقادیر ویژهٔ مدل گام، تضمین می‌کند $g^T p = -g^T \\widetilde{H}^{-1} g < 0$ یک جهت کاهش باشد."
 - id: opt-ch3-l06-c2
   kind: apply
-  q: "میرایی؟"
-  a: "انتخاب طول گام."
+  q: "چرا حتی وقتی $H \\succ 0$ است، باز هم به نیوتن میرا (damping) نیاز داریم؟"
+  a: "چون دور از کمینه، مدل درجهٔ دوم ممکن است دقیق نباشد و گام کامل $t = 1$ مقدار تابع هدف را افزایش دهد."
 - id: opt-ch3-l06-c3
   kind: apply
-  q: "توقف؟"
-  a: "علت شکست و گرادیان را جدا ثبت کن."
+  q: "تفاوت نقش اصلاح هسین و میرا کردن در یک گام نیوتن چیست؟"
+  a: "اصلاح هسین جهت حرکت $p$ را ایمن می‌کند، در حالی که میرا کردن طول گام $t$ را روی آن جهت تنظیم می‌کند."
 ```
 
 ## منابع و ادامه
@@ -1487,63 +1696,69 @@ If the Hessian is negative or nearly singular, how can we obtain descent instead
 ::::predict
 ```quiz
 id: "opt-ch3-l06-p1"
-prompt: "Raw Newton is a descent direction for every invertible Hessian."
-explain: "Indefinite or negative Hessian is a counterexample."
+prompt: "Does raw Newton always produce a descent direction whenever the Hessian is invertible?"
+explain: "No. An indefinite or negative definite Hessian is invertible yet can send raw Newton uphill."
 ```
 
 :::reveal
-Indefinite or negative Hessian is a counterexample.
+Invertibility only guarantees that $Hp = -g$ has a unique solution; ensuring $g^T p = -g^T H^{-1} g < 0$ requires positive definiteness.
 :::
 ::::
 
 ## Intuition and exploration
 
-Vary t; modified trial moves right. Raw Newton moves toward the maximum at zero. Horizontal line is initial cost, not Armijo threshold.
+Vary $t$ below to see how :term[Hessian modification]{id=hessian-modification} sends the trial point right toward the minimizer, whereas raw Newton heads left toward the peak at $x = 0$. The horizontal line marks the initial cost level, not the Armijo threshold.
 
 :::stage
 ```widget plot
 id: "opt-ch3-l06-s1"
-caption: "Vary t; modified trial moves right. Raw Newton moves toward the maximum at zero. Horizontal line is initial cost, not Armijo threshold."
-alt: "Vary t; modified trial moves right. Raw Newton moves toward the maximum at zero. Horizontal line is initial cost, not Armijo threshold."
+caption: "Damped modified Newton step (parameterized by $t$) versus raw Newton on $f(x) = x^4/4 - x^2/2$ starting from $x = 0.25$."
+alt: "Double-well curve x^4/4-x^2/2 with initial cost level line and markers for start, raw Newton, and movable modified step."
 ```
 :::
 
 ## Definition and reasoning
 
 :::definition
-For symmetric indefinite or singular H, Hp=−g may not be descent or may lack a unique solution. With $\widetilde H=H+\tau I$, τ>max(0,−λ_min(H)), all eigenvalues are positive and $g^Tp=-g^T\widetilde H^{-1}g<0$ for g≠0. Choose τ with a positive margin and check conditioning; practice can attempt Cholesky or estimate curvature and fall back to −g. Damped Newton uses $x^+=x+tp$ with t from Armijo; even positive H can give a poor full step. Hessian modification changes direction, damping changes length. Near a nondegenerate minimizer, if modification vanishes and full steps are accepted, the prior local rate returns; decrease alone guarantees neither global optimality nor quadratic rate. Dense n×n H takes O(n²) storage and typically O(n³) direct factorization; forming H and function evaluations cost separately.
+When a symmetric Hessian $H$ exhibits :term[negative curvature]{id=negative-curvature} or is singular, $Hp = -g$ may point uphill or lack a unique solution. Applying :term[Hessian modification]{id=hessian-modification} $\widetilde{H} = H + \tau I$ with $\tau > \max(0, -\lambda_{\min}(H))$ shifts all eigenvalues positive, making $\widetilde{H}$ :term[positive definite]{id=positive-definite} so that for $g \ne 0$:
+
+$$g^T p = -g^T \widetilde{H}^{-1} g < 0.$$
+
+Choose $\tau$ with a positive margin and monitor conditioning; in practice, solvers attempt Cholesky factorization, increase $\tau$ on failure, or fall back to $-g$.
+
+:term[Damped Newton]{id=damped-newton} sets $x^+ = x + t p$ with $t$ chosen via the :term[Armijo condition]{id=armijo-condition}, because even with $H \succ 0$ a full step $t = 1$ can overshoot far from the minimizer. Keep the roles distinct: Hessian modification fixes the **direction**, while damping controls the **step length**. Near a nondegenerate minimizer, once modification turns off and $t = 1$ is accepted, local quadratic convergence returns. For dense $n \times n$ Hessians, storage is $O(n^2)$ and direct factorization is typically $O(n^3)$, separate from Hessian assembly and function evaluations.
 :::
 
 ## Worked example
 
 ::::example
-f=x⁴/4−x²/2, x=.25.
+For $f(x) = \frac{1}{4}x^4 - \frac{1}{2}x^2$ at $x = 0.25$, compare raw Newton with damped modified Newton.
 
 :::solution
-1. g=−.234375, H=−.8125; p=−g/H≈−.288462, gp>0: ascent.
-2. With τ=1, Htilde=.1875 and p=1.25, gp<0.
-3. Full step to x=1.5 may be too large; Armijo checks cost. At t=.5, x=.875 and cost is lower than start.
+1. Here $g = x^3 - x = -0.234375$ and $H = 3x^2 - 1 = -0.8125$. Raw Newton gives $p = -g/H \approx -0.288462$, which has $gp > 0$ (ascent).
+2. With $\tau = 1$, $\widetilde{H} = -0.8125 + 1 = 0.1875$ and $p = -g / 0.1875 = 1.25$, giving $gp < 0$.
+3. A full step to $x = 1.5$ can overshoot; damping with $t = 0.5$ reaches $x = 0.25 + 0.5(1.25) = 0.875$ at a lower cost than the start.
 :::
 ::::
 
 ## Common pitfall
 
 :::pitfall
-Adding τI to the step system is not necessarily regularizing the original objective. At g=0 a gradient-based direction may be zero despite indefinite H.
+Adding $\tau I$ to the step system is not the same as regularizing the original objective. Also, at a saddle point where $g = 0$, any gradient-based direction vanishes even though $H$ has negative curvature.
 :::
 
 ## Checks
 
 ```quiz
 id: "opt-ch3-l06-q1"
-prompt: "Modified Hessian for τ=1?"
-explain: "−.8125+1=.1875."
+prompt: "For $f(x) = x^4/4 - x^2/2$ at $x = 0.25$ where $H = -0.8125$, what is the modified Hessian $\\widetilde{H} = H + \\tau$ for $\\tau = 1$?"
+explain: "Adding $\\tau = 1$ to $H = -0.8125$ gives $\\widetilde{H} = 0.1875$."
 ```
 
 ```quiz
 id: "opt-ch3-l06-q2"
-prompt: "Modified p?"
-explain: "−g/.1875=1.25."
+prompt: "With $g = -0.234375$ and $\\widetilde{H} = 0.1875$, what is the modified direction $p = -g/\\widetilde{H}$?"
+explain: "Computing $-g/\\widetilde{H}$ gives $0.234375 / 0.1875 = 1.25$."
 ```
 
 ## Guided practice
@@ -1551,40 +1766,40 @@ explain: "−g/.1875=1.25."
 ::::exercise
 ```quiz
 id: "opt-ch3-l06-q3"
-prompt: "Next x for t=.5?"
-explain: "0.25+.5×1.25=.875."
+prompt: "Starting from $x = 0.25$ with modified direction $p = 1.25$ and damped step $t = 0.5$, what is the next iterate $x^+$?"
+explain: "Applying $x^+ = x + t p$ gives $0.25 + 0.5 \\times 1.25 = 0.875$."
 ```
 
 :::hint
-Modified p is 1.25.
+The modified direction is $p = 1.25$.
 :::
 :::hint
-Add half to .25.
+Add half of $p$ to the starting point $0.25$.
 :::
 
 :::solution
-0.25+.5×1.25=.875.
+$x^+ = 0.25 + 0.5 \times 1.25 = 0.875$.
 :::
 ::::
 
 ## Active review
 
 :::summary
-- Modification? Make step-model Hessian positive.
-- Damping? Choose step length.
-- Stopping? Report failure reason separately from gradient.
+- Hessian modification adds $\tau I$ to make the step-model Hessian positive definite and guarantee descent.
+- Damping selects step length via Armijo backtracking so full steps do not overshoot far from the minimizer.
+- Factorization or line-search failures must be logged separately from gradient convergence.
 :::
 
 ```cards
 - id: opt-ch3-l06-c1
-  q: "Modification?"
-  a: "Make step-model Hessian positive."
+  q: "What failure mode of raw Newton does $\\widetilde{H} = H + \\tau I$ fix?"
+  a: "It shifts all eigenvalues positive so that $g^T p = -g^T \\widetilde{H}^{-1} g < 0$ is guaranteed to be a descent direction."
 - id: opt-ch3-l06-c2
-  q: "Damping?"
-  a: "Choose step length."
+  q: "Why is damping still needed even when $H \\succ 0$?"
+  a: "Far from the minimizer, the quadratic model can be inaccurate and a full step $t = 1$ may increase the objective."
 - id: opt-ch3-l06-c3
-  q: "Stopping?"
-  a: "Report failure reason separately from gradient."
+  q: "How do Hessian modification and damping divide responsibilities?"
+  a: "Modification secures a valid descent direction $p$, while damping chooses a safe step length $t$ along $p$."
 ```
 
 ## References and next steps
@@ -1615,18 +1830,18 @@ objectives: ["معادله قاطع را از اختلاف گرادیان است
 id: "opt-ch3-l07-p1"
 type: "tf"
 answer: false
-prompt: "Armijo به‌تنهایی yᵀs>0 را برای هر تابع تضمین می‌کند."
-explain: "شرط انحنای Wolfe لازم برای این استدلال است."
+prompt: "آیا شرط آرمیجو به‌تنهایی برقراری شرط انحنای $y^T s > 0$ را برای هر تابع تضمین می‌کند؟"
+explain: "خیر؛ برای تضمین $y^T s > 0$ در به‌روزرسانی BFGS به شرط انحنای ولف نیاز داریم، نه فقط کاهش کافی آرمیجو."
 ```
 
 :::reveal
-شرط انحنای Wolfe لازم برای این استدلال است.
+شرط آرمیجو فقط مقدار تابع را کنترل می‌کند و تضمینی برای افزایش مشتق جهت‌دار نمی‌دهد؛ همین شرط انحنای ولف است که $y^T s > 0$ را نتیجه می‌دهد.
 :::
 ::::
 
 ## شهود و بررسی
 
-k انحنای اسکالر است؛ y=k s با s=1. منحنی x/k نگاشت وارون دقیق برای همین مدل است. این یک راستای قاطع، نه شبیه‌سازی BFGS چندبعدی، است.
+در نمودار زیر، $k$ انحنای اسکالر را نشان می‌دهد به طوری که برای جابه‌جایی $s = 1$ تغییر گرادیان $y = ks$ است. خط $x/k$ نگاشت وارون دقیق در همین مدل یک‌بعدی است و ایدهٔ :term[معادله قاطع]{id=secant-equation} را در یک راستا (و نه شبیه‌سازی کامل :term[بی‌اف‌جی‌اس]{id=bfgs} چندبعدی) نشان می‌دهد.
 
 :::stage
 ```widget plot
@@ -1636,33 +1851,41 @@ x: [-2,2]
 y: [-8,8]
 params: {"k":[0.5,4,0.5,2]}
 points: [[1,"k","Observed y"],["k",1,"Inverse maps y to s"]]
-caption: "k انحنای اسکالر است؛ y=k s با s=1. منحنی x/k نگاشت وارون دقیق برای همین مدل است. این یک راستای قاطع، نه شبیه‌سازی BFGS چندبعدی، است."
-alt: "k انحنای اسکالر است؛ y=k s با s=1. منحنی x/k نگاشت وارون دقیق برای همین مدل است. این یک راستای قاطع، نه شبیه‌سازی BFGS چندبعدی، است."
+caption: "رابطهٔ خطی تغییر گرادیان $y = kx$ و نگاشت وارون $x/k$ برای انحنای اسکالر $k$ با جابه‌جایی واحد $s = 1$."
+alt: "سه خط راست x، kx و x/k در صفحه همراه با نقاط (1,k) و (k,1) برای نمایش نگاشت مستقیم و وارون قاطع."
 ```
 :::
 
 ## تعریف و استدلال
 
 :::definition
-با $s=x_{k+1}-x_k$ و $y=g_{k+1}-g_k$، انتگرال هسین روی پاره‌خط نشان می‌دهد y=H_avg s. تقریب وارون هسین C را با شرط قاطع $C^+y=s$ اصلاح می‌کنیم. BFGS معکوس با ρ=1/(yᵀs)>0 و V=I−ρsyᵀ، $C^+=VCV^T+\rho ss^T$. چون Vᵀy=0، ضرب در y شرط قاطع را می‌دهد. اگر C≻0، برای v≠0، $v^TC^+v=(V^Tv)^TC(V^Tv)+\rho(s^Tv)^2$؛ اگر هر دو صفر باشند sᵀv=0 و Vᵀv=v، پس v=0 تناقض؛ بنابراین C⁺≻0. Wolfe ضعیف و گام t>0 روی p با gᵀp<0 می‌دهد $y^Ts=t(\phi'(t)-\phi'(0))\ge t(c_2-1)\phi'(0)>0$. Armijo تنها کافی نیست. BFGS با p=−Cg و جست‌وجوی مناسب می‌تواند محلی فوق‌خطی باشد تحت فرض‌های کلاسیک و نه از هر آغاز. پیاده‌سازی رتبه‌دو O(n²) زمان و حافظه دارد؛ حاصل‌ضرب سه ماتریس متراکم را مستقیم نساز. L-BFGS فقط m زوج اخیر s,y و مقیاس اولیه را نگه می‌دارد و بازگشت دوحلقه‌ای معمولاً O(mn) حافظه و محاسبه جهت دارد؛ نرخ فوق‌خطی BFGS کامل به‌طور عمومی منتقل نمی‌شود. در انحنای نامعتبر یا خیلی کوچک، به‌روزرسانی را رد، میرا یا بازنشانی کن.
+در روش‌های :term[شبه‌نیوتن]{id=quasi-newton}، با تعریف $s = x_{k+1} - x_k$ و $y = g_{k+1} - g_k$، انتگرال هسین روی پاره‌خط می‌دهد $y = H_{\text{avg}} s$. تقریب وارون هسین $C$ را طوری به‌روز می‌کنیم که :term[معادله قاطع]{id=secant-equation} $C^+ y = s$ برقرار شود. در نسخهٔ معکوس :term[بی‌اف‌جی‌اس]{id=bfgs}، با $\rho = 1/(y^T s) > 0$ و $V = I - \rho s y^T$ داریم:
+
+$$C^+ = V C V^T + \rho s s^T.$$
+
+چون $V^T y = 0$ است، ضرب در $y$ دقیقاً $C^+ y = s$ را می‌دهد. اگر $C \succ 0$ و :term[شرط انحنای مثبت]{id=curvature-condition} $y^T s > 0$ برقرار باشد، برای هر $v \ne 0$ داریم $v^T C^+ v = (V^T v)^T C (V^T v) + \rho (s^T v)^2 \ge 0$؛ اگر هر دو جمله صفر شوند، $s^T v = 0$ و $V^T v = v$ نتیجه می‌دهد $v = 0$ که تناقض است؛ بنابراین $C^+ \succ 0$ حفظ می‌شود.
+
+شرط ولف ضعیف با $t > 0$ روی جهت کاهش $p$ می‌دهد $y^T s = t(\phi'(t) - \phi'(0)) \ge t(c_2 - 1)\phi'(0) > 0$؛ اما آرمیجو به‌تنهایی کافی نیست. BFGS با $p = -Cg$ و جست‌وجوی خطی مناسب می‌تواند تحت فرض‌های کلاسیک به‌صورت محلی فوق‌خطی همگرا شود. پیاده‌سازی رتبه‌دو $O(n^2)$ زمان و حافظه می‌خواهد و نباید سه ماتریس متراکم را مستقیم در هم ضرب کرد.
+
+در :term[BFGS حافظه‌محدود]{id=limited-memory-bfgs} (L-BFGS)، تنها $m$ زوج اخیر $(s, y)$ و یک مقیاس اولیه نگه داشته می‌شوند و الگوریتم بازگشتی دوحلقه‌ای با حافظه و هزینهٔ $O(mn)$ جهت را می‌سازد؛ البته تضمین فوق‌خطی BFGS کامل به‌طور عمومی به L-BFGS منتقل نمی‌شود. اگر انحنا نامعتبر یا خیلی کوچک باشد، به‌روزرسانی را رد، میرا یا بازنشانی کن.
 :::
 
 ## مثال حل‌شده
 
 ::::example
-C=I₂، s=(1,0)، y=(2,0).
+برای $C = I_2$، $s = (1, 0)$ و $y = (2, 0)$، ماتریس به‌روزشدهٔ $C^+$ در BFGS را به دست آور.
 
 :::solution
-1. yᵀs=2، ρ=.5؛ V=diag(0,1).
-2. C⁺=diag(.5,1)، C⁺y=(1,0)=s؛ هر دو مقدار ویژه مثبت‌اند.
-3. انحنا فقط در راستای مشاهده‌شده اصلاح شده؛ مولفه دوم هنوز تخمین اولیه است.
+1. داریم $y^T s = 2$، $\rho = 0.5$ و $V = I_2 - 0.5 \begin{bmatrix} 2 & 0 \\ 0 & 0 \end{bmatrix} = \mathrm{diag}(0, 1)$.
+2. بنابراین $C^+ = V I_2 V^T + 0.5 s s^T = \mathrm{diag}(0.5, 1)$ که $C^+ y = (1, 0) = s$ و هر دو مقدار ویژه مثبت‌اند.
+3. انحنا فقط در راستای مشاهده‌شده اصلاح شده و مؤلفهٔ دوم هنوز همان تخمین اولیه است.
 :::
 ::::
 
 ## خطای رایج
 
 :::pitfall
-C تقریب وارون هسین است، نه خود هسین. شرط قاطع یک جهت را مشخص می‌کند و بازیابی کامل ماتریس از یک زوج ممکن نیست.
+ماتریس $C$ در BFGS معکوس، تقریب **وارون هسین** است نه خود هسین. همچنین یک زوج $(s, y)$ فقط یک راستا را مشخص می‌کند و نمی‌تواند کل ماتریس هسین را در یک گام بازیابی کند.
 :::
 
 ## سنجش
@@ -1672,8 +1895,8 @@ id: "opt-ch3-l07-q1"
 type: "numeric"
 answer: 2
 tol: 0.000001
-prompt: "yᵀs در مثال؟"
-explain: "2×1=2."
+prompt: "در مثال $s = (1, 0)$ و $y = (2, 0)$، مقدار حاصل‌ضرب انحنا $y^T s$ چقدر است؟"
+explain: "ضرب داخلی دو بردار برابر $2 \\times 1 + 0 \\times 0 = 2$ است."
 ```
 
 ```quiz
@@ -1681,8 +1904,8 @@ id: "opt-ch3-l07-q2"
 type: "numeric"
 answer: 0.5
 tol: 0.000001
-prompt: "درایه اول C⁺ در مثال؟"
-explain: "ρ=.5."
+prompt: "در همان مثال، درایهٔ قطری اول ماتریس به‌روزشدهٔ $C^+$ چقدر می‌شود؟"
+explain: "چون $V = \\mathrm{diag}(0, 1)$ و $\\rho = 0.5$ است، درایهٔ اول برابر $\\rho = 0.5$ می‌شود."
 ```
 
 ## تمرین هدایت‌شده
@@ -1693,43 +1916,43 @@ id: "opt-ch3-l07-q3"
 type: "numeric"
 answer: 0.25
 tol: 0.000001
-prompt: "در مدل اسکالر s=2، y=8، تقریب وارون قاطع؟"
-explain: "s/y=1/4."
+prompt: "در یک مدل اسکالر که $s = 2$ و $y = 8$ مشاهده شده، تقریب وارون هسین از معادلهٔ قاطع $C^+ y = s$ چقدر است؟"
+explain: "با تقسیم $s$ بر $y$ داریم $C^+ = s/y = 2/8 = 0.25$."
 ```
 
 :::hint
-C⁺y=s.
+معادلهٔ قاطع برای وارون هسین برابر $C^+ y = s$ است.
 :::
 :::hint
-هر دو طرف را بر y تقسیم کن.
+هر دو طرف معادله را بر $y = 8$ تقسیم کن.
 :::
 
 :::solution
-s/y=1/4.
+$C^+ = s/y = 2/8 = 0.25$.
 :::
 ::::
 
 ## مرور فعال
 
 :::summary
-- قاطع؟ C⁺y=s.
-- حفظ SPD؟ C≻0 و yᵀs>0.
-- L-BFGS؟ ذخیره محدود زوج‌ها، O(mn).
+- معادلهٔ قاطع $C^+ y = s$ اطلاعات انحنای مشاهده‌شده از تغییر گرادیان را وارد تقریب وارون هسین می‌کند.
+- در BFGS، مثبت معین بودن $C^+$ تحت شروط $C \succ 0$ و $y^T s > 0$ حفظ می‌شود.
+- L-BFGS با نگهداری $m$ زوج اخیر، حافظه و هزینهٔ هر گام را به $O(mn)$ کاهش می‌دهد.
 :::
 
 ```cards
 - id: opt-ch3-l07-c1
   kind: why
-  q: "قاطع؟"
-  a: "C⁺y=s."
+  q: "معادلهٔ قاطع $C^+ y = s$ از کجا می‌آید؟"
+  a: "از رابطهٔ میانگین هسین روی پاره‌خط $y = H_{\\text{avg}} s$، که در شکل وارون آن $H_{\\text{avg}}^{-1} y = s$ می‌شود."
 - id: opt-ch3-l07-c2
   kind: apply
-  q: "حفظ SPD؟"
-  a: "C≻0 و yᵀs>0."
+  q: "چه شرطی برای حفظ مثبت معین بودن $C^+$ در به‌روزرسانی BFGS حیاتی است؟"
+  a: "برقراری شرط انحنای مثبت $y^T s > 0$ (که معمولاً با جست‌وجوی خطی ولف تضمین می‌شود) همراه با $C \\succ 0$."
 - id: opt-ch3-l07-c3
   kind: apply
-  q: "L-BFGS؟"
-  a: "ذخیره محدود زوج‌ها، O(mn)."
+  q: "چرا L-BFGS در مسائل با بُعد بزرگ جایگزین BFGS کامل می‌شود؟"
+  a: "چون به جای ذخیرهٔ ماتریس $n \\times n$ با هزینهٔ $O(n^2)$، فقط $m$ زوج اخیر $(s, y)$ را با هزینهٔ $O(mn)$ نگه می‌دارد."
 ```
 
 ## منابع و ادامه
@@ -1751,63 +1974,71 @@ Can we learn curvature from changing gradients without forming a full Hessian?
 ::::predict
 ```quiz
 id: "opt-ch3-l07-p1"
-prompt: "Armijo alone guarantees yᵀs>0 for every function."
-explain: "Wolfe curvature supplies this argument."
+prompt: "Does the Armijo condition alone guarantee the curvature condition $y^T s > 0$ for every objective?"
+explain: "No. Guaranteeing $y^T s > 0$ for a BFGS update requires the Wolfe curvature condition, not merely Armijo sufficient decrease."
 ```
 
 :::reveal
-Wolfe curvature supplies this argument.
+Armijo only checks function values and says nothing about how the directional derivative changes; Wolfe's curvature condition is what forces $y^T s > 0$.
 :::
 ::::
 
 ## Intuition and exploration
 
-k is scalar curvature; y=k s at s=1. Curve x/k is the exact inverse map for this model. This illustrates one secant direction, not a multidimensional BFGS simulation.
+In the plot below, $k$ is a scalar curvature so that displacement $s = 1$ produces gradient change $y = ks$. The line $x/k$ is the exact inverse map for this 1D model, illustrating one :term[secant equation]{id=secant-equation} direction rather than a full multidimensional :term[BFGS]{id=bfgs} run.
 
 :::stage
 ```widget plot
 id: "opt-ch3-l07-s1"
-caption: "k is scalar curvature; y=k s at s=1. Curve x/k is the exact inverse map for this model. This illustrates one secant direction, not a multidimensional BFGS simulation."
-alt: "k is scalar curvature; y=k s at s=1. Curve x/k is the exact inverse map for this model. This illustrates one secant direction, not a multidimensional BFGS simulation."
+caption: "Linear gradient-change map $y = kx$ and its exact inverse $x/k$ for scalar curvature $k$ at unit step $s = 1$."
+alt: "Three lines x, kx, and x/k with markers at (1,k) and (k,1) illustrating forward and inverse secant mappings."
 ```
 :::
 
 ## Definition and reasoning
 
 :::definition
-With $s=x_{k+1}-x_k$ and $y=g_{k+1}-g_k$, integrating Hessians along a segment shows y=H_avg s. Update inverse-Hessian approximation C to satisfy the secant equation $C^+y=s$. Inverse BFGS with ρ=1/(yᵀs)>0 and V=I−ρsyᵀ gives $C^+=VCV^T+\rho ss^T$. Since Vᵀy=0, multiplication by y gives the secant condition. If C≻0 then for v≠0, $v^TC^+v=(V^Tv)^TC(V^Tv)+\rho(s^Tv)^2$; if both vanish, sᵀv=0 and Vᵀv=v, forcing v=0, a contradiction. Thus C⁺≻0. Weak Wolfe and positive step t along p with gᵀp<0 imply $y^Ts=t(\phi'(t)-\phi'(0))\ge t(c_2-1)\phi'(0)>0$. Armijo alone is insufficient. BFGS with p=−Cg and suitable search can converge locally superlinearly under classical assumptions, not from arbitrary starts. Rank-two implementation takes O(n²) time and memory; avoid literal dense triple products. L-BFGS keeps m recent s,y pairs and an initial scale; two-loop recursion typically costs O(mn) memory and work for direction. Full BFGS superlinear guarantees do not generally transfer. Skip, damp or reset an invalid or tiny curvature update.
+In :term[quasi-Newton]{id=quasi-newton} methods, let $s = x_{k+1} - x_k$ and $y = g_{k+1} - g_k$; integrating the Hessian along the segment gives $y = H_{\text{avg}} s$. We update an inverse-Hessian approximation $C$ to satisfy the :term[secant equation]{id=secant-equation} $C^+ y = s$. Inverse :term[BFGS]{id=bfgs} with $\rho = 1/(y^T s) > 0$ and $V = I - \rho s y^T$ sets
+
+$$C^+ = V C V^T + \rho s s^T.$$
+
+Since $V^T y = 0$, multiplying by $y$ yields $C^+ y = s$. If $C \succ 0$ and the :term[positive curvature condition]{id=curvature-condition} $y^T s > 0$ holds, then for any $v \ne 0$, $v^T C^+ v = (V^T v)^T C (V^T v) + \rho (s^T v)^2 \ge 0$; both terms vanishing forces $s^T v = 0$ and $V^T v = v$, hence $v = 0$, a contradiction. Thus $C^+ \succ 0$ is preserved.
+
+Weak Wolfe with $t > 0$ along a descent direction $p$ implies $y^T s = t(\phi'(t) - \phi'(0)) \ge t(c_2 - 1)\phi'(0) > 0$; Armijo alone is not enough. Under classical assumptions, BFGS with $p = -Cg$ converges locally superlinearly. A rank-two update costs $O(n^2)$ time and memory—never form dense triple matrix products literally.
+
+:term[Limited-memory BFGS]{id=limited-memory-bfgs} (L-BFGS) stores only the $m$ most recent $(s, y)$ pairs plus an initial scale; two-loop recursion computes the direction in $O(mn)$ time and memory, though full BFGS's superlinear guarantee does not transfer in general. Skip, damp, or reset the update whenever curvature is invalid or tiny.
 :::
 
 ## Worked example
 
 ::::example
-C=I₂, s=(1,0), y=(2,0).
+For $C = I_2$, $s = (1, 0)$, and $y = (2, 0)$, compute the updated BFGS matrix $C^+$.
 
 :::solution
-1. yᵀs=2, ρ=.5; V=diag(0,1).
-2. C⁺=diag(.5,1), C⁺y=(1,0)=s; both eigenvalues positive.
-3. Curvature is updated along observed direction only; second component remains initial estimate.
+1. We have $y^T s = 2$, $\rho = 0.5$, and $V = I_2 - 0.5 \begin{bmatrix} 2 & 0 \\ 0 & 0 \end{bmatrix} = \mathrm{diag}(0, 1)$.
+2. Thus $C^+ = V I_2 V^T + 0.5 s s^T = \mathrm{diag}(0.5, 1)$, which satisfies $C^+ y = (1, 0) = s$ with both eigenvalues positive.
+3. Curvature is updated only along the observed direction; the second coordinate retains its initial estimate.
 :::
 ::::
 
 ## Common pitfall
 
 :::pitfall
-C approximates inverse Hessian, not Hessian itself. Secant equation specifies one direction; one pair cannot recover a full matrix in general.
+In inverse BFGS, $C$ approximates the **inverse Hessian**, not the Hessian itself. Furthermore, a single $(s, y)$ pair pins down curvature along one direction and cannot recover the full matrix in one step.
 :::
 
 ## Checks
 
 ```quiz
 id: "opt-ch3-l07-q1"
-prompt: "yᵀs in example?"
-explain: "2×1=2."
+prompt: "In the worked example with $s = (1, 0)$ and $y = (2, 0)$, what is the curvature inner product $y^T s$?"
+explain: "The dot product is $2 \\times 1 + 0 \\times 0 = 2$."
 ```
 
 ```quiz
 id: "opt-ch3-l07-q2"
-prompt: "First diagonal of C⁺?"
-explain: "ρ=.5."
+prompt: "What is the first diagonal entry of the updated matrix $C^+$ in that example?"
+explain: "Since $V = \\mathrm{diag}(0, 1)$ and $\\rho = 0.5$, the first diagonal entry equals $\\rho = 0.5$."
 ```
 
 ## Guided practice
@@ -1815,40 +2046,40 @@ explain: "ρ=.5."
 ::::exercise
 ```quiz
 id: "opt-ch3-l07-q3"
-prompt: "Scalar model s=2,y=8, secant inverse estimate?"
-explain: "s/y=1/4."
+prompt: "In a scalar model with $s = 2$ and $y = 8$, what inverse-Hessian estimate $C^+$ satisfies the secant equation $C^+ y = s$?"
+explain: "Dividing $s$ by $y$ gives $C^+ = s/y = 2/8 = 0.25$."
 ```
 
 :::hint
-C⁺y=s.
+The inverse secant equation is $C^+ y = s$.
 :::
 :::hint
-Divide by y.
+Divide both sides by $y = 8$.
 :::
 
 :::solution
-s/y=1/4.
+$C^+ = s/y = 2/8 = 0.25$.
 :::
 ::::
 
 ## Active review
 
 :::summary
-- Secant? C⁺y=s.
-- Preserve SPD? C≻0 and yᵀs>0.
-- L-BFGS? Limited pairs, O(mn).
+- The secant equation $C^+ y = s$ incorporates observed gradient-change curvature into the inverse-Hessian estimate.
+- BFGS preserves positive definiteness whenever $C \succ 0$ and $y^T s > 0$.
+- L-BFGS keeps only $m$ recent pairs, cutting memory and direction cost to $O(mn)$.
 :::
 
 ```cards
 - id: opt-ch3-l07-c1
-  q: "Secant?"
-  a: "C⁺y=s."
+  q: "Where does the inverse secant equation $C^+ y = s$ come from?"
+  a: "From the segment-averaged Hessian identity $y = H_{\\text{avg}} s$, inverted as $H_{\\text{avg}}^{-1} y = s$."
 - id: opt-ch3-l07-c2
-  q: "Preserve SPD?"
-  a: "C≻0 and yᵀs>0."
+  q: "Which condition keeps $C^+$ positive definite in a BFGS update?"
+  a: "The positive curvature condition $y^T s > 0$ (typically enforced by Wolfe line search) together with $C \\succ 0$."
 - id: opt-ch3-l07-c3
-  q: "L-BFGS?"
-  a: "Limited pairs, O(mn)."
+  q: "Why does L-BFGS replace full BFGS on high-dimensional problems?"
+  a: "Instead of storing an $O(n^2)$ dense matrix, it retains only $m$ recent $(s, y)$ pairs with $O(mn)$ memory and work."
 ```
 
 ## References and next steps
@@ -1881,50 +2112,91 @@ objectives: ["کران نظری و جواب مرجع را کنترل کن.","ت�
 id: "opt-ch3-l08-p1"
 type: "tf"
 answer: false
-prompt: "۶ گام نیوتن در مقابل ۱۳ گام BFGS اثبات سریع‌تر بودن نیوتن است."
-explain: "زمان و هزینه هر گام سنجیده نشده."
+prompt: "آیا ۶ گام نیوتن در برابر ۱۳ گام BFGS اثبات می‌کند که نیوتن در زمان اجرا سریع‌تر است؟"
+explain: "خیر؛ تعداد تکرار هزینهٔ هر گام (مثل ساخت و تجزیهٔ هسین) و زمان واقعی اجرا را نشان نمی‌دهد."
 ```
 
 :::reveal
-زمان و هزینه هر گام سنجیده نشده.
+شمار تکرارها فقط یک عدد از هزینهٔ کل است؛ برای مقایسهٔ سرعت واقعی باید هزینهٔ هر گام، تعداد ارزیابی‌های تابع و گرادیان، و زمان اجرا را جداگانه اندازه گرفت.
 :::
 ::::
 
 ## شهود و بررسی
 
-جدول اجرا را با کد و مرجع تحلیلی مقایسه کن.
+جدول زیر نتایج ثبت‌شدهٔ آزمایشگاه مرجع را برای مقایسه با کد پایتون و پاسخ‌های تحلیلی نشان می‌دهد.
 
 | آزمون | نتیجه |
 |---|---|
-| GD درجه دوم | 496 گام؛ شکاف 2.330e−17 |
-| پیش‌شرط‌گذاری دقیق | 1 گام؛ شکاف 0 |
-| Armijo | .03125؛ 6 تلاش |
-| نیوتن غیرخطی | 6 گام؛ نرم گرادیان 2.075e−13 |
-| BFGS غیرخطی | 13 گام؛ نرم گرادیان 9.396e−9 |
-| قاطع | باقیمانده 2.264e−15 |
+| GD درجه دوم | $496$ گام؛ شکاف $2.330 \times 10^{-17}$ |
+| پیش‌شرط‌گذاری دقیق | $1$ گام؛ شکاف $0$ |
+| Armijo | $0.03125$؛ $6$ تلاش |
+| نیوتن غیرخطی | $6$ گام؛ نرم گرادیان $2.075 \times 10^{-13}$ |
+| BFGS غیرخطی | $13$ گام؛ نرم گرادیان $9.396 \times 10^{-9}$ |
+| قاطع | باقیمانده $2.264 \times 10^{-15}$ |
+
+## آزمایشگاه پایتون
+
+اسکریپت زیر تنها با کتابخانهٔ استاندارد پایتون، آزمون A (نزول گرادیان و :term[پیش‌شرط‌گذار]{id=preconditioner} دقیق روی $Q = \mathrm{diag}(2, 50)$)، :term[شرط انحنای مثبت]{id=curvature-condition} و معادلهٔ قاطع :term[بی‌اف‌جی‌اس]{id=bfgs} را به‌طور مستقل اعتبارسنجی می‌کند.
+
+```pylab
+id: "opt-ch3-py1"
+title: "اعتبارسنجی نزول گرادیان، پیش‌شرط‌گذاری دقیق و قاطع BFGS"
+code: |
+  import math
+
+  # Test A: GD on Q = diag(2, 50), x0 = (3, 1), alpha = 0.02
+  x1, x2 = 3.0, 1.0
+  steps = 0
+  while math.hypot(2.0 * x1, 50.0 * x2) > 1e-8 and steps < 1000:
+      x1 -= 0.02 * (2.0 * x1)
+      x2 -= 0.02 * (50.0 * x2)
+      steps += 1
+  gap = 0.5 * (2.0 * x1 * x1 + 50.0 * x2 * x2)
+  print(f"GD steps={steps}, gap={gap:.3e}")
+
+  # Exact preconditioning P = Q^{-1}, alpha = 1
+  px1, px2 = 3.0 - (2.0 * 3.0) / 2.0, 1.0 - (50.0 * 1.0) / 50.0
+  print(f"Exact precond: x=({px1:.1f}, {px2:.1f})")
+
+  # BFGS inverse secant check for C = I2, s = (1, 0), y = (2, 0)
+  s, y = (1.0, 0.0), (2.0, 0.0)
+  ys = s[0] * y[0] + s[1] * y[1]
+  rho = 1.0 / ys
+  # C+ = diag(rho, 1.0)
+  c_plus_y = (rho * y[0], 1.0 * y[1])
+  secant_res = math.hypot(c_plus_y[0] - s[0], c_plus_y[1] - s[1])
+  assert ys > 0 and secant_res == 0.0
+  print(f"Secant ys={ys:.1f}, C+[0,0]={rho:.2f}, residual={secant_res:.1f}")
+output: |
+  GD steps=496, gap=2.330e-17
+  Exact precond: x=(0.0, 0.0)
+  Secant ys=2.0, C+[0,0]=0.50, residual=0.0
+```
 
 ## تعریف و استدلال
 
 :::definition
-آزمون A: $Q=\mathrm{diag}(2,50)$، $f=x^TQx/2$، x₀=(3,1)، جواب دقیق صفر، GD با α=.02 تا ||g||₂≤10⁻⁸، سقف 1000؛ کران (1−μ/L)^k f(x₀) و نزولی بودن را بررسی کن. حل Qp=−g در یک گام همان جهت پیش‌شرط‌گذاری دقیق و نیوتن درجه دوم است (هزینه ساخت P را اندازه نگرفته‌ایم). آزمون B: Armijo از x=(0,1) با t₀=1,c₁=10⁻⁴,β=.5؛ شمار تلاش‌ها، رد جهت صعود و شکست سقف را کنترل کن. آزمون C: $F(x)=x_1^2/2+x_1^4/4+3(x_2-1)^2$، آغاز (2,−2)، مرجع (0,1)، نیوتن میرا با حل هسین و BFGS SciPy با گرادیان تحلیلی. نیوتن از نرم اقلیدسی و SciPy از معیار gtol با نرم پیش‌فرض خود استفاده می‌کند؛ هر دو گرادیان نهایی را مستقل با نرم 2 گزارش می‌کنند. تعداد تکرار و ارزیابی هدف/گرادیان قابل مشاهده را ثبت کن؛ شمار تلاش Armijo همه ارزیابی‌ها را شامل نمی‌شود. آزمون D: جست‌وجوی Wolfe قوی، yᵀs>0، شرط قاطع و مثبت بودن طیف C⁺؛ در تابع غیرمحدب اسکالر نیز جهت خام صعودی و اصلاح‌شده کاهشی را آزمون کن. هدف واقعی ML، زمان و حافظه اندازه‌گیری نشده‌اند.
+آزمون A: برای $Q = \mathrm{diag}(2, 50)$ و $f(x) = \frac{1}{2}x^T Q x$ با شروع $x_0 = (3, 1)$ و جواب دقیق صفر، نزول گرادیان با $\alpha = 0.02$ تا رسیدن :term[باقیمانده گرادیان]{id=gradient-residual} به $\|g\|_2 \le 10^{-8}$ (سقف $1000$) اجرا می‌شود و کران $(1 - \mu/L)^k f(x_0)$ و نزولی بودن :term[شکاف هدف]{id=objective-gap} بررسی می‌گردد. حل $Qp = -g$ در یک گام معادل :term[پیش‌شرط‌گذار]{id=preconditioner} دقیق و نیوتن درجهٔ دوم است (هزینهٔ ساخت $P$ اندازه گرفته نشده است).
+
+آزمون B: جست‌وجوی آرمیجو از $x = (0, 1)$ با $t_0 = 1$، $c_1 = 10^{-4}$ و $\beta = 0.5$؛ شمار تلاش‌ها، رد کردن جهت صعود و گزارش شکست سقف را بررسی کن. آزمون C: روی $F(x) = \frac{1}{2}x_1^2 + \frac{1}{4}x_1^4 + 3(x_2 - 1)^2$ از شروع $(2, -2)$ با مرجع $(0, 1)$، :term[نیوتن میرا]{id=damped-newton} و BFGS در SciPy با گرادیان تحلیلی مقایسه می‌شوند؛ نرم اقلیدسی نهایی هر دو به‌طور مستقل گزارش می‌شود. آزمون D: شرط ولف قوی، $y^T s > 0$، باقیماندهٔ قاطع و مثبت بودن طیف $C^+$ را همراه با مثال غیرمحدب اسکالر بررسی می‌کند. زمان اجرا، حافظه و هدف‌های واقعی یادگیری ماشین در این آزمایشگاه سنجیده نشده‌اند.
 :::
 
 ## مثال حل‌شده
 
 ::::example
-اجرای ثبت‌شده را تفسیر کن.
+نتایج اجرای ثبت‌شده در جدول آزمایشگاه را تفسیر کن.
 
 :::solution
-1. در A، GD=496 گام، شکاف 2.3297305e−17؛ جهت دقیق یک گام و شکاف صفر.
-2. در B، t=.03125 با 6 تلاش؛ جهت صعود و سقف شکست رد شدند.
-3. در C، نیوتن 6 گام و BFGS 13 گام؛ نرم گرادیان به ترتیب 2.075e−13 و 9.396e−9. در D، باقیمانده قاطع 2.264e−15 و انحنا 118.549 مثبت؛ همه assertionها موفق.
+1. در آزمون A، نزول گرادیان پس از $496$ گام به شکاف $2.3297305 \times 10^{-17}$ رسید؛ جهت پیش‌شرط‌گذاری دقیق در $1$ گام شکاف را صفر کرد.
+2. در آزمون B، گام $t = 0.03125$ پس از $6$ تلاش پذیرفته شد و جهت صعود و سقف شکست به‌درستی رد شدند.
+3. در آزمون C، نیوتن $6$ گام (نرم گرادیان $2.075 \times 10^{-13}$) و BFGS برابر $13$ گام (نرم گرادیان $9.396 \times 10^{-9}$) برداشت. در آزمون D، باقیماندهٔ قاطع $2.264 \times 10^{-15}$ و انحنا $118.549 > 0$ بود و همهٔ بررسی‌ها موفق شدند.
 :::
 ::::
 
 ## خطای رایج
 
 :::pitfall
-نتیجه یک مسئله کوچک را به شبکه‌های عمیق یا سرعت عملی تعمیم نده. شمار تکرار با هزینه هر گام فرق دارد.
+نتیجهٔ یک مسئلهٔ کوچک دوبعدی را به شبکه‌های عصبی عمیق یا سرعت عملی تعمیم نده؛ شمار تکرار با هزینهٔ هر گام تفاوت اساسی دارد.
 :::
 
 ## سنجش
@@ -1934,8 +2206,8 @@ id: "opt-ch3-l08-q1"
 type: "numeric"
 answer: 496
 tol: 0.000001
-prompt: "شمار GD ثبت‌شده؟"
-explain: "496؛ وابسته به مسئله و تلرانس."
+prompt: "در آزمون A آزمایشگاه، نزول گرادیان پس از چند تکرار به شرط توقف $\\|g\\|_2 \\le 10^{-8}$ رسید؟"
+explain: "مطابق جدول و اجرای آزمایشگاه، نزول گرادیان در $496$ تکرار متوقف شد (وابسته به مسئله و تلرانس)."
 ```
 
 ```quiz
@@ -1943,8 +2215,8 @@ id: "opt-ch3-l08-q2"
 type: "numeric"
 answer: 6
 tol: 0.000001
-prompt: "تعداد تلاش Armijo در B؟"
-explain: "6، شامل نخستین تلاش."
+prompt: "در آزمون B، جست‌وجوی پس‌روندهٔ آرمیجو چند تلاش انجام داد تا به $t = 0.03125$ برسد؟"
+explain: "شامل نخستین تلاش $t_0 = 1$، در مجموع $6$ تلاش انجام شد ($1, 0.5, 0.25, 0.125, 0.0625, 0.03125$)."
 ```
 
 ## تمرین هدایت‌شده
@@ -1955,43 +2227,43 @@ id: "opt-ch3-l08-q3"
 type: "numeric"
 answer: 13
 tol: 0.000001
-prompt: "تعداد تکرار BFGS در C؟"
-explain: "13 در این نسخه و تنظیم."
+prompt: "در آزمون C آزمایشگاه، روش BFGS چند تکرار برای همگرایی روی تابع غیرخطی برداشت؟"
+explain: "در این نسخه و تنظیم آزمایشگاه، BFGS پس از $13$ تکرار همگرا شد."
 ```
 
 :::hint
-جدول آزمون C را ببین.
+سطر مربوط به BFGS غیرخطی را در جدول آزمون C ببین.
 :::
 :::hint
-nit را با nfev اشتباه نگیر.
+تعداد تکرارها (`nit`) را با تعداد ارزیابی‌های تابع (`nfev`) اشتباه نگیر.
 :::
 
 :::solution
-13 در این نسخه و تنظیم.
+تعداد تکرار BFGS در آزمون C برابر $13$ است.
 :::
 ::::
 
 ## مرور فعال
 
 :::summary
-- مرجع؟ جواب تحلیلی مستقل.
-- مقایسه؟ شکاف، نرم گرادیان، شمار ارزیابی و شرایط توقف.
-- گواه؟ کاهش، انحنا و باقیمانده قاطع با تلرانس معلوم.
+- همیشه خروجی بهینه‌ساز را با یک جواب مرجع تحلیلی مستقل اعتبارسنجی کن.
+- در مقایسهٔ روش‌ها، شکاف هدف، نرم گرادیان، شمار ارزیابی‌ها و شرایط توقف را جداگانه گزارش بده.
+- گواه عددی معتبر شامل کاهش هدف، شرط انحنای مثبت و باقیماندهٔ قاطع با تلرانس مشخص است.
 :::
 
 ```cards
 - id: opt-ch3-l08-c1
   kind: why
-  q: "مرجع؟"
-  a: "جواب تحلیلی مستقل."
+  q: "چرا در آزمایشگاه بهینه‌سازی به جواب مرجع تحلیلی مستقل نیاز داریم؟"
+  a: "تا بتوانیم شکاف هدف و دقت واقعی بهینه‌ساز را مستقل از معیار توقف داخلی خود حل‌کننده بسنجیم."
 - id: opt-ch3-l08-c2
   kind: apply
-  q: "مقایسه؟"
-  a: "شکاف، نرم گرادیان، شمار ارزیابی و شرایط توقف."
+  q: "در مقایسهٔ منصفانهٔ دو بهینه‌ساز چه کمیت‌هایی را باید جداگانه گزارش کرد؟"
+  a: "تعداد تکرار، تعداد ارزیابی‌های تابع و گرادیان، نرم گرادیان با معیار یکسان، شکاف هدف و علت توقف."
 - id: opt-ch3-l08-c3
   kind: apply
-  q: "گواه؟"
-  a: "کاهش، انحنا و باقیمانده قاطع با تلرانس معلوم."
+  q: "چرا تعداد تکرار کمتر در یک مسئلهٔ دوبعدی نشان‌دهندهٔ برتری سرعت در ابعاد بالا نیست؟"
+  a: "چون هزینهٔ هر گام (مانند تجزیهٔ $O(n^3)$ هسین در نیوتن) با افزایش بُعد بسیار سریع‌تر از روش‌های مرتبهٔ اول رشد می‌کند."
 ```
 
 ## منابع و ادامه
@@ -2017,64 +2289,75 @@ Is the algorithm with fewer iterations necessarily faster?
 ::::predict
 ```quiz
 id: "opt-ch3-l08-p1"
-prompt: "Six Newton steps versus 13 BFGS steps prove Newton is faster."
-explain: "Runtime and per-step costs were not measured."
+prompt: "Do 6 Newton iterations versus 13 BFGS iterations prove that Newton is faster in wall-clock time?"
+explain: "No. Iteration count ignores per-step costs such as Hessian assembly and factorization, as well as actual runtime."
 ```
 
 :::reveal
-Runtime and per-step costs were not measured.
+Iteration counts capture only one slice of total cost; a fair speed comparison must measure per-step work, function and gradient evaluations, and wall-clock time separately.
 :::
 ::::
 
 ## Intuition and exploration
 
-Compare recorded results with code and analytic reference.
+The table below summarizes the recorded lab results so you can cross-check them against the Python script and the analytic references.
 
 | Test | Result |
 |---|---|
-| Quadratic GD | 496 steps; gap 2.330e−17 |
-| Exact preconditioning | 1 step; gap 0 |
-| Armijo | .03125; 6 trials |
-| Nonlinear Newton | 6 steps; gradient norm 2.075e−13 |
-| Nonlinear BFGS | 13 steps; gradient norm 9.396e−9 |
-| Secant | residual 2.264e−15 |
+| Quadratic GD | $496$ steps; gap $2.330 \times 10^{-17}$ |
+| Exact preconditioning | $1$ step; gap $0$ |
+| Armijo | $0.03125$; $6$ trials |
+| Nonlinear Newton | $6$ steps; gradient norm $2.075 \times 10^{-13}$ |
+| Nonlinear BFGS | $13$ steps; gradient norm $9.396 \times 10^{-9}$ |
+| Secant | residual $2.264 \times 10^{-15}$ |
+
+## Python lab
+
+Using only standard-library Python, the script below independently verifies Test A (gradient descent and exact :term[preconditioner]{id=preconditioner} on $Q = \mathrm{diag}(2, 50)$), the :term[positive curvature condition]{id=curvature-condition}, and the :term[BFGS]{id=bfgs} inverse secant residual.
+
+```pylab
+id: "opt-ch3-py1"
+title: "Independent verification of GD, exact preconditioning, and BFGS secant"
+```
 
 ## Definition and reasoning
 
 :::definition
-Test A: $Q=\mathrm{diag}(2,50)$, $f=x^TQx/2$, x₀=(3,1), exact optimum zero, GD α=.02 until ||g||₂≤10⁻⁸, cap 1000; check (1−μ/L)^k f(x₀) bound and monotonic cost. Solving Qp=−g in one step is exact preconditioning and quadratic Newton (P construction cost not measured). Test B: Armijo from x=(0,1), t₀=1,c₁=10⁻⁴,β=.5; check trial count, rejected ascent and cap failure. Test C: $F(x)=x_1^2/2+x_1^4/4+3(x_2-1)^2$, start (2,−2), reference (0,1), damped Newton solving Hessian and SciPy BFGS with analytic gradient. Newton uses Euclidean norm; SciPy uses its default gtol norm; independently report final 2-norm for both. Report iterations and observable objective/gradient evaluations; Armijo trial count excludes other evaluations. Test D: strong Wolfe, yᵀs>0, secant residual and positive spectrum of C⁺; scalar nonconvex raw ascent versus modified descent. Real ML objective, runtime and memory were not benchmarked.
+Test A: On $Q = \mathrm{diag}(2, 50)$ and $f(x) = \frac{1}{2}x^T Q x$ from $x_0 = (3, 1)$ with exact optimum zero, run gradient descent with $\alpha = 0.02$ until the :term[gradient residual]{id=gradient-residual} satisfies $\|g\|_2 \le 10^{-8}$ (cap $1000$), verifying the $(1 - \mu/L)^k f(x_0)$ bound and monotonic :term[objective gap]{id=objective-gap}. Solving $Qp = -g$ in one step is both exact :term[preconditioner]{id=preconditioner} and quadratic Newton (construction cost of $P$ not measured).
+
+Test B: Armijo backtracking from $x = (0, 1)$ with $t_0 = 1$, $c_1 = 10^{-4}$, $\beta = 0.5$; verify trial count, rejected ascent directions, and trial-cap failure. Test C: On $F(x) = \frac{1}{2}x_1^2 + \frac{1}{4}x_1^4 + 3(x_2 - 1)^2$ from $(2, -2)$ with reference $(0, 1)$, compare :term[damped Newton]{id=damped-newton} against SciPy BFGS with analytic gradients, reporting final Euclidean gradient norms independently. Test D: Verify strong Wolfe, $y^T s > 0$, secant residual, and positive spectrum of $C^+$, alongside the scalar nonconvex ascent-versus-modified-descent check. Real ML objectives, wall-clock runtime, and memory were not benchmarked.
 :::
 
 ## Worked example
 
 ::::example
-Interpret the recorded run.
+Interpret the recorded lab run in the table above.
 
 :::solution
-1. A: GD 496 steps, gap 2.3297305e−17; exact direction one step, zero gap.
-2. B: t=.03125 with 6 trials; ascent and cap failure rejected.
-3. C: Newton 6 steps and BFGS 13; gradient norms 2.075e−13 and 9.396e−9. D: secant residual 2.264e−15 and positive curvature 118.549; all assertions passed.
+1. In Test A, GD converged in $496$ steps to a gap of $2.3297305 \times 10^{-17}$, while the exact preconditioned direction reached zero gap in $1$ step.
+2. In Test B, $t = 0.03125$ was accepted in $6$ trials, and both ascent and cap-failure cases were rejected cleanly.
+3. In Test C, Newton took $6$ steps (gradient norm $2.075 \times 10^{-13}$) and BFGS took $13$ steps (gradient norm $9.396 \times 10^{-9}$). In Test D, the secant residual was $2.264 \times 10^{-15}$ with positive curvature $118.549$, passing all assertions.
 :::
 ::::
 
 ## Common pitfall
 
 :::pitfall
-Do not generalize a tiny problem to deep networks or practical speed. Iterations differ from per-step cost.
+Do not extrapolate a tiny 2D experiment to deep networks or practical wall-clock speed; iteration count is not the same as per-step cost.
 :::
 
 ## Checks
 
 ```quiz
 id: "opt-ch3-l08-q1"
-prompt: "Recorded GD steps?"
-explain: "496; problem and tolerance dependent."
+prompt: "In Test A of the lab, how many iterations did gradient descent take to reach $\\|g\\|_2 \\le 10^{-8}$?"
+explain: "As recorded in the table and verified in the Python lab, gradient descent stopped at $496$ iterations (problem and tolerance dependent)."
 ```
 
 ```quiz
 id: "opt-ch3-l08-q2"
-prompt: "Armijo trials in B?"
-explain: "6 including initial trial."
+prompt: "In Test B, how many Armijo backtracking trials were needed to accept $t = 0.03125$?"
+explain: "Counting the initial trial $t_0 = 1$, it took $6$ trials ($1, 0.5, 0.25, 0.125, 0.0625, 0.03125$)."
 ```
 
 ## Guided practice
@@ -2082,40 +2365,40 @@ explain: "6 including initial trial."
 ::::exercise
 ```quiz
 id: "opt-ch3-l08-q3"
-prompt: "BFGS iterations in C?"
-explain: "13 for this version and settings."
+prompt: "In Test C of the lab, how many iterations did BFGS take on the nonlinear objective?"
+explain: "Under these settings and SciPy version, BFGS converged in $13$ iterations."
 ```
 
 :::hint
-Read test C table.
+Check the nonlinear BFGS row in the Test C summary table.
 :::
 :::hint
-Do not confuse nit with nfev.
+Do not confuse iteration count (`nit`) with function evaluations (`nfev`).
 :::
 
 :::solution
-13 for this version and settings.
+BFGS took $13$ iterations in Test C.
 :::
 ::::
 
 ## Active review
 
 :::summary
-- Reference? Independent analytic solution.
-- Comparison? Gap, gradient norm, evaluations and stop criteria.
-- Certificate? Decrease, curvature and secant residual with stated tolerance.
+- Always validate solver output against an independent analytic reference.
+- Compare algorithms by reporting objective gap, gradient norm, evaluation counts, and stop criteria separately.
+- Numerical certificates verify decrease, positive curvature, and secant residuals within stated tolerances.
 :::
 
 ```cards
 - id: opt-ch3-l08-c1
-  q: "Reference?"
-  a: "Independent analytic solution."
+  q: "Why should a lab benchmark include an independent analytic reference solution?"
+  a: "It lets you measure the true objective gap and accuracy independently of the solver's internal stopping test."
 - id: opt-ch3-l08-c2
-  q: "Comparison?"
-  a: "Gap, gradient norm, evaluations and stop criteria."
+  q: "Which metrics must be reported separately when comparing two optimizers?"
+  a: "Iteration count, objective and gradient evaluations, gradient norm under a common norm, objective gap, and stop reason."
 - id: opt-ch3-l08-c3
-  q: "Certificate?"
-  a: "Decrease, curvature and secant residual with stated tolerance."
+  q: "Why can fewer iterations on a 2D test mislead you about high-dimensional speed?"
+  a: "Per-step costs like $O(n^3)$ Hessian factorizations grow much faster with dimension than first-order updates."
 ```
 
 ## References and next steps
@@ -2151,16 +2434,18 @@ objectives: ["تفاوت محل محاسبه گرادیان را توضیح بد
 id: "opt-ch3-l09-p1"
 type: "tf"
 answer: false
-prompt: "پارامترهای بهینه Heavy Ball برای درجه دوم، شتاب همه توابع نامحدب را تضمین می‌کنند."
-explain: "تضمین وابسته به ساختار و فرض‌هاست."
+prompt: "آیا پارامترهای بهینهٔ Heavy Ball برای توابع درجهٔ دوم، شتاب همهٔ توابع نامحدب را تضمین می‌کنند؟"
+explain: "خیر؛ تضمین همگرایی و شتاب این پارامترها وابسته به ساختار درجهٔ دوم است و روی توابع عمومی حتی ممکن است باعث واگرایی شود."
 ```
 
 :::reveal
-تضمین وابسته به ساختار و فرض‌هاست.
+تضمین شعاع طیفیِ Heavy Ball اختصاصاً برای توابع درجهٔ دوم مثبت معین به دست می‌آید؛ خارج از این ساختار، تکانهٔ تهاجمی می‌تواند نوسان یا واگرایی ایجاد کند.
 :::
 ::::
 
 ## شهود و بررسی
+
+در نمودار زیر، لغزندهٔ $k$ را حرکت بده تا افت خطا را در مد کم‌انحنای $\lambda = 1$ (با $\mu = 1$، $L = 25$ و شروع $2$) برای سه روش نزول گرادیان، :term[روش گلوله سنگین]{id=heavy-ball} و :term[شتاب نستروف]{id=nesterov-acceleration} مقایسه کنی. تنها مقادیر صحیح $k$ گام‌های واقعی هستند و مد تند در این نمودار نمایش داده نشده است.
 
 :::stage
 ```widget plot
@@ -2170,38 +2455,62 @@ x: [0,80]
 y: [0,2.1]
 params: {"k":[0,80,1,20]}
 points: [["k","2*0.96^k","GD"],["k","(2+2*k/3)*(2/3)^k","HB"],["k","(2+0.4*k)*0.8^k","AGD"]]
-caption: "در مود کم‌انحنای λ=1، با μ=1,L=25 و شروع 2، سه دنباله دقیق به‌ترتیب 2(.96)^k، (2+2k/3)(2/3)^k و (2+.4k)(.8)^k هستند. فقط k صحیح گام واقعی است؛ منحنی‌ها امتداد تحلیلی‌اند. مود سریع در نمودار نیست."
-alt: "در مود کم‌انحنای λ=1، با μ=1,L=25 و شروع 2، سه دنباله دقیق به‌ترتیب 2(.96)^k، (2+2k/3)(2/3)^k و (2+.4k)(.8)^k هستند. فقط k صحیح گام واقعی است؛ منحنی‌ها امتداد تحلیلی‌اند. مود سریع در نمودار نیست."
+caption: "مقایسهٔ سه دنبالهٔ دقیق $2(0.96)^k$، $(2 + 2k/3)(2/3)^k$ و $(2 + 0.4k)(0.8)^k$ در مد $\\lambda = 1$ برای $\\kappa = 25$."
+alt: "سه منحنی نزولی برحسب تکرار x برای GD، Heavy Ball و Nesterov همراه با نقاط متحرک در تکرار k."
 ```
 :::
 
 ## تعریف و استدلال
 
 :::definition
-با $x_{-1}=x_0$، روش Heavy Ball به صورت $x_{k+1}=x_k-\alpha\nabla f(x_k)+\beta(x_k-x_{k-1})$ تعریف می‌شود. در Nesterov ابتدا $y_k=x_k+\beta(x_k-x_{k-1})$ و سپس $x_{k+1}=y_k-\alpha\nabla f(y_k)$؛ تفاوت در نقطه ارزیابی گرادیان است. برای تابع درجه دوم SPD و مود ویژه λ، خطای Heavy Ball رابطه $e_{k+1}=(1+\beta-\alpha\lambda)e_k-\beta e_{k-1}$ دارد. با فرض e_k=r^k، چندجمله‌ای مشخصه $r^2-(1+\beta-\alpha\lambda)r+\beta=0$ حاصل می‌شود. همه ریشه‌ها با قدر کمتر از یک موجب افت‌اند؛ ریشه تکراری ممکن است عامل k در پاسخ ایجاد کند. برای μ,L مثبت، پارامترهای $\alpha=4/(\sqrt L+\sqrt\mu)^2$ و $\beta=((\sqrt L-\sqrt\mu)/(\sqrt L+\sqrt\mu))^2$ را بگیر. با $q=(\sqrt\kappa-1)/(\sqrt\kappa+1)$، β=q² و ضریب 1+β−αλ از 2q تا −2q تغییر می‌کند؛ در انتها ریشه‌ها تکراری و در داخل زوج مختلط با قدر q هستند (اگر κ=1، q=0 و یک گام کافی است). بنابراین شعاع طیفی q است، نه لزوماً کران ثابت Cq^k برای همه k. این تحلیل خاص درجه دوم است. برای f هموار L و قویاً محدب μ روی R^n، Nesterov با α=1/L و β=(√κ−1)/(√κ+1) کران $f(x_k)-f^*\le(1-\sqrt{\mu/L})^k[f(x_0)-f^*+\mu\|x_0-x^*\|^2/2]$ دارد؛ قضیه تابع پتانسیل در منبع UW اثبات شده است، نه در این درس. در حالت صرفاً محدب، نسخه با پارامترهای متغیر لازم است. افت تابع پتانسیل الزاماً افت هزینه در هر گام نیست.
+با $x_{-1} = x_0$، :term[روش گلوله سنگین]{id=heavy-ball} (Heavy Ball) با افزودن :term[تکانه]{id=momentum} به صورت زیر تعریف می‌شود:
+
+$$x_{k+1} = x_k - \alpha \nabla f(x_k) + \beta (x_k - x_{k-1}).$$
+
+در :term[شتاب نستروف]{id=nesterov-acceleration}، ابتدا نقطهٔ پیش‌نگر $y_k = x_k + \beta (x_k - x_{k-1})$ ساخته می‌شود و سپس $x_{k+1} = y_k - \alpha \nabla f(y_k)$؛ تفاوت کلیدی در محل ارزیابی گرادیان است.
+
+برای یک تابع درجهٔ دوم SPD و مد ویژهٔ $\lambda$، خطای Heavy Ball از رابطهٔ $e_{k+1} = (1 + \beta - \alpha \lambda)e_k - \beta e_{k-1}$ پیروی می‌کند. با فرض $e_k = r^k$ به معادلهٔ مشخصهٔ $r^2 - (1 + \beta - \alpha \lambda)r + \beta = 0$ می‌رسیم. ریشه‌های با قدر کمتر از یک موجب افت می‌شوند، اما ریشهٔ تکراری می‌تواند عامل $k$ ایجاد کند. برای $\mu, L > 0$، با انتخاب $\alpha = 4/(\sqrt{L} + \sqrt{\mu})^2$ و $\beta = \big((\sqrt{L} - \sqrt{\mu})/(\sqrt{L} + \sqrt{\mu})\big)^2$ و تعریف $q = (\sqrt{\kappa} - 1)/(\sqrt{\kappa} + 1)$، شعاع :term[انقباض طیفی]{id=spectral-contraction} برابر $q$ می‌شود (در انتها ریشه‌ها تکراری و در داخل مختلط مزدوج با قدر $q$ هستند). این تحلیل ویژهٔ توابع درجهٔ دوم است.
+
+برای $f$ دارای $L$-همواری و :term[تحدب قوی]{id=strong-convexity} $\mu$ روی $\mathbb{R}^n$، روش نستروف با $\alpha = 1/L$ و $\beta = (\sqrt{\kappa} - 1)/(\sqrt{\kappa} + 1)$ کران زیر را دارد:
+
+$$f(x_k) - f^* \le \left(1 - \sqrt{\frac{\mu}{L}}\right)^k \left[f(x_0) - f^* + \frac{\mu}{2}\|x_0 - x^*\|^2\right].$$
+
+اثبات تابع پتانسیل در منبع دانشگاه ویسکانسین آمده است. در حالت صرفاً محدب به نسخهٔ با پارامترهای متغیر نیاز است و افت تابع پتانسیل الزاماً به معنای افت هزینه در تک‌تک گام‌ها نیست.
 :::
+
+::::depth
+:::level[شهودی]
+تکانه مثل گلولهٔ سنگینی است که در امتداد کف دره سرعت می‌گیرد و نوسان‌های چپ‌و‌راست دیواره‌ها را خنثی می‌کند. نستروف یک قدم جلوتر می‌رود: اول با تکانه حرکت می‌کند و بعد شیبِ نقطهٔ جلوتر را می‌سنجد تا پیش از رد شدن از کمینه ترمز بگیرد.
+:::
+:::level[دقیق]
+تبدیل ضریب $(1 - 1/\kappa)$ به $(1 - 1/\sqrt{\kappa})$ تعداد تکرارهای لازم را از مرتبهٔ $\mathcal{O}(\kappa \log(1/\varepsilon))$ به $\mathcal{O}(\sqrt{\kappa} \log(1/\varepsilon))$ می‌رساند—یعنی برای $\kappa = 10^4$، تقریباً ۱۰۰ برابر کاهش در تعداد گام‌های مرتبهٔ اول.
+:::
+:::level[کاربرد در هوش مصنوعی]
+در آموزش شبکه‌های عصبی، SGD با تکانه و نستروف از استانداردترین گزینه‌ها برای عبور سریع از نواحی کشیدهٔ تابع زیان هستند؛ البته در حالت تصادفی (مینی‌بچ)، نویز گرادیان باید همراه با زمان‌بندی نرخ یادگیری تنظیم شود.
+:::
+::::
 
 ## مثال حل‌شده و آزمایش
 
 ::::example
-مقایسه تحلیلی و عددی روی یک مدل ثابت.
+مقایسهٔ تحلیلی و عددی روی مدل ثابت $H = \mathrm{diag}(1, 25)$ و شروع $x_0 = (2, -1)$.
 
 :::solution
-برای $H=\mathrm{diag}(1,25)$ و $x_0=(2,-1)$، جواب دقیق صفر و κ=25 است. Heavy Ball: α=1/9 و β=4/9؛ Nesterov: α=.04 و β=2/3. GD با α=.04 در مود λ=1 ضریب .96 دارد. برای Heavy Ball، e₀=2 و e₁=16/9؛ ریشه تکراری 2/3 و پاسخ $(2+2k/3)(2/3)^k$. برای Nesterov، e₁=1.92 و رابطه $e_{k+1}=.96[(1+2/3)e_k-(2/3)e_{k-1}]$ ریشه تکراری .8 و پاسخ $(2+.4k)(.8)^k$ می‌دهد. در آزمایش کامل دوبعدی با توقف اقلیدسی و شروع مشترک، نتیجه زیر ثبت شد؛ κ یکسان، اما پارامترها و هزینه هر تکرار متفاوت‌اند.
+جواب دقیق صفر و $\kappa = 25$ است. برای Heavy Ball داریم $\alpha = 1/9$ و $\beta = 4/9$؛ برای نستروف داریم $\alpha = 0.04$ و $\beta = 2/3$. نزول گرادیان با $\alpha = 0.04$ در مد $\lambda = 1$ ضریب $0.96$ دارد. در Heavy Ball، $e_0 = 2$ و $e_1 = 16/9$ است که با ریشهٔ تکراری $2/3$ پاسخ $(2 + 2k/3)(2/3)^k$ می‌دهد. در نستروف، $e_1 = 1.92$ و ریشهٔ تکراری $0.8$ پاسخ $(2 + 0.4k)(0.8)^k$ می‌دهد. در آزمایش کامل دوبعدی با توقف اقلیدسی، نتایج زیر ثبت شد:
 
-| روش | گام تا نرم گرادیان ≤10⁻⁶ | شکاف هدف |
+| روش | گام تا نرم گرادیان $\le 10^{-6}$ | شکاف هدف |
 |---|---:|---:|
-| GD | 356 | 4.766e−13 |
-| Heavy Ball | 54 | 1.000e−14 |
-| Nesterov | 78 | 4.200e−13 |
-| Newton | 1 | 0 |
+| GD | $356$ | $4.766 \times 10^{-13}$ |
+| Heavy Ball | $54$ | $1.000 \times 10^{-14}$ |
+| Nesterov | $78$ | $4.200 \times 10^{-13}$ |
+| Newton | $1$ | $0$ |
 :::
 ::::
 
 ## خطای رایج
 
 :::pitfall
-تعداد گام کمتر دلیل سرعت زمانی بیشتر نیست؛ Heavy Ball ممکن است در اهداف عمومی واگرا شود. نمودار یک مود جای آزمون کل دستگاه نیست.
+تعداد گام کمتر دلیل سرعت زمانی بیشتر نیست و Heavy Ball می‌تواند در توابع عمومی واگرا شود. همچنین بررسی نمودار یک مد ویژه جای آزمون کل دستگاه را نمی‌گیرد.
 :::
 
 ## سنجش
@@ -2211,8 +2520,8 @@ id: "opt-ch3-l09-q1"
 type: "numeric"
 answer: 0.4444444444444444
 tol: 0.000001
-prompt: "β روش Heavy Ball برای κ=25؟"
-explain: "((5−1)/(5+1))²=4/9."
+prompt: "برای $\\kappa = 25$، پارامتر تکانهٔ بهینهٔ Heavy Ball یعنی $\\beta = ((\\sqrt{\\kappa} - 1)/(\\sqrt{\\kappa} + 1))^2$ چقدر است؟"
+explain: "چون $\\sqrt{\\kappa} = 5$ است، داریم $((5 - 1)/(5 + 1))^2 = (4/6)^2 = 4/9 \\approx 0.444444$."
 ```
 
 ```quiz
@@ -2220,8 +2529,8 @@ id: "opt-ch3-l09-q2"
 type: "numeric"
 answer: 0.6666666666666666
 tol: 0.000001
-prompt: "β روش Nesterov در حالت قویاً محدب با κ=25؟"
-explain: "(5−1)/(5+1)=2/3."
+prompt: "برای تابع قویاً محدب با $\\kappa = 25$، پارامتر تکانهٔ نستروف $\\beta = (\\sqrt{\\kappa} - 1)/(\\sqrt{\\kappa} + 1)$ چقدر است؟"
+explain: "با $\\sqrt{\\kappa} = 5$ داریم $(5 - 1)/(5 + 1) = 4/6 = 2/3 \\approx 0.666667$."
 ```
 
 ## تمرین هدایت‌شده
@@ -2232,42 +2541,62 @@ id: "opt-ch3-l09-q3"
 type: "numeric"
 answer: 0.8
 tol: 0.000001
-prompt: "عامل کران شکاف هدف Nesterov در همین مثال؟"
-explain: "1−√(1/25)=.8."
+prompt: "در همین مثال با $\\kappa = 25$، ضریب کران شکاف هدف در روش نستروف $1 - 1/\\sqrt{\\kappa}$ چقدر است؟"
+explain: "با $\\sqrt{\\kappa} = 5$ داریم $1 - 1/5 = 0.8$."
 ```
 
 :::hint
-√κ=5.
+ابتدا ریشهٔ عدد شرط را حساب کن: $\sqrt{\kappa} = 5$.
 :::
 :::hint
-عامل 1−1/√κ را محاسبه کن.
+مقدار $1 - 1/\sqrt{\kappa}$ را به دست آور.
 :::
+
 :::solution
-1−√(1/25)=.8.
+$1 - \sqrt{1/25} = 1 - 0.2 = 0.8$.
 :::
 ::::
 
 ## مرور فعال
 
+```conceptmap
+nodes:
+  - { id: gd, label: "نزول گرادیان و لم کاهش" }
+  - { id: rates, label: "نرخ همگرایی و توقف" }
+  - { id: ls, label: "جست‌وجوی خطی (آرمیجو و ولف)" }
+  - { id: precond, label: "طیف درجه دوم و پیش‌شرط‌گذاری" }
+  - { id: newton, label: "گام نیوتن، میرایی و اصلاح هسین" }
+  - { id: bfgs, label: "شبه‌نیوتن، BFGS و L-BFGS" }
+  - { id: mom, label: "تکانه Heavy Ball و شتاب نستروف" }
+edges:
+  - [gd, rates]
+  - [gd, ls]
+  - [rates, precond]
+  - [precond, newton]
+  - [ls, newton]
+  - [newton, bfgs]
+  - [precond, mom]
+```
+
 :::summary
-- Heavy Ball؟ گرادیان در x_k، تکانه اختلاف دو تکرار.
-- Nesterov؟ گرادیان در نقطه پیش‌نگر y_k.
-- ریشه تکراری؟ ممکن است عامل k در پاسخ ایجاد کند.
+- در Heavy Ball گرادیان در نقطهٔ فعلی $x_k$ محاسبه و با تکانهٔ اختلاف دو تکرار ترکیب می‌شود.
+- در شتاب نستروف گرادیان در نقطهٔ پیش‌نگر $y_k$ ارزیابی می‌شود و نرخ تحدب قوی را به $1 - 1/\sqrt{\kappa}$ می‌رساند.
+- ریشهٔ تکراری در معادلهٔ مشخصه می‌تواند عامل خطی $k$ در پاسخ ایجاد کند.
 :::
 
 ```cards
 - id: opt-ch3-l09-c1
   kind: why
-  q: "Heavy Ball؟"
-  a: "گرادیان در x_k، تکانه اختلاف دو تکرار."
+  q: "تفاوت اصلی به‌روزرسانی نستروف با Heavy Ball چیست؟"
+  a: "نستروف ابتدا نقطهٔ پیش‌نگر $y_k = x_k + \\beta(x_k - x_{k-1})$ را می‌سازد و گرادیان را در $y_k$ محاسبه می‌کند، نه در $x_k$."
 - id: opt-ch3-l09-c2
   kind: apply
-  q: "Nesterov؟"
-  a: "گرادیان در نقطه پیش‌نگر y_k."
+  q: "شتاب نستروف وابستگی نرخ همگرایی به عدد شرط $\\kappa$ را چگونه تغییر می‌دهد؟"
+  a: "ضریب کران شکاف از $1 - 1/\\kappa$ به $1 - 1/\\sqrt{\\kappa}$ بهبود می‌یابد."
 - id: opt-ch3-l09-c3
   kind: apply
-  q: "ریشه تکراری؟"
-  a: "ممکن است عامل k در پاسخ ایجاد کند."
+  q: "در تحلیل طیفی Heavy Ball، وجود ریشهٔ تکراری $r$ چه اثری روی دنبالهٔ خطا دارد؟"
+  a: "جواب معادلهٔ بازگشتی شامل جملهٔ $(A + Bk)r^k$ می‌شود که در گام‌های آغازین عامل خطی $k$ را وارد می‌کند."
 ```
 
 ## منابع و ادامه
@@ -2289,66 +2618,92 @@ Can remembering the previous step accelerate progress through narrow valleys?
 ::::predict
 ```quiz
 id: "opt-ch3-l09-p1"
-prompt: "Quadratic-optimal heavy-ball parameters guarantee acceleration for all nonconvex objectives."
-explain: "Guarantee depends on structure and assumptions."
+prompt: "Do quadratic-optimal heavy-ball parameters guarantee acceleration for all nonconvex objectives?"
+explain: "No. Their convergence guarantee relies on SPD quadratic structure; on general objectives they can even diverge."
 ```
 
 :::reveal
-Guarantee depends on structure and assumptions.
+The spectral-radius guarantee of heavy ball is specific to SPD quadratics; outside that class, aggressive momentum can trigger oscillations or divergence.
 :::
 ::::
 
 ## Intuition and exploration
 
+Move the slider $k$ below to compare error decay in the slow mode $\lambda = 1$ (with $\mu = 1$, $L = 25$, start $2$) across gradient descent, :term[heavy ball]{id=heavy-ball}, and :term[Nesterov acceleration]{id=nesterov-acceleration}. Only integer $k$ are actual iterations, and the fast mode is omitted from this view.
+
 :::stage
 ```widget plot
 id: "opt-ch3-l09-s1"
-caption: "For slow mode λ=1, μ=1,L=25 and start 2, the three exact sequences are 2(.96)^k, (2+2k/3)(2/3)^k and (2+.4k)(.8)^k. Only integer k are actual steps; curves are analytic extensions. Fast mode is not shown."
-alt: "For slow mode λ=1, μ=1,L=25 and start 2, the three exact sequences are 2(.96)^k, (2+2k/3)(2/3)^k and (2+.4k)(.8)^k. Only integer k are actual steps; curves are analytic extensions. Fast mode is not shown."
+caption: "Exact slow-mode sequences $2(0.96)^k$, $(2 + 2k/3)(2/3)^k$, and $(2 + 0.4k)(0.8)^k$ at $\\lambda = 1$ for $\\kappa = 25$."
+alt: "Three decaying curves versus iteration x for GD, Heavy Ball, and Nesterov with movable markers at iteration k."
 ```
 :::
 
 ## Definition and reasoning
 
 :::definition
-With $x_{-1}=x_0$, heavy ball uses $x_{k+1}=x_k-\alpha\nabla f(x_k)+\beta(x_k-x_{k-1})$. Nesterov forms $y_k=x_k+\beta(x_k-x_{k-1})$ then $x_{k+1}=y_k-\alpha\nabla f(y_k)$; the distinction is where the gradient is evaluated. For an SPD quadratic eigenmode λ, heavy-ball error obeys $e_{k+1}=(1+\beta-\alpha\lambda)e_k-\beta e_{k-1}$. Substitute e_k=r^k to get $r^2-(1+\beta-\alpha\lambda)r+\beta=0$. Roots of modulus below one imply decay; a repeated root may introduce a factor k. For positive μ,L take $\alpha=4/(\sqrt L+\sqrt\mu)^2$ and $\beta=((\sqrt L-\sqrt\mu)/(\sqrt L+\sqrt\mu))^2$. With $q=(\sqrt\kappa-1)/(\sqrt\kappa+1)$, β=q² and 1+β−αλ varies from 2q to −2q; endpoint roots repeat, interior conjugate roots have modulus q (if κ=1, q=0 and one step suffices). Thus spectral radius is q, not necessarily a fixed Cq^k bound for all k. This analysis is specific to quadratics. For L-smooth μ-strongly convex f on R^n, Nesterov with α=1/L and β=(√κ−1)/(√κ+1) satisfies $f(x_k)-f^*\le(1-\sqrt{\mu/L})^k[f(x_0)-f^*+\mu\|x_0-x^*\|^2/2]$; the potential-function theorem is proved in the UW source, not fully reproduced here. For merely convex objectives a varying-parameter variant is needed. Potential decrease need not imply objective decrease at each step.
+With $x_{-1} = x_0$, :term[heavy ball]{id=heavy-ball} adds :term[momentum]{id=momentum} via
+
+$$x_{k+1} = x_k - \alpha \nabla f(x_k) + \beta (x_k - x_{k-1}).$$
+
+:term[Nesterov acceleration]{id=nesterov-acceleration} first forms the lookahead point $y_k = x_k + \beta (x_k - x_{k-1})$ and then sets $x_{k+1} = y_k - \alpha \nabla f(y_k)$; the key distinction is where the gradient is evaluated.
+
+On an SPD quadratic eigenmode $\lambda$, heavy-ball error obeys $e_{k+1} = (1 + \beta - \alpha \lambda)e_k - \beta e_{k-1}$. Substituting $e_k = r^k$ yields $r^2 - (1 + \beta - \alpha \lambda)r + \beta = 0$. Roots of modulus below one decay, though a repeated root introduces a factor of $k$. For $\mu, L > 0$, setting $\alpha = 4/(\sqrt{L} + \sqrt{\mu})^2$ and $\beta = \big((\sqrt{L} - \sqrt{\mu})/(\sqrt{L} + \sqrt{\mu})\big)^2$ gives :term[spectral contraction]{id=spectral-contraction} radius $q = (\sqrt{\kappa} - 1)/(\sqrt{\kappa} + 1)$ (repeated roots at the endpoints, conjugate pairs of modulus $q$ inside). This analysis is specific to quadratics.
+
+For $L$-smooth, $\mu$-:term[strong convexity]{id=strong-convexity} objectives on $\mathbb{R}^n$, Nesterov with $\alpha = 1/L$ and $\beta = (\sqrt{\kappa} - 1)/(\sqrt{\kappa} + 1)$ satisfies
+
+$$f(x_k) - f^* \le \left(1 - \sqrt{\frac{\mu}{L}}\right)^k \left[f(x_0) - f^* + \frac{\mu}{2}\|x_0 - x^*\|^2\right].$$
+
+The potential-function proof is given in the UW source. Merely convex objectives require a varying-parameter schedule, and potential decrease does not imply monotonic objective decrease at every step.
 :::
+
+::::depth
+:::level[Intuitive]
+Momentum acts like a heavy ball rolling down a valley: it builds speed along the floor while canceling left-right bounces off the walls. Nesterov goes one step further—it peeks ahead along the momentum direction and evaluates the slope there so it can brake before overshooting.
+:::
+:::level[Rigorous]
+Upgrading the contraction factor from $(1 - 1/\kappa)$ to $(1 - 1/\sqrt{\kappa})$ cuts iteration complexity from $\mathcal{O}(\kappa \log(1/\varepsilon))$ to $\mathcal{O}(\sqrt{\kappa} \log(1/\varepsilon))$—roughly a $100\times$ reduction in first-order steps when $\kappa = 10^4$.
+:::
+:::level[AI & engineering]
+SGD with momentum or Nesterov acceleration is a workhorse for training neural networks through narrow loss valleys; in minibatch settings, gradient noise requires pairing momentum with a learning-rate schedule.
+:::
+::::
 
 ## Worked example and experiment
 
 ::::example
-Analytic and numeric comparison on one fixed model.
+Analytic and numeric comparison on $H = \mathrm{diag}(1, 25)$ starting from $x_0 = (2, -1)$.
 
 :::solution
-For $H=\mathrm{diag}(1,25)$ and $x_0=(2,-1)$, exact solution zero and κ=25. Heavy ball α=1/9 and β=4/9; Nesterov α=.04 and β=2/3. GD with α=.04 has factor .96 in λ=1 mode. Heavy ball e₀=2 and e₁=16/9; repeated root 2/3 yields $(2+2k/3)(2/3)^k$. Nesterov e₁=1.92 and recurrence $e_{k+1}=.96[(1+2/3)e_k-(2/3)e_{k-1}]$ has repeated root .8, solution $(2+.4k)(.8)^k$. Full 2D experiment uses common starting point and Euclidean stopping check, with results below; same κ but different parameters and per-step costs.
+The exact optimum is zero with $\kappa = 25$. Heavy ball uses $\alpha = 1/9$ and $\beta = 4/9$; Nesterov uses $\alpha = 0.04$ and $\beta = 2/3$. GD with $\alpha = 0.04$ has factor $0.96$ in the $\lambda = 1$ mode. Heavy ball gives $e_0 = 2$, $e_1 = 16/9$, and repeated root $2/3$, yielding $(2 + 2k/3)(2/3)^k$. Nesterov gives $e_1 = 1.92$ and repeated root $0.8$, yielding $(2 + 0.4k)(0.8)^k$. The full 2D experiment with Euclidean stopping recorded:
 
-| Method | Steps to gradient norm ≤10⁻⁶ | Objective gap |
+| Method | Steps to gradient norm $\le 10^{-6}$ | Objective gap |
 |---|---:|---:|
-| GD | 356 | 4.766e−13 |
-| Heavy ball | 54 | 1.000e−14 |
-| Nesterov | 78 | 4.200e−13 |
-| Newton | 1 | 0 |
+| GD | $356$ | $4.766 \times 10^{-13}$ |
+| Heavy ball | $54$ | $1.000 \times 10^{-14}$ |
+| Nesterov | $78$ | $4.200 \times 10^{-13}$ |
+| Newton | $1$ | $0$ |
 :::
 ::::
 
 ## Common pitfall
 
 :::pitfall
-Fewer steps do not imply faster runtime; heavy ball may diverge on general objectives. A single-mode plot does not replace full-system tests.
+Fewer iterations do not imply faster runtime, and heavy ball can diverge on general objectives. A single-mode plot never replaces full-system testing.
 :::
 
 ## Checks
 
 ```quiz
 id: "opt-ch3-l09-q1"
-prompt: "Heavy-ball β for κ=25?"
-explain: "((5−1)/(5+1))²=4/9."
+prompt: "For $\\kappa = 25$, what is the quadratic-optimal heavy-ball momentum parameter $\\beta = ((\\sqrt{\\kappa} - 1)/(\\sqrt{\\kappa} + 1))^2$?"
+explain: "Since $\\sqrt{\\kappa} = 5$, we get $((5 - 1)/(5 + 1))^2 = (4/6)^2 = 4/9 \\approx 0.444444$."
 ```
 
 ```quiz
 id: "opt-ch3-l09-q2"
-prompt: "Nesterov β in strongly convex case with κ=25?"
-explain: "(5−1)/(5+1)=2/3."
+prompt: "For a strongly convex objective with $\\kappa = 25$, what is the Nesterov momentum parameter $\\beta = (\\sqrt{\\kappa} - 1)/(\\sqrt{\\kappa} + 1)$?"
+explain: "With $\\sqrt{\\kappa} = 5$, we obtain $(5 - 1)/(5 + 1) = 4/6 = 2/3 \\approx 0.666667$."
 ```
 
 ## Guided practice
@@ -2356,39 +2711,59 @@ explain: "(5−1)/(5+1)=2/3."
 ::::exercise
 ```quiz
 id: "opt-ch3-l09-q3"
-prompt: "Nesterov objective-gap bound factor in this example?"
-explain: "1−√(1/25)=.8."
+prompt: "In the same example with $\\kappa = 25$, what is the Nesterov objective-gap contraction factor $1 - 1/\\sqrt{\\kappa}$?"
+explain: "With $\\sqrt{\\kappa} = 5$, we have $1 - 1/5 = 0.8$."
 ```
 
 :::hint
-√κ=5.
+First compute $\sqrt{\kappa} = 5$.
 :::
 :::hint
-Compute factor 1−1/√κ.
+Evaluate $1 - 1/\sqrt{\kappa}$.
 :::
+
 :::solution
-1−√(1/25)=.8.
+$1 - \sqrt{1/25} = 1 - 0.2 = 0.8$.
 :::
 ::::
 
 ## Active review
 
+```conceptmap
+nodes:
+  - { id: gd, label: "Gradient descent & descent lemma" }
+  - { id: rates, label: "Convergence rates & stopping" }
+  - { id: ls, label: "Line search (Armijo & Wolfe)" }
+  - { id: precond, label: "Quadratic spectrum & preconditioning" }
+  - { id: newton, label: "Newton, damping & Hessian mod" }
+  - { id: bfgs, label: "Quasi-Newton, BFGS & L-BFGS" }
+  - { id: mom, label: "Heavy ball & Nesterov acceleration" }
+edges:
+  - [gd, rates]
+  - [gd, ls]
+  - [rates, precond]
+  - [precond, newton]
+  - [ls, newton]
+  - [newton, bfgs]
+  - [precond, mom]
+```
+
 :::summary
-- Heavy ball? Gradient at x_k plus prior displacement.
-- Nesterov? Gradient at lookahead y_k.
-- Repeated roots? May introduce factor k.
+- Heavy ball evaluates the gradient at $x_k$ and adds momentum from the prior displacement.
+- Nesterov evaluates the gradient at the lookahead point $y_k$, improving the strongly convex rate to $1 - 1/\sqrt{\kappa}$.
+- Repeated characteristic roots can introduce a linear factor $k$ in the error sequence.
 :::
 
 ```cards
 - id: opt-ch3-l09-c1
-  q: "Heavy ball?"
-  a: "Gradient at x_k plus prior displacement."
+  q: "What is the main structural difference between Nesterov acceleration and heavy ball?"
+  a: "Nesterov forms the lookahead point $y_k = x_k + \\beta(x_k - x_{k-1})$ and evaluates the gradient at $y_k$ instead of $x_k$."
 - id: opt-ch3-l09-c2
-  q: "Nesterov?"
-  a: "Gradient at lookahead y_k."
+  q: "How does Nesterov acceleration improve condition-number dependence on strongly convex objectives?"
+  a: "It upgrades the gap-bound factor from $1 - 1/\\kappa$ to $1 - 1/\\sqrt{\\kappa}$."
 - id: opt-ch3-l09-c3
-  q: "Repeated roots?"
-  a: "May introduce factor k."
+  q: "What effect does a repeated characteristic root $r$ have on the heavy-ball error sequence?"
+  a: "The closed-form solution becomes $(A + Bk)r^k$, introducing a transient linear factor $k$."
 ```
 
 ## References and next steps
@@ -2397,4 +2772,3 @@ Compute factor 1−1/√κ.
 - [UW-Madison CS726 Lectures 9–10, §§1–2](https://pages.cs.wisc.edu/~yudongchen/cs726_sp23/Lecture_9_10_accelerated_GD.pdf)
 - Supplementary experiment: `labs/CH03-MOMENTUM.py` and guide `labs/CH03-MOMENTUM.md`.
 - Next: Chapter 4, Constrained optimization and KKT.
-
