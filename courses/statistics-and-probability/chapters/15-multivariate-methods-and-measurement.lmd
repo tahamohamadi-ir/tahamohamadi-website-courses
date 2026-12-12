@@ -9,11 +9,11 @@ source_ref: "Mayers (2013) Chs. 11–15, 20–21; Penn State STAT 502 and 505"
 @@@
 @@@ fa
 title: "روش‌های چندمتغیره و پایایی اندازه‌گیری"
-summary: "طرح آمیخته، ANCOVA، MANOVA، مدل عامل مشترک و پایایی نمره."
+summary: "طرح آمیخته و کنتراست‌های برنامه‌ریزی‌شده، تحلیل کوواریانس، آزمون بردار پیامدها، مدل عامل مشترک در برابر مؤلفه‌های اصلی و پایایی نمره."
 @@@
 @@@ en
 title: "Multivariate methods and measurement reliability"
-summary: "Mixed designs, ANCOVA, MANOVA, common factors and score reliability."
+summary: "Mixed designs and planned contrasts, analysis of covariance, multivariate outcome tests, common factors versus PCA, and score reliability."
 @@@
 @@@ lesson
 slug: "mixed-factorial-anova-contrasts"
@@ -25,49 +25,93 @@ requires: ["factorial-anova-and-interactions","repeated-measures-and-dependence"
 @@@
 @@@ fa
 title: "ANOVA عاملی با اندازه‌گیری مکرر و طرح آمیخته"
-summary: "کنتراست را از روی واحد تحلیل و ساختار درون‌فردی بسازید."
-objectives: ["اثر ساده، برهم‌کنش و کنتراست برنامه‌ریزی‌شده را در طرح آمیخته تفسیر کنید."]
+summary: "چطور در طرح آمیخته، اثر ساده، برهم‌کنش و کنتراست برنامه‌ریزی‌شده را بر پایهٔ واحد تحلیل و ساختار درون‌فردی بسازی و تفسیر کنی."
+objectives:
+  - "تفاوت عامل بین‌فردی و درون‌فردی را در یک طرح آمیخته مشخص کنی و واحد تحلیل درست را تشخیص دهی."
+  - "برهم‌کنش گروه در زمان را مستقیماً از اختلاف تغییرهای فردی برآورد کنی و از دام مقایسهٔ لفظی معناداری بپرهیزی."
+  - "کنتراست برنامه‌ریزی‌شده و اثر ساده را با کنترل خطای خانوادهٔ آزمون‌ها طراحی و گزارش کنی."
 @@@
-
 ## پیش‌بینی
 
-:::predict
+در یک آزمایش آموزش شنیداری، گروه الف پس از تمرین تغییر معناداری ($p = 0.03$) نشان می‌دهد اما تغییر گروه ب معنادار نیست ($p = 0.14$). آیا همین مشاهده برای اثبات وجود برهم‌کنش معنادار میان «گروه» و «زمان» کافی است؟
+
+:::predict[آیا معناداری یکی از دو اثر ساده، وجود برهم‌کنش را ثابت می‌کند؟]
 ```quiz
 id: "st15-l01-p1"
 type: "tf"
 answer: false
 tags: ["simple-effect"]
 prompt: "معناداری فقط یکی از دو اثر ساده لزوماً به معنای برهم‌کنش معنادار است."
-explain: "کنتراست را از روی واحد تحلیل و ساختار درون‌فردی بسازید."
+explain: "اختلاف میان «معنادار» و «نامعنادار» خودش لزوماً معنادار نیست؛ برای آزمون برهم‌کنش باید اختلاف تغییر دو گروه را مستقیماً بسنجی."
 ```
 
 :::reveal
-کنتراست را از روی واحد تحلیل و ساختار درون‌فردی بسازید.
+یکی از پرتکرارترین خطاها در گزارش‌های پژوهشی همین مقایسهٔ غیرمستقیم است. ممکن است میانگین تغییر گروه الف نزدیک مرز تصمیم باشد و گروه ب درست پشت همان مرز بایستد، در حالی که فاصلهٔ واقعی میان تغییر این دو گروه کوچک و در حد خطای نمونه‌گیری است. آزمون برهم‌کنش یعنی آزمودن خودِ **اختلاف تغییرها** روی :term[واحد تحلیل]{id=analysis-unit} درست.
 :::
 :::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+در یک طرح آمیختهٔ $2 \times 2$، هر شرکت‌کننده هم در پیش‌آزمون ($t = 0$) و هم در پس‌آزمون ($t = 1$) اندازه گرفته می‌شود، و هم‌زمان به یکی از دو گروه الف یا ب تعلق دارد. شیب خط هر گروه همان میانگین تغییر درون‌فردی از پیش‌آزمون تا پس‌آزمون است. اگر دو خط موازی بمانند، هر دو گروه به یک اندازه تغییر کرده‌اند و برهم‌کنش صفر است؛ هرچه زاویهٔ میان دو خط بازتر شود، کنتراست برهم‌کنش $\Delta_A - \Delta_B$ بزرگ‌تر می‌شود.
+:::
+
+:::stage
+```widget plot
+id: "st15-l01-s1"
+fns:
+  - { f: "10 + da*x", label: "گروه الف" }
+  - { f: "10 + db*x", label: "گروه ب" }
+params: { da: [-4, 6, 0.5, 2.5], db: [-4, 6, 0.5, 1] }
+x: [0, 1]
+y: [5, 17]
+points: [[0, 10, "Pre"], [1, "10+da", "A"], [1, "10+db", "B"]]
+caption: "اسلایدرهای تغییر گروه الف (`da`) و گروه ب (`db`) را جابه‌جا کن: وقتی هر دو برابر شوند خط‌ها موازی‌اند و برهم‌کنش از بین می‌رود."
+alt: "نمودار خطی دو گروه از پیش‌آزمون (x=0) تا پس‌آزمون (x=1) با مبدأ مشترک ۱۰ و دو اسلایدر برای تنظیم شیب تغییر گروه الف و گروه ب."
+```
+:::
+
+با مقادیر فعلی نمودار بالا، اختلاف تغییر دو گروه (کنتراست برهم‌کنش به ترتیب الف منهای ب) برابر $\Delta_A - \Delta_B =$ :out{e="da - db" digits=1} است.
 
 ## تعریف و روش
 
-:::definition
-در طرح آمیخته، حداقل یک عامل بین‌فردی و یک عامل درون‌فردی است. اثر ساده، مقایسهٔ یک عامل در سطح ثابتی از عامل دیگر است. کنتراست برنامه‌ریزی‌شده ترکیبی خطی از میانگین‌های سلولی با وزن‌های دارای مجموع صفر است. وزن‌ها را از سؤال پژوهش و قبل از دیدن داده‌ها تعیین کنید. در طرح $2\times2$ با یک عامل دو سطحی درون‌فردی، آزمون برهم‌کنش را می‌توان از مقایسهٔ تغییر فردی بین گروه‌ها به دست آورد، با همان مفروضات واریانس مدل. در طرح کاملاً درون‌فردی $2\times2$، برای هر فرد یک اختلافِ اختلاف‌ها بسازید و میانگین آن را بسنجید. کرویت برای اثر درون‌فردی با فقط دو سطح خودبه‌خود برقرار است. برای اثرهای درون‌فردی چنددرجه‌آزادی و دادهٔ ناقص، تصحیح مناسب یا مدل آمیخته را بر اساس ساختار داده بررسی کنید.
+:::definition[طرح آمیخته، اثر ساده و کنتراست برنامه‌ریزی‌شده]
+در یک :term[طرح عاملی]{id=factorial-design} آمیخته (:en[mixed factorial design])، دست‌کم یک عامل بین‌فردی (هر فرد فقط در یک گروه قرار می‌گیرد) و یک عامل درون‌فردی با :term[اندازه‌گیری تکرارشونده]{id=repeated-measures} (هر فرد در همهٔ سطوح زمان یا شرط سنجیده می‌شود) حضور دارند.
+
+- **:term[اثر ساده]{id=simple-effect}:** مقایسهٔ سطوح یک عامل در حالی که عامل دیگر در یک سطح مشخص ثابت نگه داشته شده است (مثلاً تغییر پیش تا پس فقط در گروه الف).
+- **:term[اثر متقابل]{id=interaction-effect} (برهم‌کنش):** سنجش اینکه آیا اثر یک عامل هنگام جابه‌جایی میان سطوح عامل دیگر تغییر می‌کند یا نه.
+- **کنتراست برنامه‌ریزی‌شده (:en[planned contrast]):** ترکیب خطی میانگین‌های سلولی به صورت $\psi = \sum_j c_j \mu_j$ با شرط $\sum_j c_j = 0$ که وزن‌های $c_j$ را پیش از دیدن داده‌ها و مستقیم از پرسش پژوهش تعیین می‌کنی.
 :::
+
+در طرح آمیختهٔ $2 \times 2$ با دو زمان، برای هر شرکت‌کننده $i$ یک نمرهٔ تغییر فردی $D_i = Y_{i,\text{post}} - Y_{i,\text{pre}}$ بساز. آزمون برهم‌کنش گروه در زمان در این طرح دقیقاً معادل مقایسهٔ میانگین $D_i$ میان دو گروه است (با همان مفروضات واریانس مدل). در طرح کاملاً درون‌فردی $2 \times 2$ نیز برای هر فرد یک «اختلافِ اختلاف‌ها» بساز و میانگین آن را روی افراد بسنج.
+
+برای تمرین زنده، تغییر گروه الف را $\bar{D}_A =$ :num[2.5]{#ca min=-5 max=10 step=0.5} و تغییر گروه ب را $\bar{D}_B =$ :num[1.0]{#cb min=-5 max=10 step=0.5} تنظیم کن؛ آنگاه برآورد کنتراست برهم‌کنش $\hat{\psi} = \bar{D}_A - \bar{D}_B =$ :out{e="ca - cb" digits=1} به‌دست می‌آید.
+
+::::depth
+:::level[شهودی]
+چرا برای یک عامل درون‌فردی با فقط دو سطح نگرانی دربارهٔ :term[کرویت]{id=sphericity} نداریم؟ چون میان دو زمان تنها **یک** تفاضل ($Y_2 - Y_1$) وجود دارد و فقط یک واریانس برای اختلاف تعریف می‌شود؛ پس شرط «برابری واریانس اختلاف‌ها میان همهٔ زوج‌های سطوح» خودبه‌خود برقرار است.
+:::
+:::level[دقیق]
+وقتی عامل درون‌فردی $m \ge 3$ سطح داشته باشد، $\binom{m}{2}$ اختلاف زوجی داریم و نقض :term[کرویت]{id=sphericity} نرخ خطای نوع اول آزمون $F$ را متورم می‌کند. در این وضعیت، از تصحیح درجات آزادی (:en[Greenhouse–Geisser] یا :en[Huynh–Feldt])، رویکرد چندمتغیره روی بردار کنتراست‌های درون‌فردی، یا مدل خطی آمیخته (:en[linear mixed model]) استفاده کن؛ به‌ویژه وقتی داده‌های برخی شرکت‌کنندگان در چند نوبت ناقص است. اگر چند اثر ساده را پس از برهم‌کنش می‌آزمایی، کنترل :term[خطای خانواده آزمون‌ها]{id=familywise-error} (مثلاً با :term[اصلاح هولم]{id=holm-adjustment}) را از پیش مشخص کن.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-در یک تکلیف شنیداری، تغییر تعداد پاسخ صحیح چهار نفر در گروه الف $1,3,2,4$ و در گروه ب $0,1,2,1$ است. برهم‌کنش گروه و زمان را برآورد کنید.
+::::example[برآورد برهم‌کنش گروه و زمان از تغییرهای فردی]
+در یک تکلیف شنیداری، تغییر تعداد پاسخ صحیح چهار شرکت‌کننده در گروه الف برابر $1, 3, 2, 4$ و در گروه ب برابر $0, 1, 2, 1$ ثبت شده است. برهم‌کنش گروه و زمان را با ترتیب «الف منهای ب» برآورد کن و بگو برای استنباط کامل چه باید گزارش شود.
 
 :::solution
-1. میانگین تغییرها در الف $2.5$ و در ب $1$ پاسخ است.
-2. کنتراست برهم‌کنش با ترتیب الف منهای ب، $2.5-1=1.5$ پاسخ است.
-3. برای استنباط، اختلاف تغییر را با خطای معیار و فاصلهٔ اطمینان گزارش کنید. اگر مقایسه‌های سادهٔ بیشتری انجام شدند، خانوادهٔ آزمون‌ها و اصلاح را مشخص کنید.
+1. ابتدا میانگین تغییر درون‌فردی هر گروه را جداگانه حساب می‌کنیم تا واحد تحلیل در سطح فرد حفظ شود: در گروه الف $\bar{D}_A = \dfrac{1 + 3 + 2 + 4}{4} = 2.5$ و در گروه ب $\bar{D}_B = \dfrac{0 + 1 + 2 + 1}{4} = 1.0$ پاسخ است.
+2. کنتراست برهم‌کنش گروه در زمان برابر اختلاف این دو میانگین تغییر است: $\hat{\psi} = 2.5 - 1.0 = 1.5$ پاسخ به سود گروه الف.
+3. برآورد نقطه‌ای به‌تنهایی کافی نیست؛ برای استنباط باید خطای معیار این اختلاف تغییر، بازهٔ اطمینان و آمارهٔ آزمون را گزارش کنی. اگر علاوه بر برهم‌کنش، اثرهای سادهٔ جداگانه را نیز بررسی می‌کنی، خانوادهٔ آزمون‌ها و روش اصلاح چندگانگی را دقیق بنویس.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-معناداری تغییر در یک گروه و نامعناداری آن در گروه دیگر، خودْ آزمون برهم‌کنش نیست. اختلاف تغییرها را مستقیماً بسنجید.
+:::pitfall[مقایسهٔ دو مقدار p به جای آزمودن اختلاف تغییرها]
+معناداری تغییر در یک گروه و نامعناداری آن در گروه دیگر هرگز آزمون برهم‌کنش نیست؛ دو اثر ساده می‌توانند بسیار نزدیک به هم باشند اما یکی کمی پایین‌تر و دیگری کمی بالاتر از آستانهٔ $0.05$ قرار بگیرد. علاوه بر این، ردیف‌های پیش‌آزمون و پس‌آزمون یک فرد را در تحلیل مستقل نشمار و وزن‌های کنتراست برنامه‌ریزی‌شده را پس از نگاه کردن به میانگین‌های سلولی تغییر نده.
 :::
 
 ## سنجش
@@ -77,118 +121,191 @@ id: "st15-l01-q2"
 type: "mcq"
 answer: 1
 tags: ["simple-effect"]
-prompt: "برای آزمون برهم‌کنش گروه و زمان، کدام مقایسه لازم است؟"
-explain: "اختلاف تغییرهای گروه‌ها."
-choices: ["مقایسهٔ لفظیِ «معنادار» و «نامعنادار».","اختلاف تغییرهای گروه‌ها."]
+prompt: "برای آزمون مستقیم برهم‌کنش گروه و زمان در طرح آمیخته، کدام مقایسه لازم است؟"
+explain: "برهم‌کنش یعنی تفاوت میزان تغییر میان گروه‌ها؛ بنابراین باید خودِ اختلاف تغییرهای دو گروه را مستقیماً بیازمایی، نه برچسب‌های معناداری آن‌ها را."
+choices: ["مقایسهٔ لفظیِ «معنادار» و «نامعنادار» در دو گروه جداگانه.", "آزمون مستقیم اختلاف تغییرهای دو گروه."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ کنتراست برهم‌کنش با تغییرهای منفی]
 ```quiz
 id: "st15-l01-q3"
 type: "numeric"
 answer: -2
 tags: ["simple-effect"]
 tol: 0.000001
-prompt: "اگر میانگین تغییر گروه الف $-3$ و گروه ب $-1$ باشد، اختلاف تغییر الف منهای ب چیست؟"
-explain: "تغییر گروه ب را از تغییر گروه الف کم کنید."
+prompt: "اگر میانگین تغییر گروه الف $-3$ و میانگین تغییر گروه ب $-1$ باشد، کنتراست اختلاف تغییر به ترتیب «الف منهای ب» برابر چه عددی است؟"
+explain: "کافی است تغییر گروه ب را از تغییر گروه الف کم کنی: $(-3) - (-1) = -3 + 1 = -2$."
 ```
 
 :::hint
-تغییر گروه ب را از تغییر گروه الف کم کنید.
+ترتیب خواسته‌شده در صورت پرسش «الف منهای ب» است، یعنی $\bar{D}_A - \bar{D}_B$.
+:::
+:::hint
+هنگام کم کردن عدد منفی $-1$ از $-3$، علامت منفی دوم به مثبت تبدیل می‌شود: $-3 - (-1)$.
+:::
+:::solution
+1. میانگین تغییر گروه الف $\bar{D}_A = -3$ و گروه ب $\bar{D}_B = -1$ است.
+2. کنتراست برهم‌کنش به ترتیب الف منهای ب برابر $(-3) - (-1) = -3 + 1 = -2$ به‌دست می‌آید.
+3. علامت منفی نشان می‌دهد افت نمره در گروه الف به اندازهٔ $2$ واحد بیشتر از گروه ب بوده است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-کنتراست را از روی واحد تحلیل و ساختار درون‌فردی بسازید.
+- در طرح آمیخته، ساختار بین‌فردی و درون‌فردی تعیین می‌کند واحد تحلیل مستقل کیست و خطای آزمون چگونه برآورد می‌شود.
+- برای آزمون برهم‌کنش گروه در زمان، همواره اختلاف تغییرها را مستقیماً مقایسه کن و هرگز بر تفاوت وضعیت معناداری دو اثر ساده تکیه نکن.
+- در عامل درون‌فردی دو سطحی، کرویت خودبه‌خود برقرار است؛ در طرح‌های چندسطحی یا دارای دادهٔ ناقص، تصحیح مناسب یا مدل آمیخته را به کار ببر و برای مقایسه‌های سادهٔ اضافی اصلاح چندگانگی در نظر بگیر.
 :::
 
 ```cards
-- {"id":"st15-l01-c1","kind":"why","q":"اثر ساده چیست؟","a":"مقایسهٔ سطوح یک عامل در سطح ثابتی از عامل دیگر."}
-- {"id":"st15-l01-c2","kind":"apply","q":"برای آزمون برهم‌کنش گروه و زمان، کدام مقایسه لازم است؟","a":"اختلاف تغییرهای گروه‌ها."}
-- {"id":"st15-l01-c3","kind":"apply","q":"اگر میانگین تغییر گروه الف $-3$ و گروه ب $-1$ باشد، اختلاف تغییر الف منهای ب چیست؟","a":"تغییر گروه ب را از تغییر گروه الف کم کنید."}
+- id: "st15-l01-c1"
+  kind: "why"
+  q: "چرا در یک طرح آمیخته نمی‌توانیم فقط از معنادار بودن اثر ساده در گروه الف و نامعنادار بودن آن در گروه ب، نتیجهٔ برهم‌کنش بگیریم؟"
+  a: "چون فاصلهٔ دو گروه ممکن است بسیار کوچک باشد و صرفاً یکی کمی زیر آستانهٔ $0.05$ و دیگری کمی بالای آن بیفتد؛ برهم‌کنش باید با آزمون مستقیم اختلاف تغییرها سنجیده شود."
+- id: "st15-l01-c2"
+  kind: "cloze"
+  q: "در طرح عاملی، مقایسهٔ سطوح یک عامل در حالی که عامل دیگر در یک سطح ثابت نگه داشته شده است، {{اثر ساده}} نامیده می‌شود."
+- id: "st15-l01-c3"
+  kind: "apply"
+  q: "در طرح آمیختهٔ $2\\times2$، اگر میانگین تغییر گروه الف $+4$ و گروه ب $+1.5$ باشد، برآورد کنتراست برهم‌کنش (الف منهای ب) چقدر است؟"
+  a: "$4 - 1.5 = +2.5$ به سود گروه الف؛ برای استنباط باید خطای معیار و بازهٔ اطمینان این اختلاف را نیز گزارش کرد."
 ```
 
 @@@ en
 title: "Repeated and mixed factorial ANOVA"
-summary: "Build the contrast from the analysis unit and within-person structure."
-objectives: ["Interpret simple effects, interactions and planned contrasts in a mixed design."]
+summary: "Build and interpret simple effects, interactions, and planned contrasts in a mixed design from the analysis unit and within-person structure."
+objectives:
+  - "Distinguish between-person and within-person factors in a mixed design and identify the proper analysis unit."
+  - "Estimate a group-by-time interaction directly from individual change scores without falling for a verbal significance comparison."
+  - "Design planned contrasts and follow-up simple effects with appropriate multiplicity control."
 @@@
-
 ## Predict
 
-:::predict
+In an auditory training experiment, Group A shows a statistically significant pre-to-post gain ($p = 0.03$) whereas Group B does not ($p = 0.14$). Does this pattern by itself prove a statistically significant group-by-time interaction?
+
+:::predict[Does significance in one simple effect prove an interaction?]
 ```quiz
 id: "st15-l01-p1"
 prompt: "Significance for only one of two simple effects necessarily means a significant interaction."
-explain: "Build the contrast from the analysis unit and within-person structure."
+explain: "The difference between 'significant' and 'not significant' is not itself necessarily significant; you must test the difference between the two groups' changes directly."
 ```
 
 :::reveal
-Build the contrast from the analysis unit and within-person structure.
+Comparing $p$-values across two groups is one of the most frequent analytical errors in applied papers. Group A can sit just inside the threshold while Group B sits just outside it, leaving the actual gap between their gains indistinguishable from sampling noise. Testing an interaction requires testing the **difference of changes** on the right :term[analysis unit]{id=analysis-unit}.
 :::
 :::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+In a $2 \times 2$ mixed design, every participant is measured at pretest ($t = 0$) and posttest ($t = 1$) while belonging to either Group A or Group B. Each group's slope is its mean within-person change across time. Parallel lines indicate identical change and zero interaction; the wider the angle between the lines, the larger the interaction contrast $\Delta_A - \Delta_B$.
+:::
+
+:::stage
+```widget plot
+id: "st15-l01-s1"
+fns:
+  - { label: "Group A" }
+  - { label: "Group B" }
+caption: "Move the change sliders for Group A (`da`) and Group B (`db`): equal slopes produce parallel lines and zero interaction."
+alt: "Two-group profile plot from pretest (x=0) to posttest (x=1) starting at 10, with sliders adjusting Group A and Group B change slopes."
+```
+:::
+
+With the current slider settings above, the group-by-time interaction contrast (Group A minus Group B) equals $\Delta_A - \Delta_B =$ :out{e="da - db" digits=1}.
 
 ## Definition and method
 
-:::definition
-A mixed design contains at least one between-person and one within-person factor. A simple effect compares one factor at a fixed level of another. A planned contrast combines cell means linearly with weights summing to zero. Set the weights from the research question before inspecting the data. In a $2\times2$ mixed design with a two-level within-person factor, compare individual change scores across groups to test the interaction, using the corresponding variance assumptions. For a fully within-person $2\times2$ design, compute a difference of differences per person and assess its mean. Sphericity is automatic for a within-person effect with only two levels. For higher-degree within-person effects or incomplete records, assess an appropriate correction or mixed model based on the data structure.
+:::definition[Mixed design, simple effect, and planned contrast]
+A mixed :term[factorial design]{id=factorial-design} combines at least one between-person factor (each participant belongs to one group) with at least one within-person factor involving :term[repeated measures]{id=repeated-measures} (each participant is measured across all times or conditions).
+
+- **:term[Simple effect]{id=simple-effect}:** a comparison across the levels of one factor while holding another factor fixed at a single level (for example, pre-to-post change inside Group A alone).
+- **:term[Interaction effect]{id=interaction-effect}:** how much one factor's effect shifts when moving across levels of another factor.
+- **Planned contrast:** a linear combination of cell means $\psi = \sum_j c_j \mu_j$ with $\sum_j c_j = 0$, whose weights $c_j$ are fixed from the research question before inspecting the observed cell means.
 :::
+
+In a $2 \times 2$ mixed design with two time points, compute each participant's change score $D_i = Y_{i,\text{post}} - Y_{i,\text{pre}}$. Testing the group-by-time interaction then reduces to comparing the mean of $D_i$ between the two groups under the model's variance assumptions. In a fully within-person $2 \times 2$ design, compute one difference of differences per participant and evaluate its mean across participants.
+
+Try it live: set Group A's mean change to $\bar{D}_A =$ :num[2.5]{#ca min=-5 max=10 step=0.5} and Group B's mean change to $\bar{D}_B =$ :num[1.0]{#cb min=-5 max=10 step=0.5}; the estimated interaction contrast is $\hat{\psi} = \bar{D}_A - \bar{D}_B =$ :out{e="ca - cb" digits=1}.
+
+::::depth
+:::level[Intuitive]
+Why do we never worry about :term[sphericity]{id=sphericity} when a within-person factor has only two levels? Because two time points define only **one** pairwise difference ($Y_2 - Y_1$), so there is only a single difference variance—the condition that all pairwise difference variances match holds automatically.
+:::
+:::level[Rigorous]
+Once a within-person factor has $m \ge 3$ levels, there are $\binom{m}{2}$ pairwise differences, and departures from :term[sphericity]{id=sphericity} inflate the Type I error rate of the uncorrected $F$ test. Address this with Greenhouse–Geisser or Huynh–Feldt degrees-of-freedom adjustments, a multivariate test on within-person contrast vectors, or a linear mixed model—especially when participants have missing visits. When probing multiple simple effects after an interaction, declare the testing family and control the :term[familywise error rate]{id=familywise-error} (for instance, with the :term[Holm adjustment]{id=holm-adjustment}).
+:::
+::::
 
 ## Worked example
 
-::::example
-In an auditory task the correct-response changes are $1,3,2,4$ in group A and $0,1,2,1$ in group B. Estimate the group-by-time interaction.
+::::example[Estimating a group-by-time interaction from individual changes]
+In an auditory task, individual changes in correct responses are $1, 3, 2, 4$ for four participants in Group A and $0, 1, 2, 1$ for four participants in Group B. Estimate the group-by-time interaction in A-minus-B order and state what else belongs in the inferential report.
 
 :::solution
-1. Mean changes are $2.5$ responses in A and $1$ response in B.
-2. The interaction contrast in A-minus-B order is $2.5-1=1.5$ responses.
-3. For inference, report the change difference with its standard error and interval. For additional simple comparisons, state the testing family and adjustment.
+1. Average the individual change scores within each group so each participant contributes one independent unit: $\bar{D}_A = \dfrac{1 + 3 + 2 + 4}{4} = 2.5$ responses in Group A and $\bar{D}_B = \dfrac{0 + 1 + 2 + 1}{4} = 1.0$ response in Group B.
+2. Take the difference of group changes in A-minus-B order to obtain the interaction contrast: $\hat{\psi} = 2.5 - 1.0 = 1.5$ responses favoring Group A.
+3. Pair this point estimate with its standard error, confidence interval, and test statistic for inference. If you also test separate simple effects, specify the testing family and multiplicity adjustment upfront.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Significance in one group and nonsignificance in another does not test the interaction. Compare the changes directly.
+:::pitfall[Comparing p-values instead of testing the change contrast]
+Significance in one group paired with nonsignificance in another is not a test of interaction: two nearly identical group gains can straddle the $0.05$ cutoff purely by chance. Never treat repeated pre/post rows from the same person as independent observations, and never choose "planned" contrast weights after peeking at the sample cell means.
 :::
 
 ## Check
 
 ```quiz
 id: "st15-l01-q2"
-prompt: "Which comparison directly tests the group-by-time interaction?"
-explain: "The difference between group changes."
-choices: ["A verbal comparison of “significant” with “not significant”.","The difference between group changes."]
+prompt: "Which comparison directly tests the group-by-time interaction in a mixed design?"
+explain: "An interaction asks whether the groups changed by different amounts, which requires testing the difference between group changes directly."
+choices: ["A verbal comparison of “significant” with “not significant” across separate groups.", "A direct test of the difference between group changes."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing an interaction contrast with negative changes]
 ```quiz
 id: "st15-l01-q3"
-prompt: "If group A changes by $-3$ and group B by $-1$, what is the A-minus-B change contrast?"
-explain: "Subtract the change in B from the change in A."
+prompt: "If Group A has a mean change of $-3$ and Group B has a mean change of $-1$, what is the A-minus-B change contrast?"
+explain: "Subtract Group B's change from Group A's change: $(-3) - (-1) = -3 + 1 = -2$."
 ```
 
 :::hint
-Subtract the change in B from the change in A.
+The requested order is A minus B, meaning $\bar{D}_A - \bar{D}_B$.
+:::
+:::hint
+Subtracting a negative value adds its magnitude: $-3 - (-1) = -3 + 1$.
+:::
+:::solution
+1. Read the two mean changes: $\bar{D}_A = -3$ and $\bar{D}_B = -1$.
+2. Subtract B from A: $(-3) - (-1) = -3 + 1 = -2$.
+3. The negative contrast means Group A dropped by $2$ units more than Group B.
 :::
 ::::
 
 ## Summary
 
 :::summary
-Build the contrast from the analysis unit and within-person structure.
+- Between-person and within-person structure determines the independent analysis unit and the proper error term in a mixed design.
+- Test a group-by-time interaction directly via the difference of changes rather than contrasting "significant" and "nonsignificant" simple effects.
+- Sphericity is automatic for two within-person levels; with three or more levels or incomplete data, use an appropriate degrees-of-freedom correction or a linear mixed model, and adjust for multiplicity across follow-up simple effects.
 :::
 
 ```cards
-- {"id":"st15-l01-c1","q":"What is simple effect?","a":"A comparison across one factor's levels at a fixed level of another."}
-- {"id":"st15-l01-c2","q":"Which comparison directly tests the group-by-time interaction?","a":"The difference between group changes."}
-- {"id":"st15-l01-c3","q":"If group A changes by $-3$ and group B by $-1$, what is the A-minus-B change contrast?","a":"Subtract the change in B from the change in A."}
+- id: "st15-l01-c1"
+  q: "Why can't we infer a group-by-time interaction from a significant simple effect in Group A and a nonsignificant one in Group B?"
+  a: "Two similar group changes can fall on opposite sides of the $0.05$ cutoff by chance; an interaction requires directly testing the difference between the two changes."
+- id: "st15-l01-c2"
+  q: "Comparing the levels of one factor while holding another factor fixed at a single level is called a {{simple effect}}."
+- id: "st15-l01-c3"
+  q: "In a $2\\times2$ mixed design, if Group A gains $+4$ on average and Group B gains $+1.5$, what is the A-minus-B interaction contrast?"
+  a: "$4 - 1.5 = +2.5$ favoring Group A, which should be reported alongside its standard error and confidence interval."
 ```
 
 @@@ lesson
@@ -201,49 +318,106 @@ requires: ["multiple-linear-regression","factorial-anova-and-interactions"]
 @@@
 @@@ fa
 title: "ANCOVA و مقایسهٔ تعدیل‌شده"
-summary: "تعدیل یعنی مقایسهٔ پیش‌بینی‌های مدل در مقدار مشترک هم‌پراش، با توجه به دامنهٔ داده."
-objectives: ["اختلاف گروه را در مقدار مشترک هم‌پراش تفسیر و فرض شیب مشترک را ارزیابی کنید."]
+summary: "تفسیر اختلاف گروهی در مقدار مشترک هم‌پراش، ارزیابی فرض شیب مشترک، پیوند با همبستگی جزئی و پرهیز از برون‌یابی خارج از هم‌پوشانی داده‌ها."
+objectives:
+  - "مدل ANCOVA با شیب مشترک و با برهم‌کنش گروه در هم‌پراش را بنویسی و اختلاف تعدیل‌شده را حساب کنی."
+  - "شرط هم‌پوشانی مقادیر هم‌پراش و زمان اندازه‌گیری آن را پیش از تفسیر علّی ارزیابی کنی."
+  - "همبستگی جزئی را برای درک نقش تعدیل هم‌پراش در کاهش واریانس باقیمانده محاسبه کنی."
 @@@
-
 ## پیش‌بینی
 
-:::predict
+فرض کن دو روش آموزشی را با مدل خطی دارای شیب مشترک مقایسه می‌کنی و نمرهٔ پیش‌آزمون $X$ را به‌عنوان هم‌پراش وارد مدل کرده‌ای. آیا فاصلهٔ میانگین پیش‌بینی‌شدهٔ دو گروه در $X = 2$ با فاصلهٔ آن‌ها در $X = 6$ برابر است؟
+
+:::predict[آیا در مدل شیب مشترک، اختلاف تعدیل‌شده با هم‌پراش عوض می‌شود؟]
 ```quiz
 id: "st15-l02-p1"
 type: "tf"
 answer: true
 tags: ["ancova"]
 prompt: "در مدل شیب مشترک، اختلاف تعدیل‌شده در همهٔ مقادیر مشترک هم‌پراش یکسان است."
-explain: "تعدیل یعنی مقایسهٔ پیش‌بینی‌های مدل در مقدار مشترک هم‌پراش، با توجه به دامنهٔ داده."
+explain: "وقتی جملهٔ برهم‌کنش $GX$ در مدل نباشد، دو خط رگرسیون موازی‌اند و فاصلهٔ عمودی آن‌ها در هر مقدار $X$ ثابت و برابر $\\beta_1$ می‌ماند."
 ```
 
 :::reveal
-تعدیل یعنی مقایسهٔ پیش‌بینی‌های مدل در مقدار مشترک هم‌پراش، با توجه به دامنهٔ داده.
+در مدل بدون برهم‌کنش، دو خط پیش‌بینی برای $G = 0$ و $G = 1$ کاملاً موازی‌اند؛ بنابراین هر نقطهٔ مشترکی روی محور $X$ انتخاب کنی، فاصلهٔ عمودی دو خط دقیقاً $\beta_1$ است. با این حال، موازی بودن یک **فرض مدل** است که باید بررسی شود و مقایسه فقط در بازه‌ای از $X$ معنا دارد که هر دو گروه واقعاً دادهٔ قابل مقایسه داشته باشند.
 :::
 :::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+:term[تحلیل کوواریانس]{id=ancova} (:en[ANCOVA]) در واقع همان :term[رگرسیون خطی چندمتغیره]{id=multiple-linear-regression} است که یک عامل گروهی ($G$) و یک یا چند هم‌پراش کمی ($X$) را کنار هم می‌نشاند. هدف دوچیز است: نخست، مقایسهٔ گروه‌ها در سطح هم‌تراز از $X$؛ دوم، کم کردن بخشی از واریانس پیامد که با $X$ توضیح داده می‌شود تا برآورد اختلاف گروهی دقیق‌تر شود. در نمودار زیر، با تغییر ضریب برهم‌کنش `b3` ببین چگونه دو خط موازی از هم واگرا می‌شوند و اختلاف تعدیل‌شده به نقطهٔ $x_0$ وابسته می‌گردد.
+:::
+
+:::stage
+```widget plot
+id: "st15-l02-s1"
+fns:
+  - { f: "10 + 2*x", label: "گروه ۰ (مرجع)" }
+  - { f: "13 + (2 + b3)*x", label: "گروه ۱ (مداخله)" }
+params: { b3: [-1, 1.5, 0.25, 0], x0: [1, 7, 1, 4] }
+x: [0, 8]
+y: [8, 34]
+points: [["x0", "10 + 2*x0", "G=0"], ["x0", "13 + (2+b3)*x0", "G=1"]]
+caption: "وقتی `b3 = 0` است دو خط موازی‌اند؛ با تغییر `b3` به `0.5` و جابه‌جایی `x0` ببین فاصلهٔ عمودی دو نقطه چگونه عوض می‌شود."
+alt: "دو خط رگرسیون برای گروه ۰ و گروه ۱ بر حسب هم‌پراش X بین ۰ تا ۸ با دو نقطه مشخص‌شده در x0 و اسلایدرهای شیب برهم‌کنش b3 و نقطه x0."
+```
+:::
+
+در نقطهٔ فعلی هم‌پراش `x0` و برهم‌کنش `b3`، اختلاف پیش‌بینی‌شدهٔ گروه ۱ منهای گروه ۰ برابر $\widehat{\Delta}(x_0) = 3 + b_3 x_0 =$ :out{e="3 + b3*x0" digits=2} است.
 
 ## تعریف و روش
 
-:::definition
-در مدل $\mathbb E[Y\mid G,X]=\beta_0+\beta_1 G+\beta_2 X$، $G$ صفر یا یک و $X$ هم‌پراش کمی است. $\beta_1$ اختلاف میانگین پیش‌بینی‌شدهٔ گروه‌ها در مقدار یکسان $X$ است. اعتبار مقایسه به رابطهٔ مدل‌شده، استقلال واحدها، ساختار واریانس مناسب و هم‌پوشانی مقادیر $X$ بستگی دارد. اگر اثر گروه با $X$ تغییر می‌کند، جملهٔ $G X$ بگذارید و اختلاف را در مقادیر از پیش معنادار $X$ گزارش کنید. برای تفسیر علّی، ویژگی‌های طرح و زمان اندازه‌گیری هم‌پراش مهم‌اند. متغیر پس از مداخله می‌تواند کمیت هدف را عوض کند.
+:::definition[مدل ANCOVA و فرض همگنی شیب‌ها]
+برای گروه دودویی $G \in \{0, 1\}$ و هم‌پراش کمی $X$، مدل شیب مشترک به صورت زیر نوشته می‌شود:
+$$\mathbb{E}[Y \mid G, X] = \beta_0 + \beta_1 G + \beta_2 X.$$
+در این مدل، $\beta_1$ اختلاف میانگین پیش‌بینی‌شدهٔ دو گروه در مقدار یکسان $X$ است. اگر اثر گروه با $X$ تغییر کند، مدل را با :term[اثر متقابل]{id=interaction-effect} گسترش می‌دهیم:
+$$\mathbb{E}[Y \mid G, X] = \beta_0 + \beta_1 G + \beta_2 X + \beta_3 G X,$$
+که در آن اختلاف گروه ۱ منهای گروه ۰ در نقطهٔ $X = x$ برابر $\beta_1 + \beta_3 x$ می‌شود و باید در مقادیر از پیش معنادار $X$ در ناحیهٔ هم‌پوشانی دو گروه گزارش شود.
 :::
+
+تعدیل هم‌پراش در ANCOVA پیوند نزدیکی با **همبستگی جزئی** (:en[partial correlation]) و :term[همبستگی نیمه‌جزئی]{id=semipartial-correlation} دارد: وقتی بخش خطی قابل پیش‌بینی از $X$ را هم از $Y$ و هم از $G$ کنار بگذاریم (یعنی روی :term[باقیمانده‌ها]{id=residual} همبستگی بگیریم)، همبستگی جزئی $r_{YG \cdot X}$ ارتباط خالص $G$ و $Y$ را پس از کنترل خطی $X$ نشان می‌دهد.
+
+در ماشین‌حساب زیر با :term[همبستگی پیرسون]{id=pearson-correlation} دوتایی بازی کن: اگر $r_{YG} =$ :num[0.50]{#ryg min=-0.90 max=0.90 step=0.05}، $r_{YX} =$ :num[0.60]{#ryx min=-0.90 max=0.90 step=0.05} و $r_{GX} =$ :num[0.20]{#rgx min=-0.90 max=0.90 step=0.05} باشد، سهم واریانس باقی‌ماندهٔ پیامد پس از حذف $X$ برابر $1 - r_{YX}^2 =$ :out{e="1 - ryx*ryx" digits=2} و همبستگی جزئی برابر $r_{YG \cdot X} =$ :out{e="(ryg - ryx*rgx)/sqrt((1 - ryx*ryx)*(1 - rgx*rgx))" digits=4} می‌شود.
+
+```derive
+id: "st15-l02-d1"
+steps:
+  - tex: "r_{YG \\cdot X} = \\frac{r_{YG} - r_{YX}r_{GX}}{\\sqrt{(1 - r_{YX}^2)(1 - r_{GX}^2)}}"
+    note: "تعریف همبستگی جزئی: همبستگی باقیماندهٔ Y روی X با باقیماندهٔ G روی X"
+  - tex: "r_{YG} - r_{YX}r_{GX} = 0.50 - (0.60)(0.20) = 0.38"
+    note: "محاسبهٔ صورت کسر: کم کردن سهم مشترک هم‌پراش X از همبستگی خام"
+  - tex: "\\sqrt{(1 - 0.60^2)(1 - 0.20^2)} = \\sqrt{(0.64)(0.96)} = \\sqrt{0.6144} \\approx 0.7838"
+    note: "محاسبهٔ مخرج کسر: استانداردسازی بر پایهٔ واریانس‌های باقی‌مانده"
+  - tex: "r_{YG \\cdot X} = \\frac{0.38}{0.7838} \\approx \\hl{0.4848}"
+    note: "نتیجه: شدت پیوند خطی گروه و پیامد پس از تعدیل هم‌پراش X"
+```
+
+::::depth
+:::level[شهودی]
+در یک آزمایش با تخصیص تصادفی، گروه و نمرهٔ پیش‌آزمون تقریباً ناهمبسته‌اند ($r_{GX} \approx 0$). در این حالت ANCOVA معمولاً برآورد اختلاف میانگین را خیلی جابه‌جا نمی‌کند، اما چون بخش $r_{YX}^2$ از پراکندگی پیامد را به گردن پیش‌آزمون می‌اندازد، خطای معیار کوچک‌تر و توان آزمون بیشتر می‌شود.
+:::
+:::level[دقیق]
+اعتبار استنباط در ANCOVA به رابطهٔ مدل‌شده، استقلال واحدها، ساختار واریانس مناسب و **هم‌پوشانی تکیه‌گاه هم‌پراش** (:en[covariate overlap]) بستگی دارد. برای تفسیر علّی، زمان اندازه‌گیری $X$ تعیین‌کننده است: هم‌پراش باید **پیش از مداخله** اندازه‌گیری شود؛ تعدیل برای متغیر پس از مداخله (که خود تحت تأثیر گروه تغییر کرده) می‌تواند کمیت هدف علّی را عوض کند یا سوگیری تصادم‌گر (:en[collider bias]) بسازد.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-مدل مصنوعی امتیاز پایان تمرین $\widehat Y=10+3G+2X$ است. $X$ امتیاز پایه است و $4$ در دامنهٔ هر دو گروه قرار دارد.
+::::example[محاسبهٔ میانگین‌های تعدیل‌شده در مدل شیب مشترک]
+در یک مطالعهٔ آموزشی، مدل برازش‌شدهٔ امتیاز پایان دوره برابر $\widehat{Y} = 10 + 3G + 2X$ است که در آن $G \in \{0, 1\}$ نشانگر گروه و $X$ امتیاز پیش‌آزمون است. مقدار $X = 4$ در دامنهٔ مشاهده‌شدهٔ هر دو گروه قرار دارد. پیش‌بینی هر دو گروه و اختلاف تعدیل‌شده را در $X = 4$ حساب کن.
 
 :::solution
-1. برای $G=0$ در $X=4$، پیش‌بینی $18$ است.
-2. برای $G=1$، پیش‌بینی $21$ است.
-3. اختلاف تعدیل‌شده $3$ است. اگر مدل شامل برهم‌کنش $G X$ باشد، این اختلاف با $X$ تغییر می‌کند.
+1. برای گروه مرجع ($G = 0$) در $X = 4$ جای‌گذاری می‌کنیم تا خط پایه در این سطح از هم‌پراش مشخص شود: $\widehat{Y}(0, 4) = 10 + 3(0) + 2(4) = 18$.
+2. برای گروه مداخله ($G = 1$) در همان نقطهٔ مشترک $X = 4$ محاسبه می‌کنیم: $\widehat{Y}(1, 4) = 10 + 3(1) + 2(4) = 21$.
+3. اختلاف تعدیل‌شده برابر $21 - 18 = 3$ امتیاز به سود گروه ۱ است؛ چون جملهٔ $GX$ نداریم این فاصله در همهٔ نقاط مشترک $X$ ثابت می‌ماند، اما اگر برهم‌کنش $GX$ وارد مدل شود اختلاف به مقدار $X$ وابسته خواهد شد.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-مقایسهٔ میانگین تعدیل‌شده را در نقطه‌ای گزارش نکنید که گروه‌ها در آن دادهٔ قابل مقایسه ندارند.
+:::pitfall[برون‌یابی خارج از هم‌پوشانی و تعدیل متغیر پس از مداخله]
+میانگین تعدیل‌شده را هرگز در مقداری از $X$ گزارش نکن که یکی از گروه‌ها در آن بازه داده‌ای ندارد؛ در این حالت عدد خروجی صرفاً امتداد هندسی خط است نه مقایسهٔ تجربی. همچنین از وارد کردن متغیرهایی که *پس از* مداخله اندازه‌گیری شده‌اند به عنوان هم‌پراش پرهیز کن، زیرا بخشی از خودِ اثر مداخله را می‌بلعند یا پیوند کاذب می‌سازند.
 :::
 
 ## سنجش
@@ -253,118 +427,204 @@ id: "st15-l02-q2"
 type: "mcq"
 answer: 0
 tags: ["ancova"]
-prompt: "اگر اثر گروه با مقدار هم‌پراش عوض شود، چه گزارش می‌کنیم؟"
-explain: "اختلاف تعدیل‌شده در مقادیر مرتبط هم‌پراش."
-choices: ["اختلاف تعدیل‌شده در مقادیر مرتبط هم‌پراش.","یک اختلاف ثابت برای همهٔ مقادیر."]
+prompt: "اگر شیب هم‌پراش در دو گروه برابر نباشد و اثر گروه با مقدار هم‌پراش عوض شود، چه کمیتی را باید گزارش کنی؟"
+explain: "وقتی برهم‌کنش گروه در هم‌پراش وجود دارد، یک اختلاف ثابت کل ماجرا را تحریف می‌کند؛ باید اختلاف تعدیل‌شده را در مقادیر مرتبط و درون‌دامنهٔ هم‌پراش گزارش کنی."
+choices: ["اختلاف تعدیل‌شده در چند مقدار مرتبط و درون‌دامنهٔ هم‌پراش.", "یک اختلاف ثابت و یکسان برای همهٔ مقادیر هم‌پراش."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[اختلاف تعدیل‌شده در حضور برهم‌کنش گروه و هم‌پراش]
 ```quiz
 id: "st15-l02-q3"
 type: "numeric"
 answer: 5
 tags: ["ancova"]
 tol: 0.000001
-prompt: "در مدل $\\widehat Y=10+3G+2X+0.5GX$، اختلاف گروه یک منهای صفر در $X=4$ چقدر است؟"
-explain: "جمله‌های مربوط به گروه را جمع کنید: $3+0.5(4)$."
+prompt: "در مدل $\\widehat{Y}=10+3G+2X+0.5GX$، اختلاف پیش‌بینی‌شدهٔ گروه یک منهای گروه صفر در $X=4$ چقدر است؟"
+explain: "با قرار دادن $G=1$ و $G=0$ در $X=4$، جمله‌های $10$ و $2X$ خط می‌خورند و فقط جمله‌های دارای $G$ می‌مانند: $3 + 0.5(4) = 5$."
 ```
 
 :::hint
-جمله‌های مربوط به گروه را جمع کنید: $3+0.5(4)$.
+اختلاف $\widehat{Y}(G=1, X=4) - \widehat{Y}(G=0, X=4)$ را بنویس و ببین کدام جمله‌ها حذف می‌شوند.
+:::
+:::hint
+فقط ضرایبِ متصل به $G$ باقی می‌مانند؛ یعنی مقدار $3 + 0.5X$ را در $X = 4$ حساب کن.
+:::
+:::solution
+1. در $X = 4$ برای گروه صفر داریم: $\widehat{Y}(0, 4) = 10 + 2(4) = 18$.
+2. در $X = 4$ برای گروه یک داریم: $\widehat{Y}(1, 4) = 10 + 3(1) + 2(4) + 0.5(1)(4) = 23$.
+3. تفاضل دو پیش‌بینی برابر $23 - 18 = 3 + 0.5(4) = 5$ است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-تعدیل یعنی مقایسهٔ پیش‌بینی‌های مدل در مقدار مشترک هم‌پراش، با توجه به دامنهٔ داده.
+- در ANCOVA با شیب مشترک، ضریب گروه $\beta_1$ اختلاف میانگین دو گروه در هر مقدار مشترک هم‌پراش است و کنترل هم‌پراشِ همبسته با پیامد، واریانس باقیمانده را کاهش می‌دهد.
+- هنگام وجود برهم‌کنش $GX$، به جای یک عدد واحد، اختلاف تعدیل‌شدهٔ $\beta_1 + \beta_3 x$ را در نقاط معنادار و دارای هم‌پوشانی واقعی دو گروه گزارش کن.
+- برای تفسیر علّی، هم‌پراش باید پیش از مداخله ثبت شده باشد و مقایسه از تکیه‌گاه مشترک داده‌ها بیرون نرود.
 :::
 
 ```cards
-- {"id":"st15-l02-c1","kind":"why","q":"تحلیل کوواریانس چیست؟","a":"مدلی برای مقایسهٔ گروه‌ها با لحاظ هم‌پراش‌های کمی."}
-- {"id":"st15-l02-c2","kind":"apply","q":"اگر اثر گروه با مقدار هم‌پراش عوض شود، چه گزارش می‌کنیم؟","a":"اختلاف تعدیل‌شده در مقادیر مرتبط هم‌پراش."}
-- {"id":"st15-l02-c3","kind":"apply","q":"در مدل $\\widehat Y=10+3G+2X+0.5GX$، اختلاف گروه یک منهای صفر در $X=4$ چقدر است؟","a":"جمله‌های مربوط به گروه را جمع کنید: $3+0.5(4)$."}
+- id: "st15-l02-c1"
+  kind: "why"
+  q: "چرا وارد کردن نمرهٔ پیش‌آزمون در ANCOVA معمولاً دقت مقایسهٔ دو گروه تصادفی‌شده را بالا می‌برد؟"
+  a: "چون بخشی از پراکندگی پیامد ($r_{YX}^2$) توسط پیش‌آزمون توضیح داده می‌شود و با کوچک‌تر شدن واریانس باقیمانده، خطای معیار اختلاف گروهی کاهش می‌یابد."
+- id: "st15-l02-c2"
+  kind: "cloze"
+  q: "در مدل $\\mathbb{E}[Y \\mid G, X] = \\beta_0 + \\beta_1 G + \\beta_2 X + \\beta_3 GX$، اختلاف گروه ۱ منهای گروه ۰ در نقطهٔ $X = x$ برابر {{$\\beta_1 + \\beta_3 x$}} است."
+- id: "st15-l02-c3"
+  kind: "apply"
+  q: "اگر همبستگی‌های دوتایی $r_{YG}=0.50$، $r_{YX}=0.60$ و $r_{GX}=0.20$ باشند، همبستگی جزئی $r_{YG\\cdot X}$ چگونه حساب می‌شود؟"
+  a: "صورت برابر $0.50 - (0.60)(0.20) = 0.38$ و مخرج برابر $\\sqrt{(1-0.36)(1-0.04)} \\approx 0.7838$ است؛ پس $r_{YG\\cdot X} \\approx 0.4848$."
 ```
 
 @@@ en
 title: "ANCOVA and adjusted comparisons"
-summary: "Adjustment compares model predictions at a shared covariate value within the data's support."
-objectives: ["Interpret a group difference at a common covariate value and assess the common-slope assumption."]
+summary: "Interpret group differences at a shared covariate value, check slope homogeneity, link adjustment to partial correlation, and stay within covariate overlap."
+objectives:
+  - "Write and evaluate ANCOVA models both with a common slope and with a group-by-covariate interaction."
+  - "Check covariate overlap and measurement timing before making adjusted or causal claims."
+  - "Compute partial correlation to quantify how controlling a covariate isolates unique association and shrinks residual variance."
 @@@
-
 ## Predict
 
-:::predict
+Suppose you compare two instructional methods using a common-slope linear model that adjusts for pretest score $X$. Is the predicted mean gap between the two groups at $X = 2$ equal to their predicted gap at $X = 6$?
+
+:::predict[Does a common-slope model keep the adjusted gap constant across covariate values?]
 ```quiz
 id: "st15-l02-p1"
 prompt: "A common-slope model gives the same adjusted contrast at all shared covariate values."
-explain: "Adjustment compares model predictions at a shared covariate value within the data's support."
+explain: "Without a $GX$ interaction term, the two group regression lines are parallel, so their vertical separation stays equal to $\\beta_1$ at every value of $X$."
 ```
 
 :::reveal
-Adjustment compares model predictions at a shared covariate value within the data's support.
+When no interaction term enters the model, the fitted lines for $G = 0$ and $G = 1$ run strictly parallel, locking the vertical gap at $\beta_1$ across the entire axis. Still, parallelism is a **modeling assumption** that must be checked against the data, and an adjusted gap is trustworthy only where both groups share observed covariate values.
 :::
 :::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+:term[Analysis of covariance]{id=ancova} (ANCOVA) is :term[multiple linear regression]{id=multiple-linear-regression} pairing a group indicator ($G$) with one or more quantitative covariates ($X$). It does two jobs at once: comparing groups at a common covariate level, and absorbing outcome variance explained by $X$ so the group estimate becomes sharper. In the interactive plot below, move the interaction slope `b3` away from zero and watch the two lines fan apart so the adjusted gap depends on $x_0$.
+:::
+
+:::stage
+```widget plot
+id: "st15-l02-s1"
+fns:
+  - { label: "Group 0 (reference)" }
+  - { label: "Group 1 (treatment)" }
+caption: "At `b3 = 0` the lines stay parallel; set `b3` to `0.5` and slide `x0` to watch the vertical gap between groups grow with the covariate."
+alt: "Two regression lines for Group 0 and Group 1 across covariate X from 0 to 8, with marked points at x0 and sliders for interaction slope b3 and point x0."
+```
+:::
+
+At the current covariate point `x0` and interaction slope `b3`, the predicted difference (Group 1 minus Group 0) is $\widehat{\Delta}(x_0) = 3 + b_3 x_0 =$ :out{e="3 + b3*x0" digits=2}.
 
 ## Definition and method
 
-:::definition
-In $\mathbb E[Y\mid G,X]=\beta_0+\beta_1 G+\beta_2 X$, $G$ is binary and $X$ is a quantitative covariate. $\beta_1$ is the predicted mean difference at a shared value of $X$. The comparison relies on an appropriate modeled relationship and variance structure, independent units, and covariate overlap. If the group effect varies with $X$, include $GX$ and report contrasts at substantively meaningful values of $X$. Causal interpretation depends on the design and timing of covariate measurement. Adjusting for a postintervention variable can change the estimand.
+:::definition[ANCOVA model and homogeneity of slopes]
+For a binary group indicator $G \in \{0, 1\}$ and a quantitative covariate $X$, the common-slope model is:
+$$\mathbb{E}[Y \mid G, X] = \beta_0 + \beta_1 G + \beta_2 X.$$
+Here $\beta_1$ is the predicted mean difference at any shared value of $X$. When the group effect changes with $X$, add an :term[interaction effect]{id=interaction-effect} term:
+$$\mathbb{E}[Y \mid G, X] = \beta_0 + \beta_1 G + \beta_2 X + \beta_3 G X.$$
+Now the adjusted difference (Group 1 minus Group 0) at $X = x$ equals $\beta_1 + \beta_3 x$ and should be reported at substantively meaningful values of $X$ inside the region of overlap.
 :::
+
+Covariate adjustment in ANCOVA connects directly to **partial correlation** and :term[semipartial correlation]{id=semipartial-correlation}: after regressing both $Y$ and $G$ on $X$, the correlation between their :term[residuals]{id=residual}—denoted $r_{YG \cdot X}$—measures the linear link between $G$ and $Y$ once linear dependence on $X$ is removed.
+
+Experiment with pairwise :term[Pearson correlations]{id=pearson-correlation} live: given $r_{YG} =$ :num[0.50]{#ryg min=-0.90 max=0.90 step=0.05}, $r_{YX} =$ :num[0.60]{#ryx min=-0.90 max=0.90 step=0.05}, and $r_{GX} =$ :num[0.20]{#rgx min=-0.90 max=0.90 step=0.05}, the fraction of outcome variance remaining after adjusting for $X$ is $1 - r_{YX}^2 =$ :out{e="1 - ryx*ryx" digits=2}, and the partial correlation is $r_{YG \cdot X} =$ :out{e="(ryg - ryx*rgx)/sqrt((1 - ryx*ryx)*(1 - rgx*rgx))" digits=4}.
+
+```derive
+id: "st15-l02-d1"
+steps:
+  - tex: "r_{YG \\cdot X} = \\frac{r_{YG} - r_{YX}r_{GX}}{\\sqrt{(1 - r_{YX}^2)(1 - r_{GX}^2)}}"
+    note: "Definition of partial correlation: correlation of Y residualized on X with G residualized on X"
+  - tex: "r_{YG} - r_{YX}r_{GX} = 0.50 - (0.60)(0.20) = 0.38"
+    note: "Numerator: remove the indirect product mediated through covariate X"
+  - tex: "\\sqrt{(1 - 0.60^2)(1 - 0.20^2)} = \\sqrt{(0.64)(0.96)} = \\sqrt{0.6144} \\approx 0.7838"
+    note: "Denominator: rescale by the two residual standard deviations"
+  - tex: "r_{YG \\cdot X} = \\frac{0.38}{0.7838} \\approx \\hl{0.4848}"
+    note: "Result: linear association between group and outcome after linear adjustment for X"
+```
+
+::::depth
+:::level[Intuitive]
+In a randomized experiment, group assignment and pretest score are nearly uncorrelated ($r_{GX} \approx 0$). ANCOVA barely shifts the estimated mean difference, yet removing the $r_{YX}^2$ share of outcome variance shrinks the residual standard error and boosts statistical power.
+:::
+:::level[Rigorous]
+Valid ANCOVA inference requires an appropriate mean and variance specification, independent analysis units, and genuine **covariate overlap**. For causal interpretation, timing is decisive: $X$ must be measured **before** treatment assignment. Conditioning on a post-intervention variable can absorb part of the treatment effect or induce collider bias, altering the target estimand.
+:::
+::::
 
 ## Worked example
 
-::::example
-A synthetic end-of-training model is $\widehat Y=10+3G+2X$. Baseline score $X=4$ is within both groups' observed ranges.
+::::example[Computing adjusted predictions under a common slope]
+An end-of-training model fits $\widehat{Y} = 10 + 3G + 2X$, where $G \in \{0, 1\}$ marks the training arm and $X$ is the baseline score. Baseline score $X = 4$ lies inside both groups' observed ranges. Find each group's prediction and the adjusted difference at $X = 4$.
 
 :::solution
-1. At $X=4$ and $G=0$, predict $18$.
-2. For $G=1$, predict $21$.
-3. The adjusted difference is $3$. With a $GX$ interaction it would depend on $X$.
+1. Plug $G = 0$ and $X = 4$ into the model to get the reference prediction: $\widehat{Y}(0, 4) = 10 + 3(0) + 2(4) = 18$.
+2. Plug $G = 1$ and the same $X = 4$ into the model to compare on equal footing: $\widehat{Y}(1, 4) = 10 + 3(1) + 2(4) = 21$.
+3. Subtract to find the adjusted difference: $21 - 18 = 3$. Without a $GX$ interaction this gap holds across all shared $X$; adding $GX$ would make the contrast vary with $X$.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Avoid presenting an adjusted comparison at a value with no comparable group data.
+:::pitfall[Extrapolating beyond overlap or adjusting for a post-treatment variable]
+Never report an adjusted comparison at a covariate value where one group has no comparable observations—the number becomes pure linear extrapolation. Likewise, avoid adjusting for variables recorded *after* the intervention began, since doing so can distort the causal estimand.
 :::
 
 ## Check
 
 ```quiz
 id: "st15-l02-q2"
-prompt: "If the group effect varies with the covariate, what do we report?"
-explain: "Adjusted group differences at meaningful covariate values."
-choices: ["Adjusted group differences at meaningful covariate values.","One constant difference for all values."]
+prompt: "If the group effect varies across levels of the covariate, what should you report?"
+explain: "With nonparallel slopes, a single constant difference misleads; report adjusted group differences at substantively relevant values inside the covariate overlap."
+choices: ["Adjusted group differences at meaningful covariate values inside the overlap.", "One constant difference applied to all covariate values."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Evaluating an adjusted contrast with a group-by-covariate interaction]
 ```quiz
 id: "st15-l02-q3"
-prompt: "In $\\widehat Y=10+3G+2X+0.5GX$, what is group 1 minus group 0 at $X=4$?"
-explain: "Add the group terms: $3+0.5(4)$."
+prompt: "In the model $\\widehat{Y}=10+3G+2X+0.5GX$, what is the predicted difference (Group 1 minus Group 0) at $X=4$?"
+explain: "Subtracting $\\widehat{Y}(0,4)$ from $\\widehat{Y}(1,4)$ cancels $10$ and $2X$, leaving $3 + 0.5(4) = 5$."
 ```
 
 :::hint
-Add the group terms: $3+0.5(4)$.
+Write $\widehat{Y}(G=1, X=4) - \widehat{Y}(G=0, X=4)$ and cancel the terms that do not contain $G$.
+:::
+:::hint
+Evaluate only the terms multiplied by $G$: compute $3 + 0.5X$ at $X = 4$.
+:::
+:::solution
+1. At $X = 4$, Group 0 predicts $\widehat{Y}(0, 4) = 10 + 2(4) = 18$.
+2. At $X = 4$, Group 1 predicts $\widehat{Y}(1, 4) = 10 + 3(1) + 2(4) + 0.5(1)(4) = 23$.
+3. Their difference is $23 - 18 = 3 + 0.5(4) = 5$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-Adjustment compares model predictions at a shared covariate value within the data's support.
+- Under a common-slope ANCOVA, $\beta_1$ gives the adjusted group difference at any shared covariate value while shrinking error variance when the covariate predicts the outcome.
+- When slopes differ across groups, include $GX$ and report $\beta_1 + \beta_3 x$ at meaningful covariate values where both groups have data.
+- Causal adjustment requires pre-intervention covariates and genuine covariate overlap across groups.
 :::
 
 ```cards
-- {"id":"st15-l02-c1","q":"What is analysis of covariance?","a":"Model-based group comparison adjusting for quantitative covariates."}
-- {"id":"st15-l02-c2","q":"If the group effect varies with the covariate, what do we report?","a":"Adjusted group differences at meaningful covariate values."}
-- {"id":"st15-l02-c3","q":"In $\\widehat Y=10+3G+2X+0.5GX$, what is group 1 minus group 0 at $X=4$?","a":"Add the group terms: $3+0.5(4)$."}
+- id: "st15-l02-c1"
+  q: "Why does adding a baseline pretest score in a randomized ANCOVA usually improve precision?"
+  a: "Because the covariate accounts for the $r_{YX}^2$ share of outcome variance, shrinking the residual error variance and tightening standard errors."
+- id: "st15-l02-c2"
+  q: "In $\\mathbb{E}[Y \\mid G, X] = \\beta_0 + \\beta_1 G + \\beta_2 X + \\beta_3 GX$, the Group 1 minus Group 0 difference at $X = x$ is {{$\\beta_1 + \\beta_3 x$}}."
+- id: "st15-l02-c3"
+  q: "Given pairwise correlations $r_{YG}=0.50$, $r_{YX}=0.60$, and $r_{GX}=0.20$, how do you compute the partial correlation $r_{YG\\cdot X}$?"
+  a: "Divide $0.50 - (0.60)(0.20) = 0.38$ by $\\sqrt{(1-0.36)(1-0.04)} \\approx 0.7838$ to obtain $r_{YG\\cdot X} \\approx 0.4848$."
 ```
 
 @@@ lesson
@@ -377,49 +637,98 @@ requires: ["ancova-adjusted-comparisons","covariance-and-correlation","factorial
 @@@
 @@@ fa
 title: "MANOVA و MANCOVA"
-summary: "سؤال چندمتغیره دربارهٔ بردار پیامدهاست و آزمون کلی باید با تحلیل تکمیلیِ از پیش تعیین‌شده تفسیر شود."
-objectives: ["آزمون بردار پیامدها را انتخاب و یک آمارهٔ چندمتغیره را تفسیر کنید."]
+summary: "آزمون هم‌زمان بردار میانگین پیامدها با ماتریس‌های اثر و خطا، محاسبهٔ لامبدای ویلکز و رد پیلای، و طراحی تحلیل تکمیلیِ از پیش تعیین‌شده."
+objectives:
+  - "مشخص کنی چه زمانی پرسش پژوهشی به جای چند ANOVA جداگانه نیازمند آزمون بردار پیامدها در MANOVA یا MANCOVA است."
+  - "آماره‌های لامبدای ویلکز و رد پیلای را از مقادیر ویژهٔ $E^{-1}H$ محاسبه و جهت تفسیر هرکدام را مقایسه کنی."
+  - "مرز آزمون کلی چندمتغیره، خطر هم‌خطی شدید پیامدها و نقش مقایسه‌های تکمیلی برنامه‌ریزی‌شده را توضیح دهی."
 @@@
-
 ## پیش‌بینی
 
-:::predict
+فرض کن اثر یک مداخلهٔ شناختی را هم‌زمان روی دو پیامد «زمان پاسخ» و «دقت» با :en[MANOVA] می‌سنجی و آزمون کلی معنادار می‌شود. آیا از همین نتیجه می‌توانی حکم بدهی که هر دو پیامد به‌تنهایی بین گروه‌ها تفاوت معنادار دارند؟
+
+:::predict[آیا معناداری MANOVA یعنی هر پیامد جداگانه متفاوت است؟]
 ```quiz
 id: "st15-l03-p1"
 type: "tf"
 answer: false
 tags: ["manova"]
 prompt: "نتیجهٔ معنادار MANOVA الزاماً نشان می‌دهد هر پیامد جداگانه متفاوت است."
-explain: "سؤال چندمتغیره دربارهٔ بردار پیامدهاست و آزمون کلی باید با تحلیل تکمیلیِ از پیش تعیین‌شده تفسیر شود."
+explain: "آزمون کلی MANOVA تفاوت در کل بردار میانگین‌ها و ترکیب خطی پیامدها را می‌سنجد؛ ممکن است تفاوت فقط از یک پیامد یا از ترکیب همبستهٔ دو پیامد بیاید."
 ```
 
 :::reveal
-سؤال چندمتغیره دربارهٔ بردار پیامدهاست و آزمون کلی باید با تحلیل تکمیلیِ از پیش تعیین‌شده تفسیر شود.
+در فضای چندمتغیره، ممکن است هیچ‌کدام از دو پیامد به‌تنهایی در آزمون تک‌متغیره به چشم نیایند اما ترکیب خطی آن‌ها (مثلاً نسبت سرعت به دقت) دو گروه را کاملاً از هم جدا کند—یا برعکس، کل تفاوت از یک پیامد باشد و پیامد دوم اصلاً فرقی نداشته باشد. به همین دلیل، آزمون کلی تنها دروازهٔ ورود است و باید با تحلیل تکمیلیِ از پیش تعیین‌شده همراه شود.
 :::
+:::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+در :term[تحلیل واریانس چندمتغیره]{id=manova} (:en[MANOVA])، به جای دو عدد $SS_{\text{effect}}$ و $SS_{\text{error}}$، دو ماتریس داریم: ماتریس $H$ تغییرپذیری ناشی از اثر گروه‌ها و ماتریس $E$ تغییرپذیری باقیمانده را نگه می‌دارد. مقادیر ویژهٔ $\lambda_j$ در ماتریس $E^{-1}H$ همان «نسبت سیگنال به نویز» در هر بُعد مستقلِ تفکیک گروه‌ها هستند. در نمودار زیر ببین با بزرگ‌تر شدن ریشهٔ نخست $x = \lambda_1$، **لامبدای ویلکز** به سمت صفر پایین می‌آید در حالی که **رد پیلای** رو به بالا حرکت می‌کند.
+:::
+
+:::stage
+```widget plot
+id: "st15-l03-s1"
+fns:
+  - { f: "1/((1+x)*(1+l2))", label: "لامبدای ویلکز" }
+  - { f: "x/(1+x) + l2/(1+l2)", label: "رد پیلای" }
+params: { l2: [0, 2, 0.25, 0.25] }
+x: [0, 4]
+y: [0, 1.8]
+points: [[1, "1/(2*(1+l2))", "Λ"], [1, "0.5 + l2/(1+l2)", "V"]]
+caption: "اسلایدر ریشهٔ دوم (`l2`) را تغییر بده: هرچه سیگنال چندمتغیره قوی‌تر شود، لامبدای ویلکز کوچک‌تر و رد پیلای بزرگ‌تر می‌شود."
+alt: "دو منحنی روی بازه ریشه اول از ۰ تا ۴: منحنی نزولی لامبدای ویلکز و منحنی صعودی رد پیلای با نقاط مشخص‌شده در x=1 و اسلایدر ریشه دوم l2."
+```
 :::
 
 ## تعریف و روش
 
-:::definition
-MANOVA برای مقایسهٔ بردار میانگین چند پیامد، مانند زمان پاسخ و دقت، به کار می‌رود. ماتریس $H$ تغییرات منتسب به اثر و $E$ تغییرات باقیمانده را نگه می‌دارند. اگر $E$ وارون‌پذیر و مقادیر ویژهٔ $E^{-1}H$ برابر $\lambda_j$ باشند، $\Lambda_{\mathrm{Wilks}}=\prod_j(1+\lambda_j)^{-1}$ و $V_{\mathrm{Pillai}}=\sum_j\lambda_j/(1+\lambda_j)$ است. چارچوب کلاسیک به واحدهای مستقل، باقیماندهٔ تقریباً نرمال چندمتغیره و ساختار کوواریانس مناسب نیاز دارد. MANCOVA هم‌پراش‌ها را به مدل می‌افزاید. برای طرح مکرر، یک راه چندمتغیره استفاده از بردار کنتراست‌های درون‌فردی با یک بردار برای هر فرد است.
+:::definition[ماتریس‌های اثر و خطا، و آماره‌های ویلکز و پیلای]
+در :term[تحلیل واریانس چندمتغیره]{id=manova}، بردار میانگین چند پیامد هم‌زمان میان گروه‌ها مقایسه می‌شود. اگر $H$ ماتریس مجموع مربعات و حاصل‌ضرب‌های اثر و $E$ ماتریس وارون‌پذیر خطا باشد، مقادیر ویژهٔ نامنفی ماتریس $E^{-1}H$ را با $\lambda_1, \dots, \lambda_s$ نشان می‌دهیم. دو آمارهٔ پرکاربرد عبارت‌اند از:
+$$\Lambda_{\mathrm{Wilks}} = \frac{|E|}{|H + E|} = \prod_{j=1}^s \frac{1}{1 + \lambda_j}, \qquad V_{\mathrm{Pillai}} = \operatorname{tr}\!\big(H(H + E)^{-1}\big) = \sum_{j=1}^s \frac{\lambda_j}{1 + \lambda_j}.$$
+هرچه اثر چندمتغیره قوی‌تر باشد، $\lambda_j$ها بزرگ‌تر می‌شوند؛ پس $\Lambda_{\mathrm{Wilks}}$ به صفر نزدیک‌تر و $V_{\mathrm{Pillai}}$ بزرگ‌تر می‌شود. وقتی هم‌پراش‌های کمی نیز وارد مدل شوند (مانند گسترش :term[تحلیل کوواریانس]{id=ancova} به چند پیامد)، مدل را :en[MANCOVA] می‌نامیم.
 :::
 
-## مثال حل‌شده
+در حالت تک‌ریشه ($s = 1$، مثلاً هنگام مقایسهٔ فقط دو گروه)، پیوند این دو آماره خیلی ساده است: اگر تنها ریشهٔ غیرصفر برابر $\lambda_1 =$ :num[3.00]{#lam min=0.25 max=6.00 step=0.25} باشد، آنگاه $\Lambda_{\mathrm{Wilks}} = \dfrac{1}{1 + \lambda_1} =$ :out{e="1/(1 + lam)" digits=3} و $V_{\mathrm{Pillai}} = \dfrac{\lambda_1}{1 + \lambda_1} =$ :out{e="lam/(1 + lam)" digits=3} می‌شود—ببین که در حالت تک‌ریشه، مجموع این دو همیشه دقیقاً برابر $1$ است!
 
-::::example
-برای یک اثر مصنوعی، دو ریشهٔ غیرصفر برابر $1$ و $0.25$ هستند. ویلکز و پیلای را محاسبه کنید.
-
-:::solution
-1. ویلکز برابر $1/[2(1.25)]=0.40$ است.
-2. پیلای برابر $1/2+0.25/1.25=0.70$ است.
-3. این‌ها مقدار p نیستند. برای استنباط، توزیع مرجع و درجات آزادی متناسب با طرح را به کار ببرید. برای تعیین پیامدهای مرتبط، مقایسه‌های تکمیلی و اصلاح چندگانگی را برنامه‌ریزی کنید.
+::::depth
+:::level[شهودی]
+لامبدای ویلکز شبیه نسبت «واریانس توضیح‌داده‌نشده به کل واریانس» در ابعاد چندگانه است (پس کوچک بودنش نشانهٔ اثر بزرگ است). در مقابل، رد پیلای شبیه جمع نسبت‌های «واریانس توضیح‌داده‌شده به کل» در هر بُعد کانونی است (پس بزرگ بودنش نشانهٔ اثر بزرگ است).
+:::
+:::level[دقیق]
+چارچوب کلاسیک MANOVA به واحدهای مستقل، توزیع تقریباً نرمال چندمتغیرهٔ خطاها و همگنی :term[ماتریس کوواریانس]{id=covariance-matrix} میان گروه‌ها نیاز دارد. در عمل، وقتی ماتریس‌های کوواریانس گروه‌ها با هم تفاوت داشته باشند و اندازه‌های گروه برابر نباشند، **رد پیلای** معمولاً نسبت به لامبدای ویلکز و بزرگ‌ترین ریشهٔ روی (:en[Roy's largest root]) پایدارتر است. همچنین برای طرح :term[اندازه‌گیری تکرارشونده]{id=repeated-measures}، رویکرد چندمتغیره برای هر فرد یک بردار از کنتراست‌های درون‌فردی می‌سازد تا بدون نیاز به شرط کرویت آزمون انجام شود.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[محاسبهٔ لامبدای ویلکز و رد پیلای از دو ریشهٔ غیرصفر]
+در یک تحلیل MANOVA با سه گروه و دو پیامد، دو مقدار ویژهٔ غیرصفر ماتریس $E^{-1}H$ برابر $\lambda_1 = 1$ و $\lambda_2 = 0.25$ به‌دست آمده‌اند. مقادیر $\Lambda_{\mathrm{Wilks}}$ و $V_{\mathrm{Pillai}}$ را محاسبه و تفسیر کن.
+
+:::solution
+1. برای لامبدای ویلکز، عامل $(1 + \lambda_j)^{-1}$ را برای هر دو ریشه ضرب می‌کنیم تا سهم مشترک واریانس توضیح‌داده‌نشده به‌دست آید: $\Lambda_{\mathrm{Wilks}} = \dfrac{1}{1 + 1} \cdot \dfrac{1}{1 + 0.25} = \dfrac{1}{2 \times 1.25} = 0.40$.
+2. برای رد پیلای، سهم توضیح‌داده‌شدهٔ هر بُعد یعنی $\dfrac{\lambda_j}{1 + \lambda_j}$ را با هم جمع می‌زنیم: $V_{\mathrm{Pillai}} = \dfrac{1}{2} + \dfrac{0.25}{1.25} = 0.50 + 0.20 = 0.70$.
+3. توجه کن که $0.40$ و $0.70$ هیچ‌کدام :term[مقدار p]{id=p-value} نیستند؛ برای استنباط باید آن‌ها را با تقریب $F$ و :term[درجه آزادی]{id=degrees-of-freedom} متناسب با طرح بسنجی و برای شناسایی پیامدهای مؤثر، تحلیل تکمیلی و کنترل :term[خطای خانواده آزمون‌ها]{id=familywise-error} را از پیش تعیین کرده باشی.
+:::
+::::
+
+```derive
+id: "st15-l03-d1"
+steps:
+  - tex: "\\lambda_1 = 1,\\qquad \\lambda_2 = 0.25"
+    note: "دو مقدار ویژهٔ غیرصفر ماتریس نسبت اثر به خطا (E^{-1}H)"
+  - tex: "\\Lambda_{\\mathrm{Wilks}} = \\prod_{j=1}^2 \\frac{1}{1 + \\lambda_j} = \\frac{1}{(1 + 1)(1 + 0.25)} = \\frac{1}{2.50} = \\hl{0.40}"
+    note: "حاصل‌ضرب معکوس‌ها: مقدار کوچک‌تر نشانهٔ تفکیک چندمتغیرهٔ قوی‌تر است"
+  - tex: "V_{\\mathrm{Pillai}} = \\sum_{j=1}^2 \\frac{\\lambda_j}{1 + \\lambda_j} = \\frac{1}{2} + \\frac{0.25}{1.25} = 0.50 + 0.20 = \\hl{0.70}"
+    note: "مجموع سهم‌های توضیح‌داده‌شده در هر بُعد: مقدار بزرگ‌تر نشانهٔ اثر قوی‌تر است"
+```
+
 ## دام رایج
 
-:::pitfall
-اگر دو پیامد عملاً نسخهٔ خطی یکدیگر باشند، $E$ می‌تواند تکین شود. آزمون کلی معنای «همهٔ پیامدها متفاوت‌اند» ندارد.
+:::pitfall[هم‌خطی پیامدها، اشتباه گرفتن آماره با p و تعمیم کلی]
+اگر یک پیامد عملاً مجموع یا ترکیب خطی پیامدهای دیگر باشد، ماتریس خطای $E$ تکین (غیرقابل وارون) می‌شود و MANOVA فرو می‌ریزد. علاوه بر این، هرگز $\Lambda_{\mathrm{Wilks}} = 0.40$ را به جای مقدار $p$ نخوان و از معناداری آزمون کلی نتیجه نگیر که تک‌تک پیامدها به‌طور جداگانه متفاوت‌اند.
 :::
 
 ## سنجش
@@ -429,118 +738,196 @@ id: "st15-l03-q2"
 type: "mcq"
 answer: 1
 tags: ["manova"]
-prompt: "آزمون کلی MANOVA چه کمیتی را مقایسه می‌کند؟"
-explain: "بردارهای میانگین."
-choices: ["فقط میانگین اولین پیامد.","بردارهای میانگین."]
+prompt: "آزمون کلی MANOVA در سطح مدل چه کمیتی را میان گروه‌ها مقایسه می‌کند؟"
+explain: "MANOVA کل بردار میانگین پیامدها را به‌صورت هم‌زمان و با در نظر گرفتن کوواریانس میان آن‌ها مقایسه می‌کند."
+choices: ["فقط میانگین اولین پیامد فهرست‌شده در مدل.", "بردارهای میانگین پیامدها را به‌طور هم‌زمان."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ لامبدای ویلکز در حالت تک‌ریشه]
 ```quiz
 id: "st15-l03-q3"
 type: "numeric"
 answer: 0.25
 tags: ["manova"]
 tol: 0.000001
-prompt: "اگر تنها ریشهٔ غیرصفر $3$ باشد، $\\Lambda_{\\mathrm{Wilks}}$ چقدر است؟"
-explain: "معکوس $1+3$ را بگیرید."
+prompt: "اگر در یک تحلیل MANOVA تنها مقدار ویژهٔ غیرصفر ماتریس $E^{-1}H$ برابر $3$ باشد، مقدار $\\Lambda_{\\mathrm{Wilks}}$ چقدر است؟"
+explain: "وقتی تنها یک ریشهٔ غیرصفر $\\lambda_1 = 3$ داریم، $\\Lambda_{\\mathrm{Wilks}} = (1 + 3)^{-1} = 1/4 = 0.25$ به‌دست می‌آید."
 ```
 
 :::hint
-معکوس $1+3$ را بگیرید.
+فرمول لامبدای ویلکز برابر حاصل‌ضرب $\dfrac{1}{1 + \lambda_j}$ روی همهٔ ریشه‌های غیرصفر است.
+:::
+:::hint
+چون فقط یک ریشهٔ غیرصفر ($\lambda_1 = 3$) وجود دارد، کافی است معکوس $1 + 3$ را حساب کنی.
+:::
+:::solution
+1. تنها ریشهٔ غیرصفر $\lambda_1 = 3$ است.
+2. با جای‌گذاری در تعریف لامبدای ویلکز داریم: $\Lambda_{\mathrm{Wilks}} = \dfrac{1}{1 + 3} = \dfrac{1}{4} = 0.25$.
+3. برای اطمینان، در حالت تک‌ریشه رد پیلای برابر $\dfrac{3}{4} = 0.75$ است و جمع آن با ویلکز دقیقاً $1$ می‌شود.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-سؤال چندمتغیره دربارهٔ بردار پیامدهاست و آزمون کلی باید با تحلیل تکمیلیِ از پیش تعیین‌شده تفسیر شود.
+- MANOVA بردار میانگین چند پیامد همبسته را یکجا می‌آزماید و MANCOVA همین چارچوب را با هم‌پراش‌های کمی ترکیب می‌کند.
+- هر دو آمارهٔ لامبدای ویلکز و رد پیلای از مقادیر ویژهٔ $E^{-1}H$ ساخته می‌شوند، اما در جهت مخالف حرکت می‌کنند و هیچ‌کدام مقدار $p$ نیستند.
+- از وارد کردن پیامدهای هم‌خط بپرهیز تا $E$ تکین نشود، و آزمون کلی را با تحلیل‌های تکمیلیِ از پیش برنامه‌ریزی‌شده و کنترل چندگانگی تفسیر کن.
 :::
 
 ```cards
-- {"id":"st15-l03-c1","kind":"why","q":"تحلیل واریانس چندمتغیره چیست؟","a":"آزمون مدل‌محور تفاوت در بردار میانگین پیامدها."}
-- {"id":"st15-l03-c2","kind":"apply","q":"آزمون کلی MANOVA چه کمیتی را مقایسه می‌کند؟","a":"بردارهای میانگین."}
-- {"id":"st15-l03-c3","kind":"apply","q":"اگر تنها ریشهٔ غیرصفر $3$ باشد، $\\Lambda_{\\mathrm{Wilks}}$ چقدر است؟","a":"معکوس $1+3$ را بگیرید."}
+- id: "st15-l03-c1"
+  kind: "why"
+  q: "چرا در MANOVA با دو پیامد همبسته، گاهی آزمون کلی معنادار می‌شود اما هیچ‌کدام از دو ANOVA تک‌متغیره معنادار نیستند؟"
+  a: "چون MANOVA از همبستگی میان پیامدها بهره می‌برد و می‌تواند تفکیک گروه‌ها را در راستای یک ترکیب خطی از پیامدها آشکار کند که در هر محور به‌تنهایی پنهان می‌ماند."
+- id: "st15-l03-c2"
+  kind: "cloze"
+  q: "اگر مقادیر ویژهٔ ماتریس $E^{-1}H$ برابر $\\lambda_j$ باشند، رد پیلای برابر {{$\\sum_j \\frac{\\lambda_j}{1+\\lambda_j}$}} است و با بزرگ‌تر شدن اثر، افزایش می‌یابد."
+- id: "st15-l03-c3"
+  kind: "apply"
+  q: "اگر تنها ریشهٔ غیرصفر در یک MANOVA برابر $\\lambda_1 = 1.5$ باشد، مقادیر $\\Lambda_{\\mathrm{Wilks}}$ و $V_{\\mathrm{Pillai}}$ چقدرند؟"
+  a: "$\\Lambda_{\\mathrm{Wilks}} = 1/(1 + 1.5) = 0.40$ و $V_{\\mathrm{Pillai}} = 1.5/2.5 = 0.60$."
 ```
 
 @@@ en
 title: "MANOVA and MANCOVA"
-summary: "A multivariate question targets an outcome vector. Interpret its omnibus test alongside prespecified follow-ups."
-objectives: ["Choose a multivariate outcome test and interpret a multivariate statistic."]
+summary: "Test a vector of correlated outcomes using hypothesis and error matrices, compute Wilks' Lambda and Pillai's trace, and pair omnibus tests with planned follow-ups."
+objectives:
+  - "Decide when a research question calls for testing an outcome vector in MANOVA or MANCOVA rather than separate univariate ANOVAs."
+  - "Compute Wilks' Lambda and Pillai's trace from the eigenvalues of $E^{-1}H$ and contrast how each responds to stronger effects."
+  - "Explain the limits of an omnibus multivariate test, collinearity risks in $E$, and the role of prespecified follow-up analyses."
 @@@
-
 ## Predict
 
-:::predict
+Suppose you evaluate a cognitive intervention on two outcomes—reaction time and accuracy—using MANOVA, and the omnibus test is statistically significant. Does that result alone establish that both outcomes differ individually across groups?
+
+:::predict[Does a significant MANOVA prove that every outcome differs individually?]
 ```quiz
 id: "st15-l03-p1"
 prompt: "Significant MANOVA necessarily means each outcome differs individually."
-explain: "A multivariate question targets an outcome vector. Interpret its omnibus test alongside prespecified follow-ups."
+explain: "An omnibus MANOVA tests differences in the full mean vector (including linear combinations of outcomes); the signal may come from one outcome or from a correlated combination."
 ```
 
 :::reveal
-A multivariate question targets an outcome vector. Interpret its omnibus test alongside prespecified follow-ups.
+In multivariate space, two groups can separate cleanly along a linear combination of correlated outcomes—such as a speed–accuracy tradeoff—even when neither outcome stands out alone. Conversely, a single strong outcome can drive the omnibus statistic while the other shows no difference at all. Always pair the omnibus test with prespecified follow-up analyses.
 :::
+:::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+In :term[multivariate analysis of variance]{id=manova} (MANOVA), the scalar sums of squares $SS_{\text{effect}}$ and $SS_{\text{error}}$ become matrices: $H$ captures effect variation and $E$ captures residual variation. The eigenvalues $\lambda_j$ of $E^{-1}H$ act as multivariate signal-to-noise ratios along independent canonical dimensions. In the plot below, watch how increasing the leading root $x = \lambda_1$ drives **Wilks' Lambda** downward toward zero while pushing **Pillai's trace** upward.
+:::
+
+:::stage
+```widget plot
+id: "st15-l03-s1"
+fns:
+  - { label: "Wilks' Lambda" }
+  - { label: "Pillai's trace" }
+caption: "Adjust the second eigenvalue (`l2`): stronger multivariate separation pulls Wilks' Lambda down toward $0$ and lifts Pillai's trace up."
+alt: "Two curves over leading eigenvalue x from 0 to 4: decreasing Wilks' Lambda and increasing Pillai's trace, with marked points at x=1 and a slider for second root l2."
+```
 :::
 
 ## Definition and method
 
-:::definition
-MANOVA compares a vector of outcome means, such as reaction time and accuracy. Matrix $H$ contains effect variation and $E$ residual variation. If $E$ is invertible and $\lambda_j$ are the eigenvalues of $E^{-1}H$, then $\Lambda_{\mathrm{Wilks}}=\prod_j(1+\lambda_j)^{-1}$ and $V_{\mathrm{Pillai}}=\sum_j\lambda_j/(1+\lambda_j)$. Classical analysis relies on independent units, approximately multivariate normal errors and a suitable covariance structure. MANCOVA adds covariates to the model. For repeated measures, one multivariate approach uses within-person contrast vectors, one vector per person.
+:::definition[Hypothesis and error matrices, Wilks' Lambda, and Pillai's trace]
+:term[Multivariate analysis of variance]{id=manova} compares mean vectors across groups for multiple outcomes simultaneously. Let $H$ be the hypothesis sum-of-squares-and-cross-products matrix and $E$ the invertible residual matrix, and let $\lambda_1, \dots, \lambda_s \ge 0$ be the eigenvalues of $E^{-1}H$. Two standard omnibus statistics are:
+$$\Lambda_{\mathrm{Wilks}} = \frac{|E|}{|H + E|} = \prod_{j=1}^s \frac{1}{1 + \lambda_j}, \qquad V_{\mathrm{Pillai}} = \operatorname{tr}\!\big(H(H + E)^{-1}\big) = \sum_{j=1}^s \frac{\lambda_j}{1 + \lambda_j}.$$
+Stronger group separation produces larger $\lambda_j$, shrinking $\Lambda_{\mathrm{Wilks}}$ toward $0$ and increasing $V_{\mathrm{Pillai}}$. Adding quantitative covariates—extending :term[analysis of covariance]{id=ancova} to a vector of outcomes—yields MANCOVA.
 :::
 
-## Worked example
+When only one nonzero eigenvalue exists ($s = 1$, such as a two-group comparison), the two statistics are exact complements: set $\lambda_1 =$ :num[3.00]{#lam min=0.25 max=6.00 step=0.25} to see $\Lambda_{\mathrm{Wilks}} = \dfrac{1}{1 + \lambda_1} =$ :out{e="1/(1 + lam)" digits=3} and $V_{\mathrm{Pillai}} = \dfrac{\lambda_1}{1 + \lambda_1} =$ :out{e="lam/(1 + lam)" digits=3} sum directly to $1$.
 
-::::example
-For a synthetic effect, the two nonzero roots are $1$ and $0.25$. Compute Wilks and Pillai.
-
-:::solution
-1. Wilks equals $1/[2(1.25)]=0.40$.
-2. Pillai equals $1/2+0.25/1.25=0.70$.
-3. These statistics are not p-values. Use the reference distribution and degrees of freedom for the design. To identify relevant outcomes, plan follow-up comparisons and multiplicity control.
+::::depth
+:::level[Intuitive]
+Think of Wilks' Lambda as the multivariate ratio of unexplained variation to total variation, so smaller values mean stronger effects. Think of Pillai's trace as the sum of explained-to-total ratios across canonical dimensions, so larger values mean stronger effects.
+:::
+:::level[Rigorous]
+Classical MANOVA relies on independent analysis units, approximately multivariate normal residuals, and a compatible :term[covariance matrix]{id=covariance-matrix} structure across groups. When group covariance matrices differ and group sizes are unequal, **Pillai's trace** is typically more robust than Wilks' Lambda or Roy's largest root. For :term[repeated measures]{id=repeated-measures}, the multivariate approach builds a vector of within-person contrasts per participant, bypassing sphericity at the cost of extra covariance parameters.
 :::
 ::::
 
+## Worked example
+
+::::example[Computing Wilks' Lambda and Pillai's trace from two nonzero roots]
+In a three-group, two-outcome MANOVA, the two nonzero eigenvalues of $E^{-1}H$ are $\lambda_1 = 1$ and $\lambda_2 = 0.25$. Compute $\Lambda_{\mathrm{Wilks}}$ and $V_{\mathrm{Pillai}}$ and explain how to complete inference.
+
+:::solution
+1. Multiply $(1 + \lambda_j)^{-1}$ across both roots to get Wilks' Lambda: $\Lambda_{\mathrm{Wilks}} = \dfrac{1}{1 + 1} \cdot \dfrac{1}{1 + 0.25} = \dfrac{1}{2 \times 1.25} = 0.40$.
+2. Sum $\dfrac{\lambda_j}{1 + \lambda_j}$ across both roots to get Pillai's trace: $V_{\mathrm{Pillai}} = \dfrac{1}{2} + \dfrac{0.25}{1.25} = 0.50 + 0.20 = 0.70$.
+3. Remember that neither $0.40$ nor $0.70$ is a :term[p-value]{id=p-value}: map them onto the design's reference $F$ approximation and :term[degrees of freedom]{id=degrees-of-freedom}, then run prespecified follow-up comparisons with :term[familywise error rate]{id=familywise-error} control to see which outcomes drive the effect.
+:::
+::::
+
+```derive
+id: "st15-l03-d1"
+steps:
+  - tex: "\\lambda_1 = 1,\\qquad \\lambda_2 = 0.25"
+    note: "Nonzero eigenvalues of the effect-to-error matrix E^{-1}H"
+  - tex: "\\Lambda_{\\mathrm{Wilks}} = \\prod_{j=1}^2 \\frac{1}{1 + \\lambda_j} = \\frac{1}{(1 + 1)(1 + 0.25)} = \\frac{1}{2.50} = \\hl{0.40}"
+    note: "Product of reciprocals: smaller values indicate stronger multivariate separation"
+  - tex: "V_{\\mathrm{Pillai}} = \\sum_{j=1}^2 \\frac{\\lambda_j}{1 + \\lambda_j} = \\frac{1}{2} + \\frac{0.25}{1.25} = 0.50 + 0.20 = \\hl{0.70}"
+    note: "Sum of explained canonical ratios: larger values indicate stronger effects"
+```
+
 ## Pitfall
 
-:::pitfall
-If two outcomes are effectively linear copies, $E$ can be singular. An omnibus result does not imply that every outcome differs.
+:::pitfall[Linearly redundant outcomes, misreading statistics as p-values, and overgeneralizing]
+If one outcome is an exact or near-exact linear combination of others (such as including both subscales and their total score), $E$ becomes singular and MANOVA breaks down. Never read $\Lambda_{\mathrm{Wilks}} = 0.40$ as a $p$-value, and never treat a significant omnibus test as proof that every individual outcome differs.
 :::
 
 ## Check
 
 ```quiz
 id: "st15-l03-q2"
-prompt: "What does an omnibus MANOVA compare?"
-explain: "Mean vectors."
-choices: ["Only the first outcome's mean.","Mean vectors."]
+prompt: "What does an omnibus MANOVA compare across groups?"
+explain: "MANOVA tests equality of the full outcome mean vectors simultaneously while accounting for outcome covariances."
+choices: ["Only the mean of the first listed outcome.", "The full outcome mean vectors simultaneously."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing Wilks' Lambda for a single nonzero root]
 ```quiz
 id: "st15-l03-q3"
-prompt: "If the only nonzero root is $3$, what is $\\Lambda_{\\mathrm{Wilks}}$?"
-explain: "Take the reciprocal of $1+3$."
+prompt: "If the only nonzero eigenvalue of $E^{-1}H$ is $3$, what is $\\Lambda_{\\mathrm{Wilks}}$?"
+explain: "With a single nonzero root $\\lambda_1 = 3$, Wilks' Lambda is $(1 + 3)^{-1} = 1/4 = 0.25$."
 ```
 
 :::hint
-Take the reciprocal of $1+3$.
+Wilks' Lambda multiplies $\dfrac{1}{1 + \lambda_j}$ across all nonzero eigenvalues.
+:::
+:::hint
+Because only one root ($\lambda_1 = 3$) is nonzero, take the reciprocal of $1 + 3$.
+:::
+:::solution
+1. Identify the sole nonzero root: $\lambda_1 = 3$.
+2. Substitute into the product formula: $\Lambda_{\mathrm{Wilks}} = \dfrac{1}{1 + 3} = \dfrac{1}{4} = 0.25$.
+3. As a quick check, in the single-root case Pillai's trace is $\dfrac{3}{4} = 0.75$, and $0.25 + 0.75 = 1$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-A multivariate question targets an outcome vector. Interpret its omnibus test alongside prespecified follow-ups.
+- MANOVA tests differences across a vector of correlated outcomes simultaneously, and MANCOVA extends the same framework to include quantitative covariates.
+- Wilks' Lambda and Pillai's trace both come from the eigenvalues of $E^{-1}H$, move in opposite directions as effects strengthen, and must be converted to reference distributions rather than read as $p$-values.
+- Avoid linearly redundant outcomes that make $E$ singular, and interpret omnibus results alongside planned follow-ups with multiplicity control.
 :::
 
 ```cards
-- {"id":"st15-l03-c1","q":"What is multivariate analysis of variance?","a":"A model-based test of differences in outcome mean vectors."}
-- {"id":"st15-l03-c2","q":"What does an omnibus MANOVA compare?","a":"Mean vectors."}
-- {"id":"st15-l03-c3","q":"If the only nonzero root is $3$, what is $\\Lambda_{\\mathrm{Wilks}}$?","a":"Take the reciprocal of $1+3$."}
+- id: "st15-l03-c1"
+  q: "Why can an omnibus MANOVA reach significance when separate univariate ANOVAs on each correlated outcome do not?"
+  a: "Because MANOVA uses the covariance between outcomes to detect group separation along a linear combination that stays hidden along each axis individually."
+- id: "st15-l03-c2"
+  q: "Given eigenvalues $\\lambda_j$ of $E^{-1}H$, Pillai's trace equals {{$\\sum_j \\frac{\\lambda_j}{1+\\lambda_j}$}} and increases with stronger group separation."
+- id: "st15-l03-c3"
+  q: "If the only nonzero eigenvalue in a MANOVA is $\\lambda_1 = 1.5$, find $\\Lambda_{\\mathrm{Wilks}}$ and $V_{\\mathrm{Pillai}}$."
+  a: "$\\Lambda_{\\mathrm{Wilks}} = 1/(1 + 1.5) = 0.40$ and $V_{\\mathrm{Pillai}} = 1.5/2.5 = 0.60$."
 ```
 
 @@@ lesson
@@ -553,49 +940,104 @@ requires: ["covariance-and-correlation","multiple-linear-regression"]
 @@@
 @@@ fa
 title: "تحلیل عاملی اکتشافی و تفاوت آن با PCA"
-summary: "انتخاب PCA یا تحلیل عاملی به هدف بستگی دارد: فشرده‌سازی داده یا مدل‌سازی واریانس مشترک."
-objectives: ["مدل عامل مشترک را از کاهش بُعد با مؤلفه‌های اصلی متمایز کنید."]
+summary: "تمایز مدل عامل مشترک از تحلیل مؤلفه‌های اصلی، محاسبهٔ اشتراک واریانس، واریانس ویژه و همبستگی بازتولیدشده، و انتخاب تعداد عامل با تحلیل موازی."
+objectives:
+  - "مدل عامل مشترک را از کاهش بُعد با مؤلفه‌های اصلی (:en[PCA]) بر اساس هدف و تفکیک واریانس ویژه متمایز کنی."
+  - "در یک مدل تک‌عاملی استاندارد، اشتراک واریانس، واریانس ویژه و همبستگی بازتولیدشدهٔ دو گویه را از روی بارهای عاملی حساب کنی."
+  - "انتخاب تعداد عامل با نمودار سنگ‌ریزه و تحلیل موازی و تفاوت چرخش عمودی و مایل را توضیح دهی."
 @@@
-
 ## پیش‌بینی
 
-:::predict
+در یک پرسشنامهٔ روان‌سنجی با دو سازهٔ مرتبط (مثلاً «اضطراب امتحان» و «فرسودگی تحصیلی»)، پژوهشگر از چرخش مایل (:en[oblique rotation]) استفاده می‌کند. آیا چرخش مایل به این دو عامل اجازه می‌دهد با هم همبسته باشند؟
+
+:::predict[آیا چرخش مایل اجازهٔ همبستگی میان عامل‌ها را می‌دهد؟]
 ```quiz
 id: "st15-l04-p1"
 type: "tf"
 answer: true
 tags: ["common-factor-model"]
 prompt: "چرخش مایل اجازهٔ همبستگی عامل‌ها را می‌دهد."
-explain: "انتخاب PCA یا تحلیل عاملی به هدف بستگی دارد: فشرده‌سازی داده یا مدل‌سازی واریانس مشترک."
+explain: "برخلاف چرخش عمودی که همبستگی عامل‌ها را اجباراً صفر نگه می‌دارد، چرخش مایل ماتریس کوواریانس عامل‌ها ($\\Phi$) را آزاد می‌گذارد تا همبستگی واقعی میان سازه‌ها برآورد شود."
 ```
 
 :::reveal
-انتخاب PCA یا تحلیل عاملی به هدف بستگی دارد: فشرده‌سازی داده یا مدل‌سازی واریانس مشترک.
+در بسیاری از سازه‌های واقعی—از مهارت‌های شناختی تا ویژگی‌های شخصیتی—عامل‌های نهفته مستقل از هم نیستند. چرخش مایل به محورهای عاملی اجازه می‌دهد زاویهٔ غیرقائمه بگیرند تا هم ساختار بارها ساده‌تر شود و هم همبستگی واقعی میان عامل‌ها در ماتریس $\Phi$ پنهان نماند. اما پیش از چرخش، باید بدانی اصلاً چرا :en[EFA] انتخاب کرده‌ای نه :en[PCA].
 :::
+:::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+در :term[مدل عامل مشترک]{id=common-factor-model} (تحلیل عاملی اکتشافی یا :en[EFA])، واریانس هر گویهٔ استانداردشده ($1$) به دو تکه تقسیم می‌شود: **اشتراک واریانس** $h_i^2 = \lambda_i^2$ که از عامل نهفته می‌آید و **واریانس ویژه** $\psi_i = 1 - \lambda_i^2$ که ویژهٔ خود گویه و خطای اندازه‌گیری است. در نمودار زیر ببین با بزرگ‌تر شدن بار عاملی $x = \lambda_1$، اشتراک واریانس به شکل سهمی بالا می‌رود، واریانس ویژه پایین می‌آید، و همبستگی بازتولیدشده با گویهٔ دوم ($r_{12} = \lambda_1 \lambda_2$) خطی رشد می‌کند.
+:::
+
+:::stage
+```widget plot
+id: "st15-l04-s1"
+fns:
+  - { f: "x*x", label: "اشتراک واریانس (h^2)" }
+  - { f: "1 - x*x", label: "واریانس ویژه (psi)" }
+  - { f: "l2*x", label: "همبستگی بازتولیدشده" }
+params: { l2: [0.2, 0.9, 0.1, 0.6] }
+x: [0, 1]
+y: [0, 1]
+points: [[0.8, 0.64, "h2"], [0.8, 0.36, "psi"], [0.8, "0.8*l2", "r12"]]
+caption: "اسلایدر بار گویهٔ دوم (`l2`) را عوض کن و در $x = 0.8$ ببین چگونه اشتراک ($0.64$) و واریانس ویژه ($0.36$) مکمل یکدیگرند و همبستگی بازتولیدشده برابر $0.8 \\times l_2$ می‌شود."
+alt: "سه منحنی بر حسب بار عاملی اول بین ۰ و ۱: سهمی صعودی اشتراک واریانس، سهمی نزولی واریانس ویژه، و خط مستقیم همبستگی بازتولیدشده با نقاط مشخص‌شده در x=0.8."
+```
 :::
 
 ## تعریف و روش
 
-:::definition
-در تحلیل عاملی اکتشافی، $\Sigma=\Lambda\Phi\Lambda^\mathsf{T}+\Psi$ است. $\Lambda$ بارها، $\Phi$ کوواریانس عوامل و $\Psi$ واریانس ویژهٔ گویه‌ها در مدل پایه است. PCA ترکیب‌هایی از سنجه‌های مشاهده‌شده را بر حسب واریانس کل مرتب می‌کند و واریانس ویژه را به‌عنوان بخش جداگانهٔ یک مدل عامل نهفته تخمین نمی‌زند. در تحلیل عاملی، تعداد عامل را با ترکیب تحلیل موازی، نمودار سنگ‌ریزه و تفسیرپذیری انتخاب کنید. چرخش مایل به عوامل اجازهٔ همبستگی می‌دهد. برای پاسخ‌های ترتیبی، نوع ماتریس همبستگی و شواهد کفایت داده را با روش برآورد هماهنگ کنید.
+:::definition[مدل عامل مشترک در برابر مؤلفه‌های اصلی (PCA)]
+در :term[مدل عامل مشترک]{id=common-factor-model} (:en[EFA])، :term[ماتریس کوواریانس]{id=covariance-matrix} گویه‌های مشاهده‌شده به دو بخش مشترک و ویژه تجزیه می‌شود:
+$$\Sigma = \Lambda \Phi \Lambda^\mathsf{T} + \Psi.$$
+در اینجا $\Lambda$ ماتریس بارهای عاملی، $\Phi$ ماتریس کوواریانس عامل‌های نهفته، و $\Psi$ ماتریس قطریِ واریانس‌های ویژهٔ گویه‌ها (در مدل پایه با خطاهای ناهمبسته) است.
+
+در مقابل، **تحلیل مؤلفه‌های اصلی** (:en[PCA]) ترکیب‌های خطی از متغیرهای مشاهده‌شده می‌سازد و آن‌ها را بر اساس سهمشان از **واریانس کل** مرتب می‌کند؛ بنابراین واریانس ویژه را به عنوان جزء جداگانهٔ یک سازهٔ نهفته تخمین نمی‌زند.
 :::
+
+برای بررسی سریع یک مدل تک‌عاملی استاندارد، بار گویهٔ اول را $\lambda_1 =$ :num[0.80]{#load1 min=0.10 max=0.95 step=0.05} و بار گویهٔ دوم را $\lambda_2 =$ :num[0.60]{#load2 min=0.10 max=0.95 step=0.05} بگذار: اشتراک واریانس گویهٔ اول برابر $h_1^2 =$ :out{e="load1*load1" digits=2}، واریانس ویژهٔ آن برابر $\psi_1 = 1 - h_1^2 =$ :out{e="1 - load1*load1" digits=2}، و :term[همبستگی پیرسون]{id=pearson-correlation} بازتولیدشده میان دو گویه برابر $r_{12} = \lambda_1 \lambda_2 =$ :out{e="load1*load2" digits=2} است.
+
+برای تصمیم دربارهٔ تعداد عامل یا مؤلفه، به قاعدهٔ قدیمی «مقدار ویژهٔ بزرگ‌تر از یک» بسنده نکن؛ **نمودار سنگ‌ریزه** (:en[scree plot]) را کنار **تحلیل موازی** (:en[parallel analysis]) و تفسیرپذیری نظری بگذار:
+
+```chart
+id: "st15-l04-ch1"
+kind: "line"
+x: ["C1", "C2", "C3", "C4", "C5", "C6"]
+series:
+  - { name: "مقادیر ویژهٔ مشاهده‌شده", values: [2.85, 1.52, 0.74, 0.42, 0.28, 0.19] }
+  - { name: "آستانهٔ تحلیل موازی (تصادفی)", values: [1.38, 1.18, 1.03, 0.91, 0.80, 0.70] }
+y: { min: 0, max: 3.2, unit: "" }
+caption: "مقایسهٔ مقادیر ویژهٔ یک ماتریس همبستگی $6 \\times 6$ با آستانهٔ داده‌های تصادفی: تنها دو عامل اول بالاتر از منحنی تحلیل موازی قرار می‌گیرند."
+alt: "نمودار خطی دو سری روی شش مؤلفه C1 تا C6: سری مقادیر ویژه مشاهده‌شده (2.85, 1.52, 0.74, 0.42, 0.28, 0.19) و سری آستانه تحلیل موازی (1.38, 1.18, 1.03, 0.91, 0.80, 0.70)."
+```
+
+::::depth
+:::level[شهودی]
+جهت پیکان‌ها تفاوت اصلی را روشن می‌کند: در :en[PCA] پیکان‌ها از گویه‌ها به سمت مؤلفه می‌روند (فشرده‌سازی داده‌ها به چند خلاصهٔ خطی). در :en[EFA] پیکان‌ها از سازهٔ نهفته به سمت گویه‌ها می‌روند (توضیح اینکه چرا گویه‌ها با هم همبسته‌اند، در حالی که هر گویه خطا و ویژگی خاص خودش را دارد).
+:::
+:::level[دقیق]
+انتخاب روش برآورد باید با :term[مقیاس اندازه‌گیری]{id=measurement-scale} پاسخ‌ها هماهنگ باشد: برای گویه‌های لیکرت ترتیبی با چند دستهٔ محدود، همبستگی چندتایی (:en[polychoric correlation]) معمولاً ساختار عاملی را دقیق‌تر از همبستگی پیرسون خام بازیابی می‌کند. پس از کشف ساختار با :en[EFA]، برای آزمودن مدل مشخص در نمونه‌ای تازه از تحلیل عاملی تأییدی (:en[CFA]) استفاده کن و مراقب :term[هم‌خطی چندگانه]{id=multicollinearity} شدید میان گویه‌های تقریباً تکراری باش.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-در یک مدل تک‌عاملیِ داده‌های استانداردشده، بار دو گویهٔ منتخب $0.80$ و $0.60$ و واریانس عامل $1$ است. با فرض خطاهای ناهمبسته، همبستگی مورد انتظار آن دو را حساب کنید.
+::::example[محاسبهٔ اشتراک، واریانس ویژه و همبستگی بازتولیدشده]
+در یک مدل تک‌عاملیِ استانداردشده (واریانس عامل برابر $1$ و واریانس هر گویه برابر $1$)، بار دو گویهٔ منتخب برابر $\lambda_1 = 0.80$ و $\lambda_2 = 0.60$ است. با فرض ناهمبسته بودن خطاهای ویژه، اشتراک واریانس، واریانس ویژه و همبستگی مورد انتظار میان این دو گویه را حساب کن.
 
 :::solution
-1. واریانس مشترک این دو گویه به‌ترتیب $0.64$ و $0.36$ است.
-2. واریانس‌های ویژه به‌ترتیب $0.36$ و $0.64$ هستند.
-3. همبستگی بازتولیدشده $0.80(0.60)=0.48$ است. این محاسبه از بارهای مفروض استفاده می‌کند و برازش مدل از فقط دو گویه نیست.
+1. اشتراک واریانس هر گویه در مدل تک‌عاملی استاندارد برابر مربع بار عاملی آن است: $h_1^2 = 0.80^2 = 0.64$ و $h_2^2 = 0.60^2 = 0.36$.
+2. چون واریانس کل هر گویهٔ استانداردشده $1$ است، واریانس ویژه برابر مکمل اشتراک می‌شود: $\psi_1 = 1 - 0.64 = 0.36$ و $\psi_2 = 1 - 0.36 = 0.64$.
+3. با فرض قطری بودن $\Psi$ (خطاهای ناهمبسته)، تمام کوواریانس دو گویه از عامل مشترک می‌آید؛ پس همبستگی بازتولیدشده برابر $\lambda_1 \lambda_2 = (0.80)(0.60) = 0.48$ است. توجه کن این محاسبه از بارهای مفروض استفاده می‌کند و به معنای برازش یک مدل عاملی تنها از دو گویه نیست.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-بیشتر بودن مقدار ویژه از یک یا بزرگ بودن یک بار عاملی، به‌تنهایی اعتبار سازه را اثبات نمی‌کند. الگو را در نمونه‌ای مستقل بررسی کنید.
+:::pitfall[یکسان گرفتن PCA با EFA و اثبات اعتبار سازه با یک عدد]
+گزارش کردن خروجی :en[PCA] به نام «تحلیل عاملی» یکی از خطاهای رایج است؛ :en[PCA] کل واریانس (از جمله خطای اندازه‌گیری) را در مؤلفه‌ها می‌ریزد و بارها را بزرگ‌تر از مدل عامل مشترک نشان می‌دهد. همچنین بزرگ‌تر بودن یک مقدار ویژه از $1$ یا بزرگ بودن یک بار عاملی به‌تنهایی اعتبار سازه را ثابت نمی‌کند؛ ساختار پیشنهادی باید در نمونه‌ای مستقل (مثلاً با :en[CFA]) بررسی شود.
 :::
 
 ## سنجش
@@ -605,118 +1047,200 @@ id: "st15-l04-q2"
 type: "mcq"
 answer: 0
 tags: ["common-factor-model"]
-prompt: "اگر هدف تخمین واریانس ویژهٔ گویه باشد، کدام روش به‌طور مستقیم آن را در مدل دارد؟"
-explain: "مدل عامل مشترک."
-choices: ["مدل عامل مشترک.","PCA استاندارد."]
+prompt: "اگر هدف پژوهش جداسازی و تخمین واریانس ویژهٔ هر گویه در کنار واریانس مشترک باشد، کدام روش آن را مستقیم در مدل دارد؟"
+explain: "مدل عامل مشترک ماتریس واریانس ویژه ($\\Psi$) را صریحاً در معادلهٔ $\\Sigma = \\Lambda\\Phi\\Lambda^\\mathsf{T} + \\Psi$ مدل‌سازی می‌کند، اما PCA استاندارد چنین تفکیکی ندارد."
+choices: ["مدل عامل مشترک (تحلیل عاملی).", "تحلیل مؤلفه‌های اصلی (PCA) استاندارد."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ واریانس ویژه از روی بار عاملی]
 ```quiz
 id: "st15-l04-q3"
 type: "numeric"
 answer: 0.75
 tags: ["common-factor-model"]
 tol: 0.000001
-prompt: "در همین مدل استاندارد تک‌عاملی، اگر بار گویه $0.50$ باشد، واریانس ویژهٔ آن چیست؟"
-explain: "از عدد یک، مربع بار عاملی را کم کنید: $1-0.25$."
+prompt: "در همین مدل استاندارد تک‌عاملی، اگر بار یک گویه برابر $0.50$ باشد، واریانس ویژهٔ آن برابر چه عددی است؟"
+explain: "اشتراک واریانس برابر مربع بار یعنی $0.50^2 = 0.25$ است؛ با کم کردن آن از واریانس کل ($1$)، واریانس ویژه برابر $1 - 0.25 = 0.75$ می‌شود."
 ```
 
 :::hint
-از عدد یک، مربع بار عاملی را کم کنید: $1-0.25$.
+در مدل استاندارد، مجموع اشتراک واریانس ($h^2$) و واریانس ویژه ($\psi$) برای هر گویه دقیقاً برابر $1$ است.
+:::
+:::hint
+ابتدا مربع بار عاملی ($0.50^2 = 0.25$) را حساب کن و سپس آن را از $1$ کم کن.
+:::
+:::solution
+1. اشتراک واریانس گویه برابر $h^2 = \lambda^2 = 0.50^2 = 0.25$ است.
+2. واریانس ویژه از تفاضل واریانس کل و اشتراک به‌دست می‌آید: $\psi = 1 - 0.25 = 0.75$.
+3. این عدد نشان می‌دهد $75\%$ از واریانس این گویه به عامل مشترک تعلق ندارد و ویژهٔ خود گویه یا خطای سنجش است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-انتخاب PCA یا تحلیل عاملی به هدف بستگی دارد: فشرده‌سازی داده یا مدل‌سازی واریانس مشترک.
+- :en[PCA] برای فشرده‌سازی واریانس کل در ترکیب‌های خطی است، در حالی که تحلیل عاملی اکتشافی واریانس مشترک را از واریانس ویژه ($\Psi$) جدا می‌کند.
+- در مدل تک‌عاملی استاندارد با خطاهای ناهمبسته، اشتراک واریانس $\lambda_i^2$، واریانس ویژه $1 - \lambda_i^2$ و همبستگی بازتولیدشدهٔ دو گویه $\lambda_i \lambda_j$ است.
+- تعداد عامل را با ترکیب تحلیل موازی، نمودار سنگ‌ریزه و معناشناسی تعیین کن، برای سازه‌های مرتبط از چرخش مایل بهره ببر و ساختار به‌دست‌آمده را در نمونه‌ای مستقل بیازما.
 :::
 
 ```cards
-- {"id":"st15-l04-c1","kind":"why","q":"مدل عامل مشترک چیست؟","a":"تجزیهٔ کوواریانس سنجه‌ها به بخش‌های مشترک و ویژه."}
-- {"id":"st15-l04-c2","kind":"apply","q":"اگر هدف تخمین واریانس ویژهٔ گویه باشد، کدام روش به‌طور مستقیم آن را در مدل دارد؟","a":"مدل عامل مشترک."}
-- {"id":"st15-l04-c3","kind":"apply","q":"در همین مدل استاندارد تک‌عاملی، اگر بار گویه $0.50$ باشد، واریانس ویژهٔ آن چیست؟","a":"از عدد یک، مربع بار عاملی را کم کنید: $1-0.25$."}
+- id: "st15-l04-c1"
+  kind: "why"
+  q: "تفاوت بنیادی مدل عامل مشترک با PCA در برخورد با واریانس گویه‌ها چیست؟"
+  a: "مدل عامل مشترک کوواریانس را به بخش مشترک ($\\Lambda\\Phi\\Lambda^\\mathsf{T}$) و واریانس ویژه ($\\Psi$) تفکیک می‌کند، اما PCA کل واریانس مشاهده‌شده را بدون جداسازی واریانس ویژه فشرده می‌کند."
+- id: "st15-l04-c2"
+  kind: "cloze"
+  q: "در تحلیل عاملی اکتشافی، برای آنکه عامل‌های استخراج‌شده بتوانند با یکدیگر همبسته باشند از {{چرخش مایل}} استفاده می‌کنیم."
+- id: "st15-l04-c3"
+  kind: "apply"
+  q: "در یک مدل تک‌عاملی استاندارد با خطاهای ناهمبسته، اگر بار دو گویه $0.70$ و $0.80$ باشد، واریانس ویژهٔ گویهٔ اول و همبستگی بازتولیدشدهٔ آن دو چقدر است؟"
+  a: "واریانس ویژهٔ گویهٔ اول برابر $1 - 0.70^2 = 0.51$ و همبستگی بازتولیدشدهٔ دو گویه برابر $0.70 \\times 0.80 = 0.56$ است."
 ```
 
 @@@ en
 title: "Exploratory factor analysis and PCA"
-summary: "Choose PCA or factor analysis based on whether the target is data compression or modeling shared variation."
-objectives: ["Distinguish a common-factor model from principal component dimension reduction."]
+summary: "Separate common-factor modeling from PCA, compute communality, uniqueness, and reproduced correlation, and choose factor counts using parallel analysis."
+objectives:
+  - "Distinguish a common-factor model from principal component analysis (PCA) by goal and treatment of unique variance."
+  - "Compute communality, uniqueness, and model-implied correlation from standardized one-factor loadings."
+  - "Combine scree plots with parallel analysis to choose factor counts and explain why oblique rotation allows correlated factors."
 @@@
-
 ## Predict
 
-:::predict
+On a psychometric scale covering two related constructs—say, test anxiety and academic burnout—an analyst applies an oblique rotation. Does oblique rotation allow those two extracted factors to correlate?
+
+:::predict[Does oblique rotation allow extracted factors to correlate?]
 ```quiz
 id: "st15-l04-p1"
 prompt: "Oblique rotation allows factors to correlate."
-explain: "Choose PCA or factor analysis based on whether the target is data compression or modeling shared variation."
+explain: "Unlike orthogonal rotation, which forces the factor correlation matrix $\\Phi$ to be the identity, oblique rotation lets off-diagonal factor correlations be estimated freely."
 ```
 
 :::reveal
-Choose PCA or factor analysis based on whether the target is data compression or modeling shared variation.
+Real latent traits—cognitive skills, symptom clusters, attitudes—rarely sit at strict right angles to one another. Oblique rotation lets factor axes tilt so simple structure improves while real correlations between constructs stay visible in $\Phi$. Before rotating anything, though, you must decide whether your goal is common-factor modeling (EFA) or total-variance compression (PCA).
 :::
+:::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+In a standardized :term[common factor model]{id=common-factor-model} (exploratory factor analysis, EFA), each item's unit variance ($1$) splits cleanly into two pieces: **communality** $h_i^2 = \lambda_i^2$ driven by the latent factor, and **uniqueness** $\psi_i = 1 - \lambda_i^2$ combining item-specific variance and measurement error. In the plot below, watch how raising loading $x = \lambda_1$ increases communality quadratically, lowers uniqueness, and scales the reproduced correlation $r_{12} = \lambda_1 \lambda_2$ linearly.
+:::
+
+:::stage
+```widget plot
+id: "st15-l04-s1"
+fns:
+  - { label: "Communality (h^2)" }
+  - { label: "Uniqueness (psi)" }
+  - { label: "Reproduced correlation" }
+caption: "Move the second item's loading (`l2`) and inspect $x = 0.8$: communality ($0.64$) and uniqueness ($0.36$) sum to $1$, while reproduced correlation equals $0.8 \\times l_2$."
+alt: "Three curves over loading x from 0 to 1: rising quadratic communality, falling quadratic uniqueness, and linear reproduced correlation with points marked at x=0.8."
+```
 :::
 
 ## Definition and method
 
-:::definition
-In exploratory factor analysis, $\Sigma=\Lambda\Phi\Lambda^\mathsf{T}+\Psi$. Here $\Lambda$ contains loadings, $\Phi$ is factor covariance and $\Psi$ contains item-specific variances in the basic model. PCA orders observed-variable combinations by total variance and does not separately estimate uniqueness in a latent-factor model. In factor analysis combine parallel analysis, a scree plot and interpretability to decide the factor count. Oblique rotation allows factors to correlate. For ordinal responses, match the correlation matrix and data adequacy checks to the estimation method.
+:::definition[Common-factor model versus PCA]
+In the :term[common factor model]{id=common-factor-model} (EFA), the observed :term[covariance matrix]{id=covariance-matrix} splits into shared and item-specific parts:
+$$\Sigma = \Lambda \Phi \Lambda^\mathsf{T} + \Psi,$$
+where $\Lambda$ holds factor loadings, $\Phi$ is the factor covariance matrix, and $\Psi$ is a diagonal matrix of item uniquenesses under uncorrelated errors.
+
+By contrast, **principal component analysis (PCA)** forms linear composites of observed variables ordered by **total variance** and does not separately estimate uniqueness within a latent-factor model.
 :::
+
+Try a standardized one-factor check inline: set item 1's loading to $\lambda_1 =$ :num[0.80]{#load1 min=0.10 max=0.95 step=0.05} and item 2's loading to $\lambda_2 =$ :num[0.60]{#load2 min=0.10 max=0.95 step=0.05}. Item 1's communality is $h_1^2 =$ :out{e="load1*load1" digits=2}, its uniqueness is $\psi_1 = 1 - h_1^2 =$ :out{e="1 - load1*load1" digits=2}, and the model-implied :term[Pearson correlation]{id=pearson-correlation} between the two items is $r_{12} = \lambda_1 \lambda_2 =$ :out{e="load1*load2" digits=2}.
+
+When deciding how many factors to retain, avoid relying on the old "eigenvalue greater than one" rule alone. Compare the **scree plot** against **parallel analysis** (eigenvalues from simulated random data of the same dimensions) alongside substantive interpretability:
+
+```chart
+id: "st15-l04-ch1"
+x: ["C1", "C2", "C3", "C4", "C5", "C6"]
+series:
+  - { name: "Observed eigenvalues" }
+  - { name: "Parallel-analysis threshold" }
+caption: "Observed eigenvalues of a $6 \\times 6$ correlation matrix versus random parallel-analysis thresholds: only the first two components clearly rise above random noise."
+alt: "Line chart comparing two six-component series C1 through C6: observed eigenvalues (2.85, 1.52, 0.74, 0.42, 0.28, 0.19) and parallel-analysis thresholds (1.38, 1.18, 1.03, 0.91, 0.80, 0.70)."
+```
+
+::::depth
+:::level[Intuitive]
+Follow the arrows: in PCA, arrows point from observed items into weighted composites (data compression). In EFA, arrows point from unobserved latent factors outward to observed items (explaining shared covariation while leaving room for unique error $\Psi$).
+:::
+:::level[Rigorous]
+Match the correlation matrix and estimator to the item :term[measurement scale]{id=measurement-scale}: for coarse ordinal Likert responses, polychoric correlations typically recover factor structure better than raw Pearson correlations. Treat EFA as hypothesis-generating, verify the proposed loading pattern with confirmatory factor analysis (CFA) on an independent sample, and watch for near-duplicate items that create severe :term[multicollinearity]{id=multicollinearity}.
+:::
+::::
 
 ## Worked example
 
-::::example
-In a standardized one-factor model, two selected items have loadings $0.80$ and $0.60$ and the factor variance is $1$. Find their model-implied correlation under uncorrelated residuals.
+::::example[Computing communality, uniqueness, and reproduced correlation]
+In a standardized one-factor model (unit factor variance and unit item variances), two selected items have loadings $\lambda_1 = 0.80$ and $\lambda_2 = 0.60$. Assuming uncorrelated residuals, find each item's communality, uniqueness, and model-implied correlation.
 
 :::solution
-1. The two communalities are $0.64$ and $0.36$ respectively.
-2. Their uniquenesses are $0.36$ and $0.64$.
-3. The reproduced correlation is $0.80(0.60)=0.48$. This calculation uses stipulated loadings and does not fit a factor model from just two items.
+1. Square each loading to find the shared variance explained by the factor (communality): $h_1^2 = 0.80^2 = 0.64$ and $h_2^2 = 0.60^2 = 0.36$.
+2. Subtract each communality from the standardized total variance of $1$ to get uniqueness: $\psi_1 = 1 - 0.64 = 0.36$ and $\psi_2 = 1 - 0.36 = 0.64$.
+3. Because residual errors are uncorrelated ($\Psi$ is diagonal), all shared correlation flows through the common factor: $r_{12} = (0.80)(0.60) = 0.48$. Remember that this uses stipulated loadings and does not fit a factor model from only two items.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-An eigenvalue over one or a large loading cannot by itself establish construct validity. Assess the pattern in an independent sample.
+:::pitfall[Calling PCA "factor analysis" and treating a loading as proof of validity]
+Reporting a PCA solution as a latent factor model inflates loadings because PCA absorbs unique and error variance into its components. Likewise, an eigenvalue above $1$ or a high loading in one dataset cannot prove construct validity; confirm the structure in an independent sample.
 :::
 
 ## Check
 
 ```quiz
 id: "st15-l04-q2"
-prompt: "Which method explicitly models item uniqueness?"
-explain: "A common-factor model."
-choices: ["A common-factor model.","Standard PCA."]
+prompt: "Which method explicitly models item uniqueness alongside shared variance?"
+explain: "The common-factor model includes the uniqueness matrix $\\Psi$ explicitly in $\\Sigma = \\Lambda\\Phi\\Lambda^\\mathsf{T} + \\Psi$, whereas standard PCA compresses total variance without separating uniqueness."
+choices: ["A common-factor model (factor analysis).", "Standard principal component analysis (PCA)."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Finding item uniqueness from a standardized loading]
 ```quiz
 id: "st15-l04-q3"
 prompt: "In the same standardized one-factor model, what is the uniqueness of an item with loading $0.50$?"
-explain: "Subtract the squared loading from one: $1-0.25$."
+explain: "Communality is $0.50^2 = 0.25$, so uniqueness is the remaining variance: $1 - 0.25 = 0.75$."
 ```
 
 :::hint
-Subtract the squared loading from one: $1-0.25$.
+In a standardized model, communality ($h^2$) plus uniqueness ($\psi$) equals $1$.
+:::
+:::hint
+Square the loading ($0.50^2 = 0.25$), then subtract that result from $1$.
+:::
+:::solution
+1. Compute communality from the squared loading: $h^2 = 0.50^2 = 0.25$.
+2. Subtract from $1$ to obtain uniqueness: $\psi = 1 - 0.25 = 0.75$.
+3. Thus $75\%$ of this item's variance is specific to the item or measurement error rather than the common factor.
 :::
 ::::
 
 ## Summary
 
 :::summary
-Choose PCA or factor analysis based on whether the target is data compression or modeling shared variation.
+- PCA compresses total observed variance into linear components, whereas exploratory factor analysis separates shared variance from item-specific uniqueness ($\Psi$).
+- Under a standardized one-factor model with uncorrelated errors, communality is $\lambda_i^2$, uniqueness is $1 - \lambda_i^2$, and the implied correlation between items is $\lambda_i \lambda_j$.
+- Choose factor counts using parallel analysis, scree plots, and interpretability, use oblique rotation when factors may correlate, and test the resulting structure on an independent sample.
 :::
 
 ```cards
-- {"id":"st15-l04-c1","q":"What is common factor model?","a":"A decomposition of measure covariance into common and unique parts."}
-- {"id":"st15-l04-c2","q":"Which method explicitly models item uniqueness?","a":"A common-factor model."}
-- {"id":"st15-l04-c3","q":"In the same standardized one-factor model, what is the uniqueness of an item with loading $0.50$?","a":"Subtract the squared loading from one: $1-0.25$."}
+- id: "st15-l04-c1"
+  q: "How does a common-factor model treat item variance differently from standard PCA?"
+  a: "It partitions observed covariance into shared factor variance ($\\Lambda\\Phi\\Lambda^\\mathsf{T}$) and item-specific uniqueness ($\\Psi$), whereas PCA summarizes total variance without modeling uniqueness separately."
+- id: "st15-l04-c2"
+  q: "In exploratory factor analysis, allowing extracted factors to correlate requires {{oblique rotation}}."
+- id: "st15-l04-c3"
+  q: "In a standardized one-factor model with uncorrelated errors, if two items have loadings $0.70$ and $0.80$, find item 1's uniqueness and their reproduced correlation."
+  a: "Item 1's uniqueness is $1 - 0.70^2 = 0.51$, and their reproduced correlation is $0.70 \\times 0.80 = 0.56$."
 ```
 
 @@@ lesson
@@ -729,49 +1253,141 @@ requires: ["exploratory-factor-analysis-and-pca","variance-of-random-variable"]
 @@@
 @@@ fa
 title: "پایایی پرسشنامه، آلفا و امگا"
-summary: "آلفا و امگا ویژگی شواهدِ یک نمره در جمعیت و شرایط معین‌اند. اعتبار سازه و پایایی بازآزمایی بررسی جداگانه می‌خواهند."
-objectives: ["آلفا را محاسبه کنید و آن را در کنار ساختار عاملی و نوع پایایی تفسیر کنید."]
+summary: "محاسبهٔ آلفای کرونباخ خام و استانداردشده، نقش طول مقیاس و همبستگی گویه‌ها، مقایسه با امگای مک‌دونالد و آزمایشگاه پایتونِ کل فصل."
+objectives:
+  - "آلفای کرونباخ خام و شکل استانداردشدهٔ اسپیرمن–براون را محاسبه کنی و اثر طول مقیاس بر آن را تحلیل کنی."
+  - "شرایط تفسیر آلفا به عنوان پایایی (هم‌ارزی تاو و خطاهای ناهمبسته) را از مدل هم‌سنخ و امگای کل تفکیک کنی."
+  - "همسانی درونی، ثبات زمانی (بازآزمایی) و توافق ارزیابان را از هم جدا کنی و فرمول‌های فصل ۱۵ را با پایتون راستی‌آزمایی کنی."
 @@@
-
 ## پیش‌بینی
 
-:::predict
+پرسشنامه‌ای با ۲۰ گویه آلفای کرونباخ $0.86$ گرفته است. آیا همین عددِ بالا ثابت می‌کند همهٔ ۲۰ گویه فقط یک سازهٔ واحد (تک‌بُعدی) را می‌سنجند؟
+
+:::predict[آیا آلفای بالا تک‌بُعدی بودن سازه را ثابت می‌کند؟]
 ```quiz
 id: "st15-l05-p1"
 type: "tf"
 answer: false
 tags: ["cronbach-alpha"]
-prompt: "آلفای بالا تک‌بُعدی بودن سازه را اثبات می‌کند."
-explain: "آلفا و امگا ویژگی شواهدِ یک نمره در جمعیت و شرایط معین‌اند. اعتبار سازه و پایایی بازآزمایی بررسی جداگانه می‌خواهند."
+prompt: "آلفای کرونباخ بالا به تنهایی تک‌بُعدی بودن سازهٔ پرسشنامه را اثبات می‌کند."
+explain: "آلفا با زیاد شدن تعداد گویه‌ها بالا می‌رود و حتی در یک مقیاس دو یا چندبُعدی می‌تواند بزرگ شود؛ تک‌بُعدی بودن باید با تحلیل عاملی بررسی شود."
 ```
 
 :::reveal
-آلفا و امگا ویژگی شواهدِ یک نمره در جمعیت و شرایط معین‌اند. اعتبار سازه و پایایی بازآزمایی بررسی جداگانه می‌خواهند.
+یکی از افسانه‌های رایج روان‌سنجی این است که «$\alpha > 0.80$ یعنی پرسشنامه تک‌بُعدی است». در واقع آلفا هم به میانگین همبستگی میان گویه‌ها وابسته است و هم به **تعداد گویه‌ها** ($k$). یک پرسشنامهٔ طولانی با دو عامل نسبتاً مرتبط می‌تواند آلفای بسیار بالایی بگیرد، در حالی که جمع کردن همهٔ گویه‌ها در یک نمرهٔ واحد از نظر سازه‌ای نادرست باشد.
 :::
+:::
+
+## شهود و مفهوم
+
+:::intuition[شهود]
+:term[آلفای کرونباخ]{id=cronbach-alpha} نسبت واریانس ناشی از :term[کوواریانس]{id=covariance} میان گویه‌ها به کل واریانس نمرهٔ مجموع را می‌سنجد. در حالت گویه‌های استانداردشده با میانگین همبستگی دوتایی $\bar{r}$، آلفا دقیقاً به شکل فرمول :en[Spearman–Brown] در می‌آید: $\alpha_{\mathrm{std}} = \dfrac{k\bar{r}}{1 + (k - 1)\bar{r}}$. در نمودار زیر ببین حتی با همبستگی نسبتاً ضعیف $\bar{r} = 0.15$، اگر تعداد گویه‌ها را زیاد کنی منحنی آلفا از خط مرجع $0.70$ عبور می‌کند!
+:::
+
+:::stage
+```widget plot
+id: "st15-l05-s1"
+fns:
+  - { f: "(x*rbar)/(1 + (x-1)*rbar)", label: "آلفای استانداردشده" }
+  - { f: "0.7", label: "خط مرجع 0.70" }
+params: { rbar: [0.05, 0.70, 0.05, 0.30] }
+x: [2, 20]
+y: [0, 1]
+points: [[3, "(3*rbar)/(1+2*rbar)", "k=3"], [10, "(10*rbar)/(1+9*rbar)", "k=10"]]
+caption: "اسلایدر میانگین همبستگی گویه‌ها (`rbar`) را روی `0.15` و `0.30` بگذار و ببین طول پرسشنامه ($k$) چگونه آلفا را بالا می‌برد."
+alt: "منحنی مقعر صعودی آلفای استانداردشده بر حسب تعداد گویه k از ۲ تا ۲۰ در کنار خط افقی مرجع 0.70 و اسلایدر میانگین همبستگی rbar."
+```
 :::
 
 ## تعریف و روش
 
-:::definition
-برای نمرهٔ مجموع $T$ با $k$ گویه و واریانس مثبت، آلفای خام برابر $\alpha=\frac{k}{k-1}(1-\frac{\sum s_i^2}{s_T^2})$ است. آلفا به کوواریانس گویه‌ها و طول مقیاس وابسته است. برای تفسیر آن به‌عنوان پایایی در مدل تک‌عاملی کلاسیک، هم‌ارزی تاو و خطاهای ناهمبسته اهمیت دارند. امگای کل می‌تواند از مدل هم‌سنخ با بارهای نابرابر برآورد شود و به برازش مدل وابسته است. همسانی درونی، ثبات زمانی و توافق ارزیابان سؤال‌های متفاوتی‌اند. نسخهٔ نمره‌گذاری و جامعهٔ برآورد را گزارش کنید.
+:::definition[آلفای کرونباخ خام، شکل استانداردشده و امگای کل]
+برای نمرهٔ مجموع $T = \sum_{i=1}^k X_i$ شامل $k \ge 2$ گویه با واریانس کل مثبت $s_T^2$ و :term[واریانس نمونه]{id=sample-variance} گویه‌ها $s_i^2$، آلفای خام برابر است با:
+$$\alpha = \frac{k}{k - 1}\left(1 - \frac{\sum_{i=1}^k s_i^2}{s_T^2}\right).$$
+اگر همهٔ گویه‌ها واریانس برابر $1$ و میانگین همبستگی دوتایی $\bar{r}$ داشته باشند، این رابطه به شکل استانداردشدهٔ :en[Spearman–Brown] ساده می‌شود:
+$$\alpha_{\mathrm{std}} = \frac{k\,\bar{r}}{1 + (k - 1)\,\bar{r}}.$$
+در یک :term[مدل عامل مشترک]{id=common-factor-model} تک‌عاملی هم‌سنخ (:en[congeneric]) با بارهای استانداردشدهٔ نامساوی $\lambda_i$ و واریانس‌های ویژهٔ $\psi_i = 1 - \lambda_i^2$، **امگای کل مک‌دونالد** (:en[McDonald's total omega]) برابر است با:
+$$\omega_t = \frac{\left(\sum_{i=1}^k \lambda_i\right)^2}{\left(\sum_{i=1}^k \lambda_i\right)^2 + \sum_{i=1}^k \psi_i}.$$
 :::
 
-## مثال حل‌شده
+ماشین‌حساب زندهٔ :en[Spearman–Brown] را همین‌جا امتحان کن: اگر مقیاسی با $k =$ :num[6]{#kitems min=2 max=30 step=1} گویه و میانگین همبستگی دوتایی $\bar{r} =$ :num[0.30]{#rmean min=0.05 max=0.80 step=0.05} داشته باشی، آلفای استانداردشده برابر $\alpha_{\mathrm{std}} =$ :out{e="(kitems*rmean)/(1 + (kitems - 1)*rmean)" digits=3} می‌شود و اگر طول همین مقیاس را با گویه‌های هم‌کیفیت دو برابر کنی ($2k$)، پایایی به :out{e="(2*kitems*rmean)/(1 + (2*kitems - 1)*rmean)" digits=3} می‌رسد.
 
-::::example
-سه گویه پس از کدگذاری درست هرکدام واریانس $1$ دارند و واریانس نمرهٔ مجموع $6$ است. آلفای خام را حساب کنید.
-
-:::solution
-1. جمع واریانس گویه‌ها $3$ است.
-2. عامل تصحیح تعداد گویه‌ها $3/2$ است.
-3. آلفا $(3/2)(1-3/6)=0.75$ است. پیش از هر نتیجه دربارهٔ کیفیت، ساختار عاملی، محتوا و عدم‌قطعیت برآورد را بررسی کنید.
+::::depth
+:::level[شهودی]
+پایایی مهر دائمیِ روی یک پرسشنامه نیست؛ ویژگیِ **نمره‌های یک جامعه و شرایط مشخص** است. همچنین سه نوع پایایی سه پرسش جدا می‌پرسند: **همسانی درونی** ($\alpha, \omega$) از هم‌نوایی گویه‌ها در یک نوبت می‌پرسد، **پایایی بازآزمایی** با :term[اندازه‌گیری تکرارشونده]{id=repeated-measures} ثبات نمره در دو زمان را می‌سنجد، و **توافق ارزیابان** (مانند :term[همبستگی درون‌طبقه‌ای]{id=intraclass-correlation}) هم‌سویی داوران را ارزیابی می‌کند.
+:::
+:::level[دقیق]
+برای آنکه آلفا دقیقاً برابر نسبت واریانس نمرهٔ واقعی به واریانس مشاهده‌شده در نظریهٔ کلاسیک آزمون باشد، به تک‌بُعدی بودن، **هم‌ارزی تاو** (:en[essential tau-equivalence]، یعنی برابری بارهای عاملی همهٔ گویه‌ها) و ناهمبسته بودن خطاها نیاز داریم. وقتی بارهای گویه‌ها نابرابر باشند، آلفا عموماً پایایی واقعی را کمتر برآورد می‌کند و $\omega_t$ که از برازش مدل عاملی می‌آید برآورد دقیق‌تری می‌دهد—البته اعتبار $\omega_t$ نیز به کیفیت برازش مدل عاملی وابسته است.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[محاسبهٔ آلفای کرونباخ خام برای سه گویه]
+سه گویهٔ هم‌جهت‌شده در یک پرسشنامه هرکدام واریانس نمونهٔ $1$ دارند و واریانس نمرهٔ مجموع $T = X_1 + X_2 + X_3$ برابر $6$ به‌دست آمده است. آلفای خام را حساب کن.
+
+:::solution
+1. مجموع واریانس‌های تک‌تک گویه‌ها برابر $\sum_{i=1}^3 s_i^2 = 1 + 1 + 1 = 3$ است.
+2. نسبت مجموع واریانس گویه‌ها به واریانس نمرهٔ کل برابر $\dfrac{3}{6} = 0.50$ است؛ پس سهم کوواریانس‌های میان گویه‌ها از واریانس کل برابر $1 - 0.50 = 0.50$ می‌شود.
+3. با ضرب در عامل تصحیح تعداد گویه‌ها $\dfrac{k}{k - 1} = \dfrac{3}{2} = 1.5$ داریم: $\alpha = 1.5 \times 0.50 = 0.75$. پیش از داوری نهایی دربارهٔ مقیاس، ساختار عاملی، پوشش محتوایی و بازهٔ اطمینان آلفا را نیز گزارش کن.
+:::
+::::
+
+```derive
+id: "st15-l05-d1"
+steps:
+  - tex: "s_T^2 = \\sum_{i=1}^k s_i^2 + 2\\sum_{i<j} s_{ij}"
+    note: "تجزیهٔ واریانس نمرهٔ مجموع به مجموع واریانس گویه‌ها و دو برابر مجموع کوواریانس‌های دوتایی"
+  - tex: "\\alpha = \\frac{k}{k - 1}\\left(1 - \\frac{\\sum_{i=1}^k s_i^2}{s_T^2}\\right)"
+    note: "تعریف آلفای خام کرونباخ برای k گویه"
+  - tex: "\\alpha = \\frac{3}{3 - 1}\\left(1 - \\frac{1 + 1 + 1}{6}\\right) = \\frac{3}{2}\\left(1 - \\frac{1}{2}\\right) = \\hl{0.75}"
+    note: "جای‌گذاری داده‌های مثال: آلفای خام برابر 0.75 است"
+  - tex: "\\alpha_{\\mathrm{std}} = \\frac{k\\,\\bar{r}}{1 + (k - 1)\\,\\bar{r}} \\implies \\text{for } k=6,\\;\\bar{r}=0.30:\\; \\frac{1.80}{2.50} = \\hl{0.72}"
+    note: "حالت استانداردشده (s_i^2 = 1): وابستگی مستقیم آلفا به طول مقیاس و میانگین همبستگی"
+```
+
+برای جمع‌بندی عددی کل فصل ۱۵، آزمایشگاه پایتون زیر را اجرا کن تا همبستگی جزئی (درس ۲)، لامبدای ویلکز و رد پیلای (درس ۳)، و آلفای خام، آلفای استانداردشده و امگای کل (درس ۵) را یکجا با کتابخانهٔ استاندارد پایتون راستی‌آزمایی کنی:
+
+```pylab
+id: "st15-l05-py1"
+title: "راستی‌آزمایی همبستگی جزئی، MANOVA و پایایی (فصل ۱۵)"
+caption: "محاسبهٔ همبستگی جزئی، لامبدای ویلکز، رد پیلای، آلفای کرونباخ خام و استانداردشده و امگای کل مک‌دونالد تنها با کتابخانهٔ استاندارد پایتون."
+timeout: 5
+code: |
+  import math
+
+  # 1. Partial correlation r_{YG.X} from pairwise correlations
+  r_yg, r_yx, r_gx = 0.50, 0.60, 0.20
+  r_partial = (r_yg - r_yx * r_gx) / math.sqrt((1 - r_yx**2) * (1 - r_gx**2))
+
+  # 2. MANOVA Wilks Lambda and Pillai trace from eigenvalues of E^-1 H
+  roots = [1.0, 0.25]
+  wilks = math.prod(1.0 / (1.0 + lam) for lam in roots)
+  pillai = sum(lam / (1.0 + lam) for lam in roots)
+
+  # 3. Raw Cronbach alpha, standardized alpha, and McDonald total omega
+  item_vars, total_var = [1.0, 1.0, 1.0], 6.0
+  k = len(item_vars)
+  alpha_raw = (k / (k - 1)) * (1.0 - sum(item_vars) / total_var)
+  k_std, r_bar = 6, 0.30
+  alpha_std = (k_std * r_bar) / (1.0 + (k_std - 1) * r_bar)
+  loadings = [0.80, 0.70, 0.60]
+  uniqueness = [1.0 - lam**2 for lam in loadings]
+  omega_t = sum(loadings)**2 / (sum(loadings)**2 + sum(uniqueness))
+
+  print(f"partial_r={r_partial:.4f}")
+  print(f"wilks={wilks:.4f}, pillai={pillai:.4f}")
+  print(f"alpha_raw={alpha_raw:.4f}, alpha_std={alpha_std:.4f}, omega_t={omega_t:.4f}")
+output: |
+  partial_r=0.4848
+  wilks=0.4000, pillai=0.7000
+  alpha_raw=0.7500, alpha_std=0.7200, omega_t=0.7449
+```
+
 ## دام رایج
 
-:::pitfall
-حذف مکانیکی گویه برای افزایش آلفا ممکن است پوشش سازه را کم کند. گویه‌های معکوس را پیش از محاسبه با قواعد پرسشنامه هم‌جهت کنید.
+:::pitfall[حذف مکانیکی گویه و فراموش کردن معکوس‌سازی]
+اگر گویه‌های معکوس (:en[reverse-keyed items]) را پیش از محاسبه هم‌جهت نکنی، کوواریانس‌های منفی آلفا را به‌شدت سقوط می‌دهند یا حتی منفی می‌کنند. همچنین حذف مکانیکی گویه‌ها صرفاً برای بالا بردن آلفا (پارادوکس تضعیف اعتبار) می‌تواند پوشش محتوایی سازه را باریک کند و گویه‌های تقریباً تکراری باقی بگذارد.
 :::
 
 ## سنجش
@@ -781,116 +1397,241 @@ id: "st15-l05-q2"
 type: "mcq"
 answer: 1
 tags: ["cronbach-alpha"]
-prompt: "برای ارزیابی ثبات نمره در دو زمان به چه داده‌ای نیاز است؟"
-explain: "اندازه‌گیری تکراری در دو زمان."
-choices: ["فقط آلفای یک بار اجرا.","اندازه‌گیری تکراری در دو زمان."]
+prompt: "برای ارزیابی ثبات نمرهٔ یک پرسشنامه در گذر زمان (پایایی بازآزمایی) به چه داده‌ای نیاز داری؟"
+explain: "همسانی درونیِ یک نوبت اجرا، ثبات زمانی را نمی‌سنجد؛ برای پایایی بازآزمایی باید همان افراد را در دو زمان مختلف اندازه بگیری."
+choices: ["فقط مقدار آلفای کرونباخ در یک بار اجرا.", "اندازه‌گیری تکراری از همان افراد در دو زمان متفاوت."]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ آلفای کرونباخ در حالت بیشینه همبستگی]
 ```quiz
 id: "st15-l05-q3"
 type: "numeric"
 answer: 1
 tags: ["cronbach-alpha"]
 tol: 0.000001
-prompt: "اگر سه گویه با مجموع واریانس $3$، واریانس نمرهٔ کل $9$ بدهند، آلفا چقدر است؟"
-explain: "مقدار $(3/2)(1-3/9)$ را حساب کنید."
+prompt: "اگر سه گویه با مجموع واریانس $3$، واریانس نمرهٔ کل $9$ بدهند، مقدار آلفای خام چقدر است؟"
+explain: "با جای‌گذاری $k=3$، $\\sum s_i^2 = 3$ و $s_T^2 = 9$ داریم: $(3/2)(1 - 3/9) = (3/2)(2/3) = 1$."
 ```
 
 :::hint
-مقدار $(3/2)(1-3/9)$ را حساب کنید.
+فرمول $\alpha = \dfrac{k}{k - 1}\left(1 - \dfrac{\sum s_i^2}{s_T^2}\right)$ را با $k = 3$، $\sum s_i^2 = 3$ و $s_T^2 = 9$ بنویس.
+:::
+:::hint
+ابتدا نسبت $3/9 = 1/3$ را از $1$ کم کن ($2/3$) و سپس نتیجه را در $3/2$ ضرب کن.
+:::
+:::solution
+1. نسبت مجموع واریانس گویه‌ها به واریانس کل برابر $\dfrac{3}{9} = \dfrac{1}{3}$ است.
+2. مکمل آن برابر $1 - \dfrac{1}{3} = \dfrac{2}{3}$ می‌شود.
+3. با ضرب در عامل $\dfrac{3}{3 - 1} = \dfrac{3}{2}$ داریم: $\alpha = \dfrac{3}{2} \times \dfrac{2}{3} = 1$ (همبستگی کامل میان هر سه گویه با واریانس برابر).
 :::
 ::::
 
 ## جمع‌بندی
 
+```conceptmap
+nodes:
+  - { id: unit, label: "واحد تحلیل و ساختار وابستگی" }
+  - { id: mixed, label: "طرح آمیخته و کنتراست برهم‌کنش" }
+  - { id: ancova, label: "ANCOVA، هم‌پراش و همبستگی جزئی" }
+  - { id: manova, label: "MANOVA (ویلکز و پیلای)" }
+  - { id: efa, label: "مدل عامل مشترک (EFA) در برابر PCA" }
+  - { id: rel, label: "پایایی نمره (آلفا و امگا)" }
+edges:
+  - [unit, mixed]
+  - [unit, ancova]
+  - [ancova, manova]
+  - [mixed, manova]
+  - [manova, efa]
+  - [efa, rel]
+```
+
 :::summary
-آلفا و امگا ویژگی شواهدِ یک نمره در جمعیت و شرایط معین‌اند. اعتبار سازه و پایایی بازآزمایی بررسی جداگانه می‌خواهند.
+- آلفای کرونباخ و امگای کل ویژگی نمره‌های یک جامعه و شرایط مشخص‌اند و به جایگزینی شواهد اعتبار سازه یا ثبات زمانی (بازآزمایی) نمی‌نشینند.
+- آلفای استانداردشده با افزایش طول مقیاس ($k$) و میانگین همبستگی گویه‌ها ($\bar{r}$) بالا می‌رود؛ بنابراین آلفای بالا به‌تنهایی تک‌بُعدی بودن را ثابت نمی‌کند.
+- پیش از محاسبه، گویه‌های معکوس را هم‌جهت کن، نسخهٔ نمره‌گذاری و جامعهٔ برآورد را گزارش کن، و در صورت نابرابری بارهای عاملی از امگای کل در کنار برازش مدل عاملی استفاده کن.
 :::
 
 ```cards
-- {"id":"st15-l05-c1","kind":"why","q":"آلفای کرونباخ چیست؟","a":"ضریب مبتنی بر نسبت مجموع واریانس گویه‌ها به واریانس نمرهٔ مجموع."}
-- {"id":"st15-l05-c2","kind":"apply","q":"برای ارزیابی ثبات نمره در دو زمان به چه داده‌ای نیاز است؟","a":"اندازه‌گیری تکراری در دو زمان."}
-- {"id":"st15-l05-c3","kind":"apply","q":"اگر سه گویه با مجموع واریانس $3$، واریانس نمرهٔ کل $9$ بدهند، آلفا چقدر است؟","a":"مقدار $(3/2)(1-3/9)$ را حساب کنید."}
+- id: "st15-l05-c1"
+  kind: "why"
+  q: "چه تفاوتی میان شرایط اعتبار آلفای کرونباخ و امگای کل مک‌دونالد در یک مدل تک‌عاملی وجود دارد؟"
+  a: "آلفا برای برآورد دقیق پایایی به هم‌ارزی تاو (برابری بارهای عاملی) نیاز دارد، اما امگای کل به بارهای نابرابر (مدل هم‌سنخ) اجازه می‌دهد و به کیفیت برازش مدل عاملی وابسته است."
+- id: "st15-l05-c2"
+  kind: "cloze"
+  q: "برای گویه‌های استانداردشده با میانگین همبستگی دوتایی $\\bar{r}$ و تعداد $k$ گویه، آلفای استانداردشده برابر {{$\\frac{k\\bar{r}}{1+(k-1)\\bar{r}}$}} است."
+- id: "st15-l05-c3"
+  kind: "apply"
+  q: "پنج گویه پس از هم‌جهت‌سازی هرکدام واریانس $1$ دارند و واریانس نمرهٔ مجموع برابر $15$ است؛ آلفای خام چقدر می‌شود؟"
+  a: "$\\alpha = \\frac{5}{4}(1 - \\frac{5}{15}) = 1.25 \\times \\frac{2}{3} \\approx 0.833$."
 ```
 
 @@@ en
 title: "Questionnaire reliability, alpha and omega"
-summary: "Alpha and omega describe evidence for a score in a given population and setting. Construct validity and test–retest reliability require separate evidence."
-objectives: ["Compute alpha and interpret it alongside factor structure and the intended form of reliability."]
+summary: "Compute raw and standardized Cronbach's alpha, explore scale-length sensitivity, contrast alpha with McDonald's omega, and verify Chapter 15 formulas in Python."
+objectives:
+  - "Compute raw Cronbach's alpha and its standardized Spearman–Brown form and explain how scale length affects them."
+  - "Distinguish the tau-equivalence assumption behind alpha from the congeneric factor model behind McDonald's total omega."
+  - "Separate internal consistency, test–retest stability, and rater agreement, and verify Chapter 15 calculations in standard-library Python."
 @@@
-
 ## Predict
 
-:::predict
+A 20-item questionnaire yields Cronbach's alpha of $0.86$. Does that high coefficient prove that all 20 items measure one single unidimensional construct?
+
+:::predict[Does high Cronbach's alpha prove unidimensionality?]
 ```quiz
 id: "st15-l05-p1"
-prompt: "High alpha proves unidimensionality."
-explain: "Alpha and omega describe evidence for a score in a given population and setting. Construct validity and test–retest reliability require separate evidence."
+prompt: "A high Cronbach's alpha value proves that a questionnaire measures a single unidimensional construct."
+explain: "Alpha grows with item count and can be high even across correlated subscales; testing unidimensionality requires factor analysis."
 ```
 
 :::reveal
-Alpha and omega describe evidence for a score in a given population and setting. Construct validity and test–retest reliability require separate evidence.
+Treating $\alpha > 0.80$ as proof of unidimensionality is a stubborn psychometric myth. Alpha rises with both the average inter-item correlation and the **number of items** ($k$). A long scale mixing two moderately correlated factors can still achieve a high alpha even when summing all items into one score blurs two distinct constructs.
 :::
+:::
+
+## Intuition and exploration
+
+:::intuition[Intuition]
+:term[Cronbach's alpha]{id=cronbach-alpha} tracks how much of a total score's variance comes from inter-item :term[covariance]{id=covariance} rather than separate item variances. For standardized items with average pairwise correlation $\bar{r}$, alpha reduces to the Spearman–Brown formula $\alpha_{\mathrm{std}} = \dfrac{k\bar{r}}{1 + (k - 1)\bar{r}}$. In the plot below, watch how even a modest average correlation like $\bar{r} = 0.15$ crosses the $0.70$ reference line once enough items are added.
+:::
+
+:::stage
+```widget plot
+id: "st15-l05-s1"
+fns:
+  - { label: "Standardized alpha" }
+  - { label: "0.70 reference" }
+caption: "Set the average inter-item correlation (`rbar`) to `0.15` or `0.30` and observe how increasing item count ($k$) pushes alpha upward."
+alt: "Concave increasing curve of standardized Cronbach's alpha over item count k from 2 to 20 beside a horizontal 0.70 reference line, with a slider for average correlation rbar."
+```
 :::
 
 ## Definition and method
 
-:::definition
-For a sum score $T$ of $k$ items with positive variance, raw alpha is $\alpha=\frac{k}{k-1}(1-\frac{\sum s_i^2}{s_T^2})$. It depends on interitem covariance and scale length. In the classical one-factor setting, tau-equivalence and uncorrelated errors matter when interpreting it as reliability. Total omega can be estimated from a congeneric model with unequal loadings and depends on model fit. Internal consistency, temporal stability and rater agreement are different questions. Report the scoring version and the population used.
+:::definition[Raw alpha, standardized alpha, and total omega]
+For a sum score $T = \sum_{i=1}^k X_i$ of $k \ge 2$ items with positive total variance $s_T^2$ and item :term[sample variances]{id=sample-variance} $s_i^2$, raw alpha is:
+$$\alpha = \frac{k}{k - 1}\left(1 - \frac{\sum_{i=1}^k s_i^2}{s_T^2}\right).$$
+When all items have unit variance and average pairwise correlation $\bar{r}$, this simplifies to the standardized Spearman–Brown form:
+$$\alpha_{\mathrm{std}} = \frac{k\,\bar{r}}{1 + (k - 1)\,\bar{r}}.$$
+Under a unidimensional congeneric :term[common factor model]{id=common-factor-model} with standardized loadings $\lambda_i$ and uniquenesses $\psi_i = 1 - \lambda_i^2$, **McDonald's total omega** is:
+$$\omega_t = \frac{\left(\sum_{i=1}^k \lambda_i\right)^2}{\left(\sum_{i=1}^k \lambda_i\right)^2 + \sum_{i=1}^k \psi_i}.$$
 :::
 
-## Worked example
+Try the live Spearman–Brown calculator inline: with $k =$ :num[6]{#kitems min=2 max=30 step=1} standardized items and average inter-item correlation $\bar{r} =$ :num[0.30]{#rmean min=0.05 max=0.80 step=0.05}, standardized alpha is $\alpha_{\mathrm{std}} =$ :out{e="(kitems*rmean)/(1 + (kitems - 1)*rmean)" digits=3}. Doubling the questionnaire length with equally correlated items ($2k$) lifts reliability to :out{e="(2*kitems*rmean)/(1 + (2*kitems - 1)*rmean)" digits=3}.
 
-::::example
-Three correctly scored items each have variance $1$, and their total score has variance $6$. Compute raw alpha.
-
-:::solution
-1. The item variance sum is $3$.
-2. The item-count factor is $3/2$.
-3. Alpha is $(3/2)(1-3/6)=0.75$. Inspect factor structure, content and estimate uncertainty before judging scale quality.
+::::depth
+:::level[Intuitive]
+Reliability belongs to **scores in a given population and setting**, never to a questionnaire as a permanent badge. Moreover, three forms of reliability answer three different questions: **internal consistency** ($\alpha, \omega$) inspects item coherence on one occasion, **test–retest reliability** uses :term[repeated measures]{id=repeated-measures} to assess stability across time, and **rater agreement** (such as the :term[intraclass correlation]{id=intraclass-correlation}) gauges consistency across raters.
+:::
+:::level[Rigorous]
+For alpha to equal true-score reliability in classical test theory, items must be unidimensional, **essentially tau-equivalent** (equal factor loadings across items), and have uncorrelated errors. When loadings vary (the congeneric case), alpha typically underestimates true reliability while $\omega_t$ accommodates unequal loadings—provided the underlying factor model actually fits the data.
 :::
 ::::
 
+## Worked example
+
+::::example[Computing raw Cronbach's alpha for three items]
+Three properly keyed items each have sample variance $1$, and their sum score $T = X_1 + X_2 + X_3$ has variance $6$. Compute raw alpha.
+
+:::solution
+1. Add the three item variances: $\sum_{i=1}^3 s_i^2 = 1 + 1 + 1 = 3$.
+2. Form the ratio to total-score variance ($\dfrac{3}{6} = 0.50$) and subtract from $1$ to isolate the shared-covariance fraction ($1 - 0.50 = 0.50$).
+3. Multiply by the item-count factor $\dfrac{k}{k - 1} = \dfrac{3}{2} = 1.5$ to obtain $\alpha = 1.5 \times 0.50 = 0.75$. Before judging scale quality, inspect factor structure, content coverage, and confidence intervals around alpha.
+:::
+::::
+
+```derive
+id: "st15-l05-d1"
+steps:
+  - tex: "s_T^2 = \\sum_{i=1}^k s_i^2 + 2\\sum_{i<j} s_{ij}"
+    note: "Decompose sum-score variance into item variances plus twice the pairwise covariances"
+  - tex: "\\alpha = \\frac{k}{k - 1}\\left(1 - \\frac{\\sum_{i=1}^k s_i^2}{s_T^2}\\right)"
+    note: "Definition of raw Cronbach's alpha for k items"
+  - tex: "\\alpha = \\frac{3}{3 - 1}\\left(1 - \\frac{1 + 1 + 1}{6}\\right) = \\frac{3}{2}\\left(1 - \\frac{1}{2}\\right) = \\hl{0.75}"
+    note: "Substitute the worked-example values to get raw alpha = 0.75"
+  - tex: "\\alpha_{\\mathrm{std}} = \\frac{k\\,\\bar{r}}{1 + (k - 1)\\,\\bar{r}} \\implies \\text{for } k=6,\\;\\bar{r}=0.30:\\; \\frac{1.80}{2.50} = \\hl{0.72}"
+    note: "Standardized form (unit item variances): shows direct dependence on scale length and mean correlation"
+```
+
+Run the standard-library Python lab below to cross-check Chapter 15's core computations—partial correlation (Lesson 2), Wilks' Lambda and Pillai's trace (Lesson 3), and raw alpha, standardized alpha, and total omega (Lesson 5):
+
+```pylab
+id: "st15-l05-py1"
+title: "Verify partial correlation, MANOVA statistics, and reliability in Python"
+caption: "Reproduces partial correlation, Wilks' Lambda, Pillai's trace, raw and standardized Cronbach's alpha, and McDonald's total omega with Python's standard library."
+```
+
 ## Pitfall
 
-:::pitfall
-Mechanically dropping items to increase alpha can narrow coverage of the construct. Align reverse-keyed items using the scoring rules before computation.
+:::pitfall[Mechanically dropping items and forgetting reverse-keyed scoring]
+Forgetting to reverse-score negatively worded items introduces negative covariances that collapse or even turn alpha negative. Likewise, mechanically pruning items solely to maximize alpha can strip away construct breadth and leave behind redundant rephrasings of the same question.
 :::
 
 ## Check
 
 ```quiz
 id: "st15-l05-q2"
-prompt: "What data are needed to assess score stability across two occasions?"
-explain: "Repeated measurement on two occasions."
-choices: ["Only a single-occasion alpha.","Repeated measurement on two occasions."]
+prompt: "What data are needed to assess score stability across two occasions (test–retest reliability)?"
+explain: "A single-occasion internal consistency index says nothing about temporal stability; you need repeated measurements from the same individuals across two time points."
+choices: ["Only a single-occasion Cronbach's alpha.", "Repeated measurements from the same people on two occasions."]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Evaluating alpha at maximum inter-item covariance]
 ```quiz
 id: "st15-l05-q3"
-prompt: "If three items have summed item variance $3$ and total-score variance $9$, what is alpha?"
-explain: "Evaluate $(3/2)(1-3/9)$."
+prompt: "If three items have summed item variance $3$ and total-score variance $9$, what is raw Cronbach's alpha?"
+explain: "Plug $k=3$, $\\sum s_i^2 = 3$, and $s_T^2 = 9$ into the formula: $(3/2)(1 - 3/9) = (3/2)(2/3) = 1$."
 ```
 
 :::hint
-Evaluate $(3/2)(1-3/9)$.
+Write $\alpha = \dfrac{k}{k - 1}\left(1 - \dfrac{\sum s_i^2}{s_T^2}\right)$ with $k = 3$, $\sum s_i^2 = 3$, and $s_T^2 = 9$.
+:::
+:::hint
+Compute $1 - 3/9 = 2/3$, then multiply by $3/2$.
+:::
+:::solution
+1. Divide summed item variance by total-score variance: $\dfrac{3}{9} = \dfrac{1}{3}$.
+2. Subtract from $1$ to get the covariance share: $1 - \dfrac{1}{3} = \dfrac{2}{3}$.
+3. Multiply by $\dfrac{3}{3 - 1} = \dfrac{3}{2}$: $\alpha = \dfrac{3}{2} \times \dfrac{2}{3} = 1$, indicating perfect correlation among equal-variance items.
 :::
 ::::
 
 ## Summary
 
+```conceptmap
+nodes:
+  - { id: unit, label: "Analysis unit & dependence" }
+  - { id: mixed, label: "Mixed designs & interaction contrasts" }
+  - { id: ancova, label: "ANCOVA, covariates & partial r" }
+  - { id: manova, label: "MANOVA (Wilks & Pillai)" }
+  - { id: efa, label: "Common-factor model (EFA) vs PCA" }
+  - { id: rel, label: "Score reliability (alpha & omega)" }
+edges:
+  - [unit, mixed]
+  - [unit, ancova]
+  - [ancova, manova]
+  - [mixed, manova]
+  - [manova, efa]
+  - [efa, rel]
+```
+
 :::summary
-Alpha and omega describe evidence for a score in a given population and setting. Construct validity and test–retest reliability require separate evidence.
+- Cronbach's alpha and McDonald's omega quantify score evidence in a specific population and setting; they never replace construct validity or test–retest evidence.
+- Standardized alpha rises with both item count ($k$) and average inter-item correlation ($\bar{r}$), so a high alpha cannot prove unidimensionality by itself.
+- Reverse-score negatively keyed items first, document the scoring version and sample, and prefer total omega alongside factor-model fit checks when loadings are unequal.
 :::
 
 ```cards
-- {"id":"st15-l05-c1","q":"What is cronbach's alpha?","a":"An index based on the ratio of summed item variances to total-score variance."}
-- {"id":"st15-l05-c2","q":"What data are needed to assess score stability across two occasions?","a":"Repeated measurement on two occasions."}
-- {"id":"st15-l05-c3","q":"If three items have summed item variance $3$ and total-score variance $9$, what is alpha?","a":"Evaluate $(3/2)(1-3/9)$."}
+- id: "st15-l05-c1"
+  q: "How do the modeling assumptions of Cronbach's alpha and McDonald's total omega differ under a single factor?"
+  a: "Alpha requires essential tau-equivalence (equal loadings) to equal true reliability, whereas total omega allows unequal loadings in a congeneric model, subject to good model fit."
+- id: "st15-l05-c2"
+  q: "For $k$ standardized items with average pairwise correlation $\\bar{r}$, standardized Cronbach's alpha equals {{$\\frac{k\\bar{r}}{1+(k-1)\\bar{r}}$}}."
+- id: "st15-l05-c3"
+  q: "Five properly keyed items each have variance $1$, and their sum score has variance $15$. What is raw alpha?"
+  a: "$\\alpha = \\frac{5}{4}(1 - \\frac{5}{15}) = 1.25 \\times \\frac{2}{3} \\approx 0.833$."
 ```

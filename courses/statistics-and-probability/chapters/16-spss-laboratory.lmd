@@ -9,11 +9,11 @@ source_ref: "IBM SPSS Statistics command reference"
 @@@
 @@@ fa
 title: "آزمایشگاه آمار با SPSS"
-summary: "ساختار داده، آمار توصیفی، خواندن خروجی t و تحلیل جدول، ANOVA و رگرسیون."
+summary: "ساختار داده و آمار توصیفی، خواندن دقیق خروجی آزمون t ولچ و زوجی، و تحلیل جدول توافقی، ANOVA و رگرسیون در SPSS."
 @@@
 @@@ en
 title: "Statistics laboratory with SPSS"
-summary: "Data layout, descriptives, t-test output, crosstabs, ANOVA and regression."
+summary: "Data setup and descriptives, reading Welch and paired t-test output, and running crosstabs, ANOVA, and regression in SPSS."
 @@@
 @@@ lesson
 slug: "spss-data-and-descriptives"
@@ -26,34 +26,86 @@ requires: ["variables-and-measurement","dispersion-and-quantiles"]
 @@@
 @@@ fa
 title: "آماده‌سازی داده و آمار توصیفی در SPSS"
-summary: "پیش از تحلیل، شناسه، طرح، متغیرها و تعداد معتبر را با دادهٔ خام تطبیق دهید."
-objectives: ["نتیجهٔ مثال را بازتولید کنید و تنظیمات نرم‌افزار را توضیح دهید."]
+summary: "پیش از هر آزمون آماری در SPSS، شناسهٔ یکتا، طرح داده، تعریف متغیرها، مقدار گمشده و تعداد معتبر را با دادهٔ خام تطبیق بده."
+objectives:
+  - "چیدمان فایل داده در SPSS را برای طرح مستقل و طرح زوجی همراه با مقیاس اندازه‌گیری و کد گمشده درست تنظیم کنی."
+  - "خروجی بخش اول فایل core_lab.sps (میانگین، میانه، واریانس نمونه و شمار معتبر) را بازتولید و قرارداد چارک‌ها را بررسی کنی."
+  - "یادداشت تحلیل تکرارپذیر شامل نام متغیر، واحد، تعداد گمشده، فیلتر، وزن و نسخهٔ نرم‌افزار ثبت کنی."
 @@@
+## شهود و طرح داده
 
-## روش
-
-:::definition
-در فایل داده یک شناسهٔ یکتا برای هر واحد تحلیل نگه دارید. برای طرح مستقل، نمره و گروه در دو ستون جدا هستند. برای طرح زوجی متوازن با دو سنجش، هر سطر یک فرد و دو ستون دو سنجش است. مقدار گمشده را با صفر واقعی یکسان نگیرید. برچسب مقادیر کدگذاری را خوانا می‌کند؛ مقدار زیرین همان کد می‌ماند.
+:::intuition[چرا پیش از کلیک روی Analyze باید جدول داده را ممیزی کنی؟]
+در :en[SPSS] داده و شناسنامهٔ داده در دو نمای جداگانه قرار دارند: :en[Data View] برای ردیف مشاهدات و :en[Variable View] برای نام، نوع، :term[مقیاس اندازه‌گیری]{id=measurement-scale}، برچسب مقادیر و کدهای گمشده. اگر یک کد گمشده مثل `-99` تعریف نشده باشد یا یک صفر واقعی به‌اشتباه گمشده تلقی شود، همهٔ جدول‌های بعدی بدون خطای نرم‌افزاری، اعداد غلط چاپ می‌کنند.
 :::
 
-[راهنمای آزمایشگاه SPSS](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کنید و برای این تمرین سراغ فایل `core_lab.sps` بروید.
+:::stage
+```chart
+id: "st16-l01-s1"
+kind: "histogram"
+x: ["[5,10)", "[10,15)", "[15,20)", "[20,25)"]
+series:
+  - { name: "فراوانی معتبر", values: [2, 11, 6, 1] }
+y: { min: 0, max: 12, unit: "" }
+caption: "توزیع ۲۰ مشاهدهٔ مصنوعی بخش اول core_lab.sps: پیش از هر آزمون، ببین همهٔ ۲۰ عدد معتبر در بازه‌ها جا گرفته‌اند و مقدار ۲۴ در دم راست تنهاست."
+alt: "هیستوگرام چهار بازه‌ای روی بازه‌های [5,10)، [10,15)، [15,20) و [20,25) با فراوانی‌های ۲، ۱۱، ۶ و ۱ برای ۲۰ نمرهٔ آزمایشگاه SPSS."
+```
+:::
 
-## اجرای مثال
+## تعریف و روش
 
-::::example
-در بخش اول فایل core_lab.sps، بیست مشاهدهٔ مصنوعی را وارد کنید. قبل از آزمون آماری، تعداد معتبر و شاخص‌های توصیفی را کنترل کنید.
+:::definition[چهار قاعدهٔ آماده‌سازی داده در SPSS]
+1. **شناسهٔ یکتا:** برای هر :term[واحد مشاهده]{id=observation-unit} یا واحد تحلیل یک ستون شناسهٔ یکتا نگه دار تا مرتب‌سازی یا ادغام جدول، سطرها را جابه‌جا نکند.
+2. **چیدمان منطبق با طرح:** در طرح دو گروه مستقل، نمره و کد گروه در دو ستون جدا قرار می‌گیرند. در طرح زوجیِ دو زمان یا دو وضعیت، هر سطر دقیقاً یک فرد است و دو ستون دو سنجشِ همان فرد را نگه می‌دارند.
+3. **تفکیک صفر واقعی از دادهٔ گمشده:** مقدار گمشدهٔ سیستمی (نقطه) یا کدهای گمشدهٔ تعریف‌شده توسط کاربر را هرگز با صفر واقعی یکی نگیر؛ صفر یک اندازه‌گیری معتبر است و در $n$ شمرده می‌شود.
+4. **برچسب مقادیر:** تنظیم :en[Value Labels] جدول خروجی را خوانا می‌کند، اما کد عددی زیرین را تغییر نمی‌دهد و آن را به متغیر کمی تبدیل نمی‌کند.
+:::
+
+پیش از اجرای دستورهای توصیفی (:en[FREQUENCIES] یا :en[EXAMINE])، این چهار ستون :en[Variable View] را کنترل کن:
+
+| ستون در :en[Variable View] | چه چیزی را بررسی کنی؟ | اگر نادرست باشد چه رخ می‌دهد؟ |
+|---|---|---|
+| :en[Measure] | انتخاب درست :en[Nominal]، :en[Ordinal] یا :en[Scale] | انتخاب نادرست، نمودار و خلاصهٔ پیش‌فرض نامناسب تولید می‌کند |
+| :en[Values] | برچسب‌گذاری کدهای گروه (مثلاً `1 = کنترل`، `2 = آزمون`) | خواندن جهت تفریق در جدول خروجی خطاپذیر می‌شود |
+| :en[Missing] | ثبت کدهای گمشدهٔ قراردادی (مثل `-99` یا `999`) | کد گمشده وارد میانگین و واریانس می‌شود و شمار معتبر بالا می‌رود |
+| نوار وضعیت (:en[Filter / Weight]) | خاموش بودن :en[Filter On] و :en[Weight On] پیش از شروع | زیرمجموعهٔ ناخواسته یا وزن‌دهیِ باقیمانده، کل جدول را عوض می‌کند |
+
+::::depth
+:::level[شهودی]
+:en[Variable View] مانند قراردادِ جدول داده است: نرم‌افزار به‌خودی‌خود نمی‌داند عدد `0` یعنی «هیچ خطایی رخ نداده» یا «حسگر خاموش بوده». وقتی این مرز را صریح تعریف کنی، هر جدول بعدی همان عددی را می‌شمارد که منظورت بوده است.
+:::
+:::level[دقیق]
+در دستور :en[EXAMINE]، محاسبهٔ پیش‌فرض چارک‌ها بر پایهٔ میانگین وزن‌دار (:en[HAVERAGE]) یا لولاهای توکی (:en[Tukey's hinges]) انجام می‌شود که در نمونه‌های کوچک می‌تواند با قرارداد «میانهٔ نیمه‌ها» تفاوت جزئی داشته باشد. برای مقایسهٔ دقیق میان نرم‌افزارها، قرارداد چارک را جداگانه یادداشت کن.
+:::
+::::
+
+[راهنمای آزمایشگاه SPSS](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کن و برای این بخش سراغ فایل `core_lab.sps` برو.
+
+## مثال حل‌شده
+
+::::example[بازتولید بخش اول core_lab.sps و خواندن جدول FREQUENCIES]
+در یک نشست تازهٔ :en[SPSS] بدون فایل ذخیره‌نشده، بخش اول فایل `core_lab.sps` را شامل بیست مشاهدهٔ مصنوعی اجرا کن. پیش از هر آزمون آماری، شمار معتبر و شاخص‌های توصیفی جدول :en[Statistics] را کنترل کن:
+
+| ردیف جدول :en[Statistics] در :en[SPSS] | مقدار خروجی | معنای آماری |
+|---|---:|---|
+| :en[N Valid] | `20` | تعداد نمره‌های معتبرِ واردشده در محاسبه |
+| :en[N Missing] | `0` | تعداد مقادیر گمشدهٔ کنارگذاشته‌شده |
+| :en[Mean] | `13.50` | :term[میانگین نمونه]{id=sample-mean} برابر $270/20$ |
+| :en[Median] | `13.00` | :term[میانه]{id=median} دو مشاهدهٔ دهم و یازدهم |
+| :en[Std. Deviation] | `3.663` | :term[انحراف معیار]{id=standard-deviation} نمونه با مخرج $n - 1$ |
+| :en[Variance] | `13.421` | :term[واریانس نمونه]{id=sample-variance} برابر $255/19$ |
 
 :::solution
-1. بخش اول را در یک نشست تازه اجرا کنید. جدول فراوانی باید ۲۰ مقدار معتبر نشان دهد.
-2. میانگین ۱۳٫۵، میانه ۱۳ و واریانس نمونه $255/19$ است. برای چارک‌ها قرارداد «میانهٔ نیمه‌ها» را مطابق درس به کار ببرید، چون تعریف چارک نرم‌افزار می‌تواند متفاوت باشد.
-3. نام متغیر، واحد، شمار گمشده و نسخهٔ نرم‌افزار را کنار جدول ثبت کنید. اگر در شمار معتبر اختلاف دیدید، تعریف گمشده و وضعیت فیلتر و وزن را بررسی کنید.
+1. بخش اول دستور را در یک نشست تازه اجرا کن، چون `DATA LIST` دادهٔ فعال را جایگزین می‌کند. نخست به سطر :en[Valid] نگاه کن: باید دقیقاً $20$ مشاهدهٔ معتبر و $0$ مقدار گمشده ببینی.
+2. شاخص‌های مرکز و پراکندگی را تطبیق بده: میانگین $13.5$، میانه $13$، واریانس نمونه $\dfrac{255}{19} \approx 13.4211$ و انحراف معیار نمونه $\sqrt{255/19} \approx 3.6635$ است.
+3. برای چارک‌ها قرارداد «میانهٔ نیمه‌ها»ی درس را به کار ببر ($Q_1 = 11$، $Q_3 = 15.5$ و :term[دامنه میان‌چارکی]{id=iqr} برابر $4.5$)، زیرا قرارداد پیش‌فرض صدک‌ها در :en[SPSS] ممکن است عدد متفاوتی چاپ کند.
+4. کنار جدول، :term[منشأ داده]{id=data-provenance} (مصنوعی)، نام متغیر، واحد، شمار گمشده، وضعیت فیلتر/وزن و نسخهٔ :en[SPSS] را ثبت کن. هرگاه شمار معتبر با تعداد سطرهای خام اختلاف داشت، تعریف گمشده و وضعیت فیلتر و وزن را بررسی کن.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-کد عددی گروه، مانند ۱ و ۲، یک متغیر کمی با فاصلهٔ قابل تفسیر نمی‌سازد.
+:::pitfall[رفتار کمی با کدهای گروه و جا ماندن فیلتر یا وزن]
+کد عددی گروه—مانند `1` و `2`—فقط یک برچسب اسمی است و فاصلهٔ کمیِ قابل تفسیر نمی‌سازد؛ گرفتن میانگین از ستون `group` عددی بی‌معنا تولید می‌کند. همچنین پس از هر عملیات انتخاب زیرمجموعه یا وزن‌دهی، گوشهٔ پایین سمت راست پنجرهٔ :en[SPSS] را نگاه کن تا :en[Filter On] یا :en[Weight On] ناخواسته روشن نمانده باشد.
 :::
 
 ## سنجش و تمرین
@@ -63,102 +115,185 @@ id: "st16-l01-q1"
 type: "mcq"
 answer: 0
 tags: ["measurement-scale","sample-variance"]
-prompt: "برای t زوجیِ دو زمان، کدام چیدمان جلوی جفت‌کردن اشتباه را می‌گیرد؟"
-explain: "یک سطر برای هر فرد با هر دو سنجش"
-choices: ["یک سطر برای هر فرد با هر دو سنجش","یک ستون نمره با ردیف‌های مرتب‌شده بر حسب مقدار نمره"]
+prompt: "برای اجرای آزمون t زوجیِ دو زمان در SPSS، کدام چیدمان جدول از جفت‌کردن اشتباه جلوگیری می‌کند؟"
+explain: "وقتی هر سطر نمایندهٔ یک فرد و دو ستون نمایندهٔ دو زمان باشند، SPSS اختلاف هر فرد را دقیقاً روی همان سطر حساب می‌کند؛ مرتب‌سازی یک ستونِ نمره پیوند هر فرد را از بین می‌برد."
+choices: ["یک سطر برای هر فرد همراه با دو ستون برای دو سنجش","یک ستون نمره با سطرهای مرتب‌شده بر حسب بزرگی نمره"]
 ```
 
-::::exercise
+::::exercise[محاسبهٔ تعداد معتبر با وجود صفر واقعی و مقدار گمشده]
 ```quiz
 id: "st16-l01-q2"
 type: "numeric"
 answer: 19
 tags: ["measurement-scale","sample-variance"]
 tol: 0.000001
-prompt: "اگر از ۲۰ سطر، یک نمره واقعاً گمشده و یک نمره صفر واقعی باشد، تعداد نمرهٔ معتبر چند است؟"
-explain: "فقط نمرهٔ گمشده کنار گذاشته می‌شود."
+prompt: "اگر از ۲۰ سطر ثبت‌شده، یک نمره واقعاً گمشده باشد و یک نمره مقدار صفرِ واقعی داشته باشد، ستون Valid در SPSS چه عددی نشان می‌دهد؟"
+explain: "صفرِ واقعی یک مشاهدهٔ معتبر است و در شمارش باقی می‌ماند؛ بنابراین تنها همان یک مقدار گمشده کنار گذاشته می‌شود و شمار معتبر برابر $20 - 1 = 19$ است."
 ```
 
 :::hint
-فقط نمرهٔ گمشده کنار گذاشته می‌شود.
+از خودت بپرس آیا عدد صفر به معنای «اندازه‌گیری انجام نشده» است یا یک مقدار واقعیِ ثبت‌شده؟
+:::
+:::hint
+از کل $20$ سطر، فقط ردیف‌هایی از :en[Valid N] کم می‌شوند که به‌عنوان گمشده (:en[Missing]) علامت خورده‌اند.
+:::
+:::solution
+1. کل ردیف‌های جدول برابر $20$ است.
+2. مشاهده‌ای که مقدار صفرِ واقعی دارد معتبر است و نباید حذف شود.
+3. تنها $1$ مشاهده واقعاً گمشده است؛ پس تعداد معتبر برابر $20 - 1 = 19$ خواهد بود.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-پیش از تحلیل، شناسه، طرح، متغیرها و تعداد معتبر را با دادهٔ خام تطبیق دهید.
+- پیش از هر آزمون آماری در :en[SPSS]، شناسهٔ یکتا، چیدمان مناسب طرح (مستقل در برابر زوجی)، نوع متغیر و کدهای گمشده را در :en[Variable View] بررسی کن.
+- صفر واقعی یک عدد معتبر است و در شمار :en[Valid N] می‌ماند؛ اگر شمار معتبر با دادهٔ خام نخواند، نخست تعریف :en[Missing]، فیلتر و وزن فعال را بررسی کن.
+- کنار هر جدول توصیفی، منشأ داده، واحد، قرارداد چارک‌ها و نسخهٔ نرم‌افزار را بنویس تا نتیجه کاملاً بازتولیدپذیر باشد.
 :::
 
 ```cards
-- {"id":"st16-l01-c1","kind":"apply","q":"برای t زوجیِ دو زمان، کدام چیدمان جلوی جفت‌کردن اشتباه را می‌گیرد؟","a":"یک سطر برای هر فرد با هر دو سنجش"}
-- {"id":"st16-l01-c2","kind":"apply","q":"اگر از ۲۰ سطر، یک نمره واقعاً گمشده و یک نمره صفر واقعی باشد، تعداد نمرهٔ معتبر چند است؟","a":"فقط نمرهٔ گمشده کنار گذاشته می‌شود."}
-- {"id":"st16-l01-c3","kind":"why","q":"در یادداشت تحلیل چه چیزی ثبت می‌شود؟","a":"پیش از تحلیل، شناسه، طرح، متغیرها و تعداد معتبر را با دادهٔ خام تطبیق دهید."}
+- id: "st16-l01-c1"
+  kind: "why"
+  q: "چرا در SPSS نباید روی ستون کد گروه (۱ و ۲) میانگین حساب کرد حتی اگر نوع آن عددی باشد؟"
+  a: "چون کد گروه یک متغیر اسمی است و عددهای ۱ و ۲ تنها برچسب دسته‌اند، نه فاصلهٔ کمی."
+- id: "st16-l01-c2"
+  kind: "cloze"
+  q: "در طرح زوجیِ دو زمان در SPSS، هر سطر نمایندهٔ {{یک فرد}} است و دو سنجش در {{دو ستون جداگانه}} ذخیره می‌شوند."
+- id: "st16-l01-c3"
+  kind: "apply"
+  q: "اگر فایل داده ۲۰ سطر دارد ولی جدول FREQUENCIES مقدار Valid را ۱۸ نشان می‌دهد، کدام سه مورد را باید بی‌درنگ بررسی کنی؟"
+  a: "تعریف مقادیر گمشده (Missing)، فعال بودن فیلتر (Filter On) و فعال بودن وزن‌دهی (Weight On)."
 ```
 
 @@@ en
 title: "Preparing data and descriptives in SPSS"
-summary: "Reconcile identifiers, design, variable definitions and valid counts with the raw data before analysis."
-objectives: ["Reproduce the worked result and explain the software settings."]
+summary: "Before running any statistical test in SPSS, reconcile unique IDs, study layout, variable metadata, missing codes, and valid counts against the raw data."
+objectives:
+  - "Structure an SPSS data file cleanly for independent and paired designs with accurate measurement levels and missing-value codes."
+  - "Reproduce the first section of core_lab.sps (mean, median, sample variance, and valid count) and check the quartile convention."
+  - "Document a reproducible analysis record covering variable names, units, missing counts, filters, weights, and software version."
 @@@
+## Intuition and data layout
 
-## Method
-
-:::definition
-Keep one unique ID per analysis unit. For independent groups, store score and group in separate columns. For a two-occasion paired design, one row represents one participant and the occasions occupy two columns. Preserve the difference between missing values and genuine zeroes. Value labels make coding legible while leaving the underlying codes intact.
+:::intuition[Why audit the data sheet before clicking Analyze?]
+SPSS splits your dataset into two views: **Data View** holds individual records row by row, while **Variable View** stores names, types, :term[measurement scale]{id=measurement-scale}, value labels, and missing-value rules. If a sentinel code like `-99` goes undeclared—or if a genuine `0` is flagged as missing—SPSS prints polished tables built on silent errors.
 :::
 
-Open the [SPSS lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and use `core_lab.sps` for this exercise.
+:::stage
+```chart
+id: "st16-l01-s1"
+x: ["[5,10)", "[10,15)", "[15,20)", "[20,25)"]
+series:
+  - { name: "Valid count" }
+caption: "Distribution of the 20 synthetic scores from section 1 of core_lab.sps: verify all 20 valid entries fall in the bins and note the isolated value 24 in the right tail."
+alt: "Four-bar histogram over intervals [5,10), [10,15), [15,20), and [20,25) with frequencies 2, 11, 6, and 1 for the 20 SPSS lab scores."
+```
+:::
 
-## Run the example
+## Definition and method
 
-::::example
-Use the first section of core_lab.sps to enter the twenty synthetic observations. Check valid counts and descriptives before running a test.
+:::definition[Four rules for SPSS data preparation]
+1. **Unique identifier:** Assign one unique ID column to each :term[observation unit]{id=observation-unit} or analysis unit so sorting or merging never scrambles rows.
+2. **Design-matched layout:** For independent groups, place score and group code in separate columns. For a two-occasion paired design, store one participant per row with the two measurements in two columns.
+3. **Genuine zero vs. missing data:** Never conflate system-missing (`.`) or user-missing codes with a genuine zero; zero is a valid observation that belongs in $n$.
+4. **Value labels:** Adding Value Labels makes tables readable without altering the underlying numeric codes or turning a nominal code into a quantitative scale.
+:::
+
+Before running `FREQUENCIES` or `EXAMINE`, audit these four settings in **Variable View**:
+
+| Setting in `Variable View` | What to check | What breaks if wrong |
+|---|---|---|
+| `Measure` | Set `Nominal`, `Ordinal`, or `Scale` accurately | Default charts and summaries mismatch the variable type |
+| `Values` | Label group codes clearly (e.g., `1 = Control`, `2 = Treatment`) | Subtraction order in output tables becomes easy to misread |
+| `Missing` | Declare sentinel codes (e.g., `-99`, `999`) explicitly | Sentinel codes enter means and variances and inflate valid $N$ |
+| Status bar (`Filter` / `Weight`) | Confirm `Filter On` and `Weight On` are off before starting | Leftover subsets or weights silently alter every table |
+
+::::depth
+:::level[Intuitive]
+Think of **Variable View** as the rulebook for your spreadsheet. SPSS cannot guess whether `0` means "zero faults recorded" or "sensor offline" unless you declare missing codes explicitly.
+:::
+:::level[Rigorous]
+In `EXAMINE`, SPSS defaults to weighted-average percentiles (`HAVERAGE`) or Tukey's hinges for quartiles, which can differ slightly from the course's median-of-halves rule on small samples. Record which quartile rule your software used whenever comparing outputs across tools.
+:::
+::::
+
+Open the [SPSS lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and use `core_lab.sps` for this section.
+
+## Worked example
+
+::::example[Reproducing section 1 of core_lab.sps and reading FREQUENCIES]
+In a fresh SPSS session with no unsaved dataset open, run the first section of `core_lab.sps` containing the twenty synthetic scores. Verify the valid count and summary rows in the `Statistics` output table before moving to inference:
+
+| Row in SPSS `Statistics` table | Output value | Statistical meaning |
+|---|---:|---|
+| `N Valid` | `20` | Valid observations included in every summary |
+| `N Missing` | `0` | Excluded missing entries |
+| `Mean` | `13.50` | :term[Sample mean]{id=sample-mean} equal to $270/20$ |
+| `Median` | `13.00` | :term[Median]{id=median} of the 10th and 11th sorted scores |
+| `Std. Deviation` | `3.663` | Sample :term[standard deviation]{id=standard-deviation} with $n - 1$ denominator |
+| `Variance` | `13.421` | :term[Sample variance]{id=sample-variance} equal to $255/19$ |
 
 :::solution
-1. Run the first section in a fresh session. The frequency table should show twenty valid observations.
-2. The mean is 13.5, the median 13 and the sample variance $255/19$. Apply the course's median-of-halves convention for quartiles because software definitions may differ.
-3. Record the variable name, units, missing count and software version alongside the table. If the valid count differs, examine missing-value declarations, filters and active weights.
+1. Execute section 1 in a clean session, since `DATA LIST` replaces the active dataset. Inspect `Valid` first: it must report $20$ valid observations and $0$ missing.
+2. Reconcile center and spread: the mean is $13.5$, the median is $13$, the sample variance is $\dfrac{255}{19} \approx 13.4211$, and the sample SD is $\sqrt{255/19} \approx 3.6635$.
+3. Apply the course's median-of-halves rule for quartiles ($Q_1 = 11$, $Q_3 = 15.5$, :term[interquartile range]{id=iqr} $= 4.5$), because SPSS's default percentile method can differ on small samples.
+4. Record :term[data provenance]{id=data-provenance} (synthetic), variable name, measurement unit, missing count, active filter/weight state, and SPSS version alongside the table. If `Valid` ever disagrees with your raw row count, check missing declarations, `FILTER`, and `WEIGHT`.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Group codes such as 1 and 2 do not define a quantitative distance.
+:::pitfall[Treating group codes as numeric quantities or leaving filters and weights active]
+Numeric group codes such as `1` and `2` are nominal identifiers, not quantitative distances—asking SPSS for the mean of `group` yields a meaningless number. Also check the status bar at the bottom right of SPSS after every subsetting or weighting command so `Filter On` or `Weight On` never stays active by accident.
 :::
 
 ## Check and practice
 
 ```quiz
 id: "st16-l01-q1"
-prompt: "Which layout keeps two-occasion paired scores aligned?"
-explain: "One row per participant containing both scores"
-choices: ["One row per participant containing both scores","One score column sorted by score magnitude"]
+prompt: "Which SPSS table layout keeps two-occasion paired scores aligned without mismatched pairs?"
+explain: "Storing one participant per row with both occasions as columns ensures SPSS computes each within-person difference on the same row; sorting a single score column breaks participant pairing."
+choices: ["One row per participant with two columns for the two measurements","One score column sorted by score magnitude"]
 ```
 
-::::exercise
+::::exercise[Counting valid observations with a genuine zero and a missing entry]
 ```quiz
 id: "st16-l01-q2"
-prompt: "Of twenty rows, one score is missing and one is a genuine zero. How many scores are valid?"
-explain: "Only the missing score is excluded."
+prompt: "Of twenty recorded rows, one score is genuinely missing and one is a real zero. What Valid N does SPSS report?"
+explain: "A genuine zero is a valid measurement and stays in the count; only the single missing entry is excluded, leaving $20 - 1 = 19$ valid scores."
 ```
 
 :::hint
-Only the missing score is excluded.
+Ask whether a recorded zero means "no measurement taken" or an actual observed value of zero.
+:::
+:::hint
+Out of $20$ rows, only entries marked as missing are subtracted from `Valid N`.
+:::
+:::solution
+1. Start with $20$ total rows in the table.
+2. Keep the genuine zero because it is a valid numerical observation.
+3. Exclude only the $1$ truly missing record, yielding $20 - 1 = 19$ valid scores.
 :::
 ::::
 
 ## Summary
 
 :::summary
-Reconcile identifiers, design, variable definitions and valid counts with the raw data before analysis.
+- Audit unique IDs, study layout (independent vs. paired), measurement levels, and missing-value rules in **Variable View** before running tests in SPSS.
+- Genuine zeroes count toward `Valid N`; whenever `Valid N` disagrees with your raw table, inspect missing declarations, active filters, and active weights first.
+- Log data provenance, units, quartile convention, and SPSS version alongside every descriptive table so results remain auditable.
 :::
 
 ```cards
-- {"id":"st16-l01-c1","q":"Which layout keeps two-occasion paired scores aligned?","a":"One row per participant containing both scores"}
-- {"id":"st16-l01-c2","q":"Of twenty rows, one score is missing and one is a genuine zero. How many scores are valid?","a":"Only the missing score is excluded."}
-- {"id":"st16-l01-c3","q":"What goes in the analysis record?","a":"Reconcile identifiers, design, variable definitions and valid counts with the raw data before analysis."}
+- id: "st16-l01-c1"
+  q: "Why is computing the mean of a numeric group column (coded 1 and 2) invalid in SPSS?"
+  a: "Because group codes are nominal labels—the numbers 1 and 2 identify categories rather than measurable intervals."
+- id: "st16-l01-c2"
+  q: "In a two-occasion paired SPSS file, each row represents {{one participant}} and the two occasions occupy {{two separate columns}}."
+- id: "st16-l01-c3"
+  q: "Your raw file has 20 rows, but FREQUENCIES reports Valid N = 18. Which three SPSS settings should you inspect immediately?"
+  a: "User-missing declarations (Missing), an active subset filter (Filter On), and an active frequency weight (Weight On)."
 ```
 
 @@@ lesson
@@ -171,53 +306,111 @@ requires: ["paired-independent-tests","assumptions-and-reporting","spss-data-and
 @@@
 @@@ fa
 title: "خواندن خروجی آزمون t در SPSS"
-summary: "ترتیب تفریق، واحد اثر و مدل واریانس را همراه با فاصلهٔ اطمینان و مقدار p گزارش کنید."
-objectives: ["از جدول خروجی، اختلاف، خطای استاندارد، درجهٔ آزادی، مقدار p، فاصلهٔ اطمینان و اندازهٔ اثر را شناسایی کنید."]
+summary: "سطر درست آزمون t مستقل و زوجی را در SPSS تشخیص بده و ترتیب تفریق، واحد اثر، مدل واریانس، فاصلهٔ اطمینان و مقدار p را یکپارچه گزارش کن."
+objectives:
+  - "در جدول Independent Samples Test، سطر واریانس جداگانه (ولچ) را از سطر واریانس مشترک تفکیک کنی و علت ناتوانی آزمون لوین در اثبات برابری را توضیح دهی."
+  - "در جدول Paired Samples Test، اختلاف میانگین، خطای استاندارد، درجهٔ آزادی، مقدار p، فاصلهٔ اطمینان و اندازهٔ اثر استانداردشده را درست بخوانی."
+  - "گزارش کامل آزمون t را همراه با جهت تفریق، واحد اندازه و تشخیص نمودار Q–Q اختلاف‌ها تنظیم کنی."
 @@@
-
 ## پیش‌بینی
 
-:::predict
+در خروجی آزمون $t$ دو گروه مستقل در :en[SPSS]، دو سطر کنار هم چاپ می‌شوند و ستون اول آن‌ها خروجی :en[Levene's Test] است. اگر مقدار $p$ آزمون لوین بزرگ باشد (مثلاً $p = 0.28$)، آیا ثابت شده که واریانس دو جامعه با هم برابرند؟
+
+:::predict[آیا مقدار p بزرگ در آزمون لوین برابری واریانس‌ها را ثابت می‌کند؟]
 ```quiz
 id: "st14-l02-p1"
 type: "tf"
 answer: false
 tags: ["welch-output"]
-prompt: "مقدار p بزرگ در آزمون لوین برابری واریانس‌ها را ثابت می‌کند."
-explain: "ترتیب تفریق، واحد اثر و مدل واریانس را همراه با فاصلهٔ اطمینان و مقدار p گزارش کنید."
+prompt: "مقدار p بزرگ در آزمون لوین ثابت می‌کند که واریانس دو جامعه با یکدیگر برابر هستند."
+explain: "عدم رد فرض صفر در آزمون لوین فقط می‌گوید شواهد کافی علیه برابری واریانس‌ها در این نمونه دیده نشده است، به‌ویژه در نمونه‌های کوچک که توان آزمون پایین است."
 ```
 
 :::reveal
-ترتیب تفریق، واحد اثر و مدل واریانس را همراه با فاصلهٔ اطمینان و مقدار p گزارش کنید.
+نداشتن شواهد کافی برای رد برابری، به‌هیچ‌وجه معادل اثبات برابری نیست. به همین دلیل در تحلیل‌های عملی، بدون توجیه پیشینی محکم برای واریانس مشترک، یک‌راست سراغ **سطر ولچ** (:en[Equal variances not assumed]) می‌رویم و همهٔ اعداد گزارش را از همان یک سطر برمی‌داریم.
 :::
+:::
+
+## شهود و مفهوم
+
+:::intuition[چرا دو سطر آزمون مستقل در SPSS دو خطای استاندارد متفاوت می‌دهند؟]
+فرض کن در دو گروه با حجم‌های نابرابر $n_1 = 5$ و $n_2 = 7$، واریانس گروه اول ثابت و برابر $v = s_1^2 = 2.5$ است اما انحراف معیار گروه دوم ($s_2$) بزرگ می‌شود. سطر واریانس مشترک، میانگین وزن‌دار دو واریانس را روی هر دو گروه پخش می‌کند؛ اما سطر :term[آزمون t ولچ]{id=welch-t} سهم هر گروه را دقیقاً با حجم همان گروه وزن می‌دهد: $\text{SE}_W = \sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}$. وقتی گروه بزرگ‌تر پراکندگی خیلی بیشتری دارد، این دو مدل از هم فاصله می‌گیرند.
+:::
+
+:::stage
+```widget plot
+id: "st16-l02-s1"
+fns:
+  - { f: "sqrt(v/5 + x^2/7)", label: "خطای استاندارد ولچ" }
+  - { f: "sqrt(((4*v + 6*x^2)/10)*(1/5 + 1/7))", label: "خطای استاندارد مشترک" }
+params: { v: [1, 25, 0.5, 2.5] }
+x: [1, 8]
+y: [0, 4]
+points: [[6.48, "sqrt(v/5 + 42/7)", "s2=6.48"]]
+caption: "با لغزاندن اسلایدر واریانس گروه اول ($v = s_1^2$) و نگاه به محور افقی ($s_2$) ببین که در نمونهٔ $s_2 \approx 6.48$ دو سطر ولچ و مشترک دو خطای استاندارد متفاوت ($2.55$ در برابر $3.00$) تولید می‌کنند."
+alt: "دو منحنی صعودی خطای استاندارد ولچ و خطای استاندارد مشترک بر حسب انحراف معیار گروه دوم از ۱ تا ۸ با اسلایدر واریانس گروه اول و نقطهٔ مشخص‌شده در s2=6.48."
+```
 :::
 
 ## تعریف و روش
 
-:::definition
-پیش از اجرا، یک شناسهٔ یکتا برای هر فرد، کد و برچسب گروه‌ها و تعریف دادهٔ گمشده را بررسی کنید. در طرح زوجی، هر سطر یک فرد و دو ستون دو وضعیت‌اند.
+:::definition[نقشهٔ خواندن جدول‌های آزمون t در SPSS]
+پیش از اجرای دستور `T-TEST`، شناسهٔ یکتا، کد و برچسب گروه‌ها و تعریف دادهٔ گمشده را کنترل کن؛ در طرح زوجی، هر سطر یک فرد و دو ستون دو وضعیت هستند.
 
-در جدول آمار گروهی، N شمار معتبر، SD پراکندگی نمرات، و SE Mean برابر $s/\sqrt n$ است. در آزمون مستقل، سطر واریانس مشترک و سطر واریانس جداگانه دو مدل را نشان می‌دهند. بدون دلیل پیشینی قوی برای واریانس مشترک، سطر Welch را بخوانید. آزمون لوین شواهدی دربارهٔ تفاوت پراکندگی می‌دهد و مقدار p بزرگ برابری را ثابت نمی‌کند. برای دادهٔ زوجی، جدول آزمون را روی $D_i=A_i-B_i$ بخوانید. نمودار Q–Q اختلاف‌ها و نقاط پرت را بررسی کنید. مقدار p بزرگ شاپیرو–ویلک، به‌ویژه در نمونهٔ کوچک، نرمالیت را اثبات نمی‌کند.
+- **جدول :en[Group Statistics]:** ستون `N` شمار معتبر، `Std. Deviation` پراکندگی نمرات، و `Std. Error Mean` برابر $s/\sqrt{n}$ است.
+- **جدول :en[Independent Samples Test]:** دو مدل نمایش می‌دهد—سطر واریانس مشترک (:en[Equal variances assumed]) و :term[سطر واریانس جداگانه]{id=welch-output} (:en[Equal variances not assumed]). بدون دلیل پیشینی قوی برای واریانس مشترک، سطر ولچ را همراه با :term[درجه آزادی ولچ]{id=welch-degrees-of-freedom} بخوان.
+- **جدول :en[Paired Samples Test]:** در :term[آزمون t زوجی]{id=paired-t}، کل آزمون یک $t$ تک‌نمونه‌ای روی اختلاف‌های درون‌فردی $D_i = A_i - B_i$ است. نمودار :en[Q–Q] و نقاط دورافتادهٔ همین ستون اختلاف را بررسی کن؛ :term[مقدار p]{id=p-value} بزرگ در آزمون شاپیرو–ویلک، به‌ویژه در نمونهٔ کوچک، نرمال بودن را ثابت نمی‌کند.
 :::
 
-## مثال حل‌شده
+در هر دو جدول آزمون $t$، ستون‌های زیر را دقیقاً از **یک سطر واحد** بردار و گزارش کن:
 
-::::example
-در یک مثال مصنوعی، اختلاف تعداد پاسخ درستِ «بازخورد صوتی منهای سکوت» برای پنج نفر برابر $4,1,3,2,5$ است. خروجی t زوجی را تفسیر کنید.
+| ستون در خروجی :en[SPSS] | معنای آماری | نکتهٔ گزارش‌نویسی |
+|---|---|---|
+| :en[Mean / Mean Difference] | برآورد نقطه‌ای اختلاف میانگین‌ها | جهت تفریق ($A - B$) و واحد اندازه‌گیری را بنویس |
+| :en[Std. Error Mean / Difference] | :term[خطای استاندارد]{id=standard-error} برآورد اختلاف | از همان سطر مدل انتخاب‌شده (مثلاً ولچ) بردار |
+| :en[t] و :en[df] | آمارهٔ آزمون و :term[درجه آزادی]{id=degrees-of-freedom} | در سطر ولچ، `df` معمولاً اعشاری است (مثل $6.969$) |
+| :en[Two-Sided p] / :en[Sig. (2-tailed)] | مقدار $p$ دوطرفه تحت فرض صفر | جهت یک‌طرفه را پس از دیدن داده عوض نکن |
+| :en[95% Confidence Interval] | :term[فاصله اطمینان]{id=confidence-interval} برای اختلاف | شمول یا عدم شمول صفر را در کنار بزرگی عملی بسنج |
+| :en[Effect Sizes] | :term[اندازه اثر]{id=effect-size} (مانند :term[d کوهن]{id=cohens-d}) | قرارداد مخرج (مثلاً $s_D$ در $d_z$) را صریح بنویس |
 
-:::solution
-1. میانگین اختلاف $3$ پاسخ، SD اختلاف $\sqrt{2.5}=1.581$ و خطای استاندارد $0.707$ پاسخ است.
-2. آماره $t=4.243$ با $df=4$ است. مقدار p دوطرفه حدود $0.0132$ و فاصلهٔ ۹۵٪ حدود $[1.04,4.96]$ پاسخ است.
-3. اندازهٔ استانداردشدهٔ زوجی $d_z=3/\sqrt{2.5}\approx1.90$ است. نام مخرج را در گزارش بنویسید. مثبت بودن اختلاف فقط نشان می‌دهد میانگین در وضعیت اول بالاتر است.
+::::depth
+:::level[شهودی]
+دو سطر جدول آزمون مستقلِ :en[SPSS] مانند دو اتاق جدا هستند: هرگز `t` را از سطر بالا و `df` یا فاصلهٔ اطمینان را از سطر پایین برندار. اگر ترتیب تفریق را برعکس کنی (`B - A` به‌جای `A - B`)، علامت اختلاف، علامت `t` و کران‌های فاصلهٔ اطمینان قرینه و جابه‌جا می‌شوند، اما مقدار $p$ دوطرفه هیچ تغییری نمی‌کند.
+:::
+:::level[دقیق]
+انتخاب شرطیِ مدل بر اساس $p > 0.05$ در آزمون لوین، یک فرایند دو‌مرحله‌ایِ وابسته به داده است که سطح خطای نوع اول اسمی را بر هم می‌زند. خواندنِ بی‌قیدوشرطِ سطر ولچ (با $\text{SE}_W = \sqrt{s_1^2/n_1 + s_2^2/n_2}$ و درجهٔ آزادی ولچ–ساترویت) نرخ خطای نوع اول را در ناهمسانی واریانس حفظ می‌کند و حتی هنگام برابری واریانس‌ها افت توان بسیار ناچیزی دارد.
 :::
 ::::
 
-**نمونهٔ مصنوعی دوم برای دو گروه مستقل.** سطر ولچ برای اختلاف الف منهای ب، برآورد $-6.00$، خطای استاندارد $2.550$، آمارهٔ $t=-2.353$، درجهٔ آزادی $6.969$، مقدار $p=0.0510$ دوطرفه و فاصلهٔ ۹۵٪ تقریباً $[-12.03,0.03]$ می‌دهد. فاصلهٔ متناظر صفر را دربر می‌گیرد. در سطح $\alpha=0.05$ فرض برابری رد نمی‌شود و فاصله هنوز با اختلاف‌های مهم سازگار است. مقدار p، فاصله و درجهٔ آزادی را از همان سطر بردارید. [آزمایشگاه نرم‌افزاری](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) داده و دستور بازتولید هر دو مثال را دارد.
+## مثال حل‌شده
+
+::::example[تفسیر خروجی t زوجی برای اختلاف‌های بازخورد صوتی منهای سکوت]
+در یک مثال مصنوعی از فایل `t_output_lab.sps`، پنج شرکت‌کننده در دو وضعیت «بازخورد صوتی» و «سکوت» سنجیده شده‌اند و اختلاف تعداد پاسخ درستِ هر فرد ($D_i = \text{feedback}_i - \text{silent}_i$) برابر $4, 1, 3, 2, 5$ است. خروجی جدول :en[Paired Samples Test] را مرحله‌به‌مرحله تفسیر کن.
+
+:::solution
+1. میانگین اختلاف برابر $\bar{D} = \dfrac{4+1+3+2+5}{5} = 3$ پاسخ درست است. انحراف معیار اختلاف‌ها $s_D = \sqrt{2.5} \approx 1.581$ و خطای استاندارد برابر $\text{SE} = \dfrac{1.581}{\sqrt{5}} \approx 0.707$ پاسخ است.
+2. آمارهٔ آزمون برابر $t = \dfrac{3}{0.707} \approx 4.243$ با درجهٔ آزادی $\text{df} = 5 - 1 = 4$ است. مقدار $p$ دوطرفه حدود $0.0132$ و فاصلهٔ اطمینان ۹۵٪ حدود $[1.04, 4.96]$ پاسخ گزارش می‌شود که صفر را در بر نمی‌گیرد.
+3. اندازهٔ اثر استانداردشدهٔ زوجی برابر $d_z = \dfrac{\bar{D}}{s_D} = \dfrac{3}{\sqrt{2.5}} \approx 1.90$ است. در گزارش، مخرج $s_D$ را صریح بنویس؛ مثبت بودن اختلاف نشان می‌دهد میانگین پاسخ درست در وضعیت بازخورد صوتی بالاتر از سکوت بوده است.
+:::
+::::
+
+**نمونهٔ مصنوعی دوم برای دو گروه مستقل (`t_output_lab.sps`).** برای مقایسهٔ گروه ۱ ($n_1 = 5$) منهای گروه ۲ ($n_2 = 7$)، خروجی دو مثال در یک نگاه چنین است:
+
+| کمیت گزارش‌شده | مثال مستقل (سطر ولچ: گروه ۱ منهای گروه ۲) | مثال زوجی (بازخورد منهای سکوت) |
+|---|---:|---:|
+| شمار معتبر (`N`) | $5$ و $7$ | $5$ جفت |
+| اختلاف میانگین | $-6.000$ | $+3.000$ |
+| خطای استاندارد اختلاف | $2.550$ | $0.707$ |
+| آمارهٔ `t` و `df` | $t = -2.353$، $\text{df} = 6.969$ | $t = 4.243$، $\text{df} = 4$ |
+| مقدار $p$ دوطرفه | $0.0510$ | $0.0132$ |
+| فاصلهٔ اطمینان ۹۵٪ | $[-12.03, 0.03]$ | $[1.04, 4.96]$ |
+
+در مثال مستقل، فاصلهٔ اطمینان ۹۵٪ سطر ولچ ($[-12.03, 0.03]$) صفر را در بر می‌گیرد و در سطح $\alpha = 0.05$ فرض برابری رد نمی‌شود؛ با این حال عرض بازه همچنان با اختلاف‌های عملیِ مهم سازگار است. مقدار $p$، فاصله و `df` را همیشه از همان سطر واحد بردار. [آزمایشگاه نرم‌افزاری](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) داده و دستور `t_output_lab.sps` را برای بازتولید هر دو مثال در اختیار تو می‌گذارد.
 
 ## دام رایج
 
-:::pitfall
-معناداری جدول Paired Samples Correlations مربوط به همبستگی است. پاسخ سؤال اختلاف میانگین، از جدول Paired Samples Test به دست می‌آید. جهت یک‌طرفه را پس از دیدن داده انتخاب نکنید.
+:::pitfall[خلط جدول همبستگی با جدول آزمون زوجی و انتخاب جهت پس از دیدن داده]
+در خروجی آزمون $t$ زوجیِ :en[SPSS]، دقیقاً بالای جدول :en[Paired Samples Test] جدولی با نام :en[Paired Samples Correlations] چاپ می‌شود. مقدار معناداریِ جدول همبستگی فقط همبستگی خطی میان دو وضعیت را می‌سنجد و هیچ پاسخی به پرسش «آیا میانگین دو وضعیت فرق دارد؟» نمی‌دهد. همچنین پس از دیدن علامت اختلاف در داده، آزمون دوطرفه را به یک‌طرفه تغییر نده.
 :::
 
 ## سنجش
@@ -227,128 +420,212 @@ id: "st14-l02-q2"
 type: "mcq"
 answer: 1
 tags: ["welch-output"]
-prompt: "برای بررسی فرض نرمالیت در t زوجی چه داده‌ای را رسم می‌کنید؟"
-explain: "اختلاف‌های درون‌فردی."
-choices: ["فقط نمره‌های وضعیت اول.","اختلاف‌های درون‌فردی."]
+prompt: "برای بررسی فرض نرمال بودن در آزمون t زوجیِ SPSS، نمودار Q–Q را روی کدام ستون رسم می‌کنی؟"
+explain: "آزمون t زوجی یک آزمون تک‌نمونه‌ای روی اختلاف‌های درون‌فردی $D_i = A_i - B_i$ است؛ بنابراین فرض نرمال بودن به توزیع همین اختلاف‌ها مربوط می‌شود، نه نمره‌های خام یک وضعیت به‌تنهایی."
+choices: ["فقط نمره‌های خام وضعیت اول","اختلاف‌های درون‌فردی هر شرکت‌کننده"]
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[تعیین درجهٔ آزادی در خروجی t زوجی]
 ```quiz
 id: "st14-l02-q3"
 type: "numeric"
 answer: 7
 tags: ["welch-output"]
 tol: 0.000001
-prompt: "در آزمون t زوجی با هشت جفت معتبر، درجهٔ آزادی چند است؟"
-explain: "یک میانگین اختلاف برآورد شده است، پس $df=8-1$."
+prompt: "در آزمون t زوجی در SPSS با هشت جفت مشاهدهٔ معتبر، مقدار ستون df در جدول Paired Samples Test چند است؟"
+explain: "آزمون t زوجی روی ۸ عدد اختلافِ درون‌فردی اجرا می‌شود و یک میانگین اختلاف برآورد می‌گردد؛ بنابراین $\\text{df} = 8 - 1 = 7$ است."
 ```
 
 :::hint
-یک میانگین اختلاف برآورد شده است، پس $df=8-1$.
+هر جفت مشاهده پس از تفریق ($D_i = A_i - B_i$) به یک عدد واحد تبدیل می‌شود؛ بنابراین نمونهٔ اختلاف‌ها چند عضو دارد؟
+:::
+:::hint
+در آزمون $t$ تک‌نمونه‌ای روی $n$ اختلاف، یک پارامتر میانگین از داده برآورد می‌شود و یک درجهٔ آزادی کم می‌گردد.
+:::
+:::solution
+1. برای هر یک از $8$ فرد یک اختلاف $D_i = A_i - B_i$ ساخته می‌شود، پس $n = 8$ اختلاف معتبر داریم.
+2. با برآورد میانگین اختلاف $\bar{D}$، درجهٔ آزادی برابر $\text{df} = n - 1 = 8 - 1 = 7$ می‌شود.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-ترتیب تفریق، واحد اثر و مدل واریانس را همراه با فاصلهٔ اطمینان و مقدار p گزارش کنید.
+- در آزمون $t$ مستقلِ :en[SPSS]، آزمون لوین برابری واریانس‌ها را ثابت نمی‌کند؛ بدون دلیل پیشینی قوی، همهٔ اعداد (`t`، `df`، مقدار $p$ و فاصلهٔ اطمینان) را یکپارچه از سطر ولچ بردار.
+- در آزمون $t$ زوجی، معیار قضاوت جدول :en[Paired Samples Test] روی اختلاف‌های $D_i = A_i - B_i$ است و نمودار :en[Q–Q] نیز باید روی همین اختلاف‌ها بررسی شود.
+- هر گزارش کامل آزمون $t$ باید جهت تفریق، واحد اندازه‌گیری، مدل واریانس، برآورد نقطه‌ای، فاصلهٔ اطمینان، مقدار $p$ دوطرفه و قرارداد مخرج اندازهٔ اثر را مشخص کند.
 :::
 
 ```cards
-- {"id":"st14-l02-c1","kind":"why","q":"سطر واریانس جداگانه چیست؟","a":"سطر آزمون مستقل که از خطای معیار و درجهٔ آزادی ولچ استفاده می‌کند."}
-- {"id":"st14-l02-c2","kind":"apply","q":"برای بررسی فرض نرمالیت در t زوجی چه داده‌ای را رسم می‌کنید؟","a":"اختلاف‌های درون‌فردی."}
-- {"id":"st14-l02-c3","kind":"apply","q":"در آزمون t زوجی با هشت جفت معتبر، درجهٔ آزادی چند است؟","a":"یک میانگین اختلاف برآورد شده است، پس $df=8-1$."}
+- id: "st14-l02-c1"
+  kind: "why"
+  q: "چرا در خروجی آزمون مستقل SPSS بهتر است بدون تکیه بر p بزرگ لوین، سطر واریانس جداگانه (ولچ) را بخوانی؟"
+  a: "چون p بزرگ لوین برابری واریانس‌ها را ثابت نمی‌کند و انتخاب شرطی سطر بر اساس لوین نرخ خطای نوع اول را مخدوش می‌کند؛ سطر ولچ خطای استاندارد و درجهٔ آزادی جداگانه را مستقیماً لحاظ می‌کند."
+- id: "st14-l02-c2"
+  kind: "cloze"
+  q: "در آزمون t زوجیِ SPSS، بررسی نمودار Q–Q برای ارزیابی نرمال بودن باید روی ستون {{اختلاف‌های درون‌فردی}} انجام شود، نه نمره‌های خام یک وضعیت."
+- id: "st14-l02-c3"
+  kind: "apply"
+  q: "اگر ترتیب تفریق را در دستور T-TEST از «الف منهای ب» به «ب منهای الف» عوض کنی، چه تغییری در برآورد اختلاف، فاصلهٔ اطمینان و مقدار p دوطرفه رخ می‌دهد؟"
+  a: "برآورد اختلاف و آمارهٔ t قرینه می‌شوند، دو کران فاصلهٔ اطمینان قرینه و جابه‌جا می‌شوند، و مقدار p دوطرفه ثابت می‌ماند."
 ```
 
 @@@ en
 title: "Reading t-test output in SPSS"
-summary: "Report subtraction order, effect units and variance model along with the interval and p-value."
-objectives: ["Identify the estimate, standard error, degrees of freedom, p-value, interval and effect size."]
+summary: "Select the right independent or paired t-test row in SPSS and report subtraction order, units, variance model, confidence interval, and p-value consistently."
+objectives:
+  - "Distinguish the separate-variance (Welch) row from the pooled row in Independent Samples Test and explain why Levene's test cannot prove equal variances."
+  - "Read mean difference, standard error, degrees of freedom, two-sided p-value, confidence interval, and standardized effect size in Paired Samples Test."
+  - "Write a complete t-test report stating subtraction direction, units, and diagnostic checks on the Q–Q plot of differences."
 @@@
-
 ## Predict
 
-:::predict
+In SPSS's independent-samples $t$-test table, two rows sit stacked together right next to Levene's Test. If Levene's $p$-value is large (say $p = 0.28$), does that prove the two population variances are equal?
+
+:::predict[Does a large Levene p-value prove equal variances?]
 ```quiz
 id: "st14-l02-p1"
-prompt: "A large Levene p-value proves equal variances."
-explain: "Report subtraction order, effect units and variance model along with the interval and p-value."
+prompt: "A large p-value in Levene's test proves that the two population variances are equal."
+explain: "Failing to reject the null in Levene's test only shows the sample lacked enough evidence against equal variances, especially when small sample sizes limit statistical power."
 ```
 
 :::reveal
-Report subtraction order, effect units and variance model along with the interval and p-value.
+Absence of evidence against equal variances is never proof of equality. That is why standard practice reads the **Welch row** (`Equal variances not assumed`) directly unless there is strong prior justification for pooling, and takes every reported statistic from that same row.
 :::
+:::
+
+## Intuition and exploration
+
+:::intuition[Why do SPSS's two independent t-test rows report different standard errors?]
+Suppose two groups have unequal sizes $n_1 = 5$ and $n_2 = 7$. Hold group 1's variance at $v = s_1^2 = 2.5$ while group 2's standard deviation ($s_2$) increases. The pooled row averages the two variances and applies that average to both sample sizes; the :term[Welch t test]{id=welch-t} weights each variance strictly by its own sample size: $\text{SE}_W = \sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}$. When the larger group has much wider spread, the two rows separate sharply.
+:::
+
+:::stage
+```widget plot
+id: "st16-l02-s1"
+fns:
+  - { label: "Welch SE" }
+  - { label: "Pooled SE" }
+caption: "Adjust slider $v = s_1^2$ and read along $s_2$ on the horizontal axis: at our dataset's $s_2 \approx 6.48$, Welch SE ($2.55$) and pooled SE ($3.00$) diverge noticeably."
+alt: "Two rising curves comparing Welch SE and pooled SE against group-2 standard deviation s2 from 1 to 8, with a slider for group-1 variance v and a marked point at s2=6.48."
+```
 :::
 
 ## Definition and method
 
-:::definition
-Before analysis, check unique participant IDs, group coding and labels, and missing-value definitions. In the paired layout one row is one participant and two columns hold the conditions.
+:::definition[A map for reading SPSS t-test tables]
+Before running `T-TEST`, verify unique participant IDs, group codes and labels, and missing-value declarations. In a paired file, each row is one participant and two columns hold the two conditions.
 
-In Group Statistics, N is the valid count, SD is score spread and SE Mean is $s/\sqrt n$. The independent test displays pooled and separate variance results. With no strong prior justification for pooling, read the Welch row. Levene's test gives evidence about dispersion differences, and a large p-value does not establish equality. For paired data read the test table for $D_i=A_i-B_i$. Inspect a Q–Q plot and outliers of the differences. A large Shapiro–Wilk p-value, especially in a small sample, does not establish normality.
+- **`Group Statistics` table:** `N` gives the valid count, `Std. Deviation` gives score spread, and `Std. Error Mean` equals $s/\sqrt{n}$.
+- **`Independent Samples Test` table:** Displays pooled (`Equal variances assumed`) and :term[separate-variance output]{id=welch-output} (`Equal variances not assumed`). Without strong prior grounds for pooling, read the Welch row together with its :term[Welch degrees of freedom]{id=welch-degrees-of-freedom}.
+- **`Paired Samples Test` table:** A :term[paired t test]{id=paired-t} is a one-sample $t$-test on within-person differences $D_i = A_i - B_i$. Inspect a Q–Q plot and outliers of the differences; a large Shapiro–Wilk :term[p-value]{id=p-value}, especially in a small sample, does not prove normality.
 :::
 
-## Worked example
+Take every statistic below from **the same single row** of your SPSS output table:
 
-::::example
-In a synthetic example, five participants have correct-response differences of $4,1,3,2,5$ for audio feedback minus silence. Interpret the paired output.
+| SPSS column header | Statistical meaning | Reporting rule |
+|---|---|---|
+| `Mean` / `Mean Difference` | Point estimate of the mean difference | Always state subtraction order ($A - B$) and units |
+| `Std. Error Mean` / `Difference` | :term[Standard error]{id=standard-error} of the estimate | Read from the chosen variance row (e.g., Welch) |
+| `t` and `df` | Test statistic and :term[degrees of freedom]{id=degrees-of-freedom} | On the Welch row, `df` is usually fractional (e.g., $6.969$) |
+| `Two-Sided p` / `Sig. (2-tailed)` | Two-sided $p$-value under the null | Never switch to one-sided after inspecting the data |
+| `95% Confidence Interval` | :term[Confidence interval]{id=confidence-interval} for the difference | Check whether zero is inside and assess practical magnitude |
+| `Effect Sizes` | Standardized :term[effect size]{id=effect-size} (e.g., :term[Cohen's d]{id=cohens-d}) | Explicitly name the denominator (such as $s_D$ for $d_z$) |
 
-:::solution
-1. Mean difference is $3$ responses, difference SD is $\sqrt{2.5}=1.581$ and SE is $0.707$ responses.
-2. The test gives $t=4.243$ with $df=4$, two-sided $p\approx0.0132$ and a 95% interval of about $[1.04,4.96]$ responses.
-3. The paired standardized effect is $d_z=3/\sqrt{2.5}\approx1.90$. Name the denominator in the report. The positive estimate means the first condition had a higher mean.
+::::depth
+:::level[Intuitive]
+Treat the two rows of SPSS's independent-samples table as separate rooms: never pull `t` from the pooled row and `df` or the confidence interval from the Welch row. Reversing the subtraction (`B - A` instead of `A - B`) flips the sign of the estimate and `t`, swaps and negates the interval bounds, and leaves the two-sided $p$-value untouched.
+:::
+:::level[Rigorous]
+Picking pooled vs. Welch output conditional on Levene's $p > 0.05$ creates a data-dependent two-stage test that distorts Type I error control. Reading the Welch row unconditionally (using $\text{SE}_W = \sqrt{s_1^2/n_1 + s_2^2/n_2}$ and Welch–Satterthwaite $\text{df}$) protects Type I error under unequal variances with minimal power loss when variances happen to match.
 :::
 ::::
 
-**Independent samples, second synthetic example.** The Welch row gives A minus B as $-6.00$, $SE=2.550$, $t=-2.353$, $df=6.969$, two-sided $p=0.0510$, and 95% CI approximately $[-12.03,0.03]$. The matched interval includes zero. At $\alpha=0.05$, fail to reject equality. The estimate and interval still allow consequential differences. Each p-value, interval and $df$ must come from the same row. The [software lab](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) provides both datasets and reproducible syntax.
+## Worked example
+
+::::example[Interpreting paired t-test output for audio feedback minus silence]
+In a synthetic example from `t_output_lab.sps`, five participants are measured under audio feedback and silence, giving within-person correct-response differences ($D_i = \text{feedback}_i - \text{silent}_i$) of $4, 1, 3, 2, 5$. Interpret the `Paired Samples Test` table step by step.
+
+:::solution
+1. The mean difference is $\bar{D} = \dfrac{4+1+3+2+5}{5} = 3$ correct responses, the difference SD is $s_D = \sqrt{2.5} \approx 1.581$, and the standard error is $\text{SE} = \dfrac{1.581}{\sqrt{5}} \approx 0.707$ responses.
+2. The test statistic is $t = \dfrac{3}{0.707} \approx 4.243$ with $\text{df} = 5 - 1 = 4$, two-sided $p \approx 0.0132$, and a $95\%$ confidence interval of roughly $[1.04, 4.96]$ responses, which excludes zero.
+3. The paired standardized effect is $d_z = \dfrac{\bar{D}}{s_D} = \dfrac{3}{\sqrt{2.5}} \approx 1.90$. Name the denominator ($s_D$) in your report; the positive estimate shows the audio-feedback condition had the higher mean.
+:::
+::::
+
+**Second synthetic example: independent samples (`t_output_lab.sps`).** Comparing Group 1 ($n_1 = 5$) minus Group 2 ($n_2 = 7$), here are both outputs side by side:
+
+| Reported quantity | Independent (Welch row: Group 1 minus Group 2) | Paired (feedback minus silence) |
+|---|---:|---:|
+| Valid count (`N`) | $5$ and $7$ | $5$ pairs |
+| Mean difference | $-6.000$ | $+3.000$ |
+| SE of difference | $2.550$ | $0.707$ |
+| `t` and `df` | $t = -2.353$, $\text{df} = 6.969$ | $t = 4.243$, $\text{df} = 4$ |
+| Two-sided $p$ | $0.0510$ | $0.0132$ |
+| 95% CI | $[-12.03, 0.03]$ | $[1.04, 4.96]$ |
+
+In the independent example, the matched Welch $95\%$ interval ($[-12.03, 0.03]$) includes zero, so at $\alpha = 0.05$ we fail to reject equality—yet the interval still accommodates substantial negative differences. Keep `p`, `df`, and the CI aligned to the same row. The [software lab](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) provides both datasets and `t_output_lab.sps` to reproduce every number.
 
 ## Pitfall
 
-:::pitfall
-Significance in Paired Samples Correlations concerns association. Use Paired Samples Test for the mean difference. Do not select a one-sided direction after seeing the data.
+:::pitfall[Confusing Paired Samples Correlations with Paired Samples Test, or switching to one-sided p after peeking]
+SPSS prints `Paired Samples Correlations` right above `Paired Samples Test`. The `Sig.` value in the correlation table tests linear association between the two conditions—not whether their means differ. Also never halve a two-sided $p$-value into a one-sided test after seeing the direction of the sample difference.
 :::
 
 ## Check
 
 ```quiz
 id: "st14-l02-q2"
-prompt: "What do you plot to assess the paired t normality assumption?"
-explain: "Within-person differences."
-choices: ["Only the first condition's scores.","Within-person differences."]
+prompt: "Which variable should you plot on a Q–Q plot to check normality for a paired t test in SPSS?"
+explain: "A paired t test runs as a one-sample t test on the within-person differences $D_i = A_i - B_i$, so normality concerns the difference column rather than one condition's raw scores alone."
+choices: ["Only the first condition's raw scores","Each participant's within-person difference"]
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Finding degrees of freedom in paired t-test output]
 ```quiz
 id: "st14-l02-q3"
-prompt: "What are the degrees of freedom for a paired t test with eight valid pairs?"
-explain: "One mean difference is fitted, so $df=8-1$."
+prompt: "In an SPSS paired t test with eight valid pairs, what df appears in Paired Samples Test?"
+explain: "The paired test analyzes eight within-person differences and estimates one mean difference, so $\\text{df} = 8 - 1 = 7$."
 ```
 
 :::hint
-One mean difference is fitted, so $df=8-1$.
+Subtracting the two conditions ($D_i = A_i - B_i$) turns each pair into one number—how many difference values do you have?
+:::
+:::hint
+A one-sample $t$-test on $n$ differences estimates one sample mean, costing one degree of freedom.
+:::
+:::solution
+1. Forming $D_i = A_i - B_i$ for each of the $8$ participants gives $n = 8$ valid differences.
+2. Estimating $\bar{D}$ leaves $\text{df} = n - 1 = 8 - 1 = 7$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-Report subtraction order, effect units and variance model along with the interval and p-value.
+- In SPSS independent $t$-tests, Levene's test cannot prove equal variances; without strong prior justification for pooling, take `t`, `df`, `p`, and the CI together from the Welch row.
+- In paired $t$-tests, read the mean-difference inference from `Paired Samples Test` on $D_i = A_i - B_i$ and inspect the Q–Q plot of those same differences.
+- A complete $t$-test report states subtraction order, measurement units, variance model, point estimate, confidence interval, two-sided $p$-value, and effect-size denominator.
 :::
 
 ```cards
-- {"id":"st14-l02-c1","q":"What is separate-variance output?","a":"The independent t-test row using Welch standard error and degrees of freedom."}
-- {"id":"st14-l02-c2","q":"What do you plot to assess the paired t normality assumption?","a":"Within-person differences."}
-- {"id":"st14-l02-c3","q":"What are the degrees of freedom for a paired t test with eight valid pairs?","a":"One mean difference is fitted, so $df=8-1$."}
+- id: "st14-l02-c1"
+  q: "Why should you read the Welch (separate-variance) row directly instead of relying on a large Levene p-value?"
+  a: "A large Levene p-value does not prove equal variances, and choosing rows conditionally distorts Type I error; the Welch row directly uses separate variances and Welch–Satterthwaite df."
+- id: "st14-l02-c2"
+  q: "To check normality for a paired t test in SPSS, inspect the Q–Q plot of the {{within-person differences}} rather than one condition's raw scores."
+- id: "st14-l02-c3"
+  q: "If you reverse the subtraction order in T-TEST from A minus B to B minus A, what changes in the estimate, CI, and two-sided p-value?"
+  a: "The mean difference and t flip sign, the CI endpoints swap and negate, and the two-sided p-value stays unchanged."
 ```
 
 @@@ lesson
 slug: "spss-crosstabs-anova-and-regression"
 chapter: "ch16"
-kind: "lab"
 minutes: 25
 source_ref: "IBM SPSS CROSSTABS, ONEWAY and REGRESSION"
 concepts: ["anova","ordinary-least-squares","test-set"]
@@ -356,34 +633,145 @@ requires: ["chi-square-independence","one-way-anova","simple-linear-regression",
 @@@
 @@@ fa
 title: "جدول توافقی، ANOVA و رگرسیون در SPSS"
-summary: "جدول درست را بر اساس مدل و تنظیمات انتخاب کنید و عددها را با تفسیر روش گزارش کنید."
-objectives: ["نتیجهٔ مثال را بازتولید کنید و تنظیمات نرم‌افزار را توضیح دهید."]
+summary: "جدول درست را از میان خروجی‌های CROSSTABS، ONEWAY و REGRESSION انتخاب کن، وزن‌دهی را کنترل کن و همهٔ اعداد را با کد پایتون استاندارد راستی‌آزمایی کن."
+objectives:
+  - "جدول توافقی وزن‌دار را با CROSSTABS اجرا کنی، سطر Pearson Chi-Square را از Continuity Correction جدا کنی و پس از اجرا WEIGHT OFF بزنی."
+  - "جدول ANOVA یک‌طرفه و ضرایب رگرسیون خطی ساده را بخوانی و خطای مدل ثابت‌شده را روی مجموعهٔ آزمون بسنجی."
+  - "خروجی هر سه تحلیل SPSS را با اسکریپت استاندارد پایتون راستی‌آزمایی و گردش‌کار فصل ۱۶ را جمع‌بندی کنی."
 @@@
+## شهود و مقایسهٔ خروجی‌ها
 
-## روش
-
-:::definition
-برای جدول شمارش تجمیع‌شده، ابتدا روشن کنید که ستون count وزن فراوانی است. پس از CROSSTABS با آن وزن، وزن‌دهی را خاموش کنید. برای ANOVA یک‌طرفه، پاسخ کمی را از عامل گروه جدا کنید. در رگرسیون، جدول Coefficients جهت و بزرگی شیب را می‌دهد و Model Summary برازش در دادهٔ آموزش را خلاصه می‌کند.
+:::intuition[سه پرسش متفاوت، سه دستور SPSS و یک اصل مشترک]
+در این درس پایانی، سه دستور پرکاربرد :en[SPSS] را کنار هم می‌بینی: :en[CROSSTABS] برای شمارش‌های یک :term[جدول توافقی]{id=contingency-table}، :en[ONEWAY] برای مقایسهٔ میانگین چند گروه در :term[تحلیل واریانس]{id=anova}، و :en[REGRESSION] برای برازش خط :term[کمترین مربعات معمولی]{id=ordinary-least-squares}. در هر سه دستور، :en[SPSS] چند جدول و چند ردیف هم‌زمان چاپ می‌کند؛ مهارت اصلی این است که دقیقاً همان ردیفی را بخوانی که با مدل و پرسش تو هم‌خوان است و ارزیابی پیش‌بینی را روی :term[مجموعه آزمون]{id=test-set} جدا انجام دهی.
 :::
 
-[راهنمای آزمایشگاه SPSS](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کنید و برای این تمرین سراغ فایل `core_lab.sps` بروید.
+:::stage
+```chart
+id: "st16-l03-s1"
+kind: "bar"
+x: ["MAE", "RMSE"]
+series:
+  - { name: "رگرسیون OLS", values: [1.0, 1.0] }
+  - { name: "مدل مبنا (میانگین آموزش)", values: [1.67, 1.91] }
+y: { min: 0, max: 2.2, unit: "" }
+caption: "مقایسهٔ خطای پیش‌بینی روی ۳ مشاهدهٔ مجموعهٔ آزمون در core_lab.sps: خط ثابت‌شدهٔ OLS در هر دو معیار MAE و RMSE خطای کمتری از مدل مبنای میانگین آموزش دارد."
+alt: "نمودار میله‌ای مقایسه‌ای برای دو معیار MAE و RMSE روی مجموعه آزمون، با مقدار ۱٫۰ برای رگرسیون OLS در برابر ۱٫۶۷ و ۱٫۹۱ برای مدل مبنای میانگین آموزش."
+```
+:::
 
-## اجرای مثال
+## تعریف و روش
 
-::::example
-سه بخش جدول توافقی، ANOVA و رگرسیون را در core_lab.sps اجرا کنید و هر جدول را به سؤال متناظر وصل کنید.
+:::definition[تنظیمات کلیدی CROSSTABS، ONEWAY و REGRESSION]
+- **جدول توافقی وزن‌دار (:en[CROSSTABS]):** وقتی داده به‌صورت جدول شمارشِ تجمیع‌شده با ستون `count` وارد می‌شود، پیش از اجرا دستور `WEIGHT BY count` را فعال کن تا :en[SPSS] هر سطر را به‌اندازهٔ فراوانی آن بشمارد، و بلافاصله پس از پایان جدول با `WEIGHT OFF` وزن‌دهی را خاموش کن.
+- **تحلیل واریانس یک‌طرفه (:en[ONEWAY]):** متغیر پاسخ کمی (`y`) را از عامل دسته‌ای گروه (`grp`) جدا کن. جدول :en[ANOVA] نسبت میانگین مربعات بین‌گروهی به درون‌گروهی یعنی :term[آماره F]{id=f-statistic} را گزارش می‌کند؛ برای شناسایی جفت گروه‌های متفاوت، مقایسهٔ تکمیلی با کنترل :term[خطای خانواده آزمون‌ها]{id=familywise-error} لازم است.
+- **رگرسیون خطی (:en[REGRESSION]):** جدول :en[Coefficients] مقدار :term[عرض از مبدأ رگرسیون]{id=regression-intercept} ($b_0$) و :term[شیب رگرسیون]{id=regression-slope} ($b_1$) را می‌دهد و :en[Model Summary] میزان :term[ضریب تعیین]{id=r-squared} ($R^2$) روی دادهٔ آموزش را خلاصه می‌کند. برای سنجش توان پیش‌بینی، ضرایب آموزش را ثابت نگه دار و :term[باقیمانده]{id=residual}‌ها را روی مجموعهٔ آزمون جدا محاسبه کن.
+:::
 
-:::solution
-1. در جدول حسگر و خطا، جمع کل ۱۰۰ و تعداد مورد انتظار خطا در سطر اول ۲۰ است. سطر Pearson Chi-Square مقدار $50/3$ دارد.
-2. برای دادهٔ سه‌گروهی، جدول ANOVA مقدار $F(2,6)=12$ و $p=.008$ می‌دهد. برای پیدا کردن جفت متفاوت، مقایسهٔ تکمیلی را با روش کنترل چندگانگی گزارش کنید.
-3. از جدول ضرایب، مدل $\hat y=1+2x$ را بخوانید. برای $x=4$ پیش‌بینی ۹ است. خطای دادهٔ ارزیابی، از پیش‌بینی ثابت و مقدار واقعی همان سطر به دست می‌آید.
+برای انتخاب دقیق سطر و جدول درست در هر سه دستور، از این راهنمای خوانش استفاده کن:
+
+| دستور :en[SPSS] | جدول و سطر درست برای خواندن | چه چیزی گزارش می‌کند؟ | خطای رایج در خوانش |
+|---|---|---|---|
+| :en[CROSSTABS] | :en[Chi-Square Tests] ← سطر `Pearson Chi-Square` | :term[آماره کای‌دو پیرسون]{id=chi-square-statistic} بدون اصلاح پیوستگی | خواندن `Continuity Correction` یا خاموش نکردن `WEIGHT` |
+| :en[ONEWAY] | جدول :en[ANOVA] ← سطرهای `Between / Within` | مجموع مربعات، `df`، آمارهٔ $F$ و مقدار $p$ کلی | نتیجه‌گیری دربارهٔ یک جفت خاص بدون آزمون تکمیلی |
+| :en[REGRESSION] | :en[Coefficients] (`Unstandardized B`) و :en[Model Summary] | معادلهٔ خط برازش‌شده $\hat{y} = b_0 + b_1 x$ و $R^2$ آموزش | یکی گرفتن $R^2$ آموزش با خطای پیش‌بینی روی دادهٔ تازه |
+
+::::depth
+:::level[شهودی]
+فراموش کردن `WEIGHT OFF` در :en[SPSS] شبیه روشن گذاشتن دکمهٔ :en[Caps Lock] است: تا وقتی آن را خاموش نکنی، همهٔ دستورهای بعدی روی فایل فعال با همان وزنِ قبلی اجرا می‌شوند و نتیجه‌های نادرست اما بی‌هشدار تحویل می‌دهند.
+:::
+:::level[دقیق]
+در جدول $2 \times 2$، سطر `Continuity Correction` اصلاح ییتس ($-0.5$ پیش از به توان دو رساندن) را اعمال می‌کند و مقدار $\chi^2$ را کوچک‌تر و آزمون را محافظه‌کارانه‌تر می‌سازد. سطر `Pearson Chi-Square` با فرمول $\chi^2 = \sum (O - E)^2 / E$ دقیقاً با خروجی بدون اصلاح :en[R] و پایتون هم‌تراز است. همچنین نمایش `.000` در :en[SPSS] هرگز به معنای $p = 0$ نیست و باید به‌صورت $p < 0.001$ گزارش شود.
 :::
 ::::
 
+[راهنمای آزمایشگاه SPSS](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کن و سه بخش پایانی فایل `core_lab.sps` را در یک نشست تازه اجرا کن.
+
+## مثال حل‌شده و راستی‌آزمایی با پایتون
+
+::::example[اجرای سه بخش core_lab.sps و تطبیق هر جدول با سؤال متناظر]
+سه بخش جدول توافقی، ANOVA و رگرسیون (آموزش و آزمون) را در `core_lab.sps` اجرا کن و هر عدد خروجی را به پرسش آماری متناظرش وصل کن.
+
+:::solution
+1. **جدول توافقی (`CROSSTABS`):** در جدول $2 \times 2$ حسگر و خطا با شمارش‌های $(30, 10)$ و $(20, 40)$، جمع کل $100$ و :term[فراوانی مورد انتظار]{id=expected-frequency} خطا در سطر اول برابر $\dfrac{40 \times 50}{100} = 20$ است. سطر `Pearson Chi-Square` دقیقاً مقدار $\chi^2 = \dfrac{50}{3} \approx 16.6667$ با $\text{df} = 1$ می‌دهد.
+2. **تحلیل واریانس (`ONEWAY`):** برای سه گروه $\{2, 3, 4\}$، $\{4, 5, 6\}$ و $\{6, 7, 8\}$، مجموع مربعات بین‌گروهی $24$ و درون‌گروهی $6$ است؛ جدول :en[ANOVA] مقدار $F(2, 6) = 12$ و $p = 0.008$ چاپ می‌کند. برای یافتن جفت متفاوت، مقایسهٔ تکمیلی با کنترل چندگانگی گزارش کن.
+3. **رگرسیون آموزش (`REGRESSION`):** از جدول `Coefficients` روی پنج سطر آموزش $(1, 4), (2, 4), (3, 7), (4, 8), (5, 12)$، معادلهٔ $\hat{y} = 1 + 2x$ و از `Model Summary` مقدار $R^2 = \dfrac{10}{11} \approx 0.9091$ به‌دست می‌آید. برای $x = 4$ پیش‌بینی برابر $\hat{y} = 1 + 2(4) = 9$ است.
+4. **ارزیابی روی مجموعهٔ آزمون:** با ثابت نگه داشتن ضرایب $b_0 = 1$ و $b_1 = 2$ روی سه سطر آزمون $(2, 6), (4, 8), (5, 10)$، باقیمانده‌ها $+1, -1, -1$ هستند؛ پس :term[میانگین خطای مطلق]{id=mae} برابر $1.00$ و :term[ریشه میانگین مربع خطا]{id=rmse} برابر $1.00$ است، در حالی که مدل مبنای میانگین آموزش ($\bar{y}_{\text{train}} = 7$) به $\text{MAE} = 5/3 \approx 1.6667$ و $\text{RMSE} = \sqrt{11/3} \approx 1.9149$ می‌رسد.
+:::
+::::
+
+برای اطمینان از اینکه همهٔ اعداد گزارش‌شده در فصل ۱۶ (:en[SPSS] در فایل‌های `core_lab.sps` و `t_output_lab.sps`) با محاسبهٔ مستقل دقیقاً یکسان‌اند، این اسکریپت استاندارد پایتون را اجرا کن:
+
+```pylab
+id: "st16-l03-py1"
+title: "راستی‌آزمایی همهٔ اعداد آزمایشگاه SPSS فصل ۱۶ با پایتون استاندارد"
+caption: "بازتولید آمار توصیفی ۲۰ مشاهده، آزمون t ولچ و زوجی، کای‌دوی پیرسون، ANOVA یک‌طرفه، OLS آموزش و خطای مجموعهٔ آزمون بدون نیاز به کتابخانهٔ خارجی."
+timeout: 5
+code: |
+  from math import sqrt
+  from statistics import mean, median, variance
+
+  # 1. Twenty synthetic observations (core_lab.sps)
+  scores = [8, 9, 10, 10, 11, 11, 12, 12, 12, 13,
+            13, 14, 14, 15, 15, 16, 16, 17, 18, 24]
+  print(f"Descriptives: n={len(scores)}, mean={mean(scores):.2f}, median={median(scores):.2f}, s2={variance(scores):.4f}")
+
+  # 2. Welch independent and paired t-tests (t_output_lab.sps)
+  g1 = [10, 11, 12, 13, 14]
+  g2 = [9, 12, 15, 18, 21, 24, 27]
+  v1, v2 = variance(g1) / len(g1), variance(g2) / len(g2)
+  se_w = sqrt(v1 + v2)
+  t_w = (mean(g1) - mean(g2)) / se_w
+  df_w = (v1 + v2) ** 2 / (v1 ** 2 / (len(g1) - 1) + v2 ** 2 / (len(g2) - 1))
+  print(f"Welch t: diff={mean(g1) - mean(g2):.2f}, se={se_w:.3f}, t={t_w:.3f}, df={df_w:.3f}")
+
+  diff = [a - b for a, b in zip([14, 13, 14, 11, 18], [10, 12, 11, 9, 13])]
+  se_p = sqrt(variance(diff) / len(diff))
+  print(f"Paired t: mean_d={mean(diff):.2f}, se={se_p:.3f}, t={mean(diff) / se_p:.3f}, df={len(diff) - 1}")
+
+  # 3. Pearson chi-square, one-way ANOVA, OLS, and held-out errors (core_lab.sps)
+  obs = [[30, 10], [20, 40]]
+  tot = sum(sum(r) for r in obs)
+  row_s = [sum(r) for r in obs]
+  col_s = [obs[0][j] + obs[1][j] for j in range(2)]
+  exp = [[row_s[i] * col_s[j] / tot for j in range(2)] for i in range(2)]
+  chi2 = sum((obs[i][j] - exp[i][j]) ** 2 / exp[i][j] for i in range(2) for j in range(2))
+  print(f"Crosstabs: E11={exp[0][0]:.1f}, Pearson_chi2={chi2:.4f}, df=1")
+
+  groups = [[2, 3, 4], [4, 5, 6], [6, 7, 8]]
+  grand = mean(v for g in groups for v in g)
+  ssb = sum(len(g) * (mean(g) - grand) ** 2 for g in groups)
+  ssw = sum((v - mean(g)) ** 2 for g in groups for v in g)
+  f_stat = (ssb / (len(groups) - 1)) / (ssw / (sum(len(g) for g in groups) - len(groups)))
+  print(f"ANOVA: SSB={ssb:.1f}, SSW={ssw:.1f}, F(2,6)={f_stat:.4f}")
+
+  x_tr, y_tr = [1, 2, 3, 4, 5], [4, 4, 7, 8, 12]
+  mx, my = mean(x_tr), mean(y_tr)
+  b1 = sum((x - mx) * (y - my) for x, y in zip(x_tr, y_tr)) / sum((x - mx) ** 2 for x in x_tr)
+  b0 = my - b1 * mx
+  sse = sum((y - (b0 + b1 * x)) ** 2 for x, y in zip(x_tr, y_tr))
+  r2 = 1 - sse / sum((y - my) ** 2 for y in y_tr)
+  print(f"OLS train: b0={b0:.2f}, b1={b1:.2f}, R2={r2:.4f}")
+
+  test = [(2, 6), (4, 8), (5, 10)]
+  err = [y - (b0 + b1 * x) for x, y in test]
+  base = [y - my for _, y in test]
+  print(f"Test set: OLS_MAE={mean(abs(e) for e in err):.4f}, OLS_RMSE={sqrt(mean(e * e for e in err)):.4f}")
+  print(f"Baseline: Base_MAE={mean(abs(e) for e in base):.4f}, Base_RMSE={sqrt(mean(e * e for e in base)):.4f}")
+output: |
+  Descriptives: n=20, mean=13.50, median=13.00, s2=13.4211
+  Welch t: diff=-6.00, se=2.550, t=-2.353, df=6.969
+  Paired t: mean_d=3.00, se=0.707, t=4.243, df=4
+  Crosstabs: E11=20.0, Pearson_chi2=16.6667, df=1
+  ANOVA: SSB=24.0, SSW=6.0, F(2,6)=12.0000
+  OLS train: b0=1.00, b1=2.00, R2=0.9091
+  Test set: OLS_MAE=1.0000, OLS_RMSE=1.0000
+  Baseline: Base_MAE=1.6667, Base_RMSE=1.9149
+```
+
 ## دام رایج
 
-:::pitfall
-سطر Continuity Correction همان کای‌دوی پیرسون نیست. در مقایسهٔ نرم‌افزارها مطمئن شوید اصلاح، وزن‌دهی و نمونهٔ تحلیل یکسان‌اند.
+:::pitfall[اشتباه گرفتن Continuity Correction با پیرسون، و فراموش کردن WEIGHT OFF]
+سطر :en[Continuity Correction] همان آمارهٔ کای‌دوی پیرسون نیست؛ مقایسهٔ آن با خروجی بدون اصلاح :en[R] یا پایتون اختلاف مصنوعی ایجاد می‌کند. هنگام تطبیق نرم‌افزارها، همسان بودن اصلاح پیوستگی، خاموش کردن وزن‌دهی پس از :en[CROSSTABS] و یکسان بودن نمونهٔ تحلیل را بررسی کن. همچنین مقدار `.000` در :en[SPSS] را هرگز به‌عنوان $p = 0$ ننویس.
 :::
 
 ## سنجش و تمرین
@@ -393,100 +781,211 @@ id: "st16-l03-q1"
 type: "mcq"
 answer: 0
 tags: ["anova","ordinary-least-squares","test-set"]
-prompt: "برای مقایسه با خروجی کای‌دوی بدون اصلاح R و Python کدام سطر را می‌خوانید؟"
-explain: "Pearson Chi-Square"
+prompt: "برای تطبیق جدول ۲×۲ در SPSS با خروجی کای‌دوی بدون اصلاح در R و Python، کدام سطر را می‌خوانی؟"
+explain: "سطر Pearson Chi-Square آمارهٔ بدون اصلاح را حساب می‌کند و با تنظیمات بدون اصلاح R و Python یکسان است؛ Continuity Correction اصلاح ییتس را اعمال می‌کند."
 choices: ["Pearson Chi-Square","Continuity Correction"]
 ```
 
-::::exercise
+::::exercise[محاسبهٔ پیش‌بینی از جدول ضرایب رگرسیون SPSS]
 ```quiz
 id: "st16-l03-q2"
 type: "numeric"
 answer: 11
 tags: ["anova","ordinary-least-squares","test-set"]
 tol: 0.000001
-prompt: "در مدل $\\hat y=1+2x$، پیش‌بینی در $x=5$ چیست؟"
-explain: "پنج را در شیب ضرب کنید و عرض از مبدأ را اضافه کنید."
+prompt: "اگر جدول Coefficients در SPSS مدل برازش‌شدهٔ $\\hat y=1+2x$ را بدهد، پیش‌بینی مدل در $x=5$ چه عددی است؟"
+explain: "با جایگذاری $x=5$ در معادلهٔ برازش‌شده، $\\hat y = 1 + 2(5) = 11$ به‌دست می‌آید."
 ```
 
 :::hint
-پنج را در شیب ضرب کنید و عرض از مبدأ را اضافه کنید.
+از جدول `Coefficients`، عرض از مبدأ $b_0 = 1$ و شیب $b_1 = 2$ را بخوان.
+:::
+:::hint
+مقدار $x = 5$ را در شیب ضرب کن و سپس با عرض از مبدأ جمع بزن.
+:::
+:::solution
+1. در معادلهٔ $\hat{y} = 1 + 2x$ مقدار $x = 5$ را قرار می‌دهیم.
+2. حاصل برابر $1 + 2 \times 5 = 1 + 10 = 11$ است.
 :::
 ::::
 
 ## جمع‌بندی
 
+```conceptmap
+nodes:
+  - { id: layout, label: "چیدمان داده و Variable View" }
+  - { id: desc, label: "آمار توصیفی و ممیزی Valid N" }
+  - { id: ttest, label: "آزمون t ولچ و زوجی" }
+  - { id: xtab, label: "جدول توافقی وزن‌دار و کای‌دوی پیرسون" }
+  - { id: anova, label: "ANOVA یک‌طرفه و کنترل چندگانگی" }
+  - { id: ols, label: "ضرایب OLS و ارزیابی مجموعهٔ آزمون" }
+edges:
+  - [layout, desc]
+  - [desc, ttest]
+  - [desc, xtab]
+  - [desc, anova]
+  - [desc, ols]
+```
+
 :::summary
-جدول درست را بر اساس مدل و تنظیمات انتخاب کنید و عددها را با تفسیر روش گزارش کنید.
+- برای داده‌های شمارشیِ تجمیع‌شده، `WEIGHT BY count` را تنها برای اجرای :en[CROSSTABS] فعال کن، سطر `Pearson Chi-Square` را بخوان و بلافاصله `WEIGHT OFF` بزن.
+- جدول :en[ONEWAY] یک آزمون کلی برای برابری میانگین گروه‌هاست؛ شناسایی جفت‌های متفاوت به مقایسهٔ تکمیلی با کنترل خطای خانواده نیاز دارد.
+- جدول `Coefficients` معادلهٔ رگرسیون آموزش را می‌دهد، اما سنجش واقعی پیش‌بینی فقط با اعمال ضرایب ثابت‌شده روی مجموعهٔ آزمون جداگانه و مقایسه با مدل مبنا معتبر است.
 :::
 
 ```cards
-- {"id":"st16-l03-c1","kind":"apply","q":"برای مقایسه با خروجی کای‌دوی بدون اصلاح R و Python کدام سطر را می‌خوانید؟","a":"Pearson Chi-Square"}
-- {"id":"st16-l03-c2","kind":"apply","q":"در مدل $\\hat y=1+2x$، پیش‌بینی در $x=5$ چیست؟","a":"پنج را در شیب ضرب کنید و عرض از مبدأ را اضافه کنید."}
-- {"id":"st16-l03-c3","kind":"why","q":"در یادداشت تحلیل چه چیزی ثبت می‌شود؟","a":"جدول درست را بر اساس مدل و تنظیمات انتخاب کنید و عددها را با تفسیر روش گزارش کنید."}
+- id: "st16-l03-c1"
+  kind: "apply"
+  q: "در خروجی Chi-Square Tests برای جدول ۲×۲، کدام سطر با خروجی کای‌دوی بدون اصلاح در R و Python هم‌تراز است؟"
+  a: "سطر Pearson Chi-Square، چون Continuity Correction اصلاح ییتس را اعمال می‌کند."
+- id: "st16-l03-c2"
+  kind: "cloze"
+  q: "پس از اجرای CROSSTABS روی داده‌های شمارشی با دستور WEIGHT BY count، اجرای دستور {{WEIGHT OFF}} ضروری است تا تحلیل‌های بعدی وزن‌دار نشوند."
+- id: "st16-l03-c3"
+  kind: "why"
+  q: "چرا مقدار R-squared در جدول Model Summary برای اثبات دقت پیش‌بینی روی داده‌های جدید کافی نیست؟"
+  a: "چون Model Summary تنها برازش روی داده‌های آموزش را نشان می‌دهد؛ ارزیابی پیش‌بینی باید با ضرایب ثابت‌شده روی مجموعهٔ آزمونِ جدا (مثلاً با MAE و RMSE) انجام شود."
 ```
 
 @@@ en
-title: "Crosstabs, ANOVA and regression in SPSS"
-summary: "Select the output table for the specified model and settings, then report the values with their interpretation."
-objectives: ["Reproduce the worked result and explain the software settings."]
+title: "Crosstabs, ANOVA, and regression in SPSS"
+summary: "Pick the right output table across CROSSTABS, ONEWAY, and REGRESSION, manage frequency weights safely, and cross-check every number with standard-library Python."
+objectives:
+  - "Run a weighted contingency table in CROSSTABS, distinguish Pearson Chi-Square from Continuity Correction, and reset WEIGHT OFF afterward."
+  - "Read one-way ANOVA and simple linear regression tables and score held-out predictions on a separate test set."
+  - "Cross-check all three SPSS outputs against a runnable standard-library Python script and connect the Chapter 16 workflow."
 @@@
+## Intuition and output comparison
 
-## Method
-
-:::definition
-For an aggregated contingency table, establish that the count column is a frequency weight. Turn weighting off after the weighted CROSSTABS analysis. For one-way ANOVA distinguish the quantitative response from the grouping factor. In regression, Coefficients gives the slope and its direction, while Model Summary describes training fit.
+:::intuition[Three distinct questions, three SPSS procedures, one shared principle]
+This final SPSS lab pulls together three core procedures: `CROSSTABS` for counts in a :term[contingency table]{id=contingency-table}, `ONEWAY` for group means in :term[analysis of variance]{id=anova}, and `REGRESSION` for fitting a line by :term[ordinary least squares]{id=ordinary-least-squares}. Each command prints multiple tables and rows at once—your job is to pull the exact row that matches your statistical question and evaluate predictions strictly on a held-out :term[test set]{id=test-set}.
 :::
 
-Open the [SPSS lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and use `core_lab.sps` for this exercise.
+:::stage
+```chart
+id: "st16-l03-s1"
+x: ["MAE", "RMSE"]
+series:
+  - { name: "OLS regression" }
+  - { name: "Baseline (training mean)" }
+caption: "Held-out error comparison on the 3 test rows in core_lab.sps: the frozen OLS line beats the training-mean baseline on both MAE and RMSE."
+alt: "Grouped bar chart comparing MAE and RMSE on the held-out test set, showing 1.0 for OLS regression versus 1.67 and 1.91 for the training-mean baseline."
+```
+:::
 
-## Run the example
+## Definition and method
 
-::::example
-Run the crosstabs, ANOVA and regression sections of core_lab.sps and match each table to its question.
+:::definition[Key settings for CROSSTABS, ONEWAY, and REGRESSION]
+- **Weighted contingency tables (`CROSSTABS`):** When counts arrive aggregated in a `count` column, activate `WEIGHT BY count` before running `CROSSTABS` and turn weighting off immediately afterward with `WEIGHT OFF`.
+- **One-way ANOVA (`ONEWAY`):** Separate the numeric response (`y`) from the categorical factor (`grp`). The `ANOVA` table reports the between-to-within mean-square ratio as the :term[F statistic]{id=f-statistic}; locating which pairs differ requires follow-up comparisons that control the :term[familywise error rate]{id=familywise-error}.
+- **Linear regression (`REGRESSION`):** `Coefficients` lists the :term[regression intercept]{id=regression-intercept} ($b_0$) and :term[regression slope]{id=regression-slope} ($b_1$), while `Model Summary` summarizes training :term[R-squared]{id=r-squared} ($R^2$). To judge prediction accuracy, freeze the training coefficients and compute :term[residual]{id=residual} errors on the held-out test set.
+:::
 
-:::solution
-1. The sensor-by-fault table totals 100 and expects 20 faults in the first row. The Pearson Chi-Square row is $50/3$.
-2. For the three groups, ANOVA gives $F(2,6)=12$ and $p=.008$. Locating a differing pair requires a follow-up comparison with appropriate multiplicity control.
-3. Read $\hat y=1+2x$ from Coefficients. At $x=4$ the prediction is 9. On held-out data, subtract the fixed prediction from the observed value in each row.
+Use this reading guide to match each SPSS procedure to the exact table row you need:
+
+| SPSS procedure | Table & row to read | What it reports | Frequent reading error |
+|---|---|---|---|
+| `CROSSTABS` | `Chi-Square Tests` → `Pearson Chi-Square` | Uncorrected :term[Pearson chi-square statistic]{id=chi-square-statistic} | Reading `Continuity Correction` or leaving `WEIGHT` active |
+| `ONEWAY` | `ANOVA` table → `Between / Within` rows | Sums of squares, `df`, omnibus $F$, and overall $p$ | Claiming a specific pair differs without post-hoc control |
+| `REGRESSION` | `Coefficients` (`Unstandardized B`) & `Model Summary` | Fitted line $\hat{y} = b_0 + b_1 x$ and training $R^2$ | Treating training $R^2$ as out-of-sample predictive accuracy |
+
+::::depth
+:::level[Intuitive]
+Leaving `WEIGHT BY count` switched on in SPSS works like leaving Caps Lock pressed: every subsequent procedure on the active dataset inherits that weight silently until you run `WEIGHT OFF`.
+:::
+:::level[Rigorous]
+For a $2 \times 2$ table, SPSS's `Continuity Correction` applies Yates's $-0.5$ adjustment before squaring, yielding a smaller $\chi^2$ and a more conservative test. The uncorrected `Pearson Chi-Square` row ($\chi^2 = \sum (O - E)^2 / E$) aligns directly with uncorrected R and Python outputs. Also remember SPSS displays very small $p$-values as `.000`, which means $p < 0.0005$—never report $p = 0$.
 :::
 ::::
 
+Open the [SPSS lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and run the final three sections of `core_lab.sps` in a fresh session.
+
+## Worked example and Python cross-check
+
+::::example[Running all three sections of core_lab.sps and matching each output to its question]
+Run the crosstabs, ANOVA, and regression (training and held-out test) sections of `core_lab.sps` and link every reported value to its statistical question.
+
+:::solution
+1. **Contingency table (`CROSSTABS`):** In the $2 \times 2$ sensor-by-fault table with counts $(30, 10)$ and $(20, 40)$, the total is $100$ and the :term[expected frequency]{id=expected-frequency} of faults in row 1 is $\dfrac{40 \times 50}{100} = 20$. The `Pearson Chi-Square` row reports $\chi^2 = \dfrac{50}{3} \approx 16.6667$ on $\text{df} = 1$.
+2. **One-way ANOVA (`ONEWAY`):** Across the three groups $\{2, 3, 4\}$, $\{4, 5, 6\}$, and $\{6, 7, 8\}$, between-group SS is $24$ and within-group SS is $6$, giving $F(2, 6) = 12$ and $p = 0.008$. Pinpointing a differing pair requires a multiplicity-adjusted follow-up comparison.
+3. **Training regression (`REGRESSION`):** On the five training rows $(1, 4), (2, 4), (3, 7), (4, 8), (5, 12)$, `Coefficients` gives $\hat{y} = 1 + 2x$ and `Model Summary` gives $R^2 = \dfrac{10}{11} \approx 0.9091$. At $x = 4$, the fitted prediction is $\hat{y} = 1 + 2(4) = 9$.
+4. **Held-out test evaluation:** Freezing $b_0 = 1$ and $b_1 = 2$ on the three test rows $(2, 6), (4, 8), (5, 10)$ yields residuals $+1, -1, -1$, so :term[mean absolute error]{id=mae} is $1.00$ and :term[root mean squared error]{id=rmse} is $1.00$—beating the training-mean baseline ($\bar{y}_{\text{train}} = 7$) at $\text{MAE} = 5/3 \approx 1.6667$ and $\text{RMSE} = \sqrt{11/3} \approx 1.9149$.
+:::
+::::
+
+Run the standard-library Python script below to independently cross-check every shared dataset figure reported across Chapter 16 (`core_lab.sps` and `t_output_lab.sps`):
+
+```pylab
+id: "st16-l03-py1"
+title: "Cross-check all Chapter 16 SPSS lab numbers in standard-library Python"
+caption: "Reproduces the 20-observation descriptives, Welch and paired t-tests, Pearson chi-square, one-way ANOVA, training OLS fit, and held-out test metrics using Python's standard library."
+```
+
 ## Pitfall
 
-:::pitfall
-Continuity Correction is a different statistic from uncorrected Pearson chi-square. Match correction settings, weights and analysis samples across tools.
+:::pitfall[Mistaking Continuity Correction for Pearson chi-square, or forgetting WEIGHT OFF]
+`Continuity Correction` computes a different statistic from uncorrected Pearson chi-square; comparing it against uncorrected R or Python output creates an artificial mismatch. Always align correction settings, turn `WEIGHT OFF` after weighted `CROSSTABS`, and verify identical analysis samples across tools. Never transcribe SPSS's `.000` display as $p = 0$.
 :::
 
 ## Check and practice
 
 ```quiz
 id: "st16-l03-q1"
-prompt: "Which row matches uncorrected chi-square in R and Python?"
-explain: "Pearson Chi-Square"
+prompt: "For a 2×2 table in SPSS, which Chi-Square Tests row matches uncorrected chi-square in R and Python?"
+explain: "Pearson Chi-Square computes the uncorrected statistic matching R and Python defaults without correction, whereas Continuity Correction applies Yates's adjustment."
 choices: ["Pearson Chi-Square","Continuity Correction"]
 ```
 
-::::exercise
+::::exercise[Computing a prediction from the SPSS regression Coefficients table]
 ```quiz
 id: "st16-l03-q2"
-prompt: "In $\\hat y=1+2x$, what is the prediction at $x=5$?"
-explain: "Multiply five by the slope and add the intercept."
+prompt: "If the SPSS Coefficients table gives the fitted line $\\hat y=1+2x$, what is the prediction at $x=5$?"
+explain: "Substituting $x=5$ into the fitted equation gives $\\hat y = 1 + 2(5) = 11$."
 ```
 
 :::hint
-Multiply five by the slope and add the intercept.
+Read the intercept $b_0 = 1$ and slope $b_1 = 2$ from the `Coefficients` table.
+:::
+:::hint
+Multiply $x = 5$ by the slope and add the intercept.
+:::
+:::solution
+1. Substitute $x = 5$ into $\hat{y} = 1 + 2x$.
+2. Compute $1 + 2 \times 5 = 1 + 10 = 11$.
 :::
 ::::
 
 ## Summary
 
+```conceptmap
+nodes:
+  - { id: layout, label: "Data layout & Variable View" }
+  - { id: desc, label: "Descriptives & Valid N audit" }
+  - { id: ttest, label: "Welch & paired t-test output" }
+  - { id: xtab, label: "Weighted crosstabs & Pearson chi-square" }
+  - { id: anova, label: "One-way ANOVA & multiplicity control" }
+  - { id: ols, label: "OLS coefficients & held-out test set" }
+edges:
+  - [layout, desc]
+  - [desc, ttest]
+  - [desc, xtab]
+  - [desc, anova]
+  - [desc, ols]
+```
+
 :::summary
-Select the output table for the specified model and settings, then report the values with their interpretation.
+- For aggregated count tables, activate `WEIGHT BY count` only for `CROSSTABS`, read the `Pearson Chi-Square` row, and run `WEIGHT OFF` immediately afterward.
+- One-way `ONEWAY` ANOVA tests overall equality of group means; identifying specific differing pairs requires multiplicity-controlled follow-up tests.
+- `Coefficients` gives the training regression line, while honest predictive evaluation applies those frozen coefficients to a separate test set and compares errors against a baseline.
 :::
 
 ```cards
-- {"id":"st16-l03-c1","q":"Which row matches uncorrected chi-square in R and Python?","a":"Pearson Chi-Square"}
-- {"id":"st16-l03-c2","q":"In $\\hat y=1+2x$, what is the prediction at $x=5$?","a":"Multiply five by the slope and add the intercept."}
-- {"id":"st16-l03-c3","q":"What goes in the analysis record?","a":"Select the output table for the specified model and settings, then report the values with their interpretation."}
+- id: "st16-l03-c1"
+  q: "In SPSS's Chi-Square Tests output for a 2×2 table, which row aligns with uncorrected chi-square in R and Python?"
+  a: "Pearson Chi-Square, because Continuity Correction applies Yates's continuity adjustment."
+- id: "st16-l03-c2"
+  q: "Immediately after running a weighted CROSSTABS with WEIGHT BY count, run {{WEIGHT OFF}} so later procedures are not silently weighted."
+- id: "st16-l03-c3"
+  q: "Why does R-squared in SPSS's Model Summary fail to establish predictive accuracy on unseen data?"
+  a: "Model Summary reflects fit on the training rows only; predictive accuracy must be scored with frozen coefficients on a held-out test set (using MAE or RMSE)."
 ```

@@ -9,11 +9,11 @@ source_ref: "FNC §§6.1–6.5,11.3–11.4; SciPy solve_ivp"
 @@@
 @@@ fa
 title: "معادلات دیفرانسیل عددی"
-summary: "روش یک‌گامی، همگرایی، پایداری، سختی و تطبیق گام."
+summary: "روش‌های یک‌گامی، همگرایی، پایداری مطلق، مسائل سخت و کنترل تطبیقی گام."
 @@@
 @@@ en
 title: "Numerical differential equations"
-summary: "One-step methods, convergence, stability, stiffness and adaptivity."
+summary: "One-step methods, convergence, absolute stability, stiffness, and adaptive step control."
 @@@
 @@@ lesson
 slug: "initial-value-problems-and-one-step-methods"
@@ -25,10 +25,10 @@ requires: ["absolute-relative-and-truncation-errors"]
 @@@
 @@@ fa
 title: "مسئله مقدار اولیه و روش‌های یک‌گامی"
-summary: "مدل یک سامانه دینامیکی چگونه به یک وضعیت و قانون تحول تبدیل می‌شود؟"
-objectives: ["توضیح بده: مسئله مقدار اولیه؟","توضیح بده: روش یک‌گامی؟","توضیح بده: نقص یک‌گام؟"]
+summary: "چگونه یک مدل دینامیکی به بردار وضعیت و قانون تحول مرتبه اول تبدیل می‌شود؟"
+objectives: ["تبدیل معادله مرتبه بالاتر به دستگاه مرتبه اول با بردار وضعیت","تشخیص تفاوت وجود موضعی و ادامه‌پذیری سراسری در مسئله مقدار اولیه","تفکیک نقص یک گام از خطای کلی در روش‌های یک‌گامی"]
 @@@
-مدل یک سامانه دینامیکی چگونه به یک وضعیت و قانون تحول تبدیل می‌شود؟
+بسیاری از پدیده‌های فیزیکی و مهندسی با معادلات دیفرانسیل مرتبه دوم یا بالاتر مدل‌سازی می‌شوند، اما حل‌کننده‌های عددی استاندارد تقریباً همیشه روی دستگاه‌های مرتبه اول کار می‌کنند. در این درس می‌بینی چگونه هر مدل دینامیکی به یک :term[مسئله مقدار اولیه]{id=initial-value-problem} برداری تبدیل می‌شود و چارچوب :term[روش یک‌گامی]{id=one-step-method} چگونه خطا را اندازه می‌گیرد.
 
 ## پیش‌بینی
 
@@ -37,18 +37,18 @@ objectives: ["توضیح بده: مسئله مقدار اولیه؟","توضیح
 id: "ch6-l01-p1"
 type: "tf"
 answer: false
-prompt: "وجود موضعی، وجود تا هر زمان را تضمین می‌کند."
-explain: "ادامه‌پذیری لازم است."
+prompt: "اگر شرایط قضیهٔ وجود و یکتایی موضعی در همسایگی نقطهٔ آغاز برقرار باشد، جواب مسئلهٔ مقدار اولیه لزوماً برای همهٔ زمان‌های $t > t_0$ موجود است."
+explain: "وجود موضعی فقط جواب را روی یک بازهٔ کوچک اطراف $t_0$ تضمین می‌کند؛ جواب ممکن است در زمان متناهی به بی‌نهایت برود و برای ادامه روی کل بازه فرض اضافی لازم است."
 ```
 
 :::reveal
-ادامه‌پذیری لازم است.
+پیوستگی $f$ و شرط لیپشیتز موضعی نسبت به $y$ تنها وجود یک جواب یکتا در یک همسایگی کوچک از $t_0$ را نتیجه می‌دهند. برای مثال، جواب معادلهٔ $y' = y^2$ با $y(0) = 1$ برابر $y(t) = 1/(1-t)$ است که در $t = 1$ منفجر می‌شود.
 :::
 ::::
 
 ## شهود و بررسی
 
-زمان را تغییر بده و وضعیت دقیق را بخوان؛ نمودار حل تحلیلی است.
+برای معادلهٔ میرای $u'' + 3u' + 2u = 0$ با شرایط آغاز $u(0) = 1$ و $u'(0) = 0$، وضعیت سامانه با جفت $(u(t), v(t))$ مشخص می‌شود که در آن $v = u'$ است. با جابه‌جا کردن لغزندهٔ زمان $t$، هم‌زمان مقدار مکان $u$ و سرعت $v$ را روی منحنی دقیق ببین.
 
 :::stage
 ```widget plot
@@ -58,33 +58,49 @@ x: [0,4]
 y: [-0.6,1.1]
 params: {"t":[0,4,0.1,1]}
 points: [["t","2*exp(-t)-exp(-2*t)","u"],["t","-2*exp(-t)+2*exp(-2*t)","v"]]
-caption: "زمان را تغییر بده و وضعیت دقیق را بخوان؛ نمودار حل تحلیلی است."
-alt: "زمان را تغییر بده و وضعیت دقیق را بخوان؛ نمودار حل تحلیلی است."
+caption: "منحنی‌های تحلیلی مکان $u(t)$ و سرعت $v(t) = u'(t)$ برای دستگاه خطی مرتبه دوم همراه با نشانگر وضعیت در زمان انتخابی $t$."
+alt: "نمودار دو منحنی پیوسته روی بازهٔ زمانی صفر تا چهار که یکی از یک به صفر افت می‌کند و دیگری از صفر منفی شده و سپس به صفر نزدیک می‌شود."
 ```
 :::
 
 ## تعریف و استدلال
 
 :::definition
-مسئله مقدار اولیه $y'=f(t,y),\ y(t_0)=y_0$ می‌تواند برداری باشد. پیوستگی f و لیپشیتز موضعی نسبت به y در همسایگی داده آغاز، وجود و یکتایی موضعی را تضمین می‌کند؛ برای ادامه روی کل بازه فرض اضافی لازم است. برای $u''+3u'+2u=0$، وضعیت $y=(u,v)$ با v=u' و $f=(v,-3v-2u)$ است. شبکه $t_n=t_0+nh$ و روش یک‌گامی $y_{n+1}=y_n+h\Phi(t_n,y_n,h)$ فقط وضعیت فعلی و مراحل داخلی را مصرف می‌کند. قرارداد نقص یک گام $\delta_{n+1}=y(t_{n+1})-[y(t_n)+h\Phi(t_n,y(t_n),h)]$ با شروع دقیق، و خطای کلی $e_n=y(t_n)-y_n$ است. برخی منابع نقص را بر h تقسیم می‌کنند؛ قرارداد را پیش از مقایسه مرتبه بررسی کن. خطای مدل، داده آغاز و روش عددی جدا هستند.
+یک :term[مسئله مقدار اولیه]{id=initial-value-problem} به صورت $y' = f(t, y)$ و $y(t_0) = y_0$ نوشته می‌شود که در آن $y(t)$ می‌تواند یک :term[بردار وضعیت]{id=state-vector} باشد. پیوستگی $f$ و لیپشیتز موضعی بودن آن نسبت به $y$ در همسایگی دادهٔ آغاز، وجود و یکتایی موضعی را تضمین می‌کنند؛ اما ادامه دادن جواب روی کل بازهٔ مطلوب به فرض‌های اضافی نیاز دارد.
+
+برای معادلهٔ اسکالر مرتبه دوم $u'' + 3u' + 2u = 0$، با تعریف $v = u'$ به بردار وضعیت $y = (u, v)$ و میدان برداری $f(t, y) = (v, -3v - 2u)$ می‌رسیم. روی شبکهٔ زمانی $t_n = t_0 + nh$ با :term[اندازه گام]{id=step-size} برابر $h$، یک :term[روش یک‌گامی]{id=one-step-method} به شکل $y_{n+1} = y_n + h\Phi(t_n, y_n, h)$ تنها از وضعیت فعلی $y_n$ و مراحل داخلی گام استفاده می‌کند.
+
+:term[نقص یک گام]{id=local-defect} (با شروع از جواب دقیق) به صورت $\delta_{n+1} = y(t_{n+1}) - [y(t_n) + h\Phi(t_n, y(t_n), h)]$ و :term[خطای کلی]{id=global-error} به صورت $e_n = y(t_n) - y_n$ تعریف می‌شوند. برخی منابع نقص یک گام را بر $h$ تقسیم می‌کنند؛ بنابراین پیش از مقایسهٔ مرتبهٔ خطا، قرارداد هر منبع را بررسی کن. همچنین خطای مدل‌سازی، خطای دادهٔ آغاز و خطای روش عددی سه منبع کاملاً جدا هستند.
 :::
+
+::::depth
+:::level[شهودی]
+اگر فقط مکان یک ذره را در لحظهٔ صفر بدانی ولی سرعتش را ندانی، نمی‌توانی مسیر بعدی آن را پیش‌بینی کنی. جمع کردن مکان و سرعت در یک بردار وضعیت $(u, v)$ باعث می‌شود قانون حرکت به شکل یک دستور سادهٔ «از وضعیت فعلی به نرخ تغییر وضعیت» دربیاید.
+:::
+:::level[دقیق]
+هر معادلهٔ دیفرانسیل معمولی مرتبهٔ $m$ به شکل $u^{(m)} = g(t, u, u', \ldots, u^{(m-1)})$ با تعریف $y_1 = u, y_2 = u', \ldots, y_m = u^{(m-1)}$ به یک دستگاه مرتبه اول $m$-بعدی تبدیل می‌شود. این تبدیل دقیق است و هیچ خطای تقریبی وارد نمی‌کند؛ تنها بعد فضای وضعیت را از $1$ به $m$ افزایش می‌دهد.
+:::
+:::level[کاربرد در هوش مصنوعی]
+در شبکه‌های عصبی عمیقِ پیوسته (Neural ODE)، لایه‌های پنهان به جای گام‌های گسسته با یک معادلهٔ دیفرانسیل $h'(t) = f_\theta(t, h(t))$ مدل می‌شوند. در این معماری، انتخاب روش یک‌گامی و اندازهٔ گام مستقیماً بر دقت پیش‌انتشار و حافظهٔ پس‌انتشار اثر می‌گذارد.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-u(0)=1، u'(0)=0 و h=0.1.
+::::example[تبدیل معادلهٔ مرتبه دوم و اجرای یک گام ساده]
+برای معادلهٔ $u'' + 3u' + 2u = 0$ با شرایط آغاز $u(0) = 1$ و $u'(0) = 0$ و اندازهٔ گام $h = 0.1$، یک گام سادهٔ اویلر بزن و با حل دقیق مقایسه کن.
 
 :::solution
-1. وضعیت (1,0) و شیب (0,−2) است.
-2. گام ساده y₁=(1,−0.2).
-3. مرجع دقیق u=2e^(−t)−e^(−2t) و v=−2e^(−t)+2e^(−2t) است؛ با جایگذاری در معادله و شرایط آغاز کنترل کن.
+1. بردار وضعیت آغازین $y_0 = (1, 0)$ است و میدان برداری در این نقطه برابر $f(0, y_0) = (0, -3(0) - 2(1)) = (0, -2)$ می‌شود.
+2. با یک گام سادهٔ $y_1 = y_0 + h f(0, y_0)$ داریم $y_1 = (1, 0) + 0.1(0, -2) = (1, -0.2)$.
+3. جواب تحلیلی مرجع $u(t) = 2e^{-t} - e^{-2t}$ و $v(t) = -2e^{-t} + 2e^{-2t}$ است؛ با جایگذاری در معادله و نقطهٔ $t = 0$ می‌توانی درستی آن را تأیید کنی.
 :::
 ::::
 
 ## خطای رایج
 
-:::pitfall
-یک شرط آغاز برای معادله مرتبه دوم کافی نیست؛ وجود موضعی هم وجود سراسری را تضمین نمی‌کند.
+:::pitfall[نادیده گرفتن تعداد شرایط آغاز و فرض وجود سراسری]
+برای یک معادلهٔ مرتبه دوم، تنها یک شرط آغاز (مثلاً فقط $u(0)$) کافی نیست و مسئله را یکتا نمی‌کند. افزون بر این، برقرار بودن فرض‌های قضیهٔ وجود موضعی هرگز تضمین نمی‌کند که جواب تا هر زمان دلخواه ادامه پیدا کند.
 :::
 
 ## سنجش
@@ -94,8 +110,8 @@ id: "ch6-l01-q1"
 type: "numeric"
 answer: 2
 tol: 0.000001
-prompt: "تعداد مؤلفه‌های وضعیت معادله اسکالر مرتبه دوم؟"
-explain: "u و u' دو مؤلفه‌اند."
+prompt: "وقتی یک معادلهٔ دیفرانسیل اسکالر مرتبه دوم را به دستگاه مرتبه اول استاندارد تبدیل می‌کنیم، بردار وضعیت چند مؤلفه دارد؟"
+explain: "برای تبدیل معادلهٔ مرتبه دوم به دستگاه مرتبه اول، به دو مؤلفهٔ $u$ و $u'$ در بردار وضعیت نیاز داریم."
 ```
 
 ```quiz
@@ -103,8 +119,8 @@ id: "ch6-l01-q2"
 type: "numeric"
 answer: -2
 tol: 0.000001
-prompt: "مشتق دوم اولیه مثال؟"
-explain: "−3×0−2×1=−2."
+prompt: "در مثال معادلهٔ $u'' + 3u' + 2u = 0$ با $u(0) = 1$ و $u'(0) = 0$، مقدار مشتق دوم اولیه $u''(0)$ چند است؟"
+explain: "از معادله داریم $u''(0) = -3u'(0) - 2u(0) = -3(0) - 2(1) = -2$."
 ```
 
 ## تمرین هدایت‌شده
@@ -115,44 +131,44 @@ id: "ch6-l01-q3"
 type: "numeric"
 answer: -0.4
 tol: 0.000001
-prompt: "با h=0.2، v₁ در گام ساده؟"
-explain: "0+0.2×(−2)=−0.4."
+prompt: "در مثال همین درس، اگر اندازهٔ گام را $h = 0.2$ انتخاب کنی، مؤلفهٔ سرعت $v_1$ پس از یک گام سادهٔ اویلر چقدر می‌شود؟"
+explain: "چون $v_0 = 0$ و شیب اولیهٔ آن $v'(0) = -2$ است، داریم $v_1 = 0 + 0.2(-2) = -0.4$."
 ```
 
 :::hint
-شیب v را از معادله بگیر.
+شیب مؤلفهٔ $v$ در لحظهٔ $t = 0$ برابر $u''(0) = -2$ است.
 :::
 
 :::hint
-در h ضرب و به مقدار آغاز اضافه کن.
+این شیب را در $h = 0.2$ ضرب کن و به مقدار آغازین $v_0 = 0$ بیفزا.
 :::
 
 :::solution
-0+0.2×(−2)=−0.4.
+با فرمول یک گام ساده داریم $v_1 = v_0 + h v'(0) = 0 + 0.2(-2) = -0.4$.
 :::
 ::::
 
 ## مرور فعال
 
 :::summary
-- مسئله مقدار اولیه؟ معادله و وضعیت آغاز.
-- روش یک‌گامی؟ وضعیت فعلی و مراحل داخلی.
-- نقص یک‌گام؟ اختلاف با شروع دقیق.
+- هر معادلهٔ مرتبه بالاتر با تعریف مشتق‌ها به عنوان مؤلفه‌های بردار وضعیت، بدون هیچ تقریبی به دستگاه مرتبه اول تبدیل می‌شود.
+- روش‌های یک‌گامی برای رفتن به گام بعد فقط به وضعیت فعلی $y_n$ و ارزیابی‌های داخلی همان گام وابسته‌اند.
+- نقص یک گام خطای تولیدشده در یک گام از نقطهٔ دقیق است، در حالی که خطای کلی اثر انباشتهٔ همهٔ گام‌ها را تا زمان $t_n$ می‌سنجد.
 :::
 
 ```cards
 - id: ch6-l01-c1
   kind: why
-  q: "مسئله مقدار اولیه؟"
-  a: "معادله و وضعیت آغاز."
+  q: "چرا در حل عددی ODE، معادلات مرتبه بالاتر را به دستگاه مرتبه اول تبدیل می‌کنیم؟"
+  a: "تا یک الگوریتم یکسان برداری بتواند همهٔ معادلات را با ساختار $y' = f(t, y)$ و وضعیت $y(t_0) = y_0$ حل کند."
 - id: ch6-l01-c2
   kind: apply
-  q: "روش یک‌گامی؟"
-  a: "وضعیت فعلی و مراحل داخلی."
+  q: "تفاوت اصلی قرارداد نقص یک گام $\\delta_{n+1}$ با خطای کلی $e_n$ چیست؟"
+  a: "در نقص یک گام فرض می‌کنیم از مقدار دقیق $y(t_n)$ شروع کرده‌ایم، اما خطای کلی اختلاف $y(t_n)$ و تقریب انباشته‌شدهٔ $y_n$ است."
 - id: ch6-l01-c3
   kind: apply
-  q: "نقص یک‌گام؟"
-  a: "اختلاف با شروع دقیق."
+  q: "بردار وضعیت و میدان برداری معادلهٔ $u'' + 3u' + 2u = 0$ چیست؟"
+  a: "بردار وضعیت $y = (u, v)$ با $v = u'$ و میدان برداری $f(t, y) = (v, -3v - 2u)$ است."
 ```
 
 ## منابع و ادامه
@@ -164,73 +180,89 @@ explain: "0+0.2×(−2)=−0.4."
 
 @@@ en
 title: "Initial value problems and one-step methods"
-summary: "How does a dynamic model become a state and an evolution rule?"
-objectives: ["Explain: IVP?","Explain: One-step method?","Explain: One-step defect?"]
+summary: "How does a dynamic model become a first-order state vector and evolution rule?"
+objectives: ["Rewrite higher-order ODEs as first-order state-vector systems","Distinguish local existence from global continuation in an IVP","Separate one-step defect from global error in one-step methods"]
 @@@
-How does a dynamic model become a state and an evolution rule?
+Many physical and engineering models appear as second- or higher-order differential equations, yet standard numerical solvers almost always operate on first-order systems. In this lesson you will see how to cast a dynamic model as a vector :term[initial value problem]{id=initial-value-problem} and how a :term[one-step method]{id=one-step-method} measures error.
 
 ## Predict
 
 ::::predict
 ```quiz
 id: "ch6-l01-p1"
-prompt: "Local existence guarantees existence for all time."
-explain: "Continuation is needed."
+prompt: "If local existence and uniqueness hypotheses hold near the initial point, the IVP solution must exist for all $t > t_0$."
+explain: "Local existence only guarantees a solution on a small interval around $t_0$; solutions can blow up in finite time unless extra continuation conditions hold."
 ```
 
 :::reveal
-Continuation is needed.
+Continuity of $f$ and local Lipschitz continuity in $y$ guarantee a unique solution only on some neighborhood of $t_0$. For instance, $y' = y^2$ with $y(0) = 1$ solves to $y(t) = 1/(1-t)$ and blows up at $t = 1$.
 :::
 ::::
 
 ## Intuition and exploration
 
-Vary time and read the exact state; this is the analytic solution.
+For the damped equation $u'' + 3u' + 2u = 0$ with $u(0) = 1$ and $u'(0) = 0$, the state is the pair $(u(t), v(t))$ where $v = u'$. Drag the time slider $t$ to inspect both position $u$ and velocity $v$ along the exact trajectory.
 
 :::stage
 ```widget plot
 id: "ch6-l01-s1"
-caption: "Vary time and read the exact state; this is the analytic solution."
-alt: "Vary time and read the exact state; this is the analytic solution."
+caption: "Exact analytic trajectories for position $u(t)$ and velocity $v(t) = u'(t)$ of the second-order linear system, with markers at the chosen time $t$."
+alt: "Two continuous curves on the time interval zero to four: one decays from one toward zero, while the other drops below zero before returning to zero."
 ```
 :::
 
 ## Definition and reasoning
 
 :::definition
-An IVP $y'=f(t,y),\ y(t_0)=y_0$ may be vector-valued. Continuity and local Lipschitz continuity in y near initial data imply local existence and uniqueness; continuation over the full interval requires additional conditions. For $u''+3u'+2u=0$, state $y=(u,v)$ with v=u' and $f=(v,-3v-2u)$. A grid $t_n=t_0+nh$ and one-step method $y_{n+1}=y_n+h\Phi(t_n,y_n,h)$ use current state and internal stages. Define one-step defect $\delta_{n+1}=y(t_{n+1})-[y(t_n)+h\Phi(t_n,y(t_n),h)]$ with exact start, and global error $e_n=y(t_n)-y_n$. Some texts divide defect by h; check convention before comparing orders. Model, initial-data and numerical errors are distinct.
+An :term[initial value problem]{id=initial-value-problem} $y' = f(t, y)$ with $y(t_0) = y_0$ may be vector-valued, where $y(t)$ is the :term[state vector]{id=state-vector}. Continuity of $f$ and local Lipschitz continuity in $y$ near the initial data imply local existence and uniqueness; extending the solution across the full target interval requires additional conditions.
+
+For $u'' + 3u' + 2u = 0$, setting $v = u'$ yields $y = (u, v)$ and $f(t, y) = (v, -3v - 2u)$. On a grid $t_n = t_0 + nh$ with :term[step size]{id=step-size} $h$, a :term[one-step method]{id=one-step-method} $y_{n+1} = y_n + h\Phi(t_n, y_n, h)$ uses only the current state $y_n$ and internal stages.
+
+We define the :term[one-step defect]{id=local-defect} (starting from exact data) as $\delta_{n+1} = y(t_{n+1}) - [y(t_n) + h\Phi(t_n, y(t_n), h)]$, and the :term[global error]{id=global-error} as $e_n = y(t_n) - y_n$. Some texts divide the defect by $h$; check the convention before comparing orders. Model error, initial-data error, and numerical error are distinct sources.
 :::
+
+::::depth
+:::level[Intuitive]
+Knowing only a particle's initial position without its velocity does not determine its future path. Packing position and velocity into one state vector $(u, v)$ turns the law of motion into a direct rule from current state to rate of change.
+:::
+:::level[Rigorous]
+Any $m$-th-order scalar ODE $u^{(m)} = g(t, u, u', \ldots, u^{(m-1)})$ converts exactly into an $m$-dimensional first-order system by setting $y_1 = u, y_2 = u', \ldots, y_m = u^{(m-1)}$. No approximation is introduced; only the state dimension increases from $1$ to $m$.
+:::
+:::level[AI application]
+In Neural ODEs, hidden representations evolve continuously via $h'(t) = f_\theta(t, h(t))$ instead of discrete layers. The choice of one-step solver and step size directly governs both forward-pass accuracy and backpropagation cost.
+:::
+::::
 
 ## Worked example
 
-::::example
-u(0)=1, u'(0)=0, h=0.1.
+::::example[Converting a second-order ODE and taking one simple step]
+For $u'' + 3u' + 2u = 0$ with $u(0) = 1$, $u'(0) = 0$, and $h = 0.1$, compute one simple Euler step and verify the analytic reference.
 
 :::solution
-1. State (1,0) and slope (0,−2).
-2. Simple step y₁=(1,−0.2).
-3. Exact reference u=2e^(−t)−e^(−2t), v=−2e^(−t)+2e^(−2t); verify equation and initial conditions.
+1. The initial state is $y_0 = (1, 0)$, and the initial slope is $f(0, y_0) = (0, -3(0) - 2(1)) = (0, -2)$.
+2. One simple step $y_1 = y_0 + h f(0, y_0)$ gives $y_1 = (1, 0) + 0.1(0, -2) = (1, -0.2)$.
+3. The exact reference is $u(t) = 2e^{-t} - e^{-2t}$ and $v(t) = -2e^{-t} + 2e^{-2t}$, which you can verify by substituting into the ODE and initial conditions.
 :::
 ::::
 
 ## Common pitfall
 
-:::pitfall
-One initial condition is insufficient for a second-order equation; local existence is not global existence.
+:::pitfall[Under-specifying initial data or assuming global existence]
+A single initial condition is not enough to determine a second-order ODE uniquely. Likewise, local existence hypotheses never guarantee that a solution remains finite on an arbitrary time interval.
 :::
 
 ## Checks
 
 ```quiz
 id: "ch6-l01-q1"
-prompt: "State dimension of a scalar second-order equation?"
-explain: "u and u' are two components."
+prompt: "When a scalar second-order ODE is rewritten as a standard first-order system, how many components does the state vector have?"
+explain: "A second-order scalar ODE requires two state components: $u$ and $u'$."
 ```
 
 ```quiz
 id: "ch6-l01-q2"
-prompt: "Initial second derivative?"
-explain: "−3×0−2×1=−2."
+prompt: "In the example $u'' + 3u' + 2u = 0$ with $u(0) = 1$ and $u'(0) = 0$, what is the initial second derivative $u''(0)$?"
+explain: "From the ODE, $u''(0) = -3u'(0) - 2u(0) = -3(0) - 2(1) = -2$."
 ```
 
 ## Guided practice
@@ -238,41 +270,41 @@ explain: "−3×0−2×1=−2."
 ::::exercise
 ```quiz
 id: "ch6-l01-q3"
-prompt: "With h=0.2, v₁ in simple step?"
-explain: "0+0.2×(−2)=−0.4."
+prompt: "In the worked example, if you take a larger step $h = 0.2$, what is the updated velocity $v_1$ after one simple Euler step?"
+explain: "Starting from $v_0 = 0$ with slope $v'(0) = -2$, we get $v_1 = 0 + 0.2(-2) = -0.4$."
 ```
 
 :::hint
-Read the slope of v.
+Read the initial slope of $v$ from the ODE: $v'(0) = u''(0) = -2$.
 :::
 
 :::hint
-Multiply by h and add initial value.
+Multiply that slope by $h = 0.2$ and add it to $v_0 = 0$.
 :::
 
 :::solution
-0+0.2×(−2)=−0.4.
+Applying one simple step gives $v_1 = v_0 + h v'(0) = 0 + 0.2(-2) = -0.4$.
 :::
 ::::
 
 ## Active review
 
 :::summary
-- IVP? Equation and initial state.
-- One-step method? Current state and internal stages.
-- One-step defect? Difference from exact starting data.
+- Higher-order ODEs convert exactly into first-order systems by grouping the function and its derivatives into a state vector.
+- One-step methods advance from $t_n$ to $t_{n+1}$ using only the current state $y_n$ and internal stage evaluations.
+- One-step defect isolates the error created in a single step from exact data, whereas global error measures accumulated error at $t_n$.
 :::
 
 ```cards
 - id: ch6-l01-c1
-  q: "IVP?"
-  a: "Equation and initial state."
+  q: "Why do numerical ODE solvers convert higher-order equations into first-order systems?"
+  a: "So one uniform vector algorithm can solve any order using the standard form $y' = f(t, y)$ with initial state $y(t_0) = y_0$."
 - id: ch6-l01-c2
-  q: "One-step method?"
-  a: "Current state and internal stages."
+  q: "How does one-step defect $\\delta_{n+1}$ differ from global error $e_n$?"
+  a: "Defect assumes an exact starting value $y(t_n)$ for one step, while global error compares $y(t_n)$ against the accumulated numerical state $y_n$."
 - id: ch6-l01-c3
-  q: "One-step defect?"
-  a: "Difference from exact starting data."
+  q: "What are the state vector and right-hand side for $u'' + 3u' + 2u = 0$?"
+  a: "State $y = (u, v)$ with $v = u'$, and right-hand side $f(t, y) = (v, -3v - 2u)$."
 ```
 
 ## References and next steps
@@ -292,10 +324,10 @@ requires: ["initial-value-problems-and-one-step-methods","ill-conditioning-and-e
 @@@
 @@@ fa
 title: "اویلر صریح و انتشار خطا"
-summary: "چرا نقص O(h²) به خطای کلی O(h) منجر می‌شود؟"
-objectives: ["توضیح بده: نقص اویلر؟","توضیح بده: خطای کلی؟","توضیح بده: گرونوال گسسته؟"]
+summary: "چرا نقص یک‌گامی $O(h^2)$ در نهایت به خطای کلی $O(h)$ منجر می‌شود؟"
+objectives: ["استخراج نقص یک گام اویلر صریح با بسط تیلور","کاربرد نامساوی گرونوال گسسته برای کران‌دار کردن خطای کلی","تشخیص محدودهٔ اعتبار کران مجانبی روی بازهٔ زمانی ثابت"]
 @@@
-چرا نقص O(h²) به خطای کلی O(h) منجر می‌شود؟
+ساده‌ترین روش عددی برای حل مسئلهٔ مقدار اولیه، :term[اویلر صریح]{id=explicit-euler} است که در هر گام در امتداد مماس فعلی حرکت می‌کند. اگرچه خطای تولیدشده در یک گام از مرتبهٔ $O(h^2)$ است، انباشت و انتشار خطا در طول $O(1/h)$ گام باعث می‌شود :term[خطای کلی]{id=global-error} تنها از مرتبهٔ $O(h)$ باشد.
 
 ## پیش‌بینی
 
@@ -304,18 +336,18 @@ objectives: ["توضیح بده: نقص اویلر؟","توضیح بده: خطا
 id: "ch6-l02-p1"
 type: "tf"
 answer: false
-prompt: "نقص O(h²) به تنهایی خطای کلی O(h²) را تضمین می‌کند."
-explain: "خطا در O(1/h) گام منتشر می‌شود."
+prompt: "اگر نقص یک گام یک روش عددی از مرتبهٔ $O(h^2)$ باشد، خطای کلی آن در زمان پایانی $T$ نیز لزوماً از مرتبهٔ $O(h^2)$ خواهد بود."
+explain: "برای رسیدن به زمان ثابت $T$ باید $O(1/h)$ گام برداریم؛ انباشت نقص‌های $O(h^2)$ در طول این گام‌ها یک توان از $h$ می‌کاهد و خطای کلی را به $O(h)$ می‌رساند."
 ```
 
 :::reveal
-خطا در O(1/h) گام منتشر می‌شود.
+در هر گام یک خطای محلی جدید از مرتبهٔ $O(h^2)$ وارد می‌شود و هم‌زمان خطاهای قبلی در گام‌های بعدی منتشر می‌شوند. چون تعداد گام‌ها متناسب با $1/h$ است، مجموع انباشته از مرتبهٔ $O(h)$ می‌شود.
 :::
 ::::
 
 ## شهود و بررسی
 
-گام را تغییر بده؛ تنها نقاط شبکه تکرار واقعی‌اند، منحنی دوم امتداد مثبت دنباله است.
+برای معادلهٔ $y' = -2y$ با $y(0) = 1$، اندازهٔ گام $h$ را تغییر بده و ببین چگونه نقاط شبکهٔ اویلر صریح به منحنی نمایی دقیق $e^{-2t}$ نزدیک می‌شوند. تنها نقاط شبکه تکرارهای واقعی الگوریتم هستند و منحنی دوم صرفاً امتداد پیوستهٔ دنبالهٔ مثبت است.
 
 :::stage
 ```widget plot
@@ -325,33 +357,37 @@ x: [0,2]
 y: [0,1.05]
 params: {"h":[0.05,0.45,0.05,0.25]}
 points: [["h","1-2*h","1"],["2*h","(1-2*h)^2","2"]]
-caption: "گام را تغییر بده؛ تنها نقاط شبکه تکرار واقعی‌اند، منحنی دوم امتداد مثبت دنباله است."
-alt: "گام را تغییر بده؛ تنها نقاط شبکه تکرار واقعی‌اند، منحنی دوم امتداد مثبت دنباله است."
+caption: "مقایسهٔ جواب دقیق $e^{-2t}$ با نقاط تکرار اویلر صریح و امتداد پیوستهٔ آن‌ها به ازای اندازهٔ گام انتخابی $h$."
+alt: "دو منحنی نزولی از یک به سمت صفر روی بازهٔ صفر تا دو همراه با دو نقطهٔ مشخص‌شده در گام اول و دوم اویلر صریح."
 ```
 :::
 
 ## تعریف و استدلال
 
 :::definition
-اویلر $y_{n+1}=y_n+hf(t_n,y_n)$ از تیلور درجه یک حاصل می‌شود. اگر $\|y''(t)\|\le M$ و f نسبت به y با ثابت L≥0 روی ناحیه شامل مسیرها لیپشیتز باشد، $\|\delta_{n+1}\|\le Mh^2/2$. با تفریق رابطه دقیق و عددی، $\|e_{n+1}\|\le(1+hL)\|e_n\|+Mh^2/2$. برای e₀=0 جمع هندسی و $(1+hL)^n\le e^{Lnh}$ نتیجه می‌دهد $\|e_n\|\le Mh(e^{L(t_n-t_0)}-1)/(2L)$ وقتی L>0؛ برای L=0 کران $Mh(t_n-t_0)/2$. اگر e₀ ناصفر باشد جمله $(1+hL)^n\|e_0\|$ اضافه می‌شود. این برهان روی بازه ثابت و با ماندن همه نقاط در ناحیه معتبر است، نه افت در زمان نامحدود با h ثابت.
+روش :term[اویلر صریح]{id=explicit-euler} با فرمول $y_{n+1} = y_n + h f(t_n, y_n)$ از بسط تیلور درجه یک حول $t_n$ به دست می‌آید. اگر $\|y''(t)\| \le M$ و تابع $f$ نسبت به $y$ با ثابت لیپشیتز $L \ge 0$ روی ناحیه‌ای شامل مسیر دقیق و عددی لیپشیتز باشد، آنگاه :term[نقص یک گام]{id=local-defect} در کران $\|\delta_{n+1}\| \le M h^2 / 2$ صدق می‌کند.
+
+با تفریق رابطهٔ دقیق از رابطهٔ عددی به نامساوی بازگشتی $\|e_{n+1}\| \le (1 + hL)\|e_n\| + M h^2 / 2$ می‌رسیم. با استفاده از :term[گرونوال گسسته]{id=discrete-gronwall} (جمع هندسی و نامساوی $(1 + hL)^n \le e^{Lnh}$)، وقتی $e_0 = 0$ و $L > 0$ باشد داریم:
+$$\|e_n\| \le \frac{Mh}{2L}\left(e^{L(t_n - t_0)} - 1\right).$$
+برای $L = 0$ این کران به $M h (t_n - t_0) / 2$ ساده می‌شود، و اگر $e_0 \ne 0$ باشد جملهٔ $(1 + hL)^n \|e_0\|$ به آن اضافه می‌شود. توجه کن که این برهان روی بازهٔ زمانی ثابت و با فرض ماندن همهٔ نقاط در ناحیهٔ معتبر برقرار است و افت در زمان نامحدود با $h$ ثابت را اثبات نمی‌کند.
 :::
 
 ## مثال حل‌شده
 
-::::example
-y'=−2y، y₀=1 و h=.25.
+::::example[دو گام اویلر صریح روی افت نمایی]
+برای معادلهٔ $y' = -2y$ با $y_0 = 1$ و $h = 0.25$، مقدارهای $y_1$ و $y_2$ را حساب کن و خطای کلی و نقص گام اول را بسنج.
 
 :::solution
-1. عامل 0.5 و y₁=.5.
-2. y₂=.25 در t=.5؛ دقیق e^(−1)≈.367879.
-3. قدر خطای کلی .117879 است؛ نقص گام اول .106531 است.
+1. در هر گام ضریب تکرار برابر $1 + h(-2) = 1 - 0.5 = 0.5$ است، پس $y_1 = 0.5$.
+2. در گام دوم به $y_2 = 0.5^2 = 0.25$ در $t_2 = 0.5$ می‌رسیم، در حالی که مقدار دقیق $e^{-1} \approx 0.367879$ است.
+3. قدر مطلق خطای کلی در $t = 0.5$ برابر $|0.367879 - 0.25| \approx 0.117879$ و نقص گام اول برابر $|e^{-0.5} - 0.5| \approx 0.106531$ است.
 :::
 ::::
 
 ## خطای رایج
 
-:::pitfall
-نسبت خطا در گام درشت یا ناحیه غالب گردکردن الزاماً برابر نسبت مجانبی نیست.
+:::pitfall[انتظار نسبت مجانبی در گام درشت یا ناحیهٔ گردکردن]
+نصف کردن اندازهٔ گام در گام‌های خیلی درشت یا در گام‌های بسیار ریز که :term[خطای گردکردن]{id=roundoff-error} غالب می‌شود، الزاماً خطا را دقیقاً نصف نمی‌کند؛ نسبت مجانبی $2$ تنها در ناحیهٔ میانی معتبر است.
 :::
 
 ## سنجش
@@ -361,8 +397,8 @@ id: "ch6-l02-q1"
 type: "numeric"
 answer: 1
 tol: 0.000001
-prompt: "مرتبه کلی اویلر تحت شروط درس؟"
-explain: "مرتبه یک."
+prompt: "تحت فرض‌های همواری و شرط لیپشیتز این درس، مرتبهٔ خطای کلی روش اویلر صریح چند است؟"
+explain: "گرچه نقص یک گام $O(h^2)$ است، انباشت خطا در $O(1/h)$ گام باعث می‌شود مرتبهٔ کلی اویلر صریح برابر $1$ باشد."
 ```
 
 ```quiz
@@ -370,8 +406,8 @@ id: "ch6-l02-q2"
 type: "numeric"
 answer: 0.25
 tol: 0.000001
-prompt: "y₂ در مثال؟"
-explain: "0.5²=.25."
+prompt: "در مثال $y' = -2y$ با $y_0 = 1$ و $h = 0.25$، مقدار عددی $y_2$ در $t = 0.5$ چقدر است؟"
+explain: "ضریب هر گام $1 - 2(0.25) = 0.5$ است، بنابراین پس از دو گام داریم $y_2 = 0.5^2 = 0.25$."
 ```
 
 ## تمرین هدایت‌شده
@@ -382,44 +418,44 @@ id: "ch6-l02-q3"
 type: "numeric"
 answer: 0.512
 tol: 0.000001
-prompt: "h=.1، سه گام از 1؟"
-explain: "0.8³=.512."
+prompt: "برای معادلهٔ $y' = -2y$ با $y_0 = 1$ و اندازهٔ گام $h = 0.1$، مقدار $y_3$ پس از سه گام اویلر صریح چقدر است؟"
+explain: "ضریب هر گام $1 - 2(0.1) = 0.8$ است، پس بعد از سه گام داریم $y_3 = 0.8^3 = 0.512$."
 ```
 
 :::hint
-عامل 1−2h را حساب کن.
+ابتدا ضریب تک‌گام $1 - 2h$ را برای $h = 0.1$ به دست آور.
 :::
 
 :::hint
-سه بار ضرب کن.
+چون سه گام از $y_0 = 1$ برمی‌داری، این ضریب را سه بار در خودش ضرب کن.
 :::
 
 :::solution
-0.8³=.512.
+داریم $1 - 2(0.1) = 0.8$ و بنابراین $y_3 = 0.8^3 = 0.512$.
 :::
 ::::
 
 ## مرور فعال
 
 :::summary
-- نقص اویلر؟ O(h²).
-- خطای کلی؟ O(h) تحت فرض‌های مناسب.
-- گرونوال گسسته؟ کران انباشت با رابطه بازگشتی.
+- نقص یک گام اویلر صریح از بسط تیلور درجه یک می‌آید و از مرتبهٔ $O(h^2)$ است.
+- با ترکیب نامساوی بازگشتی خطا و گرونوال گسسته، خطای کلی روی بازهٔ زمانی ثابت از مرتبهٔ $O(h)$ کران‌دار می‌شود.
+- کران گرونوال شامل عامل نمایی $e^{L(t_n - t_0)}$ است و برای تحلیل پایداری در زمان‌های طولانی کافی نیست.
 :::
 
 ```cards
 - id: ch6-l02-c1
   kind: why
-  q: "نقص اویلر؟"
-  a: "O(h²)."
+  q: "چرا اویلر صریح با وجود نقص $O(h^2)$، فقط همگرایی مرتبهٔ اول دارد؟"
+  a: "زیرا برای رسیدن به زمان ثابت $T$ تعداد گام‌ها $O(1/h)$ است و انباشت نقص‌ها یک توان از $h$ کم می‌کند."
 - id: ch6-l02-c2
   kind: apply
-  q: "خطای کلی؟"
-  a: "O(h) تحت فرض‌های مناسب."
+  q: "نامساوی بازگشتی خطای اویلر صریح با ثابت لیپشیتز $L$ و کران مشتق دوم $M$ چیست؟"
+  a: "$\\|e_{n+1}\\| \\le (1 + hL)\\|e_n\\| + Mh^2/2$."
 - id: ch6-l02-c3
   kind: apply
-  q: "گرونوال گسسته؟"
-  a: "کران انباشت با رابطه بازگشتی."
+  q: "وقتی $e_0 \\ne 0$ باشد، چه جمله‌ای به کران گرونوال گسسته اضافه می‌شود؟"
+  a: "جملهٔ $(1 + hL)^n \\|e_0\\|$ که انتشار خطای دادهٔ آغازین را نشان می‌دهد."
 ```
 
 ## منابع و ادامه
@@ -429,73 +465,77 @@ explain: "0.8³=.512."
 
 @@@ en
 title: "Explicit Euler and error propagation"
-summary: "Why does O(h²) defect yield O(h) global error?"
-objectives: ["Explain: Euler defect?","Explain: Global error?","Explain: Discrete Grönwall?"]
+summary: "Why does an $O(h^2)$ one-step defect produce an $O(h)$ global error?"
+objectives: ["Derive the one-step defect of explicit Euler via Taylor expansion","Apply discrete Grönwall to bound global error on a fixed interval","Recognize where asymptotic error ratios hold and where they break down"]
 @@@
-Why does O(h²) defect yield O(h) global error?
+The simplest numerical ODE solver is :term[explicit Euler]{id=explicit-euler}, which steps along the current tangent slope. Although a single step introduces an $O(h^2)$ defect, accumulating and propagating those errors over $O(1/h)$ steps leaves the :term[global error]{id=global-error} at $O(h)$.
 
 ## Predict
 
 ::::predict
 ```quiz
 id: "ch6-l02-p1"
-prompt: "O(h²) defect alone guarantees O(h²) global error."
-explain: "Errors propagate over O(1/h) steps."
+prompt: "If a one-step method has an $O(h^2)$ one-step defect, its global error at a fixed final time $T$ must also be $O(h^2)$."
+explain: "Reaching a fixed time $T$ takes $O(1/h)$ steps; accumulating $O(h^2)$ defects across those steps loses one power of $h$, yielding $O(h)$ global error."
 ```
 
 :::reveal
-Errors propagate over O(1/h) steps.
+Each step injects a new $O(h^2)$ local defect while earlier errors propagate forward. Over $N = (T - t_0)/h$ steps, the accumulated error scales as $O(h)$.
 :::
 ::::
 
 ## Intuition and exploration
 
-Vary h; only grid points are actual iterates, the second curve is a positive sequence extension.
+For $y' = -2y$ with $y(0) = 1$, adjust the step size $h$ to see how the explicit Euler grid values approach the exact exponential $e^{-2t}$. Only the grid points are actual iterates; the second curve simply extends the positive sequence smoothly.
 
 :::stage
 ```widget plot
 id: "ch6-l02-s1"
-caption: "Vary h; only grid points are actual iterates, the second curve is a positive sequence extension."
-alt: "Vary h; only grid points are actual iterates, the second curve is a positive sequence extension."
+caption: "Exact decay $e^{-2t}$ compared with explicit Euler iterates and their smooth positive extension for the selected step size $h$."
+alt: "Two decaying curves from one toward zero on the interval zero to two, with two marked points showing the first and second explicit Euler steps."
 ```
 :::
 
 ## Definition and reasoning
 
 :::definition
-Euler $y_{n+1}=y_n+hf(t_n,y_n)$ follows from first-order Taylor expansion. If $\|y''(t)\|\le M$ and f is Lipschitz in y with L≥0 on a region containing the trajectories, $\|\delta_{n+1}\|\le Mh^2/2$. Subtracting exact and numerical updates yields $\|e_{n+1}\|\le(1+hL)\|e_n\|+Mh^2/2$. For e₀=0 geometric summation and $(1+hL)^n\le e^{Lnh}$ give $\|e_n\|\le Mh(e^{L(t_n-t_0)}-1)/(2L)$ for L>0; for L=0 the bound is $Mh(t_n-t_0)/2$. Nonzero e₀ adds $(1+hL)^n\|e_0\|$. The proof assumes a fixed interval and all points remaining in the valid region, not decay for infinite time at fixed h.
+:term[Explicit Euler]{id=explicit-euler}, $y_{n+1} = y_n + h f(t_n, y_n)$, comes from a first-order Taylor expansion around $t_n$. If $\|y''(t)\| \le M$ and $f$ is Lipschitz in $y$ with constant $L \ge 0$ on a region containing both exact and numerical trajectories, then the :term[one-step defect]{id=local-defect} satisfies $\|\delta_{n+1}\| \le M h^2 / 2$.
+
+Subtracting the numerical update from the exact one yields $\|e_{n+1}\| \le (1 + hL)\|e_n\| + M h^2 / 2$. By :term[discrete Grönwall]{id=discrete-gronwall} (geometric summation and $(1 + hL)^n \le e^{Lnh}$), when $e_0 = 0$ and $L > 0$:
+$$\|e_n\| \le \frac{Mh}{2L}\left(e^{L(t_n - t_0)} - 1\right).$$
+For $L = 0$ the bound simplifies to $M h (t_n - t_0) / 2$, and a nonzero $e_0$ adds $(1 + hL)^n \|e_0\|$. This proof holds on a fixed time interval while all iterates stay in the valid region; it does not prove long-time decay at fixed $h$.
 :::
 
 ## Worked example
 
-::::example
-y'=−2y, y₀=1, h=.25.
+::::example[Two explicit Euler steps on exponential decay]
+For $y' = -2y$ with $y_0 = 1$ and $h = 0.25$, compute $y_1$ and $y_2$, then compare the global error and first-step defect.
 
 :::solution
-1. Factor 0.5 and y₁=.5.
-2. y₂=.25 at t=.5; exact e^(−1)≈.367879.
-3. Absolute global error .117879; first-step defect .106531.
+1. Each step multiplies by $1 + h(-2) = 0.5$, giving $y_1 = 0.5$.
+2. The second step gives $y_2 = 0.5^2 = 0.25$ at $t_2 = 0.5$, whereas the exact value is $e^{-1} \approx 0.367879$.
+3. The absolute global error at $t = 0.5$ is $|0.367879 - 0.25| \approx 0.117879$, while the first-step defect is $|e^{-0.5} - 0.5| \approx 0.106531$.
 :::
 ::::
 
 ## Common pitfall
 
-:::pitfall
-Coarse-step or roundoff-dominated ratios need not match asymptotic ratios.
+:::pitfall[Expecting asymptotic ratios at coarse or roundoff-dominated steps]
+Halving $h$ will not necessarily halve the error when $h$ is too coarse or when :term[roundoff error]{id=roundoff-error} dominates at very small steps; the asymptotic ratio of $2$ applies only in the intermediate regime.
 :::
 
 ## Checks
 
 ```quiz
 id: "ch6-l02-q1"
-prompt: "Global Euler order under assumptions?"
-explain: "First order."
+prompt: "Under the smoothness and Lipschitz assumptions of this lesson, what is the global convergence order of explicit Euler?"
+explain: "Although the one-step defect is $O(h^2)$, accumulating errors over $O(1/h)$ steps gives global order $1$."
 ```
 
 ```quiz
 id: "ch6-l02-q2"
-prompt: "y₂ in example?"
-explain: "0.5²=.25."
+prompt: "In the example $y' = -2y$ with $y_0 = 1$ and $h = 0.25$, what is the numerical value $y_2$ at $t = 0.5$?"
+explain: "The per-step factor is $1 - 2(0.25) = 0.5$, so after two steps $y_2 = 0.5^2 = 0.25$."
 ```
 
 ## Guided practice
@@ -503,41 +543,41 @@ explain: "0.5²=.25."
 ::::exercise
 ```quiz
 id: "ch6-l02-q3"
-prompt: "h=.1, three steps from 1?"
-explain: "0.8³=.512."
+prompt: "For $y' = -2y$ with $y_0 = 1$ and step size $h = 0.1$, what is $y_3$ after three explicit Euler steps?"
+explain: "Each step multiplies by $1 - 2(0.1) = 0.8$, so three steps give $y_3 = 0.8^3 = 0.512$."
 ```
 
 :::hint
-Compute 1−2h.
+Compute the single-step factor $1 - 2h$ for $h = 0.1$.
 :::
 
 :::hint
-Multiply three times.
+Multiply that factor three times starting from $y_0 = 1$.
 :::
 
 :::solution
-0.8³=.512.
+Since $1 - 2(0.1) = 0.8$, three steps produce $y_3 = 0.8^3 = 0.512$.
 :::
 ::::
 
 ## Active review
 
 :::summary
-- Euler defect? O(h²).
-- Global error? O(h) under assumptions.
-- Discrete Grönwall? Bound accumulation through recurrence.
+- Explicit Euler's one-step defect comes from first-order Taylor truncation and scales as $O(h^2)$.
+- Discrete Grönwall turns the error recurrence into an $O(h)$ global error bound on a fixed time interval.
+- The exponential factor $e^{L(t_n - t_0)}$ in the Grönwall bound makes it unsuitable for long-time stability analysis at fixed $h$.
 :::
 
 ```cards
 - id: ch6-l02-c1
-  q: "Euler defect?"
-  a: "O(h²)."
+  q: "Why does explicit Euler achieve only first-order global accuracy despite an $O(h^2)$ defect?"
+  a: "Reaching a fixed time $T$ requires $O(1/h)$ steps, so accumulated defects lose one power of $h$."
 - id: ch6-l02-c2
-  q: "Global error?"
-  a: "O(h) under assumptions."
+  q: "What is the error recurrence for explicit Euler with Lipschitz constant $L$ and second-derivative bound $M$?"
+  a: "$\\|e_{n+1}\\| \\le (1 + hL)\\|e_n\\| + Mh^2/2$."
 - id: ch6-l02-c3
-  q: "Discrete Grönwall?"
-  a: "Bound accumulation through recurrence."
+  q: "What extra term appears in the discrete Grönwall bound when $e_0 \\ne 0$?"
+  a: "The term $(1 + hL)^n \\|e_0\\|$, representing propagated initial-data error."
 ```
 
 ## References and next steps
@@ -555,10 +595,10 @@ requires: ["explicit-euler-local-and-global-error","composite-quadrature-and-ric
 @@@
 @@@ fa
 title: "روش Heun و نقطه میانی صریح"
-summary: "آیا سنجش شیب داخل گام دقت را افزایش می‌دهد؟"
-objectives: ["توضیح بده: Heun؟","توضیح بده: نقطه میانی؟","توضیح بده: نقص RK2؟"]
+summary: "چگونه سنجش شیب در میانه یا انتهای پیش‌بینی‌شدهٔ گام، مرتبهٔ دقت را دو برابر می‌کند؟"
+objectives: ["نوشتن فرمول‌های روش هیون و نقطه میانی صریح","استخراج تطبیق تیلور درجه دو برای خانوادهٔ RK2","تفاوت گذاشتن بین عملکرد RK2 روی معادلات خطی و غیرخطی"]
 @@@
-آیا سنجش شیب داخل گام دقت را افزایش می‌دهد؟
+اویلر صریح تنها به شیب ابتدای گام نگاه می‌کند و اگر انحنای مسیر زیاد باشد، خیلی زود از جواب دقیق منحرف می‌شود. خانوادهٔ دومرحله‌ای :term[رانگ–کوتا]{id=runge-kutta} (RK2) مانند :term[روش هیون]{id=heun-method} و :term[نقطه میانی صریح]{id=explicit-midpoint} با یک ارزیابی اضافی شیب در داخل گام، خطای کلی را از $O(h)$ به $O(h^2)$ بهبود می‌دهند.
 
 ## پیش‌بینی
 
@@ -567,18 +607,18 @@ objectives: ["توضیح بده: Heun؟","توضیح بده: نقطه میانی
 id: "ch6-l03-p1"
 type: "tf"
 answer: false
-prompt: "Heun و نقطه میانی همیشه یکسان‌اند."
-explain: "مثال غیرخطی اختلاف دارد."
+prompt: "روش هیون و روش نقطه میانی صریح چون هر دو مرتبهٔ دوم هستند، روی همهٔ معادلات دیفرانسیل مقدار عددی یکسانی تولید می‌کنند."
+explain: "روی معادلهٔ آزمون خطی $y' = \\lambda y$ هر دو تابع پایداری یکسانی دارند، اما روی معادلات غیرخطی مانند $y' = y^2$ جواب‌های متفاوتی می‌دهند."
 ```
 
 :::reveal
-مثال غیرخطی اختلاف دارد.
+هم‌مرتبه بودن دو روش به معنای یکسان بودن فرمول آن‌ها نیست؛ در معادلهٔ غیرخطی $y' = y^2$ میانگین شیب ابتدا و انتهای پیش‌بینی‌شده (هیون) با شیب در وسط پیش‌بینی‌شده (نقطه میانی) عددهای متفاوتی می‌سازد.
 :::
 ::::
 
 ## شهود و بررسی
 
-x طول یک گام است، نه مسیر چندگامی؛ تقریب‌ها را با جواب دقیق مقایسه کن.
+در نمودار زیر، محور افقی $x$ طول یک گام منفرد از $y(0) = 1$ برای معادلهٔ $y' = y^2$ است (نه یک مسیر چندگامی). اندازهٔ گام $h$ را تغییر بده و تقریب یک‌گامی اویلر، هیون و نقطه میانی را با جواب دقیق $1/(1-x)$ مقایسه کن.
 
 :::stage
 ```widget plot
@@ -588,33 +628,38 @@ x: [0,0.6]
 y: [0.95,2.6]
 params: {"h":[0.1,0.6,0.05,0.2]}
 points: [["h","1/(1-h)","Exact"],["h","1+h*(1+(1+h)^2)/2","Heun"]]
-caption: "x طول یک گام است، نه مسیر چندگامی؛ تقریب‌ها را با جواب دقیق مقایسه کن."
-alt: "x طول یک گام است، نه مسیر چندگامی؛ تقریب‌ها را با جواب دقیق مقایسه کن."
+caption: "مقایسهٔ تقریب یک‌گامی اویلر، هیون و نقطه میانی صریح با جواب دقیق $1/(1-h)$ برای معادلهٔ غیرخطی $y' = y^2$."
+alt: "چهار منحنی صعودی از یک روی بازهٔ صفر تا شش‌دهم که منحنی دقیق سریع‌تر بالا می‌رود و دو منحنی RK2 بسیار نزدیک‌تر از خط اویلر به آن هستند."
 ```
 :::
 
 ## تعریف و استدلال
 
 :::definition
-Heun: $k_1=f(t,y),k_2=f(t+h,y+hk_1),y^+=y+h(k_1+k_2)/2$. نقطه میانی: $k_1=f(t,y),k_2=f(t+h/2,y+hk_1/2),y^+=y+hk_2$. با بسط $f(t+ch,y+ch f)=f+ch(f_t+f_y f)+O(h^2)$ هر دو $y^+=y+hf+h^2(f_t+f_y f)/2+O(h^3)$ می‌دهند. این تطبیق تیلور جواب تا درجه دو است؛ نقص O(h³) و خطای کلی O(h²) با همواری و کنترل انتشار. f_y در دستگاه ژاکوبین است. برای آزمون y'=λy هر دو R(z)=1+z+z²/2 دارند، ولی در غیرخطی عموماً متفاوت‌اند.
+در :term[روش هیون]{id=heun-method} دو شیب حساب می‌کنیم و میانگین می‌گیریم:
+$$k_1 = f(t, y), \quad k_2 = f(t + h, y + h k_1), \quad y^+ = y + \frac{h}{2}(k_1 + k_2).$$
+در :term[نقطه میانی صریح]{id=explicit-midpoint}، شیب را در وسط پیش‌بینی‌شده ارزیابی می‌کنیم:
+$$k_1 = f(t, y), \quad k_2 = f\!\left(t + \frac{h}{2}, y + \frac{h}{2}k_1\right), \quad y^+ = y + h k_2.$$
+
+با بسط تیلور $f(t + ch, y + ch f) = f + ch(f_t + f_y f) + O(h^2)$، هر دو روش به $y^+ = y + hf + \frac{h^2}{2}(f_t + f_y f) + O(h^3)$ می‌رسند که دقیقاً با بسط تیلور جواب تا درجهٔ دو منطبق است. بنابراین با فرض همواری و کنترل انتشار، :term[نقص یک گام]{id=local-defect} از مرتبهٔ $O(h^3)$ و خطای کلی از مرتبهٔ $O(h^2)$ است. در دستگاه‌های برداری، $f_y$ همان ماتریس :term[ژاکوبین]{id=jacobian} است. روی معادلهٔ آزمون خطی $y' = \lambda y$ هر دو روش تابع پایداری $R(z) = 1 + z + z^2/2$ دارند، اما در مسائل غیرخطی عموماً متفاوت‌اند.
 :::
 
 ## مثال حل‌شده
 
-::::example
-y'=y²، y₀=1، h=.2.
+::::example[مقایسهٔ هیون و نقطه میانی روی $y' = y^2$]
+برای معادلهٔ $y' = y^2$ با $y_0 = 1$ و $h = 0.2$، یک گام از روش هیون و یک گام از نقطه میانی صریح را حساب کن.
 
 :::solution
-1. Heun: k₁=1، k₂=1.44؛ y₁=1.244.
-2. نقطه میانی: k₂=1.21؛ y₁=1.242.
-3. حل دقیق 1/(1−t)، در t=.2 برابر 1.25.
+1. در روش هیون داریم $k_1 = 1^2 = 1$ و مقدار پیش‌بینی‌شده در انتها $1 + 0.2(1) = 1.2$ است؛ پس $k_2 = 1.2^2 = 1.44$ و $y_1 = 1 + 0.2(1 + 1.44)/2 = 1.244$.
+2. در نقطه میانی صریح، مقدار پیش‌بینی‌شده در وسط $1 + 0.1(1) = 1.1$ است؛ پس $k_2 = 1.1^2 = 1.21$ و $y_1 = 1 + 0.2(1.21) = 1.242$.
+3. حل دقیق برابر $1/(1-t)$ است که در $t = 0.2$ مقدار $1.25$ دارد؛ هر دو روش بسیار دقیق‌تر از اویلر ($1.2$) هستند.
 :::
 ::::
 
 ## خطای رایج
 
-:::pitfall
-Heun از انتهای پیش‌بینی‌شده استفاده می‌کند، نه مجهول واقعی انتها مانند ذوزنقه ضمنی.
+:::pitfall[اشتباه گرفتن هیون صریح با قاعدهٔ ذوزنقهٔ ضمنی]
+روش هیون شیب دوم را در انتهای *پیش‌بینی‌شده* ($y + h k_1$) ارزیابی می‌کند و کاملاً صریح است؛ در حالی که قاعدهٔ ذوزنقهٔ ضمنی شیب را در مجهول واقعی $y^+$ قرار می‌دهد و به حل معادله نیاز دارد.
 :::
 
 ## سنجش
@@ -624,8 +669,8 @@ id: "ch6-l03-q1"
 type: "numeric"
 answer: 2
 tol: 0.000001
-prompt: "مرتبه کلی RK2؟"
-explain: "دو."
+prompt: "مرتبهٔ خطای کلی روش‌های دومرحله‌ای RK2 مانند هیون و نقطه میانی صریح چند است؟"
+explain: "چون نقص یک گام RK2 از مرتبهٔ $O(h^3)$ است، پس از انباشت در $O(1/h)$ گام، مرتبهٔ کلی برابر $2$ می‌شود."
 ```
 
 ```quiz
@@ -633,8 +678,8 @@ id: "ch6-l03-q2"
 type: "numeric"
 answer: 1.244
 tol: 0.000001
-prompt: "Heun در مثال؟"
-explain: "1+.2×2.44/2."
+prompt: "در مثال $y' = y^2$ با $y_0 = 1$ و $h = 0.2$، مقدار $y_1$ با روش هیون چقدر به دست می‌آید؟"
+explain: "با $k_1 = 1$ و $k_2 = 1.2^2 = 1.44$ داریم $y_1 = 1 + 0.2(1 + 1.44)/2 = 1.244$."
 ```
 
 ## تمرین هدایت‌شده
@@ -645,44 +690,44 @@ id: "ch6-l03-q3"
 type: "numeric"
 answer: 1.242
 tol: 0.000001
-prompt: "نقطه میانی در مثال؟"
-explain: "1+.2×1.21."
+prompt: "در همان مثال $y' = y^2$ با $y_0 = 1$ و $h = 0.2$، مقدار $y_1$ با روش نقطه میانی صریح چقدر است؟"
+explain: "مقدار وسط پیش‌بینی‌شده $1.1$ و شیب آن $k_2 = 1.1^2 = 1.21$ است، پس $y_1 = 1 + 0.2(1.21) = 1.242$."
 ```
 
 :::hint
-وسط پیش‌بینی‌شده 1.1 است.
+ابتدا مقدار وضعیت در وسط گام را با نیم‌گام اویلر محاسبه کن: $1 + 0.1(1) = 1.1$.
 :::
 
 :::hint
-مربع آن را در h ضرب کن.
+مربع این عدد را ($k_2 = 1.21$) در کل اندازهٔ گام $h = 0.2$ ضرب کن و به $y_0 = 1$ بیفزا.
 :::
 
 :::solution
-1+.2×1.21.
+داریم $k_2 = (1.1)^2 = 1.21$ و بنابراین $y_1 = 1 + 0.2(1.21) = 1.242$.
 :::
 ::::
 
 ## مرور فعال
 
 :::summary
-- Heun؟ میانگین شیب آغاز و انتهای پیش‌بینی.
-- نقطه میانی؟ شیب در وسط پیش‌بینی‌شده.
-- نقص RK2؟ O(h³).
+- روش هیون با میانگین‌گیری از شیب ابتدا و شیب انتهای پیش‌بینی‌شده، یک روش صریح مرتبهٔ دوم می‌سازد.
+- نقطه میانی صریح با ارزیابی شیب در نیم‌گام پیش‌بینی‌شده، همین مرتبهٔ دوم را با ساختار متفاوتی به دست می‌آورد.
+- هر دو روش دارای نقص $O(h^3)$ و خطای کلی $O(h^2)$ هستند اما روی معادلات غیرخطی مقدارهای متفاوتی می‌دهند.
 :::
 
 ```cards
 - id: ch6-l03-c1
   kind: why
-  q: "Heun؟"
-  a: "میانگین شیب آغاز و انتهای پیش‌بینی."
+  q: "تفاوت ساختاری روش هیون و نقطه میانی صریح در چیست؟"
+  a: "هیون میانگین شیب ابتدا و انتهای پیش‌بینی‌شده را می‌گیرد، اما نقطه میانی فقط از شیب در وسط پیش‌بینی‌شده استفاده می‌کند."
 - id: ch6-l03-c2
   kind: apply
-  q: "نقطه میانی؟"
-  a: "شیب در وسط پیش‌بینی‌شده."
+  q: "تابع پایداری $R(z)$ برای روش‌های RK2 روی معادلهٔ آزمون $y' = \\lambda y$ چیست؟"
+  a: "برای هر دو روش هیون و نقطه میانی، $R(z) = 1 + z + z^2/2$ است."
 - id: ch6-l03-c3
   kind: apply
-  q: "نقص RK2؟"
-  a: "O(h³)."
+  q: "مرتبهٔ نقص یک گام و خطای کلی در خانوادهٔ RK2 چقدر است؟"
+  a: "نقص یک گام $O(h^3)$ و خطای کلی تحت فرض همواری $O(h^2)$ است."
 ```
 
 ## منابع و ادامه
@@ -692,73 +737,78 @@ explain: "1+.2×1.21."
 
 @@@ en
 title: "Heun and explicit midpoint RK2"
-summary: "Can evaluating slopes inside a step improve accuracy?"
-objectives: ["Explain: Heun?","Explain: Midpoint?","Explain: RK2 defect?"]
+summary: "How does sampling slopes inside a step double the convergence order?"
+objectives: ["Write the Heun and explicit midpoint update formulas","Verify second-order Taylor matching for the RK2 family","Distinguish RK2 behavior on linear versus nonlinear ODEs"]
 @@@
-Can evaluating slopes inside a step improve accuracy?
+Explicit Euler relies solely on the starting slope, so it drifts quickly when the trajectory curves. Two-stage :term[Runge–Kutta]{id=runge-kutta} (RK2) methods—such as the :term[Heun method]{id=heun-method} and :term[explicit midpoint]{id=explicit-midpoint}—spend one extra slope evaluation inside the step to upgrade the global error from $O(h)$ to $O(h^2)$.
 
 ## Predict
 
 ::::predict
 ```quiz
 id: "ch6-l03-p1"
-prompt: "Heun and midpoint are always identical."
-explain: "Nonlinear example differs."
+prompt: "Because Heun and explicit midpoint are both second-order RK2 methods, they always produce identical numerical values on every ODE."
+explain: "They share the same stability polynomial on the linear test $y' = \\lambda y$, but they generally give different numbers on nonlinear equations such as $y' = y^2$."
 ```
 
 :::reveal
-Nonlinear example differs.
+Sharing the same convergence order does not make two formulas identical. On the nonlinear equation $y' = y^2$, averaging start and predicted-endpoint slopes (Heun) differs from evaluating at the predicted midpoint.
 :::
 ::::
 
 ## Intuition and exploration
 
-x is one step length, not a multi-step trajectory; compare with exact solution.
+In the plot below, the horizontal axis $x$ is the length of a single step from $y(0) = 1$ for $y' = y^2$ (not a multi-step trajectory). Adjust $h$ to compare one-step Euler, Heun, and midpoint approximations against the exact curve $1/(1-x)$.
 
 :::stage
 ```widget plot
 id: "ch6-l03-s1"
-caption: "x is one step length, not a multi-step trajectory; compare with exact solution."
-alt: "x is one step length, not a multi-step trajectory; compare with exact solution."
+caption: "Single-step approximations from Euler, Heun, and explicit midpoint compared against the exact solution $1/(1-h)$ of $y' = y^2$."
+alt: "Four rising curves starting at one on zero to zero-point-six: the exact curve rises fastest, with the two RK2 curves tracking it much more closely than Euler."
 ```
 :::
 
 ## Definition and reasoning
 
 :::definition
-Heun: $k_1=f(t,y),k_2=f(t+h,y+hk_1),y^+=y+h(k_1+k_2)/2$. Midpoint: $k_1=f(t,y),k_2=f(t+h/2,y+hk_1/2),y^+=y+hk_2$. Expanding $f(t+ch,y+ch f)=f+ch(f_t+f_y f)+O(h^2)$ yields $y^+=y+hf+h^2(f_t+f_y f)/2+O(h^3)$ for both. This matches solution Taylor terms through degree two; defect O(h³), global O(h²) with smoothness and propagation control. For systems f_y is the Jacobian. Both have R(z)=1+z+z²/2 on y'=λy, but generally differ nonlinearly.
+The :term[Heun method]{id=heun-method} averages the start and predicted-endpoint slopes:
+$$k_1 = f(t, y), \quad k_2 = f(t + h, y + h k_1), \quad y^+ = y + \frac{h}{2}(k_1 + k_2).$$
+The :term[explicit midpoint]{id=explicit-midpoint} method evaluates the slope at the predicted half-step:
+$$k_1 = f(t, y), \quad k_2 = f\!\left(t + \frac{h}{2}, y + \frac{h}{2}k_1\right), \quad y^+ = y + h k_2.$$
+
+Expanding $f(t + ch, y + ch f) = f + ch(f_t + f_y f) + O(h^2)$ shows that both methods produce $y^+ = y + hf + \frac{h^2}{2}(f_t + f_y f) + O(h^3)$, matching the exact Taylor series through degree two. With smoothness and error-propagation control, the :term[one-step defect]{id=local-defect} is $O(h^3)$ and global error is $O(h^2)$. For vector systems, $f_y$ is the :term[Jacobian]{id=jacobian}. Both share $R(z) = 1 + z + z^2/2$ on $y' = \lambda y$, yet differ on nonlinear problems.
 :::
 
 ## Worked example
 
-::::example
-y'=y², y₀=1, h=.2.
+::::example[Comparing Heun and midpoint on $y' = y^2$]
+For $y' = y^2$ with $y_0 = 1$ and $h = 0.2$, compute one step of Heun and one step of explicit midpoint.
 
 :::solution
-1. Heun: k₁=1, k₂=1.44; y₁=1.244.
-2. Midpoint: k₂=1.21; y₁=1.242.
-3. Exact 1/(1−t) is 1.25 at t=.2.
+1. Heun: $k_1 = 1^2 = 1$, predicted endpoint $1 + 0.2(1) = 1.2$, so $k_2 = 1.2^2 = 1.44$ and $y_1 = 1 + 0.2(1 + 1.44)/2 = 1.244$.
+2. Explicit midpoint: predicted half-step $1 + 0.1(1) = 1.1$, so $k_2 = 1.1^2 = 1.21$ and $y_1 = 1 + 0.2(1.21) = 1.242$.
+3. The exact solution $1/(1-t)$ equals $1.25$ at $t = 0.2$; both RK2 values are far closer than Euler ($1.2$).
 :::
 ::::
 
 ## Common pitfall
 
-:::pitfall
-Heun uses the predicted endpoint, not the unknown endpoint as implicit trapezoid does.
+:::pitfall[Confusing explicit Heun with the implicit trapezoid rule]
+Heun evaluates its second slope at the *predicted* endpoint $y + h k_1$ and remains fully explicit, whereas the implicit trapezoid rule evaluates at the unknown state $y^+$ and requires solving an equation.
 :::
 
 ## Checks
 
 ```quiz
 id: "ch6-l03-q1"
-prompt: "Global RK2 order?"
-explain: "Two."
+prompt: "What is the global convergence order of two-stage RK2 methods such as Heun and explicit midpoint?"
+explain: "An $O(h^3)$ one-step defect accumulated over $O(1/h)$ steps yields global order $2$."
 ```
 
 ```quiz
 id: "ch6-l03-q2"
-prompt: "Heun in example?"
-explain: "1+.2×2.44/2."
+prompt: "In the example $y' = y^2$ with $y_0 = 1$ and $h = 0.2$, what value does Heun produce for $y_1$?"
+explain: "With $k_1 = 1$ and $k_2 = 1.2^2 = 1.44$, Heun gives $y_1 = 1 + 0.2(1 + 1.44)/2 = 1.244$."
 ```
 
 ## Guided practice
@@ -766,41 +816,41 @@ explain: "1+.2×2.44/2."
 ::::exercise
 ```quiz
 id: "ch6-l03-q3"
-prompt: "Midpoint in example?"
-explain: "1+.2×1.21."
+prompt: "In the same example $y' = y^2$ with $y_0 = 1$ and $h = 0.2$, what value does explicit midpoint produce for $y_1$?"
+explain: "The predicted midpoint is $1.1$ with slope $k_2 = 1.1^2 = 1.21$, giving $y_1 = 1 + 0.2(1.21) = 1.242$."
 ```
 
 :::hint
-Predicted midpoint is 1.1.
+First compute the predicted half-step state: $1 + 0.1(1) = 1.1$.
 :::
 
 :::hint
-Multiply its square by h.
+Square that value ($k_2 = 1.21$), multiply by $h = 0.2$, and add $y_0 = 1$.
 :::
 
 :::solution
-1+.2×1.21.
+We obtain $k_2 = (1.1)^2 = 1.21$, hence $y_1 = 1 + 0.2(1.21) = 1.242$.
 :::
 ::::
 
 ## Active review
 
 :::summary
-- Heun? Average start and predicted endpoint slopes.
-- Midpoint? Slope at predicted midpoint.
-- RK2 defect? O(h³).
+- Heun averages the initial slope and the predicted-endpoint slope to achieve second-order accuracy explicitly.
+- Explicit midpoint achieves the same second-order accuracy by sampling the slope at the predicted half-step.
+- Both have $O(h^3)$ defect and $O(h^2)$ global error, though they produce distinct values on nonlinear ODEs.
 :::
 
 ```cards
 - id: ch6-l03-c1
-  q: "Heun?"
-  a: "Average start and predicted endpoint slopes."
+  q: "How do Heun and explicit midpoint differ in where they sample the second slope?"
+  a: "Heun averages the start slope with the predicted-endpoint slope, whereas midpoint uses only the slope at the predicted half-step."
 - id: ch6-l03-c2
-  q: "Midpoint?"
-  a: "Slope at predicted midpoint."
+  q: "What is the linear-test stability function $R(z)$ for both RK2 methods?"
+  a: "Both Heun and explicit midpoint have $R(z) = 1 + z + z^2/2$ on $y' = \\lambda y$."
 - id: ch6-l03-c3
-  q: "RK2 defect?"
-  a: "O(h³)."
+  q: "What are the one-step defect and global error orders for RK2 methods?"
+  a: "One-step defect is $O(h^3)$ and global error is $O(h^2)$ under smoothness assumptions."
 ```
 
 ## References and next steps
@@ -818,10 +868,10 @@ requires: ["heun-midpoint-and-rk2"]
 @@@
 @@@ fa
 title: "RK4 و سنجش مرتبه همگرایی"
-summary: "چهار ارزیابی تابع چه زمانی ارزش هزینه بیشتر را دارد؟"
-objectives: ["توضیح بده: وزن‌های RK4؟","توضیح بده: مرتبه کلی؟","توضیح بده: مرتبه مشاهده‌شده؟"]
+summary: "چه زمانی پرداخت هزینهٔ چهار ارزیابی تابع در هر گام، دقت را به‌طور چشمگیری افزایش می‌دهد؟"
+objectives: ["نوشتن چهار مرحله و وزن‌های RK4 کلاسیک","محاسبهٔ مرتبهٔ مشاهده‌شده از نسبت خطاهای اصلاح شبکه","تشخیص محدودیت آزمون خطی در اثبات مرتبهٔ غیرخطی"]
 @@@
-چهار ارزیابی تابع چه زمانی ارزش هزینه بیشتر را دارد؟
+اگر به جای دو مرحله، چهار شیب در طول یک گام بسنجیم و آن‌ها را با وزن‌های $1/6, 2/6, 2/6, 1/6$ ترکیب کنیم، به :term[RK4 کلاسیک]{id=rk4} می‌رسیم. در این درس هم فرمول این عضو مشهور خانوادهٔ :term[رانگ–کوتا]{id=runge-kutta} را می‌بینی و هم یاد می‌گیری چگونه با :term[مرتبه مشاهده‌شده]{id=observed-order} پیاده‌سازی خودت را راستی‌آزمایی کنی.
 
 ## پیش‌بینی
 
@@ -830,18 +880,18 @@ objectives: ["توضیح بده: وزن‌های RK4؟","توضیح بده: مر
 id: "ch6-l04-p1"
 type: "tf"
 answer: false
-prompt: "تطبیق R با نمایی، اثبات کامل مرتبه غیرخطی است."
-explain: "فقط آزمون خطی است."
+prompt: "اگر تابع پایداری $R(z)$ یک روش رانگ–کوتا با بسط تیلور $e^z$ تا درجهٔ $4$ منطبق باشد، مرتبهٔ $4$ برای همهٔ معادلات غیرخطی هموار اثبات شده است."
+explain: "انطباق $R(z)$ تنها مرتبه را روی معادلهٔ آزمون خطی $y' = \\lambda y$ نشان می‌دهد؛ برای معادلات غیرخطی، شرایط مرتبهٔ اضافی (شرایط درختی) نیز باید برقرار باشند."
 ```
 
 :::reveal
-فقط آزمون خطی است.
+معادلهٔ $y' = \lambda y$ همهٔ جمله‌های غیرخطی و وابسته به $t$ را حذف می‌کند. برای مرتبه‌های بالاتر از دو، شرایط درختی غیرخطی مستقل از $R(z)$ وجود دارند که باید جداگانه بررسی شوند.
 :::
 ::::
 
 ## شهود و بررسی
 
-تقریب یک گام را با نمایی دقیق مقایسه کن.
+برای معادلهٔ $y' = -2y$ با $y(0) = 1$، لغزندهٔ اندازهٔ گام $h$ را حرکت بده و ببین تقریب یک‌گامی اویلر، RK2 و RK4 چقدر نزدیک به منحنی نمایی دقیق $e^{-2h}$ باقی می‌مانند.
 
 :::stage
 ```widget plot
@@ -851,33 +901,41 @@ x: [0,0.8]
 y: [-0.65,1.1]
 params: {"h":[0.05,0.8,0.05,0.25]}
 points: [["h","1-2*h+2*h^2-4*h^3/3+2*h^4/3","RK4"]]
-caption: "تقریب یک گام را با نمایی دقیق مقایسه کن."
-alt: "تقریب یک گام را با نمایی دقیق مقایسه کن."
+caption: "مقایسهٔ تقریب یک‌گامی اویلر، RK2 و RK4 با منحنی دقیق $e^{-2h}$ روی بازهٔ اندازهٔ گام $h \\in [0, 0.8]$."
+alt: "چهار منحنی از نقطهٔ یک شروع می‌شوند؛ خط اویلر به سرعت زیر صفر می‌رود، منحنی RK2 بالا می‌پرد و منحنی RK4 تقریباً روی منحنی نمایی دقیق منطبق می‌ماند."
 ```
 :::
 
 ## تعریف و استدلال
 
 :::definition
-RK4 کلاسیک: $k_1=f(t,y)$، $k_2=f(t+h/2,y+hk_1/2)$، $k_3=f(t+h/2,y+hk_2/2)$، $k_4=f(t+h,y+hk_3)$، $y^+=y+h(k_1+2k_2+2k_3+k_4)/6$. در آزمون خطی z=hλ، شیب‌های تقسیم‌شده بر λy عبارت‌اند از 1، 1+z/2، 1+z/2+z²/4 و 1+z+z²/2+z³/4. ترکیب آنها $R(z)=1+z+z^2/2+z^3/6+z^4/24$ می‌دهد. این فقط تطبیق مرتبه روی آزمون خطی است؛ قضیه شرایط مرتبه RK برای f عمومی هموار نقص O(h⁵) و کلی O(h⁴) می‌دهد؛ اثبات کامل شرایط درختی خارج از محدوده است. برای مرجع معلوم و خطای پایانی ناصفر $E_h$، $\hat p=\log_2(E_h/E_{h/2})$؛ در ناحیه مجانبی معتبر است. RK4 کلاسیک چهار ارزیابی در هر گام دارد.
+فرمول :term[RK4 کلاسیک]{id=rk4} از چهار مرحلهٔ صریح تشکیل می‌شود:
+$$k_1 = f(t, y), \quad k_2 = f\!\left(t + \frac{h}{2}, y + \frac{h}{2}k_1\right), \quad k_3 = f\!\left(t + \frac{h}{2}, y + \frac{h}{2}k_2\right), \quad k_4 = f(t + h, y + h k_3),$$
+$$y^+ = y + \frac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4).$$
+
+در معادلهٔ آزمون خطی $y' = \lambda y$ با $z = h\lambda$، شیب‌های تقسیم‌شده بر $\lambda y$ برابر $1$، $1 + z/2$، $1 + z/2 + z^2/4$ و $1 + z + z^2/2 + z^3/4$ هستند که با ترکیب آن‌ها به :term[تابع پایداری]{id=stability-function}
+$$R(z) = 1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}$$
+می‌رسیم. این نتیجه فقط تطبیق مرتبه روی آزمون خطی را ثابت می‌کند؛ نظریهٔ کلاسیک شرایط مرتبهٔ رانگ–کوتا برای $f$ عمومی هموار، نقص $O(h^5)$ و :term[خطای کلی]{id=global-error} از مرتبهٔ $O(h^4)$ را تضمین می‌کند (اثبات کامل شرایط درختی خارج از محدودهٔ این درس است).
+
+برای راستی‌آزمایی عددی با مرجع معلوم و خطای پایانی ناصفر $E_h$، :term[مرتبه مشاهده‌شده]{id=observed-order} برابر $\hat{p} = \log_2(E_h / E_{h/2})$ است که در ناحیهٔ مجانبی به مرتبهٔ نظری نزدیک می‌شود. RK4 کلاسیک در هر گام چهار ارزیابی تابع انجام می‌دهد.
 :::
 
 ## مثال حل‌شده
 
-::::example
-y'=−2y، y₀=1، h=.25.
+::::example[یک گام RK4 روی افت نمایی]
+برای معادلهٔ $y' = -2y$ با $y_0 = 1$ و $h = 0.25$، یک گام RK4 بزن و خطا را با مقدار دقیق مقایسه کن.
 
 :::solution
-1. k₁=−2، k₂=−1.5، k₃=−1.625، k₄=−1.1875.
-2. y₁=233/384≈.606771.
-3. دقیق e^(−.5)≈.606531؛ خطا تقریباً .000240.
+1. چهار شیب برابرند با $k_1 = -2$، $k_2 = -2(1 - 0.25) = -1.5$، $k_3 = -2(1 - 0.1875) = -1.625$ و $k_4 = -2(1 - 0.40625) = -1.1875$.
+2. با ترکیب وزن‌دار داریم $y_1 = 1 + \frac{0.25}{6}(-2 - 3 - 3.25 - 1.1875) = \frac{233}{384} \approx 0.606771$.
+3. مقدار دقیق $e^{-0.5} \approx 0.606531$ است؛ پس خطای مطلق فقط حدود $0.000240$ می‌شود.
 :::
 ::::
 
 ## خطای رایج
 
-:::pitfall
-چندجمله‌ای پایداری به‌تنهایی تمام شرایط مرتبه غیرخطی را اثبات نمی‌کند.
+:::pitfall[بسنده کردن به چندجمله‌ای پایداری برای اثبات مرتبه]
+منطبق بودن $R(z)$ با بسط نمایی تا توان چهار، هرگز همهٔ شرایط مرتبهٔ غیرخطی یک روش رانگ–کوتا را اثبات نمی‌کند.
 :::
 
 ## سنجش
@@ -887,8 +945,8 @@ id: "ch6-l04-q1"
 type: "numeric"
 answer: 4
 tol: 0.000001
-prompt: "تعداد ارزیابی هر گام RK4؟"
-explain: "چهار."
+prompt: "روش RK4 کلاسیک در هر گام زمانی چند بار تابع میدان برداری $f(t, y)$ را ارزیابی می‌کند؟"
+explain: "در هر گام RK4 چهار شیب $k_1, k_2, k_3, k_4$ حساب می‌شود، بنابراین چهار ارزیابی تابع انجام می‌گیرد."
 ```
 
 ```quiz
@@ -896,8 +954,8 @@ id: "ch6-l04-q2"
 type: "numeric"
 answer: 4
 tol: 0.000001
-prompt: "نسبت خطا 16؛ مرتبه مشاهده‌شده؟"
-explain: "log₂16=4."
+prompt: "اگر با نصف کردن اندازهٔ گام $h$، خطای پایانی دقیقاً $16$ برابر کوچک‌تر شود ($E_h / E_{h/2} = 16$)، مرتبهٔ مشاهده‌شده چند است؟"
+explain: "از فرمول مرتبهٔ مشاهده‌شده داریم $\\hat{p} = \\log_2(16) = 4$."
 ```
 
 ## تمرین هدایت‌شده
@@ -908,44 +966,44 @@ id: "ch6-l04-q3"
 type: "numeric"
 answer: 0.6067708333
 tol: 0.000001
-prompt: "تقریب RK4 مثال؟"
-explain: "233/384≈.6067708333."
+prompt: "در مثال $y' = -2y$ با $y_0 = 1$ و $h = 0.25$، مقدار عددی $y_1$ با روش RK4 (تا ده رقم اعشار) چقدر است؟"
+explain: "با وزن‌های $1, 2, 2, 1$ داریم $y_1 = 1 + (0.25/6)(-9.4375) = 233/384 \\approx 0.6067708333$."
 ```
 
 :::hint
-شیب‌ها را با وزن 1,2,2,1 جمع کن.
+شیب‌های $k_1 = -2, k_2 = -1.5, k_3 = -1.625, k_4 = -1.1875$ را با وزن‌های $1, 2, 2, 1$ جمع کن.
 :::
 
 :::hint
-در h/6 ضرب و به یک اضافه کن.
+مجموع وزن‌دار ($-9.4375$) را در $h/6 = 0.25/6$ ضرب کن و به $y_0 = 1$ بیفزا.
 :::
 
 :::solution
-233/384≈.6067708333.
+نتیجه دقیقاً برابر $233/384 \approx 0.6067708333$ است.
 :::
 ::::
 
 ## مرور فعال
 
 :::summary
-- وزن‌های RK4؟ 1,2,2,1 تقسیم بر 6.
-- مرتبه کلی؟ چهار.
-- مرتبه مشاهده‌شده؟ log₂ نسبت خطا.
+- RK4 کلاسیک چهار شیب داخلی را با وزن‌های $1/6, 2/6, 2/6, 1/6$ ترکیب می‌کند و به خطای کلی $O(h^4)$ می‌رسد.
+- برای سنجش تجربی مرتبه، اندازهٔ گام را نصف می‌کنیم و $\hat{p} = \log_2(E_h / E_{h/2})$ را در ناحیهٔ مجانبی می‌سنجیم.
+- انطباق تابع پایداری $R(z)$ با بسط $e^z$ شرط لازم است، نه شرط کافی برای مرتبهٔ غیرخطی.
 :::
 
 ```cards
 - id: ch6-l04-c1
   kind: why
-  q: "وزن‌های RK4؟"
-  a: "1,2,2,1 تقسیم بر 6."
+  q: "وزن‌های ترکیب چهار شیب در RK4 کلاسیک کدام‌اند؟"
+  a: "وزن‌ها برابر $1/6, 2/6, 2/6, 1/6$ هستند که مشابه قاعدهٔ سیمپسون روی شیب‌های میانی وزن بیشتری می‌دهند."
 - id: ch6-l04-c2
   kind: apply
-  q: "مرتبه کلی؟"
-  a: "چهار."
+  q: "مرتبهٔ مشاهده‌شده $\\hat{p}$ هنگام نصف کردن گام چگونه محاسبه می‌شود؟"
+  a: "از نسبت خطاهای پایانی با فرمول $\\hat{p} = \\log_2(E_h / E_{h/2})$."
 - id: ch6-l04-c3
   kind: apply
-  q: "مرتبه مشاهده‌شده؟"
-  a: "log₂ نسبت خطا."
+  q: "در RK4 کلاسیک، اگر گام $h$ را نصف کنیم، انتظار داریم خطای کلی در ناحیهٔ مجانبی چند برابر کوچک‌تر شود؟"
+  a: "حدود $2^4 = 16$ برابر کوچک‌تر می‌شود."
 ```
 
 ## منابع و ادامه
@@ -956,73 +1014,81 @@ explain: "233/384≈.6067708333."
 
 @@@ en
 title: "Classical RK4 and order verification"
-summary: "When are four evaluations worth their cost?"
-objectives: ["Explain: RK4 weights?","Explain: Global order?","Explain: Observed order?"]
+summary: "When are four slope evaluations per step worth their cost?"
+objectives: ["Write the four stages and weights of classical RK4","Compute observed convergence order from grid-refinement ratios","Recognize why linear-test matching does not prove nonlinear order"]
 @@@
-When are four evaluations worth their cost?
+Sampling four slopes inside a step and combining them with weights $1/6, 2/6, 2/6, 1/6$ gives :term[classical RK4]{id=rk4}. In this lesson you will study this workhorse of the :term[Runge–Kutta]{id=runge-kutta} family and learn how to verify implementations using the :term[observed order]{id=observed-order}.
 
 ## Predict
 
 ::::predict
 ```quiz
 id: "ch6-l04-p1"
-prompt: "Matching R to exponential proves full nonlinear order."
-explain: "Only the linear test."
+prompt: "If a Runge–Kutta method's stability function $R(z)$ matches the Taylor series of $e^z$ through degree $4$, then fourth-order accuracy is proved for all smooth nonlinear ODEs."
+explain: "Matching $R(z)$ proves order only on the linear test $y' = \\lambda y$; nonlinear ODEs require additional rooted-tree order conditions."
 ```
 
 :::reveal
-Only the linear test.
+The scalar linear test $y' = \lambda y$ drops all nonlinear and time-dependent terms. Beyond order two, extra nonlinear order conditions must be verified independently of $R(z)$.
 :::
 ::::
 
 ## Intuition and exploration
 
-Compare one-step approximations with exact exponential.
+For $y' = -2y$ with $y(0) = 1$, move the step-size slider $h$ to see how closely one-step Euler, RK2, and RK4 track the exact exponential $e^{-2h}$.
 
 :::stage
 ```widget plot
 id: "ch6-l04-s1"
-caption: "Compare one-step approximations with exact exponential."
-alt: "Compare one-step approximations with exact exponential."
+caption: "Single-step Euler, RK2, and RK4 approximations compared against the exact exponential $e^{-2h}$ over $h \\in [0, 0.8]$."
+alt: "Four curves starting at one: the Euler line drops below zero quickly, the RK2 parabola bends upward, and the RK4 curve hugs the exact exponential."
 ```
 :::
 
 ## Definition and reasoning
 
 :::definition
-Classical RK4: $k_1=f(t,y)$, $k_2=f(t+h/2,y+hk_1/2)$, $k_3=f(t+h/2,y+hk_2/2)$, $k_4=f(t+h,y+hk_3)$, $y^+=y+h(k_1+2k_2+2k_3+k_4)/6$. For z=hλ, slopes divided by λy are 1, 1+z/2, 1+z/2+z²/4, 1+z+z²/2+z³/4. Combining gives $R(z)=1+z+z^2/2+z^3/6+z^4/24$. This proves matching only on the linear test; classical general RK order theory for smooth f gives O(h⁵) defect and O(h⁴) global error; full rooted-tree conditions are outside scope. Given a known reference and nonzero final-time error $E_h$, $\hat p=\log_2(E_h/E_{h/2})$ in the asymptotic regime. Classical RK4 uses four evaluations per step.
+:term[Classical RK4]{id=rk4} uses four explicit stages:
+$$k_1 = f(t, y), \quad k_2 = f\!\left(t + \frac{h}{2}, y + \frac{h}{2}k_1\right), \quad k_3 = f\!\left(t + \frac{h}{2}, y + \frac{h}{2}k_2\right), \quad k_4 = f(t + h, y + h k_3),$$
+$$y^+ = y + \frac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4).$$
+
+On the linear test $y' = \lambda y$ with $z = h\lambda$, the slopes divided by $\lambda y$ are $1$, $1 + z/2$, $1 + z/2 + z^2/4$, and $1 + z + z^2/2 + z^3/4$, combining to the :term[stability function]{id=stability-function}
+$$R(z) = 1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}.$$
+This proves matching only on the linear test; general Runge–Kutta order theory for smooth $f$ guarantees an $O(h^5)$ defect and $O(h^4)$ :term[global error]{id=global-error} (full rooted-tree proofs are outside scope).
+
+Given a known reference and nonzero final-time error $E_h$, the :term[observed order]{id=observed-order} is $\hat{p} = \log_2(E_h / E_{h/2})$ in the asymptotic regime. Classical RK4 costs four function evaluations per step.
 :::
 
 ## Worked example
 
-::::example
-y'=−2y, y₀=1, h=.25.
+::::example[One RK4 step on exponential decay]
+For $y' = -2y$ with $y_0 = 1$ and $h = 0.25$, compute one RK4 step and compare against $e^{-0.5}$.
 
 :::solution
-1. k₁=−2, k₂=−1.5, k₃=−1.625, k₄=−1.1875.
-2. y₁=233/384≈.606771.
-3. Exact e^(−.5)≈.606531; error about .000240.
+1. The four slopes are $k_1 = -2$, $k_2 = -2(1 - 0.25) = -1.5$, $k_3 = -2(1 - 0.1875) = -1.625$, and $k_4 = -2(1 - 0.40625) = -1.1875$.
+2. Combining them gives $y_1 = 1 + \frac{0.25}{6}(-2 - 3 - 3.25 - 1.1875) = \frac{233}{384} \approx 0.606771$.
+3. The exact value is $e^{-0.5} \approx 0.606531$, so the absolute error is only about $0.000240$.
 :::
 ::::
 
 ## Common pitfall
 
-:::pitfall
-Stability polynomial alone does not establish all nonlinear order conditions.
+:::pitfall[Treating the stability polynomial as a full order proof]
+Matching $R(z)$ to the exponential series through degree four never by itself establishes all nonlinear Runge–Kutta order conditions.
 :::
 
 ## Checks
 
 ```quiz
 id: "ch6-l04-q1"
-prompt: "Evaluations per RK4 step?"
-explain: "Four."
+prompt: "How many evaluations of $f(t, y)$ does classical RK4 perform per time step?"
+explain: "Classical RK4 computes four stages $k_1, k_2, k_3, k_4$, requiring four evaluations per step."
 ```
 
 ```quiz
 id: "ch6-l04-q2"
-prompt: "Error ratio 16; observed order?"
-explain: "log₂16=4."
+prompt: "If halving the step size $h$ reduces the final-time error by a factor of $16$ ($E_h / E_{h/2} = 16$), what is the observed order?"
+explain: "The observed order formula gives $\\hat{p} = \\log_2(16) = 4$."
 ```
 
 ## Guided practice
@@ -1030,41 +1096,41 @@ explain: "log₂16=4."
 ::::exercise
 ```quiz
 id: "ch6-l04-q3"
-prompt: "RK4 example value?"
-explain: "233/384≈.6067708333."
+prompt: "In the example $y' = -2y$ with $y_0 = 1$ and $h = 0.25$, what is the RK4 approximation $y_1$ (to ten decimal places)?"
+explain: "With weights $1, 2, 2, 1$, we get $y_1 = 1 + (0.25/6)(-9.4375) = 233/384 \\approx 0.6067708333$."
 ```
 
 :::hint
-Sum slopes with weights 1,2,2,1.
+Sum the slopes $k_1 = -2, k_2 = -1.5, k_3 = -1.625, k_4 = -1.1875$ with weights $1, 2, 2, 1$.
 :::
 
 :::hint
-Multiply by h/6 and add one.
+Multiply the weighted sum ($-9.4375$) by $h/6 = 0.25/6$ and add $y_0 = 1$.
 :::
 
 :::solution
-233/384≈.6067708333.
+The exact rational result is $233/384 \approx 0.6067708333$.
 :::
 ::::
 
 ## Active review
 
 :::summary
-- RK4 weights? 1,2,2,1 divided by 6.
-- Global order? Four.
-- Observed order? log₂ error ratio.
+- Classical RK4 combines four internal slopes with weights $1/6, 2/6, 2/6, 1/6$ to reach $O(h^4)$ global accuracy.
+- Observed order $\hat{p} = \log_2(E_h / E_{h/2})$ verifies convergence empirically in the asymptotic regime.
+- Linear-test matching via $R(z)$ is necessary but not sufficient to prove nonlinear order.
 :::
 
 ```cards
 - id: ch6-l04-c1
-  q: "RK4 weights?"
-  a: "1,2,2,1 divided by 6."
+  q: "What are the stage weights in classical RK4?"
+  a: "$1/6, 2/6, 2/6, 1/6$, weighting the two midpoint slopes twice as heavily as the endpoints."
 - id: ch6-l04-c2
-  q: "Global order?"
-  a: "Four."
+  q: "How is observed convergence order $\\hat{p}$ computed when halving $h$?"
+  a: "From the ratio of final-time errors: $\\hat{p} = \\log_2(E_h / E_{h/2})$."
 - id: ch6-l04-c3
-  q: "Observed order?"
-  a: "log₂ error ratio."
+  q: "In the asymptotic regime, by what factor should RK4 global error drop when $h$ is halved?"
+  a: "By approximately $2^4 = 16$."
 ```
 
 ## References and next steps
@@ -1083,10 +1149,10 @@ requires: ["runge-kutta-four-and-order-verification","matrix-norms-and-condition
 @@@
 @@@ fa
 title: "پایداری مطلق و ضریب تقویت"
-summary: "چرا یک سامانه کاهشی با گام درشت واگرا می‌شود؟"
-objectives: ["توضیح بده: پایداری مطلق؟","توضیح بده: افت؟","توضیح بده: ناحیه اویلر؟"]
+summary: "چرا یک سامانهٔ کاهشی می‌تواند با انتخاب گام درشت به‌طور عددی واگرا شود؟"
+objectives: ["تعریف پایداری مطلق و ناحیهٔ پایداری با معادلهٔ آزمون خطی","تشخیص شرط افت مجانبی $|R(z)| < 1$ از کران‌داری $|R(z)| \\le 1$","تعیین حد اندازهٔ گام برای اویلر صریح و RK4 روی محور منفی"]
 @@@
-چرا یک سامانه کاهشی با گام درشت واگرا می‌شود؟
+همگرایی در حد $h \to 0$ تضمین نمی‌کند که یک روش با اندازهٔ گام *ثابت* روی یک سامانهٔ میرا رفتار درستی داشته باشد. برای بررسی رفتار گام ثابت، مفهوم :term[پایداری مطلق]{id=absolute-stability} و :term[ناحیه پایداری]{id=stability-region} را با معادلهٔ آزمون خطی $y' = \lambda y$ تحلیل می‌کنیم.
 
 ## پیش‌بینی
 
@@ -1095,18 +1161,18 @@ objectives: ["توضیح بده: پایداری مطلق؟","توضیح بده: 
 id: "ch6-l05-p1"
 type: "tf"
 answer: false
-prompt: "پایداری مطلق تضمین دقت زیاد است."
-explain: "فقط رفتار تقویت آزمون است."
+prompt: "اگر اندازهٔ گام $h$ در ناحیهٔ پایداری مطلق یک روش قرار بگیرد، دقت جواب عددی نیز لزوماً بالاست."
+explain: "پایداری مطلق فقط محدود ماندن یا افت تکرارها را روی معادلهٔ آزمون بررسی می‌کند و می‌تواند با وجود پایداری، خطای فازی یا دامنه‌ای بزرگی داشته باشد."
 ```
 
 :::reveal
-فقط رفتار تقویت آزمون است.
+پایداری مطلق تنها جلوی انفجار عددی را می‌گیرد؛ برای مثال در $z = -1.9$ اویلر صریح پایدار است اما با نوسان‌های علامتی شدید رفتار می‌کند که شباهتی به افت نرم نمایی ندارد.
 :::
 ::::
 
 ## شهود و بررسی
 
-z را روی محور منفی حرکت بده؛ زیر خط یک افت، روی خط محدود بدون افت و بالای آن رشد است.
+نقطهٔ $z = h\lambda$ را روی محور حقیقی منفی جابه‌جا کن و اندازهٔ ضریب تقویت $|R(z)|$ را برای اویلر، RK2 و RK4 با خط افقی $1$ مقایسه کن: زیر خط $1$ افت مجانبی، روی خط $1$ اندازهٔ ثابت و بالای خط $1$ رشد انفجاری رخ می‌دهد.
 
 :::stage
 ```widget plot
@@ -1116,33 +1182,55 @@ x: [-3.5,0]
 y: [0,4]
 params: {"z":[-3.5,0,0.1,-3]}
 points: [["z","abs(1+z)","Euler"],["z","abs(1+z+z^2/2+z^3/6+z^4/24)","RK4"]]
-caption: "z را روی محور منفی حرکت بده؛ زیر خط یک افت، روی خط محدود بدون افت و بالای آن رشد است."
-alt: "z را روی محور منفی حرکت بده؛ زیر خط یک افت، روی خط محدود بدون افت و بالای آن رشد است."
+caption: "قدر مطلق تابع پایداری $|R(z)|$ برای اویلر صریح، RK2 و RK4 روی محور حقیقی منفی در مقایسه با آستانهٔ پایداری $1$."
+alt: "سه منحنی قدر مطلق روی بازهٔ منفی سه‌ونیم تا صفر همراه با خط افقی یک؛ منحنی اویلر در منفی دو و منحنی RK4 حدود منفی دو و هفتادوهشت صدم از خط یک عبور می‌کنند."
 ```
 :::
 
 ## تعریف و استدلال
 
 :::definition
-برای $y'=\lambda y$ و z=hλ، روش یک‌گامی $y_{n+1}=R(z)y_n$ می‌دهد. پایداری مطلق یعنی محدود ماندن تکرارها با n→∞، معادل |R(z)|≤1؛ افت مجانبی برای y₀ ناصفر نیازمند |R(z)|<1 است. اویلر R=1+z: دیسک بسته مرکز −1 و شعاع 1؛ λ منفی حقیقی به h<2/|λ| برای افت نیاز دارد. در z=−2 علامت متناوب و اندازه ثابت است. RK4 روی محور منفی تقریباً −2.785<z<0 افت دارد. برای A قطری‌شدنی، $A=V\Lambda V^{-1}$، هر مؤلفه مودال با R(hλᵢ) تحول می‌یابد. همه قدرمطلق‌ها کمتر از یک افت مجانبی می‌دهند؛ غیرنرمالی ممکن است رشد گذرا دهد و بلوک ژوردن در مرز نیازمند تحلیل جداست.
+برای معادلهٔ آزمون خطی $y' = \lambda y$ با $z = h\lambda$، هر روش یک‌گامی به رابطهٔ $y_{n+1} = R(z) y_n$ منجر می‌شود که در آن $R(z)$ :term[تابع پایداری]{id=stability-function} است. :term[پایداری مطلق]{id=absolute-stability} یعنی محدود ماندن تکرارها با $n \to \infty$، که معادل $|R(z)| \le 1$ است؛ مجموعهٔ چنین نقاطی :term[ناحیه پایداری]{id=stability-region} نامیده می‌شود. افت مجانبی به صفر برای $y_0 \ne 0$ نیازمند شرط اکیدتر $|R(z)| < 1$ است.
+
+برای :term[اویلر صریح]{id=explicit-euler} داریم $R(z) = 1 + z$، پس ناحیهٔ پایداری دیسک بسته به مرکز $-1$ و شعاع $1$ در صفحهٔ مختلط $z$ است. برای $\lambda$ حقیقی منفی، شرط افت مجانبی برابر $h < 2/|\lambda|$ است و در مرز $z = -2$ اندازه ثابت می‌ماند ولی علامت متناوب می‌شود. برای :term[RK4 کلاسیک]{id=rk4}، بازهٔ افت روی محور حقیقی منفی تقریباً $-2.785 < z < 0$ است.
+
+برای دستگاه خطی $y' = Ay$ با ماتریس قطری‌شدنی $A = V \Lambda V^{-1}$، هر مؤلفهٔ مودال با ضریب $R(h\lambda_i)$ تحول می‌یابد. اگر همهٔ قدرمطلق‌ها کمتر از $1$ باشند، افت مجانبی رخ می‌دهد؛ البته در ماتریس‌های غیرنرمال ممکن است رشد گذرا دیده شود و بلوک‌های ژوردن روی مرز به تحلیل جداگانه نیاز دارند.
 :::
+
+```diagram
+id: "ch6-l05-g1"
+view: [-3.2, 1.4, -1.8, 1.8]
+items:
+  - { segment: [[-3.0, 0], [1.2, 0]], color: 1 }
+  - { segment: [[0, -1.6], [0, 1.6]], color: 1 }
+  - { circle: [-1, 0], r: 1, color: 2 }
+  - { dot: [-1, 0], color: 2 }
+  - { dot: [-2, 0], color: 3 }
+  - { text: "Re(z)", at: [0.95, 0.18] }
+  - { text: "Im(z)", at: [0.35, 1.45] }
+  - { text: "|1 + z| <= 1", at: [-1.0, 1.22] }
+  - { text: "(-1, 0)", at: [-1.0, -0.25] }
+  - { text: "-2", at: [-2.18, -0.25] }
+caption: "ناحیهٔ پایداری اویلر صریح در صفحهٔ مختلط $z = h\\lambda$: دیسک بسته به مرکز $(-1, 0)$ و شعاع $1$ که تنها بخش کوچکی از نیم‌صفحهٔ چپ را می‌پوشاند."
+alt: "صفحهٔ مختلط با محورهای حقیقی و موهومی و دایره‌ای به مرکز منفی یک و شعاع یک در نیم‌صفحهٔ چپ که محور حقیقی را در صفر و منفی دو قطع می‌کند."
+```
 
 ## مثال حل‌شده
 
-::::example
-y'=−100y، h=.03، y₀=1.
+::::example[ناپایداری اویلر صریح با گام درشت]
+برای معادلهٔ $y' = -100y$ با $y_0 = 1$ و $h = 0.03$، دو گام اویلر صریح را حساب کن و حد پایداری گام را بیاب.
 
 :::solution
-1. z=−3، R=−2.
-2. y₁=−2، y₂=4؛ دقیق e^(−6)≈.002479.
-3. برای افت h<.02؛ در مرز اندازه ثابت است.
+1. داریم $z = h\lambda = 0.03(-100) = -3$ و بنابراین $R(-3) = 1 - 3 = -2$.
+2. پس $y_1 = -2$ و $y_2 = (-2)^2 = 4$ می‌شود، در حالی که مقدار دقیق $e^{-6} \approx 0.002479$ است.
+3. برای افت مجانبی باید $h < 2/100 = 0.02$ باشد؛ در مرز $h = 0.02$ اندازه ثابت و علامت متناوب می‌شود.
 :::
 ::::
 
 ## خطای رایج
 
-:::pitfall
-پایداری تضمین دقت نیست؛ پاسخ گذرا ممکن است تحریف شود.
+:::pitfall[یکسان دانستن پایداری با دقت]
+پایداری مطلق هیچ تضمینی دربارهٔ کوچک بودن خطا نمی‌دهد؛ یک روش پایدار ممکن است پاسخ گذرا را به شدت تحریف کند یا نوسان‌های غیرفیزیکی بسازد.
 :::
 
 ## سنجش
@@ -1151,8 +1239,8 @@ y'=−100y، h=.03، y₀=1.
 id: "ch6-l05-q1"
 type: "tf"
 answer: true
-prompt: "در z=−2 اویلر اندازه ثابت و علامت متناوب دارد."
-explain: "R=−1."
+prompt: "در نقطهٔ $z = -2$، روش اویلر صریح روی معادلهٔ آزمون $y' = \\lambda y$ قدرمطلق ثابت و علامت متناوب دارد."
+explain: "در $z = -2$ داریم $R(-2) = 1 - 2 = -1$، پس در هر گام مقدار فقط در $-1$ ضرب می‌شود."
 ```
 
 ```quiz
@@ -1160,8 +1248,8 @@ id: "ch6-l05-q2"
 type: "numeric"
 answer: 0.02
 tol: 0.000001
-prompt: "کران بالای باز h برای λ=−100؟"
-explain: "2/100=.02."
+prompt: "برای معادلهٔ $y' = -100y$ با روش اویلر صریح، کران بالای بازِ اندازهٔ گام $h$ برای افت مجانبی چقدر است؟"
+explain: "شرط افت مجانبی $h < 2/|\\lambda| = 2/100 = 0.02$ است."
 ```
 
 ## تمرین هدایت‌شده
@@ -1172,44 +1260,44 @@ id: "ch6-l05-q3"
 type: "numeric"
 answer: 4
 tol: 0.000001
-prompt: "y₂ در مثال؟"
-explain: "(−2)²=4."
+prompt: "در مثال $y' = -100y$ با $y_0 = 1$ و $h = 0.03$، مقدار $y_2$ در روش اویلر صریح چقدر می‌شود؟"
+explain: "ضریب تقویت $R(-3) = -2$ است، بنابراین پس از دو گام داریم $y_2 = (-2)^2 = 4$."
 ```
 
 :::hint
-R=−2 را به دست آور.
+ابتدا $z = h\lambda = -3$ و سپس $R(z) = 1 + z = -2$ را محاسبه کن.
 :::
 
 :::hint
-دو گام اعمال کن.
+برای دو گام از $y_0 = 1$، ضریب $R$ را به توان دو برسان.
 :::
 
 :::solution
-(−2)²=4.
+داریم $y_2 = (-2)^2 \cdot 1 = 4$.
 :::
 ::::
 
 ## مرور فعال
 
 :::summary
-- پایداری مطلق؟ |R|≤1.
-- افت؟ |R|<1.
-- ناحیه اویلر؟ دیسک مرکز −1 و شعاع 1.
+- پایداری مطلق روی معادلهٔ آزمون $y' = \lambda y$ معادل $|R(z)| \le 1$ و افت مجانبی معادل $|R(z)| < 1$ است.
+- ناحیهٔ پایداری اویلر صریح دیسک بسته به مرکز $-1$ و شعاع $1$ است که روی محور منفی قید $h < 2/|\lambda|$ می‌دهد.
+- در دستگاه‌های خطی قطری‌شدنی، پایداری با قرار گرفتن همهٔ $h\lambda_i$ در ناحیهٔ پایداری سنجیده می‌شود، اما غیرنرمالی می‌تواند رشد گذرا ایجاد کند.
 :::
 
 ```cards
 - id: ch6-l05-c1
   kind: why
-  q: "پایداری مطلق؟"
-  a: "|R|≤1."
+  q: "تفاوت شرط $|R(z)| \\le 1$ با $|R(z)| < 1$ در تحلیل پایداری مطلق چیست؟"
+  a: "شرط $|R(z)| \\le 1$ تنها محدود ماندن دنباله را تضمین می‌کند، اما برای افت به صفر باید $|R(z)| < 1$ باشد."
 - id: ch6-l05-c2
   kind: apply
-  q: "افت؟"
-  a: "|R|<1."
+  q: "شکل هندسی ناحیهٔ پایداری اویلر صریح در صفحهٔ مختلط $z$ چیست؟"
+  a: "دیسک بسته به مرکز $(-1, 0)$ و شعاع $1$ یعنی $|1 + z| \\le 1$."
 - id: ch6-l05-c3
   kind: apply
-  q: "ناحیه اویلر؟"
-  a: "دیسک مرکز −1 و شعاع 1."
+  q: "بازهٔ افت مجانبی RK4 کلاسیک روی محور حقیقی منفی تقریباً چه بازه‌ای است؟"
+  a: "تقریباً $-2.785 < z < 0$."
 ```
 
 ## منابع و ادامه
@@ -1220,73 +1308,95 @@ R=−2 را به دست آور.
 
 @@@ en
 title: "Absolute stability and amplification"
-summary: "Why can a decaying system diverge numerically with a large step?"
-objectives: ["Explain: Absolute stability?","Explain: Decay?","Explain: Euler region?"]
+summary: "Why can a decaying system diverge numerically under a coarse step size?"
+objectives: ["Define absolute stability and stability regions via the linear test equation","Distinguish asymptotic decay $|R(z)| < 1$ from boundedness $|R(z)| \\le 1$","Compute real-axis step limits for explicit Euler and RK4"]
 @@@
-Why can a decaying system diverge numerically with a large step?
+Convergence as $h \to 0$ does not guarantee sensible behavior at a *fixed* step size on a decaying system. To analyze fixed-step behavior, we study :term[absolute stability]{id=absolute-stability} and the :term[stability region]{id=stability-region} using the linear test equation $y' = \lambda y$.
 
 ## Predict
 
 ::::predict
 ```quiz
 id: "ch6-l05-p1"
-prompt: "Absolute stability guarantees high accuracy."
-explain: "Only test amplification behavior."
+prompt: "If a step size $h$ lies inside a method's absolute stability region, the numerical solution is guaranteed to be accurate."
+explain: "Absolute stability only checks whether test-equation iterates stay bounded or decay; a stable step can still suffer large phase or amplitude error."
 ```
 
 :::reveal
-Only test amplification behavior.
+Absolute stability prevents blow-up, nothing more. At $z = -1.9$, explicit Euler is stable yet oscillates wildly in sign—nothing like smooth exponential decay.
 :::
 ::::
 
 ## Intuition and exploration
 
-Move z along negative axis: below one decay, on one bounded without decay, above one growth.
+Slide $z = h\lambda$ along the negative real axis and compare the amplification factor $|R(z)|$ of Euler, RK2, and RK4 against the threshold $1$: below $1$ gives decay, on $1$ gives constant amplitude, and above $1$ gives blow-up.
 
 :::stage
 ```widget plot
 id: "ch6-l05-s1"
-caption: "Move z along negative axis: below one decay, on one bounded without decay, above one growth."
-alt: "Move z along negative axis: below one decay, on one bounded without decay, above one growth."
+caption: "Amplification magnitude $|R(z)|$ for explicit Euler, RK2, and RK4 along the negative real axis compared with the stability threshold $1$."
+alt: "Three magnitude curves on minus three-point-five to zero with a horizontal line at one; Euler crosses one at minus two and RK4 near minus two-point-seven-eight-five."
 ```
 :::
 
 ## Definition and reasoning
 
 :::definition
-For $y'=\lambda y$ and z=hλ, one-step methods yield $y_{n+1}=R(z)y_n$. Absolute stability means bounded iterates as n→∞, equivalent to |R(z)|≤1; decay for nonzero y₀ requires |R(z)|<1. Euler R=1+z: closed disk centered at −1, radius 1; negative real λ requires h<2/|λ| for decay. At z=−2 signs alternate at constant magnitude. RK4 decays approximately on −2.785<z<0. For diagonalizable $A=V\Lambda V^{-1}$ each mode evolves via R(hλᵢ). All magnitudes below one imply asymptotic decay; nonnormality can cause transient growth and Jordan blocks on the boundary need separate analysis.
+On the linear test $y' = \lambda y$ with $z = h\lambda$, a one-step method yields $y_{n+1} = R(z) y_n$, where $R(z)$ is the :term[stability function]{id=stability-function}. :term[Absolute stability]{id=absolute-stability} means bounded iterates as $n \to \infty$, equivalent to $|R(z)| \le 1$; the set of such $z$ is the :term[stability region]{id=stability-region}. Asymptotic decay to zero for $y_0 \ne 0$ requires $|R(z)| < 1$.
+
+For :term[explicit Euler]{id=explicit-euler}, $R(z) = 1 + z$, so the stability region is the closed disk centered at $-1$ of radius $1$. For negative real $\lambda$, decay requires $h < 2/|\lambda|$; at $z = -2$ signs alternate at constant magnitude. For :term[classical RK4]{id=rk4}, the negative real decay interval is approximately $-2.785 < z < 0$.
+
+For a diagonalizable system $y' = Ay$ with $A = V \Lambda V^{-1}$, each modal component evolves by $R(h\lambda_i)$. Having all $|R(h\lambda_i)| < 1$ implies asymptotic decay, though nonnormal matrices can still exhibit transient growth and Jordan blocks on the boundary need separate analysis.
 :::
+
+```diagram
+id: "ch6-l05-g1"
+view: [-3.2, 1.4, -1.8, 1.8]
+items:
+  - { segment: [[-3.0, 0], [1.2, 0]], color: 1 }
+  - { segment: [[0, -1.6], [0, 1.6]], color: 1 }
+  - { circle: [-1, 0], r: 1, color: 2 }
+  - { dot: [-1, 0], color: 2 }
+  - { dot: [-2, 0], color: 3 }
+  - { text: "Re(z)", at: [0.95, 0.18] }
+  - { text: "Im(z)", at: [0.35, 1.45] }
+  - { text: "|1 + z| <= 1", at: [-1.0, 1.22] }
+  - { text: "(-1, 0)", at: [-1.0, -0.25] }
+  - { text: "-2", at: [-2.18, -0.25] }
+caption: "Explicit Euler stability region in the complex $z = h\\lambda$ plane: the closed disk centered at $(-1, 0)$ with radius $1$, covering only a bounded piece of the left half-plane."
+alt: "Complex plane with real and imaginary axes and a circle centered at minus one of radius one in the left half-plane intersecting the real axis at zero and minus two."
+```
 
 ## Worked example
 
-::::example
-y'=−100y, h=.03, y₀=1.
+::::example[Explicit Euler blow-up with a coarse step]
+For $y' = -100y$ with $y_0 = 1$ and $h = 0.03$, compute two explicit Euler steps and find the decay step limit.
 
 :::solution
-1. z=−3, R=−2.
-2. y₁=−2, y₂=4; exact e^(−6)≈.002479.
-3. Decay requires h<.02; at boundary magnitude is constant.
+1. Here $z = h\lambda = 0.03(-100) = -3$, so $R(-3) = 1 - 3 = -2$.
+2. Thus $y_1 = -2$ and $y_2 = (-2)^2 = 4$, whereas the exact value is $e^{-6} \approx 0.002479$.
+3. Asymptotic decay requires $h < 2/100 = 0.02$; at $h = 0.02$ the magnitude stays constant with alternating signs.
 :::
 ::::
 
 ## Common pitfall
 
-:::pitfall
-Stability is not accuracy; transients may be distorted.
+:::pitfall[Equating stability with accuracy]
+Absolute stability does not guarantee small errors; a stable method can still severely distort transients or introduce unphysical oscillations.
 :::
 
 ## Checks
 
 ```quiz
 id: "ch6-l05-q1"
-prompt: "At z=−2 Euler has constant magnitude and alternating sign."
-explain: "R=−1."
+prompt: "At $z = -2$, explicit Euler on $y' = \\lambda y$ keeps constant magnitude while alternating sign."
+explain: "At $z = -2$, $R(-2) = 1 - 2 = -1$, so each step multiplies the state by $-1$."
 ```
 
 ```quiz
 id: "ch6-l05-q2"
-prompt: "Open upper h bound for λ=−100?"
-explain: "2/100=.02."
+prompt: "For $y' = -100y$ using explicit Euler, what is the open upper bound on $h$ for asymptotic decay?"
+explain: "Decay requires $h < 2/|\\lambda| = 2/100 = 0.02$."
 ```
 
 ## Guided practice
@@ -1294,41 +1404,41 @@ explain: "2/100=.02."
 ::::exercise
 ```quiz
 id: "ch6-l05-q3"
-prompt: "y₂ in example?"
-explain: "(−2)²=4."
+prompt: "In the example $y' = -100y$ with $y_0 = 1$ and $h = 0.03$, what is $y_2$ for explicit Euler?"
+explain: "The amplification factor is $R(-3) = -2$, so two steps give $y_2 = (-2)^2 = 4$."
 ```
 
 :::hint
-Find R=−2.
+First compute $z = h\lambda = -3$ and $R(z) = 1 + z = -2$.
 :::
 
 :::hint
-Apply twice.
+Apply the amplification factor twice starting from $y_0 = 1$.
 :::
 
 :::solution
-(−2)²=4.
+We obtain $y_2 = (-2)^2 \cdot 1 = 4$.
 :::
 ::::
 
 ## Active review
 
 :::summary
-- Absolute stability? |R|≤1.
-- Decay? |R|<1.
-- Euler region? Disk centered at −1, radius 1.
+- Absolute stability on $y' = \lambda y$ means $|R(z)| \le 1$, while asymptotic decay requires $|R(z)| < 1$.
+- Explicit Euler's stability region is the closed disk $|1 + z| \le 1$, imposing $h < 2/|\lambda|$ on the negative real axis.
+- For diagonalizable systems, stability checks $h\lambda_i$ mode by mode, though nonnormality can still cause transient growth.
 :::
 
 ```cards
 - id: ch6-l05-c1
-  q: "Absolute stability?"
-  a: "|R|≤1."
+  q: "What distinguishes $|R(z)| \\le 1$ from $|R(z)| < 1$ in absolute stability?"
+  a: "$|R(z)| \\le 1$ guarantees only boundedness, whereas $|R(z)| < 1$ is needed for asymptotic decay to zero."
 - id: ch6-l05-c2
-  q: "Decay?"
-  a: "|R|<1."
+  q: "What is the geometric shape of explicit Euler's stability region in the complex $z$-plane?"
+  a: "The closed disk centered at $(-1, 0)$ with radius $1$, i.e. $|1 + z| \\le 1$."
 - id: ch6-l05-c3
-  q: "Euler region?"
-  a: "Disk centered at −1, radius 1."
+  q: "What is the approximate negative real decay interval for classical RK4?"
+  a: "Approximately $-2.785 < z < 0$."
 ```
 
 ## References and next steps
@@ -1347,10 +1457,10 @@ requires: ["absolute-stability-and-amplification","nonlinear-systems-jacobian-an
 @@@
 @@@ fa
 title: "مسائل سخت، اویلر ضمنی و پایداری A/L"
-summary: "چرا حل‌کننده صریح برای جواب آرام گاهی به گام‌های بسیار کوچک نیاز دارد؟"
-objectives: ["توضیح بده: سختی؟","توضیح بده: A-stable؟","توضیح بده: L-stable؟"]
+summary: "چرا یک حل‌کنندهٔ صریح برای جواب نرم و آرام گاهی مجبور به برداشتن گام‌های بسیار ریز می‌شود؟"
+objectives: ["تشخیص سختی عددی به عنوان قید پایداری بسیار سخت‌تر از نیاز دقت","مقایسهٔ ناحیهٔ پایداری اویلر صریح و اویلر پسرو","تفکیک پایداری A از پایداری L در روش‌های ضمنی"]
 @@@
-چرا حل‌کننده صریح برای جواب آرام گاهی به گام‌های بسیار کوچک نیاز دارد؟
+گاهی جواب واقعی یک معادلهٔ دیفرانسیل بسیار نرم و آرام تغییر می‌کند، اما وجود مودهای میرای سریع باعث می‌شود روش‌های صریح برای جلوگیری از انفجار، مجبور به انتخاب گام‌های بسیار کوچک شوند. این پدیده :term[سختی عددی]{id=stiffness} نام دارد و راه حل اصلی آن استفاده از روش‌های ضمنی مانند :term[اویلر پسرو]{id=backward-euler} است.
 
 ## پیش‌بینی
 
@@ -1359,18 +1469,18 @@ objectives: ["توضیح بده: سختی؟","توضیح بده: A-stable؟","ت
 id: "ch6-l06-p1"
 type: "tf"
 answer: false
-prompt: "هر روش A-stable، L-stable است."
-explain: "ذوزنقه ضمنی مثال نقض است."
+prompt: "هر روش ضمنی که دارای پایداری A باشد، لزوماً دارای پایداری L نیز هست."
+explain: "قاعدهٔ ذوزنقهٔ ضمنی مثال نقض است: تمام نیم‌صفحهٔ چپ را می‌پوشاند (پایدار A)، اما در حد $z \\to -\\infty$ مقدار $R(z)$ به $-1$ می‌رود نه به $0$."
 ```
 
 :::reveal
-ذوزنقه ضمنی مثال نقض است.
+پایداری A فقط تضمین می‌کند که $|R(z)| \le 1$ در کل نیم‌صفحهٔ چپ برقرار است. در قاعدهٔ ذوزنقهٔ ضمنی، مودهای بسیار سخت به جای میرا شدن با علامت متناوب و دامنهٔ نزدیک به $1$ باقی می‌مانند.
 :::
 ::::
 
 ## شهود و بررسی
 
-برای z منفی بزرگ، اویلر ضمنی مود سریع را می‌میراند ولی قدرمطلق ذوزنقه به یک نزدیک می‌شود.
+برای $z$ منفی بزرگ، لغزنده را حرکت بده و ببین چگونه اویلر ضمنی مودهای سریع را به سرعت به صفر می‌میراند، در حالی که قدرمطلق تابع پایداری قاعدهٔ ذوزنقهٔ ضمنی به $1$ نزدیک می‌شود.
 
 :::stage
 ```widget plot
@@ -1380,33 +1490,62 @@ x: [-20,0]
 y: [0,1.1]
 params: {"z":[-20,0,0.5,-10]}
 points: [["z","1/(1-z)","BE"],["z","abs((1+z/2)/(1-z/2))","Trap"]]
-caption: "برای z منفی بزرگ، اویلر ضمنی مود سریع را می‌میراند ولی قدرمطلق ذوزنقه به یک نزدیک می‌شود."
-alt: "برای z منفی بزرگ، اویلر ضمنی مود سریع را می‌میراند ولی قدرمطلق ذوزنقه به یک نزدیک می‌شود."
+caption: "رفتار $|R(z)|$ برای اویلر پسرو و ذوزنقهٔ ضمنی در مقادیر منفی بزرگ $z$: میرایی قوی اویلر پسرو در برابر میل ذوزنقه به $1$."
+alt: "دو منحنی روی بازهٔ منفی بیست تا صفر؛ منحنی اویلر پسرو به سرعت به سمت صفر افت می‌کند در حالی که منحنی ذوزنقه به سمت خط افقی یک بالا می‌رود."
 ```
 :::
 
 ## تعریف و استدلال
 
 :::definition
-سختی وابسته به مسئله و روش است: قید پایداری گام بسیار سخت‌تر از نیاز دقت. مثال $y'=-1000(y-\cos t)-\sin t$ با y(0)=1 جواب cos t دارد، اما اغتشاش e'=−1000e است. اویلر ضمنی $y^+=y+hf(t+h,y^+)$؛ حل $G(w)=w-y-hf(t+h,w)=0$ با ژاکوبین $I-hJ_f$. حل غیرخطی و تلرانس داخلی را کنترل کن. آزمون خطی $R(z)=1/(1-z)$؛ برای Re z≤0، |1−z|≥1، پس A-stable و چون R→0 در حد سخت، L-stable است. ذوزنقه ضمنی $R=(1+z/2)/(1-z/2)$ با مقایسه مربع قدرمطلق صورت و مخرج A-stable است اما در z→−∞ به −1 می‌رود و L-stable نیست. اویلر ضمنی مرتبه یک و ذوزنقه ضمنی مرتبه دو دارند. Radau و BDF متغیرمرتبه گزینه‌های حل مسائل سخت‌اند؛ BDF را با اویلر ضمنی یکسان ندان و همه مراتب آن را A-stable نخوان.
+:term[سختی عددی]{id=stiffness} ویژگی مشترک مسئله و روش است: زمانی رخ می‌دهد که قید پایداری اندازهٔ گام را بسیار کوچک‌تر از نیاز دقت محدود کند. برای نمونه، معادلهٔ $y' = -1000(y - \cos t) - \sin t$ با $y(0) = 1$ جواب آرام $y(t) = \cos t$ دارد، اما هر اغتشاش کوچک از معادلهٔ $e' = -1000e$ پیروی می‌کند.
+
+در :term[اویلر پسرو]{id=backward-euler} داریم $y^+ = y + h f(t + h, y^+)$؛ برای یافتن $y^+$ باید معادلهٔ $G(w) = w - y - h f(t + h, w) = 0$ را با :term[ژاکوبین]{id=jacobian} برابر $I - h J_f$ حل کرد و همگرایی و تلرانس حل‌کنندهٔ غیرخطی داخلی را کنترل نمود.
+
+در آزمون خطی، $R(z) = 1/(1 - z)$ است. برای هر $\operatorname{Re}(z) \le 0$ داریم $|1 - z| \ge 1$ و لذا $|R(z)| \le 1$، پس روش دارای :term[پایداری A]{id=a-stability} است؛ و چون $\lim_{z \to -\infty} R(z) = 0$، دارای :term[پایداری L]{id=l-stability} نیز هست. در مقابل، ذوزنقهٔ ضمنی با $R(z) = (1 + z/2)/(1 - z/2)$ پایدار A هست اما چون در حد $z \to -\infty$ به $-1$ می‌رود، پایدار L نیست. اویلر پسرو مرتبهٔ یک و ذوزنقهٔ ضمنی مرتبهٔ دو دارند. روش‌های `Radau` و `BDF` متغیرمرتبه گزینه‌های استاندارد حل مسائل سخت‌اند؛ اما `BDF` را با اویلر پسرو یکسان ندان و همهٔ مراتب آن را پایدار A نخوان.
 :::
+
+```derive
+id: "ch6-l06-d1"
+steps:
+  - tex: "y' = \\lambda y, \\quad z = h\\lambda = a + ib \\; (a = \\operatorname{Re}(z) \\le 0)"
+    note: "معادلهٔ آزمون خطی در نیم‌صفحهٔ چپ مختلط که جواب دقیق آن میراست"
+  - tex: "\\text{Forward Euler: } |R_{\\text{FE}}(z)| = |1 + z| \\le 1 \\iff (1 + a)^2 + b^2 \\le 1"
+    note: "ناحیهٔ پایداری اویلر صریح محدود به دیسک واحد حول نقطهٔ منفی یک است"
+  - tex: "\\text{Backward Euler: } R_{\\text{BE}}(z) = \\frac{1}{1 - z}, \\quad |1 - z|^2 = (1 - a)^2 + b^2"
+    note: "در اویلر پسرو مخرج به صورت ۱ منهای z ظاهر می‌شود"
+  - tex: "a \\le 0 \\implies 1 - a \\ge 1 \\implies |R_{\\text{BE}}(z)| = \\frac{1}{|1 - z|} \\le \\hl{1}"
+    note: "کل نیم‌صفحهٔ چپ در ناحیهٔ پایداری قرار می‌گیرد (پایداری A) و با میل z به منفی بی‌نهایت، R به صفر می‌رود (پایداری L)"
+```
+
+::::depth
+:::level[شهودی]
+در یک مسئلهٔ سخت، دو ساعت متفاوت هم‌زمان کار می‌کنند: یک ساعت فوق‌العاده سریع که خیلی زود خاموش می‌شود و یک ساعت کند که رفتار اصلی سیستم است. روش صریح حتی پس از خاموش شدن ساعت سریع، هنوز مجبور است با تیک‌های ریز آن حرکت کند، اما روش ضمنی می‌تواند با گام‌های بزرگ از روی آن عبور کند.
+:::
+:::level[دقیق]
+مقایسهٔ $|1 + z/2|^2 = (1 + a/2)^2 + (b/2)^2$ و $|1 - z/2|^2 = (1 - a/2)^2 + (b/2)^2$ نشان می‌دهد برای $a \le 0$ همیشه $|1 + z/2| \le |1 - z/2|$ است؛ پس ذوزنقهٔ ضمنی دقیقاً نیم‌صفحهٔ چپ را به عنوان :term[ناحیه پایداری]{id=stability-region} دارد، اما چون حد آن در بی‌نهایت $-1$ است، مودهای سخت را میرا نمی‌کند.
+:::
+:::level[کاربرد در هوش مصنوعی]
+در مدل‌های فیزیک‌آگاه (PINN) و شبیه‌سازی سینتیک شیمیایی یا مدارهای عصبی با مقیاس‌های زمانی چندگانه، انتخاب اشتباه حل‌کنندهٔ صریح باعث هزاران گام غیرضروری و سرریز حافظه در پس‌انتشار می‌شود؛ استفاده از حل‌کننده‌های ضمنی پایدار L این گلوگاه را برطرف می‌کند.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-y'=−100y، h=.03، y₀=1.
+::::example[اویلر پسرو در برابر اویلر صریح روی $y' = -100y$]
+برای $y' = -100y$ با $y_0 = 1$ و $h = 0.03$، دو گام اویلر پسرو را حساب کن و با نتیجهٔ صریح مقایسه کن.
 
 :::solution
-1. y₁=1−3y₁، پس y₁=1/4.
-2. y₂=1/16 در برابر y₂=4 صریح.
-3. ضمنی پایدار است ولی دقیق e^(−6)≈.002479؛ خطا هنوز قابل توجه است.
+1. در گام اول داریم $y_1 = 1 + 0.03(-100 y_1) = 1 - 3y_1$ که می‌دهد $y_1 = 1/4 = 0.25$.
+2. در گام دوم داریم $y_2 = (1/4)^2 = 1/16 = 0.0625$، در برابر $y_2 = 4$ در اویلر صریح.
+3. روش ضمنی کاملاً پایدار و کاهشی است، اما مقدار دقیق $e^{-6} \approx 0.002479$ است؛ پس با وجود پایداری، خطای دقت همچنان قابل توجه است.
 :::
 ::::
 
 ## خطای رایج
 
-:::pitfall
-ضمنی بودن دقت نامحدود یا همگرایی حل غیرخطی داخلی را تضمین نمی‌کند.
+:::pitfall[تصور دقت نامحدود یا همگرایی خودکار در روش‌های ضمنی]
+ضمنی بودن یک روش نه دقت نامحدود با گام‌های بسیار بزرگ را تضمین می‌کند و نه همگرایی خودکار حل‌کنندهٔ غیرخطی داخلی را؛ در هر گام باید خطای گسسته‌سازی و وضعیت همگرایی نیوتن را کنترل کرد.
 :::
 
 ## سنجش
@@ -1415,8 +1554,8 @@ y'=−100y، h=.03، y₀=1.
 id: "ch6-l06-q1"
 type: "tf"
 answer: true
-prompt: "ژاکوبین G(w) در اویلر ضمنی I−hJ_f است."
-explain: "مشتق G را بگیر."
+prompt: "در روش اویلر پسرو، ژاکوبین معادلهٔ ضمنی $G(w) = w - y - h f(t + h, w) = 0$ نسبت به $w$ برابر $I - h J_f$ است."
+explain: "با مشتق‌گیری از $G(w)$ نسبت به $w$، مشتق $w$ برابر ماتریس همانی $I$ و مشتق جملهٔ دوم برابر $-h J_f$ می‌شود."
 ```
 
 ```quiz
@@ -1424,8 +1563,8 @@ id: "ch6-l06-q2"
 type: "numeric"
 answer: 0.25
 tol: 0.000001
-prompt: "R ضمنی در z=−3؟"
-explain: "1/4."
+prompt: "مقدار تابع پایداری اویلر پسرو $R(z) = 1/(1 - z)$ در نقطهٔ $z = -3$ چقدر است؟"
+explain: "با جایگذاری $z = -3$ داریم $R(-3) = 1/(1 - (-3)) = 1/4 = 0.25$."
 ```
 
 ## تمرین هدایت‌شده
@@ -1436,44 +1575,44 @@ id: "ch6-l06-q3"
 type: "numeric"
 answer: 0.0625
 tol: 0.000001
-prompt: "دو گام در مثال؟"
-explain: "0.25²=.0625."
+prompt: "در مثال $y' = -100y$ با $y_0 = 1$ و $h = 0.03$، مقدار $y_2$ پس از دو گام اویلر پسرو چقدر است؟"
+explain: "ضریب هر گام $R(-3) = 0.25$ است، پس پس از دو گام داریم $y_2 = 0.25^2 = 0.0625$."
 ```
 
 :::hint
-عامل 1/(1−z) است.
+ضریب تک‌گام اویلر پسرو برابر $1/(1 - z) = 1/4 = 0.25$ است.
 :::
 
 :::hint
-مربع عامل را حساب کن.
+این ضریب را دو بار از $y_0 = 1$ اعمال کن.
 :::
 
 :::solution
-0.25²=.0625.
+داریم $y_2 = 0.25^2 = 0.0625$.
 :::
 ::::
 
 ## مرور فعال
 
 :::summary
-- سختی؟ قید پایداری سخت‌تر از نیاز دقت.
-- A-stable؟ تمام نیم‌صفحه چپ.
-- L-stable؟ A-stable و R→0 در حد سخت.
+- سختی عددی زمانی رخ می‌دهد که قید پایداری اندازهٔ گام را بسیار کوچک‌تر از نیاز دقت محدود کند.
+- اویلر پسرو دارای پایداری A و پایداری L است و مودهای سریع را به شدت می‌میراند، اما در هر گام به حل یک معادلهٔ ضمنی نیاز دارد.
+- قاعدهٔ ذوزنقهٔ ضمنی مرتبهٔ دوم و پایدار A است، اما پایدار L نیست.
 :::
 
 ```cards
 - id: ch6-l06-c1
   kind: why
-  q: "سختی؟"
-  a: "قید پایداری سخت‌تر از نیاز دقت."
+  q: "سختی عددی در حل معادلات دیفرانسیل به چه معناست؟"
+  a: "شرایطی که در آن قید پایداریِ روش صریح، گام را بسیار کوچک‌تر از گام لازم برای دقت جواب محدود می‌کند."
 - id: ch6-l06-c2
   kind: apply
-  q: "A-stable؟"
-  a: "تمام نیم‌صفحه چپ."
+  q: "شرط پایداری A و شرط اضافی پایداری L برای تابع پایداری $R(z)$ چیست؟"
+  a: "پایداری A یعنی $|R(z)| \\le 1$ برای همهٔ $\\operatorname{Re}(z) \\le 0$؛ پایداری L علاوه بر آن شرط $\\lim_{z \\to -\\infty} R(z) = 0$ را می‌خواهد."
 - id: ch6-l06-c3
   kind: apply
-  q: "L-stable؟"
-  a: "A-stable و R→0 در حد سخت."
+  q: "در هر گام اویلر پسرو چه معادله‌ای و با چه ژاکوبینی حل می‌شود؟"
+  a: "معادلهٔ $G(w) = w - y - h f(t + h, w) = 0$ با ژاکوبین $I - h J_f$."
 ```
 
 ## منابع و ادامه
@@ -1485,73 +1624,102 @@ explain: "0.25²=.0625."
 
 @@@ en
 title: "Stiff ODEs, backward Euler and A/L-stability"
-summary: "Why can explicit solvers require tiny steps for a slowly varying solution?"
-objectives: ["Explain: Stiffness?","Explain: A-stable?","Explain: L-stable?"]
+summary: "Why can an explicit solver be forced into tiny steps even for a slowly varying solution?"
+objectives: ["Recognize numerical stiffness as a stability bottleneck tighter than accuracy","Compare forward and backward Euler stability regions","Distinguish A-stability from L-stability in implicit methods"]
 @@@
-Why can explicit solvers require tiny steps for a slowly varying solution?
+Sometimes the true solution of an ODE varies smoothly and slowly, yet fast decaying modes force explicit solvers to take tiny steps just to avoid blow-up. This phenomenon is :term[stiffness]{id=stiffness}, and its primary remedy is implicit integration such as :term[backward Euler]{id=backward-euler}.
 
 ## Predict
 
 ::::predict
 ```quiz
 id: "ch6-l06-p1"
-prompt: "Every A-stable method is L-stable."
-explain: "Implicit trapezoid counterexample."
+prompt: "Every A-stable implicit method is automatically L-stable."
+explain: "The implicit trapezoid rule is a counterexample: it is A-stable across the entire left half-plane, yet $R(z) \\to -1$ rather than $0$ as $z \\to -\\infty$."
 ```
 
 :::reveal
-Implicit trapezoid counterexample.
+A-stability only ensures $|R(z)| \le 1$ on the left half-plane. For the implicit trapezoid rule, very stiff modes do not damp out; they persist with alternating signs and magnitude near $1$.
 :::
 ::::
 
 ## Intuition and exploration
 
-At large negative z, backward Euler damps fast modes while trapezoid magnitude approaches one.
+Move the slider along large negative $z$ to see backward Euler strongly damp fast modes toward zero while the implicit trapezoid amplification magnitude creeps back toward $1$.
 
 :::stage
 ```widget plot
 id: "ch6-l06-s1"
-caption: "At large negative z, backward Euler damps fast modes while trapezoid magnitude approaches one."
-alt: "At large negative z, backward Euler damps fast modes while trapezoid magnitude approaches one."
+caption: "Amplification magnitude $|R(z)|$ of backward Euler versus implicit trapezoid at large negative $z$, contrasting strong damping against a limit of $1$."
+alt: "Two curves on minus twenty to zero: backward Euler decays rapidly toward zero, whereas implicit trapezoid rises toward the horizontal line at one."
 ```
 :::
 
 ## Definition and reasoning
 
 :::definition
-Stiffness depends on problem and method: stability imposes much tighter steps than accuracy requires. Example $y'=-1000(y-\cos t)-\sin t$ with y(0)=1 has solution cos t but perturbations satisfy e'=−1000e. Backward Euler $y^+=y+hf(t+h,y^+)$; solve $G(w)=w-y-hf(t+h,w)=0$ with Jacobian $I-hJ_f$. Check nonlinear solve and tolerance. Linear-test $R(z)=1/(1-z)$; Re z≤0 implies |1−z|≥1, hence A-stable, and R→0 in stiff limit, hence L-stable. Implicit trapezoid $R=(1+z/2)/(1-z/2)$ is A-stable by comparing squared moduli, but tends to −1 as z→−∞ and is not L-stable. Backward Euler is first order, implicit trapezoid second order. Radau and variable-order BDF are stiff solver options; do not identify BDF with backward Euler or claim all its orders A-stable.
+:term[Stiffness]{id=stiffness} is a joint property of problem and method: stability imposes a much tighter step limit than accuracy requires. For example, $y' = -1000(y - \cos t) - \sin t$ with $y(0) = 1$ has the smooth solution $y(t) = \cos t$, yet any perturbation obeys $e' = -1000e$.
+
+:term[Backward Euler]{id=backward-euler} sets $y^+ = y + h f(t + h, y^+)$; advancing one step requires solving $G(w) = w - y - h f(t + h, w) = 0$ with :term[Jacobian]{id=jacobian} $I - h J_f$, while monitoring nonlinear convergence and inner tolerances.
+
+On the linear test, $R(z) = 1/(1 - z)$. Whenever $\operatorname{Re}(z) \le 0$, $|1 - z| \ge 1$ so $|R(z)| \le 1$, establishing :term[A-stability]{id=a-stability}; since $\lim_{z \to -\infty} R(z) = 0$, it also has :term[L-stability]{id=l-stability}. The implicit trapezoid rule has $R(z) = (1 + z/2)/(1 - z/2)$, which is A-stable by comparing squared moduli, but tends to $-1$ as $z \to -\infty$ and is not L-stable. Backward Euler is first order and implicit trapezoid is second order. `Radau` and variable-order `BDF` are standard stiff solvers; do not equate `BDF` with backward Euler or claim all `BDF` orders are A-stable.
 :::
+
+```derive
+id: "ch6-l06-d1"
+steps:
+  - tex: "y' = \\lambda y, \\quad z = h\\lambda = a + ib \\; (a = \\operatorname{Re}(z) \\le 0)"
+    note: "Linear test equation in the left half-plane where the exact solution decays"
+  - tex: "\\text{Forward Euler: } |R_{\\text{FE}}(z)| = |1 + z| \\le 1 \\iff (1 + a)^2 + b^2 \\le 1"
+    note: "Forward Euler is stable only inside the unit disk centered at minus one"
+  - tex: "\\text{Backward Euler: } R_{\\text{BE}}(z) = \\frac{1}{1 - z}, \\quad |1 - z|^2 = (1 - a)^2 + b^2"
+    note: "Backward Euler places 1 - z in the denominator"
+  - tex: "a \\le 0 \\implies 1 - a \\ge 1 \\implies |R_{\\text{BE}}(z)| = \\frac{1}{|1 - z|} \\le \\hl{1}"
+    note: "The entire left half-plane is stable (A-stability), and R -> 0 as z -> -infinity (L-stability)"
+```
+
+::::depth
+:::level[Intuitive]
+A stiff system runs two clocks at once: an ultra-fast clock that dies out almost immediately, and a slow clock that drives the main motion. An explicit solver stays trapped ticking at the fast clock's pace even after it has vanished, whereas an implicit solver steps smoothly at the slow clock's scale.
+:::
+:::level[Rigorous]
+Comparing $|1 + z/2|^2 = (1 + a/2)^2 + (b/2)^2$ against $|1 - z/2|^2 = (1 - a/2)^2 + (b/2)^2$ shows $|1 + z/2| \le |1 - z/2|$ for all $a \le 0$. Thus the implicit trapezoid :term[stability region]{id=stability-region} is exactly the left half-plane, yet its limit $-1$ at infinity leaves stiff modes undamped.
+:::
+:::level[AI application]
+In physics-informed neural networks (PINNs) and neural models of chemical kinetics or multi-scale circuits, choosing an explicit solver can trigger thousands of unnecessary steps and memory blow-up during backpropagation; L-stable implicit solvers remove that bottleneck.
+:::
+::::
 
 ## Worked example
 
-::::example
-y'=−100y, h=.03, y₀=1.
+::::example[Backward Euler versus explicit Euler on $y' = -100y$]
+For $y' = -100y$ with $y_0 = 1$ and $h = 0.03$, compute two backward Euler steps and compare with explicit Euler.
 
 :::solution
-1. y₁=1−3y₁, hence y₁=1/4.
-2. y₂=1/16 versus explicit y₂=4.
-3. Implicit is stable but exact e^(−6)≈.002479; error remains substantial.
+1. The first step solves $y_1 = 1 + 0.03(-100 y_1) = 1 - 3y_1$, giving $y_1 = 1/4 = 0.25$.
+2. The second step yields $y_2 = (1/4)^2 = 1/16 = 0.0625$, compared with explicit Euler's $y_2 = 4$.
+3. Backward Euler stays stable and decaying, yet the exact value is $e^{-6} \approx 0.002479$, so accuracy error remains substantial.
 :::
 ::::
 
 ## Common pitfall
 
-:::pitfall
-Implicitness guarantees neither unlimited accuracy nor internal nonlinear convergence.
+:::pitfall[Assuming implicitness guarantees accuracy or automatic convergence]
+Being implicit guarantees neither high accuracy at large steps nor convergence of the internal nonlinear solver; both discretization error and Newton status must be checked.
 :::
 
 ## Checks
 
 ```quiz
 id: "ch6-l06-q1"
-prompt: "Backward Euler G(w) Jacobian is I−hJ_f."
-explain: "Differentiate G."
+prompt: "In backward Euler, the Jacobian of $G(w) = w - y - h f(t + h, w) = 0$ with respect to $w$ is $I - h J_f$."
+explain: "Differentiating $G(w)$ with respect to $w$ gives the identity $I$ from $w$ and $-h J_f$ from $-h f(t + h, w)$."
 ```
 
 ```quiz
 id: "ch6-l06-q2"
-prompt: "Implicit R at z=−3?"
-explain: "1/4."
+prompt: "What is the backward Euler stability factor $R(z) = 1/(1 - z)$ at $z = -3$?"
+explain: "Substituting $z = -3$ gives $R(-3) = 1/(1 - (-3)) = 1/4 = 0.25$."
 ```
 
 ## Guided practice
@@ -1559,41 +1727,41 @@ explain: "1/4."
 ::::exercise
 ```quiz
 id: "ch6-l06-q3"
-prompt: "Two steps in example?"
-explain: "0.25²=.0625."
+prompt: "In the example $y' = -100y$ with $y_0 = 1$ and $h = 0.03$, what is $y_2$ after two backward Euler steps?"
+explain: "Each step multiplies by $R(-3) = 0.25$, so two steps give $y_2 = 0.25^2 = 0.0625$."
 ```
 
 :::hint
-Factor 1/(1−z).
+The single-step factor for backward Euler is $1/(1 - z) = 1/4 = 0.25$.
 :::
 
 :::hint
-Square the factor.
+Apply that factor twice starting from $y_0 = 1$.
 :::
 
 :::solution
-0.25²=.0625.
+We obtain $y_2 = 0.25^2 = 0.0625$.
 :::
 ::::
 
 ## Active review
 
 :::summary
-- Stiffness? Stability constraint tighter than accuracy.
-- A-stable? Entire left half-plane.
-- L-stable? A-stable and R→0 in stiff limit.
+- Stiffness occurs when stability restricts the step size far more tightly than accuracy demands.
+- Backward Euler is both A-stable and L-stable, strongly damping stiff modes at the cost of solving an implicit equation each step.
+- Implicit trapezoid is second order and A-stable, but not L-stable.
 :::
 
 ```cards
 - id: ch6-l06-c1
-  q: "Stiffness?"
-  a: "Stability constraint tighter than accuracy."
+  q: "What defines numerical stiffness in an ODE?"
+  a: "A regime where explicit stability limits force steps far smaller than accuracy alone requires."
 - id: ch6-l06-c2
-  q: "A-stable?"
-  a: "Entire left half-plane."
+  q: "What separates L-stability from A-stability for a stability function $R(z)$?"
+  a: "A-stability requires $|R(z)| \\le 1$ on $\\operatorname{Re}(z) \\le 0$; L-stability adds $\\lim_{z \\to -\\infty} R(z) = 0$."
 - id: ch6-l06-c3
-  q: "L-stable?"
-  a: "A-stable and R→0 in stiff limit."
+  q: "What nonlinear equation and Jacobian arise at each backward Euler step?"
+  a: "$G(w) = w - y - h f(t + h, w) = 0$ with Jacobian $I - h J_f$."
 ```
 
 ## References and next steps
@@ -1613,10 +1781,10 @@ requires: ["stiff-odes-and-implicit-methods","brent-and-safeguarded-root-solvers
 @@@
 @@@ fa
 title: "گام تطبیقی، زوج تعبیه‌شده و رویداد"
-summary: "چگونه حل‌کننده هنگام تغییر سریع گام را کاهش می‌دهد؟"
-objectives: ["توضیح بده: زوج تعبیه‌شده؟","توضیح بده: رویداد؟","توضیح بده: تلرانس؟"]
+summary: "حل‌کننده چگونه هنگام تغییر سریع جواب، اندازهٔ گام را کوچک می‌کند و رویدادها را دقیق می‌یابد؟"
+objectives: ["توضیح سازوکار زوج RK تعبیه‌شده و خطای مقیاس‌دار","محاسبهٔ گام پیشنهادی جدید در کنترل‌کنندهٔ تطبیقی","تشخیص تفاوت t_eval، dense_output و تشخیص رویداد ODE"]
 @@@
-چگونه حل‌کننده هنگام تغییر سریع گام را کاهش می‌دهد؟
+در مسائل واقعی، جواب ممکن است در بخشی از زمان به آرامی و در بخشی دیگر بسیار سریع تغییر کند؛ انتخاب یک گام ثابت برای کل بازه یا دقت را از دست می‌دهد یا هزینهٔ محاسباتی را هدر می‌دهد. حل‌کننده‌های مدرن با :term[زوج RK تعبیه‌شده]{id=embedded-rk} و :term[گام تطبیقی]{id=adaptive-step} اندازهٔ گام را در حین اجرا تنظیم می‌کنند.
 
 ## پیش‌بینی
 
@@ -1625,18 +1793,18 @@ objectives: ["توضیح بده: زوج تعبیه‌شده؟","توضیح بد�
 id: "ch6-l07-p1"
 type: "tf"
 answer: false
-prompt: "t_eval شبکه داخلی را دقیق تعیین می‌کند."
-explain: "فقط نقاط گزارش."
+prompt: "در تابع `solve_ivp` کتابخانهٔ SciPy، آرگومان `t_eval` دقیقاً شبکهٔ گام‌های داخلی حل‌کننده را تعیین می‌کند."
+explain: "آرگومان `t_eval` فقط زمان‌هایی را مشخص می‌کند که جواب در آن‌ها گزارش یا درون‌یابی می‌شود؛ حل‌کننده گام‌های داخلی را به‌طور مستقل و تطبیقی انتخاب می‌کند."
 ```
 
 :::reveal
-فقط نقاط گزارش.
+حل‌کنندهٔ تطبیقی گام‌های داخلی خود را بر اساس برآورد خطای محلی و تلرانس‌ها تعیین می‌کند. نقاط `t_eval` تنها از طریق خروجی پیوستهٔ داخلی محاسبه و برگردانده می‌شوند.
 :::
 ::::
 
 ## شهود و بررسی
 
-E را تغییر بده؛ نسبت h_new/h بدون محدودکننده است. E=0 نیازمند حالت ویژه است.
+مقدار خطای مقیاس‌دار $E$ را با لغزنده تغییر بده تا ببینی نسبت پیشنهادی $h_{\text{new}}/h = 0.9 E^{-1/5}$ (بدون محدودکننده) چگونه برای $E > 1$ گام را کوچک و برای $E < 1$ گام را بزرگ می‌کند؛ حالت $E = 0$ به مدیریت ویژه نیاز دارد.
 
 :::stage
 ```widget plot
@@ -1646,33 +1814,37 @@ x: [0.05,32]
 y: [0,1.8]
 params: {"err":[0.25,32,0.25,4]}
 points: [["err","0.9*err^(-1/5)","Factor"]]
-caption: "E را تغییر بده؛ نسبت h_new/h بدون محدودکننده است. E=0 نیازمند حالت ویژه است."
-alt: "E را تغییر بده؛ نسبت h_new/h بدون محدودکننده است. E=0 نیازمند حالت ویژه است."
+caption: "ضریب تغییر اندازهٔ گام $0.9 E^{-1/5}$ بر حسب خطای مقیاس‌دار $E$ برای زوج $5(4)$ در مقایسه با آستانهٔ پذیرش $1$."
+alt: "منحنی نزولی که با افزایش خطای مقیاس‌دار از زیر یک به سی‌ودو، ضریب تغییر گام را از بالای یک به زیر یک کاهش می‌دهد."
 ```
 :::
 
 ## تعریف و استدلال
 
 :::definition
-زوج تعبیه‌شده دو تقریب مرتبه p و p+1 از مراحل مشترک می‌سازد. اختلاف d در ناحیه مجانبی O(h^{p+1}) است. برای بردار، $s_i=\mathrm{atol}_i+\mathrm{rtol}\max(|y_i|,|y_i^+|)>0$ و $E=\sqrt{\sum_i(d_i/s_i)^2/m}$ را در کنترل‌کننده آموزشی بگیر. اگر E≤1 بپذیر وگرنه از وضعیت قبلی دوباره تلاش کن. $h_{\rm new}=h\cdot\mathrm{safety}\cdot E^{-1/(p+1)}$ با محدودکننده رشد و کاهش و حالت ویژه E=0 است. این بازسازی دقیق SciPy نیست. RK45 زوج 5(4) دارد؛ کنترل با مرتبه چهار و جواب پذیرفته مرتبه پنج. تلرانس محلی تضمین خطای کلی نیست. t_eval نقاط گزارش و نه شبکه داخلی است. dense_output تقریب پیوسته داخلی است. رویداد $g(t,y(t))=0$ با ریشه‌یابی روی گام تشخیص داده می‌شود؛ عبور چندگانه یا تماس بدون تغییر علامت ممکن است از دست برود. max_step، جهت، success/status و پیام را بررسی کن.
+یک :term[زوج RK تعبیه‌شده]{id=embedded-rk} از مراحل داخلی مشترک دو تقریب با مرتبه‌های $p$ و $p+1$ می‌سازد؛ اختلاف آن‌ها $d$ در ناحیهٔ مجانبی از مرتبهٔ $O(h^{p+1})$ است. برای وضعیت برداری، مقیاس هر مؤلفه را $s_i = \mathrm{atol}_i + \mathrm{rtol}\max(|y_i|, |y_i^+|) > 0$ و :term[خطای مقیاس‌دار]{id=scaled-error} آموزشی را برابر
+$$E = \sqrt{\frac{1}{m}\sum_{i=1}^{m}\left(\frac{d_i}{s_i}\right)^2}$$
+تعریف می‌کنیم. اگر $E \le 1$ باشد گام پذیرفته می‌شود و در غیر این صورت از وضعیت قبلی دوباره تلاش می‌کنیم. گام پیشنهادی برابر $h_{\text{new}} = h \cdot \mathrm{safety} \cdot E^{-1/(p+1)}$ است که در عمل با محدودکنندهٔ رشد و کاهش و مدیریت ویژهٔ $E = 0$ همراه می‌شود (این مدل آموزشی بازسازی دقیق جزئیات SciPy نیست).
+
+روش `RK45` از زوج $5(4)$ استفاده می‌کند: کنترل خطا با مرتبهٔ چهار انجام می‌شود و جواب مرتبهٔ پنج پذیرفته می‌گردد. دقت کن که تلرانس محلی، تضمین‌کنندهٔ :term[خطای کلی]{id=global-error} نیست. آرگومان `t_eval` فقط نقاط گزارش را مشخص می‌کند و `dense_output` تقریب پیوستهٔ داخلی را در اختیار می‌گذارد. یک :term[رویداد ODE]{id=ode-event} به شکل $g(t, y(t)) = 0$ با ریشه‌یابی روی هر گام تشخیص داده می‌شود؛ عبور چندگانه درون یک گام یا تماس بدون تغییر علامت ممکن است از دست برود. همواره `max_step`، جهت رویداد، `success`/`status` و پیام حل‌کننده را بررسی کن.
 :::
 
 ## مثال حل‌شده
 
-::::example
-زوج 5(4)، E=32، h=.1 و safety=.9.
+::::example[رد شدن گام و کوچک کردن آن در زوج $5(4)$]
+در یک زوج $5(4)$ با $h = 0.1$، ضریب ایمنی $\mathrm{safety} = 0.9$ و خطای مقیاس‌دار $E = 32$، تصمیم کنترل‌کننده و گام پیشنهادی جدید را حساب کن.
 
 :::solution
-1. E>1؛ رد گام.
-2. توان −1/5، 32^(−1/5)=.5.
-3. گام جدید .045 قبل از محدودکننده؛ وضعیت قبلی ثابت.
+1. چون $E = 32 > 1$ است، گام فعلی رد می‌شود و وضعیت به مقدار قبلی برمی‌گردد.
+2. برای زوج $5(4)$ داریم $p + 1 = 5$، پس توان برابر $-1/5$ و $32^{-1/5} = 0.5$ است.
+3. گام جدید پیش از اعمال محدودکننده برابر $h_{\text{new}} = 0.1 \times 0.9 \times 0.5 = 0.045$ می‌شود.
 :::
 ::::
 
 ## خطای رایج
 
-:::pitfall
-تلرانس محلی برابر خطای نهایی نیست؛ رویدادهای از دست‌رفته ممکن‌اند.
+:::pitfall[یکسان گرفتن تلرانس محلی با خطای نهایی و نادیده گرفتن رویدادهای از دست‌رفته]
+کوچک بودن `rtol` و `atol` به معنای برابر بودن خطای نهایی با آن‌ها نیست؛ همچنین اگر اندازهٔ گام خیلی بزرگ باشد، ممکن است یک رویداد با دو عبور متوالی یا تماس مماسی بدون تغییر علامت اصلاً تشخیص داده نشود.
 :::
 
 ## سنجش
@@ -1681,8 +1853,8 @@ alt: "E را تغییر بده؛ نسبت h_new/h بدون محدودکننده 
 id: "ch6-l07-q1"
 type: "tf"
 answer: true
-prompt: "اگر E>1 گام آموزشی رد می‌شود."
-explain: "از وضعیت قبلی تکرار کن."
+prompt: "در کنترل‌کنندهٔ تطبیقی آموزشی این درس، اگر خطای مقیاس‌دار $E > 1$ باشد، گام رد می‌شود و از وضعیت قبلی تکرار می‌گردد."
+explain: "شرط پذیرش گام $E \\le 1$ است؛ وقتی $E > 1$ باشد گام رد می‌شود و با اندازهٔ گام کوچک‌تر از همان وضعیت قبلی دوباره امتحان می‌کنیم."
 ```
 
 ```quiz
@@ -1690,8 +1862,8 @@ id: "ch6-l07-q2"
 type: "numeric"
 answer: 0.045
 tol: 0.000001
-prompt: "گام جدید مثال؟"
-explain: "0.1×.9×.5=.045."
+prompt: "در مثال زوج $5(4)$ با $E = 32$، $h = 0.1$ و $\\mathrm{safety} = 0.9$، اندازهٔ گام جدید (پیش از محدودکننده) چقدر است؟"
+explain: "داریم $h_{\\text{new}} = 0.1 \\times 0.9 \\times 32^{-1/5} = 0.1 \\times 0.9 \\times 0.5 = 0.045$."
 ```
 
 ## تمرین هدایت‌شده
@@ -1702,44 +1874,44 @@ id: "ch6-l07-q3"
 type: "numeric"
 answer: 0.34657359
 tol: 0.000001
-prompt: "زمان نیم‌دامنه y'=−2y، y₀=1؟"
-explain: "ln(2)/2≈.34657359."
+prompt: "برای معادلهٔ $y' = -2y$ با $y(0) = 1$، زمان دقیق وقوع رویداد نیم‌دامنه $g(t, y) = y - 0.5 = 0$ (تا هشت رقم اعشار) چقدر است؟"
+explain: "حل دقیق $y(t) = e^{-2t}$ است؛ از $e^{-2t} = 0.5$ نتیجه می‌شود $t = \\ln(2)/2 \\approx 0.34657359$."
 ```
 
 :::hint
-حل دقیق e^(−2t) است.
+ابتدا جواب دقیق معادله یعنی $y(t) = e^{-2t}$ را بنویس.
 :::
 
 :::hint
-آن را برابر .5 قرار بده و لگاریتم بگیر.
+معادلهٔ $e^{-2t} = 0.5$ را با گرفتن لگاریتم طبیعی بر حسب $t$ حل کن.
 :::
 
 :::solution
-ln(2)/2≈.34657359.
+داریم $-2t = \ln(0.5) = -\ln(2)$ و بنابراین $t = \ln(2)/2 \approx 0.34657359$.
 :::
 ::::
 
 ## مرور فعال
 
 :::summary
-- زوج تعبیه‌شده؟ دو مرتبه با مراحل مشترک.
-- رویداد؟ صفر تابع روی مسیر.
-- تلرانس؟ تخمین خطای محلی، نه تضمین کلی.
+- زوج RK تعبیه‌شده با مراحل مشترک دو تقریب با مرتبه‌های متفاوت می‌سازد تا خطای محلی را با هزینهٔ کم برآورد کند.
+- گام تطبیقی بر اساس خطای مقیاس‌دار $E$ تصمیم به پذیرش یا رد گام می‌گیرد و گام جدید را پیشنهاد می‌دهد.
+- رویدادهای ODE با ریشه‌یابی روی مسیر پیوستهٔ هر گام پیدا می‌شوند و ممکن است در گام‌های درشت یا نقاط تماس از دست بروند.
 :::
 
 ```cards
 - id: ch6-l07-c1
   kind: why
-  q: "زوج تعبیه‌شده؟"
-  a: "دو مرتبه با مراحل مشترک."
+  q: "مزیت اصلی زوج RK تعبیه‌شده نسبت به اجرای دو روش جداگانه چیست؟"
+  a: "مراحل ارزیابی شیب بین دو مرتبه مشترک است، بنابراین برآورد خطای محلی بدون دو برابر شدن هزینه به دست می‌آید."
 - id: ch6-l07-c2
   kind: apply
-  q: "رویداد؟"
-  a: "صفر تابع روی مسیر."
+  q: "تفاوت `t_eval` و شبکهٔ گام‌های داخلی در `solve_ivp` چیست؟"
+  a: "شبکهٔ داخلی با کنترل خطا انتخاب می‌شود، در حالی که `t_eval` فقط زمان‌های گزارش خروجی است."
 - id: ch6-l07-c3
   kind: apply
-  q: "تلرانس؟"
-  a: "تخمین خطای محلی، نه تضمین کلی."
+  q: "چرا یک رویداد ODE ممکن است هنگام حل عددی از دست برود؟"
+  a: "اگر در یک گام بزرگ دو بار تغییر علامت رخ دهد یا منحنی بدون تغییر علامت با صفر مماس شود، ریشه‌یاب آن را نمی‌بیند."
 ```
 
 ## منابع و ادامه
@@ -1750,73 +1922,77 @@ ln(2)/2≈.34657359.
 
 @@@ en
 title: "Adaptive steps, embedded RK pairs and events"
-summary: "How does a solver shrink steps during rapid changes?"
-objectives: ["Explain: Embedded pair?","Explain: Event?","Explain: Tolerance?"]
+summary: "How does a solver shrink steps during rapid changes and locate events accurately?"
+objectives: ["Explain embedded RK pairs and scaled local error estimates","Compute the proposed next step size in an adaptive controller","Distinguish t_eval, dense_output, and ODE event detection"]
 @@@
-How does a solver shrink steps during rapid changes?
+Real solutions often vary slowly in some intervals and rapidly in others; a fixed step size either loses accuracy or wastes work. Modern solvers use an :term[embedded RK pair]{id=embedded-rk} and :term[adaptive step]{id=adaptive-step} control to adjust $h$ on the fly.
 
 ## Predict
 
 ::::predict
 ```quiz
 id: "ch6-l07-p1"
-prompt: "t_eval exactly sets the internal grid."
-explain: "Report points only."
+prompt: "In SciPy's `solve_ivp`, passing `t_eval` forces the solver to use those exact points as its internal integration grid."
+explain: "`t_eval` only specifies the times where the solution is reported via internal interpolation; the solver chooses its internal steps adaptively."
 ```
 
 :::reveal
-Report points only.
+An adaptive solver picks internal steps from local error estimates and tolerances. `t_eval` simply evaluates the solver's continuous internal interpolant at your requested output times.
 :::
 ::::
 
 ## Intuition and exploration
 
-Vary E; ratio h_new/h is unclipped. E=0 needs special handling.
+Adjust the scaled error $E$ with the slider to see how the unclipped factor $h_{\text{new}}/h = 0.9 E^{-1/5}$ shrinks the step for $E > 1$ and grows it for $E < 1$; $E = 0$ requires special handling.
 
 :::stage
 ```widget plot
 id: "ch6-l07-s1"
-caption: "Vary E; ratio h_new/h is unclipped. E=0 needs special handling."
-alt: "Vary E; ratio h_new/h is unclipped. E=0 needs special handling."
+caption: "Step-size scaling factor $0.9 E^{-1/5}$ versus scaled error $E$ for a $5(4)$ embedded pair, compared against the acceptance threshold $1$."
+alt: "A decreasing curve showing the step-size factor dropping from above one to below one as scaled error rises from below one to thirty-two."
 ```
 :::
 
 ## Definition and reasoning
 
 :::definition
-An embedded pair forms orders p and p+1 from shared stages; difference d is O(h^{p+1}) asymptotically. For vectors use $s_i=\mathrm{atol}_i+\mathrm{rtol}\max(|y_i|,|y_i^+|)>0$ and teaching measure $E=\sqrt{\sum_i(d_i/s_i)^2/m}$. Accept E≤1, otherwise retry from unchanged state. $h_{\rm new}=h\cdot\mathrm{safety}\cdot E^{-1/(p+1)}$ with clipping and special E=0 handling. This is not exact SciPy reconstruction. RK45 uses 5(4), controlling fourth-order error and accepting fifth-order solution. Local tolerance is not a global guarantee. t_eval specifies report points, not internal grid; dense_output uses a continuous internal approximation. Events $g(t,y(t))=0$ use rootfinding over a step; multiple crossings or tangencies without sign change can be missed. Inspect max_step, direction, success/status and message.
+An :term[embedded RK pair]{id=embedded-rk} builds approximations of orders $p$ and $p+1$ from shared stages; their difference $d$ scales as $O(h^{p+1})$ asymptotically. For vectors, form $s_i = \mathrm{atol}_i + \mathrm{rtol}\max(|y_i|, |y_i^+|) > 0$ and the teaching :term[scaled error]{id=scaled-error}
+$$E = \sqrt{\frac{1}{m}\sum_{i=1}^{m}\left(\frac{d_i}{s_i}\right)^2}.$$
+Accept the step if $E \le 1$; otherwise reject and retry from the unchanged state. The proposed step is $h_{\text{new}} = h \cdot \mathrm{safety} \cdot E^{-1/(p+1)}$, combined in practice with growth/shrink clipping and special $E = 0$ handling (this teaching model is not an exact reconstruction of SciPy internals).
+
+`RK45` uses a $5(4)$ pair: fourth-order error control paired with a fifth-order accepted state. Local tolerances do not guarantee a matching :term[global error]{id=global-error}. `t_eval` sets output report points rather than the internal grid, and `dense_output` exposes the continuous internal interpolant. An :term[ODE event]{id=ode-event} $g(t, y(t)) = 0$ is located by rootfinding over each step; multiple crossings or tangencies without a sign change can be missed. Always inspect `max_step`, event direction, `success`/`status`, and solver messages.
 :::
 
 ## Worked example
 
-::::example
-5(4) pair, E=32, h=.1, safety=.9.
+::::example[Rejecting and shrinking a step in a $5(4)$ pair]
+For a $5(4)$ pair with $h = 0.1$, $\mathrm{safety} = 0.9$, and scaled error $E = 32$, decide whether to accept and compute the proposed step size.
 
 :::solution
-1. E>1; reject.
-2. Exponent −1/5, 32^(−1/5)=.5.
-3. New step .045 before clipping; previous state unchanged.
+1. Since $E = 32 > 1$, reject the step and keep the previous state unchanged.
+2. For a $5(4)$ pair, $p + 1 = 5$, so the exponent is $-1/5$ and $32^{-1/5} = 0.5$.
+3. Before clipping, the new step is $h_{\text{new}} = 0.1 \times 0.9 \times 0.5 = 0.045$.
 :::
 ::::
 
 ## Common pitfall
 
-:::pitfall
-Local tolerance is not final error; events may be missed.
+:::pitfall[Equating local tolerance with final error or assuming all events are caught]
+Small `rtol` and `atol` do not guarantee that final global error stays below them, and large steps can skip over double crossings or tangent events with no sign change.
 :::
 
 ## Checks
 
 ```quiz
 id: "ch6-l07-q1"
-prompt: "If E>1 the teaching step is rejected."
-explain: "Retry unchanged state."
+prompt: "In this lesson's adaptive controller, when the scaled error satisfies $E > 1$, the step is rejected and retried from the unchanged state."
+explain: "Steps are accepted only when $E \\le 1$; otherwise the solver rejects the step and retries with a smaller $h$."
 ```
 
 ```quiz
 id: "ch6-l07-q2"
-prompt: "New step in example?"
-explain: "0.1×.9×.5=.045."
+prompt: "In the $5(4)$ example with $E = 32$, $h = 0.1$, and $\\mathrm{safety} = 0.9$, what is the unclipped new step size?"
+explain: "We compute $h_{\\text{new}} = 0.1 \\times 0.9 \\times 32^{-1/5} = 0.1 \\times 0.9 \\times 0.5 = 0.045$."
 ```
 
 ## Guided practice
@@ -1824,41 +2000,41 @@ explain: "0.1×.9×.5=.045."
 ::::exercise
 ```quiz
 id: "ch6-l07-q3"
-prompt: "Half-amplitude time for y'=−2y, y₀=1?"
-explain: "ln(2)/2≈.34657359."
+prompt: "For $y' = -2y$ with $y(0) = 1$, what is the exact half-amplitude event time where $g(t, y) = y - 0.5 = 0$ (to eight decimal places)?"
+explain: "The exact solution is $y(t) = e^{-2t}$; solving $e^{-2t} = 0.5$ gives $t = \\ln(2)/2 \\approx 0.34657359$."
 ```
 
 :::hint
-Exact solution e^(−2t).
+Write the exact solution $y(t) = e^{-2t}$.
 :::
 
 :::hint
-Set equal to .5 and take logarithms.
+Set $e^{-2t} = 0.5$ and take natural logarithms.
 :::
 
 :::solution
-ln(2)/2≈.34657359.
+Solving $-2t = \ln(0.5) = -\ln(2)$ gives $t = \ln(2)/2 \approx 0.34657359$.
 :::
 ::::
 
 ## Active review
 
 :::summary
-- Embedded pair? Two orders with shared stages.
-- Event? Zero of function along trajectory.
-- Tolerance? Local error estimate, not global guarantee.
+- Embedded RK pairs reuse internal stages to compute two different orders and estimate local error cheaply.
+- Adaptive controllers accept or reject steps using the scaled error $E$ and adjust $h$ accordingly.
+- ODE events are found via rootfinding on each step and can be missed across coarse steps or sign-preserving tangencies.
 :::
 
 ```cards
 - id: ch6-l07-c1
-  q: "Embedded pair?"
-  a: "Two orders with shared stages."
+  q: "Why use an embedded RK pair instead of running two separate solvers?"
+  a: "Sharing internal stages produces a local error estimate without doubling the number of function evaluations."
 - id: ch6-l07-c2
-  q: "Event?"
-  a: "Zero of function along trajectory."
+  q: "How does `t_eval` differ from the internal solver grid in `solve_ivp`?"
+  a: "The internal grid is chosen adaptively for error control, while `t_eval` only sets the reported output times."
 - id: ch6-l07-c3
-  q: "Tolerance?"
-  a: "Local error estimate, not global guarantee."
+  q: "How can an ODE event be missed during numerical integration?"
+  a: "If a step jumps over two sign changes or touches zero tangentially without changing sign, rootfinding will not trigger."
 ```
 
 ## References and next steps
@@ -1870,18 +2046,18 @@ ln(2)/2≈.34657359.
 @@@ lesson
 slug: "ode-solver-comparison-laboratory"
 chapter: "ch6"
-kind: "lab"
 minutes: 65
+kind: "lab"
 source_ref: "FNC §6.2; FNC §6.4; FNC §11.3; FNC §11.4; SciPy solve_ivp"
 concepts: ["observed-order","stiffness","ode-event","global-error"]
 requires: ["adaptive-steps-embedded-rk-and-events"]
 @@@
 @@@ fa
 title: "آزمایشگاه همگرایی، سختی و رویداد"
-summary: "چگونه دقت، تعداد ارزیابی و هزینه حل داخلی را جدا مقایسه کنیم؟"
-objectives: ["توضیح بده: مرجع افت؟","توضیح بده: مرجع مسئله سخت؟","توضیح بده: رویداد موفق؟"]
+summary: "چگونه دقت، تعداد ارزیابی تابع و هزینهٔ حل داخلی را در حل‌کننده‌های ODE جداگانه مقایسه کنیم؟"
+objectives: ["اندازه‌گیری مرتبهٔ مشاهده‌شدهٔ اویلر، هیون و RK4 در آزمایشگاه","مقایسهٔ گام، nfev، nlu و خطا بین RK45، Radau و BDF روی مسئلهٔ سخت","تفسیر وضعیت توقف رویداد پایانی (status=1) در برابر پایان بازه (status=0)"]
 @@@
-چگونه دقت، تعداد ارزیابی و هزینه حل داخلی را جدا مقایسه کنیم؟
+در این آزمایشگاه، همهٔ مفاهیم فصل را کنار هم می‌گذاریم: سنجش :term[مرتبه مشاهده‌شده]{id=observed-order}، رویارویی روش‌های صریح و ضمنی با :term[سختی عددی]{id=stiffness}، و ثبت دقیق یک :term[رویداد ODE]{id=ode-event} همراه با بررسی :term[خطای کلی]{id=global-error}.
 
 ## پیش‌بینی
 
@@ -1890,47 +2066,101 @@ objectives: ["توضیح بده: مرجع افت؟","توضیح بده: مرجع
 id: "ch6-l08-p1"
 type: "tf"
 answer: false
-prompt: "Radau همیشه سریع‌تر و دقیق‌تر از RK45 است."
-explain: "وابسته به مسئله و هزینه داخلی."
+prompt: "حل‌کنندهٔ ضمنی `Radau` همیشه هم سریع‌تر و هم دقیق‌تر از حل‌کنندهٔ صریح `RK45` است."
+explain: "برتری هر روش به سختی مسئله، هزینهٔ تجزیهٔ خطی داخلی (`nlu`) و تلرانس‌های انتخابی بستگی دارد؛ روی مسائل غیرسخت یا با خطای نمونه‌گیری خاص، `RK45` می‌تواند دقیق‌تر یا ارزان‌تر باشد."
 ```
 
 :::reveal
-وابسته به مسئله و هزینه داخلی.
+روش‌های ضمنی مانند `Radau` در هر گام هزینهٔ حل دستگاه خطی و تجزیهٔ LU دارند. حتی در جدول ثبت‌شدهٔ همین آزمایشگاه می‌بینی که `Radau` با گام‌های بسیار کمتر، خطای نمونه‌گیری بزرگ‌تری از `RK45` داشته است.
 :::
 ::::
 
 ## شهود و بررسی
 
-جدول اجرای واقعی روی مسئله ساختگی با مرجع معلوم است.
+جدول زیر نتیجهٔ یک اجرای واقعی روی مسئلهٔ سخت ساختگی با مرجع معلوم $y(t) = \cos t$ است. تعداد گام، ارزیابی تابع (`nfev`)، ارزیابی ژاکوبین (`njev`)، تجزیهٔ LU (`nlu`) و خطای شبکه‌ای را جداگانه مقایسه کن.
 
-| روش | گام | nfev | njev | nlu | خطای شبکه‌ای |
+| روش | گام | `nfev` | `njev` | `nlu` | خطای شبکه‌ای |
 |---|---:|---:|---:|---:|---:|
-| RK45 | 982 | 5900 | 0 | 0 | 8.265e−8 |
-| Radau | 15 | 113 | 0 | 14 | 8.230e−7 |
-| BDF | 55 | 120 | 0 | 16 | 4.333e−8 |
+| `RK45` | 982 | 5900 | 0 | 0 | $8.265 \times 10^{-8}$ |
+| `Radau` | 15 | 113 | 0 | 14 | $8.230 \times 10^{-7}$ |
+| `BDF` | 55 | 120 | 0 | 16 | $4.333 \times 10^{-8}$ |
 
 ## تعریف و استدلال
 
 :::definition
-آزمون اول y'=−2y، y₀=1، T=1، n=20,40,80,160؛ خطای پایانی نسبت به e^(−2) و نسبت خطا برای Euler، Heun و RK4. آزمون دوم $y'=-1000(y-\cos t)-\sin t$ روی [0,2] با y₀=1 و مرجع cos t؛ RK45، Radau، BDF با rtol=10⁻⁷، atol=10⁻⁹؛ برای دو ضمنی ژاکوبین دقیق −1000. خطای بیشینه روی شبکه مستقل 1001 نقطه با dense_output است، نه کران پیوسته. شمار گام‌های پذیرفته len(t)−1 بدون t_eval، nfev,njev,nlu گزارش می‌شوند. شمار nfev شامل همه هزینه داخلی نیست؛ زمان اندازه‌گیری نشده. آزمون سوم رویداد y−0.5=0 در افت نمایی، جهت −1، terminal=True و مرجع ln(2)/2. status=1 با رسیدن به انتها status=0 فرق دارد. نسخه‌ها و آزمون max_step=0 در راهنما ثبت شده‌اند.
+آزمایشگاه از سه آزمون تشکیل می‌شود:
+1. **آزمون همگرایی**: معادلهٔ $y' = -2y$ با $y_0 = 1$ روی $[0, 1]$ برای $n = 20, 40, 80, 160$؛ خطای پایانی نسبت به $e^{-2}$ و نسبت کاهش خطا برای اویلر، هیون و :term[RK4 کلاسیک]{id=rk4} ثبت می‌شود.
+2. **آزمون سختی**: معادلهٔ $y' = -1000(y - \cos t) - \sin t$ روی $[0, 2]$ با $y_0 = 1$ و مرجع $\cos t$؛ روش‌های `RK45`، `Radau` و `BDF` با $\mathrm{rtol} = 10^{-7}$ و $\mathrm{atol} = 10^{-9}$ (و ژاکوبین دقیق $-1000$ برای دو روش ضمنی) مقایسه می‌شوند. بیشینهٔ خطا روی شبکهٔ مستقل $1001$-نقطه‌ای با `dense_output` سنجیده می‌شود که یک برآورد نمونه‌ای است نه کران پیوسته. شمار گام‌های پذیرفته‌شده (`len(t) - 1` بدون `t_eval`)، `nfev`، `njev` و `nlu` گزارش می‌شوند؛ توجه کن `nfev` همهٔ هزینهٔ داخلی را نشان نمی‌دهد و زمان اجرا اندازه‌گیری نشده است.
+3. **آزمون رویداد**: رویداد $y - 0.5 = 0$ روی افت نمایی با جهت $-1$، `terminal=True` و مرجع $\ln(2)/2$. وضعیت `status=1` (توقف در رویداد پایانی) با `status=0` (رسیدن به انتهای بازه) متفاوت است. نسخه‌ها و آزمون `max_step=0` در راهنمای آزمایشگاه ثبت شده‌اند.
 :::
+
+```pylab
+id: "nm-ch6-py1"
+title: "آزمایشگاه مرتبهٔ همگرایی و مقایسهٔ صریح و ضمنی"
+caption: "سنجش مرتبهٔ مشاهده‌شدهٔ اویلر، هیون و RK4 روی $y' = -2y$ همراه با مقایسهٔ اویلر صریح و پسرو روی $y' = -100y$ با $h = 0.03$."
+timeout: 5
+code: |
+  import math
+
+  def step_euler(f, t, y, h):
+      return y + h * f(t, y)
+
+  def step_heun(f, t, y, h):
+      k1 = f(t, y)
+      k2 = f(t + h, y + h * k1)
+      return y + 0.5 * h * (k1 + k2)
+
+  def step_rk4(f, t, y, h):
+      k1 = f(t, y)
+      k2 = f(t + 0.5 * h, y + 0.5 * h * k1)
+      k3 = f(t + 0.5 * h, y + 0.5 * h * k2)
+      k4 = f(t + h, y + h * k3)
+      return y + (h / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+
+  def integrate(stepper, f, y0, T, n):
+      h, t, y = T / n, 0.0, y0
+      for _ in range(n):
+          y = stepper(f, t, y, h)
+          t += h
+      return y
+
+  f_decay = lambda t, y: -2.0 * y
+  exact = math.exp(-2.0)
+  for name, fn in [("Euler", step_euler), ("Heun", step_heun), ("RK4", step_rk4)]:
+      e40 = abs(integrate(fn, f_decay, 1.0, 1.0, 40) - exact)
+      e80 = abs(integrate(fn, f_decay, 1.0, 1.0, 80) - exact)
+      p = math.log2(e40 / e80)
+      print(f"{name:5s} err(80)={e80:.3e} p={p:.2f}")
+
+  y_exp, y_imp = 1.0, 1.0
+  h = 0.03
+  for _ in range(2):
+      y_exp = (1.0 - 100.0 * h) * y_exp
+      y_imp = y_imp / (1.0 + 100.0 * h)
+  print(f"Stiff h=0.03: exp={y_exp:.4f} imp={y_imp:.4f} exact={math.exp(-6.0):.6f}")
+output: |
+  Euler err(80)=3.397e-03 p=1.01
+  Heun  err(80)=2.873e-05 p=2.03
+  RK4   err(80)=8.996e-10 p=4.03
+  Stiff h=0.03: exp=4.0000 imp=0.0625 exact=0.002479
+```
 
 ## مثال حل‌شده
 
-::::example
-اجرای ثبت‌شده را تفسیر کن.
+::::example[تفسیر خروجی ثبت‌شدهٔ آزمایشگاه]
+نتایج سه آزمون ثبت‌شده را تحلیل کن.
 
 :::solution
-1. نسبت آخر Euler=2.0042، Heun=4.0380، RK4=16.1677.
-2. در مسئله سخت RK45=982، Radau=15 و BDF=55 گام؛ Radau خطای نمونه‌ای بیشتر از RK45 دارد.
-3. زمان رویداد .3465735903 و خطا 2.894e−11؛ همه assertionها موفق.
+1. در آزمون همگرایی، آخرین نسبت کاهش خطا برای اویلر برابر $2.0042$ (مرتبهٔ $1$)، برای هیون $4.0380$ (مرتبهٔ $2$) و برای RK4 برابر $16.1677$ (مرتبهٔ $4$) است.
+2. در آزمون سختی، `RK45` به $982$ گام نیاز دارد، در حالی که `Radau` با $15$ گام و `BDF` با $55$ گام کار را تمام می‌کنند؛ با این حال خطای نمونه‌ای `Radau` بیشتر از `RK45` است.
+3. زمان رویداد برابر $0.3465735903$ با خطای $2.894 \times 10^{-11}$ ثبت شده و همهٔ بررسی‌ها موفق بوده‌اند.
 :::
 ::::
 
 ## خطای رایج
 
-:::pitfall
-کمترین شمار گام یا nfev به معنی سریع‌ترین یا دقیق‌ترین روش نیست.
+:::pitfall[قضاوت فقط بر اساس کمترین تعداد گام یا کمترین nfev]
+کمترین شمار گام یا کمترین `nfev` به تنهایی به معنای سریع‌ترین یا دقیق‌ترین روش نیست؛ باید هزینهٔ تجزیه‌های خطی داخلی و خطای واقعی را نیز در کنار آن‌ها دید.
 :::
 
 ## سنجش
@@ -1939,8 +2169,8 @@ explain: "وابسته به مسئله و هزینه داخلی."
 id: "ch6-l08-q1"
 type: "tf"
 answer: true
-prompt: "status=1 همراه success=True در آزمون یعنی رویداد پایانی."
-explain: "توقف عمدی، نه شکست."
+prompt: "در آزمون رویداد با `terminal=True`، دریافت `status=1` همراه با `success=True` به معنای توقف موفق روی رویداد پایانی است."
+explain: "مقدار `status=1` نشان‌دهندهٔ توقف عمدی در رویداد پایانی است و با شکست حل‌کننده تفاوت دارد."
 ```
 
 ```quiz
@@ -1948,8 +2178,8 @@ id: "ch6-l08-q2"
 type: "numeric"
 answer: 15
 tol: 0.000001
-prompt: "تعداد گام Radau در این اجرا؟"
-explain: "15؛ وابسته به محیط."
+prompt: "در جدول اجرای ثبت‌شدهٔ این آزمایشگاه روی مسئلهٔ سخت، روش `Radau` چند گام پذیرفته‌شده برداشته است؟"
+explain: "طبق جدول ثبت‌شده، `Radau` با $15$ گام به انتهای بازه رسیده است (این عدد وابسته به محیط و نسخه است)."
 ```
 
 ## تمرین هدایت‌شده
@@ -1960,44 +2190,81 @@ id: "ch6-l08-q3"
 type: "numeric"
 answer: 2
 tol: 0.000001
-prompt: "مرتبه مورد انتظار Heun؟"
-explain: "log₂4=2."
+prompt: "با توجه به نسبت کاهش خطای حدود $4$ برای روش هیون هنگام نصف کردن گام، مرتبهٔ مورد انتظار آن چند است؟"
+explain: "با فرمول مرتبهٔ مشاهده‌شده داریم $\\log_2(4) = 2$."
 ```
 
 :::hint
-نسبت کاهش خطا نزدیک 4 است.
+در آزمون همگرایی، نسبت خطا برای هیون نزدیک به $4$ گزارش شده است.
 :::
 
 :::hint
-log₂4 را حساب کن.
+لگاریتم در پایهٔ $2$ عدد $4$ را حساب کن.
 :::
 
 :::solution
-log₂4=2.
+داریم $\log_2(4) = 2$.
 :::
 ::::
 
 ## مرور فعال
 
+:::stage
+نقشهٔ مفهومی فصل ۶: معادلات دیفرانسیل عددی
+
+```conceptmap
+nodes:
+- id: ivp
+  label: مسئله مقدار اولیه و بردار وضعیت
+- id: onestep
+  label: اویلر، RK2 و RK4
+- id: conv
+  label: نقص یک گام، گرونوال و مرتبه
+- id: stab
+  label: پایداری مطلق و R(z)
+- id: stiff
+  label: سختی، اویلر پسرو و A/L-stability
+- id: adapt
+  label: زوج تعبیه‌شده، گام تطبیقی و رویداد
+edges:
+- - ivp
+  - onestep
+- - onestep
+  - conv
+- - onestep
+  - stab
+- - stab
+  - stiff
+- - conv
+  - adapt
+```
+
+- مسئله مقدار اولیه و بردار وضعیت → اویلر، RK2 و RK4: گسسته‌سازی یک‌گامی
+- اویلر، RK2 و RK4 → نقص یک گام، گرونوال و مرتبه: انتشار خطا در بازهٔ ثابت
+- اویلر، RK2 و RK4 → پایداری مطلق و R(z): آزمون خطی در گام ثابت
+- پایداری مطلق و R(z) → سختی، اویلر پسرو و A/L-stability: گلوگاه پایداری و روش ضمنی
+- نقص یک گام، گرونوال و مرتبه → زوج تعبیه‌شده، گام تطبیقی و رویداد: برآورد خطای محلی و کنترل گام
+:::
+
 :::summary
-- مرجع افت؟ e^(−2).
-- مرجع مسئله سخت؟ cos(t).
-- رویداد موفق؟ status=1 و رویداد ثبت‌شده.
+- سنجش مرتبهٔ مشاهده‌شده روی $y' = -2y$ با مرجع $e^{-2}$، پیاده‌سازی اویلر، هیون و RK4 را راستی‌آزمایی می‌کند.
+- مقایسهٔ `RK45`، `Radau` و `BDF` روی مسئلهٔ سخت با مرجع $\cos t$ نشان می‌دهد گام کمتر لزوماً به معنای خطای کمتر نیست.
+- بررسی `status=1` همراه با `success=True` برای اطمینان از وقوع موفق رویداد پایانی ضروری است.
 :::
 
 ```cards
 - id: ch6-l08-c1
   kind: why
-  q: "مرجع افت؟"
-  a: "e^(−2)."
+  q: "مرجع دقیق در آزمون همگرایی ($y' = -2y$ روی $[0, 1]$) چیست؟"
+  a: "مقدار دقیق در انتهای بازه برابر $e^{-2}$ است."
 - id: ch6-l08-c2
   kind: apply
-  q: "مرجع مسئله سخت؟"
-  a: "cos(t)."
+  q: "مرجع دقیق در آزمون سختی این آزمایشگاه چیست و چرا این مسئله سخت محسوب می‌شود؟"
+  a: "مرجع $\\cos(t)$ است؛ چون جواب آرام است اما اغتشاش با نرخ $-1000$ میرا می‌شود."
 - id: ch6-l08-c3
   kind: apply
-  q: "رویداد موفق؟"
-  a: "status=1 و رویداد ثبت‌شده."
+  q: "در `solve_ivp` چه ترکیبی از `status` و `success` نشان می‌دهد رویداد پایانی با موفقیت رخ داده است؟"
+  a: "`status=1` همراه با `success=True` و ثبت زمان رویداد در خروجی."
 ```
 
 ## منابع و ادامه
@@ -2012,71 +2279,80 @@ log₂4=2.
 
 @@@ en
 title: "ODE convergence, stiffness and event lab"
-summary: "How can we compare accuracy, evaluations and internal solve costs separately?"
-objectives: ["Explain: Decay reference?","Explain: Stiff reference?","Explain: Successful event?"]
+summary: "How should we compare accuracy, function evaluations, and internal solve costs separately?"
+objectives: ["Measure observed order for Euler, Heun, and RK4 in a lab","Compare steps, nfev, nlu, and error across RK45, Radau, and BDF on a stiff problem","Interpret terminal event status (status=1) versus normal endpoint completion (status=0)"]
 @@@
-How can we compare accuracy, evaluations and internal solve costs separately?
+This laboratory brings the chapter together: measuring :term[observed order]{id=observed-order}, contrasting explicit and implicit solvers under :term[stiffness]{id=stiffness}, and locating an :term[ODE event]{id=ode-event} while tracking :term[global error]{id=global-error}.
 
 ## Predict
 
 ::::predict
 ```quiz
 id: "ch6-l08-p1"
-prompt: "Radau is always faster and more accurate than RK45."
-explain: "Depends on problem and internal costs."
+prompt: "The implicit `Radau` solver is always both faster and more accurate than the explicit `RK45` solver."
+explain: "Solver performance depends on stiffness, internal linear-algebra costs (`nlu`), and tolerances; on nonstiff problems or specific sampled grids, `RK45` can be cheaper or more accurate."
 ```
 
 :::reveal
-Depends on problem and internal costs.
+Implicit solvers like `Radau` pay for linear solves and LU factorizations on each step. Even in this lab's stiff benchmark table, `Radau` uses far fewer steps yet has a larger sampled error than `RK45`.
 :::
 ::::
 
 ## Intuition and exploration
 
-Recorded run on a constructed problem with known reference.
+The table below comes from a recorded run on a constructed stiff problem with known reference $y(t) = \cos t$. Compare step count, function evaluations (`nfev`), Jacobian evaluations (`njev`), LU factorizations (`nlu`), and sampled grid error separately.
 
-| Method | Steps | nfev | njev | nlu | Sampled error |
+| Method | Steps | `nfev` | `njev` | `nlu` | Sampled error |
 |---|---:|---:|---:|---:|---:|
-| RK45 | 982 | 5900 | 0 | 0 | 8.265e−8 |
-| Radau | 15 | 113 | 0 | 14 | 8.230e−7 |
-| BDF | 55 | 120 | 0 | 16 | 4.333e−8 |
+| `RK45` | 982 | 5900 | 0 | 0 | $8.265 \times 10^{-8}$ |
+| `Radau` | 15 | 113 | 0 | 14 | $8.230 \times 10^{-7}$ |
+| `BDF` | 55 | 120 | 0 | 16 | $4.333 \times 10^{-8}$ |
 
 ## Definition and reasoning
 
 :::definition
-First test y'=−2y, y₀=1, T=1, n=20,40,80,160; final error against e^(−2) and ratios for Euler, Heun, RK4. Second $y'=-1000(y-\cos t)-\sin t$ on [0,2] with y₀=1 and reference cos t; RK45, Radau, BDF with rtol=10⁻⁷, atol=10⁻⁹; exact Jacobian −1000 for both implicit methods. Maximum error is on an independent 1001-point dense-output grid, not a continuous bound. Report accepted steps len(t)−1 without t_eval, nfev,njev,nlu. nfev excludes some internal cost; no timing measured. Third event y−0.5=0 in exponential decay, direction −1, terminal=True and reference ln(2)/2. status=1 differs from endpoint status=0. Versions and max_step=0 test recorded in guide.
+The lab runs three tests:
+1. **Convergence test**: $y' = -2y$ with $y_0 = 1$ on $[0, 1]$ for $n = 20, 40, 80, 160$, recording final error against $e^{-2}$ and refinement ratios for Euler, Heun, and :term[classical RK4]{id=rk4}.
+2. **Stiffness test**: $y' = -1000(y - \cos t) - \sin t$ on $[0, 2]$ with $y_0 = 1$ and reference $\cos t$, comparing `RK45`, `Radau`, and `BDF` at $\mathrm{rtol} = 10^{-7}$ and $\mathrm{atol} = 10^{-9}$ (with exact Jacobian $-1000$ for both implicit solvers). Maximum error is sampled on an independent $1001$-point `dense_output` grid, not a continuous bound. Accepted steps (`len(t) - 1` without `t_eval`), `nfev`, `njev`, and `nlu` are reported; note `nfev` excludes internal linear-algebra costs and wall-clock time is not measured.
+3. **Event test**: $y - 0.5 = 0$ on exponential decay with direction $-1$, `terminal=True`, and reference $\ln(2)/2$. Terminal event completion (`status=1`) differs from reaching the interval endpoint (`status=0`). Software versions and a `max_step=0` check are logged in the lab guide.
 :::
+
+```pylab
+id: "nm-ch6-py1"
+title: "Observed order and explicit-vs-implicit stiff lab"
+caption: "Measures observed orders of Euler, Heun, and RK4 on $y' = -2y$, then compares explicit and backward Euler on $y' = -100y$ at $h = 0.03$."
+```
 
 ## Worked example
 
-::::example
-Interpret recorded run.
+::::example[Interpreting the recorded lab output]
+Analyze the results of the three recorded tests.
 
 :::solution
-1. Last ratios Euler=2.0042, Heun=4.0380, RK4=16.1677.
-2. Stiff problem RK45=982, Radau=15, BDF=55 steps; Radau sampled error exceeds RK45.
-3. Event time .3465735903, error 2.894e−11; all assertions pass.
+1. In the convergence test, the final refinement ratios are $2.0042$ for Euler (order $1$), $4.0380$ for Heun (order $2$), and $16.1677$ for RK4 (order $4$).
+2. On the stiff problem, `RK45` takes $982$ steps compared with $15$ for `Radau` and $55$ for `BDF`, yet `Radau`'s sampled error exceeds `RK45`'s.
+3. The recorded event time is $0.3465735903$ with error $2.894 \times 10^{-11}$, and all assertions pass.
 :::
 ::::
 
 ## Common pitfall
 
-:::pitfall
-Fewest steps or nfev does not imply fastest or most accurate method.
+:::pitfall[Judging solvers solely by fewest steps or lowest nfev]
+The fewest steps or lowest `nfev` does not imply the fastest or most accurate solver; always weigh internal linear-algebra work and verified error together.
 :::
 
 ## Checks
 
 ```quiz
 id: "ch6-l08-q1"
-prompt: "status=1 with success=True means terminal event in this test."
-explain: "Intentional termination, not failure."
+prompt: "In an event test with `terminal=True`, receiving `status=1` together with `success=True` indicates intentional termination at the event."
+explain: "`status=1` reports a triggered terminal event rather than a solver failure."
 ```
 
 ```quiz
 id: "ch6-l08-q2"
-prompt: "Radau steps in this run?"
-explain: "15; environment-dependent."
+prompt: "In this lab's recorded stiff-problem table, how many accepted steps did `Radau` take?"
+explain: "The recorded table shows `Radau` took $15$ steps (exact counts depend on environment and version)."
 ```
 
 ## Guided practice
@@ -2084,41 +2360,78 @@ explain: "15; environment-dependent."
 ::::exercise
 ```quiz
 id: "ch6-l08-q3"
-prompt: "Expected Heun order?"
-explain: "log₂4=2."
+prompt: "Given Heun's error-reduction ratio near $4$ when halving $h$, what is its expected convergence order?"
+explain: "Using the observed-order formula gives $\\log_2(4) = 2$."
 ```
 
 :::hint
-Ratio is close to 4.
+The convergence test reports a refinement ratio close to $4$ for Heun.
 :::
 
 :::hint
-Compute log₂4.
+Compute $\log_2(4)$.
 :::
 
 :::solution
-log₂4=2.
+We obtain $\log_2(4) = 2$.
 :::
 ::::
 
 ## Active review
 
+:::stage
+Chapter 6 concept map: numerical differential equations
+
+```conceptmap
+nodes:
+- id: ivp
+  label: IVP and state vector
+- id: onestep
+  label: Euler, RK2, and RK4
+- id: conv
+  label: Defect, Grönwall, and order
+- id: stab
+  label: Absolute stability and R(z)
+- id: stiff
+  label: Stiffness, backward Euler, A/L-stability
+- id: adapt
+  label: Embedded RK, adaptivity, and events
+edges:
+- - ivp
+  - onestep
+- - onestep
+  - conv
+- - onestep
+  - stab
+- - stab
+  - stiff
+- - conv
+  - adapt
+```
+
+- IVP and state vector → Euler, RK2, and RK4: one-step discretization
+- Euler, RK2, and RK4 → Defect, Grönwall, and order: fixed-interval error propagation
+- Euler, RK2, and RK4 → Absolute stability and R(z): fixed-step linear test
+- Absolute stability and R(z) → Stiffness, backward Euler, A/L-stability: stability bottleneck -> implicit
+- Defect, Grönwall, and order → Embedded RK, adaptivity, and events: local error estimate -> step control
+:::
+
 :::summary
-- Decay reference? e^(−2).
-- Stiff reference? cos(t).
-- Successful event? status=1 and recorded event.
+- Measuring observed order on $y' = -2y$ against $e^{-2}$ verifies Euler, Heun, and RK4 implementations.
+- Comparing `RK45`, `Radau`, and `BDF` on the stiff $\cos t$ benchmark shows fewer steps do not automatically mean lower error.
+- Checking `status=1` with `success=True` confirms a terminal event triggered cleanly.
 :::
 
 ```cards
 - id: ch6-l08-c1
-  q: "Decay reference?"
-  a: "e^(−2)."
+  q: "What is the exact reference value in the convergence test ($y' = -2y$ on $[0, 1]$)?"
+  a: "The exact final-time value is $e^{-2}$."
 - id: ch6-l08-c2
-  q: "Stiff reference?"
-  a: "cos(t)."
+  q: "What is the exact reference in the stiff benchmark, and why is the problem stiff?"
+  a: "The reference is $\\cos(t)$; the solution is slow, but perturbations decay at rate $-1000$."
 - id: ch6-l08-c3
-  q: "Successful event?"
-  a: "status=1 and recorded event."
+  q: "In `solve_ivp`, what combination of `status` and `success` confirms a terminal event succeeded?"
+  a: "`status=1` together with `success=True` and the recorded event time."
 ```
 
 ## References and next steps
@@ -2130,4 +2443,3 @@ log₂4=2.
 - [SciPy solve_ivp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html)
 - Lab: `labs/CH06-ODE.py` and guide `labs/CH06-ODE.md`.
 - Next: Chapter 7: ML stability laboratory.
-

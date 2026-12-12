@@ -149,7 +149,7 @@ English it must be identical, or the import fails (`NEUTRAL_MISMATCH`).
 |---|---|---|
 | `quiz` | `prompt`, `choices`, `explain`, `hint`, `feedback`, `model_answer`, `rubric`, `labels`, `items`, `left`, `right`, `bins`, `lines` | `type`, `answer`, `tol`, `points`, `tags`, `review`, `draw_on`, `tex`, … |
 | `cards` (each card, by `id`) | `q`, `a` | `kind` |
-| `widget <name>` | `caption`, `alt`, `labels`, `presets` | everything else |
+| `widget <name>` | `caption`, `alt`, `labels`, `presets`, `prompt`, `fns[].label`, `items[].text`, `regions`, `arrows`, `questions`, `components[].label`, `symbols[].text` | everything else (numbers, geometry, matrices, answers, `params`, `time`) |
 | `diagram` | `caption`, `alt`, and per item `label` / `text` (same item order) | geometry |
 | `chart` | `caption`, `alt`, `x`, series `name` | series `values` |
 | `derive` | write the full `steps` (`tex` + `note`) in both | — |
@@ -373,7 +373,27 @@ points: [[1, "a+b", "P"]]                          # x, y (expressions allowed),
 shade: { fn: 0, from: 0, to: 1 }                   # optional area under fns[0]
 trace: { fn: 0, var: a }                           # optional draggable point; var is a param
 caption: "…"
+alt: "…"
 ```
+
+```widget scene
+id: ch4-l01-s1
+w: 420
+h: 220
+params: { n: [1, 50, 1, 16] }                       # optional sliders
+labels: { n: "Number of sources N" }                # slider labels (translated in en)
+time: { period: 6, still: 0.1 }                     # optional looping clock t in [0, 1); still is the static frame
+items:
+  - { line: [20, 110, 400, 110], c: "line", w: 1 }
+  - { curve: { x: "20+380*u", y: "110-(6+n)*sin(2*pi*(2*u-3*t))", u: [0, 1] }, c: 3, w: 2.5 }
+  - { circle: ["20+380*t", 110, 6], fill: 2 }
+  - { rect: [20, 170, "6*n", 14], fill: 3, r: 4 }
+  - { text: [210, 205, "Amplitude = {n|0}"], size: 13, fill: "ink", bold: true }
+caption: "Move the slider or press play to see how amplitude grows with $N$."
+alt: "Animated sine wave with a slider controlling its amplitude and a live bar below."
+```
+
+`scene` draws a parametric SVG driven by `params` and an optional looping clock `t` (with a play button and a meaningful `still` frame when motion is off). Supported shapes: `rect`, `circle`, `ellipse`, `line`, `poly`, `curve` (parameter `u`), `text` (supports live `{expr|digits}` placeholders), and `g`. In the English half write `id`, `caption`, `alt`, `labels`, and only the `items` entries that carry visible text (keeping the same item order). Good reference: `courses/cognitive-neuroscience/chapters/04-ch4.lmd`.
 
 ```widget formula
 id: ch2-l4-s2
@@ -554,7 +574,7 @@ The reader steps through it line by line. Write full `steps` in both languages.
 
 ### 4.10 Python lab: `pylab`
 
-Do not use this in a published course until the site supports it.
+The site renders `pylab` as an interactive in-browser Python editor (isolated Pyodide runner when `PUBLIC_LAB_ORIGIN` is configured) and as readable code plus reference output when JavaScript is off. Use it whenever running a short numerical experiment, simulation, or algorithm genuinely deepens understanding (especially in Numerical Methods, Statistics, Optimization, Discrete Mathematics, and Information Theory).
 
 ```pylab
 id: ch3-l02-py1
@@ -612,6 +632,25 @@ edges:
 Edges go from the idea you need first to the idea built on it; a third item
 names the relation (`[a, b, "gives"]`). The site lays nodes out in layers from
 left to right; the reader clicks a node to see what it needs and what it leads to.
+
+### 4.13 Choosing the right visual, interactive widget, or 3D scene
+
+Pick the tool that **teaches the concept**, never a decorative box:
+
+| Teaching goal | Preferred LMD block |
+|---|---|
+| Exploring a function, tangent, shaded area, or parameter sensitivity | `widget plot` (use `params`, `points`, `shade`, or `trace` — avoid bare static plots when interaction clarifies the idea) |
+| Showing motion, iteration, waves, distributions, induction, or mechanisms | `widget scene` (animated SVG with `params` and `time` + `still` frame) |
+| Linear combinations, 2×2 transforms, row reduction, matrix product, cofactors | `widget vectors`, `lines`, `matrix2d`, `rowops`, `matmul`, `cofactor` |
+| 3D geometry: intersecting planes, tangent planes, separating hyperplanes in $\mathbb{R}^3$ | `widget planes3d` (interactive rotatable 3D scene; can bind to `:num` page variables) |
+| Brain anatomy, sensory organs, visual pathway, 10–20 EEG, 3D explodable brain | `widget brainmap` (use `explode`, `flow`, `measure`, and `model3d: true` on `deep` view) |
+| EEG spectrum/filtering/aliasing, spiking neuron, ERP trial averaging | `widget signal`, `widget lif`, `widget erp` |
+| Graphs, trees, Venn/Hasse diagrams, feasible polygons, tense timelines, geometry | `diagram` (clean static vector figure) or `widget hotspot` (tap-to-identify quiz) |
+| Histograms, error convergence, empirical vs theoretical comparisons | `chart` (`bar`, `hbar`, `line`, `scatter`, `histogram`) |
+| Multi-step algebraic, calculus, or logical proof | `derive` (line-by-line interactive reveal) |
+| How concepts in a lesson or chapter connect | `conceptmap` |
+| Hands-on numerical/statistical/algorithmic experiment | `pylab` (standard-library Python, verified via `scripts/check_pylab.py`) |
+| Grammar contrast, vocabulary register, or purely lexical rules | Markdown table + retrieval quizzes (never force a decorative graph) |
 
 ---
 
@@ -701,18 +740,56 @@ exercise and answer. Use the lesson page's citation when adding it to a syllabus
 را باز کن و متن، تمرین و پاسخ را بررسی کن. برای معرفی در سرفصل از بخش
 «ارجاع به این درس» استفاده کن.
 
-## 7. Content rules
+## 7. Content, humanization, and style rules
 
 - **Write in your own words.** Never copy text, examples or exercises from a
   textbook, lecture slides or another site. Use fresh numbers in examples and
   exercises; cite the section in `source_ref` (e.g. `"§3.2"`).
-- **Check every number.** Recompute every answer, determinant, inverse and
-  eigenvalue. A wrong `answer` field marks correct readers wrong.
-- **Tone:** simple, short, active sentences. One idea per step. Natural English,
-  not a word-by-word translation of the Persian (or the reverse).
-- **Persian:** standard Persian with half-spaces (ZWNJ) where needed (`می‌شود`,
-  `ماتریس‌ها`). Math stays in `$…$`, left-to-right, as usual.
-- No HTML, no external images, no links to private material.
+- **Check every number.** Recompute every answer, determinant, inverse, limit,
+  statistic, and eigenvalue. A wrong `answer` field marks correct readers wrong.
+- **Write like an attentive human teacher — never telegraphic, never robotic.**
+  - Give each idea enough room to breathe. Avoid cramming 5–7 definitions into
+    one dense `:::definition` paragraph; split concepts, pair them with a small
+    concrete example, and move formal proofs or advanced extensions into
+    `::::depth` (`:::level[شهود / Intuitive]`, `:::level[دقیق / Rigorous]`,
+    `:::level[کاربرد / Application]`).
+  - Write **complete, clear questions** in quizzes and cards — never clipped
+    stubs such as `"سود در (1,4)؟"` or `"دامنه 1/(x+4)؟"`.
+  - In every worked `::::example` → `:::solution` and `derive` step, explain
+    *why* the step is taken, not only the bare arithmetic line.
+  - Design MCQ distractors around real misconceptions so `explain` actually
+    teaches.
+- **No verbatim copy-paste across distinct pedagogical roles:**
+  - `prose` ≠ `caption` ≠ `alt`: `alt` describes what is visually drawn for a
+    screen reader; `caption` invites exploration or states the takeaway; body
+    prose interprets the meaning.
+  - `:::reveal` ≠ quiz `explain`: `explain` gives crisp feedback on the choice;
+    `:::reveal` bridges the learner into the lesson's core idea.
+  - `:::summary` ≠ `cards`: `:::summary` synthesizes 3–5 conceptual takeaways as
+    statements; `cards` test active recall (`why`, `cloze`, `apply`).
+- **Persian style & register:**
+  - Use a consistent, warm, direct academic **«تو»** register across all courses
+    (`حساب کن`، `ببین`، `فرض کن`، `بنویس`). Never mix «تو» and «شما» inside a
+    lesson or course.
+  - Use standard half-spaces (ZWNJ: `می‌شود`، `نمی‌تواند`، `ماتریس‌ها`،
+    `به‌دست`).
+  - Wrap inline English words in Persian prose with `:en[…]`.
+  - Link glossary concepts on first mention with `:term[…]{id=slug}`.
+- **English style (humanized, natural prose):**
+  - Write natural, idiomatic English for a thoughtful learner — never a literal
+    word-for-word translation of the Persian (or the reverse).
+  - Avoid generic LLM boilerplate and inflated filler: no *"plays a crucial role
+    in"*, *"underscores the importance of"*, *"not just X, but Y"* (when nobody
+    claimed X), *"delve"*, *"tapestry"*, *"crystal clear"*, or consecutive
+    sentences opening with *Furthermore / Additionally / Moreover*. State the
+    mechanism, number, or example directly.
+- **Consistent KaTeX math (no mixed Unicode math):**
+  - Put all variables, powers, roots, inequalities, set/logic operators, and
+    expressions inside `$…$` or `$$…$$` (e.g., `$\sqrt{x-2}$`, `$x^2$`,
+    `$x \ge 2$`, `$p \land q$`), not bare Unicode `√(x−2)`, `x²`, `≥`, `∧`.
+  - Never place Persian characters inside `$…$` or `$$…$$`.
+- No raw HTML, no external images, no single `#` headings, no links to private
+  material.
 
 ---
 
@@ -720,16 +797,23 @@ exercise and answer. Use the lesson page's citation when adding it to a syllabus
 
 ```bash
 pip install pyyaml
-python scripts/lmdkit.py check                     # every course
+python scripts/lmdkit.py check                         # syntax & bilingual parity (every course)
+python scripts/check_curriculum.py                     # catalog & learning-path consistency
+python scripts/check_pylab.py                          # run every pylab block & match output
+python scripts/quality_audit.py courses/<course> --strict --verbose   # editorial & humanization gate
+python -m unittest discover -s scripts -p 'test_*.py'  # all regression & numerical tests
 python scripts/lmdkit.py outline elementary-linear-algebra
 python scripts/lmdkit.py build elementary-linear-algebra
 ```
 
-`check` finds structure errors, slug problems, unknown `requires`, duplicate ids
-and fa/en mismatches (step counts and fence sequences). The site's importer is
-stricter (it also validates every quiz, widget and box); the `sync to site`
-workflow runs that full check as a dry run on pull requests (§9). CI runs
-`check` on every pull request.
+`lmdkit.py check` finds structure errors, slug problems, unknown `requires`,
+duplicate ids, and fa/en mismatches (step counts and fence sequences).
+`quality_audit.py` catches editorial defects that pass syntax lint (duplicate
+`caption`/`alt`/`prose`, `summary`/`cards`, `reveal`/`explain`, telegraphic
+quizzes, bare Unicode math, missing `:term` links, register drift, ZWNJ errors,
+and AI-prose clichés). The site's importer is stricter (it also validates every
+quiz, widget and box); the `sync to site` workflow runs that full check as a
+dry run on pull requests (§9). CI runs checks on every pull request.
 
 ---
 

@@ -8,12 +8,12 @@ position: 6
 source_ref: "OpenStax Introductory Statistics 2e Ch. 9–10; Penn State STAT 415 Lessons 9–10; ASA 2016; NIST EDA; Lakens 2013; R stats p.adjust"
 @@@
 @@@ fa
-title: "آزمون فرضیه و اندازه اثر"
-summary: "آزمون آماری، کنترل خطا، اثر و گزارش پژوهش."
+title: "آزمون فرضیه و اندازهٔ اثر"
+summary: "از صورت‌بندی فرض صفر و تفسیر دقیق مقدار p تا توان آماری، آزمون‌های تک‌نمونه‌ای و دونمونه‌ای، اندازهٔ اثر، اصلاح تعدد و گزارش علمی قابل بازتولید."
 @@@
 @@@ en
 title: "Hypothesis tests and effect sizes"
-summary: "Statistical tests, error control, effects and research reporting."
+summary: "From framing null hypotheses and reading p-values accurately to statistical power, one- and two-sample tests, effect sizes, multiplicity control, and reproducible reporting."
 @@@
 @@@ lesson
 slug: "null-and-alternative"
@@ -24,69 +24,94 @@ concepts: ["null-hypothesis","alternative-hypothesis","test-statistic"]
 requires: ["bootstrap-intro"]
 @@@
 @@@ fa
-title: "فرض صفر و فرض مقابل؛ چرا H0؟"
-summary: "فرضیه‌ها را درباره پارامتر صورت‌بندی کن. دلیل استفاده از H0 برای کنترل خطا را توضیح بده."
-objectives: ["فرضیه‌ها را درباره پارامتر صورت‌بندی کن.","دلیل استفاده از H0 برای کنترل خطا را توضیح بده."]
+title: "فرض صفر و فرض مقابل؛ چرا $H_0$؟"
+summary: "فرضیه‌ها را دقیقاً دربارهٔ پارامتر جامعه صورت‌بندی کن و ببین چرا آزمون آماری با فرض صفر شروع می‌شود تا نرخ خطای رد اشتباه مهار شود."
+objectives:
+  - "فرض صفر و فرض مقابل را به‌درستی دربارهٔ پارامتر جامعه (نه آمارهٔ نمونه) و متناسب با جهت پرسش پژوهش بنویسی."
+  - "توضیح دهی چرا فرض صفر به‌عنوان مدل مرجع برای ساخت توزیع آماره و مهار خطای رد کاذب به کار می‌رود."
+  - "تفاوت «عدم رد فرض صفر» را با اثبات درستی آن یا اثبات نبود اثر به‌روشنی بیان کنی."
 @@@
 ## پیش‌بینی
 
-سازنده ادعا می‌کند میانگین تأخیر حسگر ۱۰ میلی‌ثانیه است. آیا میانگین نمونه ۱۲ به‌تنهایی ادعای او را رد می‌کند؟
+سازندهٔ یک حسگر ادعا می‌کند میانگین زمان تأخیر محصولاتش $10\;\text{ms}$ است. از خط تولید نمونه‌ای می‌گیری و میانگین نمونه برابر $12\;\text{ms}$ به‌دست می‌آید. آیا همین عدد $12$ به‌تنهایی برای رد ادعای سازنده کافی است؟
 
-:::predict
+:::predict[آیا ناتوانی در رد فرض صفر، درستی آن را ثابت می‌کند؟]
 ```quiz
 id: "st6-l01-p1"
 type: "tf"
 answer: false
 tags: ["null-hypothesis"]
-prompt: "عدم رد فرض صفر، اثبات درستی آن است."
-explain: "عدم رد می‌تواند ناشی از داده ناکافی یا اثر کوچک باشد."
+prompt: "اگر آزمون آماری نتواند فرض صفر ($H_0$) را رد کند، این نتیجه ثابت می‌کند که فرض صفر درست است."
+explain: "عدم رد فرض صفر فقط می‌گوید شواهد موجود در این نمونه برای رد $H_0$ کافی نیست؛ ممکن است اندازهٔ نمونه کوچک یا اثر واقعی اندک باشد."
 ```
 
 :::reveal
-عدم رد می‌تواند ناشی از داده ناکافی یا اثر کوچک باشد.
+در آزمون فرضیه، نبود شواهد کافی علیه یک ادعا به معنای اثبات آن ادعا نیست. دقیقاً همان‌طور که در دادگاه «بی‌گناه شناخته‌شدن به علت نبود مدرک کافی» با «اثبات قطعی بی‌گناهی» تفاوت دارد، عدم رد $H_0$ می‌تواند صرفاً نتیجهٔ پراکندگی زیاد یا کمبود داده باشد.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-توزیع مرجع نرمال استاندارد تحت یک فرض صفر ساده؛ در آزمون دوطرفه ۵٪، ناحیه رد بیرون ±۱٫۹۶ است. شکل فقط برای مدل مرجع نرمال است.
+:::intuition[چرا یک مدل مرجع می‌سازیم؟]
+برای آنکه بفهمی فاصلهٔ میانگین نمونه ($12\;\text{ms}$) از ادعای سازنده ($10\;\text{ms}$) غیرعادی است یا صرفاً نوسان تصادفی نمونه‌گیری است، باید بدانی اگر ادعای سازنده درست بود، :term[آمارهٔ آزمون]{id=test-statistic} معمولاً در چه محدوده‌ای می‌افتاد. منحنی زنگوله‌ای زیر توزیع مرجع نرمال استاندارد را تحت یک فرض صفر ساده نشان می‌دهد: در آزمون دوطرفه با :term[سطح معناداری]{id=significance-level} $5\%$، اگر آمارهٔ استانداردشده از مرزهای $\pm 1.96$ عبور کند، در :term[ناحیهٔ رد]{id=rejection-region} قرار می‌گیرد. (توجه کن این شکل فقط برای مدل مرجع نرمال استاندارد معتبر است.)
 :::
 
 :::stage
 ```widget plot
 id: "st6-l01-s1"
-fns: ["0.3989422804*exp(-x^2/2)"]
-x: [-4,4]
-y: [0,0.45]
-caption: "توزیع مرجع نرمال استاندارد تحت یک فرض صفر ساده؛ در آزمون دوطرفه ۵٪، ناحیه رد بیرون ±۱٫۹۶ است. شکل فقط برای مدل مرجع نرمال است."
-alt: "توزیع مرجع نرمال استاندارد تحت یک فرض صفر ساده؛ در آزمون دوطرفه ۵٪، ناحیه رد بیرون ±۱٫۹۶ است. شکل فقط برای مدل مرجع نرمال است."
+fns:
+  - { f: "0.3989422804*exp(-x^2/2)", label: "چگالی مرجع N(0,1)" }
+params: { zobs: [-3.5, 3.5, 0.1, 2.0] }
+x: [-4, 4]
+y: [0, 0.45]
+points: [[-1.96, 0.05844, "-1.96"], [1.96, 0.05844, "+1.96"], ["zobs", "0.3989422804*exp(-zobs^2/2)", "z"]]
+shade: { fn: 0, from: 1.96, to: 4 }
+caption: "اسلایدر آمارهٔ مشاهده‌شده $z$ را جابه‌جا کن و ببین چه زمانی نقطه روی منحنی مرجع از مرز بحرانی $\\pm 1.96$ می‌گذرد و وارد دم ناحیهٔ رد می‌شود."
+alt: "منحنی چگالی نرمال استاندارد روی بازه -4 تا 4 با ناحیهٔ سایه‌خورده در دم راست از 1.96 تا 4، دو نقطهٔ بحرانی مشخص‌شده در -1.96 و +1.96 و یک نقطهٔ متحرک برای آمارهٔ مشاهده‌شده."
 ```
-
 :::
 
 ## تعریف و روش
 
-:::definition
-فرض صفر $H_0$ مجموعه‌ای از مقادیر پارامتر یا مدل مرجع است. فرض مقابل $H_1$ مجموعه‌ای جداگانه است که پرسش پژوهش را نمایندگی می‌کند. در آزمون دوطرفه میانگین: $H_0:\mu=\mu_0$ و $H_1:\mu\ne\mu_0$. برای پرسش جهت‌دار افزایش: $H_0:\mu\le\mu_0$ و $H_1:\mu>\mu_0$. در آزمون‌های معمول جهت‌دار، توزیع مرزی برای کنترل خطا استفاده می‌شود، به شرط اینکه بدترین حالت صفر همان مرز باشد. مبنا قرار دادن H0 یعنی تعریف توزیع مرجع آماره، ناحیه رد و احتمال رد اشتباه؛ نه اینکه H0 محتمل‌تر یا مقدس فرض شود. در آزمون کلاسیک، قاعده رد باید پیش از مشاهده نتیجه تعیین شود. H0 الزاماً «بدون اثر» نیست؛ در عدم‌کمتری و هم‌ارزی ساختار فرضیه فرق می‌کند. عدم رد با پذیرش، اثبات برابری یا اثبات نبود اثر متفاوت است.
+:::definition[:term[فرض صفر]{id=null-hypothesis} و :term[فرض مقابل]{id=alternative-hypothesis}]
+در آزمون فرضیه، دو مجموعهٔ مجزا از مقادیرِ :term[پارامتر]{id=parameter} جامعه (یا دو مدل رقیب) تعریف می‌کنیم:
+
+- **فرض صفر ($H_0$):** مدل مرجع که برای استخراج توزیع آماره و محاسبهٔ احتمال رد اشتباه مبنا قرار می‌گیرد.
+- **فرض مقابل ($H_1$ یا $H_a$):** مجموعهٔ مقادیری که پرسش اصلی پژوهش را نمایندگی می‌کند و با $H_0$ اشتراک ندارد.
+
+برای آزمون میانگین جامعه $\mu$ نسبت به مقدار مرجع $\mu_0$:
+- **آزمون دوطرفه (هر تغییری مهم است):** $H_0: \mu = \mu_0$ در برابر $H_1: \mu \ne \mu_0$.
+- **آزمون راست‌طرفه (بررسی افزایش):** $H_0: \mu \le \mu_0$ در برابر $H_1: \mu > \mu_0$.
+- **آزمون چپ‌طرفه (بررسی کاهش):** $H_0: \mu \ge \mu_0$ در برابر $H_1: \mu < \mu_0$.
 :::
+
+مبنا قرار دادن $H_0$ به این معنی نیست که فرض صفر محتمل‌تر، مهم‌تر یا «مقدس» است؛ دلیلش کاملاً فنی است: بدون یک مدل مرجع مشخص، نمی‌توانیم توزیع نمونه‌گیری :term[آمارهٔ آزمون]{id=test-statistic} را محاسبه کنیم و احتمال خطای رد کاذب را مهار کنیم. در آزمون کلاسیک، ساختار فرضیه‌ها، جهت آزمون و قاعدهٔ رد باید **پیش از مشاهدهٔ نتایج** تثبیت شوند.
+
+::::depth
+:::level[شهودی]
+فرض کن می‌خواهی ببینی سکه‌ای تقلبی است یا نه. اگر هیچ مدل مرجعی نداشته باشی، نمی‌توانی بگویی «۸ شیر از ۱۰ پرتاب چقدر عجیب است؟». اما وقتی سکهٔ سالم ($p = 0.5$) را به‌عنوان نقطهٔ شروع ($H_0$) می‌گذاری، یک ترازوی عددی دقیق برای سنجش غریب بودن داده می‌سازی.
+:::
+:::level[دقیق]
+در فرضیه‌های مرکب جهت‌دار مانند $H_0: \mu \le \mu_0$، بی‌نهایت مقدار پارامتر در $H_0$ وجود دارد. در خانواده‌های تک‌نوا (مانند نرمال)، بیشترین احتمال رد اشتباه در نقطهٔ مرزی $\mu = \mu_0$ رخ می‌دهد؛ به همین دلیل توزیع مرزی (بدترین حالت صفر یا :en[least favorable null]) برای مهار خطای نوع اول روی کل $H_0$ کفایت می‌کند. همچنین $H_0$ همیشه به معنای «نبود تفاوت» نیست: در :term[آزمون هم‌ارزی]{id=equivalence-testing} (:en[equivalence]) و عدم‌کمتری (:en[noninferiority])، فرض صفر ادعا می‌کند تفاوت از حاشیهٔ مجاز بیرون است و بار اثبات هم‌ارزی روی $H_1$ قرار می‌گیرد.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-پژوهش می‌پرسد آیا به‌روزرسانی نرم‌افزار، میانگین تأخیر را تغییر داده است. مقدار مرجع ۱۰ است.
+::::example[صورت‌بندی فرضیه برای به‌روزرسانی نرم‌افزار حسگر]
+یک تیم مهندسی پس از به‌روزرسانی میان‌افزار (:en[firmware]) حسگر می‌خواهد بررسی کند آیا میانگین تأخیر حسگر نسبت به مقدار مرجع $10\;\text{ms}$ تغییر کرده است یا خیر. فرضیه‌های آماری را صورت‌بندی کن و بگو برای تصمیم‌گیری به چه اطلاعات دیگری نیاز است.
 
 :::solution
-1. پارامتر μ را میانگین تأخیر در شرایط هدف تعریف کن.
-2. چون تغییر در هر دو جهت مهم است، H0: μ=10 و H1: μ≠10.
-3. قاعده رد و سطح خطا را پیش از تحلیل تعیین کن؛ برای تصمیم به پراکندگی، اندازه نمونه و مدل نیاز داری.
+1. **تعریف پارامتر هدف:** نماد $\mu$ را میانگین واقعی زمان تأخیر تمام حسگرهای کارکرده در شرایط هدف پس از به‌روزرسانی تعریف می‌کنیم (نه میانگینِ همین چند ثبت نمونه).
+2. **انتخاب جهت و نوشتن فرضیه‌ها:** چون هم افزایش تأخیر (کندشدن سامانه) و هم کاهش تأخیر (بهبود واقعی) برای تیم مهم است، آزمون باید دوطرفه باشد: $H_0: \mu = 10\;\text{ms}$ در برابر $H_1: \mu \ne 10\;\text{ms}$.
+3. **آماده‌سازی قاعدهٔ تصمیم:** پیش از نگاه کردن به داده، سطح خطای مجاز ($\alpha$) و مدل توزیع آماره را مشخص می‌کنیم. دانستن میانگین نمونه (مثلاً $\bar{x} = 12\;\text{ms}$) به‌تنهایی کافی نیست؛ برای محاسبهٔ آمارهٔ آزمون به پراکندگی داده‌ها، اندازهٔ نمونه $n$ و فرض‌های مدل نیاز داریم.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-فرضیه را درباره میانگین جامعه بنویس، نه میانگین مشاهده‌شده. جهت آزمون را پس از دیدن داده تغییر نده.
+:::pitfall[نوشتن فرضیه دربارهٔ آمارهٔ نمونه و انتخاب جهت آزمون پس از دیدن داده]
+هرگز فرضیه را بر حسب :term[میانگین نمونه]{id=sample-mean} ($\bar{x}$) ننویس؛ مقدار $\bar{x}$ پس از جمع‌آوری داده معلوم است و نیازی به آزمون ندارد! فرضیه‌ها همیشه دربارهٔ پارامتر ناشناختهٔ جامعه (مانند $\mu$ یا $p$) بیان می‌شوند. همچنین اگر پس از دیدن $\bar{x} = 12 > 10$ ناگهان آزمون دوطرفه را به راست‌طرفه عوض کنی، نرخ واقعی خطای رد کاذب دو برابر می‌شود و اعتبار آزمون از بین می‌رود.
 :::
 
 ## سنجش
@@ -96,9 +121,9 @@ id: "st6-l01-q1"
 type: "mcq"
 answer: 1
 tags: ["null-hypothesis"]
-prompt: "برای بررسی هر تغییر از ۱۰، فرض مقابل؟"
-choices: ["μ=10","μ≠10","x̄=10"]
-explain: "دو جهت تغییر مورد توجه است."
+prompt: "پژوهشگری می‌خواهد بررسی کند آیا میانگین جامعه از مقدار مرجع $10$ در هر جهتی تغییر کرده است. فرض مقابل ($H_1$) کدام است؟"
+choices: ["$\\mu = 10$", "$\\mu \\ne 10$", "$\\bar{x} = 10$"]
+explain: "وقتی هر دو جهت افزایش و کاهش مهم باشند، فرض مقابل دوطرفه و دربارهٔ پارامتر جامعه یعنی $\\mu \\ne 10$ است؛ گزینهٔ اول فرض صفر و گزینهٔ سوم به اشتباه دربارهٔ میانگین نمونه است."
 ```
 
 ```quiz
@@ -106,160 +131,196 @@ id: "st6-l01-q2"
 type: "tf"
 answer: true
 tags: ["null-hypothesis"]
-prompt: "فرض صفر می‌تواند شامل چند مقدار پارامتر باشد."
-explain: "فرض صفر مرکب مجموعه‌ای از مقادیر است."
+prompt: "فرض صفر ($H_0$) می‌تواند به‌جای یک عدد تکی، شامل مجموعه‌ای از مقادیر پارامتر (فرض صفر مرکب) باشد."
+explain: "درست است؛ برای نمونه در آزمون راست‌طرفه، $H_0: \\mu \\le 10$ یک فرض صفر مرکب شامل بی‌نهایت مقدار پارامتر است."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[تعیین زوج فرضیه برای بررسی کاهش میانگین]
 ```quiz
 id: "st6-l01-q3"
 type: "mcq"
 answer: 0
 tags: ["null-hypothesis"]
-prompt: "برای بررسی کاهش میانگین از ۱۰، کدام زوج مناسب است؟"
-choices: ["H0: μ≥10؛ H1: μ<10","H0: μ<10؛ H1: μ≥10","H0: x̄=10؛ H1: x̄<10"]
-explain: "کاهش در فرض مقابل قرار می‌گیرد."
+prompt: "تیمی پیش از جمع‌آوری داده می‌خواهد بیازماید آیا الگوریتم جدید میانگین زمان پاسخ را به کمتر از $10\\;\\text{ms}$ کاهش داده است. کدام زوج فرضیه مناسب است؟"
+choices: ["$H_0: \\mu \\ge 10$ در برابر $H_1: \\mu < 10$", "$H_0: \\mu < 10$ در برابر $H_1: \\mu \\ge 10$", "$H_0: \\bar{x} = 10$ در برابر $H_1: \\bar{x} < 10$"]
+explain: "پرسش پژوهش (کاهش میانگین به زیر $10$) در فرض مقابل $H_1: \\mu < 10$ قرار می‌گیرد و فرض صفر شامل مرز برابری یعنی $H_0: \\mu \\ge 10$ می‌شود."
 ```
 
 :::hint
-پارامتر هدف را مشخص کن.
+نخست مطمئن شو که نماد داخل فرضیه‌ها، پارامتر جامعه ($\mu$) است نه میانگین مشاهده‌شدهٔ نمونه ($\bar{x}$).
 :::
 :::hint
-جهت کاهش را در H1 بگذار.
+ادعایی را که پژوهش به دنبال شواهدی برای نشان دادن آن است (کاهش به زیر $10$)، در فرض مقابل $H_1$ بگذار و علامت مساوی را در $H_0$ نگه دار.
 :::
 :::solution
-1. پارامتر μ است.
-2. فرض مقابل μ<10.
-3. فرض صفر μ≥10.
+1. پارامتر جامعه، میانگین واقعی زمان پاسخ ($\mu$) است؛ پس گزینهٔ سوم که از $\bar{x}$ استفاده کرده کنار می‌رود.
+2. پرسش پژوهش کاهش میانگین به کمتر از $10$ است، بنابراین $H_1: \mu < 10$.
+3. مکمل آن که مرز $\mu = 10$ را نیز در بر می‌گیرد، فرض صفر $H_0: \mu \ge 10$ است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **چرا H0؟** تعریف مدل مرجع و کنترل خطای رد اشتباه.
-- **عدم رد؟** شواهد کافی برای رد نداریم.
-- **جهت آزمون چه زمانی؟** پیش از مشاهده نتیجه.
+- فرضیه‌های آماری همیشه دربارهٔ **پارامتر جامعه** (مانند $\mu$ یا $p$) تعریف می‌شوند و پیش از مشاهدهٔ داده‌ها تثبیت می‌گردند.
+- هدف از قرار دادن $H_0$ به‌عنوان نقطهٔ شروع، ساخت یک توزیع مرجع دقیق برای کنترل احتمال رد اشتباه است، نه پذیرفتن درستی پیشینی آن.
+- ناتوانی در رد $H_0$ تنها بیانگر ناکافی بودن شواهد در نمونهٔ فعلی است و هرگز برابری یا نبود اثر را ثابت نمی‌کند.
 :::
 
 ```cards
-- {"id":"st6-l01-c1","kind":"why","q":"چرا H0؟","a":"تعریف مدل مرجع و کنترل خطای رد اشتباه."}
-- {"id":"st6-l01-c2","kind":"apply","q":"عدم رد؟","a":"شواهد کافی برای رد نداریم."}
-- {"id":"st6-l01-c3","kind":"apply","q":"جهت آزمون چه زمانی؟","a":"پیش از مشاهده نتیجه."}
+- id: "st6-l01-c1"
+  kind: "why"
+  q: "چرا در چارچوب آزمون فرضیه، تحلیل را از فرض صفر ($H_0$) آغاز می‌کنیم؟"
+  a: "تا یک مدل مرجع مشخص برای توزیع آمارهٔ آزمون و مهار احتمال رد اشتباه داشته باشیم، نه به این دلیل که $H_0$ را محتمل‌تر فرض کنیم."
+- id: "st6-l01-c2"
+  kind: "cloze"
+  q: "در آزمون فرضیه، اگر آماره در ناحیهٔ رد نیفتد، می‌گوییم شواهد کافی برای رد $H_0$ نداریم؛ این نتیجه هرگز به معنای {{اثبات درستی فرض صفر}} نیست."
+- id: "st6-l01-c3"
+  kind: "apply"
+  q: "اگر پیش از آزمایش بخواهی نشان دهی میانگین تأخیر از $10\\;\\text{ms}$ بیشتر شده است، $H_0$ و $H_1$ را چطور می‌نویسی؟"
+  a: "$H_0: \\mu \\le 10$ و $H_1: \\mu > 10$ (دربارهٔ پارامتر جامعه $\\mu$، با جهت تعیین‌شده پیش از مشاهدهٔ داده)."
 ```
 
 @@@ en
 title: "Null and alternative hypotheses"
-summary: "Form hypotheses about parameters. Explain why H0 provides a reference for error control."
-objectives: ["Form hypotheses about parameters.","Explain why H0 provides a reference for error control."]
+summary: "Formulate hypotheses cleanly about population parameters and see why statistical testing starts from a null reference model to bound false rejections."
+objectives:
+  - "Write null and alternative hypotheses about population parameters rather than sample statistics, matching the prespecified research question."
+  - "Explain how the null model defines a reference distribution for the test statistic and controls false-rejection rates."
+  - "Distinguish failing to reject the null from proving the null true or proving zero effect."
 @@@
 ## Predict
 
-A manufacturer claims mean sensor latency is 10 ms. Does a sample mean of 12 alone refute it?
+A sensor manufacturer claims mean response latency is $10\;\text{ms}$. You pull a production sample and find a sample mean of $12\;\text{ms}$. Does that single number $12$ by itself refute the claim?
 
-:::predict
+:::predict[Does failing to reject the null prove it true?]
 ```quiz
 id: "st6-l01-p1"
-prompt: "Failing to reject the null proves it true."
-explain: "Failure to reject may reflect inadequate data or a small effect."
+prompt: "If a hypothesis test fails to reject the null hypothesis ($H_0$), that outcome proves $H_0$ is true."
+explain: "Failure to reject only states that the observed sample lacks strong enough evidence against $H_0$; the sample may be too small or the true effect too modest to detect."
 ```
 
 :::reveal
-Failure to reject may reflect inadequate data or a small effect.
+Lack of decisive evidence against a claim never proves the claim holds. Much like a court verdict of "not guilty" means the prosecution fell short of its threshold rather than establishing absolute innocence, failing to reject $H_0$ can simply stem from noisy measurements or limited data.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Standard normal reference under a simple null; for a 5% two-sided test rejection lies beyond ±1.96. This shape applies only to the normal reference model.
+:::intuition[Why we anchor on a reference model]
+To judge whether a sample mean of $12\;\text{ms}$ stands out from a benchmark of $10\;\text{ms}$ or falls within ordinary sampling chatter, we need to know where our :term[test statistic]{id=test-statistic} would typically land if the benchmark held. The bell curve below displays the standard normal reference distribution under a simple null: in a two-sided test at :term[significance level]{id=significance-level} $5\%$, any standardized statistic crossing $\pm 1.96$ enters the :term[rejection region]{id=rejection-region}. (Keep in mind that this exact bell curve applies only to the standard normal reference model.)
 :::
 
 :::stage
 ```widget plot
 id: "st6-l01-s1"
-caption: "Standard normal reference under a simple null; for a 5% two-sided test rejection lies beyond ±1.96. This shape applies only to the normal reference model."
-alt: "Standard normal reference under a simple null; for a 5% two-sided test rejection lies beyond ±1.96. This shape applies only to the normal reference model."
+fns:
+  - { label: "Reference density N(0,1)" }
+caption: "Drag the observed statistic $z$ along the standard normal reference curve and see when it crosses the $\\pm 1.96$ boundary into the shaded rejection tail."
+alt: "Standard normal density curve from -4 to 4 with the right tail shaded from 1.96 to 4, critical points marked at -1.96 and +1.96, and a movable point tracking the observed statistic z."
 ```
-
 :::
 
 ## Definition and method
 
-:::definition
-The null $H_0$ is a set of parameter values or a reference model. The alternative $H_1$ is a disjoint set representing the research question. For a two-sided mean test: $H_0:\mu=\mu_0$, $H_1:\mu\ne\mu_0$. For a directional increase: $H_0:\mu\le\mu_0$, $H_1:\mu>\mu_0$. Common directional tests use the boundary null distribution when the boundary is the least favorable null. Starting with H0 defines a reference distribution, rejection region and false-rejection probability; it does not assert H0 is more probable or privileged. Prespecify the classical rejection rule before seeing results. H0 need not mean no effect; noninferiority and equivalence have different hypotheses. Failure to reject is not acceptance, proof of equality or proof of no effect.
+:::definition[:term[Null hypothesis]{id=null-hypothesis} and :term[alternative hypothesis]{id=alternative-hypothesis}]
+A hypothesis test partitions the space of a population :term[parameter]{id=parameter} (or competing models) into two disjoint sets:
+
+- **Null hypothesis ($H_0$):** the reference model used to derive the statistic's sampling distribution and control false-rejection probability.
+- **Alternative hypothesis ($H_1$ or $H_a$):** the disjoint set of parameter values representing the research question.
+
+For a population mean $\mu$ compared with benchmark $\mu_0$:
+- **Two-sided test (any shift matters):** $H_0: \mu = \mu_0$ versus $H_1: \mu \ne \mu_0$.
+- **Right-tailed test (testing an increase):** $H_0: \mu \le \mu_0$ versus $H_1: \mu > \mu_0$.
+- **Left-tailed test (testing a decrease):** $H_0: \mu \ge \mu_0$ versus $H_1: \mu < \mu_0$.
 :::
+
+Starting from $H_0$ does not imply that the null is more plausible or somehow favored; the reason is structural. Without a concrete reference model, we have no sampling distribution for the :term[test statistic]{id=test-statistic} and no way to bound false rejections. In classical testing, the hypotheses, direction, and rejection rule must be locked in **before looking at the data**.
+
+::::depth
+:::level[Intuitive]
+Imagine checking whether a coin is biased. Without a reference baseline, you cannot say how surprising 8 heads in 10 flips really is. Setting a fair coin ($p = 0.5$) as $H_0$ gives you an exact ruler for measuring how far the observed data drifts from chance.
+:::
+:::level[Rigorous]
+Directional composite nulls such as $H_0: \mu \le \mu_0$ contain infinitely many parameter values. In monotone likelihood-ratio families (including normal models), false-rejection probability peaks at the boundary $\mu = \mu_0$ (the *least favorable null*), so calibrating the rejection rule at the boundary controls Type I error across the entire null set. Also, $H_0$ need not mean "zero effect": in :term[equivalence testing]{id=equivalence-testing} and noninferiority designs, $H_0$ asserts that the difference falls outside the acceptable margin, placing the burden of showing practical equivalence on $H_1$.
+:::
+::::
 
 ## Worked example
 
-::::example
-A study asks whether a software update changed mean latency from reference 10.
+::::example[Framing hypotheses for a firmware latency update]
+An engineering team updates sensor firmware and wants to check whether mean latency shifted away from the $10\;\text{ms}$ benchmark. Formulate the hypotheses and state what additional information a formal decision requires.
 
 :::solution
-1. Define μ as mean latency under target conditions.
-2. Both directions matter: H0: μ=10 and H1: μ≠10.
-3. Prespecify rejection rule and error level; a decision needs spread, sample size and a model.
+1. **Name the target parameter:** Let $\mu$ denote the true mean latency across all target-condition sensors after the firmware update (not merely the average of the current sample).
+2. **Match direction to the question:** Because both slower latency (regression) and faster latency (genuine speedup) matter to the team, set up a two-sided test: $H_0: \mu = 10\;\text{ms}$ against $H_1: \mu \ne 10\;\text{ms}$.
+3. **Specify what is still needed:** Fix the error level $\alpha$ and sampling model before viewing results. Knowing $\bar{x} = 12\;\text{ms}$ alone is not enough—a test also requires the data's spread, sample size $n$, and an appropriate probability model.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-State hypotheses about the population mean, not the observed mean. Do not change direction after seeing data.
+:::pitfall[Writing hypotheses about sample means or flipping test direction post hoc]
+Never write hypotheses in terms of the :term[sample mean]{id=sample-mean} ($\bar{x}$); once collected, $\bar{x}$ is a known number, whereas hypotheses always refer to an unknown population parameter ($\mu$ or $p$). Likewise, switching from a two-sided test to a one-sided test after seeing $\bar{x} = 12 > 10$ effectively doubles the true false-rejection rate and invalidates the stated $\alpha$.
 :::
 
 ## Check
 
 ```quiz
 id: "st6-l01-q1"
-prompt: "To test any change from 10, alternative?"
-choices: ["μ=10","μ≠10","x̄=10"]
-explain: "Both directions matter."
+prompt: "A study asks whether the population mean has shifted in either direction from $10$. Which alternative hypothesis ($H_1$) is right?"
+choices: ["$\\mu = 10$", "$\\mu \\ne 10$", "$\\bar{x} = 10$"]
+explain: "When increases and decreases both matter, the alternative is two-sided and refers to the population parameter: $\\mu \\ne 10$. The first option is the null and the third mistakenly uses the sample mean."
 ```
 
 ```quiz
 id: "st6-l01-q2"
-prompt: "A null hypothesis may contain multiple parameter values."
-explain: "A composite null contains a set of values."
+prompt: "A null hypothesis ($H_0$) may specify a set of multiple parameter values rather than a single point."
+explain: "True: a composite null such as $H_0: \\mu \\le 10$ covers an entire range of parameter values."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Pairing hypotheses for a directional decrease]
 ```quiz
 id: "st6-l01-q3"
-prompt: "To test a decrease from 10, which pair is appropriate?"
-choices: ["H0: μ≥10; H1: μ<10","H0: μ<10; H1: μ≥10","H0: x̄=10; H1: x̄<10"]
-explain: "The decrease belongs to the alternative."
+prompt: "Before collecting data, a team wants to test whether a new algorithm reduces mean response time below $10\\;\\text{ms}$. Which pair of hypotheses fits?"
+choices: ["$H_0: \\mu \\ge 10$ vs $H_1: \\mu < 10$", "$H_0: \\mu < 10$ vs $H_1: \\mu \\ge 10$", "$H_0: \\bar{x} = 10$ vs $H_1: \\bar{x} < 10$"]
+explain: "The research claim (mean below $10$) goes into $H_1: \\mu < 10$, while the null retains the equality boundary as $H_0: \\mu \\ge 10$."
 ```
 
 :::hint
-Identify the target parameter.
+First verify that the hypotheses talk about the population parameter $\mu$, not the observed sample mean $\bar{x}$.
 :::
 :::hint
-Place decrease in H1.
+Put the directional claim you want evidence for (a decrease below $10$) in $H_1$, and keep the boundary equality inside $H_0$.
 :::
 :::solution
-1. Parameter is μ.
-2. Alternative μ<10.
-3. Null μ≥10.
+1. The unknown target is the population mean $\mu$, ruling out the option written with $\bar{x}$.
+2. Because the study tests for a decrease below $10$, the alternative is $H_1: \mu < 10$.
+3. Its complement containing the boundary $\mu = 10$ forms the null: $H_0: \mu \ge 10$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Why H0?** Reference model and false-rejection control.
-- **Failure to reject?** Insufficient evidence to reject.
-- **When choose direction?** Before observing results.
+- Statistical hypotheses always describe an unknown **population parameter** (such as $\mu$ or $p$) and must be fixed before inspecting results.
+- Anchoring on $H_0$ supplies a concrete reference distribution so false-rejection probability can be bounded—not because $H_0$ is presumed true.
+- Failing to reject $H_0$ reflects insufficient evidence in the sample at hand and never proves equality or zero effect.
 :::
 
 ```cards
-- {"id":"st6-l01-c1","q":"Why H0?","a":"Reference model and false-rejection control."}
-- {"id":"st6-l01-c2","q":"Failure to reject?","a":"Insufficient evidence to reject."}
-- {"id":"st6-l01-c3","q":"When choose direction?","a":"Before observing results."}
+- id: "st6-l01-c1"
+  q: "Why does hypothesis testing begin by assuming $H_0$ as a reference model?"
+  a: "Because a concrete reference model is needed to derive the test statistic's distribution and control the false-rejection rate—not because $H_0$ is assumed more likely."
+- id: "st6-l01-c2"
+  q: "When a test statistic stays outside the rejection region, we fail to reject $H_0$, which never amounts to {{proving the null true}}."
+- id: "st6-l01-c3"
+  q: "Before running an experiment to test whether mean latency exceeds $10\\;\\text{ms}$, write the appropriate $H_0$ and $H_1$."
+  a: "$H_0: \\mu \\le 10$ and $H_1: \\mu > 10$ (stated about the population parameter $\\mu$ and fixed prior to seeing data)."
 ```
 
 @@@ lesson
@@ -271,66 +332,109 @@ concepts: ["p-value","significance-level","rejection-region"]
 requires: ["null-and-alternative"]
 @@@
 @@@ fa
-title: "مقدار p و سطح معناداری"
-summary: "p را از توزیع صفر و جهت آزمون محاسبه کن. p را از احتمال H0 و اندازه اثر تفکیک کن."
-objectives: ["p را از توزیع صفر و جهت آزمون محاسبه کن.","p را از احتمال H0 و اندازه اثر تفکیک کن."]
+title: "مقدار $p$ و سطح معناداری $\\alpha$"
+summary: "مقدار p را از توزیع صفر و جهت از پیش تعیین‌شدهٔ آزمون محاسبه کن و آن را به‌دقت از احتمال درستی H0 و اندازهٔ اثر جدا کن."
+objectives:
+  - "مقدار p یک‌طرفه و دوطرفه را از توزیع مرجع تحت فرض صفر محاسبه کنی."
+  - "تفاوت بنیادین مقدار p را با احتمال پسین درستی فرض صفر، اندازهٔ اثر و اهمیت عملی توضیح دهی."
+  - "قاعدهٔ تصمیم $p \\le \\alpha$ را به کار ببری و محدودیت‌های آستانهٔ خشک و گزارش گزینشی را بشناسی."
 @@@
 ## پیش‌بینی
 
-در ده آزمون مستقل دودویی، هشت موفقیت ثبت شده است. اگر p0=0.5 باشد، احتمال نتیجه‌ای حداقل به این اندازه در جهت افزایش چیست؟
+در $10$ آزمایش مستقل دودویی (مثلاً پرتاب سکه یا تست موفقیت یک سامانه)، $8$ موفقیت ثبت شده است. اگر احتمال موفقیت تحت فرض صفر برابر $p_0 = 0.5$ باشد، چقدر احتمال دارد صرفاً بر اثر شانس به نتیجه‌ای دست‌کم به همین افراطی در جهت افزایش برسیم؟
 
-:::predict
+:::predict[آیا $p = 0.03$ یعنی احتمال درستی $H_0$ سه درصد است؟]
 ```quiz
 id: "st6-l02-p1"
 type: "tf"
 answer: false
 tags: ["p-value"]
-prompt: "مقدار p=0.03 یعنی احتمال درستی H0 سه درصد است."
-explain: "p احتمال دم تحت مدل صفر است، نه احتمال فرضیه پس از مشاهده."
+prompt: "وقتی در یک آزمون آماری $p = 0.03$ به‌دست می‌آید، یعنی احتمال درست بودن فرض صفر ($H_0$) برابر $3\\%$ است."
+explain: "مقدار $p$ احتمال مشاهدهٔ داده‌ای دست‌کم به این افراطی *به شرط* درستی مدل صفر است، نه احتمال درستی $H_0$ پس از دیدن داده."
 ```
 
 :::reveal
-p احتمال دم تحت مدل صفر است، نه احتمال فرضیه پس از مشاهده.
+این رایج‌ترین سوءبرداشت در کل آمار است! مقدار :term[p]{id=p-value} می‌گوید «اگر فرض صفر درست باشد، چقدر احتمال دارد چنین آماره‌ای ببینیم؟»—یعنی $P(\text{data} \mid H_0)$، نه $P(H_0 \mid \text{data})$. جابه‌جا کردن شرط و نتیجه (مغالطهٔ دادستان) می‌تواند تفسیر یک پژوهش را کاملاً وارونه کند.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-توزیع صفر Bin(10,0.5). برای هشت موفقیت، دم راست از ستون ۸ تا ۱۰ جمع می‌شود؛ برای دوطرفه متقارن ستون ۰ تا ۲ نیز اضافه می‌شود.
+:::intuition[جمع کردن احتمال در دمِ توزیع صفر]
+تحت فرض صفر $p_0 = 0.5$ برای $10$ آزمایش مستقل، تعداد موفقیت‌ها از :term[توزیع دوجمله‌ای]{id=binomial} $\text{Bin}(10, 0.5)$ پیروی می‌کند. نمودار میله‌ای زیر جرم احتمال هر تعداد موفقیت را نشان می‌دهد: اگر پیش از آزمایش جهت افزایش را انتخاب کرده باشی، برای $8$ موفقیت باید ستون‌های $8$، $9$ و $10$ را جمع بزنی (دم راست)؛ در آزمون دوطرفهٔ متقارن، دم چپِ هم‌اندازه (ستون‌های $0$، $1$ و $2$) نیز به آن اضافه می‌شود.
 :::
 
 ```chart
 id: "st6-l02-s1"
 kind: "bar"
 x: ["0","1","2","3","4","5","6","7","8","9","10"]
-series: [{"name":"جرم احتمال","values":[0.0009765625,0.009765625,0.0439453125,0.1171875,0.205078125,0.24609375,0.205078125,0.1171875,0.0439453125,0.009765625,0.0009765625]}]
-caption: "توزیع صفر Bin(10,0.5). برای هشت موفقیت، دم راست از ستون ۸ تا ۱۰ جمع می‌شود؛ برای دوطرفه متقارن ستون ۰ تا ۲ نیز اضافه می‌شود."
-alt: "توزیع صفر Bin(10,0.5). برای هشت موفقیت، دم راست از ستون ۸ تا ۱۰ جمع می‌شود؛ برای دوطرفه متقارن ستون ۰ تا ۲ نیز اضافه می‌شود."
+series: [{"name":"جرم احتمال تحت صفر","values":[0.0009765625,0.009765625,0.0439453125,0.1171875,0.205078125,0.24609375,0.205078125,0.1171875,0.0439453125,0.009765625,0.0009765625]}]
+caption: "برای $X = 8$ در $\\text{Bin}(10, 0.5)$، مساحت دم راست مجموع ستون‌های $8$ تا $10$ (حدود $0.0547$) و دم دوطرفه مجموع ستون‌های $0$ تا $2$ و $8$ تا $10$ (حدود $0.1094$) است."
+alt: "نمودار میله‌ای متقارن توزیع دوجمله‌ای با n=10 و p=0.5 از ۰ تا ۱۰، با بیشینه در ۵ برابر حدود 0.246 و دم‌های کوچک در دو سر توزیع."
 ```
+
+در توزیع‌های پیوسته (مانند نرمال استاندارد)، همان ایده به‌جای جمع ستون‌ها به **مساحت زیر منحنی در دم** تبدیل می‌شود. در نمودار زیر، ناحیهٔ رنگی مساحت دم راستِ $\alpha = 0.05$ را از $z_c = 1.645$ به بعد نشان می‌دهد؛ هرچه آمارهٔ مشاهده‌شده $z$ از $1.645$ فراتر برود، مقدار $p$ راست‌طرفه از $\alpha$ کوچک‌تر می‌شود.
+
+:::stage
+```widget plot
+id: "st6-l02-s2"
+fns:
+  - { f: "0.3989422804*exp(-x^2/2)", label: "چگالی مرجع N(0,1)" }
+params: { zval: [0, 3.5, 0.1, 1.96] }
+x: [-3.5, 4]
+y: [0, 0.45]
+points: [[1.645, 0.10311, "z_c=1.645"], ["zval", "0.3989422804*exp(-zval^2/2)", "z_obs"]]
+shade: { fn: 0, from: 1.645, to: 4 }
+caption: "آمارهٔ $z_{\\text{obs}}$ را جابه‌جا کن: هر زمان $z_{\\text{obs}} \\ge 1.645$ باشد، مساحتِ دم راست از $z_{\\text{obs}}$ به بعد کمتر یا مساوی $\\alpha = 0.05$ (ناحیهٔ سایه‌خورده) است."
+alt: "منحنی چگالی نرمال استاندارد از -3.5 تا 4 با دم راست سایه‌خورده از 1.645 تا 4، نقطهٔ مرزی z_c=1.645 و نقطهٔ متحرک آمارهٔ مشاهده‌شده z_obs."
+```
+:::
 
 ## تعریف و روش
 
-:::definition
-برای آماره T و صفر ساده، مقدار p احتمال آماره‌ای حداقل به اندازه مقدار مشاهده‌شده ناسازگار با H0 است، طبق ترتیب افراط از پیش تعریف‌شده. برای آزمون راست‌طرفه $p=P_0(T\ge t_{obs})$؛ در آزمون چپ‌طرفه دم پایین. در آزمون دوطرفه متقارن، دم‌های متناظر با $|T|$ جمع می‌شوند؛ برای آزمون گسسته یا نامتقارن تعریف دوطرفه باید مشخص باشد. برای صفر مرکب، p معتبر می‌تواند از بیشینه احتمال دم روی مجموعه صفر ساخته شود. سطح $\alpha$ پیشاپیش انتخاب می‌شود؛ قاعده معمول رد وقتی $p\le\alpha$ است. در آزمون گسسته احتمال خطای نوع اول ممکن است کمتر از α باشد. p اندازه اثر، اهمیت عملی، احتمال تکرار نتیجه یا احتمال خطای همین تصمیم نیست. انتخاب تحلیل از میان تحلیل‌های متعدد و گزارش گزینشی، اعتبار p را مخدوش می‌کند.
+:::definition[:term[مقدار $p$]{id=p-value} و :term[سطح معناداری]{id=significance-level} $\alpha$]
+برای آمارهٔ آزمون $T$ و یک :term[فرض صفر]{id=null-hypothesis} ساده، **مقدار $p$** احتمال آن است که تحت مدل صفر، آماره‌ای دست‌کم به اندازهٔ مقدار مشاهده‌شده $t_{\text{obs}}$ با $H_0$ ناسازگار باشد (بر اساس ترتیب افراطی که پیش از دیدن داده تعیین شده است):
+
+- **آزمون راست‌طرفه:** $p = P_0(T \ge t_{\text{obs}})$
+- **آزمون چپ‌طرفه:** $p = P_0(T \le t_{\text{obs}})$
+- **آزمون دوطرفهٔ متقارن:** $p = P_0(|T| \ge |t_{\text{obs}}|)$؛ در توزیع‌های گسسته یا نامتقارن باید قراردادِ دوطرفه را صریحاً اعلام کنی.
+
+**سطح معناداری $\alpha$** آستانه‌ای است که پیشاپیش برای مهار نرخ :term[خطای نوع اول]{id=type-i-error} برگزیده می‌شود و قاعدهٔ تصمیم استاندارد این است: اگر $p \le \alpha$ بود، فرض صفر را رد کن (یعنی آماره در :term[ناحیهٔ رد]{id=rejection-region} افتاده است).
 :::
+
+بیانیهٔ انجمن آمار آمریکا (:en[ASA 2016]) یادآور می‌شود که مقدار $p$ هیچ‌یک از این چهار چیز **نیست**:
+1. احتمال درست بودن فرض صفر ($P(H_0 \mid \text{data})$)؛
+2. :term[اندازهٔ اثر]{id=effect-size} یا اهمیت عملی نتیجه؛
+3. احتمال تکرار شدن نتیجه در آزمایش بعدی؛
+4. احتمال اینکه همین تصمیم خاص اشتباه باشد.
+
+::::depth
+:::level[شهودی]
+مقدار $p$ مثل شاخصِ «میزان تعجب تحت فرض صفر» است: اگر $p$ خیلی کوچک باشد، یعنی با فرض درستی $H_0$ دیدنِ چنین داده‌ای بعید است. اما یک اثر فوق‌العاده ریز در نمونه‌ای بسیار بزرگ هم می‌تواند $p$ بسیار کوچک بسازد؛ پس همیشه باید بزرگی اثر را هم کنار $p$ ببینی.
+:::
+:::level[دقیق]
+برای فرض صفر مرکب $\Theta_0$، مقدار $p$ معتبر را می‌توان با بیشینه‌گیری احتمال دم روی همهٔ اعضای صفر تعریف کرد: $p(t_{\text{obs}}) = \sup_{\theta \in \Theta_0} P_\theta(T \ge t_{\text{obs}})$. در آزمون‌های گسسته (مانند دوجمله‌ای)، چون $p$ فقط مقادیر گسسته‌ای می‌گیرد، نرخ واقعی خطای نوع اول ممکن است اکیداً کمتر از $\alpha$ اسمی باشد (آزمون محافظه‌کار). افزون بر این، جست‌وجو میان چندین مدل یا زیرمجموعه و گزارش گزینشیِ کوچک‌ترین $p$ (:en[p-hacking]) توزیع یکنواخت $p$ تحت $H_0$ را بر هم می‌زند و اعتبار $p$ را از بین می‌برد.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-X~Bin(10,0.5) تحت H0 و X مشاهده‌شده برابر ۸. سطح α=0.05.
+::::example[محاسبهٔ مقدار $p$ یک‌طرفه و دوطرفه در مدل دوجمله‌ای]
+در $10$ آزمایش مستقل با فرض صفر $X \sim \text{Bin}(10, 0.5)$، دقیقاً $X = 8$ موفقیت مشاهده شده است. در سطح $\alpha = 0.05$، مقدار $p$ راست‌طرفه و دوطرفهٔ متقارن را حساب کن و تصمیم آزمون را بگو.
 
 :::solution
-1. دم راست: $(45+10+1)/1024=0.0546875$.
-2. برای آزمون دوطرفه متقارن مقدار دو برابر یعنی ۰٫۱۰۹۳۷۵ است.
-3. در هر دو روش از ۰٫۰۵ بیشتر است؛ H0 رد نمی‌شود. آزمون جهت‌دار نباید پس از مشاهده انتخاب شود.
+1. **دم راست ($X \ge 8$):** تعداد حالت‌های $8$، $9$ و $10$ موفقیت برابر $\binom{10}{8} = 45$، $\binom{10}{9} = 10$ و $\binom{10}{10} = 1$ از کل $2^{10} = 1024$ حالت است؛ پس:
+   $$p_{\text{right}} = \frac{45 + 10 + 1}{1024} = \frac{56}{1024} = 0.0546875.$$
+2. **آزمون دوطرفهٔ متقارن:** چون توزیع $\text{Bin}(10, 0.5)$ حول $5$ کاملاً متقارن است، دم چپ ($X \le 2$) دقیقاً همان جرم $56/1024$ را دارد؛ بنابراین:
+   $$p_{\text{two-sided}} = 2 \times 0.0546875 = \frac{7}{64} = 0.109375.$$
+3. **تصمیم و تذکر طراحی:** در هر دو تعریف، مقدار $p$ از $\alpha = 0.05$ بزرگ‌تر است؛ پس $H_0$ رد نمی‌شود. همچنین اگر آزمون در اصل دوطرفه طراحی شده بود، پس از دیدن $8$ موفقیت مجاز نبودی آن را به یک‌طرفه تغییر دهی.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-نتیجه p=0.049 و p=0.051 از نظر شدت شواهد جهش بزرگی ندارند. آستانه تصمیم را از اندازه شواهد و اهمیت عملی متمایز کن.
+:::pitfall[پرستش آستانهٔ $0.05$ و تفاوت خیالی بین $0.049$ و $0.051$]
+نتیجهٔ $p = 0.049$ و $p = 0.051$ تقریباً یکسان‌اند و هیچ جهش ناگهانی در شدت شواهد ندارند! خط‌کشی خشک در $0.05$ فقط یک قاعدهٔ تصمیم قراردادی است؛ همیشه مقدار دقیق $p$، اندازهٔ اثر و بازهٔ اطمینان را کنار هم گزارش کن تا خواننده شدت واقعی شواهد و اهمیت عملی را ببیند.
 :::
 
 ## سنجش
@@ -341,8 +445,8 @@ type: "numeric"
 answer: 1
 tol: 0.000001
 tags: ["p-value"]
-prompt: "اگر p=0.04 و α=0.05، تصمیم رد را با ۱ و عدم رد را با ۰ وارد کن."
-explain: "p از α کمتر است."
+prompt: "اگر در یک آزمون از پیش طراحی‌شده، $p = 0.04$ و سطح معناداری $\\alpha = 0.05$ باشد، برای «رد فرض صفر» عدد $1$ و برای «عدم رد» عدد $0$ را وارد کن."
+explain: "چون $p = 0.04 \\le 0.05 = \\alpha$ است، آماره در ناحیهٔ رد قرار می‌گیرد و فرض صفر رد می‌شود (کد $1$)."
 ```
 
 ```quiz
@@ -350,157 +454,208 @@ id: "st6-l02-q2"
 type: "tf"
 answer: false
 tags: ["p-value"]
-prompt: "p کوچک الزاماً اثر بزرگ را نشان می‌دهد."
-explain: "اندازه نمونه و پراکندگی نیز بر p اثر دارند."
+prompt: "مقدار $p$ بسیار کوچک الزاماً نشان می‌دهد که اندازهٔ اثر در عمل بسیار بزرگ و مهم است."
+explain: "نادرست است؛ مقدار $p$ افزون بر اندازهٔ اثر به اندازهٔ نمونه و پراکندگی داده‌ها نیز وابسته است و یک اثر بسیار کوچک در نمونهٔ بزرگ هم می‌تواند $p$ ناچیزی تولید کند."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ مقدار $p$ دقیق راست‌طرفه در پنج آزمایش دودویی]
 ```quiz
 id: "st6-l02-q3"
 type: "numeric"
 answer: 0.03125
 tol: 0.000001
 tags: ["p-value"]
-prompt: "در پنج آزمون مستقل با p0=0.5، هر پنج موفق‌اند. p راست‌طرفه؟"
-explain: "$P(X\\ge5)=1/32=0.03125$."
+prompt: "در $5$ آزمایش مستقل دودویی تحت فرض صفر $p_0 = 0.5$، هر $5$ آزمایش با موفقیت همراه شده‌اند. مقدار $p$ دقیقِ راست‌طرفه چقدر است؟"
+explain: "تنها پیامد در دم راست $X \\ge 5$ همین $X = 5$ است؛ پس $P(X \\ge 5) = (1/2)^5 = 1/32 = 0.03125$."
 ```
 
 :::hint
-فقط مقدار ۵ یا بیشتر را بشمار.
+در آزمون راست‌طرفه، همهٔ مقادیر ممکنِ $X \ge 5$ را در توزیع $\text{Bin}(5, 0.5)$ بشمار.
 :::
 :::hint
-بیشتر از ۵ ممکن نیست.
+از آنجایی که فقط $5$ آزمایش انجام شده، عددی بزرگ‌تر از $5$ ممکن نیست؛ کافی است احتمال دقیق $X = 5$ را با $(0.5)^5$ حساب کنی.
 :::
 :::solution
-1. فقط پنج موفقیت در دم است.
-2. احتمال $(1/2)^5$.
-3. ۰٫۰۳۱۲۵.
+1. در دم راست برای $t_{\text{obs}} = 5$ تنها رویداد ممکن $X = 5$ است.
+2. تحت $H_0: p = 0.5$ و استقلال آزمایش‌ها، داریم $P_0(X = 5) = \binom{5}{5}(0.5)^5 = \dfrac{1}{32}$.
+3. بنابراین $p = 0.03125$ است که در سطح $\alpha = 0.05$ به رد فرض صفر منجر می‌شود.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **p چیست؟** احتمال دم تعریف‌شده تحت صفر.
-- **α چیست؟** سطح خطای از پیش تعیین‌شده.
-- **p احتمال H0 است؟** خیر.
+- **مقدار $p$** احتمال مشاهدهٔ آماره‌ای دست‌کم به اندازهٔ دادهٔ فعلی افراطی *تحت مدل صفر* و طبق جهت از پیش تعیین‌شده است.
+- **سطح $\alpha$** کران از پیش تعیین‌شده برای نرخ خطای نوع اول است؛ رد فرض صفر وقتی رخ می‌دهد که $p \le \alpha$.
+- مقدار $p$ هرگز احتمال درستی $H_0$ یا مقیاس اهمیت عملی نیست و انتخاب گزینشی تحلیل‌ها اعتبار آن را از بین می‌برد.
 :::
 
 ```cards
-- {"id":"st6-l02-c1","kind":"why","q":"p چیست؟","a":"احتمال دم تعریف‌شده تحت صفر."}
-- {"id":"st6-l02-c2","kind":"apply","q":"α چیست؟","a":"سطح خطای از پیش تعیین‌شده."}
-- {"id":"st6-l02-c3","kind":"apply","q":"p احتمال H0 است؟","a":"خیر."}
+- id: "st6-l02-c1"
+  kind: "why"
+  q: "چرا نباید مقدار $p = 0.03$ را به‌معنای «احتمال $3\\%$ برای درست بودن $H_0$» تفسیر کرد؟"
+  a: "زیرا $p$ احتمال دم آماره به شرط درستی مدل صفر است ($P(\\text{tail} \\mid H_0)$)، نه احتمال پسین فرضیه پس از دیدن داده ($P(H_0 \\mid \\text{data})$)."
+- id: "st6-l02-c2"
+  kind: "cloze"
+  q: "در آزمون کلاسیک با سطح از پیش تعیین‌شدهٔ $\\alpha$، فرض صفر هنگامی رد می‌شود که {{$p \\le \\alpha$}} باشد."
+- id: "st6-l02-c3"
+  kind: "apply"
+  q: "در $10$ آزمایش مستقل با $p_0 = 0.5$ و $8$ موفقیت، مقدار $p$ راست‌طرفه $0.0547$ است؛ مقدار $p$ دوطرفهٔ متقارن چقدر می‌شود؟"
+  a: "چون $\\text{Bin}(10, 0.5)$ متقارن است، دم چپ ($X \\le 2$) نیز اضافه می‌شود و $p = 2 \\times 0.0546875 = 0.109375$ به‌دست می‌آید."
 ```
 
 @@@ en
 title: "P-values and alpha"
-summary: "Compute p using null distribution and test direction. Distinguish p from null probability and effect size."
-objectives: ["Compute p using null distribution and test direction.","Distinguish p from null probability and effect size."]
+summary: "Compute p-values from a prespecified null distribution and test direction, and separate them cleanly from posterior null probability and practical effect size."
+objectives:
+  - "Compute exact one-sided and symmetric two-sided p-values from a null reference distribution."
+  - "Distinguish a p-value from the probability that $H_0$ is true, from effect magnitude, and from practical importance."
+  - "Apply the decision rule $p \\le \\alpha$ while recognizing the limits of sharp cutoffs and selective reporting."
 @@@
 ## Predict
 
-Eight successes in ten independent binary trials. Under p0=0.5, how probable is an outcome at least this extreme in the increasing direction?
+Ten independent binary trials yield $8$ successes. If the true success probability under the null is $p_0 = 0.5$, how likely is a result at least that high purely by chance?
 
-:::predict
+:::predict[Does $p = 0.03$ mean $H_0$ has a $3\%$ chance of being true?]
 ```quiz
 id: "st6-l02-p1"
-prompt: "A p-value of 0.03 means H0 has probability 3%."
-explain: "p is a tail probability under the null model, not a posterior hypothesis probability."
+prompt: "Obtaining a p-value of $0.03$ means there is a $3\\%$ probability that the null hypothesis ($H_0$) is true."
+explain: "A p-value is a tail probability calculated assuming the null model holds, not a posterior probability assigned to the hypothesis after viewing the data."
 ```
 
 :::reveal
-p is a tail probability under the null model, not a posterior hypothesis probability.
+That swap of conditional probabilities is the single most common fallacy in applied statistics. A :term[p-value]{id=p-value} asks, "Assuming $H_0$ is true, how probable is data at least this extreme?"—namely $P(\text{data} \mid H_0)$, never $P(H_0 \mid \text{data})$. Confusing the two turns statistical evidence upside down.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Null Bin(10,0.5). For eight successes sum bars 8–10; symmetric two-sided also includes bars 0–2.
+:::intuition[Adding up probability in the null tail]
+Under $p_0 = 0.5$ across $10$ independent trials, the success count follows the :term[binomial]{id=binomial} distribution $\text{Bin}(10, 0.5)$. The bar chart below displays the probability mass at every outcome: if you prespecified an upward directional test, $8$ successes requires summing bars $8$, $9$, and $10$ (the right tail). For a symmetric two-sided test, you add the matching lower tail (bars $0$, $1$, and $2$) as well.
 :::
 
 ```chart
 id: "st6-l02-s1"
 x: ["0","1","2","3","4","5","6","7","8","9","10"]
-series: [{"name":"Probability mass"}]
-caption: "Null Bin(10,0.5). For eight successes sum bars 8–10; symmetric two-sided also includes bars 0–2."
-alt: "Null Bin(10,0.5). For eight successes sum bars 8–10; symmetric two-sided also includes bars 0–2."
+series: [{"name":"Null probability mass"}]
+caption: "For $X = 8$ under $\\text{Bin}(10, 0.5)$, the right tail sums bars $8$–$10$ (about $0.0547$), while the symmetric two-sided p-value adds bars $0$–$2$ as well (about $0.1094$)."
+alt: "Symmetric bar chart of the Bin(10, 0.5) probability mass function from 0 to 10, peaking at 5 near 0.246 and tapering toward tiny tails at both ends."
 ```
+
+For continuous reference models such as the standard normal, summing discrete bars becomes measuring **tail area under a density curve**. Below, the shaded tail marks the right-sided $\alpha = 0.05$ cutoff starting at $z_c = 1.645$; whenever the observed statistic $z_{\text{obs}}$ moves past $1.645$, its right-tail p-value falls at or below $\alpha$.
+
+:::stage
+```widget plot
+id: "st6-l02-s2"
+fns:
+  - { label: "Reference density N(0,1)" }
+caption: "Slide $z_{\\text{obs}}$ across the horizontal axis: whenever $z_{\\text{obs}} \\ge 1.645$, the tail area beyond $z_{\\text{obs}}$ is smaller than or equal to the shaded $\\alpha = 0.05$ region."
+alt: "Standard normal density curve from -3.5 to 4 with the right tail shaded from 1.645 to 4, the critical boundary marked at 1.645, and a movable point for the observed statistic z_obs."
+```
+:::
 
 ## Definition and method
 
-:::definition
-For statistic T and a simple null, the p-value is the probability of a statistic at least as incompatible with H0 as observed, using a prespecified extremeness ordering. Right-tailed $p=P_0(T\ge t_{obs})$; left-tailed uses the lower tail. A symmetric two-sided test sums tails corresponding to $|T|$; discrete or asymmetric two-sided definitions must be stated. For composite nulls, a valid p can be formed by maximizing tail probability over the null set. Choose $\alpha$ in advance; usual rejection rule is $p\le\alpha$. Discrete tests may have type-I error below α. p is not effect size, practical importance, replication probability or the probability this particular decision is wrong. Selecting among many analyses and selective reporting undermine p validity.
+:::definition[:term[P-value]{id=p-value} and :term[significance level]{id=significance-level} $\alpha$]
+Given a test statistic $T$ and a simple :term[null hypothesis]{id=null-hypothesis}, the **p-value** is the probability, under the null model, of observing a statistic at least as incompatible with $H_0$ as the observed value $t_{\text{obs}}$, using a prespecified extremeness ordering:
+
+- **Right-tailed test:** $p = P_0(T \ge t_{\text{obs}})$
+- **Left-tailed test:** $p = P_0(T \le t_{\text{obs}})$
+- **Symmetric two-sided test:** $p = P_0(|T| \ge |t_{\text{obs}}|)$; for discrete or asymmetric laws, state the exact two-sided convention explicitly.
+
+The **significance level $\alpha$** is chosen in advance to bound the :term[Type I error]{id=type-i-error} rate, yielding the standard rule: reject $H_0$ when $p \le \alpha$ (equivalently, when the statistic enters the :term[rejection region]{id=rejection-region}).
 :::
+
+Following the ASA (2016) statement, a p-value is **never** any of the following:
+1. the probability that the null hypothesis is true ($P(H_0 \mid \text{data})$);
+2. an :term[effect size]{id=effect-size} or measure of practical importance;
+3. the probability that a replication study will succeed;
+4. the probability that this particular decision is erroneous.
+
+::::depth
+:::level[Intuitive]
+Think of a p-value as a measure of surprise *assuming the null model*: tiny values tell you the data sits far in the null tail. Yet a huge sample can turn a practically negligible shift into a tiny p-value, so always read $p$ beside the actual effect size.
+:::
+:::level[Rigorous]
+For a composite null $\Theta_0$, a valid p-value can be constructed via the supremum over all null parameters: $p(t_{\text{obs}}) = \sup_{\theta \in \Theta_0} P_\theta(T \ge t_{\text{obs}})$. In discrete tests (such as exact binomial tests), achievable p-values jump in discrete steps, so the actual Type I error rate often sits strictly below nominal $\alpha$. Finally, trying many model variants or subgroups and reporting only the smallest p-value (p-hacking) destroys the null uniformity of $p$ and renders the stated p-value invalid.
+:::
+::::
 
 ## Worked example
 
-::::example
-X~Bin(10,0.5) under H0 and observed X=8. Level α=0.05.
+::::example[One-sided and two-sided exact binomial p-values]
+Under $H_0$, $X \sim \text{Bin}(10, 0.5)$ and we observe $X = 8$ successes. Compute the right-tailed and symmetric two-sided p-values and make the decision at $\alpha = 0.05$.
 
 :::solution
-1. Right tail: $(45+10+1)/1024=0.0546875$.
-2. For the symmetric two-sided test double it: 0.109375.
-3. Both exceed 0.05; do not reject H0. Do not select direction after observation.
+1. **Right tail ($X \ge 8$):** Count outcomes with $8$, $9$, or $10$ successes: $\binom{10}{8} = 45$, $\binom{10}{9} = 10$, and $\binom{10}{10} = 1$ out of $2^{10} = 1024$ equally likely sequences, giving:
+   $$p_{\text{right}} = \frac{45 + 10 + 1}{1024} = \frac{56}{1024} = 0.0546875.$$
+2. **Symmetric two-sided p-value:** Because $\text{Bin}(10, 0.5)$ is symmetric around $5$, the lower tail ($X \le 2$) carries the identical probability $56/1024$:
+   $$p_{\text{two-sided}} = 2 \times 0.0546875 = \frac{7}{64} = 0.109375.$$
+3. **Decision and design discipline:** Both p-values exceed $\alpha = 0.05$, so we fail to reject $H_0$. Remember that if the study planned a two-sided test, switching to one-sided after seeing $X = 8$ is invalid.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-p=0.049 and p=0.051 do not imply a dramatic difference in evidence. Distinguish a decision threshold from evidence and practical importance.
+:::pitfall[Treating $p = 0.05$ as a sharp cliff]
+There is virtually no difference in statistical evidence between $p = 0.049$ and $p = 0.051$. A binary decision rule is only a convenient cutoff; report exact p-values alongside effect sizes and confidence intervals so readers can weigh both statistical compatibility and real-world impact.
 :::
 
 ## Check
 
 ```quiz
 id: "st6-l02-q1"
-prompt: "If p=0.04 and α=0.05, enter 1 for reject or 0 for fail to reject."
-explain: "p is below α."
+prompt: "In a prespecified test with $p = 0.04$ and significance level $\\alpha = 0.05$, enter $1$ to reject $H_0$ or $0$ to fail to reject."
+explain: "Since $p = 0.04 \\le 0.05 = \\alpha$, the decision rule rejects the null hypothesis (code $1$)."
 ```
 
 ```quiz
 id: "st6-l02-q2"
-prompt: "A small p necessarily indicates a large effect."
-explain: "Sample size and variability also influence p."
+prompt: "A very small p-value necessarily proves that the observed effect is large and practically important."
+explain: "False: sample size and measurement variability strongly affect $p$, so a tiny, practically trivial shift can yield a very small p-value in a large dataset."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Exact right-tailed binomial p-value for five trials]
 ```quiz
 id: "st6-l02-q3"
-prompt: "In five independent trials with p0=0.5, all five succeed. Right-tailed p?"
-explain: "$P(X\\ge5)=1/32=0.03125$."
+prompt: "In $5$ independent binary trials under the null $p_0 = 0.5$, all $5$ trials succeed. What is the exact right-tailed p-value?"
+explain: "Only $X = 5$ lies in the upper tail $X \\ge 5$, so $P(X \\ge 5) = (1/2)^5 = 1/32 = 0.03125$."
 ```
 
 :::hint
-Count outcomes at least 5.
+List every outcome satisfying $X \ge 5$ under $\text{Bin}(5, 0.5)$.
 :::
 :::hint
-More than 5 is impossible.
+With only $5$ trials, $X > 5$ is impossible; compute the exact probability of $5$ consecutive successes as $(0.5)^5$.
 :::
 :::solution
-1. Only five successes are in the tail.
-2. Probability $(1/2)^5$.
-3. 0.03125.
+1. The upper tail $X \ge 5$ contains only the single outcome $X = 5$.
+2. Under independence and $p_0 = 0.5$, $P_0(X = 5) = \binom{5}{5}(0.5)^5 = \dfrac{1}{32}$.
+3. Thus $p = 0.03125$, which falls below $\alpha = 0.05$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **What is p?** Prespecified tail probability under null.
-- **What is α?** Prespecified error level.
-- **Is p probability of H0?** No.
+- A **p-value** is the probability of observing a test statistic at least as extreme as the data *under the null model* using a prespecified ordering.
+- The **significance level $\alpha$** fixes the allowed Type I error threshold in advance; reject $H_0$ when $p \le \alpha$.
+- A p-value is neither the probability that $H_0$ is true nor a measure of practical importance, and selective analysis invalidates it.
 :::
 
 ```cards
-- {"id":"st6-l02-c1","q":"What is p?","a":"Prespecified tail probability under null."}
-- {"id":"st6-l02-c2","q":"What is α?","a":"Prespecified error level."}
-- {"id":"st6-l02-c3","q":"Is p probability of H0?","a":"No."}
+- id: "st6-l02-c1"
+  q: "Why is it wrong to interpret $p = 0.03$ as a $3\\%$ probability that $H_0$ is true?"
+  a: "Because $p$ is a tail probability conditional on the null model ($P(\\text{tail} \\mid H_0)$), not the posterior probability of the hypothesis given the data ($P(H_0 \\mid \\text{data})$)."
+- id: "st6-l02-c2"
+  q: "Under a prespecified significance level $\\alpha$, a classical test rejects the null hypothesis whenever {{$p \\le \\alpha$}}."
+- id: "st6-l02-c3"
+  q: "For $8$ successes in $10$ independent trials under $p_0 = 0.5$, the right-tailed p-value is $0.0546875$. What is the symmetric two-sided p-value?"
+  a: "By symmetry of $\\text{Bin}(10, 0.5)$, adding the matching lower tail ($X \\le 2$) doubles the probability to $0.109375$."
 ```
 
 @@@ lesson
@@ -513,69 +668,132 @@ requires: ["p-value-and-alpha"]
 @@@
 @@@ fa
 title: "خطاهای نوع اول و دوم و توان آماری"
-summary: "احتمال خطاها را شرطی بر پارامتر تعریف کن. توان و اثر اندازه نمونه را در مدل نرمال محاسبه کن."
-objectives: ["احتمال خطاها را شرطی بر پارامتر تعریف کن.","توان و اثر اندازه نمونه را در مدل نرمال محاسبه کن."]
+summary: "احتمال دو نوع خطای آزمون را مشروط به مقدار واقعی پارامتر تعریف کن و توان و اندازهٔ نمونهٔ لازم را در مدل نرمال محاسبه کن."
+objectives:
+  - "خطای نوع اول ($\\alpha$)، خطای نوع دوم ($\\beta$) و توان آماری ($1 - \\beta$) را به‌صورت دقیق و شرطی بر پارامتر واقعی تعریف کنی."
+  - "توان آزمون $z$ راست‌طرفه را برای جابه‌جایی مشخص $\\delta$ و اندازهٔ نمونهٔ $n$ محاسبه و تفسیر کنی."
+  - "حداقل اندازهٔ نمونهٔ لازم برای رسیدن به توان هدف را پیش از اجرای آزمایش طراحی کنی و دام «توان پسینی» را بشناسی."
 @@@
 ## پیش‌بینی
 
-یک آشکارساز تغییر ممکن است تغییر واقعی را از دست بدهد یا در نبود تغییر هشدار دهد. این دو خطا چه فرقی دارند؟
+یک سامانهٔ هشدار تغییر می‌تواند به دو شکل خطا کند: وقتی هیچ تغییری رخ نداده آژیر کاذب بزند، یا وقتی تغییر واقعی رخ داده خاموش بماند. این دو خطا چه تفاوتی دارند و آیا می‌توان هر دو را هم‌زمان بدون جمع‌آوری دادهٔ بیشتر به صفر رساند؟
 
-:::predict
+:::predict[آیا توان آماری برابر $1 - \alpha$ است؟]
 ```quiz
 id: "st6-l03-p1"
 type: "tf"
 answer: false
 tags: ["type-i-error"]
-prompt: "توان آماری برابر 1−α است."
-explain: "توان برابر 1−β در مقدار مشخصی از فرض مقابل است."
+prompt: "توان آماری یک آزمون همیشه برابر $1 - \\alpha$ است و به اندازهٔ اثر واقعی وابسته نیست."
+explain: "توان آماری برابر $1 - \\beta(\\theta)$ است و فقط در یک مقدار مشخص از فرض مقابل تعریف می‌شود؛ $1 - \\alpha$ احتمال عدم رد اشتباه تحت فرض صفر است."
 ```
 
 :::reveal
-توان برابر 1−β در مقدار مشخصی از فرض مقابل است.
+مقدار $\alpha$ و $\beta$ در دو دنیای کاملاً متفاوت زندگی می‌کنند: $\alpha$ زیر فرض صفر ($H_0$) و $\beta$ زیر یک مقدار معین در فرض مقابل ($H_1$) حساب می‌شود. بنابراین :term[توان آماری]{id=statistical-power} برابر $1 - \beta$ است—یعنی شانس کشف یک اثر واقعی با اندازهٔ مشخص—نه $1 - \alpha$!
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-توان تقریبی آزمون z راست‌طرفه با α=0.05 در جابه‌جایی استانداردشده δ√n/σ برابر ۰،۱،۲،۳؛ در صفر احتمال رد ۵٪ است.
+:::intuition[دو منحنی رقیب: توزیع تحت $H_0$ و توزیع تحت $H_1$]
+تصور کن آزمون $z$ راست‌طرفه با سطح $\alpha = 0.05$ (مرز بحرانی $z_{0.95} \approx 1.645$) داریم. نمودار میله‌ای زیر نشان می‌دهد با بزرگ‌تر شدن جابه‌جایی استانداردشده $d = \dfrac{\delta\sqrt{n}}{\sigma}$ از $0$ به $3$، توان آزمون از $5\%$ (در $d = 0$ که دقیقاً همان $\alpha$ است) تا بیش از $91\%$ اوج می‌گیرد.
 :::
 
 ```chart
 id: "st6-l03-s1"
 kind: "bar"
 x: ["0","1","2","3"]
-series: [{"name":"توان","values":[0.05,0.259511,0.63876,0.912315]}]
-caption: "توان تقریبی آزمون z راست‌طرفه با α=0.05 در جابه‌جایی استانداردشده δ√n/σ برابر ۰،۱،۲،۳؛ در صفر احتمال رد ۵٪ است."
-alt: "توان تقریبی آزمون z راست‌طرفه با α=0.05 در جابه‌جایی استانداردشده δ√n/σ برابر ۰،۱،۲،۳؛ در صفر احتمال رد ۵٪ است."
+series: [{"name":"توان آزمون راست‌طرفه (α=0.05)","values":[0.05,0.259511,0.63876,0.912315]}]
+caption: "رشد توان آزمون $z$ راست‌طرفه در $\\alpha = 0.05$ به‌ازای جابه‌جایی استانداردشدهٔ $d = \\delta\\sqrt{n}/\\sigma$ برابر $0, 1, 2, 3$؛ در $d = 0$ احتمال رد دقیقاً همان نرخ خطای نوع اول ($0.05$) است."
+alt: "نمودار میله‌ای چهارستونه برای d برابر ۰، ۱، ۲ و ۳ با ارتفاع‌های تقریبی 0.05، 0.26، 0.64 و 0.91 که رشد سریع توان با افزایش جابه‌جایی استانداردشده را نشان می‌دهد."
 ```
+
+برای آنکه رابطهٔ $\alpha$، $\beta$ و توان را هم‌زمان ببینی، در صحنهٔ تعاملی زیر هر دو چگالی :term[نرمال استاندارد]{id=standard-normal} تحت صفر $N(0, 1)$ و توزیع جابه‌جاشدهٔ تحت مقابل $N(d, 1)$ رسم شده‌اند. ناحیهٔ سایه‌خورده زیر منحنی دوم در سمت راست مرز بحرانی $z_c = 1.645$ دقیقاً **توان آماری ($1 - \beta$)** است و بخش سفیدِ سمت چپِ آن زیر منحنی دوم همان احتمال **خطای نوع دوم ($\beta$)**!
+
+:::stage
+```widget plot
+id: "st6-l03-s2"
+fns:
+  - { f: "0.3989422804*exp(-x^2/2)", label: "توزیع تحت H0" }
+  - { f: "0.3989422804*exp(-(x-d)^2/2)", label: "توزیع تحت H1" }
+params: { d: [0, 4, 0.25, 2] }
+x: [-3.5, 6.5]
+y: [0, 0.45]
+points: [[1.645, 0.10311, "z_c"], ["d", 0.39894, "H1"]]
+shade: { fn: 1, from: 1.645, to: 6.5 }
+caption: "اسلایدر جابه‌جایی استانداردشده $d = \\delta\\sqrt{n}/\\sigma$ را زیاد کن و ببین چطور منحنی $H_1$ به راست می‌لغزد و مساحت سایه‌خوردهٔ توان ($1 - \\beta$) سمت راست $z_c = 1.645$ رشد می‌کند."
+alt: "دو منحنی زنگوله‌ای نرمال روی محور افقی از -3.5 تا 6.5؛ منحنی اول در صفر (H0) و منحنی دوم در d (H1) قرار دارد و مساحت زیر منحنی H1 در سمت راست 1.645 به‌عنوان توان سایه خورده است."
+```
+:::
 
 ## تعریف و روش
 
-:::definition
-خطای نوع اول رد H0 وقتی پارامتر در H0 است؛ اندازه آزمون بیشینه احتمال رد روی صفر (یا سوپریمم) است. آزمون سطح α این احتمال را حداکثر α نگه می‌دارد. اگر $A$ رویداد رد نکردن فرض صفر باشد، احتمال خطای نوع دوم $\beta(\theta)=P_\theta(A)$ برای $\theta$ در فرض مقابل تعریف می‌شود. توان $1-\beta(\theta)$ تابع پارامتر است، نه یک عدد جهانی. برای نمونه iid نرمال با σ معلوم، آزمون راست‌طرفه H0: μ≤μ0، قاعده رد $\bar X>\mu_0+z_{1-\alpha}\sigma/\sqrt n$ است. اگر تغییر واقعی $\delta=\mu-\mu_0>0$ باشد:
+پیش از نوشتن فرمول‌ها، هر چهار پیامد ممکن یک آزمون آماری را در جدول زیر ببین:
 
-$$\operatorname{Power}(\delta)=1-\Phi\left(z_{1-\alpha}-\frac{\delta\sqrt n}{\sigma}\right).$$
+| وضعیت واقعی در جامعه | تصمیم: عدم رد $H_0$ | تصمیم: رد $H_0$ |
+|---|---|---|
+| **$H_0$ درست است** | تصمیم درست (احتمال دست‌کم $1 - \alpha$) | :term[خطای نوع اول]{id=type-i-error} (هشدار کاذب، احتمال حداکثر $\alpha$) |
+| **$H_1$ درست است ($\theta$ مشخص)** | :term[خطای نوع دوم]{id=type-ii-error} (از دست دادن اثر، احتمال $\beta(\theta)$) | تصمیم درست (:term[توان آماری]{id=statistical-power}، احتمال $1 - \beta(\theta)$) |
 
-این نتیجه از استانداردسازی میانگین تحت مقابل به دست می‌آید. برای α، σ و δ ثابت، n بیشتر توان را افزایش می‌دهد. طراحی پیشینی برای توان هدف $1-\beta$ در این مدل، $n\ge[(z_{1-\alpha}+z_{1-\beta})\sigma/\delta]^2$ است؛ به بالا گرد کن. این فرمول برای آزمون یک‌طرفه z با فرض‌های مشخص است؛ به آزمون t، داده خوشه‌ای یا طرح دوطرفه بدون اصلاح تعمیم نده.
+:::definition[خطای نوع اول، خطای نوع دوم و فرمول توان آزمون $z$]
+- **:term[خطای نوع اول]{id=type-i-error}:** رد $H_0$ هنگامی که پارامتر واقعی در $H_0$ است. «اندازهٔ آزمون» بیشینه (یا سوپریمم) احتمال رد روی مجموعهٔ $H_0$ است و آزمونِ با :term[سطح معناداری]{id=significance-level} $\alpha$ این احتمال را حداکثر برابر $\alpha$ نگه می‌دارد.
+- **:term[خطای نوع دوم]{id=type-ii-error}:** اگر $A$ پیشامد رد نکردن $H_0$ باشد، $\beta(\theta) = P_\theta(A)$ برای یک مقدار مشخص $\theta \in H_1$ تعریف می‌شود.
+- **:term[توان آماری]{id=statistical-power}:** مقدار $1 - \beta(\theta)$ که **تابعی از پارامتر $\theta$** است، نه یک عدد ثابت جهانی.
+
+برای نمونهٔ مستقل و هم‌توزیع (:en[iid]) نرمال با $\sigma$ معلوم و آزمون راست‌طرفهٔ $H_0: \mu \le \mu_0$، :term[ناحیهٔ رد]{id=rejection-region} برابر $\bar{X} > \mu_0 + z_{1-\alpha}\dfrac{\sigma}{\sqrt{n}}$ است. اگر افزایش واقعی $\delta = \mu - \mu_0 > 0$ باشد:
+$$\operatorname{Power}(\delta) = 1 - \Phi\!\left(z_{1-\alpha} - \frac{\delta\sqrt{n}}{\sigma}\right).$$
+
+برای رسیدن به توان هدف $1 - \beta$ در این مدل، حداقل اندازهٔ نمونهٔ پیشینی عبارت است از (و همیشه به عدد صحیح بالاتر گرد می‌شود):
+$$n \ge \left[\frac{(z_{1-\alpha} + z_{1-\beta})\sigma}{\delta}\right]^2.$$
+
+*(این فرمول ویژهٔ آزمون یک‌طرفهٔ $z$ با $\sigma$ معلوم است؛ برای آزمون $t$، طرح دوطرفه یا داده‌های خوشه‌ای باید اصلاح متناسب به کار ببری.)*
 :::
 
-## مثال حل‌شده
+### ماشین‌حساب زندهٔ طراحی اندازهٔ نمونه
 
-::::example
-σ=4، δ=2، n=16 و α=0.05؛ z بحرانی≈1.644854.
+برای آزمون راست‌طرفهٔ $z$ با $\alpha = 0.05$ ($z_{0.95} = 1.645$) و توان هدف $80\%$ ($z_{0.80} = 0.842$)، با انحراف معیار $\sigma =$ :num[4]{#sig min=1 max=12 step=1} و حداقل تغییر مهم $\delta =$ :num[2]{#del min=0.5 max=6 step=0.5}، مقدار خام کسر برابر :out{e="((1.645+0.842)*sig/del)^2" digits=2} و حداقل اندازهٔ نمونهٔ مستقل لازم برابر $n =$ :out{e="ceil(((1.645+0.842)*sig/del)^2)" digits=0} است. ببین اگر $\delta$ را نصف کنی، $n$ دقیقاً چهار برابر می‌شود!
 
-:::solution
-1. جابه‌جایی استانداردشده 2×4/4=2.
-2. توان $1-\Phi(1.644854-2)\approx0.63876$.
-3. β≈0.36124 برای همین تغییر واقعی، نه همه مقابل‌ها.
+::::depth
+:::level[شهودی]
+اگر اندازهٔ نمونه $n$ ثابت بماند و سخت‌گیری برای کاهش خطای نوع اول ($\alpha$) را بیشتر کنی (مثلاً از $0.05$ به $0.01$)، مرز بحرانی به راست می‌رود؛ در نتیجه هشدار کاذب کمتر می‌شود اما هم‌زمان شانس از دست دادن اثر واقعی ($\beta$) بالا می‌رود و توان کم می‌شود. تنها راه بهبود هم‌زمان هر دو خطا، افزایش اطلاعات است (بزرگ‌تر کردن $n$ یا کاهش نویز $\sigma$).
+:::
+:::level[دقیق]
+محاسبهٔ «توان مشاهده‌شده» (:en[observed / post-hoc power]) با جایگذاری میانگین و واریانس همین نمونه پس از یک نتیجهٔ غیرمعنادار هیچ اطلاعات تازه‌ای نمی‌دهد، زیرا در یک مدل ثابت، توان مشاهده‌شده تابعی یک‌به‌یک و نزولی از همان مقدار $p$ است ($p$ بزرگ همیشه توان مشاهده‌شدهٔ پایین می‌سازد). تحلیل توان باید پیشینی (:en[a priori]) و بر مبنای **کوچک‌ترین اندازهٔ اثرِ از نظر علمی مهم** و برآورد مستقل واریانس انجام شود.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[محاسبهٔ توان آزمون راست‌طرفهٔ $z$ و استخراج فرمول طراحی $n$]
+فرض کن داده‌ها مستقل و نرمال با $\sigma = 4$ هستند، تغییر واقعی برابر $\delta = 2$، اندازهٔ نمونه $n = 16$ و سطح معناداری $\alpha = 0.05$ است ($z_{0.95} \approx 1.644854$). توان آزمون و احتمال خطای نوع دوم را محاسبه کن.
+
+:::solution
+1. **محاسبهٔ جابه‌جایی استانداردشده:** خطای استاندارد میانگین برابر $\sigma/\sqrt{n} = 4/4 = 1$ است؛ پس تغییر واقعی به اندازهٔ $d = \dfrac{\delta\sqrt{n}}{\sigma} = \dfrac{2 \times 4}{4} = 2$ خطای استاندارد از مرز صفر فاصله دارد.
+2. **محاسبهٔ توان:** میانگین را تحت مقابل استاندارد می‌کنیم:
+   $$\operatorname{Power}(2) = 1 - \Phi(1.644854 - 2) = 1 - \Phi(-0.355146) \approx 0.63876.$$
+3. **تفسیر خطای نوع دوم:** احتمال از دست دادن این اثر برابر $\beta(2) = 1 - 0.63876 = 0.36124$ است. این عدد فقط مربوط به $\delta = 2$ است، نه همهٔ مقادیر ممکن در $H_1$.
+:::
+::::
+
+مراحل جبری رسیدن از ناحیهٔ رد به فرمول توان و سپس به فرمول حداقل اندازهٔ نمونه $n$ را گام‌به‌گام دنبال کن:
+
+```derive
+id: "st6-l03-d1"
+steps:
+  - tex: "\\bar{X} > \\mu_0 + z_{1-\\alpha}\\frac{\\sigma}{\\sqrt{n}}"
+    note: "قاعدهٔ رد در آزمون راست‌طرفهٔ z با سطح α"
+  - tex: "\\frac{\\bar{X} - (\\mu_0 + \\delta)}{\\sigma/\\sqrt{n}} > z_{1-\\alpha} - \\frac{\\delta\\sqrt{n}}{\\sigma}"
+    note: "استانداردسازی میانگین نمونه تحت فرض مقابل μ = μ0 + δ"
+  - tex: "\\operatorname{Power}(\\delta) = 1 - \\Phi\\!\\left(z_{1-\\alpha} - \\frac{\\delta\\sqrt{n}}{\\sigma}\\right) \\ge 1 - \\beta"
+    note: "تبدیل نامساوی به تابع توزیع نرمال استاندارد و اعمال هدف توان 1−β"
+  - tex: "z_{1-\\alpha} - \\frac{\\delta\\sqrt{n}}{\\sigma} \\le -z_{1-\\beta} \\implies n \\ge \\hl{\\left[\\frac{(z_{1-\\alpha}+z_{1-\\beta})\\sigma}{\\delta}\\right]^2}"
+    note: "حل نامساوی بر حسب n با تقارن نرمال استاندارد (Φ(−z_{1−β}) = β)"
+```
+
 ## دام رایج
 
-:::pitfall
-توان مشاهده‌شده بر مبنای اثر همان نمونه برای توضیح نتیجه غیرمعنادار کافی نیست. برای طراحی، اندازه اثر مهم از نظر علمی و واریانس مستقل از نتیجه را به کار ببر.
+:::pitfall[توجیه نتیجهٔ غیرمعنادار با «توان پسینی»]
+اگر پس از گرفتن $p = 0.28$ همان اثر برآوردی نمونه را در فرمول توان بگذاری، عددی کوچک می‌گیری و این هیچ توضیح مستقلی اضافه نمی‌کند. برای طراحی مطالعه یا ارزیابی حساسیت آن، از **بازهٔ اطمینان** اثر و از **حداقل اندازهٔ اثر مهم در حوزهٔ موضوعی** استفاده کن، نه توان مشاهده‌شدهٔ همان نمونه.
 :::
 
 ## سنجش
@@ -586,8 +804,8 @@ type: "numeric"
 answer: 0.8
 tol: 0.000001
 tags: ["type-i-error"]
-prompt: "اگر β=0.2 در یک مقابل مشخص، توان؟"
-explain: "$1-0.2=0.8$."
+prompt: "اگر در یک مقدار مشخص از فرض مقابل، احتمال خطای نوع دوم برابر $\\beta = 0.2$ باشد، توان آماری آزمون در همان نقطه چقدر است؟"
+explain: "توان آماری مکمل خطای نوع دوم در همان مقدار پارامتر است: $1 - \\beta = 1 - 0.2 = 0.8$."
 ```
 
 ```quiz
@@ -595,163 +813,234 @@ id: "st6-l03-q2"
 type: "mcq"
 answer: 0
 tags: ["type-i-error"]
-prompt: "رد H0 درست، چه خطایی است؟"
-choices: ["نوع اول","نوع دوم","بدون خطا"]
-explain: "تعریف خطای نوع اول است."
+prompt: "اگر فرض صفر ($H_0$) در واقعیت درست باشد اما آزمون آن را رد کند، کدام نوع خطا رخ داده است؟"
+choices: ["خطای نوع اول", "خطای نوع دوم", "هیچ خطایی رخ نداده است"]
+explain: "رد کردن فرض صفرِ درست دقیقاً تعریف خطای نوع اول (هشدار کاذب) است؛ خطای نوع دوم عدم ردِ فرض صفرِ نادرست است."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[طراحی اندازهٔ نمونه برای توان هدف $80\%$]
 ```quiz
 id: "st6-l03-q3"
 type: "numeric"
 answer: 25
 tol: 0.000001
 tags: ["type-i-error"]
-prompt: "برای آزمون راست‌طرفه z، σ=4، δ=2، zα=1.645 و zتوان=0.842؛ حداقل n برای توان هدف ۸۰٪؟"
-explain: "$(1.645+0.842)^2(4/2)^2=24.740676$؛ به بالا گرد می‌شود."
+prompt: "برای آزمون راست‌طرفهٔ $z$ با $\\sigma = 4$، تغییر هدف $\\delta = 2$، مقدار بحرانی $z_{1-\\alpha} = 1.645$ و صدک توان $z_{1-\\beta} = 0.842$، حداقل تعداد مشاهدهٔ مستقل $n$ برای رسیدن به توان هدف $80\\%$ چند است؟"
+explain: "داریم $n \\ge [(1.645 + 0.842) \\times (4/2)]^2 = (2.487 \\times 2)^2 = 24.740676$ که برای تضمین توان دست‌کم $80\\%$ باید به عدد صحیح بالاتر یعنی $25$ گرد شود."
 ```
 
 :::hint
-مقدارهای بحرانی را جمع کن.
+نخست دو صدک بحرانی $z_{1-\alpha} = 1.645$ و $z_{1-\beta} = 0.842$ را با هم جمع کن.
 :::
 :::hint
-در σ/δ ضرب، مربع و به بالا گرد کن.
+حاصل جمع را در نسبت $\sigma / \delta = 4 / 2 = 2$ ضرب کن، به توان دو برسان و برای تضمین توان هدف به عدد صحیح بالاتر گرد کن.
 :::
 :::solution
-1. جمع ۲٫۴۸۷.
-2. حاصل پس از مربع حدود ۲۴٫۷۴.
-3. حداقل ۲۵ مشاهده مستقل.
+1. مجموع دو صدک برابر $1.645 + 0.842 = 2.487$ است.
+2. با ضرب در $\dfrac{\sigma}{\delta} = \dfrac{4}{2} = 2$ به $4.974$ می‌رسیم و مجذور آن برابر $(4.974)^2 = 24.740676$ می‌شود.
+3. چون تعداد مشاهده باید عدد صحیح باشد و گرد کردن به پایین توان را از $80\%$ کمتر می‌کند، حداقل $n = 25$ مشاهدهٔ مستقل لازم است.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **نوع اول؟** رد صفر درست.
-- **نوع دوم؟** عدم رد در مقابل مشخص.
-- **توان؟** 1−β در مقابل مشخص.
+- **خطای نوع اول ($\alpha$)** رد کردن فرض صفرِ درست و **خطای نوع دوم ($\beta$)** رد نکردن فرض صفر در یک مقدار مشخص از فرض مقابل است.
+- **توان آماری ($1 - \beta(\theta)$)** تابعی از اندازهٔ اثر واقعی، پراکندگی، $\alpha$ و اندازهٔ نمونه $n$ است؛ با افزایش $n$، منحنی $H_1$ از $H_0$ فاصله می‌گیرد و توان رشد می‌کند.
+- برنامه‌ریزی اندازهٔ نمونه باید **پیش از اجرای آزمایش** و با اثر مهمِ علمی انجام شود، نه با توان پسینیِ برگرفته از همان نمونه.
 :::
 
 ```cards
-- {"id":"st6-l03-c1","kind":"why","q":"نوع اول؟","a":"رد صفر درست."}
-- {"id":"st6-l03-c2","kind":"apply","q":"نوع دوم؟","a":"عدم رد در مقابل مشخص."}
-- {"id":"st6-l03-c3","kind":"apply","q":"توان؟","a":"1−β در مقابل مشخص."}
+- id: "st6-l03-c1"
+  kind: "why"
+  q: "چرا نمی‌توان گفت «توان این آزمون یک عدد واحد است» بدون آنکه مقدار فرض مقابل را بگوییم؟"
+  a: "چون احتمال رد $H_0$ به بزرگی تغییر واقعی ($\\delta$) بستگی دارد؛ هرچه پارامتر واقعی از $H_0$ دورتر باشد، توان $1 - \\beta(\\theta)$ بزرگ‌تر می‌شود."
+- id: "st6-l03-c2"
+  kind: "cloze"
+  q: "در آزمون راست‌طرفهٔ $z$ با $\\sigma$ معلوم، اگر تغییر هدف $\\delta$ را نصف کنیم، حداقل اندازهٔ نمونهٔ لازم برای حفظ همان توان دقیقاً {{چهار برابر}} می‌شود."
+- id: "st6-l03-c3"
+  kind: "apply"
+  q: "اگر خطای نوع اول در سطح $\\alpha = 0.05$ مهار شود و در تغییر $\\delta = 2$ احتمال رد نکردن صفر برابر $\\beta = 0.36$ باشد، احتمال کشف این تغییر چقدر است؟"
+  a: "توان برابر $1 - \\beta = 1 - 0.36 = 0.64$ یا $64\\%$ است."
 ```
 
 @@@ en
 title: "Type I/II errors and power"
-summary: "Define error probabilities conditional on parameter values. Compute power and sample-size effects under a normal model."
-objectives: ["Define error probabilities conditional on parameter values.","Compute power and sample-size effects under a normal model."]
+summary: "Define both testing errors conditional on true parameter values, compute power in a normal model, and plan sample size before collecting data."
+objectives:
+  - "Define Type I error ($\\alpha$), Type II error ($\\beta$), and statistical power ($1 - \\beta$) conditional on the true parameter."
+  - "Compute and interpret power for a right-sided $z$-test as a function of shift $\\delta$ and sample size $n$."
+  - "Determine the minimum sample size needed for target power a priori and recognize why post-hoc observed power is misleading."
 @@@
 ## Predict
 
-A change detector may miss a real shift or alert when no shift exists. How do these errors differ?
+A change-detection alarm can fail in two distinct ways: sounding a false alert when nothing changed, or staying silent when a real shift occurred. How do those two errors differ, and can you drive both to zero without gathering more data?
 
-:::predict
+:::predict[Does statistical power equal $1 - \alpha$?]
 ```quiz
 id: "st6-l03-p1"
-prompt: "Statistical power equals 1−α."
-explain: "Power is 1−β at a specified alternative."
+prompt: "Statistical power always equals $1 - \\alpha$ and does not depend on the size of the true effect."
+explain: "Statistical power equals $1 - \\beta(\\theta)$ evaluated at a specified alternative parameter value; $1 - \\alpha$ is the probability of correctly not rejecting when $H_0$ holds."
 ```
 
 :::reveal
-Power is 1−β at a specified alternative.
+The error rates $\alpha$ and $\beta$ live under two different worlds: $\alpha$ is calculated assuming $H_0$ holds, whereas $\beta$ is calculated assuming a specific value inside $H_1$. Consequently, :term[statistical power]{id=statistical-power} is $1 - \beta$—the chance of detecting a specified real effect—not $1 - \alpha$.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Approximate right-sided z power at α=0.05 for standardized shift δ√n/σ of 0,1,2,3; at zero rejection probability is 5%.
+:::intuition[Two competing distributions: $H_0$ versus $H_1$]
+Consider a right-sided $z$-test at $\alpha = 0.05$ (critical boundary $z_{0.95} \approx 1.645$). The bar chart below tracks how power climbs as the standardized shift $d = \dfrac{\delta\sqrt{n}}{\sigma}$ rises from $0$ to $3$: at $d = 0$, the rejection probability is exactly the $5\%$ Type I error rate, and by $d = 3$ power exceeds $91\%$.
 :::
 
 ```chart
 id: "st6-l03-s1"
 x: ["0","1","2","3"]
-series: [{"name":"Power"}]
-caption: "Approximate right-sided z power at α=0.05 for standardized shift δ√n/σ of 0,1,2,3; at zero rejection probability is 5%."
-alt: "Approximate right-sided z power at α=0.05 for standardized shift δ√n/σ of 0,1,2,3; at zero rejection probability is 5%."
+series: [{"name":"Right-sided z power (α=0.05)"}]
+caption: "Power of a right-sided $z$-test at $\\alpha = 0.05$ across standardized shifts $d = \\delta\\sqrt{n}/\\sigma$ of $0, 1, 2, 3$; at $d = 0$ the rejection rate matches the $0.05$ Type I error level."
+alt: "Four-bar chart for d equal to 0, 1, 2, and 3 with heights near 0.05, 0.26, 0.64, and 0.91 showing rapid power growth as standardized shift increases."
 ```
+
+To see $\alpha$, $\beta$, and power simultaneously, the interactive plot below draws both the :term[standard normal]{id=standard-normal} null density $N(0, 1)$ and the shifted alternative density $N(d, 1)$. The shaded region under the second curve to the right of $z_c = 1.645$ is **power ($1 - \beta$)**, while the unshaded region under $H_1$ to the left of $z_c$ is the **Type II error ($\beta$)**.
+
+:::stage
+```widget plot
+id: "st6-l03-s2"
+fns:
+  - { label: "Null distribution H0" }
+  - { label: "Alternative distribution H1" }
+caption: "Increase the standardized shift $d = \\delta\\sqrt{n}/\\sigma$ and watch the $H_1$ curve slide right, expanding the shaded power region ($1 - \\beta$) beyond $z_c = 1.645$."
+alt: "Two normal bell curves on [-3.5, 6.5]: the null centered at 0 and the alternative centered at d, with the area under H1 to the right of 1.645 shaded to represent power."
+```
+:::
 
 ## Definition and method
 
-:::definition
-Type I error is rejecting H0 when the parameter belongs to H0; test size is the supremum of rejection probability over the null. A level-α test bounds this by α. Let $A$ be the event of failing to reject the null. The probability of a type II error is $\beta(\theta)=P_\theta(A)$ for $\theta$ in the alternative. Power $1-\beta(\theta)$ is a function of the parameter, not a universal number. For iid normal data with known σ and right-sided H0: μ≤μ0, reject when $\bar X>\mu_0+z_{1-\alpha}\sigma/\sqrt n$. For true shift $\delta=\mu-\mu_0>0$:
+Keep all four possible test outcomes straight with this decision matrix:
 
-$$\operatorname{Power}(\delta)=1-\Phi\left(z_{1-\alpha}-\frac{\delta\sqrt n}{\sigma}\right).$$
+| True state of nature | Decision: Fail to reject $H_0$ | Decision: Reject $H_0$ |
+|---|---|---|
+| **$H_0$ is true** | Correct decision (probability at least $1 - \alpha$) | :term[Type I error]{id=type-i-error} (false alarm, probability at most $\alpha$) |
+| **$H_1$ is true (specified $\theta$)** | :term[Type II error]{id=type-ii-error} (missed effect, probability $\beta(\theta)$) | Correct decision (:term[statistical power]{id=statistical-power}, probability $1 - \beta(\theta)$) |
 
-This follows by standardizing the mean under the alternative. Holding α, σ and δ fixed, increasing n raises power. A priori planning for target power $1-\beta$ in this model uses $n\ge[(z_{1-\alpha}+z_{1-\beta})\sigma/\delta]^2$; round up. This formula applies to the stated one-sided z model, not unmodified t, clustered or two-sided designs.
+:::definition[Type I error, Type II error, and normal power]
+- **:term[Type I error]{id=type-i-error}:** rejecting $H_0$ when the true parameter belongs to $H_0$. Test *size* is the supremum of rejection probability over $H_0$; a test at :term[significance level]{id=significance-level} $\alpha$ bounds this by $\alpha$.
+- **:term[Type II error]{id=type-ii-error}:** letting $A$ denote failing to reject $H_0$, $\beta(\theta) = P_\theta(A)$ is defined at a specific $\theta \in H_1$.
+- **:term[Statistical power]{id=statistical-power}:** $1 - \beta(\theta)$, a **function of the alternative parameter**, not a single global number.
+
+For iid normal observations with known $\sigma$ and right-sided $H_0: \mu \le \mu_0$, the :term[rejection region]{id=rejection-region} is $\bar{X} > \mu_0 + z_{1-\alpha}\dfrac{\sigma}{\sqrt{n}}$. Under a true shift $\delta = \mu - \mu_0 > 0$:
+$$\operatorname{Power}(\delta) = 1 - \Phi\!\left(z_{1-\alpha} - \frac{\delta\sqrt{n}}{\sigma}\right).$$
+
+To plan an a priori sample size achieving target power $1 - \beta$ in this model:
+$$n \ge \left[\frac{(z_{1-\alpha} + z_{1-\beta})\sigma}{\delta}\right]^2 \quad (\text{round up to an integer}).$$
+
+*(This formula applies strictly to the one-sided known-$\sigma$ $z$-test; $t$-tests, two-sided tests, and clustered designs require appropriate modifications.)*
 :::
 
-## Worked example
+### Interactive sample-size planner
 
-::::example
-σ=4, δ=2, n=16 and α=0.05; critical z≈1.644854.
+For a right-sided $z$-test with $\alpha = 0.05$ ($z_{0.95} = 1.645$) and $80\%$ target power ($z_{0.80} = 0.842$), setting $\sigma =$ :num[4]{#sig min=1 max=12 step=1} and minimum meaningful shift $\delta =$ :num[2]{#del min=0.5 max=6 step=0.5} gives an unrounded requirement of :out{e="((1.645+0.842)*sig/del)^2" digits=2}, so you need at least $n =$ :out{e="ceil(((1.645+0.842)*sig/del)^2)" digits=0} independent observations. Notice that halving $\delta$ quadruples the required sample size!
 
-:::solution
-1. Standardized shift 2×4/4=2.
-2. Power $1-\Phi(1.644854-2)\approx0.63876$.
-3. β≈0.36124 for this particular true shift, not all alternatives.
+::::depth
+:::level[Intuitive]
+With sample size $n$ fixed, tightening $\alpha$ (say from $0.05$ to $0.01$) pushes the critical threshold to the right: false alarms drop, yet missed real effects ($\beta$) increase and power falls. Lowering both errors at once requires more information—either a larger $n$ or quieter measurements (smaller $\sigma$).
+:::
+:::level[Rigorous]
+Plugging the observed sample effect back into the power formula after a nonsignificant result (*observed* or *post-hoc power*) adds zero new evidence: for a fixed model, observed power is a strictly decreasing one-to-one function of the p-value itself, so a high p-value automatically yields low observed power. Plan power *a priori* using the smallest scientifically meaningful effect and variance estimates independent of the current test result.
 :::
 ::::
 
+## Worked example
+
+::::example[Computing right-sided $z$ power and deriving the sample-size rule]
+Suppose iid normal data have known $\sigma = 4$, true shift $\delta = 2$, sample size $n = 16$, and $\alpha = 0.05$ ($z_{0.95} \approx 1.644854$). Find the test's power and Type II error probability.
+
+:::solution
+1. **Standardized shift:** The standard error is $\sigma/\sqrt{n} = 4/4 = 1$, so the true shift sits $d = \dfrac{\delta\sqrt{n}}{\sigma} = \dfrac{2 \times 4}{4} = 2$ standard errors above the null boundary.
+2. **Power calculation:** Standardizing $\bar{X}$ under $\mu = \mu_0 + 2$ yields:
+   $$\operatorname{Power}(2) = 1 - \Phi(1.644854 - 2) = 1 - \Phi(-0.355146) \approx 0.63876.$$
+3. **Type II error:** The chance of missing this shift is $\beta(2) = 1 - 0.63876 = 0.36124$. Keep in mind this number applies specifically to $\delta = 2$, not to every possible alternative.
+:::
+::::
+
+Step through the algebra linking the rejection rule to both the power curve and the minimum sample size $n$:
+
+```derive
+id: "st6-l03-d1"
+steps:
+  - tex: "\\bar{X} > \\mu_0 + z_{1-\\alpha}\\frac{\\sigma}{\\sqrt{n}}"
+    note: "Right-sided z-test rejection region at level α"
+  - tex: "\\frac{\\bar{X} - (\\mu_0 + \\delta)}{\\sigma/\\sqrt{n}} > z_{1-\\alpha} - \\frac{\\delta\\sqrt{n}}{\\sigma}"
+    note: "Standardize the sample mean under the alternative μ = μ0 + δ"
+  - tex: "\\operatorname{Power}(\\delta) = 1 - \\Phi\\!\\left(z_{1-\\alpha} - \\frac{\\delta\\sqrt{n}}{\\sigma}\\right) \\ge 1 - \\beta"
+    note: "Express rejection probability via the standard normal CDF and enforce target power 1−β"
+  - tex: "z_{1-\\alpha} - \\frac{\\delta\\sqrt{n}}{\\sigma} \\le -z_{1-\\beta} \\implies n \\ge \\hl{\\left[\\frac{(z_{1-\\alpha}+z_{1-\\beta})\\sigma}{\\delta}\\right]^2}"
+    note: "Solve for n using standard normal symmetry Φ(−z_{1−β}) = β"
+```
+
 ## Pitfall
 
-:::pitfall
-Observed power based on the same sample effect is not a useful explanation of nonsignificance. Plan using a scientifically meaningful effect and variance information independent of the result.
+:::pitfall[Explaining away nonsignificance with post-hoc power]
+Computing observed power from the same sample effect after getting $p = 0.28$ simply repackages the large p-value as a small power number. To communicate what effects the data can rule out, report a **confidence interval** for the effect alongside an a priori power plan anchored on a scientifically meaningful effect size.
 :::
 
 ## Check
 
 ```quiz
 id: "st6-l03-q1"
-prompt: "If β=0.2 at a specified alternative, power?"
-explain: "$1-0.2=0.8$."
+prompt: "If the Type II error probability at a specified alternative is $\\beta = 0.2$, what is the statistical power at that alternative?"
+explain: "Power is the complement of Type II error at the same alternative: $1 - \\beta = 1 - 0.2 = 0.8$."
 ```
 
 ```quiz
 id: "st6-l03-q2"
-prompt: "Rejecting a true H0 is which error?"
-choices: ["Type I","Type II","No error"]
-explain: "This defines type I error."
+prompt: "When the null hypothesis ($H_0$) is actually true yet the test rejects it, which error has occurred?"
+choices: ["Type I error", "Type II error", "No error"]
+explain: "Rejecting a true null defines Type I error (false positive); failing to reject a false null is Type II error."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Planning sample size for $80\%$ target power]
 ```quiz
 id: "st6-l03-q3"
-prompt: "For a right-sided z test, σ=4, δ=2, critical z=1.645 and power quantile=0.842; minimum n for 80% target power?"
-explain: "$(1.645+0.842)^2(4/2)^2=24.740676$; round up."
+prompt: "For a right-sided $z$-test with $\\sigma = 4$, target shift $\\delta = 2$, critical quantile $z_{1-\\alpha} = 1.645$, and power quantile $z_{1-\\beta} = 0.842$, what is the minimum integer sample size $n$ for $80\\%$ power?"
+explain: "Computing $[(1.645 + 0.842)(4/2)]^2 = (4.974)^2 = 24.740676$ and rounding up to guarantee at least $80\\%$ power gives $n = 25$."
 ```
 
 :::hint
-Add the critical quantiles.
+Start by adding the two normal quantiles: $z_{1-\alpha} = 1.645$ and $z_{1-\beta} = 0.842$.
 :::
 :::hint
-Multiply by σ/δ, square and round upward.
+Multiply the sum by $\sigma/\delta = 4/2 = 2$, square the result, and round *upward* to the next whole integer.
 :::
 :::solution
-1. Sum 2.487.
-2. Squared result about 24.74.
-3. At least 25 independent observations.
+1. Add the quantiles: $1.645 + 0.842 = 2.487$.
+2. Multiply by $\dfrac{\sigma}{\delta} = 2$ to get $4.974$, then square: $(4.974)^2 = 24.740676$.
+3. Rounding down would leave power below $80\%$, so at least $n = 25$ independent observations are required.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Type I?** Reject a true null.
-- **Type II?** Fail to reject at a specified alternative.
-- **Power?** 1−β at that alternative.
+- **Type I error ($\alpha$)** rejects a true null, while **Type II error ($\beta$)** fails to reject $H_0$ at a specified alternative.
+- **Statistical power ($1 - \beta(\theta)$)** depends on the true effect size, noise $\sigma$, level $\alpha$, and sample size $n$; increasing $n$ pushes the $H_1$ curve farther past the rejection threshold.
+- Plan sample sizes **before** running the study using a scientifically meaningful effect rather than computing post-hoc observed power.
 :::
 
 ```cards
-- {"id":"st6-l03-c1","q":"Type I?","a":"Reject a true null."}
-- {"id":"st6-l03-c2","q":"Type II?","a":"Fail to reject at a specified alternative."}
-- {"id":"st6-l03-c3","q":"Power?","a":"1−β at that alternative."}
+- id: "st6-l03-c1"
+  q: "Why does statistical power require specifying a particular alternative value rather than being one fixed number for a test?"
+  a: "Because the chance of rejecting $H_0$ grows as the true parameter moves farther from the null; power $1 - \\beta(\\theta)$ is a function of that distance."
+- id: "st6-l03-c2"
+  q: "In a one-sided known-$\\sigma$ $z$-test, cutting the target shift $\\delta$ in half requires {{four times}} as many observations to maintain the same power."
+- id: "st6-l03-c3"
+  q: "If a test controls Type I error at $\\alpha = 0.05$ and has Type II error probability $\\beta = 0.36$ at $\\delta = 2$, what is its probability of detecting $\\delta = 2$?"
+  a: "Its power is $1 - \\beta = 1 - 0.36 = 0.64$ ($64\\%$)."
 ```
 
 @@@ lesson
@@ -763,73 +1052,113 @@ concepts: ["one-sample-t","one-sample-z","exact-binomial-test"]
 requires: ["type-errors-and-power"]
 @@@
 @@@ fa
-title: "آزمون تک‌نمونه‌ای"
-summary: "آزمون میانگین و نسبت را بر اساس مدل انتخاب کن. آماره t و احتمال دقیق دوجمله‌ای را حساب کن."
-objectives: ["آزمون میانگین و نسبت را بر اساس مدل انتخاب کن.","آماره t و احتمال دقیق دوجمله‌ای را حساب کن."]
+title: "آزمون تک‌نمونه‌ای میانگین و نسبت"
+summary: "بر اساس مدل داده بین آزمون t، آزمون z و آزمون دقیق دوجمله‌ای انتخاب کن، آمارهٔ t را حساب کن و دوگانگی آن با فاصلهٔ اطمینان را ببین."
+objectives:
+  - "آمارهٔ $t$ تک‌نمونه‌ای و درجهٔ آزادی آن را محاسبه کنی و زمان استفاده از $t$ به‌جای $z$ را تشخیص دهی."
+  - "دوگانگی میان آزمون دوطرفهٔ $t$ در سطح $\\alpha$ و فاصلهٔ اطمینان $(1 - \\alpha)$ هم‌روش را توضیح دهی."
+  - "برای نسبت دودویی، آزمون دقیق دوجمله‌ای را از تقریب $z$ با خطای استاندارد تحت صفر تفکیک کنی."
 @@@
 ## پیش‌بینی
 
-میانگین زمان پاسخ نمونه ۱۲ است، اما مقدار مرجع ۱۰. بدون دانستن پراکندگی و n نمی‌توان تصمیم گرفت.
+میانگین زمان پاسخ یک نمونه از حسگرها برابر $12\;\text{ms}$ و مقدار مرجع $10\;\text{ms}$ است. بدون دانستن پراکندگی نمونه ($s$) و اندازهٔ نمونه ($n$)، این اختلاف $2$ میلی‌ثانیه‌ای ممکن است یک سیگنال قوی یا صرفاً نویز عادی باشد.
 
-:::predict
+:::predict[وقتی $\sigma$ جامعه ناشناخته است، چه خطای استانداردی در مخرج $t$ قرار می‌گیرد؟]
 ```quiz
 id: "st6-l04-p1"
 type: "tf"
 answer: true
 tags: ["one-sample-t"]
-prompt: "آماره t تک‌نمونه‌ای از s/√n به عنوان خطای استاندارد استفاده می‌کند."
-explain: "وقتی σ ناشناخته است، از s استفاده می‌شود."
+prompt: "آمارهٔ آزمون $t$ تک‌نمونه‌ای از $s/\\sqrt{n}$ به‌عنوان برآورد خطای استاندارد میانگین استفاده می‌کند."
+explain: "وقتی انحراف معیار واقعی جامعه ($\\sigma$) ناشناخته است، انحراف معیار نمونه ($s$) را جایگزین آن می‌کنیم و خطای استاندارد برآوردی برابر $s/\\sqrt{n}$ می‌شود."
 ```
 
 :::reveal
-وقتی σ ناشناخته است، از s استفاده می‌شود.
+در دنیای واقعی تقریباً هیچ‌وقت انحراف معیار واقعی جامعه ($\sigma$) را نداریم. جایگزینی $\sigma$ با انحراف معیار نمونه $s$ خطای استاندارد برآوردی $s/\sqrt{n}$ را می‌سازد و همین عدم‌قطعیت اضافی باعث می‌شود توزیع مرجع آماره به‌جای نرمال استاندارد، :term[توزیع $t$ استیودنت]{id=student-t} با دم‌های سنگین‌تر باشد.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-با SE=1 و μ0=10، محور x اختلاف میانگین نمونه از مرجع و y آماره t است؛ برای df=15 مرزهای دوطرفه ۵٪ حدود ±2.131 هستند.
+:::intuition[آمارهٔ $t$ یعنی نسبت سیگنال به نویز]
+آمارهٔ $t = \dfrac{\bar{x} - \mu_0}{s/\sqrt{n}}$ اختلاف مشاهده‌شده ($\Delta = \bar{x} - \mu_0$) را بر :term[خطای استاندارد]{id=standard-error} تقسیم می‌کند. در نمودار زیر، محور افقی همین اختلاف $\Delta$ و محور عمودی مقدار آمارهٔ $t$ است؛ دو خط افقیِ $\pm 2.131$ مرزهای بحرانی دوطرفهٔ $5\%$ برای $df = 15$ را نشان می‌دهند. با $s = 4$ و $n = 16$، خطای استاندارد برابر $1$ است و نقطهٔ $\Delta = 2$ دقیقاً زیر مرز $2.131$ می‌ماند—حالا اسلایدرها را حرکت بده و ببین کاهش $s$ یا افزایش $n$ چطور شیب خط را تندتر می‌کند!
 :::
 
 :::stage
 ```widget plot
 id: "st6-l04-s1"
-fns: ["x"]
-x: [-4,4]
-y: [-4,4]
-caption: "با SE=1 و μ0=10، محور x اختلاف میانگین نمونه از مرجع و y آماره t است؛ برای df=15 مرزهای دوطرفه ۵٪ حدود ±2.131 هستند."
-alt: "با SE=1 و μ0=10، محور x اختلاف میانگین نمونه از مرجع و y آماره t است؛ برای df=15 مرزهای دوطرفه ۵٪ حدود ±2.131 هستند."
+fns:
+  - { f: "x / (s / sqrt(n))", label: "آمارهٔ t بر حسب Δ" }
+  - { f: "2.131", label: "+t_crit (df=15)" }
+  - { f: "-2.131", label: "-t_crit (df=15)" }
+params: { s: [1, 8, 1, 4], n: [4, 64, 4, 16] }
+x: [-4, 4]
+y: [-5, 5]
+points: [[2, "2 / (s / sqrt(n))", "Δ=2"]]
+caption: "با تغییر انحراف معیار $s$ و اندازهٔ نمونه $n$ ببین خط $t = \\Delta / (s/\\sqrt{n})$ چطور پرشیب‌تر می‌شود و نقطهٔ $\\Delta = 2$ از مرز بحرانی $+2.131$ عبور می‌کند."
+alt: "نمودار خطی آماره t بر حسب اختلاف میانگین از -4 تا 4 همراه با دو خط افقی بحرانی در +2.131 و -2.131 و نقطهٔ متحرک در Δ=2 که با اسلایدرهای s و n تغییر می‌کند."
 ```
-
 :::
+
+### ماشین‌حساب زندهٔ آمارهٔ $t$ تک‌نمونه‌ای
+
+با میانگین نمونه $\bar{x} =$ :num[12]{#xbar min=6 max=18 step=0.5}، مقدار مرجع $\mu_0 =$ :num[10]{#mu0 min=6 max=18 step=0.5}، انحراف معیار نمونه $s =$ :num[4]{#sd min=1 max=10 step=0.5} و اندازهٔ نمونه $n =$ :num[16]{#ns min=4 max=64 step=1}، خطای استاندارد برابر $\text{SE} =$ :out{e="sd/sqrt(ns)" digits=3}، آمارهٔ آزمون برابر $t =$ :out{e="(xbar-mu0)/(sd/sqrt(ns))" digits=3} و :term[درجهٔ آزادی]{id=degrees-of-freedom} برابر $df =$ :out{e="ns-1" digits=0} به‌دست می‌آید.
 
 ## تعریف و روش
 
-:::definition
-برای میانگین نمونه iid نرمال با σ معلوم، آماره $z=(\bar X-\mu_0)/(\sigma/\sqrt n)$ تحت صفر برابری نرمال استاندارد است. اگر σ مجهول باشد و $s>0$:
-
-$$t=\frac{\bar X-\mu_0}{s/\sqrt n},\qquad df=n-1.$$
-
-توزیع t تحت مدل نرمال دقیق است؛ تقریب برای جامعه غیرنرمال نیازمند بررسی شرایط است. در آزمون دوطرفه متقارن، $p=2P(T_{df}\ge |t_{obs}|)$. فاصله اطمینان دوطرفه هم‌روش در سطح 1−α، μ0 را خارج می‌کند اگر آزمون متناظر آن را رد کند (در نقطه مرزی قرارداد رد و باز/بسته بودن فاصله مهم است). برای نسبت با آزمون‌های مستقل برنولی، تحت p0 شمارش Bin(n,p0) است؛ دم دقیق دوجمله‌ای به‌ویژه در نمونه کوچک مفید است. تقریب z نسبت از $\sqrt{p_0(1-p_0)/n}$ تحت صفر استفاده می‌کند، نه لزوماً خطای استاندارد برآوردی فصل پنجم؛ نزدیک مرز به آزمون دقیق رجوع کن.
+:::definition[:term[آزمون $t$ تک‌نمونه‌ای]{id=one-sample-t} و :term[آزمون $z$ تک‌نمونه‌ای]{id=one-sample-z}]
+- **آزمون $z$ میانگین ($\sigma$ معلوم):** برای نمونهٔ :en[iid] نرمال، آمارهٔ $z = \dfrac{\bar{X} - \mu_0}{\sigma / \sqrt{n}}$ تحت $H_0: \mu = \mu_0$ دقیقاً توزیع $N(0, 1)$ دارد.
+- **آزمون $t$ میانگین ($\sigma$ مجهول و $s > 0$):**
+  $$t = \frac{\bar{X} - \mu_0}{s / \sqrt{n}}, \qquad df = n - 1.$$
+  تحت نرمال بودن جامعه، توزیع $t_{n-1}$ دقیق است؛ برای جوامع غیرنرمال باید چولگی، داده‌های دورافتاده و کفایت $n$ بررسی شوند. در آزمون دوطرفهٔ متقارن، $p = 2\,P(T_{df} \ge |t_{\text{obs}}|)$.
 :::
 
-## مثال حل‌شده
+:::definition[آزمون نسبت: :term[آزمون دقیق دوجمله‌ای]{id=exact-binomial-test} در برابر تقریب $z$]
+برای $n$ آزمایش مستقل برنولی با ادعای $H_0: p = p_0$:
+- **روش دقیق (اولویت اول در نمونهٔ کوچک یا $p_0$ نزدیک به $0$ یا $1$):** شمارش موفقیت‌ها تحت صفر دقیقاً $X \sim \text{Bin}(n, p_0)$ است و $p$ مستقیماً از جمع احتمال‌های دم دوجمله‌ای حساب می‌شود.
+- **تقریب $z$ برای نسبت:** وقتی $n p_0$ و $n(1 - p_0)$ هر دو به‌اندازهٔ کافی بزرگ باشند، از خطای استاندارد **تحت فرض صفر** استفاده می‌کنیم:
+  $$z = \frac{\hat{p} - p_0}{\sqrt{p_0(1 - p_0)/n}}.$$
+  دقت کن در مخرج آزمون، $p_0$ قرار می‌گیرد نه $\hat{p}$ (برخلاف فاصلهٔ اطمینان والد فصل پنجم).
+:::
 
-::::example
-فرض کن نمونه iid نرمال n=16، میانگین ۱۲ و s=4؛ آزمون H0: μ=10 در مقابل μ≠10 با α=0.05.
-
-:::solution
-1. SE=4/4=1؛ t=2 و df=15.
-2. مقدار بحرانی دوطرفه حدود ۲٫۱۳۱ است؛ |t|<2.131 و H0 رد نمی‌شود (p≈0.06395).
-3. CI با همان روش تقریباً [9.869,14.131] است و مرجع ۱۰ را دربر می‌گیرد.
+::::depth
+:::level[شهودی]
+آزمون دوطرفهٔ $t$ و :term[فاصلهٔ اطمینان]{id=confidence-interval} $(1 - \alpha)$ دو روی یک سکه‌اند: فاصلهٔ اطمینان $95\%$ تمام مقادیر قابل‌قبول $\mu_0$ را در بر می‌گیرد که در سطح $\alpha = 0.05$ رد *نمی‌شوند*. هر مقداری بیرون این بازه، توسط آزمون هم‌روش رد می‌شود.
+:::
+:::level[دقیق]
+برآورد هم‌زمان $\sigma$ با $s$ یک منبع تصادفی اضافی در مخرج $t$ ایجاد می‌کند: نسبت نرمال استاندارد به جذرِ کای‌دوی مستقل تقسیم بر $n - 1$، توزیع $t_{n-1}$ با دم‌های سنگین‌تر از $N(0, 1)$ می‌سازد (در نتیجه مقادیر بحرانی بزرگ‌ترند و با رشد $n \to \infty$ به نرمال همگرا می‌شوند). در دوگانگی آزمون و فاصلهٔ اطمینان، روی خودِ نقطهٔ مرزی باید قرارداد باز/بسته بودن بازه و علامت $\le$ در قاعدهٔ رد هماهنگ باشد.
 :::
 ::::
 
+## مثال حل‌شده
+
+::::example[اجرای آزمون $t$ تک‌نمونه‌ای و بررسی دوگانگی با فاصلهٔ اطمینان]
+فرض کن یک نمونهٔ مستقل نرمال با $n = 16$، میانگین $\bar{x} = 12$ و انحراف معیار $s = 4$ داریم. فرضیهٔ $H_0: \mu = 10$ را در برابر $H_1: \mu \ne 10$ در سطح $\alpha = 0.05$ بیازما و نتیجه را با فاصلهٔ اطمینان $95\%$ مقایسه کن.
+
+:::solution
+1. **خطای استاندارد و آمارهٔ $t$:** ابتدا خطای استاندارد را می‌سازیم: $\text{SE} = \dfrac{4}{\sqrt{16}} = 1$. سپس آماره برابر $t = \dfrac{12 - 10}{1} = 2$ با درجهٔ آزادی $df = 16 - 1 = 15$ می‌شود.
+2. **مقایسه با مقدار بحرانی و $p$:** برای توزیع $t_{15}$ در سطح دوطرفهٔ $5\%$، مقدار بحرانی $t_{0.975, 15} \approx 2.131$ است. چون $|t| = 2 < 2.131$، فرض صفر رد نمی‌شود ($p \approx 0.06395 > 0.05$).
+3. **بررسی با فاصلهٔ اطمینان هم‌روش:** فاصلهٔ اطمینان $95\%$ برابر $12 \pm 2.131(1) = [9.869,\; 14.131]$ است. می‌بینی که مقدار مرجع $\mu_0 = 10$ درون این بازه افتاده—دقیقاً همسو با عدم رد $H_0$!
+:::
+::::
+
+دوگانگی دقیق بین قاعدهٔ عدم رد آزمون $t$ دوطرفه و شمول $\mu_0$ در فاصلهٔ اطمینان را گام‌به‌گام ببین:
+
+```derive
+id: "st6-l04-d1"
+steps:
+  - tex: "\\left|\\frac{\\bar{X} - \\mu_0}{s/\\sqrt{n}}\\right| \\le t_{1-\\alpha/2,\\,n-1}"
+    note: "شرط عدم رد H0 در آزمون دوطرفهٔ t با سطح α"
+  - tex: "-t_{1-\\alpha/2,\\,n-1}\\,\\frac{s}{\\sqrt{n}} \\le \\bar{X} - \\mu_0 \\le t_{1-\\alpha/2,\\,n-1}\\,\\frac{s}{\\sqrt{n}}"
+    note: "ضرب طرفین در خطای استاندارد مثبت s/√n"
+  - tex: "\\mu_0 \\in \\hl{\\left[\\bar{X} - t_{1-\\alpha/2,\\,n-1}\\,\\frac{s}{\\sqrt{n}},\\; \\bar{X} + t_{1-\\alpha/2,\\,n-1}\\,\\frac{s}{\\sqrt{n}}\\right]}"
+    note: "بازآرایی بر حسب μ0: عدم رد دقیقاً معادل افتادن μ0 در فاصلهٔ اطمینان (1−α) است"
+```
+
 ## دام رایج
 
-:::pitfall
-رد نشدن تفاوت، هم‌ارزی دو وضعیت را ثابت نمی‌کند. صفر شدن s نیز مجوز تقسیم بر صفر نیست؛ داده و مدل را بررسی کن.
+:::pitfall[هم‌ارزی پنداشتنِ عدم رد تفاوت، و نادیده گرفتن $s = 0$]
+رد نشدن $H_0: \mu = 10$ هرگز ثابت نمی‌کند که میانگین دقیقاً برابر $10$ یا عملاً هم‌ارز آن است؛ ممکن است فاصلهٔ اطمینان خیلی پهن باشد (مثل $[9.87, 14.13]$ که هم $10$ و هم $14$ را در بر می‌گیرد!). همچنین اگر همهٔ داده‌های نمونه یکسان باشند و $s = 0$ شود، مجاز به تقسیم بر صفر نیستی—ابتدا کیفیت ثبت، دقت ابزار و مدل داده را بررسی کن.
 :::
 
 ## سنجش
@@ -840,8 +1169,8 @@ type: "numeric"
 answer: 1
 tol: 0.000001
 tags: ["one-sample-t"]
-prompt: "n=25، x̄=11، μ0=10 و s=5؛ t؟"
-explain: "$1/(5/5)=1$."
+prompt: "در یک نمونه با $n = 25$، میانگین نمونه $\\bar{x} = 11$، مقدار مرجع $\\mu_0 = 10$ و انحراف معیار نمونه $s = 5$، مقدار آمارهٔ $t$ چقدر است؟"
+explain: "ابتدا خطای استاندارد را می‌سازیم: $\\text{SE} = 5/\\sqrt{25} = 1$؛ سپس $t = (11 - 10)/1 = 1$."
 ```
 
 ```quiz
@@ -849,164 +1178,216 @@ id: "st6-l04-q2"
 type: "mcq"
 answer: 0
 tags: ["one-sample-t"]
-prompt: "برای ۵ آزمون مستقل برنولی و p0=0.1، کدام مدل مرجع دقیق است؟"
-choices: ["Bin(5,0.1)","t با ۴ درجه آزادی","نرمال استاندارد دقیق"]
-explain: "شمارش موفقیت دوجمله‌ای است."
+prompt: "برای آزمودن نسبت موفقیت در $5$ آزمایش مستقل برنولی با فرض صفر $p_0 = 0.1$، کدام توزیع مرجع برای شمارش موفقیت‌ها دقیق است؟"
+choices: ["توزیع دوجمله‌ای $\\text{Bin}(5, 0.1)$", "توزیع $t$ با $4$ درجهٔ آزادی", "توزیع نرمال استاندارد دقیق"]
+explain: "در $5$ آزمایش مستقل برنولی با احتمال $0.1$، شمارش موفقیت‌ها دقیقاً $\\text{Bin}(5, 0.1)$ است و در چنین نمونهٔ کوچکی تقریب نرمال نامعتبر خواهد بود."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ آمارهٔ $t$ تک‌نمونه‌ای و درجهٔ آزادی]
 ```quiz
 id: "st6-l04-q3"
 type: "numeric"
 answer: 1.5
 tol: 0.000001
 tags: ["one-sample-t"]
-prompt: "n=9، x̄=21، μ0=18، s=6؛ t؟"
-explain: "$3/(6/3)=1.5$."
+prompt: "در یک نمونهٔ مستقل با $n = 9$، میانگین نمونه $\\bar{x} = 21$، مقدار مرجع $\\mu_0 = 18$ و انحراف معیار نمونه $s = 6$، مقدار آمارهٔ $t$ تک‌نمونه‌ای چند است؟"
+explain: "خطای استاندارد $\\text{SE} = 6/\\sqrt{9} = 2$ و اختلاف میانگین‌ها $21 - 18 = 3$ است؛ پس $t = 3/2 = 1.5$ با $df = 8$."
 ```
 
 :::hint
-ابتدا SE را حساب کن.
+ابتدا خطای استاندارد میانگین یعنی $\text{SE} = \dfrac{s}{\sqrt{n}}$ را برای $s = 6$ و $n = 9$ حساب کن.
 :::
 :::hint
-اختلاف را بر SE تقسیم کن.
+اختلاف میانگین نمونه از مقدار مرجع ($\bar{x} - \mu_0 = 21 - 18$) را بر خطای استاندارد تقسیم کن.
 :::
 :::solution
-1. SE=2.
-2. اختلاف ۳.
-3. t=1.5 و df=8.
+1. خطای استاندارد: $\text{SE} = \dfrac{6}{\sqrt{9}} = \dfrac{6}{3} = 2$.
+2. صورت کسر (فاصله از مقدار مرجع): $\bar{x} - \mu_0 = 21 - 18 = 3$.
+3. آمارهٔ آزمون: $t = \dfrac{3}{2} = 1.5$ با درجهٔ آزادی $df = 9 - 1 = 8$.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **آماره t؟** اختلاف میانگین از مرجع تقسیم بر SE.
-- **df؟** n−1.
-- **مدل دقیق نسبت؟** دوجمله‌ای تحت فرض صفر.
+- وقتی $\sigma$ جامعه ناشناخته است، **آزمون $t$ تک‌نمونه‌ای** با مخرج $s/\sqrt{n}$ و درجهٔ آزادی $n - 1$ جایگزین آزمون $z$ می‌شود.
+- **دوگانگی آزمون و فاصلهٔ اطمینان:** در سطح $\alpha$، آزمون دوطرفهٔ $t$ دقیقاً مقادیری از $\mu_0$ را رد می‌کند که بیرون فاصلهٔ اطمینان $(1 - \alpha)$ هم‌روش قرار بگیرند.
+- برای نسبت‌ها در نمونهٔ کوچک یا نزدیک مرز، **آزمون دقیق دوجمله‌ای** انتخاب امن است؛ در تقریب $z$ نسبت نیز خطای استاندارد با $p_0$ تحت فرض صفر ساخته می‌شود.
 :::
 
 ```cards
-- {"id":"st6-l04-c1","kind":"why","q":"آماره t؟","a":"اختلاف میانگین از مرجع تقسیم بر SE."}
-- {"id":"st6-l04-c2","kind":"apply","q":"df؟","a":"n−1."}
-- {"id":"st6-l04-c3","kind":"apply","q":"مدل دقیق نسبت؟","a":"دوجمله‌ای تحت فرض صفر."}
+- id: "st6-l04-c1"
+  kind: "why"
+  q: "چرا در آزمون $t$ تک‌نمونه‌ای به‌جای توزیع نرمال استاندارد از توزیع $t_{n-1}$ استفاده می‌کنیم؟"
+  a: "چون انحراف معیار ناشناختهٔ $\\sigma$ را با $s$ نمونه برآورد می‌کنیم؛ این عدم‌قطعیت اضافی دم‌های توزیع مرجع را سنگین‌تر می‌کند."
+- id: "st6-l04-c2"
+  kind: "cloze"
+  q: "در تقریب $z$ برای آزمون نسبت تک‌نمونه‌ای تحت $H_0: p = p_0$، خطای استاندارد مخرج برابر {{$\\sqrt{p_0(1-p_0)/n}$}} است."
+- id: "st6-l04-c3"
+  kind: "apply"
+  q: "اگر فاصلهٔ اطمینان $95\\%$ هم‌روش برای میانگین برابر $[9.87,\\; 14.13]$ باشد، نتیجهٔ آزمون دوطرفهٔ $H_0: \\mu = 10$ در سطح $\\alpha = 0.05$ چیست؟"
+  a: "چون $\\mu_0 = 10$ داخل بازه قرار دارد، فرض صفر در سطح $5\\%$ رد نمی‌شود."
 ```
 
 @@@ en
 title: "One-sample tests"
-summary: "Choose mean and proportion tests according to model. Compute t statistic and exact binomial tail."
-objectives: ["Choose mean and proportion tests according to model.","Compute t statistic and exact binomial tail."]
+summary: "Select among one-sample t, z, and exact binomial tests by data model, compute the t statistic, and see its exact duality with confidence intervals."
+objectives:
+  - "Compute the one-sample $t$ statistic and its degrees of freedom, and know when $t$ replaces $z$."
+  - "Explain the exact duality between a two-sided level-$\\alpha$ $t$-test and the companion $(1 - \\alpha)$ confidence interval."
+  - "Distinguish an exact binomial proportion test from a large-sample $z$ approximation using the null standard error."
 @@@
 ## Predict
 
-Sample mean response time is 12 versus reference 10. Without spread and n we cannot decide.
+A sample of sensor response times averages $12\;\text{ms}$ against a benchmark of $10\;\text{ms}$. Without knowing the sample spread ($s$) and sample size ($n$), that $2\;\text{ms}$ gap could be a decisive shift or routine sampling noise.
 
-:::predict
+:::predict[When population $\sigma$ is unknown, which standard error goes into $t$?]
 ```quiz
 id: "st6-l04-p1"
-prompt: "The one-sample t statistic uses s/√n as standard error."
-explain: "Use s when σ is unknown."
+prompt: "The one-sample $t$ statistic uses $s/\\sqrt{n}$ as its estimated standard error of the mean."
+explain: "When the true population standard deviation $\\sigma$ is unknown, we estimate it with the sample standard deviation $s$, yielding standard error $s/\\sqrt{n}$."
 ```
 
 :::reveal
-Use s when σ is unknown.
+In real studies, the true population spread $\sigma$ is almost never known. Plugging in the sample standard deviation $s$ creates the estimated standard error $s/\sqrt{n}$, and that extra estimation uncertainty thickens the tails of the reference distribution from standard normal to :term[Student's $t$]{id=student-t}.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-With SE=1 and μ0=10, x is the sample mean difference and y is t; for df=15 the two-sided 5% critical values are about ±2.131.
+:::intuition[The $t$ statistic as a signal-to-noise ratio]
+The statistic $t = \dfrac{\bar{x} - \mu_0}{s/\sqrt{n}}$ divides the observed gap ($\Delta = \bar{x} - \mu_0$) by the :term[standard error]{id=standard-error}. Below, the horizontal axis tracks $\Delta$ and the vertical axis shows $t$, with horizontal cutoffs at $\pm 2.131$ marking the two-sided $5\%$ critical boundaries for $df = 15$. At $s = 4$ and $n = 16$, $\text{SE} = 1$, leaving $\Delta = 2$ just beneath $2.131$—now adjust $s$ or $n$ to see how tightening spread or adding observations steepens the slope.
 :::
 
 :::stage
 ```widget plot
 id: "st6-l04-s1"
-caption: "With SE=1 and μ0=10, x is the sample mean difference and y is t; for df=15 the two-sided 5% critical values are about ±2.131."
-alt: "With SE=1 and μ0=10, x is the sample mean difference and y is t; for df=15 the two-sided 5% critical values are about ±2.131."
+fns:
+  - { label: "t statistic vs Δ" }
+  - { label: "+t_crit (df=15)" }
+  - { label: "-t_crit (df=15)" }
+caption: "Adjust sample spread $s$ and size $n$ to see how the line $t = \\Delta / (s/\\sqrt{n})$ steepens and pushes the point $\\Delta = 2$ past the $+2.131$ critical cutoff."
+alt: "Linear plot of t versus mean difference from -4 to 4 with horizontal critical lines at +2.131 and -2.131 and a dynamic point at Δ=2 controlled by sliders s and n."
 ```
-
 :::
+
+### Interactive one-sample $t$ calculator
+
+With sample mean $\bar{x} =$ :num[12]{#xbar min=6 max=18 step=0.5}, null benchmark $\mu_0 =$ :num[10]{#mu0 min=6 max=18 step=0.5}, sample SD $s =$ :num[4]{#sd min=1 max=10 step=0.5}, and sample size $n =$ :num[16]{#ns min=4 max=64 step=1}, the standard error is $\text{SE} =$ :out{e="sd/sqrt(ns)" digits=3}, the test statistic is $t =$ :out{e="(xbar-mu0)/(sd/sqrt(ns))" digits=3}, and the :term[degrees of freedom]{id=degrees-of-freedom} equal $df =$ :out{e="ns-1" digits=0}.
 
 ## Definition and method
 
-:::definition
-For iid normal data with known σ, $z=(\bar X-\mu_0)/(\sigma/\sqrt n)$ is standard normal under equality null. With unknown σ and $s>0$:
-
-$$t=\frac{\bar X-\mu_0}{s/\sqrt n},\qquad df=n-1.$$
-
-The t law is exact under normality; approximation for nonnormal populations requires checking conditions. Symmetric two-sided $p=2P(T_{df}\ge |t_{obs}|)$. The matching two-sided 1−α interval excludes μ0 when the companion test rejects it (at equality boundaries the rejection rule and endpoint convention matter). For independent Bernoulli trials, the null count is Bin(n,p0); exact binomial tails are particularly useful in small samples. A proportion z approximation uses null standard error $\sqrt{p_0(1-p_0)/n}$, not necessarily the estimated SE from Chapter 5; use an exact test near boundaries.
+:::definition[:term[One-sample $t$ test]{id=one-sample-t} and :term[one-sample $z$ test]{id=one-sample-z}]
+- **Mean $z$-test (known $\sigma$):** for an iid normal sample, $z = \dfrac{\bar{X} - \mu_0}{\sigma / \sqrt{n}}$ follows $N(0, 1)$ exactly under $H_0: \mu = \mu_0$.
+- **Mean $t$-test (unknown $\sigma$ and $s > 0$):**
+  $$t = \frac{\bar{X} - \mu_0}{s / \sqrt{n}}, \qquad df = n - 1.$$
+  The $t_{n-1}$ distribution is exact for normal populations; for nonnormal populations, inspect skewness, outliers, and sample size. For a symmetric two-sided test, $p = 2\,P(T_{df} \ge |t_{\text{obs}}|)$.
 :::
 
-## Worked example
+:::definition[Proportion tests: :term[exact binomial test]{id=exact-binomial-test} versus $z$ approximation]
+For $n$ independent Bernoulli trials testing $H_0: p = p_0$:
+- **Exact binomial test (preferred in small samples or near $0$ and $1$):** under $H_0$, the success count obeys $X \sim \text{Bin}(n, p_0)$, and exact tail probabilities are summed directly.
+- **Large-sample $z$ approximation:** when both $n p_0$ and $n(1 - p_0)$ are sufficiently large, standardize with the **null** standard error:
+  $$z = \frac{\hat{p} - p_0}{\sqrt{p_0(1 - p_0)/n}}.$$
+  Notice $p_0$—not $\hat{p}$—sits in the denominator, unlike the Wald confidence interval from Chapter 5.
+:::
 
-::::example
-Assume iid normal sample n=16, mean 12 and s=4; H0: μ=10 versus μ≠10 at α=0.05.
-
-:::solution
-1. SE=4/4=1; t=2 and df=15.
-2. Two-sided critical value about 2.131; |t|<2.131 so do not reject (p≈0.06395).
-3. Matching CI is approximately [9.869,14.131], containing reference 10.
+::::depth
+:::level[Intuitive]
+A two-sided $t$-test and its companion $(1 - \alpha)$ :term[confidence interval]{id=confidence-interval} answer the same question from two angles: the $95\%$ interval collects every benchmark $\mu_0$ that would *not* be rejected at $\alpha = 0.05$, while any value outside the interval is rejected.
+:::
+:::level[Rigorous]
+Estimating $\sigma$ with $s$ injects a random denominator into the standardized mean: dividing a standard normal variable by $\sqrt{\chi^2_{n-1}/(n-1)}$ yields $t_{n-1}$, whose heavier tails produce larger critical values that converge to $N(0, 1)$ as $n \to \infty$. On the exact boundary of the interval-test duality, endpoint conventions (closed vs open interval and $\le$ vs $<$ rejection) must match.
 :::
 ::::
 
+## Worked example
+
+::::example[Running a one-sample $t$-test and checking CI duality]
+Assume an iid normal sample of size $n = 16$ with $\bar{x} = 12$ and $s = 4$. Test $H_0: \mu = 10$ versus $H_1: \mu \ne 10$ at $\alpha = 0.05$ and verify the result against the matching $95\%$ confidence interval.
+
+:::solution
+1. **Standard error and $t$ statistic:** First compute $\text{SE} = \dfrac{4}{\sqrt{16}} = 1$. Then $t = \dfrac{12 - 10}{1} = 2$ with $df = 16 - 1 = 15$.
+2. **Critical value and decision:** For $t_{15}$ at two-sided $\alpha = 0.05$, the critical threshold is $t_{0.975, 15} \approx 2.131$. Because $|t| = 2 < 2.131$, we fail to reject $H_0$ ($p \approx 0.06395 > 0.05$).
+3. **Companion confidence interval:** The $95\%$ interval is $12 \pm 2.131(1) = [9.869,\; 14.131]$. Because the benchmark $\mu_0 = 10$ lies inside this interval, the interval and test agree completely.
+:::
+::::
+
+Follow the three-line derivation connecting two-sided $t$-test nonrejection to confidence interval coverage:
+
+```derive
+id: "st6-l04-d1"
+steps:
+  - tex: "\\left|\\frac{\\bar{X} - \\mu_0}{s/\\sqrt{n}}\\right| \\le t_{1-\\alpha/2,\\,n-1}"
+    note: "Nonrejection condition for the two-sided level-α t-test"
+  - tex: "-t_{1-\\alpha/2,\\,n-1}\\,\\frac{s}{\\sqrt{n}} \\le \\bar{X} - \\mu_0 \\le t_{1-\\alpha/2,\\,n-1}\\,\\frac{s}{\\sqrt{n}}"
+    note: "Multiply through by the positive standard error s/√n"
+  - tex: "\\mu_0 \\in \\hl{\\left[\\bar{X} - t_{1-\\alpha/2,\\,n-1}\\,\\frac{s}{\\sqrt{n}},\\; \\bar{X} + t_{1-\\alpha/2,\\,n-1}\\,\\frac{s}{\\sqrt{n}}\\right]}"
+    note: "Rearrange for μ0: nonrejection holds if and only if μ0 falls inside the (1−α) CI"
+```
+
 ## Pitfall
 
-:::pitfall
-Failure to reject a difference does not establish equivalence. Zero s is not permission to divide by zero; inspect data and model.
+:::pitfall[Mistaking nonrejection for equivalence, and dividing by $s = 0$]
+Failing to reject $H_0: \mu = 10$ never proves the mean equals $10$ or sits practically close to it—the wide interval $[9.87, 14.13]$ is compatible with both $10$ and $14$! Also, if every observation is identical so $s = 0$, do not divide by zero; check instrument resolution, data entry, and whether the model fits at all.
 :::
 
 ## Check
 
 ```quiz
 id: "st6-l04-q1"
-prompt: "n=25, x̄=11, μ0=10, s=5; t?"
-explain: "$1/(5/5)=1$."
+prompt: "Given a sample of size $n = 25$ with $\\bar{x} = 11$, null value $\\mu_0 = 10$, and $s = 5$, what is the one-sample $t$ statistic?"
+explain: "First find $\\text{SE} = 5/\\sqrt{25} = 1$, then divide the gap: $t = (11 - 10)/1 = 1$."
 ```
 
 ```quiz
 id: "st6-l04-q2"
-prompt: "For five independent Bernoulli trials and p0=0.1, exact null model?"
-choices: ["Bin(5,0.1)","t with 4 df","Exact standard normal"]
-explain: "The count is binomial."
+prompt: "For testing a proportion across $5$ independent Bernoulli trials with $p_0 = 0.1$, which exact null reference model governs the success count?"
+choices: ["Binomial $\\text{Bin}(5, 0.1)$", "Student $t$ with $4$ degrees of freedom", "Exact standard normal"]
+explain: "The exact count of successes in $5$ independent Bernoulli trials with probability $0.1$ follows $\\text{Bin}(5, 0.1)$; a normal approximation fails at this small sample size."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Computing a one-sample $t$ statistic and degrees of freedom]
 ```quiz
 id: "st6-l04-q3"
-prompt: "n=9, x̄=21, μ0=18, s=6; t?"
-explain: "$3/(6/3)=1.5$."
+prompt: "For an independent sample with $n = 9$, sample mean $\\bar{x} = 21$, null reference $\\mu_0 = 18$, and sample SD $s = 6$, what is the $t$ statistic?"
+explain: "Here $\\text{SE} = 6/\\sqrt{9} = 2$ and $\\bar{x} - \\mu_0 = 3$, giving $t = 3/2 = 1.5$ on $df = 8$."
 ```
 
 :::hint
-Compute SE first.
+Start by computing the standard error $\text{SE} = \dfrac{s}{\sqrt{n}}$ for $s = 6$ and $n = 9$.
 :::
 :::hint
-Divide difference by SE.
+Divide the observed difference $\bar{x} - \mu_0 = 21 - 18$ by the standard error you just found.
 :::
 :::solution
-1. SE=2.
-2. Difference 3.
-3. t=1.5 and df=8.
+1. Standard error: $\text{SE} = \dfrac{6}{\sqrt{9}} = \dfrac{6}{3} = 2$.
+2. Numerator gap: $\bar{x} - \mu_0 = 21 - 18 = 3$.
+3. Test statistic: $t = \dfrac{3}{2} = 1.5$ with $df = 9 - 1 = 8$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **t statistic?** Mean-reference difference divided by SE.
-- **df?** n−1.
-- **Exact proportion model?** Binomial under the null.
+- When population $\sigma$ is unknown, the **one-sample $t$-test** standardizes $\bar{X} - \mu_0$ by $s/\sqrt{n}$ against the $t_{n-1}$ distribution.
+- **Test–interval duality:** at level $\alpha$, a two-sided $t$-test rejects exactly those null values $\mu_0$ that fall outside the matching $(1 - \alpha)$ confidence interval.
+- For proportions in small samples or near $0$ or $1$, prefer the **exact binomial test**; any $z$ approximation must use the null standard error based on $p_0$.
 :::
 
 ```cards
-- {"id":"st6-l04-c1","q":"t statistic?","a":"Mean-reference difference divided by SE."}
-- {"id":"st6-l04-c2","q":"df?","a":"n−1."}
-- {"id":"st6-l04-c3","q":"Exact proportion model?","a":"Binomial under the null."}
+- id: "st6-l04-c1"
+  q: "Why does the one-sample $t$-test use the $t_{n-1}$ reference distribution instead of $N(0, 1)$?"
+  a: "Because replacing unknown $\\sigma$ with sample $s$ adds estimation variability, producing heavier tails than the standard normal."
+- id: "st6-l04-c2"
+  q: "In a large-sample one-proportion $z$-test of $H_0: p = p_0$, the null standard error in the denominator is {{$\\sqrt{p_0(1-p_0)/n}$}}."
+- id: "st6-l04-c3"
+  q: "If a matching $95\\%$ confidence interval for $\\mu$ is $[9.87,\\; 14.13]$, what does the two-sided $t$-test of $H_0: \\mu = 10$ conclude at $\\alpha = 0.05$?"
+  a: "Because $10$ falls inside the interval, the test fails to reject $H_0$ at the $5\\%$ level."
 ```
 
 @@@ lesson
@@ -1018,75 +1399,125 @@ concepts: ["paired-t","welch-t","welch-degrees-of-freedom"]
 requires: ["one-sample-tests"]
 @@@
 @@@ fa
-title: "آزمون زوجی و مستقل"
-summary: "از طراحی مطالعه، زوجی یا مستقل بودن را تشخیص بده. آماره زوجی و Welch را محاسبه کن."
-objectives: ["از طراحی مطالعه، زوجی یا مستقل بودن را تشخیص بده.","آماره زوجی و Welch را محاسبه کن."]
+title: "آزمون زوجی و آزمون دونمونه‌ای مستقل"
+summary: "بر اساس طراحی مطالعه بین طرح زوجی و دو گروه مستقل تمایز بگذار، آمارهٔ t زوجی و آزمون ولچ را محاسبه کن و درجهٔ آزادی کسری ولچ را بفهم."
+objectives:
+  - "از ساختار طراحی آزمایش تشخیص دهی آیا داده‌ها زوجی‌اند یا از دو گروه مستقل آمده‌اند."
+  - "آمارهٔ آزمون t زوجی و آمارهٔ آزمون t ولچ را همراه با درجهٔ آزادی ولچ–ساترویت محاسبه کنی."
+  - "توضیح دهی چرا آزمون ولچ پیش‌فرض امن‌تری نسبت به t تجمیعی است و چرا تکرارهای یک فرد مستقل شمرده نمی‌شوند."
 @@@
 ## پیش‌بینی
 
-دو مدل روی همان پنج حسگر آزمایش می‌شوند. آیا ده مشاهده را می‌توان مستقل فرض کرد؟
+دو الگوریتم پردازش سیگنال را روی **همان $5$ حسگر** امتحان می‌کنیم و در مجموع $10$ عدد ثبت می‌شود. آیا می‌توان این $10$ مشاهده را به‌عنوان دو گروه $5$-تاییِ مستقل تحلیل کرد؟
 
-:::predict
+:::predict[شرط نرمال بودن در آزمون $t$ زوجی روی کدام متغیر است؟]
 ```quiz
 id: "st6-l05-p1"
 type: "tf"
 answer: true
 tags: ["paired-t"]
-prompt: "در آزمون t زوجی، نرمال بودن اختلاف‌ها مهم است، نه الزاماً نرمال بودن هر ستون به تنهایی."
-explain: "آزمون روی یک نمونه اختلاف انجام می‌شود."
+prompt: "در آزمون $t$ زوجی، توزیع «اختلاف‌های زوجی» اهمیت دارد، نه الزاماً نرمال بودن هر یک از دو ستون اندازه به‌تنهایی."
+explain: "آزمون زوجی پس از محاسبهٔ $D_i = A_i - B_i$ برای هر واحد مستقل، به یک آزمون $t$ تک‌نمونه‌ای روی همین یک ستون اختلاف تبدیل می‌شود."
 ```
 
 :::reveal
-آزمون روی یک نمونه اختلاف انجام می‌شود.
+وقتی هر دو وضعیت روی یک واحد مشترک (مثل یک فرد یا یک حسگر) اندازه گرفته می‌شوند، ویژگی‌های پایهٔ آن واحد در هر دو اندازه حضور دارد و با تفریق کردنِ $D_i = A_i - B_i$ حذف می‌شود. از آن لحظه به بعد، کل تحلیل فقط با همین نمونهٔ اختلاف‌ها کار دارد.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-پنج اختلاف ساختگی زوجی A−B بر حسب واحد. هر میله یک واحد مستقل است؛ میانگین اختلاف‌ها ۳ است.
+:::intuition[حذف نوسان پایه در طرح زوجی، و اثر نابرابری واریانس در طرح مستقل]
+در نمودار میله‌ای زیر، پنج اختلاف زوجی ساختگی $D_i = A_i - B_i$ برای پنج واحد مستقل نشان داده شده است. هر میله نمایندهٔ یک واحد مستقل است؛ میانگین این اختلاف‌ها برابر $3$ و جهت همهٔ آن‌ها مثبت است.
 :::
 
 ```chart
 id: "st6-l05-s1"
 kind: "bar"
 x: ["1","2","3","4","5"]
-series: [{"name":"اختلاف","values":[1,2,3,4,5]}]
-caption: "پنج اختلاف ساختگی زوجی A−B بر حسب واحد. هر میله یک واحد مستقل است؛ میانگین اختلاف‌ها ۳ است."
-alt: "پنج اختلاف ساختگی زوجی A−B بر حسب واحد. هر میله یک واحد مستقل است؛ میانگین اختلاف‌ها ۳ است."
+series: [{"name":"اختلاف زوجی (A−B)","values":[1,2,3,4,5]}]
+caption: "پنج اختلاف زوجی ساختگی $D_i = A_i - B_i$ برای پنج واحد مستقل با میانگین $\\bar{D} = 3$؛ آزمون زوجی همین پنج میله را به‌عنوان یک نمونهٔ واحد می‌بیند."
+alt: "نمودار میله‌ای پنج‌ستونه با برچسب‌های ۱ تا ۵ و ارتفاع‌های ۱، ۲، ۳، ۴ و ۵ که اختلاف‌های مثبت هر واحد مستقل را نمایش می‌دهد."
 ```
+
+اما وقتی دو گروه کاملاً **مستقل** داریم و پراکندگی آن‌ها برابر نیست، :term[درجهٔ آزادی ولچ]{id=welch-degrees-of-freedom} ($\nu$) به نسبت واریانس دو گروه ($x = s_1^2 / s_2^2$) وابسته است. در نمودار تعاملی زیر، خط افقیِ بالا درجهٔ آزادی تجمیعی ($n_1 + n_2 - 2$) را نشان می‌دهد و منحنیِ پایین‌تر نشان می‌دهد هرچه نسبت واریانس‌ها از $1$ دورتر شود یا گروه کم‌جمعیت‌تر پراکندگی بیشتری داشته باشد، $\nu$ چقدر کاهش می‌یابد (و حتی کسری می‌شود).
+
+:::stage
+```widget plot
+id: "st6-l05-s2"
+fns:
+  - { f: "(x/n1 + 1/n2)^2 / ((x/n1)^2/(n1-1) + (1/n2)^2/(n2-1))", label: "درجهٔ آزادی ولچ (ν)" }
+  - { f: "n1 + n2 - 2", label: "درجهٔ آزادی تجمیعی" }
+params: { n1: [4, 20, 2, 8], n2: [4, 20, 2, 12] }
+x: [0.1, 8]
+y: [0, 30]
+points: [[4, "(4/n1 + 1/n2)^2 / ((4/n1)^2/(n1-1) + (1/n2)^2/(n2-1))", "r=4"]]
+caption: "نسبت واریانس $x = s_1^2 / s_2^2$ را روی محور افقی ببین و $n_1$ و $n_2$ را عوض کن؛ در $n_1 = 8$، $n_2 = 12$ و $r = 4$ (یعنی $s_1 = 4, s_2 = 2$) درجهٔ آزادی ولچ به حدود $9.36$ سقوط می‌کند."
+alt: "منحنی درجه آزادی ولچ بر حسب نسبت واریانس از 0.1 تا 8 در مقایسه با خط افقی درجه آزادی تجمیعی n1+n2-2، همراه با نقطهٔ مشخص‌شده در r=4 و اسلایدرهای n1 و n2."
+```
+:::
 
 ## تعریف و روش
 
-:::definition
-در طرح زوجی، برای هر واحد مستقل $D_i=A_i-B_i$ را بساز و آزمون تک‌نمونه‌ای روی اختلاف‌ها اجرا کن: $t=\bar D/(s_D/\sqrt n)$ برای صفر میانگین اختلاف. علامت را پیشاپیش تعریف کن. زوج‌ها باید بین واحدها مستقل باشند؛ در تکرارهای متعدد یک فرد، مدل ساده کافی نیست. برای دو گروه مستقل با واریانس‌های الزاماً نابرابر، Welch را به کار ببر:
-
-$$t=\frac{\bar X_1-\bar X_2-\Delta_0}{\sqrt{v_1+v_2}},\quad v_i=s_i^2/n_i,$$
-$$\nu=\frac{(v_1+v_2)^2}{v_1^2/(n_1-1)+v_2^2/(n_2-1)}.$$
-
-درجه آزادی ممکن است کسری باشد؛ توزیع t ولچ تقریب است. روش pooled نیاز به فرض واریانس مشترک دارد؛ بر اساس آزمون مقدماتی واریانس به شکل مکانیکی بین آن‌ها انتخاب نکن. استقلال گروه‌ها و واحدهای درون گروه، مدل توزیع یا شرایط تقریب و نحوه انتخاب نمونه را بررسی کن.
+:::definition[:term[آزمون $t$ زوجی]{id=paired-t}]
+وقتی هر دو وضعیت $A$ و $B$ روی هر واحد مستقل اندازه گرفته می‌شوند، برای هر واحد اختلاف $D_i = A_i - B_i$ را بساز (جهت تفریق را پیشاپیش ثابت کن) و آزمون $t$ تک‌نمونه‌ای را روی نمونهٔ اختلاف‌ها اجرا کن:
+$$t = \frac{\bar{D} - \Delta_0}{s_D / \sqrt{n}}, \qquad df = n - 1,$$
+که معمولاً $\Delta_0 = 0$ است. استقلال باید میان **زوج‌ها** برقرار باشد؛ اگر یک فرد ده‌ها تکرار داشته باشد، مدل $t$ زوجی ساده کافی نیست.
 :::
+
+:::definition[:term[آزمون $t$ ولچ]{id=welch-t} برای دو گروه مستقل]
+برای مقایسهٔ میانگین دو گروه مستقل بدون فرض برابری واریانس‌ها، واریانس برآوردی هر میانگین را $v_1 = s_1^2 / n_1$ و $v_2 = s_2^2 / n_2$ تعریف کن:
+$$t = \frac{\bar{X}_1 - \bar{X}_2 - \Delta_0}{\sqrt{v_1 + v_2}}, \qquad \nu = \frac{(v_1 + v_2)^2}{\dfrac{v_1^2}{n_1 - 1} + \dfrac{v_2^2}{n_2 - 1}}.$$
+
+مقدار $\nu$ (:term[درجهٔ آزادی ولچ]{id=welch-degrees-of-freedom}) معمولاً **عدد کسری** میان $\min(n_1 - 1, n_2 - 1)$ و $n_1 + n_2 - 2$ است و توزیع مرجع $t_\nu$ یک تقریب بسیار دقیق به شمار می‌رود. نسخهٔ تجمیعی (:en[pooled]) نیازمند فرض برابری واریانس‌های دو جامعه است؛ انتخاب مکانیکی میان ولچ و تجمیعی بر پایهٔ یک آزمون مقدماتی واریانس، نرخ واقعی خطای نوع اول را به‌هم می‌زند.
+:::
+
+::::depth
+:::level[شهودی]
+اگر دو اندازه روی یک فرد همبستگی مثبت داشته باشند (افراد سریع در حالت $A$ در حالت $B$ هم سریع باشند)، تفریق کردن $A_i - B_i$ تفاوت‌های فردی را خنثی می‌کند و خطای استاندارد به‌شدت کوچک می‌شود. برعکس، تحلیل کردن داده‌های زوجی به‌صورت دو گروه مستقل این همبستگی را نادیده می‌گیرد و هم مدل را غلط می‌کند و هم توان آزمون را از دست می‌دهد.
+:::
+:::level[دقیق]
+چون $\operatorname{Var}(A - B) = \sigma_A^2 + \sigma_B^2 - 2\operatorname{Cov}(A, B)$، هرچه کوواریانس درون‌زوجی مثبت‌تر باشد، واریانس اختلاف‌ها کمتر از جمع واریانس‌های مستقل است. در دو گروه مستقل، خطای استاندارد اختلاف دقیقاً $\sqrt{\sigma_1^2/n_1 + \sigma_2^2/n_2}$ است و وقتی واریانس‌ها و اندازه‌های نمونه نابرابر باشند، آزمون تجمیعی می‌تواند به شکل جدی ضد‌محافظه‌کار شود (خطای نوع اول بسیار بیشتر از $\alpha$)؛ بنابراین استفادهٔ پیش‌فرض از آزمون ولچ توصیهٔ استاندارد آماری است.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-الف) اختلاف‌های زوجی ۱،۲،۳،۴،۵. ب) دو گروه مستقل n1=n2=10 با میانگین‌های ۱۲ و ۱۰ و واریانس نمونه هر دو ۴.
+::::example[مقایسهٔ محاسبات در طرح زوجی و طرح دو گروه مستقل]
+دو سناریوی جداگانه را بررسی کن:
+- **الف) طرح زوجی:** پنج اختلاف زوجی $1, 2, 3, 4, 5$ روی $5$ واحد مستقل ($H_0: \mu_D = 0$).
+- **ب) طرح دو گروه مستقل:** دو گروه مستقل با $n_1 = n_2 = 10$، میانگین‌های $\bar{x}_1 = 12$ و $\bar{x}_2 = 10$، و واریانس نمونهٔ هر دو برابر $s_1^2 = s_2^2 = 4$ ($H_0: \mu_1 - \mu_2 = 0$).
 
 :::solution
-1. الف) میانگین اختلاف ۳، واریانس نمونه ۲٫۵، SE=√(2.5/5)=√0.5، t≈4.24264 و df=4.
-2. ب) v1=v2=0.4؛ SE=√0.8؛ t≈2.23607.
-3. در مثال ب درجه آزادی ولچ ۱۸ است؛ در حالت عمومی ممکن است کسری باشد. این دو طراحی سؤال و خطای استاندارد متفاوت دارند.
+1. **حالت الف (زوجی):** میانگین اختلاف‌ها $\bar{D} = 3$ و واریانس نمونهٔ آن‌ها $s_D^2 = \dfrac{4+1+0+1+4}{4} = 2.5$ است. بنابراین :term[خطای استاندارد]{id=standard-error} برابر $\text{SE} = \sqrt{2.5/5} = \sqrt{0.5} \approx 0.70711$، آمارهٔ آزمون $t = \dfrac{3}{\sqrt{0.5}} \approx 4.24264$ و $df = 5 - 1 = 4$ می‌شود.
+2. **حالت ب (ولچ مستقل):** داریم $v_1 = 4/10 = 0.4$ و $v_2 = 4/10 = 0.4$. خطای استاندارد اختلاف برابر $\text{SE} = \sqrt{0.4 + 0.4} = \sqrt{0.8} \approx 0.89443$ و آمارهٔ ولچ برابر $t = \dfrac{12 - 10}{\sqrt{0.8}} \approx 2.23607$ است.
+3. **درجهٔ آزادی ولچ در حالت ب:** چون $v_1 = v_2$ و $n_1 = n_2 = 10$ است، فرمول ولچ عدد صحیح $\nu = \dfrac{(0.8)^2}{0.16/9 + 0.16/9} = 18$ را می‌دهد؛ اما در حالت کلی با اندازه یا پراکندگی متفاوت، $\nu$ کسری خواهد بود.
 :::
 ::::
 
 ### وقتی اندازهٔ نمونه و پراکندگی دو گروه متفاوت است
 
-فرض کن گروه اول $n_1=8$، $\bar x_1=13$ و $s_1=4$ و گروه دوم $n_2=12$، $\bar x_2=10$ و $s_2=2$ دارد. برای آزمون اختلاف میانگین صفر، $v_1=2$ و $v_2=1/3$ است. پس $SE=\sqrt{7/3}$، $t\approx1.964$ و درجهٔ آزادی ولچ تقریباً $9.362$ است. برای فاصلهٔ اطمینان ۹۵٪، صدک $t_{0.975}$ را با همین درجهٔ آزادی بگیر. فاصلهٔ تقریبی $[-0.435,6.435]$ است و اختلاف صفر را هم در بر می‌گیرد. علامت مثبت برآورد نشان می‌دهد میانگین نمونهٔ اول بالاتر است. فاصله نشان می‌دهد دربارهٔ اندازهٔ اختلاف جامعه چه میزان عدم قطعیت داریم.
+فرض کن گروه اول $n_1 = 8$، $\bar{x}_1 = 13$ و $s_1 = 4$ و گروه دوم $n_2 = 12$، $\bar{x}_2 = 10$ و $s_2 = 2$ دارد. محاسبهٔ گام‌به‌گام آمارهٔ ولچ و درجهٔ آزادی کسری آن را در اشتقاق زیر دنبال کن:
+
+```derive
+id: "st6-l05-d1"
+steps:
+  - tex: "v_1 = \\frac{s_1^2}{n_1} = \\frac{16}{8} = 2,\\qquad v_2 = \\frac{s_2^2}{n_2} = \\frac{4}{12} = \\frac{1}{3}"
+    note: "محاسبهٔ واریانس برآوردی میانگین هر گروه به تفکیک"
+  - tex: "\\text{SE} = \\sqrt{v_1 + v_2} = \\sqrt{2 + \\frac{1}{3}} = \\sqrt{\\frac{7}{3}} \\approx 1.5275"
+    note: "خطای استاندارد اختلاف میانگین دو گروه مستقل"
+  - tex: "t = \\frac{13 - 10}{\\sqrt{7/3}} \\approx \\hl{1.9640}"
+    note: "آمارهٔ آزمون t ولچ برای H0: μ1 − μ2 = 0"
+  - tex: "\\nu = \\frac{(7/3)^2}{2^2/7 + (1/3)^2/11} = \\frac{49/9}{4/7 + 1/99} \\approx \\hl{9.362}"
+    note: "درجهٔ آزادی کسری ولچ–ساترویت (کمتر از درجهٔ آزادی تجمیعی 18)"
+```
+
+برای ساخت :term[فاصلهٔ اطمینان]{id=confidence-interval} $95\%$، صدک $t_{0.975}$ را با همین $\nu \approx 9.362$ می‌گیریم که بازهٔ تقریبی $[-0.435,\; 6.435]$ را می‌دهد. این بازه عدد صفر را در بر می‌گیرد و گسترهٔ عدم‌قطعیت ما را دربارهٔ اختلاف واقعی دو جامعه شفاف نشان می‌دهد.
 
 ## دام رایج
 
-:::pitfall
-زوجی بودن از طرح آزمایش مشخص می‌شود، نه از اندازه برابر دو گروه. در EEG، صدها epoch از یک شرکت‌کننده را صدها فرد مستقل حساب نکن.
+:::pitfall[یکسان دانستن «هم‌اندازه بودن» با «زوجی بودن»، و دام :term[شبه‌تکرار]{id=pseudoreplication}]
+برابر بودن تعداد اعضای دو گروه ($n_1 = n_2$) هرگز به معنای زوجی بودن آن‌ها نیست؛ زوجی بودن فقط از **طراحی آزمایش** (پیوند یک‌به‌یک هر :term[واحد مشاهده]{id=observation-unit} در دو شرط) می‌آید. همچنین در پژوهش‌های :en[EEG]، صدها :en[epoch] ثبت‌شده از یک شرکت‌کننده را هرگز نباید صدها فرد مستقل حساب کرد؛ واحد مستقلِ تحلیل، خودِ شرکت‌کننده است.
 :::
 
 ## سنجش
@@ -1096,9 +1527,9 @@ id: "st6-l05-q1"
 type: "mcq"
 answer: 1
 tags: ["paired-t"]
-prompt: "قبل و بعد از آموزش در همان افراد؛ آزمون پایه؟"
-choices: ["t مستقل","t زوجی روی اختلاف‌ها","آزمون نسبت"]
-explain: "هر فرد یک زوج می‌سازد."
+prompt: "پژوهشگری نمرهٔ همان شرکت‌کنندگان را یک بار پیش از دورهٔ آموزشی و یک بار پس از آن ثبت کرده است. آزمون پایهٔ مناسب کدام است؟"
+choices: ["آزمون $t$ دو گروه مستقل", "آزمون $t$ زوجی روی اختلاف‌های هر فرد", "آزمون نسبت تک‌نمونه‌ای"]
+explain: "چون دو اندازه به یک شرکت‌کننده تعلق دارند و به هم وابسته‌اند، هر فرد یک زوج می‌سازد و باید آزمون $t$ زوجی روی اختلاف‌ها اجرا شود."
 ```
 
 ```quiz
@@ -1107,167 +1538,226 @@ type: "numeric"
 answer: 11
 tol: 0.000001
 tags: ["paired-t"]
-prompt: "در ۱۲ زوج مستقل، df آزمون t زوجی؟"
-explain: "$n-1=11$."
+prompt: "در یک آزمایش زوجی با $12$ زوج مستقل، درجهٔ آزادی ($df$) آزمون $t$ زوجی برابر چند است؟"
+explain: "آزمون $t$ زوجی روی $n = 12$ اختلاف انجام می‌شود، پس درجهٔ آزادی برابر $n - 1 = 12 - 1 = 11$ است."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ واریانس برآوردی اختلاف دو میانگین مستقل]
 ```quiz
 id: "st6-l05-q3"
 type: "numeric"
 answer: 2
 tol: 0.000001
 tags: ["paired-t"]
-prompt: "دو گروه مستقل با n1=n2=16، s1=s2=4، اختلاف میانگین ۲؛ واریانس برآوردی اختلاف میانگین؟"
-explain: "$16/16+16/16=2$."
+prompt: "دو گروه مستقل با $n_1 = n_2 = 16$، انحراف معیار $s_1 = s_2 = 4$ و اختلاف میانگین $2$ داریم. واریانس برآوردی اختلاف دو میانگین ($v_1 + v_2$) چقدر است؟"
+explain: "واریانس برآوردی هر میانگین برابر $s_i^2 / n_i = 16 / 16 = 1$ است؛ چون گروه‌ها مستقل‌اند، واریانس اختلاف آن‌ها برابر مجموع $1 + 1 = 2$ می‌شود."
 ```
 
 :::hint
-واریانس هر میانگین را جدا حساب کن.
+ابتدا واریانس برآوردی میانگین هر گروه را جداگانه با $v_i = s_i^2 / n_i$ حساب کن.
 :::
 :::hint
-برای گروه‌های مستقل جمع کن.
+چون دو گروه مستقل‌اند، واریانس اختلاف میانگین‌ها برابر **جمع** $v_1 + v_2$ است (نه تفاضل آن‌ها!).
 :::
 :::solution
-1. v1=1 و v2=1.
-2. جمع برابر ۲.
-3. SE برابر √2 است.
+1. برای هر گروه داریم $v_1 = \dfrac{4^2}{16} = 1$ و $v_2 = \dfrac{4^2}{16} = 1$.
+2. به دلیل استقلال دو گروه، واریانس برآوردی $\bar{X}_1 - \bar{X}_2$ برابر $v_1 + v_2 = 1 + 1 = 2$ است.
+3. از همین‌جا خطای استاندارد اختلاف برابر $\text{SE} = \sqrt{2}$ و آمارهٔ ولچ برابر $t = 2 / \sqrt{2} = \sqrt{2} \approx 1.414$ به‌دست می‌آید.
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **زوجی؟** آزمون روی اختلاف‌های واحدها.
-- **Welch؟** مقایسه میانگین مستقل بدون فرض واریانس برابر.
-- **df ولچ همیشه صحیح؟** خیر.
+- انتخاب بین **آزمون $t$ زوجی** و **آزمون دونمونه‌ای مستقل** را طراحی مطالعه مشخص می‌کند، نه صرفاً برابر بودن حجم دو نمونه.
+- در طرح زوجی با $n$ واحد مستقل، تحلیل به یک آزمون $t$ تک‌نمونه‌ای روی اختلاف‌ها با $df = n - 1$ فروکاسته می‌شود.
+- برای دو گروه مستقل، **آزمون $t$ ولچ** بدون فرض برابری واریانس‌ها کار می‌کند و درجهٔ آزادی آن ($\nu$) می‌تواند کسری باشد.
 :::
 
 ```cards
-- {"id":"st6-l05-c1","kind":"why","q":"زوجی؟","a":"آزمون روی اختلاف‌های واحدها."}
-- {"id":"st6-l05-c2","kind":"apply","q":"Welch؟","a":"مقایسه میانگین مستقل بدون فرض واریانس برابر."}
-- {"id":"st6-l05-c3","kind":"apply","q":"df ولچ همیشه صحیح؟","a":"خیر."}
+- id: "st6-l05-c1"
+  kind: "why"
+  q: "چرا در طرح قبل‌و‌بعد روی همان افراد نباید از آزمون $t$ دو گروه مستقل استفاده کنیم؟"
+  a: "چون دو اندازهٔ هر فرد به هم وابسته‌اند؛ آزمون زوجی با گرفتن اختلاف $D_i = A_i - B_i$ هم وابستگی را درست مدل می‌کند و هم تفاوت پایهٔ افراد را حذف می‌کند."
+- id: "st6-l05-c2"
+  kind: "cloze"
+  q: "در آزمون $t$ ولچ برای دو گروه مستقل، خطای استاندارد اختلاف میانگین‌ها برابر {{$\\sqrt{s_1^2/n_1 + s_2^2/n_2}$}} است."
+- id: "st6-l05-c3"
+  kind: "apply"
+  q: "آیا درجهٔ آزادی ولچ ($\\nu$) همیشه یک عدد صحیح برابر $n_1 + n_2 - 2$ است؟"
+  a: "خیر؛ معمولاً عددی کسری بین $\\min(n_1 - 1, n_2 - 1)$ و $n_1 + n_2 - 2$ است و هرچه واریانس‌ها و حجم گروه‌ها نامتوازن‌تر باشند کوچک‌تر می‌شود."
 ```
 
 @@@ en
 title: "Paired and independent tests"
-summary: "Identify paired or independent design. Compute paired and Welch test statistics."
-objectives: ["Identify paired or independent design.","Compute paired and Welch test statistics."]
+summary: "Distinguish paired from independent designs by study structure, compute paired and Welch t statistics, and understand fractional Welch degrees of freedom."
+objectives:
+  - "Determine from experimental design whether observations are paired or form two independent groups."
+  - "Compute the paired $t$ statistic, Welch's $t$ statistic, and Welch–Satterthwaite degrees of freedom."
+  - "Explain why Welch's $t$-test is a safer default than pooled $t$ and why repeated trials within one person are not independent."
 @@@
 ## Predict
 
-Two models are tested on the same five sensors. Can ten observations be treated as independent?
+Two signal-processing algorithms are benchmarked on the **same $5$ sensors**, generating $10$ readings in total. Can those $10$ numbers be analyzed as two independent groups of size $5$?
 
-:::predict
+:::predict[Which distribution governs normality in a paired $t$-test?]
 ```quiz
 id: "st6-l05-p1"
-prompt: "For paired t, normality of differences matters, not necessarily normality of each column separately."
-explain: "The test operates on one sample of differences."
+prompt: "In a paired $t$-test, the distribution of the paired differences matters rather than requiring each raw column to be normal on its own."
+explain: "Once you compute $D_i = A_i - B_i$ for each independent unit, the paired test becomes a one-sample $t$-test on that single column of differences."
 ```
 
 :::reveal
-The test operates on one sample of differences.
+When both conditions are measured on the same unit (a participant or sensor), that unit's baseline level enters both readings and cancels out when you subtract $D_i = A_i - B_i$. Everything after that operates solely on the differences.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Five synthetic paired A−B differences in measurement units. Each bar is one independent unit; average difference is 3.
+:::intuition[Canceling unit baselines in paired data, and unequal spread in independent groups]
+The bar chart below displays five synthetic paired differences $D_i = A_i - B_i$ across five independent units. Each bar corresponds to one independent unit; the differences average $3$ and all five sit above zero.
 :::
 
 ```chart
 id: "st6-l05-s1"
 x: ["1","2","3","4","5"]
-series: [{"name":"Difference"}]
-caption: "Five synthetic paired A−B differences in measurement units. Each bar is one independent unit; average difference is 3."
-alt: "Five synthetic paired A−B differences in measurement units. Each bar is one independent unit; average difference is 3."
+series: [{"name":"Paired difference (A−B)"}]
+caption: "Five synthetic paired differences $D_i = A_i - B_i$ with mean $\\bar{D} = 3$; a paired $t$-test treats these five unit-level differences as one sample."
+alt: "Five-bar chart labeled 1 to 5 with heights 1, 2, 3, 4, and 5 showing positive paired differences for five independent units."
 ```
+
+When two groups are genuinely **independent** yet have unequal spreads, :term[Welch degrees of freedom]{id=welch-degrees-of-freedom} ($\nu$) respond to the variance ratio $x = s_1^2 / s_2^2$. In the interactive plot below, the flat upper line marks pooled degrees of freedom ($n_1 + n_2 - 2$), while the lower curve shows how $\nu$ drops—often to a fractional value—when one group is both smaller and noisier.
+
+:::stage
+```widget plot
+id: "st6-l05-s2"
+fns:
+  - { label: "Welch degrees of freedom (ν)" }
+  - { label: "Pooled degrees of freedom" }
+caption: "Explore how Welch's $\\nu$ changes with the variance ratio $x = s_1^2/s_2^2$ and group sizes $n_1, n_2$; at $n_1 = 8$, $n_2 = 12$, and $r = 4$ ($s_1 = 4, s_2 = 2$), $\\nu$ drops to about $9.36$."
+alt: "Curve of Welch degrees of freedom against variance ratio from 0.1 to 8 below the flat pooled line n1+n2-2, with a point highlighted at r=4 and sliders for n1 and n2."
+```
+:::
 
 ## Definition and method
 
-:::definition
-For paired design, form $D_i=A_i-B_i$ for each independent unit and test the differences as one sample: $t=\bar D/(s_D/\sqrt n)$ for zero mean difference. Prespecify sign. Pairs must be independent across units; multiple repeats per person may require a richer model. For two independent groups without assuming equal variances, use Welch:
-
-$$t=\frac{\bar X_1-\bar X_2-\Delta_0}{\sqrt{v_1+v_2}},\quad v_i=s_i^2/n_i,$$
-$$\nu=\frac{(v_1+v_2)^2}{v_1^2/(n_1-1)+v_2^2/(n_2-1)}.$$
-
-Degrees of freedom may be fractional; Welch t reference is approximate. Pooled testing requires a common variance; do not mechanically choose by a preliminary variance test. Check independence between and within groups, distribution or approximation conditions, and sampling design.
+:::definition[:term[Paired $t$ test]{id=paired-t}]
+When both conditions $A$ and $B$ are measured on each independent unit, form $D_i = A_i - B_i$ (fixing the sign convention in advance) and run a one-sample $t$-test on the differences:
+$$t = \frac{\bar{D} - \Delta_0}{s_D / \sqrt{n}}, \qquad df = n - 1,$$
+typically with $\Delta_0 = 0$. Units must be independent across pairs; dozens of repeated measurements from the same individual require a hierarchical or repeated-measures model instead.
 :::
+
+:::definition[:term[Welch $t$ test]{id=welch-t} for two independent groups]
+To compare means of two independent groups without assuming equal population variances, let $v_1 = s_1^2 / n_1$ and $v_2 = s_2^2 / n_2$:
+$$t = \frac{\bar{X}_1 - \bar{X}_2 - \Delta_0}{\sqrt{v_1 + v_2}}, \qquad \nu = \frac{(v_1 + v_2)^2}{\dfrac{v_1^2}{n_1 - 1} + \dfrac{v_2^2}{n_2 - 1}}.$$
+
+The Welch–Satterthwaite :term[degrees of freedom]{id=welch-degrees-of-freedom} $\nu$ are typically **fractional**, bounded between $\min(n_1 - 1, n_2 - 1)$ and $n_1 + n_2 - 2$, and the $t_\nu$ reference is a strong approximation. Pooled $t$-testing assumes equal variances; switching mechanically between pooled and Welch after a preliminary variance test distorts actual Type I error rates.
+:::
+
+::::depth
+:::level[Intuitive]
+When readings on the same unit correlate positively (fast sensors under $A$ stay fast under $B$), taking $A_i - B_i$ removes unit-to-unit baseline chatter and shrinks the standard error dramatically. Treating paired data as two independent samples ignores that structure, misstates the model, and throws away power.
+:::
+:::level[Rigorous]
+Because $\operatorname{Var}(A - B) = \sigma_A^2 + \sigma_B^2 - 2\operatorname{Cov}(A, B)$, positive within-pair covariance directly reduces variance relative to independent groups. For independent groups with unequal sizes and variances, the pooled $t$-test can become severely anti-conservative (inflating Type I error far above $\alpha$), which is why Welch's test is the recommended default.
+:::
+::::
 
 ## Worked example
 
-::::example
-(a) Paired differences 1,2,3,4,5. (b) Independent groups n1=n2=10 with means 12,10 and sample variances both 4.
+::::example[Paired versus independent two-sample calculations]
+Compute the test statistic and degrees of freedom for two separate designs:
+- **(a) Paired design:** five unit-level differences $1, 2, 3, 4, 5$ across $5$ independent units ($H_0: \mu_D = 0$).
+- **(b) Independent groups:** $n_1 = n_2 = 10$ with $\bar{x}_1 = 12$, $\bar{x}_2 = 10$, and sample variances $s_1^2 = s_2^2 = 4$ ($H_0: \mu_1 - \mu_2 = 0$).
 
 :::solution
-1. (a) Mean difference 3, sample variance 2.5, SE=√(2.5/5)=√0.5, t≈4.24264 and df=4.
-2. (b) v1=v2=0.4; SE=√0.8; t≈2.23607.
-3. Welch df in (b) is 18; generally it may be fractional. Designs have different questions and standard errors.
+1. **Case (a), paired:** Mean difference $\bar{D} = 3$ and sample variance $s_D^2 = \dfrac{4+1+0+1+4}{4} = 2.5$. The :term[standard error]{id=standard-error} is $\text{SE} = \sqrt{2.5/5} = \sqrt{0.5} \approx 0.70711$, giving $t = \dfrac{3}{\sqrt{0.5}} \approx 4.24264$ on $df = 4$.
+2. **Case (b), independent Welch:** Here $v_1 = 4/10 = 0.4$ and $v_2 = 4/10 = 0.4$, so $\text{SE} = \sqrt{0.4 + 0.4} = \sqrt{0.8} \approx 0.89443$ and $t = \dfrac{12 - 10}{\sqrt{0.8}} \approx 2.23607$.
+3. **Welch degrees of freedom in (b):** Because $v_1 = v_2$ and $n_1 = n_2 = 10$, Welch's formula yields the integer $\nu = \dfrac{(0.8)^2}{0.16/9 + 0.16/9} = 18$; once sizes or variances differ, $\nu$ is generally fractional.
 :::
 ::::
 
 ### When group sizes and spreads differ
 
-Suppose group 1 has $n_1=8$, $\bar x_1=13$, and $s_1=4$, and group 2 has $n_2=12$, $\bar x_2=10$, and $s_2=2$. For a test of zero mean difference, $v_1=2$ and $v_2=1/3$. Thus $SE=\sqrt{7/3}$, $t\approx1.964$, and the Welch degrees of freedom are about $9.362$. Use the $0.975$ quantile of t with those degrees of freedom for the 95% confidence interval. The approximate interval is $[-0.435,6.435]$ and includes zero. The positive estimate describes the observed difference. The interval quantifies uncertainty about the population difference.
+Now suppose group 1 has $n_1 = 8$, $\bar{x}_1 = 13$, $s_1 = 4$, and group 2 has $n_2 = 12$, $\bar{x}_2 = 10$, $s_2 = 2$. Step through Welch's calculation below:
+
+```derive
+id: "st6-l05-d1"
+steps:
+  - tex: "v_1 = \\frac{s_1^2}{n_1} = \\frac{16}{8} = 2,\\qquad v_2 = \\frac{s_2^2}{n_2} = \\frac{4}{12} = \\frac{1}{3}"
+    note: "Compute the estimated variance of each group mean separately"
+  - tex: "\\text{SE} = \\sqrt{v_1 + v_2} = \\sqrt{2 + \\frac{1}{3}} = \\sqrt{\\frac{7}{3}} \\approx 1.5275"
+    note: "Combine variances under independence to get the difference SE"
+  - tex: "t = \\frac{13 - 10}{\\sqrt{7/3}} \\approx \\hl{1.9640}"
+    note: "Welch t statistic for testing H0: μ1 − μ2 = 0"
+  - tex: "\\nu = \\frac{(7/3)^2}{2^2/7 + (1/3)^2/11} = \\frac{49/9}{4/7 + 1/99} \\approx \\hl{9.362}"
+    note: "Fractional Welch–Satterthwaite df (far below pooled df = 18)"
+```
+
+Using the $0.975$ quantile of $t$ with $\nu \approx 9.362$ yields an approximate $95\%$ :term[confidence interval]{id=confidence-interval} of $[-0.435,\; 6.435]$, which includes zero and quantifies our remaining uncertainty about the population difference.
 
 ## Pitfall
 
-:::pitfall
-Pairing comes from design, not equal group sizes. In EEG, hundreds of epochs from one participant are not hundreds of independent participants.
+:::pitfall[Confusing equal group sizes with pairing, and falling for :term[pseudoreplication]{id=pseudoreplication}]
+Equal sample sizes ($n_1 = n_2$) never make a design paired; pairing is determined strictly by **study design** (matching the same :term[observation unit]{id=observation-unit} across conditions). Likewise, in EEG experiments, hundreds of epochs from a single participant are not hundreds of independent participants—the participant is the independent sampling unit.
 :::
 
 ## Check
 
 ```quiz
 id: "st6-l05-q1"
-prompt: "Before and after training on the same people; basic test?"
-choices: ["Independent t","Paired t on differences","Proportion test"]
-explain: "Each participant forms one pair."
+prompt: "A researcher records scores on the same participants before and after a training program. Which basic test fits the design?"
+choices: ["Independent two-sample $t$-test", "Paired $t$-test on each person's difference", "One-sample proportion test"]
+explain: "Because both scores belong to the same participant, each person forms a pair and the analysis should use a paired $t$-test on the differences."
 ```
 
 ```quiz
 id: "st6-l05-q2"
-prompt: "For 12 independent pairs, paired t df?"
-explain: "$n-1=11$."
+prompt: "In a paired experiment with $12$ independent pairs, how many degrees of freedom does the paired $t$-test have?"
+explain: "The test runs on $n = 12$ unit-level differences, giving $df = n - 1 = 11$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Estimated variance of an independent mean difference]
 ```quiz
 id: "st6-l05-q3"
-prompt: "Independent groups n1=n2=16, s1=s2=4, mean difference 2; estimated variance of mean difference?"
-explain: "$16/16+16/16=2$."
+prompt: "Two independent groups have $n_1 = n_2 = 16$, sample standard deviations $s_1 = s_2 = 4$, and a mean difference of $2$. What is the estimated variance of the difference in sample means ($v_1 + v_2$)?"
+explain: "Each group mean has estimated variance $s_i^2/n_i = 16/16 = 1$; by independence, the variance of their difference adds: $1 + 1 = 2$."
 ```
 
 :::hint
-Compute each mean variance.
+Compute each group mean's estimated variance separately via $v_i = s_i^2 / n_i$.
 :::
 :::hint
-Add for independent groups.
+For independent groups, variances of a difference *add* together ($v_1 + v_2$), never subtract.
 :::
 :::solution
-1. v1=1 and v2=1.
-2. Sum is 2.
-3. SE is √2.
+1. Group mean variances: $v_1 = \dfrac{4^2}{16} = 1$ and $v_2 = \dfrac{4^2}{16} = 1$.
+2. Because the two groups are independent, $\widehat{\operatorname{Var}}(\bar{X}_1 - \bar{X}_2) = v_1 + v_2 = 1 + 1 = 2$.
+3. Taking the square root gives $\text{SE} = \sqrt{2}$, so $t = 2/\sqrt{2} = \sqrt{2} \approx 1.414$.
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Paired?** Test unit-level differences.
-- **Welch?** Independent mean comparison without equal variance assumption.
-- **Welch df always integer?** No.
+- Study design—not whether $n_1 = n_2$—dictates whether to run a **paired $t$-test** or an **independent two-sample test**.
+- A paired $t$-test on $n$ independent units reduces directly to a one-sample $t$-test on the unit differences with $df = n - 1$.
+- For independent groups, **Welch's $t$-test** avoids assuming equal variances and uses fractional Welch–Satterthwaite degrees of freedom $\nu$.
 :::
 
 ```cards
-- {"id":"st6-l05-c1","q":"Paired?","a":"Test unit-level differences."}
-- {"id":"st6-l05-c2","q":"Welch?","a":"Independent mean comparison without equal variance assumption."}
-- {"id":"st6-l05-c3","q":"Welch df always integer?","a":"No."}
+- id: "st6-l05-c1"
+  q: "Why should before-and-after scores on the same participants not be analyzed with an independent two-sample $t$-test?"
+  a: "The two measurements per person are dependent; taking unit-level differences $D_i = A_i - B_i$ respects the design and removes individual baseline variation."
+- id: "st6-l05-c2"
+  q: "In Welch's independent two-sample $t$-test, the standard error of $\\bar{X}_1 - \\bar{X}_2$ is {{$\\sqrt{s_1^2/n_1 + s_2^2/n_2}$}}."
+- id: "st6-l05-c3"
+  q: "Are Welch's degrees of freedom $\\nu$ always an integer equal to $n_1 + n_2 - 2$?"
+  a: "No; $\\nu$ is typically fractional between $\\min(n_1 - 1, n_2 - 1)$ and $n_1 + n_2 - 2$, shrinking when group sizes and variances are unbalanced."
 ```
 
 @@@ lesson
@@ -1279,69 +1769,108 @@ concepts: ["effect-size","cohens-d","familywise-error","holm-adjustment"]
 requires: ["paired-independent-tests"]
 @@@
 @@@ fa
-title: "اندازه اثر و تعدد آزمون‌ها"
-summary: "اندازه اثر خام و استانداردشده را گزارش کن. Bonferroni و Holm را برای خانواده آزمون‌ها اجرا کن."
-objectives: ["اندازه اثر خام و استانداردشده را گزارش کن.","Bonferroni و Holm را برای خانواده آزمون‌ها اجرا کن."]
+title: "اندازهٔ اثر و تعدد آزمون‌ها"
+summary: "اندازهٔ اثر خام و استانداردشده را کنار فاصلهٔ اطمینان گزارش کن و با روش‌های بونفرونی و هولم خطای خانوادهٔ آزمون‌ها را مهار کن."
+objectives:
+  - "تفاوت معناداری آماری و اهمیت عملی را توضیح دهی و اندازهٔ اثر خام، $d$ کوهن و $d_z$ زوجی را محاسبه کنی."
+  - "رشد احتمال خطای خانوادهٔ آزمون‌ها (:en[FWER]) را با افزایش تعداد آزمون‌ها محاسبه و تفسیر کنی."
+  - "رویه‌های بونفرونی و ترتیبی هولم را روی مجموعه‌ای از مقادیر $p$ اجرا کنی و هدف آن‌ها را از :en[FDR] تفکیک کنی."
 @@@
 ## پیش‌بینی
 
-کاهش تأخیر ۰٫۰۱ میلی‌ثانیه در نمونه عظیم ممکن است معنادار باشد. آیا برای کاربرد صنعتی مهم است؟
+کاهش میانگین تأخیر به میزان $0.01\;\text{ms}$ در یک نمونهٔ یک‌میلیونی ممکن است به :term[مقدار $p$]{id=p-value} کمتر از $0.0001$ برسد. آیا این معناداری آماری به‌تنهایی نشان می‌دهد به‌روزرسانی نرم‌افزار در صنعت ارزشمند است؟
 
-:::predict
+:::predict[آیا معناداری آماری، اهمیت عملی را ثابت می‌کند؟]
 ```quiz
 id: "st6-l06-p1"
 type: "tf"
 answer: false
 tags: ["effect-size"]
-prompt: "معناداری آماری به تنهایی اهمیت عملی را ثابت می‌کند."
-explain: "اندازه اثر، عدم‌قطعیت و نیاز کاربرد اهمیت دارند."
+prompt: "معناداری آماری ($p \\le \\alpha$) به‌تنهایی ثابت می‌کند که تفاوت مشاهده‌شده از نظر عملی بزرگ و مهم است."
+explain: "معناداری آماری فقط ناسازگاری با فرض صفر را می‌سنجد؛ برای قضاوت دربارهٔ اهمیت عملی باید اندازهٔ اثر در واحد واقعی، فاصلهٔ اطمینان و هزینه/سود کاربرد را بررسی کنی."
 ```
 
 :::reveal
-اندازه اثر، عدم‌قطعیت و نیاز کاربرد اهمیت دارند.
+با نمونهٔ به اندازهٔ کافی بزرگ، تقریباً هر تفاوتِ میکروسکوپی که دقیقاً صفر نباشد، از نظر آماری «معنادار» می‌شود! بنابراین همیشه دو پرسش جدا داری: «آیا شواهدی علیه صفر وجود دارد؟» ($p$) و «این تفاوت چقدر بزرگ و در عمل به‌دردبخور است؟» (:term[اندازهٔ اثر]{id=effect-size} و :term[فاصلهٔ اطمینان]{id=confidence-interval}).
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-احتمال دست‌کم یک رد کاذب وقتی همه صفرها درست و آزمون‌ها مستقل با نرخ رد ۵٪ دقیق هستند؛ x تعداد صحیح آزمون‌هاست.
+:::intuition[تورم خطای کاذب وقتی ده‌ها آزمون پشت سر هم می‌گیری]
+فرض کن هیچ اثر واقعی وجود ندارد (همهٔ $m$ فرض صفر درست‌اند) و $m$ آزمون مستقل با نرخ رد دقیق $\alpha$ اجرا می‌کنی. احتمال اینکه **دست‌کم یک** هشدار کاذب ببینی برابر $1 - (1 - \alpha)^m$ است! در نمودار تعاملی زیر، منحنی اول همین :term[خطای خانوادهٔ آزمون‌ها]{id=familywise-error} (:en[FWER]) را بر حسب تعداد آزمون‌ها ($x$) نشان می‌دهد و خط مستقیمِ دوم کران بالای بونفرونی ($\min(1, \alpha x)$) است. با $\alpha = 0.05$، فقط با $20$ آزمون احتمال دست‌کم یک یافتهٔ کاذب از $64\%$ عبور می‌کند!
 :::
 
 :::stage
 ```widget plot
 id: "st6-l06-s1"
-fns: ["1-0.95^x"]
-x: [1,100]
-y: [0,1]
-caption: "احتمال دست‌کم یک رد کاذب وقتی همه صفرها درست و آزمون‌ها مستقل با نرخ رد ۵٪ دقیق هستند؛ x تعداد صحیح آزمون‌هاست."
-alt: "احتمال دست‌کم یک رد کاذب وقتی همه صفرها درست و آزمون‌ها مستقل با نرخ رد ۵٪ دقیق هستند؛ x تعداد صحیح آزمون‌هاست."
+fns:
+  - { f: "1 - (1 - a)^x", label: "FWER مستقل" }
+  - { f: "min(1, a*x)", label: "کران بونفرونی" }
+params: { a: [0.01, 0.10, 0.01, 0.05] }
+x: [1, 60]
+y: [0, 1.05]
+points: [[10, "1 - (1 - a)^10", "m=10"], [20, "1 - (1 - a)^20", "m=20"]]
+caption: "سطح خطای هر آزمون $a$ را تغییر بده و ببین با رشد تعداد آزمون‌ها ($m = 10, 20, \\dots$) احتمال دست‌کم یک رد کاذب چطور به‌سرعت به سمت $1$ بالا می‌رود."
+alt: "نمودار دو منحنی روی بازه ۱ تا ۶۰ آزمون: منحنی صعودی 1-(1-a)^x برای FWER مستقل و خط کران بونفرونی min(1, a*x)، با دو نقطه در m=10 و m=20 و اسلایدر سطح خطای a."
 ```
-
 :::
+
+### ماشین‌حساب زندهٔ تعدد آزمون‌ها
+
+اگر خانوادهٔ آزمون تو شامل $m =$ :num[10]{#m_tests min=2 max=50 step=1} آزمون با سطح اسمی $\alpha =$ :num[0.05]{#alpha_pt min=0.01 max=0.10 step=0.01} باشد:
+- احتمال دست‌کم یک رد کاذب بدون اصلاح (تحت استقلال و درستی همهٔ صفرها): :out{e="1-(1-alpha_pt)^m_tests" digits=3}
+- آستانهٔ بونفرونی ($\alpha / m$): :out{e="alpha_pt/m_tests" digits=4}
+- آستانهٔ گام دوم هولم ($\alpha / (m - 1)$): :out{e="alpha_pt/(m_tests-1)" digits=4}
 
 ## تعریف و روش
 
-:::definition
-اندازه اثر خام مانند $\bar X_1-\bar X_2$ در واحد اصلی قابل تفسیر است. برای دو گروه مستقل، Cohen's d با انحراف معیار pooled تعریف می‌شود: $d=(\bar X_1-\bar X_2)/s_p$ و $s_p^2=((n_1-1)s_1^2+(n_2-1)s_2^2)/(n_1+n_2-2)$. در طرح زوجی $d_z=\bar D/s_D$ است؛ این مقیاس با d مستقل یکسان نیست. نوع استانداردسازی، جهت اثر و CI را گزارش کن؛ Hedges g اصلاح سوگیری نمونه کوچک تحت مدل مناسب است. برچسب‌های کوچک/متوسط/بزرگ جهانی نیستند. در خانواده m آزمون مستقل با همه صفرهای درست و احتمال رد α دقیق، احتمال دست‌کم یک رد کاذب $1-(1-\alpha)^m$ است. Bonferroni برای کنترل FWER، آستانه α/m دارد حتی بدون استقلال، اگر pهای منفرد معتبر باشند. Holm: pها را مرتب کن و از i=1 با آستانه $\alpha/(m-i+1)$ مقایسه کن؛ با اولین عدم رد متوقف شو. FDR هدف دیگری است؛ کنترل امید نسبت کشف‌های کاذب در بین ردها با قرارداد صفر در نبود رد. خانواده آزمون و پیامد اصلی را پیشاپیش تعریف کن.
+:::definition[:term[اندازهٔ اثر]{id=effect-size} خام و :term[$d$ کوهن]{id=cohens-d}]
+- **اندازهٔ اثر خام:** اختلاف در واحد اصلی اندازه‌گیری (مثلاً $\bar{X}_1 - \bar{X}_2$ بر حسب میلی‌ثانیه)؛ اغلب مستقیم‌ترین معیار برای تصمیم مهندسی یا بالینی است.
+- **$d$ کوهن برای دو گروه مستقل:** با انحراف معیار تجمیعی $s_p$:
+  $$d = \frac{\bar{X}_1 - \bar{X}_2}{s_p}, \qquad s_p^2 = \frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}.$$
+- **$d_z$ برای طرح زوجی:** $d_z = \dfrac{\bar{D}}{s_D}$. دقت کن مقیاس $d_z$ با $d$ مستقل یکسان نیست و هرگز نباید بدون ذکر قرارداد مخرج با هم مقایسه شوند!
+
+همیشه نوع استانداردسازی، جهت اثر و بازهٔ اطمینان آن را گزارش کن. شاخص :en[Hedges' g] اصلاح سوگیری نمونهٔ کوچک برای $d$ تحت مدل مناسب است. برچسب‌های قراردادی «کوچک / متوسط / بزرگ» جهانی نیستند و به حوزهٔ پژوهش وابسته‌اند.
 :::
+
+:::definition[مهار تعدد آزمون‌ها: بونفرونی، :term[اصلاح هولم]{id=holm-adjustment} و :en[FDR]]
+- **:term[خطای خانوادهٔ آزمون‌ها]{id=familywise-error} (:en[FWER]):** احتمال رخ دادن دست‌کم یک رد کاذب در کل خانوادهٔ $m$ آزمون.
+- **روش بونفرونی (:en[Bonferroni]):** هر مقدار $p$ را با آستانهٔ $\alpha / m$ بسنج. این روش **حتی بدون فرض استقلال** آزمون‌ها FWER را در سطح $\alpha$ مهار می‌کند (به شرط اعتبار تک‌تک $p$-ها).
+- **روش ترتیبی هولم (:en[Holm step-down]):** مقادیر $p$ را از کوچک به بزرگ مرتب کن ($p_{(1)} \le \dots \le p_{(m)}$). از $i = 1$ شروع کن و $p_{(i)}$ را با آستانهٔ $\dfrac{\alpha}{m - i + 1}$ مقایسه کن؛ به محض نخستین موردی که $p_{(i)} > \dfrac{\alpha}{m - i + 1}$ شد، **متوقف شو** و آن فرض و همهٔ فرضیه‌های بعدی را رد نکن. هولم دقیقاً مانند بونفرونی FWER را بدون نیاز به استقلال مهار می‌کند، اما توان بیشتری دارد.
+- **نرخ کشف کاذب (:en[FDR]):** هدف متفاوتی است—امید ریاضی نسبت کشف‌های کاذب در میان ردشده‌ها را مهار می‌کند (با قرارداد صفر هنگام نبود هیچ ردی) و در غربالگری‌های پرشمار (مثل ژنومیک) کاربرد دارد.
+
+خانوادهٔ آزمون‌ها و پیامد اصلی (:en[primary endpoint]) باید پیشاپیش تعریف شوند.
+:::
+
+::::depth
+:::level[شهودی]
+بونفرونی و هولم در گام اول کاملاً یکسان‌اند ($\alpha / m$). تفاوت از گام دوم شروع می‌شود: اگر کوچک‌ترین $p$ واقعاً رد شد، دیگر بیشینه $m - 1$ فرض صفرِ احتمالی باقی مانده است؛ پس هولم مخرج را یکی کم می‌کند ($\alpha / (m - 1)$) و بیهوده سخت‌گیری اضافه به خرج نمی‌دهد.
+:::
+:::level[دقیق]
+معتبر بودن بونفرونی و هولم بدون فرض استقلال، نتیجهٔ مستقیم **نامساوی بول** (:en[Boole's union bound]) است: اگر $E_j$ رویداد رد اشتباهِ یک فرض صفر درست باشد، $P\!\left(\bigcup_{j \in I_0} E_j\right) \le \sum_{j \in I_0} P(E_j) \le m_0 \cdot \dfrac{\alpha}{m} \le \alpha$. در هولم، در اولین لحظه‌ای که فرض صفرِ درستی به آزمون می‌رسد، دست‌کم $m_0$ فرض هنوز باقی مانده‌اند؛ پس آستانه حداکثر $\alpha / m_0$ است و جمع احتمال‌ها باز هم از $\alpha$ تجاوز نمی‌کند.
+:::
+::::
 
 ## مثال حل‌شده
 
-::::example
-دو گروه مستقل هم‌اندازه با میانگین‌های ۱۲ و ۱۰، SD هر دو ۴. خانواده سه آزمون با pهای ۰٫۰۱،۰٫۰۳،۰٫۰۴ و α=0.05.
+::::example[محاسبهٔ $d$ کوهن و اجرای بونفرونی و هولم روی خانوادهٔ سه آزمون]
+دو گروه مستقل هم‌اندازه داریم با میانگین‌های $12$ و $10$ و انحراف معیار نمونهٔ هر دو برابر $4$. همچنین در یک خانوادهٔ سه‌آزمونه، مقادیر $p$ برابر $0.01$، $0.03$ و $0.04$ با $\alpha = 0.05$ به‌دست آمده‌اند. اندازهٔ اثر خام، $d$ کوهن، و تصمیم بونفرونی و هولم را حساب کن.
 
 :::solution
-1. اثر خام ۲ و d=2/4=0.5؛ اهمیت آن به واحد و مسئله وابسته است.
-2. Bonferroni: ۰٫۰۵/۳≈۰٫۰۱۶۷؛ فقط ۰٫۰۱ رد می‌شود.
-3. Holm: نخست ۰٫۰۱≤۰٫۰۱۶۷؛ دوم ۰٫۰۳>۰٫۰۲۵؛ توقف. فقط فرض اول رد می‌شود.
+1. **اندازهٔ اثر خام و استانداردشده:** اختلاف خام برابر $12 - 10 = 2$ واحد اصلی است. چون اندازه‌ها و انحراف معیارها برابرند، $s_p = 4$ و $d = \dfrac{2}{4} = 0.5$ می‌شود؛ اینکه این عدد از نظر عملی مهم هست یا نه به واحد اندازه‌گیری و کاربرد بستگی دارد.
+2. **روش بونفرونی ($m = 3$):** آستانهٔ مشترک برای هر سه آزمون برابر $\dfrac{0.05}{3} \approx 0.0167$ است. تنها $p_{(1)} = 0.01 \le 0.0167$ رد می‌شود.
+3. **روش ترتیبی هولم:**
+   - گام $i = 1$: مقایسهٔ $0.01$ با $\dfrac{0.05}{3} \approx 0.0167$ $\leftarrow$ رد می‌شود.
+   - گام $i = 2$: مقایسهٔ $0.03$ با $\dfrac{0.05}{2} = 0.025$ $\leftarrow$ بزرگ‌تر است؛ **توقف!**
+   - بنابراین فرض سوم ($0.04$) دیگر بررسی نمی‌شود و در اینجا نیز فقط فرض نخست رد می‌گردد.
 :::
 ::::
 
 ## دام رایج
 
-:::pitfall
-اگر ۲۰ آزمون انجام داده‌ای، گزارش تنها کوچک‌ترین p بدون توضیح خانواده آزمون‌ها گمراه‌کننده است. اصلاح تعدد نیز طراحی ضعیف و سوگیری را رفع نمی‌کند.
+:::pitfall[گزارش گزینشی بهترین $p$ از میان ده‌ها آزمون، و تصور معجزه‌گری اصلاح تعدد]
+اگر $20$ آزمون روی شاخص‌ها یا زیرگروه‌های مختلف اجرا کرده‌ای و تنها کوچک‌ترین $p$ را بدون اعلام اندازهٔ خانواده گزارش می‌کنی، نرخ واقعی خطای کاذب تو حدود $64\%$ است نه $5\%$! از سوی دیگر، اصلاح بونفرونی یا هولم فقط تورم خطای تصادفی ناشی از تعدد را مهار می‌کند و هرگز سوگیری نمونه‌گیری یا طراحی معیوب را درمان نمی‌کند.
 :::
 
 ## سنجش
@@ -1352,8 +1881,8 @@ type: "numeric"
 answer: 0.5
 tol: 0.000001
 tags: ["effect-size"]
-prompt: "اختلاف میانگین ۳ و SD pooled برابر ۶؛ d؟"
-explain: "$3/6=0.5$."
+prompt: "اگر اختلاف میانگین دو گروه مستقل برابر $3$ واحد و انحراف معیار تجمیعی ($s_p$) برابر $6$ واحد باشد، مقدار $d$ کوهن چقدر است؟"
+explain: "با تعریف $d = (\\bar{x}_1 - \\bar{x}_2)/s_p$ داریم $d = 3 / 6 = 0.5$."
 ```
 
 ```quiz
@@ -1362,158 +1891,209 @@ type: "numeric"
 answer: 0.005
 tol: 0.000001
 tags: ["effect-size"]
-prompt: "Bonferroni با α=0.05 و ۱۰ آزمون؛ آستانه؟"
-explain: "$0.05/10=0.005$."
+prompt: "در یک خانوادهٔ $10$-آزمونه با سطح خطای خانوادهٔ $\\alpha = 0.05$، آستانهٔ رد هر آزمون در روش بونفرونی چقدر است؟"
+explain: "بونفرونی سطح $\\alpha$ را به تعداد آزمون‌ها تقسیم می‌کند: $0.05 / 10 = 0.005$."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[اجرای کامل گام‌به‌گام اصلاح هولم]
 ```quiz
 id: "st6-l06-q3"
 type: "numeric"
 answer: 3
 tol: 0.000001
 tags: ["effect-size"]
-prompt: "Holm با pهای مرتب ۰٫۰۰۵،۰٫۰۲،۰٫۰۴ و α=0.05؛ چند فرض رد می‌شوند؟"
-explain: "هر سه از آستانه‌های ۰٫۰۱۶۷،۰٫۰۲۵،۰٫۰۵ عبور می‌کنند."
+prompt: "در روش هولم با $\\alpha = 0.05$ برای سه آزمون با مقادیر $p$ مرتب‌شدهٔ $0.005$، $0.02$ و $0.04$، در مجموع چند فرض صفر رد می‌شوند؟"
+explain: "هر سه مقدار به‌ترتیب از آستانه‌های $0.05/3 \\approx 0.0167$، $0.05/2 = 0.025$ و $0.05/1 = 0.05$ کوچک‌تر یا مساوی‌اند؛ پس هر $3$ فرض رد می‌شوند."
 ```
 
 :::hint
-با کوچک‌ترین p شروع کن.
+مقادیر $p$ از قبل مرتب شده‌اند؛ کار را با کوچک‌ترین مقدار ($0.005$) در برابر آستانهٔ $\alpha / 3$ شروع کن.
 :::
 :::hint
-مخرج آستانه را بعد از هر رد یک واحد کم کن.
+پس از هر رد، مخرج آستانه را یک واحد کم کن ($\alpha/3$، سپس $\alpha/2$، سپس $\alpha/1$) و فقط در صورت نخستین عدم رد متوقف شو.
 :::
 :::solution
-1. ۰٫۰۰۵≤۰٫۰۵/۳.
-2. ۰٫۰۲≤۰٫۰۵/۲.
-3. ۰٫۰۴≤۰٫۰۵؛ سه رد.
+1. گام ۱: $0.005 \le \dfrac{0.05}{3} \approx 0.0167$ $\leftarrow$ فرض اول رد می‌شود.
+2. گام ۲: $0.02 \le \dfrac{0.05}{2} = 0.025$ $\leftarrow$ فرض دوم رد می‌شود.
+3. گام ۳: $0.04 \le \dfrac{0.05}{1} = 0.05$ $\leftarrow$ فرض سوم هم رد می‌شود؛ در مجموع $3$ رد (دقت کن بونفرونی اینجا فقط $1$ فرض را رد می‌کرد!).
 :::
 ::::
 
 ## جمع‌بندی
 
 :::summary
-- **اندازه اثر خام؟** اختلاف در واحد اصلی.
-- **FWER؟** احتمال حداقل یک رد کاذب در خانواده.
-- **Holm چه زمانی توقف می‌کند؟** اولین عدم رد.
+- همیشه کنار $p$، **اندازهٔ اثر خام** (در واحد واقعی داده)، **اندازهٔ اثر استانداردشده** (با ذکر دقیق قرارداد مخرج مثل $d$ یا $d_z$) و **فاصلهٔ اطمینان** را گزارش کن.
+- اجرای آزمون‌های متعدد بدون اصلاح، **خطای خانوادهٔ آزمون‌ها (:en[FWER])** را به‌سرعت بالا می‌برد.
+- **اصلاح هولم** همان تضمین FWER بونفرونی را بدون نیاز به فرض استقلال حفظ می‌کند، اما به‌صورت ترتیبی توان بالاتری در کشف اثرهای واقعی می‌دهد.
 :::
 
 ```cards
-- {"id":"st6-l06-c1","kind":"why","q":"اندازه اثر خام؟","a":"اختلاف در واحد اصلی."}
-- {"id":"st6-l06-c2","kind":"apply","q":"FWER؟","a":"احتمال حداقل یک رد کاذب در خانواده."}
-- {"id":"st6-l06-c3","kind":"apply","q":"Holm چه زمانی توقف می‌کند؟","a":"اولین عدم رد."}
+- id: "st6-l06-c1"
+  kind: "why"
+  q: "چرا گزارش اندازهٔ اثر خام کنار $d$ کوهن مهم است؟"
+  a: "چون اندازهٔ اثر خام در واحد واقعی مسئله (مثل میلی‌ثانیه یا ریال) مستقیماً به تصمیم عملی کمک می‌کند، در حالی که $d$ مقیاس بدون‌واحدی برای مقایسهٔ نسبی می‌دهد."
+- id: "st6-l06-c2"
+  kind: "cloze"
+  q: "در خانوادهٔ $m$ آزمون، احتمال رخ دادن دست‌کم یک رد کاذب را {{خطای خانوادهٔ آزمون‌ها (FWER)}} می‌نامند."
+- id: "st6-l06-c3"
+  kind: "apply"
+  q: "در رویهٔ ترتیبی هولم، چه زمانی باید مقایسهٔ مقادیر $p$ مرتب‌شده را متوقف کنیم؟"
+  a: "در نخستین گام $i$ که $p_{(i)} > \\alpha / (m - i + 1)$ شود؛ آن فرض و تمام فرضیه‌های با $p$ بزرگ‌تر رد نمی‌شوند."
 ```
 
 @@@ en
 title: "Effect size and multiplicity"
-summary: "Report raw and standardized effect sizes. Apply Bonferroni and Holm to a family of tests."
-objectives: ["Report raw and standardized effect sizes.","Apply Bonferroni and Holm to a family of tests."]
+summary: "Report raw and standardized effect sizes alongside confidence intervals, and control familywise error across multiple tests with Bonferroni and Holm."
+objectives:
+  - "Separate statistical significance from practical importance, and compute raw effects, Cohen's $d$, and paired $d_z$."
+  - "Calculate how familywise error rate (FWER) inflates as the number of simultaneous tests grows."
+  - "Apply Bonferroni and Holm step-down procedures to ordered p-values and contrast FWER control with FDR."
 @@@
 ## Predict
 
-A 0.01 ms latency reduction may be statistically significant in a huge sample. Is it industrially meaningful?
+A $0.01\;\text{ms}$ latency drop in a million-observation sample can easily achieve a :term[p-value]{id=p-value} below $0.0001$. Does statistical significance on its own show that deploying the software update is worthwhile?
 
-:::predict
+:::predict[Does statistical significance prove practical importance?]
 ```quiz
 id: "st6-l06-p1"
-prompt: "Statistical significance alone establishes practical importance."
-explain: "Effect magnitude, uncertainty and application requirements matter."
+prompt: "Statistical significance ($p \\le \\alpha$) on its own establishes that an observed difference is practically large and important."
+explain: "Statistical significance gauges incompatibility with the null model; judging practical value requires effect size in meaningful units, a confidence interval, and domain trade-offs."
 ```
 
 :::reveal
-Effect magnitude, uncertainty and application requirements matter.
+Given a large enough sample, almost any microscopic nonzero difference becomes statistically "significant." Always separate two distinct questions: "Is there evidence against the null?" ($p$) and "How large and useful is the difference in practice?" (:term[effect size]{id=effect-size} and :term[confidence interval]{id=confidence-interval}).
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Probability of at least one false rejection when all nulls hold and independent tests have exact 5% rejection rates; x is integer test count.
+:::intuition[False-positive inflation across repeated tests]
+Suppose no real effects exist (all $m$ null hypotheses hold) and you run $m$ independent tests, each with exact rejection probability $\alpha$. The probability of seeing **at least one** false positive is $1 - (1 - \alpha)^m$. Below, the curve tracks this exact :term[familywise error rate]{id=familywise-error} (FWER) across test count $x$, alongside the straight Bonferroni union bound $\min(1, \alpha x)$. At $\alpha = 0.05$, running $20$ tests drives the false-alarm probability above $64\%$.
 :::
 
 :::stage
 ```widget plot
 id: "st6-l06-s1"
-caption: "Probability of at least one false rejection when all nulls hold and independent tests have exact 5% rejection rates; x is integer test count."
-alt: "Probability of at least one false rejection when all nulls hold and independent tests have exact 5% rejection rates; x is integer test count."
+fns:
+  - { label: "Independent FWER" }
+  - { label: "Bonferroni bound" }
+caption: "Vary the per-test level $a$ and watch how quickly the chance of at least one false rejection climbs toward $1$ as the test count grows past $m = 10$ and $m = 20$."
+alt: "Two curves over 1 to 60 tests: the concave curve 1-(1-a)^x for independent FWER and the linear Bonferroni bound min(1, a*x), with marked points at m=10 and m=20 and a slider for level a."
 ```
-
 :::
+
+### Interactive multiplicity calculator
+
+For a prespecified family of $m =$ :num[10]{#m_tests min=2 max=50 step=1} tests at nominal level $\alpha =$ :num[0.05]{#alpha_pt min=0.01 max=0.10 step=0.01}:
+- Unadjusted FWER (under all true nulls and independence): :out{e="1-(1-alpha_pt)^m_tests" digits=3}
+- Bonferroni per-test threshold ($\alpha / m$): :out{e="alpha_pt/m_tests" digits=4}
+- Holm step-2 threshold ($\alpha / (m - 1)$): :out{e="alpha_pt/(m_tests-1)" digits=4}
 
 ## Definition and method
 
-:::definition
-Raw effect such as $\bar X_1-\bar X_2$ has interpretable original units. For independent groups, Cohen's d using pooled SD is $d=(\bar X_1-\bar X_2)/s_p$ with $s_p^2=((n_1-1)s_1^2+(n_2-1)s_2^2)/(n_1+n_2-2)$. Paired $d_z=\bar D/s_D$ differs in scale from independent d. Report standardization, effect direction and CI; Hedges g corrects small-sample bias under appropriate models. Small/medium/large labels are not universal. For m independent tests with all nulls true and exact rejection probability α, probability of at least one false rejection is $1-(1-\alpha)^m$. Bonferroni controls FWER with threshold α/m even without independence given valid individual p-values. Holm: sort p-values and compare from i=1 to $\alpha/(m-i+1)$; stop at first nonrejection. FDR is a different target: expected false discovery proportion among rejections, defined as zero when no rejection. Prespecify the test family and primary endpoint.
+:::definition[Raw :term[effect size]{id=effect-size} and :term[Cohen's $d$]{id=cohens-d}]
+- **Raw effect size:** the difference in original measurement units (e.g., $\bar{X}_1 - \bar{X}_2$ in milliseconds)—often the clearest input for engineering or clinical decisions.
+- **Independent-groups Cohen's $d$:** standardized by the pooled standard deviation $s_p$:
+  $$d = \frac{\bar{X}_1 - \bar{X}_2}{s_p}, \qquad s_p^2 = \frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}.$$
+- **Paired $d_z$:** $d_z = \dfrac{\bar{D}}{s_D}$. Because $s_D$ reflects the spread of differences rather than raw scores, $d_z$ sits on a different scale from independent $d$—never compare them without stating the denominator convention.
+
+Always state the standardization rule, effect direction, and confidence interval. **Hedges' $g$** applies a small-sample bias correction under suitable assumptions. Rule-of-thumb labels ("small / medium / large") are never universal; interpret magnitude inside the subject domain.
 :::
+
+:::definition[Multiplicity control: Bonferroni, :term[Holm adjustment]{id=holm-adjustment}, and FDR]
+- **:term[Familywise error rate]{id=familywise-error} (FWER):** probability of at least one false rejection anywhere in a family of $m$ tests.
+- **Bonferroni procedure:** compare every p-value to $\alpha / m$. Provided individual p-values are valid, Bonferroni bounds FWER at $\alpha$ **without requiring independence**.
+- **Holm step-down procedure:** sort the p-values from smallest to largest ($p_{(1)} \le \dots \le p_{(m)}$). Starting at $i = 1$, compare $p_{(i)}$ to $\dfrac{\alpha}{m - i + 1}$; at the first index where $p_{(i)} > \dfrac{\alpha}{m - i + 1}$, **stop** and fail to reject that hypothesis and all remaining ones. Holm preserves the same dependence-free FWER guarantee as Bonferroni while offering strictly greater power.
+- **False discovery rate (FDR):** targets a different criterion—the expected proportion of false discoveries among rejected hypotheses (defined as $0$ when nothing is rejected), widely used in high-dimensional screening.
+
+Define the test family and primary endpoint before examining results.
+:::
+
+::::depth
+:::level[Intuitive]
+Bonferroni and Holm look identical at step 1 ($\alpha / m$). The advantage appears at step 2: once the smallest p-value is rejected, at most $m - 1$ true nulls can remain, so Holm relaxes the denominator to $m - 1$ instead of paying for a hypothesis you already rejected.
+:::
+:::level[Rigorous]
+Both Bonferroni and Holm hold under arbitrary dependence by **Boole's union bound**: if $E_j$ is the event of falsely rejecting a true null in the set $I_0$ of size $m_0 \le m$, then $P\!\left(\bigcup_{j \in I_0} E_j\right) \le \sum_{j \in I_0} P(E_j) \le m_0 \cdot \dfrac{\alpha}{m} \le \alpha$. In Holm's step-down order, the first true null encountered has at least $m_0$ unrejected hypotheses remaining, so its threshold is at most $\alpha / m_0$ and the union bound still keeps total FWER at or below $\alpha$.
+:::
+::::
 
 ## Worked example
 
-::::example
-Equal-sized independent groups with means 12,10 and SDs both 4. Three-test family with p-values 0.01,0.03,0.04, α=0.05.
+::::example[Computing Cohen's $d$ and applying Bonferroni and Holm]
+Two equal-sized independent groups have means $12$ and $10$ with sample SDs both equal to $4$. Separately, a prespecified family of three tests yields p-values $0.01$, $0.03$, and $0.04$ at $\alpha = 0.05$. Find the raw effect, Cohen's $d$, and the Bonferroni and Holm decisions.
 
 :::solution
-1. Raw effect 2 and d=2/4=0.5; importance depends on units and task.
-2. Bonferroni: 0.05/3≈0.0167; reject only 0.01.
-3. Holm: first 0.01≤0.0167; second 0.03>0.025; stop. Reject only the first null.
+1. **Raw effect and Cohen's $d$:** The raw difference is $12 - 10 = 2$ units. Since sizes and SDs match, $s_p = 4$ and $d = \dfrac{2}{4} = 0.5$; whether $2$ units is practically meaningful depends on the measurement scale and problem context.
+2. **Bonferroni ($m = 3$):** Every p-value faces $\dfrac{0.05}{3} \approx 0.0167$, so only the first hypothesis ($0.01$) is rejected.
+3. **Holm step-down:**
+   - Step $i = 1$: $0.01 \le \dfrac{0.05}{3} \approx 0.0167$ $\rightarrow$ reject.
+   - Step $i = 2$: $0.03 > \dfrac{0.05}{2} = 0.025$ $\rightarrow$ **stop!**
+   - The third hypothesis ($0.04$) is not rejected either, leaving only the first null rejected here.
 :::
 ::::
 
 ## Pitfall
 
-:::pitfall
-Reporting only the smallest p from 20 tests without disclosing the family is misleading. Multiplicity correction does not repair poor design or bias.
+:::pitfall[Cherry-picking the smallest p-value and expecting adjustment to fix bad design]
+Running $20$ exploratory tests and publishing only the single smallest p-value without disclosing the full family hides a real false-positive risk near $64\%$, not $5\%$. Conversely, Bonferroni or Holm only curbs random multiplicity inflation—no adjustment can rescue sampling bias, confounding, or flawed measurement.
 :::
 
 ## Check
 
 ```quiz
 id: "st6-l06-q1"
-prompt: "Mean difference 3 and pooled SD 6; d?"
-explain: "$3/6=0.5$."
+prompt: "If two independent groups differ in sample mean by $3$ units with pooled standard deviation $s_p = 6$, what is Cohen's $d$?"
+explain: "By definition, $d = (\\bar{x}_1 - \\bar{x}_2)/s_p = 3 / 6 = 0.5$."
 ```
 
 ```quiz
 id: "st6-l06-q2"
-prompt: "Bonferroni with α=0.05 and ten tests; threshold?"
-explain: "$0.05/10=0.005$."
+prompt: "For a family of $10$ tests controlled at familywise level $\\alpha = 0.05$, what is the Bonferroni per-test threshold?"
+explain: "Bonferroni divides the familywise level by the number of tests: $0.05 / 10 = 0.005$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Stepping through Holm's procedure on three sorted p-values]
 ```quiz
 id: "st6-l06-q3"
-prompt: "Holm with sorted p-values 0.005,0.02,0.04 and α=0.05; how many hypotheses rejected?"
-explain: "All three pass thresholds 0.0167,0.025,0.05."
+prompt: "Applying Holm's step-down procedure at $\\alpha = 0.05$ to sorted p-values $0.005$, $0.02$, and $0.04$, how many hypotheses are rejected?"
+explain: "Each sorted p-value clears its threshold ($0.005 \\le 0.0167$, $0.02 \\le 0.025$, $0.04 \\le 0.05$), so all $3$ hypotheses are rejected."
 ```
 
 :::hint
-Start with smallest p.
+The p-values are already sorted from smallest to largest; start by testing $0.005$ against $\alpha / 3$.
 :::
 :::hint
-Reduce threshold denominator after each rejection.
+After each rejection, shrink the denominator by $1$ ($\alpha/3$, then $\alpha/2$, then $\alpha/1$) and stop only upon the first failure to reject.
 :::
 :::solution
-1. 0.005≤0.05/3.
-2. 0.02≤0.05/2.
-3. 0.04≤0.05; three rejections.
+1. Step 1: $0.005 \le \dfrac{0.05}{3} \approx 0.0167$ $\rightarrow$ reject hypothesis 1.
+2. Step 2: $0.02 \le \dfrac{0.05}{2} = 0.025$ $\rightarrow$ reject hypothesis 2.
+3. Step 3: $0.04 \le \dfrac{0.05}{1} = 0.05$ $\rightarrow$ reject hypothesis 3; all $3$ are rejected (whereas Bonferroni would have rejected only $1$).
 :::
 ::::
 
 ## Summary
 
 :::summary
-- **Raw effect?** Difference in original units.
-- **FWER?** Probability of any false rejection in family.
-- **When does Holm stop?** First nonrejection.
+- Pair p-values with **raw effect sizes** (in original units), **standardized effects** (with an explicit denominator convention such as $d$ or $d_z$), and **confidence intervals**.
+- Running multiple tests without adjustment rapidly inflates the **familywise error rate (FWER)**.
+- **Holm's step-down rule** preserves Bonferroni's dependence-free FWER bound while gaining power by stepping down the denominator after each rejection.
 :::
 
 ```cards
-- {"id":"st6-l06-c1","q":"Raw effect?","a":"Difference in original units."}
-- {"id":"st6-l06-c2","q":"FWER?","a":"Probability of any false rejection in family."}
-- {"id":"st6-l06-c3","q":"When does Holm stop?","a":"First nonrejection."}
+- id: "st6-l06-c1"
+  q: "Why should a report show the raw effect size alongside Cohen's $d$?"
+  a: "The raw effect stays in the original domain units (e.g., milliseconds) needed for practical decisions, while Cohen's $d$ supplies a unitless relative benchmark."
+- id: "st6-l06-c2"
+  q: "The probability of making at least one false rejection across a family of $m$ tests is called the {{familywise error rate (FWER)}}."
+- id: "st6-l06-c3"
+  q: "In Holm's step-down procedure, when do you stop comparing sorted p-values?"
+  a: "At the first index $i$ where $p_{(i)} > \\alpha / (m - i + 1)$; neither that hypothesis nor any with a larger p-value is rejected."
 ```
 
 @@@ lesson
@@ -1525,83 +2105,141 @@ concepts: ["exchangeability","permutation-test","sign-test","preregistration"]
 requires: ["effect-size-and-multiplicity"]
 @@@
 @@@ fa
-title: "فرض‌ها، آزمون جایگزین و گزارش علمی"
-summary: "روش مناسب را از طرح و کمیت هدف انتخاب کن. گزارش قابل بازتولید با اثر و عدم‌قطعیت بنویس."
-objectives: ["روش مناسب را از طرح و کمیت هدف انتخاب کن.","گزارش قابل بازتولید با اثر و عدم‌قطعیت بنویس."]
+title: "فرض‌ها، آزمون‌های جایگزین و گزارش علمی"
+summary: "آزمون مناسب را بر مبنای کمیت هدف و طرح مطالعه برگزین، آزمون علامت و جایگشتی را در پایتون اجرا کن و گزارش علمی قابل بازتولید بنویس."
+objectives:
+  - "فرض‌های آزمون‌های ناپارامتری (آزمون علامت، ویلکاکسون، من–ویتنی و آزمون جایگشتی) را دقیق بیان کنی."
+  - "آزمون دقیق علامت و آزمون جایگشتی زوجی را محاسبه و با آزمایشگاه پایتون استاندارد راستی‌آزمایی کنی."
+  - "اجزای ضروری یک گزارش آماری شفاف و قابل بازتولید را با تفکیک تحلیل تأییدی و اکتشافی به کار ببری."
 @@@
 ## پیش‌بینی
 
-در پژوهش EEG، ۲۰ فرد هرکدام ۱۰۰ epoch دارند. گزارش n=2000 به عنوان اندازه نمونه مستقل چه مشکلی دارد؟
+در یک مطالعهٔ :en[EEG]، از $20$ شرکت‌کننده هرکدام $100$ قطعهٔ زمانی (:en[epoch]) ثبت شده است. اگر پژوهشگری اندازهٔ نمونهٔ مستقل را $n = 2000$ گزارش کند و آزمون $t$ معمولی بگیرد، چه خطای بنیادینی مرتکب شده است؟
 
-:::predict
+:::predict[آیا آزمون‌های ناپارامتری واقعاً «بدون فرض» هستند؟]
 ```quiz
 id: "st6-l07-p1"
 type: "tf"
 answer: false
 tags: ["exchangeability"]
-prompt: "آزمون ناپارامتری هیچ فرضی درباره داده یا طرح نمونه‌گیری ندارد."
-explain: "استقلال، قابلیت جابه‌جایی یا تقارن ممکن است ضروری باشند."
+prompt: "آزمون‌های ناپارامتری هیچ فرضی دربارهٔ ساختار داده، استقلال یا طرح نمونه‌گیری ندارند."
+explain: "نادرست است؛ هر آزمون ناپارامتری فرض‌های خاص خود را دارد، مانند استقلال واحدها، قابلیت جابه‌جایی تحت صفر یا تقارن توزیع اختلاف‌ها."
 ```
 
 :::reveal
-استقلال، قابلیت جابه‌جایی یا تقارن ممکن است ضروری باشند.
+عنوان «ناپارامتری» به معنای «بی‌قیدوفرض» نیست! فقط فرض شکل خاص توزیع (مانند نرمال بودن) کنار گذاشته می‌شود؛ اما فرض‌های ساختاری مانند استقلال واحدها، :term[قابلیت جابه‌جایی]{id=exchangeability} یا تقارن همچنان اعتبار آزمون را تعیین می‌کنند.
 :::
 :::
 
 ## شهود و بررسی بصری
 
-:::intuition
-اختلاف‌های ساختگی پنج واحد مستقل؛ چهار مثبت و یک منفی. آزمون علامت از جهت استفاده می‌کند، نه بزرگی میله‌ها.
+:::intuition[چه اطلاعاتی در آزمون علامت حفظ می‌شود و چه اطلاعاتی کنار می‌رود؟]
+در نمودار میله‌ای زیر، پنج اختلاف ساختگی $A - B$ برای پنج واحد مستقل $A$ تا $E$ نشان داده شده است: چهار میله بالای صفر ($2, 3, 4, 1$) و یک میله زیر صفر ($-1$). :term[آزمون علامت]{id=sign-test} تنها جهت هر میله (مثبت یا منفی) را می‌شمارد و اندازهٔ عددی میله‌ها را نادیده می‌گیرد؛ به همین دلیل در برابر داده‌های دورافتادهٔ شدید مقاوم است، اما بخشی از توان عددی را از دست می‌دهد.
 :::
 
 ```chart
 id: "st6-l07-s1"
 kind: "bar"
 x: ["A","B","C","D","E"]
-series: [{"name":"اختلاف","values":[2,-1,3,4,1]}]
-caption: "اختلاف‌های ساختگی پنج واحد مستقل؛ چهار مثبت و یک منفی. آزمون علامت از جهت استفاده می‌کند، نه بزرگی میله‌ها."
-alt: "اختلاف‌های ساختگی پنج واحد مستقل؛ چهار مثبت و یک منفی. آزمون علامت از جهت استفاده می‌کند، نه بزرگی میله‌ها."
+series: [{"name":"اختلاف زوجی (ms)","values":[2,-1,3,4,1]}]
+caption: "اختلاف‌های پنج واحد مستقل $A$ تا $E$: آزمون علامت فقط شمارش «۴ مثبت در برابر ۱ منفی» را می‌بیند، در حالی که آزمون جایگشتی بزرگی میله‌ها را نیز وارد آماره می‌کند."
+alt: "نمودار میله‌ای پنج واحد مستقل A تا E با مقادیر ۲، -۱، ۳، ۴ و ۱ میلی‌ثانیه؛ چهار میله بالای محور صفر و یک میله (B) پایین محور صفر قرار دارد."
 ```
 
 ## تعریف و روش
 
-:::definition
-ابتدا کمیت هدف (میانگین، نسبت یا احتمال برتری)، واحد مستقل، زوجی/مستقل بودن، داده مفقود و روش انتخاب نمونه را مشخص کن. توزیع و نقاط اثرگذار را با نمودار و دانش مسئله بررسی کن؛ یک آزمون نرمال بودن به تنهایی مجوز یا منع t نیست. در آزمون علامت، پس از حذف اختلاف‌های صفر، فرض صفر توازن علامت‌هاست: $P(D>0\mid D\ne0)=1/2$. برای اختلاف‌های مستقل و هم‌توزیع، تعداد علامت‌های مثبت مشروط به تعداد اختلاف‌های غیرصفر، دوجمله‌ای است. اگر توزیع اختلاف‌ها پیوسته باشد، این فرض با میانهٔ صفر هم‌ارز است. در حضور جرم احتمال در صفر، میانهٔ صفر به‌تنهایی توازن علامت‌ها را تضمین نمی‌کند. تعداد صفرهای حذف‌شده را گزارش کن. اگر همهٔ اختلاف‌ها صفر باشند، هیچ علامت قابل مقایسه‌ای باقی نمی‌ماند. Wilcoxon signed-rank برای تفسیر آزمون مکان به تقارن اختلاف‌ها نیاز دارد؛ Mann–Whitney عموماً آزمون توزیع/رتبه است، نه آزمون عمومی برابری میانه‌ها. آزمون جایگشتی به قابلیت جابه‌جایی تحت صفر یا سازوکار تصادفی‌سازی معتبر نیاز دارد؛ تعویض برچسب دلخواه با وابستگی، آزمون معتبر نمی‌سازد. در مطالعه چندثبت از یک فرد، تحلیل سطح فرد یا مدل سلسله‌مراتبی مناسب را بررسی کن. گزارش: طرح، n واحد مستقل، جهت آزمون، H0/H1، α، آماره و df در صورت کاربرد، p دقیق تا دقت مناسب، اندازه اثر با واحد و CI، اصلاح تعدد، فرض‌ها، داده مفقود، محدودیت‌ها و نسخه ابزار. نتیجه غیرمعنادار اثبات نبود اثر نیست. تحلیل اکتشافی را از تأییدی جدا کن؛ پیش‌ثبت تحلیل به شفافیت کمک می‌کند.
+پیش از انتخاب آزمون، همیشه این چهار مورد را روشن کن: **کمیت هدف** (:en[estimand]: میانگین، نسبت، میانه یا احتمال برتری)، **واحد مستقل تحلیل**، **ساختار زوجی یا مستقل**، و **داده‌های مفقود و شیوهٔ نمونه‌گیری**. توزیع و نقاط اثرگذار را با نمودار و دانش موضوعی بسنج؛ اجرای یک آزمون نرمال بودن به‌تنهایی نه مجوز قطعی آزمون $t$ است و نه منع قطعی آن.
+
+:::definition[آزمون‌های جایگزین و فرض‌های دقیق هرکدام]
+- **:term[آزمون علامت]{id=sign-test}:** پس از کنار گذاشتن اختلاف‌های دقیقاً صفر، فرض صفر توازن علامت‌هاست: $P(D > 0 \mid D \ne 0) = 1/2$. برای اختلاف‌های :en[iid]، تعداد علامت‌های مثبت مشروط به تعداد اختلاف‌های غیرصفر از $\text{Bin}(n_{\text{nonzero}}, 0.5)$ پیروی می‌کند. تعداد صفرهای حذف‌شده را گزارش کن؛ اگر همهٔ اختلاف‌ها صفر باشند، هیچ علامتی برای مقایسه باقی نمی‌ماند.
+- **:term[آزمون رتبهٔ علامت‌دار ویلکاکسون]{id=wilcoxon-signed-rank} (:en[Wilcoxon signed-rank]):** از علامت و رتبهٔ قدرمطلق اختلاف‌ها استفاده می‌کند؛ برای آنکه به‌عنوان آزمون مکان (میانه) تفسیر شود، به **تقارن** توزیع اختلاف‌ها نیاز دارد.
+- **:term[آزمون $U$ من–ویتنی]{id=mann-whitney-u} (:en[Mann–Whitney]):** در حالت کلی آزمون توزیع و احتمال برتری رتبه‌ای است، نه آزمون عمومی برابری میانه‌ها (مگر با فرض یکسانی شکل دو توزیع).
+- **:term[آزمون جایگشتی]{id=permutation-test}:** توزیع مرجع را مستقیم از جابه‌جایی‌های مجاز برچسب‌ها یا علامت‌ها می‌سازد؛ اعتبار آن وابسته به :term[قابلیت جابه‌جایی]{id=exchangeability} تحت صفر یا تصادفی‌سازی معتبر در طراحی است—تعویض دلخواه برچسب روی داده‌های وابسته آزمون معتبر نمی‌سازد.
 :::
 
-## مثال حل‌شده
+### چک‌لیست گزارش علمی قابل بازتولید
 
-::::example
-اختلاف‌های A−B برابر ۲،−۱،۳،۴،۱ میلی‌ثانیه؛ پنج زوج مستقل، بدون اختلاف صفر. آزمون علامت دوطرفه از پیش تعیین شده.
+در داده‌های تکراری درون هر فرد (مانند صدها :en[epoch] در :en[EEG])، به جای :term[شبه‌تکرار]{id=pseudoreplication} از خلاصه‌سازی در سطح فرد یا مدل سلسله‌مراتبی استفاده کن. هر گزارش آماری کامل باید این مؤلفه‌ها را یکجا بیاورد:
 
-:::solution
-1. تعداد مثبت ۴ از ۵؛ تحت صفر Bin(5,0.5).
-2. p دوطرفه متقارن $2(5+1)/32=0.375$.
-3. میانه اختلاف مشاهده‌شده ۲ ms است؛ با α=0.05 شواهد کافی برای رد توازن علامت وجود ندارد. این گزارش آموزشی کوچک، نه اثبات برابری است؛ برای استنباط اندازه اثر، CI متناسب با کمیت هدف باید ارائه شود.
+| مؤلفهٔ گزارش | چه باید شفاف ثبت شود؟ |
+|---|---|
+| **طراحی و واحد مستقل** | طرح زوجی/مستقل، تعداد دقیق واحدهای مستقل ($n$)، شیوهٔ نمونه‌گیری و تعداد داده‌های مفقود |
+| **فرضیه‌ها و سطح خطا** | $H_0$ و $H_1$، جهت آزمون، سطح $\alpha$ و وضعیت :term[پیش‌ثبت]{id=preregistration} (تأییدی در برابر اکتشافی) |
+| **آماره، $p$ و اندازهٔ اثر** | نام آزمون، آماره و $df$ (در صورت کاربرد)، مقدار دقیق $p$، اندازهٔ اثر با واحد واقعی و بازهٔ اطمینان |
+| **تعدد، فرض‌ها و ابزار** | اصلاح تعدد آزمون‌ها، بررسی فرض‌ها و :term[تحلیل حساسیت]{id=sensitivity-analysis}، محدودیت‌ها و نسخهٔ نرم‌افزار |
+
+::::depth
+:::level[شهودی]
+نتیجهٔ غیرمعنادار هیچ‌گاه نبود اثر را ثابت نمی‌کند و یک تحلیل اکتشافی (که فرضیه‌اش پس از دیدن نمودارها شکل گرفته) نباید با برچسب تحلیل تأییدی منتشر شود. :term[پیش‌ثبت]{id=preregistration} مرز این دو را روشن و پژوهش را قابل اعتماد می‌کند.
+:::
+:::level[دقیق]
+اگر توزیع اختلاف‌ها پیوسته باشد، توازن علامت $P(D > 0 \mid D \ne 0) = 1/2$ دقیقاً معادل صفر بودن میانه است؛ اما در حضور جرم احتمال در صفر (مثلاً نیمی از اختلاف‌ها دقیقاً صفر و بقیه همه مثبت باشند)، میانه برابر صفر است ولی توازن علامت برقرار نیست. همچنین در آزمون جایگشتی زوجی با $n$ زوج مستقل، زیر فرض تقارن/جابه‌جایی برچسب درون هر زوج، همهٔ $2^n$ ترکیب علامت $\pm D_i$ هم‌احتمال‌اند و مقدار $p$ دقیق را می‌سازند.
 :::
 ::::
 
-آزمایش نرم‌افزاری: محاسبه دقیق آزمون علامت دوطرفه با Python 3 و داده مصنوعی. خروجی مورد انتظار n=5، میانه ۲ و p=0.375 است.
+## مثال حل‌شده
 
-```python
-from math import comb
-from statistics import median
-x = [2, -1, 3, 4, 1]  # synthetic paired differences
-nonzero = [v for v in x if v != 0]
-n = len(nonzero)
-k = sum(v > 0 for v in nonzero)
-if not n:
-    raise ValueError('No nonzero differences')
-p = min(1.0, 2 * sum(comb(n,j) for j in range(min(k,n-k)+1)) / 2**n)
-print('independent pairs:', len(x), 'nonzero:', n)
-print('median difference:', median(x), 'two-sided p:', p)
+::::example[اجرای آزمون دقیق علامت روی پنج زوج مستقل]
+اختلاف‌های $A - B$ برای پنج زوج مستقل برابر $2, -1, 3, 4, 1\;\text{ms}$ هستند (بدون هیچ اختلاف صفر). آزمون علامت دوطرفه پیش از مشاهدهٔ داده تعیین شده است. مقدار $p$ را حساب کن و گزارش آموزشی کوتاه آن را بنویس.
+
+:::solution
+1. **شمارش علامت‌ها و مدل صفر:** از $5$ اختلاف غیرصفر، $k = 4$ مورد مثبت و $1$ مورد منفی است. تحت فرض صفر توازن علامت، تعداد مثبت‌ها از $\text{Bin}(5, 0.5)$ پیروی می‌کند.
+2. **محاسبهٔ $p$ دوطرفهٔ متقارن:** پیامدهای دست‌کم به این افراطی، $0, 1, 4, 5$ مثبت هستند؛ پس:
+   $$p = \frac{2\left(\binom{5}{0} + \binom{5}{1}\right)}{2^5} = \frac{2(1 + 5)}{32} = \frac{12}{32} = 0.375.$$
+3. **گزارش و مرز استنباط:** میانهٔ اختلاف مشاهده‌شده $2\;\text{ms}$ است و در سطح $\alpha = 0.05$ شواهد کافی برای رد توازن علامت نداریم ($p = 0.375$). این نمونهٔ کوچک هیچ برابری‌ای را ثابت نمی‌کند و در گزارش واقعی باید بازهٔ اطمینان متناسب با کمیت هدف نیز درج شود.
+:::
+::::
+
+در آزمایشگاه پایتون زیر، آزمون دقیق علامت، آزمون جایگشتی دقیق با برگرداندن علامت ($2^5 = 32$ حالت) و مقادیر $p$ اصلاح‌شدهٔ هولم را هم‌زمان اجرا کن و ببین چطور آزمون جایگشتی با لحاظ بزرگی اختلاف‌ها $p$ کوچک‌تری ($0.1875$ در برابر $0.3750$) می‌دهد:
+
+```pylab
+id: "st6-l07-py1"
+title: "آزمون دقیق علامت، آزمون جایگشتی زوجی و اصلاح هولم در پایتون"
+caption: "محاسبهٔ دقیق p برای آزمون علامت و آزمون جایگشتی برگردان علامت روی پنج اختلاف زوجی و محاسبهٔ p-های تعدیل‌شدهٔ هولم با کتابخانهٔ استاندارد پایتون."
+timeout: 5
+code: |
+  from itertools import product
+  from math import comb
+  from statistics import mean, median
+
+  # Synthetic paired differences (ms) for 5 independent units
+  diffs = [2, -1, 3, 4, 1]
+  nonzero = [v for v in diffs if v != 0]
+  n = len(nonzero)
+  k = sum(v > 0 for v in nonzero)
+  sign_p = min(1.0, 2 * sum(comb(n, j) for j in range(min(k, n - k) + 1)) / 2**n)
+
+  # Exact paired sign-flip permutation test on the mean difference
+  obs_mean = mean(diffs)
+  perm_means = [
+      mean(s * d for s, d in zip(signs, diffs))
+      for signs in product((-1, 1), repeat=len(diffs))
+  ]
+  perm_p = sum(abs(m) >= abs(obs_mean) - 1e-12 for m in perm_means) / len(perm_means)
+
+  # Holm-Bonferroni step-down adjusted p-values for a 3-test family
+  raw_p = [0.01, 0.03, 0.04]
+  m = len(raw_p)
+  order = sorted(range(m), key=lambda i: raw_p[i])
+  adj = [0.0] * m
+  running_max = 0.0
+  for rank, idx in enumerate(order):
+      running_max = max(running_max, min(1.0, (m - rank) * raw_p[idx]))
+      adj[idx] = running_max
+
+  print(f"pairs={len(diffs)}, nonzero={n}, positives={k}, median={median(diffs):.1f}")
+  print(f"sign_test_p={sign_p:.4f}, perm_mean={obs_mean:.2f}, perm_p={perm_p:.4f}")
+  print("holm_adj=" + ", ".join(f"{v:.3f}" for v in adj))
+output: |
+  pairs=5, nonzero=5, positives=4, median=2.0
+  sign_test_p=0.3750, perm_mean=1.80, perm_p=0.1875
+  holm_adj=0.030, 0.060, 0.060
 ```
-
 
 ## دام رایج
 
-:::pitfall
-اگر فرض‌های آزمون نقض شوند، صرفاً آزمون دیگری با p کوچک‌تر انتخاب نکن. روش مناسب را بر اساس کمیت هدف و طراحی توجیه و تحلیل حساسیت را شفاف گزارش کن.
+:::pitfall[«آزمون‌گردی» برای شکار $p$ کوچک‌تر پس از نقض فرض‌ها]
+وقتی فرض‌های آزمون $t$ نقض شده‌اند، حق نداری پنج آزمون جایگزین را امتحان کنی و آن یکی را منتشر کنی که $p < 0.05$ داده است! انتخاب روش جایگزین باید بر اساس **کمیت هدف و طراحی مطالعه** توجیه شود و هر تحلیل حساسیت جانبی باید کاملاً شفاف و جدا از تحلیل اصلی گزارش گردد.
 :::
 
 ## سنجش
@@ -1611,9 +2249,9 @@ id: "st6-l07-q1"
 type: "mcq"
 answer: 1
 tags: ["exchangeability"]
-prompt: "۲۰ فرد با ۱۰۰ epoch در هر فرد؛ واحد مستقل پایه؟"
-choices: ["epoch","فرد","کانال EEG"]
-explain: "تکرارهای درون فرد وابسته‌اند."
+prompt: "در یک پژوهش :en[EEG] با $20$ شرکت‌کننده که از هر نفر $100$ قطعهٔ زمانی (:en[epoch]) ثبت شده است، واحد مستقل پایه برای استنباط بین‌فردی کدام است؟"
+choices: ["هر قطعهٔ زمانی (:en[epoch])", "هر شرکت‌کننده (فرد)", "هر کانال ثبت :en[EEG]"]
+explain: "تکرارها و کانال‌های ثبت‌شده از یک نفر به هم وابسته‌اند؛ واحد مستقل پایه خودِ شرکت‌کننده ($n = 20$) است."
 ```
 
 ```quiz
@@ -1621,174 +2259,244 @@ id: "st6-l07-q2"
 type: "tf"
 answer: true
 tags: ["exchangeability"]
-prompt: "آزمون جایگشتی به قاعده معتبر جابه‌جایی نیاز دارد."
-explain: "توزیع مرجع باید با صفر و طرح سازگار باشد."
+prompt: "اعتبار آزمون جایگشتی وابسته به داشتن یک قاعدهٔ مجاز جابه‌جایی سازگار با فرض صفر و طراحی مطالعه است."
+explain: "درست است؛ اگر ساختار وابستگی یا بلوک‌بندی در طرح وجود داشته باشد، جابه‌جایی‌های مجاز باید محدود به واحدهای قابل‌جابه‌جایی تحت فرض صفر باشند."
 ```
 
 ## تمرین
 
-::::exercise
+::::exercise[محاسبهٔ مقدار $p$ دوطرفهٔ آزمون علامت برای شش اختلاف هم‌علامت]
 ```quiz
 id: "st6-l07-q3"
 type: "numeric"
 answer: 0.03125
 tol: 0.000001
 tags: ["exchangeability"]
-prompt: "در ۶ اختلاف مستقل غیرصفر، هر شش مثبت‌اند. تحت صفر توازن علامت، p دوطرفه متقارن؟"
-explain: "$2/2^6=0.03125$."
+prompt: "در $6$ اختلاف زوجیِ مستقل و غیرصفر، هر $6$ اختلاف مثبت شده‌اند. تحت فرض صفر توازن علامت، مقدار $p$ دوطرفهٔ متقارن چقدر است؟"
+explain: "دو پیامد کاملاً افراطی وجود دارد (همه مثبت و همه منفی) و احتمال هرکدام $1/2^6 = 1/64$ است؛ پس $p = 2/64 = 1/32 = 0.03125$."
 ```
 
 :::hint
-دو دم شامل همه مثبت و همه منفی‌اند.
+در آزمون دوطرفهٔ متقارن برای $k = 6$ از $n = 6$، هر دو سرِ توزیع (همه مثبت و همه منفی) وارد دم می‌شوند.
 :::
 :::hint
-احتمال هر دنباله 1/64 است.
+احتمال هر دنبالهٔ خاص از $6$ علامت تحت $p_0 = 0.5$ برابر $(1/2)^6 = 1/64$ است؛ دو حالت افراطی را جمع بزن.
 :::
 :::solution
-1. دو پیامد افراطی.
-2. هر کدام ۱/۶۴.
-3. p=۲/۶۴=۰٫۰۳۱۲۵.
+1. دو پیامد دست‌کم به این افراطی وجود دارد: $6$ مثبت ($k = 6$) و $0$ مثبت ($k = 0$).
+2. احتمال هر پیامد برابر $\dfrac{1}{2^6} = \dfrac{1}{64}$ است.
+3. جمع دو دم برابر $p = \dfrac{2}{64} = \dfrac{1}{32} = 0.03125$ می‌شود که در سطح $\alpha = 0.05$ به رد فرض توازن علامت می‌انجامد.
 :::
 ::::
 
 ## جمع‌بندی
 
+نقشهٔ مفهومی زیر تمام اجزای فصل ششم را از صورت‌بندی فرضیه تا گزارش علمی قابل بازتولید به هم پیوند می‌دهد:
+
+```conceptmap
+nodes:
+  - { id: hyp, label: "فرضیه‌ها (H0 / H1) و واحد مستقل" }
+  - { id: stat, label: "آمارهٔ آزمون و توزیع مرجع" }
+  - { id: pval, label: "مقدار p، سطح α و توان (1−β)" }
+  - { id: tests, label: "تک‌نمونه‌ای، زوجی، ولچ و ناپارامتری" }
+  - { id: eff, label: "اندازهٔ اثر، CI و اصلاح تعدد (Holm)" }
+  - { id: report, label: "پیش‌ثبت و گزارش قابل بازتولید" }
+edges:
+  - [hyp, stat]
+  - [stat, pval]
+  - [hyp, tests]
+  - [tests, stat]
+  - [pval, eff]
+  - [eff, report]
+```
+
 :::summary
-- **آزمون بدون فرض داریم؟** خیر؛ فرض‌ها متفاوت‌اند.
-- **واحد مستقل EEG؟** معمولاً شرکت‌کننده، بسته به طرح.
-- **گزارش فقط p کافی است؟** خیر؛ اثر، CI و طراحی لازم‌اند.
+- هیچ آزمون آماری «بی‌فرض» نیست؛ آزمون‌های ناپارامتری و جایگشتی نیز به شرایط ساختاری مانند استقلال واحدها، قابلیت جابه‌جایی یا تقارن وابسته‌اند.
+- انتخاب روش جایگزین باید از **کمیت هدف** و **واحد مستقل تحلیل** پیروی کند، نه از جست‌وجو برای کوچک‌ترین $p$.
+- یک گزارش علمی معتبر هرگز به $p$ خلاصه نمی‌شود و طرح، واحد مستقل، اندازهٔ اثر با واحد واقعی، بازهٔ اطمینان، اصلاح تعدد، محدودیت‌ها و تفکیک تحلیل تأییدی از اکتشافی را کامل بیان می‌کند.
 :::
 
 ```cards
-- {"id":"st6-l07-c1","kind":"why","q":"آزمون بدون فرض داریم؟","a":"خیر؛ فرض‌ها متفاوت‌اند."}
-- {"id":"st6-l07-c2","kind":"apply","q":"واحد مستقل EEG؟","a":"معمولاً شرکت‌کننده، بسته به طرح."}
-- {"id":"st6-l07-c3","kind":"apply","q":"گزارش فقط p کافی است؟","a":"خیر؛ اثر، CI و طراحی لازم‌اند."}
+- id: "st6-l07-c1"
+  kind: "why"
+  q: "چرا آزمون‌های ناپارامتری مانند ویلکاکسون یا آزمون جایگشتی را نمی‌توان «بدون فرض» دانست؟"
+  a: "چون همچنان به فرض‌های ساختاری مهمی مانند استقلال واحدها، قابلیت جابه‌جایی تحت صفر یا تقارن اختلاف‌ها برای تفسیر معتبر نیاز دارند."
+- id: "st6-l07-c2"
+  kind: "cloze"
+  q: "ثبت زمان‌دار طرح پژوهش، فرضیه‌ها و برنامهٔ تحلیل پیش از دیدن نتایج را {{پیش‌ثبت (preregistration)}} می‌نامند."
+- id: "st6-l07-c3"
+  kind: "apply"
+  q: "در مطالعه‌ای با $20$ شرکت‌کننده و $100$ ثبت :en[EEG] از هر نفر، چرا نباید $n = 2000$ را وارد آزمون $t$ معمولی کرد و راه درست چیست؟"
+  a: "ثبت‌های یک فرد به هم وابسته‌اند و $n = 2000$ شبه‌تکرار است؛ باید تحلیل را در سطح $20$ فرد مستقل خلاصه کرد یا از مدل سلسله‌مراتبی متناسب بهره برد."
 ```
 
 @@@ en
 title: "Assumptions, alternatives and reporting"
-summary: "Choose method by design and estimand. Write a reproducible report with effect and uncertainty."
-objectives: ["Choose method by design and estimand.","Write a reproducible report with effect and uncertainty."]
+summary: "Match the test to your estimand and study design, verify exact sign and permutation tests in Python, and write transparent, reproducible reports."
+objectives:
+  - "State the exact structural assumptions behind sign, Wilcoxon signed-rank, Mann–Whitney, and permutation tests."
+  - "Compute exact sign and paired sign-flip permutation p-values and reproduce them with standard-library Python."
+  - "Assemble a complete, reproducible statistical report that clearly separates confirmatory from exploratory work."
 @@@
 ## Predict
 
-In an EEG study, 20 people provide 100 epochs each. What is wrong with reporting n=2000 independent observations?
+In an EEG experiment, $20$ participants contribute $100$ epochs each. What fundamental error occurs if an analyst plugs $n = 2000$ independent observations into a standard $t$-test?
 
-:::predict
+:::predict[Are nonparametric tests truly assumption-free?]
 ```quiz
 id: "st6-l07-p1"
-prompt: "A nonparametric test has no assumptions about data or sampling design."
-explain: "Independence, exchangeability or symmetry may be required."
+prompt: "A nonparametric statistical test makes no assumptions at all about data structure, independence, or sampling design."
+explain: "False: nonparametric tests drop specific parametric shape assumptions, yet still rely on structural conditions such as independence, exchangeability, or symmetry."
 ```
 
 :::reveal
-Independence, exchangeability or symmetry may be required.
+"Nonparametric" never means "assumption-free." Dropping a Gaussian bell-curve requirement leaves intact crucial design assumptions—independence across units, :term[exchangeability]{id=exchangeability} under the null, or symmetry of differences—that govern whether the test remains valid.
 :::
 :::
 
 ## Intuition and visual exploration
 
-:::intuition
-Synthetic differences for five independent units: four positive, one negative. Sign test uses directions rather than bar magnitudes.
+:::intuition[What a sign test keeps versus discards]
+The bar chart below displays five synthetic paired differences ($A - B$) for five independent units $A$ through $E$: four lie above zero ($2, 3, 4, 1$) and one below ($-1$). The :term[sign test]{id=sign-test} counts only direction (four positives versus one negative) and ignores bar heights completely—gaining robustness to extreme outliers at the price of lower power.
 :::
 
 ```chart
 id: "st6-l07-s1"
 x: ["A","B","C","D","E"]
-series: [{"name":"Difference"}]
-caption: "Synthetic differences for five independent units: four positive, one negative. Sign test uses directions rather than bar magnitudes."
-alt: "Synthetic differences for five independent units: four positive, one negative. Sign test uses directions rather than bar magnitudes."
+series: [{"name":"Paired difference (ms)"}]
+caption: "Five unit-level differences $A$–$E$: the sign test registers only 4 positives vs 1 negative, whereas a paired permutation test incorporates the bar magnitudes too."
+alt: "Bar chart of five independent units A through E with values 2, -1, 3, 4, and 1 ms; four bars extend above zero and bar B sits below zero."
 ```
 
 ## Definition and method
 
-:::definition
-First define estimand (mean, proportion or probability of superiority), independent unit, paired/independent design, missingness and sampling. Inspect distribution and influential observations with plots and domain knowledge; one normality test alone neither licenses nor forbids t. After dropping zero differences, the sign test targets sign balance: $P(D>0\mid D\ne0)=1/2$. For independent, identically distributed differences, the positive count conditional on the number of nonzero differences has a binomial law under this null. With a continuous difference distribution this null is equivalent to a zero median. If the distribution has mass at zero, a zero median alone does not imply sign balance. Report the number of discarded zeros. If all differences are zero, there are no signs to compare. Wilcoxon signed-rank needs symmetry of differences for its usual location interpretation; Mann–Whitney is generally a distribution/rank test, not a general equality-of-medians test. Permutation tests require exchangeability under the null or valid randomization; arbitrary relabeling with dependence does not ensure validity. For repeated records within people, consider participant-level analysis or suitable hierarchical models. Report design, number of independent units, direction, H0/H1, α, statistic and df when relevant, p to suitable precision, effect with units and CI, multiplicity, assumptions, missing data, limitations and software version. Nonsignificance does not prove absence. Distinguish exploratory from confirmatory analysis; preregistration supports transparency.
+Before picking any test, settle four questions first: the **estimand** (mean, proportion, median, or probability of superiority), the **independent analysis unit**, **paired vs independent structure**, and **missingness / sampling**. Inspect distributions and influential points graphically alongside domain knowledge—a standalone normality test neither automatically licenses nor automatically forbids a $t$-test.
+
+:::definition[Alternative tests and what each assumes]
+- **:term[Sign test]{id=sign-test}:** after discarding exact zero differences, the null states sign balance: $P(D > 0 \mid D \ne 0) = 1/2$. For iid differences, the count of positive signs conditional on the number of nonzero pairs follows $\text{Bin}(n_{\text{nonzero}}, 0.5)$. Always report how many zeros were dropped; if all differences are zero, no signs remain to compare.
+- **:term[Wilcoxon signed-rank test]{id=wilcoxon-signed-rank}:** combines sign and magnitude rank; interpreting it as a test of zero median requires **symmetry** of the difference distribution.
+- **:term[Mann–Whitney $U$ test]{id=mann-whitney-u}:** tests rank-based stochastic dominance / distribution shift in general, not equality of medians unless both groups share the same shape.
+- **:term[Permutation test]{id=permutation-test}:** builds the null reference directly from valid label or sign permutations; validity depends on :term[exchangeability]{id=exchangeability} under $H_0$ or valid randomization—shuffling labels across dependent observations does not produce a valid test.
 :::
 
-## Worked example
+### Reproducible reporting checklist
 
-::::example
-A−B differences 2,−1,3,4,1 ms; five independent pairs, no zero differences. Prespecified two-sided sign test.
+When each participant produces repeated records (such as EEG epochs), summarize at the participant level or fit an appropriate hierarchical model rather than committing :term[pseudoreplication]{id=pseudoreplication}. Include every element below in a scientific report:
 
-:::solution
-1. Four positives out of five; null Bin(5,0.5).
-2. Symmetric two-sided p $2(5+1)/32=0.375$.
-3. Observed median difference 2 ms; at α=0.05 evidence is insufficient to reject balanced signs. This tiny teaching report does not prove equality; inference on effect magnitude requires an interval suitable for the estimand.
+| Report section | Required details |
+|---|---|
+| **Design & unit** | Paired vs independent structure, count of independent units ($n$), sampling mechanism, and missing-data handling |
+| **Hypotheses & alpha** | $H_0$, $H_1$, test direction, $\alpha$, and :term[preregistration]{id=preregistration} status (confirmatory vs exploratory) |
+| **Test & effect** | Test name, statistic and $df$ (if relevant), exact p-value to sensible precision, effect size in original units, and CI |
+| **Multiplicity & checks** | Multiplicity adjustment, assumption checks, :term[sensitivity analysis]{id=sensitivity-analysis}, limitations, and software version |
+
+::::depth
+:::level[Intuitive]
+A nonsignificant result never proves zero effect, and exploratory patterns discovered while browsing plots should never be presented as confirmatory tests. :term[Preregistration]{id=preregistration} draws an auditable line between the two.
+:::
+:::level[Rigorous]
+For continuous difference distributions, sign balance $P(D > 0 \mid D \ne 0) = 1/2$ is equivalent to a zero median; however, when a distribution places positive probability mass right at zero, the median can equal zero even when every nonzero difference is positive. In an exact paired sign-flip permutation test on $n$ independent pairs, symmetry / within-pair exchangeability under $H_0$ makes all $2^n$ sign assignments $\pm D_i$ equally likely, yielding an exact finite-sample p-value.
 :::
 ::::
 
-Software lab: exact two-sided sign test with Python 3 and synthetic data. Expected n=5, median 2 and p=0.375.
+## Worked example
 
-```python
-from math import comb
-from statistics import median
-x = [2, -1, 3, 4, 1]  # synthetic paired differences
-nonzero = [v for v in x if v != 0]
-n = len(nonzero)
-k = sum(v > 0 for v in nonzero)
-if not n:
-    raise ValueError('No nonzero differences')
-p = min(1.0, 2 * sum(comb(n,j) for j in range(min(k,n-k)+1)) / 2**n)
-print('independent pairs:', len(x), 'nonzero:', n)
-print('median difference:', median(x), 'two-sided p:', p)
+::::example[Exact two-sided sign test on five independent pairs]
+Paired differences ($A - B$) for five independent units are $2, -1, 3, 4, 1\;\text{ms}$ with no zero differences. A two-sided sign test was prespecified. Compute the exact p-value and draft a concise interpretation.
+
+:::solution
+1. **Sign count and null model:** Out of $5$ nonzero pairs, $k = 4$ are positive and $1$ is negative; under sign balance, the positive count follows $\text{Bin}(5, 0.5)$.
+2. **Symmetric two-sided p-value:** Outcomes at least as extreme are $0, 1, 4, 5$ positives:
+   $$p = \frac{2\left(\binom{5}{0} + \binom{5}{1}\right)}{2^5} = \frac{2(1 + 5)}{32} = \frac{12}{32} = 0.375.$$
+3. **Interpretation and limits:** The sample median difference is $2\;\text{ms}$, and at $\alpha = 0.05$ the evidence is insufficient to reject balanced signs ($p = 0.375$). This tiny teaching sample proves no equality; a full report should add a confidence interval matched to the estimand.
+:::
+::::
+
+Run the standard-library Python lab below to compare the exact sign test, the exact $2^5 = 32$ sign-flip paired permutation test (which uses the magnitudes and yields $p = 0.1875$ vs $0.3750$), and Holm–Bonferroni step-down adjusted p-values:
+
+```pylab
+id: "st6-l07-py1"
+title: "Exact sign test, paired permutation test, and Holm adjustment in Python"
+caption: "Computes exact two-sided sign and sign-flip permutation p-values for five paired differences alongside Holm step-down adjusted p-values using Python's standard library."
 ```
-
 
 ## Pitfall
 
-:::pitfall
-When assumptions fail, do not choose another test merely for a smaller p. Justify a method by estimand and design and report sensitivity analyses transparently.
+:::pitfall[Test-shopping for a smaller p-value when assumptions falter]
+If $t$-test assumptions look shaky, never try five alternative tests and publish whichever one dips below $0.05$. Justify your alternative by the **estimand and study design**, and report any secondary sensitivity checks transparently alongside the primary analysis.
 :::
 
 ## Check
 
 ```quiz
 id: "st6-l07-q1"
-prompt: "20 people with 100 epochs each; basic independent unit?"
-choices: ["Epoch","Participant","EEG channel"]
-explain: "Within-person repeats are dependent."
+prompt: "In an EEG study with $20$ participants contributing $100$ epochs each, what is the basic independent sampling unit for across-person inference?"
+choices: ["Each EEG epoch", "Each participant", "Each EEG channel"]
+explain: "Epochs and channels recorded from the same person are dependent; the independent sampling unit is the participant ($n = 20$)."
 ```
 
 ```quiz
 id: "st6-l07-q2"
-prompt: "Permutation testing needs a valid relabeling rule."
-explain: "Reference distribution must match null and design."
+prompt: "A permutation test requires a valid relabeling rule that matches both the null hypothesis and the study design."
+explain: "True: when observations are blocked, paired, or clustered, permutations must respect the valid exchangeability structure under $H_0$."
 ```
 
 ## Practice
 
-::::exercise
+::::exercise[Exact two-sided sign test for six all-positive differences]
 ```quiz
 id: "st6-l07-q3"
-prompt: "Six independent nonzero differences, all positive. Under balanced-sign null, symmetric two-sided p?"
-explain: "$2/2^6=0.03125$."
+prompt: "Six independent nonzero paired differences are all positive. Under the balanced-sign null, what is the exact symmetric two-sided p-value?"
+explain: "Both extremes—all six positive and all six negative—enter the two-sided tails, each with probability $1/2^6 = 1/64$, giving $p = 2/64 = 0.03125$."
 ```
 
 :::hint
-Both tails include all positive and all negative.
+In a symmetric two-sided test with $k = 6$ out of $n = 6$, count both extreme tails: all positive and all negative.
 :::
 :::hint
-Each sequence has probability 1/64.
+Each specific sequence of $6$ signs has probability $(1/2)^6 = 1/64$ under $p_0 = 0.5$; add the two extreme cases.
 :::
 :::solution
-1. Two extreme outcomes.
-2. Each 1/64.
-3. p=2/64=0.03125.
+1. Two outcomes are at least as extreme: $6$ positives ($k = 6$) and $0$ positives ($k = 0$).
+2. Each has probability $\dfrac{1}{2^6} = \dfrac{1}{64}$.
+3. Summing both tails gives $p = \dfrac{2}{64} = \dfrac{1}{32} = 0.03125$, rejecting balanced signs at $\alpha = 0.05$.
 :::
 ::::
 
 ## Summary
 
+The concept map below connects every building block of Chapter 6 from hypothesis framing to reproducible scientific reporting:
+
+```conceptmap
+nodes:
+  - { id: hyp, label: "Hypotheses (H0 / H1) & independent unit" }
+  - { id: stat, label: "Test statistic & reference law" }
+  - { id: pval, label: "P-value, α & power (1−β)" }
+  - { id: tests, label: "One-sample, paired, Welch & nonparametric" }
+  - { id: eff, label: "Effect size, CI & multiplicity (Holm)" }
+  - { id: report, label: "Preregistration & reproducible report" }
+edges:
+  - [hyp, stat]
+  - [stat, pval]
+  - [hyp, tests]
+  - [tests, stat]
+  - [pval, eff]
+  - [eff, report]
+```
+
 :::summary
-- **Assumption-free tests?** No; assumptions differ.
-- **Independent EEG unit?** Usually participant, depending on design.
-- **Is p alone enough?** No; effect, CI and design are needed.
+- No statistical test is assumption-free; nonparametric and permutation tests still depend on design assumptions such as independence, exchangeability, or symmetry.
+- Choose alternative methods from the **estimand** and **independent unit**, never by shopping for the smallest p-value.
+- A reproducible report pairs p-values with study design, independent $n$, effect size in original units, confidence intervals, multiplicity adjustments, limitations, and a clear confirmatory/exploratory split.
 :::
 
 ```cards
-- {"id":"st6-l07-c1","q":"Assumption-free tests?","a":"No; assumptions differ."}
-- {"id":"st6-l07-c2","q":"Independent EEG unit?","a":"Usually participant, depending on design."}
-- {"id":"st6-l07-c3","q":"Is p alone enough?","a":"No; effect, CI and design are needed."}
+- id: "st6-l07-c1"
+  q: "Why are nonparametric tests such as Wilcoxon signed-rank or permutation tests not truly assumption-free?"
+  a: "They still depend on structural assumptions—such as independent units, null exchangeability, or symmetry of differences—for their stated interpretation to hold."
+- id: "st6-l07-c2"
+  q: "Recording a timestamped design, hypotheses, and analysis plan before observing results is called {{preregistration}}."
+- id: "st6-l07-c3"
+  q: "With $20$ participants and $100$ EEG epochs per person, why is feeding $n = 2000$ into a plain $t$-test wrong, and what should you do instead?"
+  a: "Within-person epochs are dependent (pseudoreplication); analyze participant-level summaries ($n = 20$) or fit an appropriate hierarchical model."
 ```
-
