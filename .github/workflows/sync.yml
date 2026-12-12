@@ -5,13 +5,15 @@ name: sync to site
 # live take the new text and are published again. Pull requests from branches
 # of this repository get a dry run, so the site's full check runs before merge.
 # Pull requests from forks get no secrets and are skipped.
+# Roadmaps (roadmaps/*.yaml) are sent after the courses, so lessons they link to
+# exist first. A new roadmap arrives as a draft; a published one is updated.
 
 on:
   push:
     branches: [main]
-    paths: ["courses/**"]
+    paths: ["courses/**", "roadmaps/**"]
   pull_request:
-    paths: ["courses/**"]
+    paths: ["courses/**", "roadmaps/**"]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -37,6 +39,7 @@ jobs:
           python-version: "3.12"
       - run: pip install pyyaml
       - run: python scripts/lmdkit.py check
+      - run: python scripts/roadmapkit.py check
       - name: Send each course
         env:
           TOKEN: ${{ secrets.LEARNING_SYNC_TOKEN }}
@@ -78,6 +81,45 @@ jobs:
             python scripts/sync_report.py "$slug" "$code" out.json || true
             if [ "$code" != 200 ]; then
               echo "::error::$slug: the site answered $code"
+              status=1
+            fi
+          done
+          exit $status
+      - name: Send each roadmap
+        env:
+          TOKEN: ${{ secrets.LEARNING_SYNC_TOKEN }}
+          URL: ${{ vars.LEARNING_ROADMAP_SYNC_URL || 'https://tahamohamadi.ir/api/learning/roadmap-sync' }}
+          DRY: ${{ (github.event_name == 'pull_request' || inputs.dry_run) && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          status=0
+          for file in roadmaps/*.yaml; do
+            [ -f "$file" ] || continue
+            slug=$(basename "$file" .yaml)
+            for attempt in 1 2 3; do
+              code=$(curl -sS -o out.json -w '%{http_code}' --max-time 120 \
+                -H "Authorization: Bearer $TOKEN" \
+                -H "Content-Type: text/plain; charset=utf-8" \
+                --data-binary "@$file" \
+                --url-query "slug=$slug" \
+                --url-query "source=$GITHUB_REPOSITORY:$file" \
+                --url-query "dryRun=$DRY" \
+                "$URL") || code=000
+              case "$code" in
+                000|502|503|504)
+                  if [ "$attempt" -lt 3 ]; then
+                    sleep $((attempt * 30))
+                    continue
+                  fi
+                  ;;
+              esac
+              break
+            done
+            echo "### roadmap $slug: HTTP $code" >> "$GITHUB_STEP_SUMMARY"
+            python -c "import json,sys; d=json.load(open('out.json',encoding='utf-8')); [print('-', i.get('code'), i.get('path',''), i.get('message','')) for i in d.get('errors',[])+d.get('warnings',[])]; print('action:', d.get('action'), 'version:', d.get('version'))" >> "$GITHUB_STEP_SUMMARY" || true
+            if [ "$code" != 200 ]; then
+              echo "::error::roadmap $slug: the site answered $code"
+              cat out.json || true
               status=1
             fi
           done
