@@ -62,3 +62,5 @@ written, reviewed and versioned; merged files are imported into the site.
 - متن را به زبان خودت و با نثر انسانی و روان بنویس؛ متن، مثال یا تمرین کتاب یا اسلاید را عیناً کپی نکن.
 
 [Future course authoring workspaces](curriculum/WORKSPACES.md): 35 planned courses. The 41 workspaces include six retained plans for authored courses.
+
+Course sync sends the bilingual title and description, level and source fields from course.json together with the bundle. Update the manifest for editorial changes. Pull requests dry-run the same payload. Omitted source authors and edition clear those values. Course lifecycle remains in the CMS.
