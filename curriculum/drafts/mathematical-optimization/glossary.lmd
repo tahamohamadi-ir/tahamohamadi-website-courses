@@ -1,0 +1,817 @@
+@@@ bundle
+version: 2
+course: "mathematical-optimization"
+@@@
+@@@ glossary
+terms:
+  - slug: decision-variable
+    fa: "متغیر تصمیم"
+    en: "Decision variable"
+    def_fa: "کمیت قابل انتخاب در مدل."
+    def_en: "Selectable quantity in a model."
+  - slug: parameter
+    fa: "پارامتر"
+    en: "Parameter"
+    def_fa: "داده ثابت در یک بار حل مسئله."
+    def_en: "Fixed data during a solve."
+  - slug: objective-function
+    fa: "تابع هدف"
+    en: "Objective function"
+    def_fa: "معیار عددی مقایسه جواب‌ها."
+    def_en: "Numerical criterion for comparing solutions."
+  - slug: optimization-problem
+    fa: "مسئله بهینه‌سازی"
+    en: "Optimization problem"
+    def_fa: "انتخاب تصمیم شدنی برای بهترین مقدار هدف."
+    def_en: "Choice of feasible decision for best objective value."
+  - slug: feasible-set
+    fa: "مجموعه شدنی"
+    en: "Feasible set"
+    def_fa: "اشتراک دامنه و همه قیود."
+    def_en: "Intersection of domain and all constraints."
+  - slug: inequality-constraint
+    fa: "قید نامساوی"
+    en: "Inequality constraint"
+    def_fa: "محدودیت با فرم g(x)≤0."
+    def_en: "Restriction of form g(x)≤0."
+  - slug: equality-constraint
+    fa: "قید برابری"
+    en: "Equality constraint"
+    def_fa: "محدودیت با فرم h(x)=0."
+    def_en: "Restriction of form h(x)=0."
+  - slug: active-constraint
+    fa: "قید فعال"
+    en: "Active constraint"
+    def_fa: "قید نامساوی که در نقطه شدنی با برابری برقرار است."
+    def_en: "Inequality satisfied at equality at a feasible point."
+  - slug: slack
+    fa: "مانده قید"
+    en: "Slack"
+    def_fa: "فاصله جبری طرف راست قید تا مقدار طرف چپ."
+    def_en: "Algebraic right-minus-left value of an inequality."
+  - slug: optimal-value
+    fa: "مقدار بهینه"
+    en: "Optimal value"
+    def_fa: "اینفیمم هدف در مسئله کمینه‌سازی."
+    def_en: "Infimum of objective in minimization."
+  - slug: argmin
+    fa: "مجموعه کمینه‌کننده"
+    en: "Argmin"
+    def_fa: "مجموعه نقاط شدنی حاصل‌کننده کمینه."
+    def_en: "Set of feasible points attaining the minimum."
+  - slug: infimum
+    fa: "اینفیمم"
+    en: "Infimum"
+    def_fa: "بزرگ‌ترین کران پایین با قرارداد حقیقی گسترده."
+    def_en: "Greatest lower bound in extended reals."
+  - slug: attainment
+    fa: "دستیابی"
+    en: "Attainment"
+    def_fa: "وجود نقطه شدنی که مقدار بهینه را تولید کند."
+    def_en: "Existence of a feasible point achieving optimal value."
+  - slug: coercivity
+    fa: "رشد اجباری"
+    en: "Coercivity"
+    def_fa: "میل هدف به مثبت بی‌نهایت با رشد نرم ورودی در دامنه."
+    def_en: "Objective tending to positive infinity as input norm grows in domain."
+  - slug: local-minimizer
+    fa: "کمینه‌کننده محلی"
+    en: "Local minimizer"
+    def_fa: "بهترین نقطه در یک همسایگی شدنی."
+    def_en: "Best point in a feasible neighborhood."
+  - slug: global-minimizer
+    fa: "کمینه‌کننده سراسری"
+    en: "Global minimizer"
+    def_fa: "بهترین نقطه روی کل مجموعه شدنی."
+    def_en: "Best point over entire feasible set."
+  - slug: stationary-point
+    fa: "نقطه ایستا"
+    en: "Stationary point"
+    def_fa: "نقطه مشتق‌پذیر با گرادیان صفر."
+    def_en: "Differentiable point with zero gradient."
+  - slug: first-order-condition
+    fa: "شرط مرتبه اول"
+    en: "First-order condition"
+    def_fa: "شرط بهینگی مبتنی بر مشتق اول و دامنه."
+    def_en: "Optimality condition based on first derivative and domain."
+  - slug: boundary
+    fa: "مرز"
+    en: "Boundary"
+    def_fa: "نقاطی که هر همسایگی‌شان با مجموعه و مکمل آن اشتراک دارد."
+    def_en: "Points whose every neighborhood meets the set and its complement."
+  - slug: equivalent-problem
+    fa: "مسئله معادل"
+    en: "Equivalent problem"
+    def_fa: "بازنویسی با نگاشت مشخص جواب‌ها."
+    def_en: "Reformulation with specified solution mapping."
+  - slug: epigraph
+    fa: "اپی‌گراف"
+    en: "Epigraph"
+    def_fa: "مجموعه زوج‌های (x,t) با t≥f(x)."
+    def_en: "Set of pairs (x,t) with t≥f(x)."
+  - slug: minimax
+    fa: "کمینه‌سازی بیشینه"
+    en: "Minimax"
+    def_fa: "کمینه کردن بیشترین مقدار میان معیارها."
+    def_en: "Minimizing the maximum of criteria."
+  - slug: penalty-function
+    fa: "تابع جریمه"
+    en: "Penalty function"
+    def_fa: "جمله هزینه برای نقض یا انحراف از شرط."
+    def_en: "Cost term for violation or deviation from condition."
+  - slug: linear-program
+    fa: "برنامه‌ریزی خطی"
+    en: "Linear program"
+    def_fa: "بهینه‌سازی پیوسته با هدف و قیود affine."
+    def_en: "Continuous optimization with affine objective and constraints."
+  - slug: quadratic-program
+    fa: "برنامه‌ریزی درجه دوم"
+    en: "Quadratic program"
+    def_fa: "هدف درجه حداکثر دو با قیود affine."
+    def_en: "Degree-at-most-two objective with affine constraints."
+  - slug: integer-program
+    fa: "برنامه‌ریزی صحیح‌عدد"
+    en: "Integer program"
+    def_fa: "مدل با محدودیت صحیح بودن برخی یا همه تصمیم‌ها."
+    def_en: "Model requiring integer values for some or all decisions."
+  - slug: optimality-certificate
+    fa: "گواه بهینگی"
+    en: "Optimality certificate"
+    def_fa: "استدلال قابل بررسی برای بهینگی جواب."
+    def_en: "Verifiable argument for solution optimality."
+  - slug: convex-set
+    fa: "مجموعه محدب"
+    en: "Convex set"
+    def_fa: "مجموعه شامل هر پاره‌خط بین دو عضو."
+    def_en: "Set containing every segment joining two members."
+  - slug: convex-combination
+    fa: "ترکیب محدب"
+    en: "Convex combination"
+    def_fa: "ترکیب خطی با وزن‌های نامنفی و مجموع یک."
+    def_en: "Linear combination with nonnegative weights summing to one."
+  - slug: convex-hull
+    fa: "پوش محدب"
+    en: "Convex hull"
+    def_fa: "کوچک‌ترین مجموعه محدب شامل مجموعه داده‌شده."
+    def_en: "Smallest convex set containing a given set."
+  - slug: affine-set
+    fa: "مجموعه آفین"
+    en: "Affine set"
+    def_fa: "مجموعه شامل خط کامل بین هر دو عضو متمایز."
+    def_en: "Set containing the full line through every two distinct members."
+  - slug: halfspace
+    fa: "نیم‌فضا"
+    en: "Halfspace"
+    def_fa: "مجموعه جواب یک نامساوی خطی aᵀx≤b."
+    def_en: "Solution set of a linear inequality aᵀx≤b."
+  - slug: polyhedron
+    fa: "چندوجهی"
+    en: "Polyhedron"
+    def_fa: "اشتراک متناهی نیم‌فضاها و ابرصفحه‌ها."
+    def_en: "Finite intersection of halfspaces and hyperplanes."
+  - slug: convex-cone
+    fa: "مخروط محدب"
+    en: "Convex cone"
+    def_fa: "مجموعه بسته تحت ترکیب خطی نامنفی."
+    def_en: "Set closed under nonnegative linear combinations."
+  - slug: norm-ball
+    fa: "توپ نرم"
+    en: "Norm ball"
+    def_fa: "مجموعه نقاط با فاصله نرم از مرکز حداکثر r."
+    def_en: "Points at norm distance at most r from center."
+  - slug: affine-map
+    fa: "نگاشت آفین"
+    en: "Affine map"
+    def_fa: "نگاشت x↦Ax+b."
+    def_en: "Map x↦Ax+b."
+  - slug: convex-function
+    fa: "تابع محدب"
+    en: "Convex function"
+    def_fa: "تابع روی دامنه محدب که مقدار ترکیب از ترکیب مقادیر بیشتر نیست."
+    def_en: "Function on convex domain whose mixed value does not exceed mixed values."
+  - slug: strict-convexity
+    fa: "تحدب اکید"
+    en: "Strict convexity"
+    def_fa: "نامساوی تحدب اکید برای نقاط متمایز و وزن‌های داخلی."
+    def_en: "Strict convexity inequality for distinct points and interior weights."
+  - slug: concave-function
+    fa: "تابع مقعر"
+    en: "Concave function"
+    def_fa: "تابعی که قرینه آن محدب است."
+    def_en: "Function whose negative is convex."
+  - slug: jensen-inequality
+    fa: "نامساوی جنسن"
+    en: "Jensen's inequality"
+    def_fa: "کران بالای تابع محدب در میانگین با میانگین مقادیر تابع."
+    def_en: "Upper bound on convex function at mean by mean of values."
+  - slug: convexity-preservation
+    fa: "حفظ تحدب"
+    en: "Convexity preservation"
+    def_fa: "عملیاتی که تحت شروط مشخص تحدب را حفظ می‌کند."
+    def_en: "Operation preserving convexity under stated conditions."
+  - slug: sublevel-set
+    fa: "مجموعه زیرتراز"
+    en: "Sublevel set"
+    def_fa: "نقاط دامنه با f(x)≤a."
+    def_en: "Domain points with f(x)≤a."
+  - slug: pointwise-maximum
+    fa: "بیشینه نقطه‌ای"
+    en: "Pointwise maximum"
+    def_fa: "تابع بیشترین مقدار میان توابع در هر ورودی."
+    def_en: "Function taking largest component value at each input."
+  - slug: supporting-affine-function
+    fa: "تابع آفین تکیه‌گاه"
+    en: "Supporting affine function"
+    def_fa: "کران پایین آفین که در نقطه‌ای به تابع می‌رسد."
+    def_en: "Affine lower bound touching a function at a point."
+  - slug: gradient-monotonicity
+    fa: "یکنوایی گرادیان"
+    en: "Gradient monotonicity"
+    def_fa: "نامنفی بودن ضرب اختلاف گرادیان در اختلاف نقاط."
+    def_en: "Nonnegative dot product of gradient difference and point difference."
+  - slug: variational-inequality
+    fa: "نامساوی تغییراتی"
+    en: "Variational inequality"
+    def_fa: "شرط ضرب گرادیان در هر جابه‌جایی شدنی نامنفی."
+    def_en: "Condition that gradient dot each feasible displacement is nonnegative."
+  - slug: hessian
+    fa: "هسین"
+    en: "Hessian"
+    def_fa: "ماتریس مشتق‌های جزئی مرتبه دوم."
+    def_en: "Matrix of second partial derivatives."
+  - slug: positive-semidefinite
+    fa: "مثبت نیمه‌معین"
+    en: "Positive semidefinite"
+    def_fa: "ماتریس متقارن با فرم درجه دوم نامنفی برای همه بردارها."
+    def_en: "Symmetric matrix with nonnegative quadratic form for every vector."
+  - slug: positive-definite
+    fa: "مثبت معین"
+    en: "Positive definite"
+    def_fa: "ماتریس متقارن با فرم درجه دوم مثبت برای هر بردار ناصفر."
+    def_en: "Symmetric matrix with positive quadratic form for every nonzero vector."
+  - slug: least-squares-objective
+    fa: "هدف کمترین مربعات"
+    en: "Least-squares objective"
+    def_fa: "مجموع مربعات باقیمانده‌ها با مقیاس مشخص."
+    def_en: "Scaled sum of squared residuals."
+  - slug: strong-convexity
+    fa: "تحدب قوی"
+    en: "Strong convexity"
+    def_fa: "تحدب f−μ||x||²/2 برای μ>0."
+    def_en: "Convexity of f−μ||x||²/2 for μ>0."
+  - slug: smoothness
+    fa: "همواری L"
+    en: "L-smoothness"
+    def_fa: "وجود ثابت لیپشیتز L برای گرادیان."
+    def_en: "Existence of Lipschitz constant L for gradient."
+  - slug: lipschitz-gradient
+    fa: "گرادیان لیپشیتز"
+    en: "Lipschitz gradient"
+    def_fa: "کران ||∇f(y)−∇f(x)||≤L||y−x||."
+    def_en: "Bound ||∇f(y)−∇f(x)||≤L||y−x||."
+  - slug: optimization-condition-number
+    fa: "عدد شرط بهینه‌سازی"
+    en: "Optimization condition number"
+    def_fa: "نسبت L/μ در مدل هموار و قوی محدب با ثابت‌های مشخص."
+    def_en: "Ratio L/μ for smooth strongly convex model with specified constants."
+  - slug: gradient-descent
+    fa: "نزول گرادیان"
+    en: "Gradient descent"
+    def_fa: "حرکت در جهت قرینه گرادیان با اندازه گام مثبت."
+    def_en: "Move along negative gradient with positive step."
+  - slug: descent-direction
+    fa: "جهت کاهش"
+    en: "Descent direction"
+    def_fa: "جهتی با ضرب داخلی منفی در گرادیان."
+    def_en: "Direction with negative inner product with gradient."
+  - slug: step-size
+    fa: "اندازه گام"
+    en: "Step size"
+    def_fa: "ضریب طول حرکت در جهت انتخاب‌شده."
+    def_en: "Multiplier of a chosen search direction."
+  - slug: descent-lemma
+    fa: "لم کاهش"
+    en: "Descent lemma"
+    def_fa: "کران بالای درجه دوم مبتنی بر همواری گرادیان."
+    def_en: "Quadratic upper bound based on gradient smoothness."
+  - slug: objective-gap
+    fa: "شکاف هدف"
+    en: "Objective gap"
+    def_fa: "اختلاف مقدار فعلی و مقدار بهینه هدف."
+    def_en: "Difference between current and optimal objective values."
+  - slug: linear-convergence
+    fa: "همگرایی خطی"
+    en: "Linear convergence"
+    def_fa: "کاهش هندسی کمیت خطا با ضریب ثابت کمتر از یک، در قرارداد مشخص."
+    def_en: "Geometric decay of a specified error measure with factor below one."
+  - slug: sublinear-convergence
+    fa: "همگرایی زیرخطی"
+    en: "Sublinear convergence"
+    def_fa: "نرخ کندتر از هندسی، مانند کران O(1/k)."
+    def_en: "Slower-than-geometric rate, such as O(1/k)."
+  - slug: gradient-residual
+    fa: "باقیمانده گرادیان"
+    en: "Gradient residual"
+    def_fa: "نرم گرادیان برای سنجش فاصله از شرط ایستایی نامقید."
+    def_en: "Gradient norm measuring violation of unconstrained stationarity."
+  - slug: line-search
+    fa: "جست‌وجوی خطی"
+    en: "Line search"
+    def_fa: "انتخاب طول گام روی جهت ثابت."
+    def_en: "Choosing a step length along a fixed direction."
+  - slug: armijo-condition
+    fa: "شرط آرمیجو"
+    en: "Armijo condition"
+    def_fa: "شرط کاهش کافی نسبت به مشتق جهت‌دار آغاز."
+    def_en: "Sufficient decrease condition relative to initial directional derivative."
+  - slug: backtracking
+    fa: "جست‌وجوی پس‌رونده"
+    en: "Backtracking"
+    def_fa: "کاهش ضربی طول گام تا برقراری شرط پذیرش."
+    def_en: "Multiplicatively shrinking step until acceptance."
+  - slug: wolfe-condition
+    fa: "شرط ولف"
+    en: "Wolfe condition"
+    def_fa: "کاهش کافی همراه شرط انحنای مشتق جهت‌دار."
+    def_en: "Sufficient decrease combined with directional derivative curvature condition."
+  - slug: spectral-contraction
+    fa: "انقباض طیفی"
+    en: "Spectral contraction"
+    def_fa: "کوچک شدن بدترین عامل مدهای ویژه در تکرار خطی."
+    def_en: "Shrinking worst eigenmode factor in a linear iteration."
+  - slug: preconditioner
+    fa: "پیش‌شرط‌گذار"
+    en: "Preconditioner"
+    def_fa: "تبدیل برای بهبود هندسه یا شرط دستگاه یا گام."
+    def_en: "Transformation improving conditioning or geometry of solve or step."
+  - slug: steepest-descent
+    fa: "تندترین کاهش"
+    en: "Steepest descent"
+    def_fa: "جهت بیشترین کاهش مرتبه اول نسبت به نرم مشخص."
+    def_en: "Direction of greatest first-order decrease relative to a norm."
+  - slug: newton-step
+    fa: "گام نیوتن"
+    en: "Newton step"
+    def_fa: "حل خطی هسین ضربدر گام برابر قرینه گرادیان."
+    def_en: "Solve Hessian times step equal to negative gradient."
+  - slug: quadratic-model
+    fa: "مدل درجه دوم"
+    en: "Quadratic model"
+    def_fa: "تقریب تیلور تا مرتبه دو در نقطه فعلی."
+    def_en: "Second-order Taylor approximation at current point."
+  - slug: newton-decrement
+    fa: "عدد کاهش نیوتن"
+    en: "Newton decrement"
+    def_fa: "ریشه gᵀH⁻¹g برای هسین مثبت معین."
+    def_en: "Square root of gᵀH⁻¹g for positive definite Hessian."
+  - slug: quadratic-convergence
+    fa: "همگرایی درجه دوم"
+    en: "Quadratic convergence"
+    def_fa: "کران خطای بعدی با ثابت ضربدر مربع خطای فعلی در همسایگی."
+    def_en: "Next error bounded by constant times squared current error locally."
+  - slug: damped-newton
+    fa: "نیوتن میرا"
+    en: "Damped Newton"
+    def_fa: "گام نیوتن همراه انتخاب طول گام."
+    def_en: "Newton direction combined with step length selection."
+  - slug: hessian-modification
+    fa: "اصلاح هسین"
+    en: "Hessian modification"
+    def_fa: "تغییر مدل انحنا برای گام پایدار یا کاهشی."
+    def_en: "Adjusting curvature model to obtain a stable or descent step."
+  - slug: negative-curvature
+    fa: "انحنای منفی"
+    en: "Negative curvature"
+    def_fa: "جهتی که فرم درجه دوم هسین در آن منفی است."
+    def_en: "Direction with negative Hessian quadratic form."
+  - slug: quasi-newton
+    fa: "شبه‌نیوتن"
+    en: "Quasi-Newton"
+    def_fa: "روش تقریب انحنا از اطلاعات تکرارها."
+    def_en: "Method approximating curvature from iterate information."
+  - slug: secant-equation
+    fa: "معادله قاطع"
+    en: "Secant equation"
+    def_fa: "شرط B⁺s=y یا C⁺y=s برای تقریب هسین یا وارون."
+    def_en: "Condition B⁺s=y or C⁺y=s for Hessian or inverse estimate."
+  - slug: bfgs
+    fa: "بی‌اف‌جی‌اس"
+    en: "BFGS"
+    def_fa: "به‌روزرسانی رتبه‌دو تقریب هسین یا وارون آن."
+    def_en: "Rank-two update of Hessian or inverse estimate."
+  - slug: curvature-condition
+    fa: "شرط انحنای مثبت"
+    en: "Positive curvature condition"
+    def_fa: "نامساوی yᵀs>0 برای به‌روزرسانی BFGS."
+    def_en: "Inequality yᵀs>0 for BFGS update."
+  - slug: limited-memory-bfgs
+    fa: "BFGS حافظه‌محدود"
+    en: "Limited-memory BFGS"
+    def_fa: "تقریب جهت با نگهداری تعداد محدودی زوج قاطع."
+    def_en: "Direction approximation retaining a limited number of secant pairs."
+  - slug: heavy-ball
+    fa: "روش گلوله سنگین"
+    en: "Heavy ball"
+    def_fa: "روش گرادیانی با تکانه اختلاف دو تکرار."
+    def_en: "Gradient method with momentum from consecutive iterate displacement."
+  - slug: nesterov-acceleration
+    fa: "شتاب نستروف"
+    en: "Nesterov acceleration"
+    def_fa: "روش شتاب‌دار با ارزیابی گرادیان در نقطه پیش‌نگر."
+    def_en: "Accelerated method evaluating gradient at lookahead point."
+  - slug: momentum
+    fa: "تکانه"
+    en: "Momentum"
+    def_fa: "استفاده از اختلاف تکرارها در به‌روزرسانی."
+    def_en: "Use of past iterate displacement in the update."
+  - slug: lagrangian
+    fa: "تابع لاگرانژ"
+    en: "Lagrangian"
+    def_fa: "هدف به‌علاوه ترکیب وزن‌دار قیود."
+    def_en: "Objective plus weighted constraint functions."
+  - slug: equality-multiplier
+    fa: "ضریب قید برابری"
+    en: "Equality multiplier"
+    def_fa: "ضریب آزاد از نظر علامت برای قید برابری."
+    def_en: "Unrestricted-sign multiplier for equality."
+  - slug: constraint-qualification
+    fa: "صلاحیت قیود"
+    en: "Constraint qualification"
+    def_fa: "فرض منظم بودن قیود برای نتایج بهینگی یا دوگانگی."
+    def_en: "Regularity assumption supporting optimality or duality results."
+  - slug: tangent-space
+    fa: "فضای مماس"
+    en: "Tangent space"
+    def_fa: "فضای سرعت منحنی‌های شدنی در نقطه منظم برابری."
+    def_en: "Space of feasible curve velocities at regular equality point."
+  - slug: dual-function
+    fa: "تابع دوگان"
+    en: "Dual function"
+    def_fa: "اینفیمم لاگرانژ روی متغیر اولیه در دامنه."
+    def_en: "Infimum of Lagrangian over primal domain."
+  - slug: dual-feasibility
+    fa: "شدنی دوگان"
+    en: "Dual feasibility"
+    def_fa: "برقراری محدودیت‌های متغیر دوگان."
+    def_en: "Satisfaction of dual variable restrictions."
+  - slug: weak-duality
+    fa: "دوگانگی ضعیف"
+    en: "Weak duality"
+    def_fa: "کران پایین دوگان برای مقدار کمینه اولیه."
+    def_en: "Dual lower bound on primal minimum."
+  - slug: separating-hyperplane
+    fa: "ابرصفحه جداکننده"
+    en: "Separating hyperplane"
+    def_fa: "ابرصفحه قراردهنده دو مجموعه در نیم‌فضاهای مخالف."
+    def_en: "Hyperplane placing two sets in opposite halfspaces."
+  - slug: supporting-hyperplane
+    fa: "ابرصفحه تکیه‌گاه"
+    en: "Supporting hyperplane"
+    def_fa: "ابرصفحه مماس به مجموعه با مجموعه در یک نیم‌فضا."
+    def_en: "Hyperplane meeting set with set in one halfspace."
+  - slug: strong-duality
+    fa: "دوگانگی قوی"
+    en: "Strong duality"
+    def_fa: "برابری مقدار بهینه اولیه و دوگان."
+    def_en: "Equality of primal and dual optimal values."
+  - slug: slater-condition
+    fa: "شرط اسلیتر"
+    en: "Slater condition"
+    def_fa: "شرط کافی شدنی اکید برای دوگانگی قوی در مدل محدب، با فرض دامنه مناسب."
+    def_en: "Strict-feasibility sufficient condition for strong duality in convex models with appropriate domain."
+  - slug: duality-gap
+    fa: "شکاف دوگان"
+    en: "Duality gap"
+    def_fa: "اختلاف کران بالا و پایین اولیه–دوگان."
+    def_en: "Difference between primal-dual upper and lower bounds."
+  - slug: kkt-conditions
+    fa: "شرایط KKT"
+    en: "KKT conditions"
+    def_fa: "شدنی اولیه و دوگان، ایستایی و مکملی."
+    def_en: "Primal and dual feasibility, stationarity and complementarity."
+  - slug: complementary-slackness
+    fa: "مکملی قیود"
+    en: "Complementary slackness"
+    def_fa: "صفر بودن حاصل‌ضرب هر ضریب نامساوی و قید آن."
+    def_en: "Zero product of each inequality multiplier and its constraint."
+  - slug: stationarity-residual
+    fa: "مانده ایستایی"
+    en: "Stationarity residual"
+    def_fa: "نرم گرادیان لاگرانژ در مدل هموار با قیود صریح."
+    def_en: "Norm of Lagrangian gradient for smooth explicitly constrained model."
+  - slug: primal-feasibility
+    fa: "شدنی اولیه"
+    en: "Primal feasibility"
+    def_fa: "برقراری قیود اصلی و دامنه."
+    def_en: "Satisfaction of original constraints and domain."
+  - slug: linear-program-dual
+    fa: "دوگان برنامه خطی"
+    en: "Linear program dual"
+    def_fa: "مدل خطی متناظر برای کران مقدار بهینه اولیه."
+    def_en: "Corresponding LP bounding primal optimal value."
+  - slug: shadow-price
+    fa: "قیمت سایه"
+    en: "Shadow price"
+    def_fa: "حساسیت حاشیه‌ای ارزش بهینه به پارامتر قید با قرارداد علامت."
+    def_en: "Marginal optimal-value sensitivity to constraint parameter with sign convention."
+  - slug: value-function
+    fa: "تابع مقدار"
+    en: "Value function"
+    def_fa: "مقدار بهینه برحسب پارامترهای مسئله."
+    def_en: "Optimal value as a function of problem parameters."
+  - slug: dual-sensitivity
+    fa: "حساسیت دوگان"
+    en: "Dual sensitivity"
+    def_fa: "کران تغییر مقدار با ضرایب دوگان."
+    def_en: "Bound on value changes using dual multipliers."
+  - slug: convex-conjugate
+    fa: "مزدوج محدب"
+    en: "Convex conjugate"
+    def_fa: "سوپریمم sᵀx−f(x) روی دامنه f."
+    def_en: "Supremum of sᵀx−f(x) over f domain."
+  - slug: fenchel-young-inequality
+    fa: "نامساوی فنخل–یانگ"
+    en: "Fenchel–Young inequality"
+    def_fa: "f(x)+f*(s)≥sᵀx."
+    def_en: "f(x)+f*(s)≥sᵀx."
+  - slug: subgradient
+    fa: "زیرگرادیان"
+    en: "Subgradient"
+    def_fa: "بردار شیب کران آفین تکیه‌گاه تابع محدب."
+    def_en: "Slope vector of supporting affine lower bound of convex function."
+  - slug: euclidean-projection
+    fa: "تصویر اقلیدسی"
+    en: "Euclidean projection"
+    def_fa: "نزدیک‌ترین نقطه به ورودی در مجموعه بسته محدب ناتهی."
+    def_en: "Nearest point to input in nonempty closed convex set."
+  - slug: normal-cone
+    fa: "مخروط نرمال"
+    en: "Normal cone"
+    def_fa: "بردارهای v با vᵀ(y−x)≤0 برای همه y شدنی."
+    def_en: "Vectors v with vᵀ(y−x)≤0 for every feasible y."
+  - slug: projected-gradient
+    fa: "گرادیان تصویری"
+    en: "Projected gradient"
+    def_fa: "گام خلاف گرادیان و تصویر روی مجموعه شدنی."
+    def_en: "Negative-gradient step followed by feasible-set projection."
+  - slug: gradient-mapping
+    fa: "نگاشت گرادیان"
+    en: "Gradient mapping"
+    def_fa: "اختلاف نقطه فعلی و گام تصویری تقسیم بر اندازه گام."
+    def_en: "Current point minus projected step divided by step size."
+  - slug: stochastic-gradient
+    fa: "گرادیان تصادفی"
+    en: "Stochastic gradient"
+    def_fa: "تخمین گرادیان با نمونه‌گیری تصادفی."
+    def_en: "Gradient estimate via random sampling."
+  - slug: empirical-risk
+    fa: "ریسک تجربی"
+    en: "Empirical risk"
+    def_fa: "میانگین زیان روی نمونه‌های داده."
+    def_en: "Average loss over dataset examples."
+  - slug: minibatch
+    fa: "دسته کوچک"
+    en: "Minibatch"
+    def_fa: "زیرمجموعه یا دسته برداشت نمونه برای یک گام."
+    def_en: "Subset or sample draw batch for one update."
+  - slug: gradient-variance
+    fa: "واریانس گرادیان"
+    en: "Gradient variance"
+    def_fa: "امید مربع نرم اختلاف گرادیان تصادفی و میانگین آن."
+    def_en: "Expected squared norm of stochastic gradient minus mean."
+  - slug: stochastic-descent
+    fa: "نزول تصادفی"
+    en: "Stochastic descent"
+    def_fa: "گام بهینه‌سازی بر پایه تخمین تصادفی جهت."
+    def_en: "Optimization update using randomly estimated direction."
+  - slug: noise-floor
+    fa: "کران مجانبی نویز"
+    en: "Noise floor"
+    def_fa: "سطح خطای مجانبی ناشی از نویز تحت مدل و گام مشخص."
+    def_en: "Asymptotic error scale due to noise under specified model and step."
+  - slug: learning-rate-schedule
+    fa: "زمان‌بندی نرخ یادگیری"
+    en: "Learning-rate schedule"
+    def_fa: "قاعده تغییر اندازه گام با شمار تکرار."
+    def_en: "Rule changing step size with iteration count."
+  - slug: sample-gradient-budget
+    fa: "بودجه گرادیان نمونه‌ای"
+    en: "Sample-gradient budget"
+    def_fa: "تعداد ارزیابی گرادیان اجزای هدف."
+    def_en: "Number of component-gradient evaluations."
+  - slug: warmup
+    fa: "گرم‌کردن نرخ یادگیری"
+    en: "Warmup"
+    def_fa: "افزایش تدریجی اندازه گام در آغاز."
+    def_en: "Gradual initial step-size increase."
+  - slug: adagrad
+    fa: "آداگراد"
+    en: "AdaGrad"
+    def_fa: "مقیاس‌دهی مختصاتی با انباشت مربع گرادیان."
+    def_en: "Coordinate scaling by accumulated squared gradients."
+  - slug: adaptive-learning-rate
+    fa: "نرخ یادگیری تطبیقی"
+    en: "Adaptive learning rate"
+    def_fa: "گام مؤثر وابسته به حالت یا تاریخچه گرادیان."
+    def_en: "Effective step depending on state or gradient history."
+  - slug: accumulated-square
+    fa: "انباشت مربع"
+    en: "Accumulated square"
+    def_fa: "جمع مربع گرادیان‌های قبلی و جاری."
+    def_en: "Sum of squared past and current gradients."
+  - slug: rmsprop
+    fa: "آرام‌اس‌پراپ"
+    en: "RMSProp"
+    def_fa: "مقیاس‌دهی گرادیان با میانگین نمایی مربع آن."
+    def_en: "Gradient scaling using exponential squared-gradient average."
+  - slug: exponential-moving-average
+    fa: "میانگین متحرک نمایی"
+    en: "Exponential moving average"
+    def_fa: "بازگشت وزن‌دار با کاهش نمایی وزن گذشته."
+    def_en: "Weighted recurrence with exponentially decaying past weights."
+  - slug: second-moment
+    fa: "لحظه دوم"
+    en: "Second moment"
+    def_fa: "امید مربع بدون کم‌کردن میانگین."
+    def_en: "Expected square without subtracting mean."
+  - slug: adam
+    fa: "آدام"
+    en: "Adam"
+    def_fa: "بهینه‌ساز با دو لحظه و تصحیح آغاز صفر."
+    def_en: "Optimizer with two moments and zero-start correction."
+  - slug: first-moment
+    fa: "لحظه اول"
+    en: "First moment"
+    def_fa: "امید مقدار متغیر یا تخمین آن."
+    def_en: "Expected value or its estimate."
+  - slug: bias-correction
+    fa: "تصحیح سوگیری"
+    en: "Bias correction"
+    def_fa: "نرمال‌سازی وزن‌های میانگین آغازشده از صفر."
+    def_en: "Normalization of zero-initialized averaging weights."
+  - slug: adamw
+    fa: "آدام دبلیو"
+    en: "AdamW"
+    def_fa: "آدام با کاهش وزن جدا از بافر گرادیان."
+    def_en: "Adam with weight decay separate from gradient buffers."
+  - slug: weight-decay
+    fa: "کاهش وزن"
+    en: "Weight decay"
+    def_fa: "کوچک‌کردن وزن به صورت ضریب ضربی در گام."
+    def_en: "Multiplicative parameter shrinkage during update."
+  - slug: coupled-regularization
+    fa: "منظم‌سازی درهم‌تنیده"
+    en: "Coupled regularization"
+    def_fa: "وارد کردن گرادیان جریمه در حالت بهینه‌ساز."
+    def_en: "Including penalty gradient in optimizer state."
+  - slug: subgradient-method
+    fa: "روش زیرگرادیان"
+    en: "Subgradient method"
+    def_fa: "تکرار با انتخاب زیرگرادیان تابع محدب."
+    def_en: "Iteration using a selected convex subgradient."
+  - slug: subdifferential
+    fa: "زیرمشتق مجموعه‌ای"
+    en: "Subdifferential"
+    def_fa: "مجموعه همه زیرگرادیان‌ها در نقطه."
+    def_en: "Set of all subgradients at a point."
+  - slug: best-iterate
+    fa: "بهترین تکرار"
+    en: "Best iterate"
+    def_fa: "تکرار دارای کمترین هدف مشاهده‌شده."
+    def_en: "Iterate attaining best observed objective."
+  - slug: proximal-operator
+    fa: "عملگر پروکسیمال"
+    en: "Proximal operator"
+    def_fa: "کمینه تابع به‌علاوه جریمه مربعی فاصله."
+    def_en: "Minimizer of function plus squared-distance penalty."
+  - slug: proximal-gradient
+    fa: "گرادیان پروکسیمال"
+    en: "Proximal gradient"
+    def_fa: "گام گرادیان بخش هموار و prox بخش دیگر."
+    def_en: "Gradient step for smooth term followed by prox of other term."
+  - slug: soft-thresholding
+    fa: "آستانه‌گذاری نرم"
+    en: "Soft thresholding"
+    def_fa: "صفرکردن داخل آستانه و کوچک‌کردن مقدار بیرون آن."
+    def_en: "Zeroing inside threshold and shrinking outside."
+  - slug: composite-objective
+    fa: "هدف مرکب"
+    en: "Composite objective"
+    def_fa: "هدف شامل مجموع بخش‌هایی با ساختار متفاوت."
+    def_en: "Sum of objective terms with different structure."
+  - slug: population-risk
+    fa: "ریسک جمعیت"
+    en: "Population risk"
+    def_fa: "امید زیان مدل روی توزیع هدف."
+    def_en: "Expected model loss under target distribution."
+  - slug: regularization
+    fa: "منظم‌سازی"
+    en: "Regularization"
+    def_fa: "افزودن محدودیت یا جریمه برای کنترل ساختار مدل."
+    def_en: "Adding constraint or penalty to control model structure."
+  - slug: generalization-gap
+    fa: "شکاف تعمیم"
+    en: "Generalization gap"
+    def_fa: "اختلاف ریسک جمعیت و ریسک تجربی."
+    def_en: "Population minus empirical risk."
+  - slug: ridge-regression
+    fa: "رگرسیون ریج"
+    en: "Ridge regression"
+    def_fa: "کمترین مربعات با جریمه مربعی ضرایب."
+    def_en: "Least squares with squared coefficient penalty."
+  - slug: logistic-loss
+    fa: "زیان لجستیک"
+    en: "Logistic loss"
+    def_fa: "منفی لگاریتم درست‌نمایی برنولی برحسب logit."
+    def_en: "Bernoulli negative log likelihood in logit form."
+  - slug: logit
+    fa: "لاجیت"
+    en: "Logit"
+    def_fa: "لگاریتم نسبت شانس p/(1−p)."
+    def_en: "Log odds log(p/(1−p))."
+  - slug: sigmoid
+    fa: "سیگموید"
+    en: "Sigmoid"
+    def_fa: "نگاشت 1/(1+exp(−z))."
+    def_en: "Map 1/(1+exp(−z))."
+  - slug: cross-entropy
+    fa: "آنتروپی متقاطع"
+    en: "Cross-entropy"
+    def_fa: "میانگین منفی log احتمال برحسب توزیع هدف."
+    def_en: "Expected negative log probability under target distribution."
+  - slug: lasso
+    fa: "لاسو"
+    en: "Lasso"
+    def_fa: "رگرسیون کمترین مربعات با جریمه L1."
+    def_en: "Least squares with L1 penalty."
+  - slug: elastic-net
+    fa: "الاستیک نت"
+    en: "Elastic net"
+    def_fa: "رگرسیون با ترکیب جریمه L1 و L2 مربعی."
+    def_en: "Regression combining L1 and squared L2 penalties."
+  - slug: sparsity
+    fa: "تنکی"
+    en: "Sparsity"
+    def_fa: "داشتن تعداد نسبتاً کمی مؤلفه ناصفر."
+    def_en: "Having relatively few nonzero coordinates."
+  - slug: support-vector-machine
+    fa: "ماشین بردار پشتیبان"
+    en: "Support vector machine"
+    def_fa: "طبقه‌بند با هدف حاشیه و جریمه نقض آن."
+    def_en: "Classifier optimizing margin and margin violations."
+  - slug: hinge-loss
+    fa: "زیان لولایی"
+    en: "Hinge loss"
+    def_fa: "بیشینه صفر و یک منهای حاشیه تابعی."
+    def_en: "Maximum of zero and one minus functional margin."
+  - slug: geometric-margin
+    fa: "حاشیه هندسی"
+    en: "Geometric margin"
+    def_fa: "فاصله علامت‌دار نمونه تا ابرصفحه نسبت به کلاس."
+    def_en: "Class-signed distance from sample to hyperplane."
+  - slug: support-vector
+    fa: "بردار پشتیبان"
+    en: "Support vector"
+    def_fa: "نمونه دارای ضریب دوگان مثبت در SVM."
+    def_en: "Sample with positive SVM dual coefficient."
+  - slug: nonconvex-objective
+    fa: "هدف نامحدب"
+    en: "Nonconvex objective"
+    def_fa: "تابع هدف فاقد خاصیت تحدب روی دامنه مورد نظر."
+    def_en: "Objective lacking convexity on intended domain."
+  - slug: saddle-point
+    fa: "نقطه زینی"
+    en: "Saddle point"
+    def_fa: "نقطه ایستایی با جهت‌های محلی افزایش و کاهش."
+    def_en: "Stationary point with local increasing and decreasing directions."
+  - slug: gradient-clipping
+    fa: "برش گرادیان"
+    en: "Gradient clipping"
+    def_fa: "محدود کردن اندازه یا مؤلفه‌های گرادیان."
+    def_en: "Limiting gradient magnitude or coordinates."
+  - slug: gradient-check
+    fa: "کنترل گرادیان"
+    en: "Gradient check"
+    def_fa: "مقایسه مشتق تحلیلی و تقریب عددی با شروط مناسب."
+    def_en: "Comparing analytic derivative to numerical approximation under suitable assumptions."
+  - slug: hyperparameter
+    fa: "ابرپارامتر"
+    en: "Hyperparameter"
+    def_fa: "تنظیم بیرونی فرایند آموزش یا ساختار مدل."
+    def_en: "Outer setting for training or model structure."
+  - slug: data-leakage
+    fa: "نشت داده"
+    en: "Data leakage"
+    def_fa: "ورود اطلاعات غیرمجاز ارزیابی به فرایند انتخاب یا آموزش."
+    def_en: "Improper use of evaluation information in selection or training."
+  - slug: nested-cross-validation
+    fa: "اعتبارسنجی متقاطع تودرتو"
+    en: "Nested cross-validation"
+    def_fa: "جداسازی حلقه انتخاب داخلی از ارزیابی بیرونی."
+    def_en: "Separating inner selection from outer evaluation."
+  - slug: validation-set
+    fa: "مجموعه اعتبارسنجی"
+    en: "Validation set"
+    def_fa: "داده مجزا برای انتخاب مدل و ابرپارامتر."
+    def_en: "Separate data for model and hyperparameter selection."
+@@@
