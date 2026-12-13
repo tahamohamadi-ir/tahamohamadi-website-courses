@@ -55,13 +55,14 @@ jobs:
           for dir in courses/*/; do
             slug=$(basename "$dir")
             python scripts/lmdkit.py build "$slug"
+            python scripts/sync_payload.py "$dir"
             # A sync is safe to repeat (the same bundle is planned again), so a
             # gateway error or a dropped connection is retried twice.
             for attempt in 1 2 3; do
               code=$(curl -sS -o out.json -w '%{http_code}' --max-time 300 \
                 -H "Authorization: Bearer $TOKEN" \
-                -H "Content-Type: text/plain; charset=utf-8" \
-                --data-binary "@dist/$slug.bundle.lmd" \
+                -H "Content-Type: application/json; charset=utf-8" \
+                --data-binary "@dist/sync.json" \
                 --url-query "course=$slug" \
                 --url-query "source=$GITHUB_REPOSITORY:courses/$slug" \
                 --url-query "dryRun=$DRY" \
@@ -79,6 +80,9 @@ jobs:
             done
             python scripts/sync_report.py "$slug" "$code" out.json >> "$GITHUB_STEP_SUMMARY" || true
             python scripts/sync_report.py "$slug" "$code" out.json || true
+            if [ "$code" = 200 ]; then
+              python -c 'import json; d=json.load(open("out.json")); print("Metadata fields:", d["metadata"])'
+            fi
             if [ "$code" != 200 ]; then
               echo "::error::$slug: the site answered $code"
               status=1
