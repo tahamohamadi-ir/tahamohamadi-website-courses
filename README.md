@@ -3,6 +3,8 @@
 Bilingual (Persian / English) interactive courses for
 <https://tahamohamadi.ir/fa/education/>, written in **LMD Bundle v2**.
 
+[فهرست دوزبانهٔ درس‌ها بر اساس موضوع · Browse lessons by subject](curriculum/LESSONS.md)
+
 | course | folder | chapters | lessons |
 |---|---|---|---|
 | Mathematical Prerequisites · پیش‌نیازهای ریاضی | [`courses/mathematical-prerequisites`](courses/mathematical-prerequisites) | 6 | 38 |
@@ -47,6 +49,8 @@ written, reviewed and versioned; merged files are imported into the site.
 
 ## فارسی
 
+[فهرست فصل‌ها و درس‌ها به تفکیک موضوع](curriculum/LESSONS.md) · [طرح دوره‌های آینده](curriculum/LESSONS.md#planned)
+
 محتوای دوره‌های تعاملی و دوزبانهٔ سایت (**۱۰ دوره، ۸۰ فصل، ۵۵۰ درس**). هر فصل یک فایل `.lmd` در
 `courses/<دوره>/chapters/` است و واژه‌نامهٔ هر دوره در `glossary.lmd` (یا `resources/glossary.lmd`) قرار دارد.
 
@@ -57,4 +61,4 @@ written, reviewed and versioned; merged files are imported into the site.
 - پیش از هر ادغام: `python scripts/lmdkit.py check`، `python scripts/quality_audit.py <path> --strict` و `python -m unittest discover -s scripts -p 'test_*.py'`.
 - متن را به زبان خودت و با نثر انسانی و روان بنویس؛ متن، مثال یا تمرین کتاب یا اسلاید را عیناً کپی نکن.
 
-[Future course authoring workspaces](curriculum/WORKSPACES.md): 36 scaffolded courses, 215 chapter planning folders, no empty courses in the publication boundary.
+[Future course authoring workspaces](curriculum/WORKSPACES.md): 35 planned courses. The 41 workspaces include six retained plans for authored courses.
