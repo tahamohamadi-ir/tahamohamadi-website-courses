@@ -493,3 +493,102 @@
 ### نتیجهٔ موج ششم
 
 ۷۰ درس حسابان در بسته‌های ۷۵ تا ۹۲ به‌روزرسانی و اعتبارسنجی ماشینی شد. تمرین آزمایشی خطای تیلور از قبل ثبت شده است. مجموع پوشش به ۳۶۶ درس رسید. شناسه‌ها و ترتیب حفظ شدند. تغییرهای محلی خارج از این بسته در گیت جدا ماندند. بازبینی مستقل، پیش‌نمایش تعاملی مرورگر و انتشار باز هستند.
+
+## بستهٔ ۹۳ · W07 منطق گزاره‌ها · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: propositions-and-connectives, truth-tables, implication-and-biconditional, logical-equivalences.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۹۴ · W07 سورها و اثبات · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: predicates-and-quantifiers, direct-proof-and-counterexamples, contraposition-and-contradiction.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۹۵ · W07 مجموعه و نگاشت · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: sets-and-subsets, set-operations, cartesian-product, functions-and-mappings.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۹۶ · W07 تناظر و شمارایی · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: injective-surjective-bijective, composition-and-inverse, finite-and-infinite-cardinality.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۹۷ · W07 استقرا و خوش‌ترتیبی · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: ordinary-induction, strong-induction, well-ordering.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۹۸ · W07 بازگشت و درستی · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: recursive-definitions, structural-induction, recursion-correctness.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۹۹ · W07 الگوریتم‌های اعداد صحیح · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: division-algorithm, gcd-euclidean-algorithm, bezout-and-inverses, primes-factorization.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۰۰ · W07 هم‌نهشتی و حل معادله · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: congruences, modular-equations, chinese-remainder.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۰۱ · W07 شمارش با ترتیب و انتخاب · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: sum-product-rules, permutations, combinations, binomial-theorem.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۰۲ · W07 کران و دوباره‌شماری · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: pigeonhole, inclusion-exclusion, multisets.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۰۳ · W07 رابطه و افراز · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: relations, relation-properties, equivalence-relations, partitions.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۰۴ · W07 ترتیب و بستار · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: partial-orders, hasse-diagrams, closures.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۰۵ · W07 مدل، مسیر، هم‌بندی و درخت · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: graph-models, walks-paths-cycles, connectivity, trees-and-spanning-trees.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۰۶ · W07 دوبخشی، اویلر و رنگ‌آمیزی · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: bipartite-graphs, euler-hamilton, graph-coloring.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۰۷ · W07 جمع و رابطهٔ بازگشتی · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: sequences-and-sums, linear-recurrences, recurrence-iteration, characteristic-roots.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۰۸ · W07 هزینه و ناوردا · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: asymptotic-notation, divide-and-conquer, algorithm-invariants.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۰۹ · W07 بول و احتمال شرطی · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: boolean-algebra, logic-circuits, finite-sample-spaces, conditional-probability.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۱۰ · W07 استقلال، امید و مدل · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: independence, expectation, discrete-modeling.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۱۱ · W07 مرور و پروژه‌های گسسته · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: discrete-diagnostic-review, discrete-cumulative-exam, dependency-graph-project, discrete-optimization-project.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+### نتیجهٔ موج هفتم
+
+۶۶ درس در بسته‌های ۹۳ تا ۱۱۱ به‌روزرسانی و اعتبارسنجی ماشینی شد. درس درجه و قضیهٔ دست‌دادن از قبل در بستهٔ آزمایشی پوشش داده شده بود. مجموع پوشش به ۴۳۲ درس رسید. شناسه‌ها و ترتیب درس‌ها حفظ شدند. بازبینی مستقل، پیش‌نمایش تعاملی مرورگر و انتشار باز هستند.
