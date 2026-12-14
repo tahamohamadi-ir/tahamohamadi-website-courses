@@ -592,3 +592,142 @@
 ### نتیجهٔ موج هفتم
 
 ۶۶ درس در بسته‌های ۹۳ تا ۱۱۱ به‌روزرسانی و اعتبارسنجی ماشینی شد. درس درجه و قضیهٔ دست‌دادن از قبل در بستهٔ آزمایشی پوشش داده شده بود. مجموع پوشش به ۴۳۲ درس رسید. شناسه‌ها و ترتیب درس‌ها حفظ شدند. بازبینی مستقل، پیش‌نمایش تعاملی مرورگر و انتشار باز هستند.
+
+## بستهٔ ۱۱۲ · W08 جامعه و داده · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: statistics-ds-ml, population-and-sample, variables-and-measurement, sampling-and-bias.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۱۳ · W08 توصیف و آزمایش داده · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: tables-and-distributions, central-tendency, dispersion-and-quantiles, twenty-observations-lab.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۱۴ · W08 فضای نمونه و احتمال · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: sample-space-events, counting-and-combinatorics, conditional-probability.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۱۵ · W08 استقلال، کل احتمال و بیز · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: independence, total-probability, bayes-rule.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۱۶ · W08 متغیر تصادفی و مدل‌های شمارشی · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: random-variables, discrete-distributions, bernoulli-binomial, poisson.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۱۷ · W08 چگالی و انتخاب توزیع · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: continuous-density, normal-and-z-scores, distribution-selection.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۱۸ · W08 امید، واریانس و حاشیه‌ای · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: expectation, variance-of-random-variable, joint-and-marginal.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۱۹ · W08 وابستگی و توزیع نمونه‌گیری · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: covariance-and-correlation, lln-and-clt, sampling-distributions.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۲۰ · W08 برآورد و درست‌نمایی · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: estimators, bias-and-consistency, likelihood.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۲۱ · W08 فاصله و بوت‌استرپ · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: confidence-intervals, mean-and-proportion-ci, bootstrap-intro.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۲۲ · W08 فرضیه، سطح خطا و تصمیم · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: null-and-alternative, p-value-and-alpha, type-errors-and-power, one-sample-tests.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۲۳ · W08 جفت، چندگانگی و گزارش · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: paired-independent-tests, effect-size-and-multiplicity, assumptions-and-reporting.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۲۴ · W08 رگرسیون و باقیمانده · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: scatter-and-correlation, simple-linear-regression, least-squares-and-residuals.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۲۵ · W08 تشخیص و گزارش مدل · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: regression-diagnostics, prediction-vs-inference, statistics-capstone.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۲۶ · W08 جدول توافقی و تحلیل واریانس · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: chi-square-goodness-of-fit, chi-square-independence, one-way-anova.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۲۷ · W08 رتبه، مدل چندمتغیره و طرح · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: rank-based-tests, multiple-linear-regression, experimental-design-and-planning.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۲۸ · W08 مدل‌های احتمال تکمیلی · QA
+
+- 5 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: geometric-and-hypergeometric, exponential-gamma-chi-square, beta-and-bayesian-inference, binary-logistic-regression, factorial-anova-and-interactions.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۲۹ · W08 وابستگی و دادهٔ گمشده · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: repeated-measures-and-dependence, linear-mixed-effects, missing-data-mechanisms, multiple-imputation-and-sensitivity.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۳۰ · W08 استنباط ریاضی · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: moments-and-sufficiency, fisher-information-and-efficiency, neyman-pearson-and-likelihood-ratio, delta-method-and-wald.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۳۱ · W08 سنجش و نمودار کنترل · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: measurement-system-analysis, variables-control-charts, attribute-control-charts.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۳۲ · W08 قابلیت، طرح کسری و سانسور · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: process-capability, fractional-factorial-design, reliability-weibull-and-censoring.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۳۳ · W08 تصمیم مهندسی و حدود · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: variance-intervals-and-tests, statistical-tolerance-limits, engineering-statistics-capstone.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۳۴ · W08 تحلیل طرح پژوهشی · QA
+
+- 4 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: cognitive-study-test-selection, rank-and-binary-associations, partial-and-semipartial-correlation, categorical-designs-and-loglinear.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۳۵ · W08 کنتراست و اندازه‌گیری · QA
+
+- 5 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: mixed-factorial-anova-contrasts, ancova-adjusted-comparisons, manova-and-mancova, exploratory-factor-analysis-and-pca, psychometric-reliability.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۳۶ · W08 وارسی خروجی SPSS · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: spss-data-and-descriptives, reading-spss-t-output, spss-crosstabs-anova-and-regression.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۳۷ · W08 راستی‌آزمایی آزمایشگاه Python · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: python-statistical-data-checks, python-t-tests-and-categorical-inference, python-anova-and-regression-lab.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+## بستهٔ ۱۳۸ · W08 راستی‌آزمایی آزمایشگاه R · QA
+
+- 3 تمرین دوزبانه با پاسخ تشریحی. شناسه‌ها: r-statistical-data-checks, r-t-tests-and-categorical-inference, r-anova-and-regression-lab.
+- اعتبارسنجی دوره و بررسی فاصله‌های Git موفق بود.
+
+### نتیجهٔ موج هشتم
+
+۹۲ درس در بسته‌های ۱۱۲ تا ۱۳۸ به‌روزرسانی و اعتبارسنجی ماشینی شد. درس TOST قبلاً در بستهٔ آزمایشی پوشش داده شد. مجموع پوشش به ۵۲۴ درس رسید. شناسه‌ها و ترتیب درس‌ها حفظ شدند. بازبینی مستقل، پیش‌نمایش تعاملی مرورگر و انتشار باز هستند.
