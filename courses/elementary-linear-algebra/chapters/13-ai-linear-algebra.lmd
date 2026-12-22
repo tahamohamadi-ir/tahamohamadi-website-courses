@@ -421,6 +421,33 @@ $$L(-1+h)=\tfrac12(-3+2h)^2,\qquad \frac{L(-0.99)-L(-1.01)}{0.02}=\frac{4.4402-4
 در این مثال $M$ شکل «خروجی × ورودی» دارد و همان $W^T$ در قرارداد درس دسته‌هاست. ابتدا قرارداد را روشن کن و در یک محاسبه تغییرش نده. اگر $L$ میانگین هزینهٔ دسته است، میانگین گرادیان نمونه‌ها را بگیر، نه جمع.
 :::
 
+## آیا یک گام خلاف گرادیان همیشه مفید است؟
+
+در مثال کنترل گرادیان، وزن اول را روی ۳ ثابت نگه دار. وزن دوم $w$ از منفی ۱ شروع می‌شود و زیان $L(w)=(2w-1)^2/2$ است. هر واحد لغزنده برابر ۰٫۱ نرخ یادگیری است. پیش‌بینی کن در گام‌های ۲، ۳، ۵ و ۶ کدام حرکت زیان را بیشتر می‌کند.
+
+```widget plot
+id: "signal-ai-lab-13-2"
+fns:
+  - {f: "(2*x-1)^2/2", label: "زیان"}
+params:
+  step: [0, 6, 1, 1]
+x: [-1.5,4]
+y: [-1,25]
+points:
+  - [-1, 4.5, "A"]
+  - ["-1+0.6*step", "(1.2*step-3)^2/2", "B"]
+caption: "محور افقی وزن است. هر آزمایش از A شروع می‌شود و B نتیجهٔ یک به‌روزرسانی است. گام‌ها روی هم جمع نمی‌شوند."
+alt: "سهمی با کمینه در نیم. نقطهٔ متحرک از سمت چپ کمینه به سمت راست می‌رود و دوباره بالا می‌رود."
+```
+
+- نرخ یادگیری: :out{e="step/10" digits=3}
+- وزن جدید: :out{e="-1+0.6*step" digits=3}
+- زیان جدید: :out{e="(1.2*step-3)^2/2" digits=3}
+
+:::hint[بررسی استدلال]
+چون $L'(-1)=-6$، وزن تازه $-1+6\eta$ است. نسبت فاصلهٔ جدید از کمینهٔ $0.5$ به فاصلهٔ اولیه $\lvert1-4\eta\rvert$ است. در نرخ‌های ۰٫۲ و ۰٫۳ دو سوی کمینه را با زیان برابر ۰٫۱۸ می‌بینی. در ۰٫۵ به ارتفاع آغازین ۴٫۵ برمی‌گردی و در ۰٫۶ زیان ۸٫۸۲ است. نرخ دقیق رسیدن به کمینه ۰٫۲۵ است که بین دو گام لغزنده قرار دارد.
+:::
+
 ## بررسی
 
 ```quiz
@@ -576,6 +603,26 @@ Column one is $(2,0)^T$. The second output stays fixed. The new loss is $(4+2h)^
 
 :::pitfall
 Here M is output by input: it is the transpose of the batch lesson’s W. State the convention first and keep it throughout a calculation. Average the individual gradients when the batch loss is an average.
+:::
+
+## Does stepping against the gradient always help?
+
+In the gradient check hold the first weight at 3. The second weight $w$ starts at minus 1 with loss $L(w)=(2w-1)^2/2$. Each slider unit adds 0.1 to the learning rate. Predict which settings among 2, 3, 5 and 6 increase loss.
+
+```widget plot
+id: "signal-ai-lab-13-2"
+fns:
+  - {label: "Loss"}
+caption: "The horizontal axis shows weight. Each trial starts at A and B shows one update. Trials do not accumulate."
+alt: "A parabola with minimum at one half. The moving point crosses the minimum from the left and rises again."
+```
+
+- Learning rate: :out{e="step/10" digits=3}
+- Updated weight: :out{e="-1+0.6*step" digits=3}
+- Updated loss: :out{e="(1.2*step-3)^2/2" digits=3}
+
+:::hint[Check your reasoning]
+Since $L'(-1)=-6$, the new weight is $-1+6\eta$. Its distance from the minimizer $0.5$ is the initial distance times $\lvert1-4\eta\rvert$. Rates 0.2 and 0.3 land on opposite sides with equal loss 0.18. At 0.5 the loss returns to 4.5 and at 0.6 it reaches 8.82. The exact minimizing rate 0.25 lies between slider steps.
 :::
 
 ## Check
@@ -1399,6 +1446,33 @@ $$\alpha=(2/3,1/3,0),\qquad y_{\rm masked}=(2/3)3+(1/3)6=4.$$
 سافت‌مکس را برای هر پرس‌وجو روی محور کلیدها بگیر. اگر کل ماتریس یا محور پرس‌وجو را نرمال کنی، خروجی از نظر شکل درست به‌نظر می‌رسد اما میانگین وزن‌دار هر پرس‌وجو نیست. شباهت ضرب‌داخلی بدون نرمال کردن طول بردارها برابر شباهت کسینوسی نیست.
 :::
 
+## چه چیزی وزن توجه را عوض می‌کند؟
+
+برای یک پرس‌وجو امتیازهای $(q\ln 3,0)$ و مقدارهای $(4,v)$ را بگیر. با $q=1$ و $v=0$ شروع کن. تنها $v$ را به ۸ برسان. حالا $v$ را ثابت بگذار و $q$ را از ۱ به صفر و سپس منفی ۱ تغییر بده. کدام لغزنده وزن‌ها را تغییر می‌دهد؟
+
+```widget plot
+id: "signal-ai-lab-13-5"
+fns:
+  - {f: "3^x/(1+3^x)", label: "وزن اول"}
+  - {f: "1/(1+3^x)", label: "وزن دوم"}
+params:
+  q: [-4, 4, 1, 1]
+  v: [0, 8, 1, 0]
+x: [-4,4]
+y: [-0.1,1.1]
+trace: {fn: 0, var: q}
+caption: "محور افقی ضریب q است. نمودار وزن‌ها را نشان می‌دهد. خروجی ترکیب را زیر آن بخوان."
+alt: "دو منحنی در صفر با ارتفاع نیم به هم می‌رسند. با افزایش q وزن اول بیشتر و وزن دوم کمتر می‌شود."
+```
+
+- وزن اول: :out{e="3^q/(1+3^q)" digits=3}
+- وزن دوم: :out{e="1/(1+3^q)" digits=3}
+- خروجی توجه: :out{e="(4*3^q+v)/(1+3^q)" digits=3}
+
+:::hint[بررسی استدلال]
+چون $e^{q\ln3}=3^q$، وزن اول $3^q/(1+3^q)$ است. در $q=1$ وزن‌ها سه‌چهارم و یک‌چهارم‌اند. با تغییر مقدار دوم از صفر به ۸ خروجی از ۳ به ۵ می‌رسد، ولی امتیازها ثابت‌اند. در $v=8$ با صفر و منفی ۱ شدن $q$ خروجی به‌ترتیب ۶ و ۷ است. حالا $v=4$ را امتحان کن. هر دو مقدار برابرند، پس هر ترکیب با مجموع وزن یک خروجی ۴ می‌دهد حتی وقتی وزن‌ها تغییر می‌کنند.
+:::
+
 ## بررسی
 
 ```quiz
@@ -1556,6 +1630,27 @@ The query and keys are unchanged, so the weights stay fixed. The output becomes 
 
 :::pitfall
 Apply softmax across keys for each query. Normalizing the whole matrix or across queries can yield the same shape but does not produce a weighted average for each query. An unnormalized dot product is not cosine similarity.
+:::
+
+## What changes an attention weight?
+
+For one query take scores $(q\ln 3,0)$ and values $(4,v)$. Start at $q=1$ and $v=0$. Move only $v$ to 8. Hold it there and change $q$ from 1 to zero and then minus 1. Which slider changes the weights?
+
+```widget plot
+id: "signal-ai-lab-13-5"
+fns:
+  - {label: "First weight"}
+  - {label: "Second weight"}
+caption: "The horizontal axis is the multiplier q. The curves show weights. Read the mixed output below."
+alt: "Two curves meet at height one half at zero. Increasing q raises the first weight and lowers the second."
+```
+
+- First weight: :out{e="3^q/(1+3^q)" digits=3}
+- Second weight: :out{e="1/(1+3^q)" digits=3}
+- Attention output: :out{e="(4*3^q+v)/(1+3^q)" digits=3}
+
+:::hint[Check your reasoning]
+Since $e^{q\ln3}=3^q$, the first weight is $3^q/(1+3^q)$. At $q=1$ the weights are three quarters and one quarter. Raising the second value from zero to 8 moves the output from 3 to 5 with fixed scores. At $v=8$, setting $q$ to zero and then minus 1 produces 6 and 7 respectively. Try $v=4$. Both values coincide, so any mixture whose weights sum to one gives 4 even as weights change.
 :::
 
 ## Check
