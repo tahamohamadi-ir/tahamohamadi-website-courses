@@ -292,6 +292,36 @@ output: |
 تصویر $b$ بهترین پیش‌بینی را می‌دهد. عمود بودن باقیمانده معادلات نرمال را می‌سازد و QR راه حل مثلثی به دست می‌دهد.
 :::
 
+## آیا عبور از دو نقطه بهترین خط را می‌دهد؟
+
+زمان‌های مرکز‌شدهٔ $-1,0,1$ و پاسخ‌های $1,2,6$ را دوباره در نظر بگیر. در خط $y=a+bs$ لغزندهٔ $n$ دو برابر شیب است. با $a=2,n=2$ خط را از دو نقطهٔ اول عبور بده. حالا بدون اصرار بر عبور از هیچ نقطه‌ای، مجموع مربع خطاها را کمتر کن.
+
+```widget plot
+id: "fit-experiment-1"
+fns:
+  - {f: "a+n*x/2", label: "خط پیش‌بینی"}
+params:
+  a: [1, 5, 1, 3]
+  n: [0, 8, 1, 2]
+x: [-1.5,1.5]
+y: [-4,12]
+points:
+  - [-1, 1, "A"]
+  - [0, 2, "B"]
+  - [1, 6, "C"]
+caption: "ابتدا مجموع باقیمانده‌ها را با تغییر a صفر کن. سپس n را تغییر بده و ببین کدام خروجی ثابت می‌ماند."
+alt: "سه نقطهٔ ثابت با ارتفاع‌های ۱، ۲ و ۶ و خطی که با تغییر شیب حول نقطهٔ میانی خط در زمان صفر می‌چرخد."
+```
+
+- شیب: :out{e="n/2" digits=3}
+- مجموع مربع خطاها: :out{e="(1-a+n/2)^2+(2-a)^2+(6-a-n/2)^2" digits=3}
+- مجموع باقیمانده‌ها: :out{e="9-3*a" digits=3}
+- ضرب داخلی باقیمانده با زمان مرکز‌شده: :out{e="5-n" digits=3}
+
+:::hint[بررسی استدلال]
+خط اول در زمان ۱ مقدار ۳ را پیش‌بینی می‌کند، پس کل خطا از همان نمونه می‌آید و مربع آن ۹ است. با قرارداد $r=y-\hat y$، دو شرط عمود بودن $9-3a=0$ و $5-n=0$ هستند. با $a=3,n=5$ باقیمانده‌ها $(0.5,-1,0.5)$ و مجموع مربع‌ها فقط ۱٫۵ است. چرا این کمینه سراسری است؟ هر تغییر در خط، برداری از ترکیب ستون‌های ثابت و زمان به پیش‌بینی اضافه می‌کند. این بردار بر باقیماندهٔ فعلی عمود است، پس طبق فیثاغورس مربع طولش به خطا اضافه می‌شود.
+:::
+
 ## آزمون پایان درس
 
 
@@ -588,6 +618,27 @@ Forming $A^\mathsf{T}A$ squares the 2-norm condition number for independent colu
 Orthogonal projection gives the best prediction. It supplies the normal equations, and QR turns the full-column-rank solve into a triangular one.
 :::
 
+## Is the line through two points the best fit?
+
+Revisit centered times $-1,0,1$ and responses $1,2,6$. For $y=a+bs$ the slider $n$ is twice the slope. Set $a=2,n=2$ to hit the first two points. Now reduce the sum of squared errors without requiring any exact hit.
+
+```widget plot
+id: "fit-experiment-1"
+fns:
+  - {label: "Prediction line"}
+caption: "First vary a to make the residual sum zero. Then vary n and see which output stays fixed."
+alt: "Three fixed observations at heights 1, 2 and 6 and a line that pivots about its intercept as the slope changes."
+```
+
+- Slope: :out{e="n/2" digits=3}
+- Sum of squared errors: :out{e="(1-a+n/2)^2+(2-a)^2+(6-a-n/2)^2" digits=3}
+- Residual sum: :out{e="9-3*a" digits=3}
+- Residual dotted with centered time: :out{e="5-n" digits=3}
+
+:::hint[Check your reasoning]
+The first line predicts 3 at time 1, so that observation alone contributes a squared error of 9. With $r=y-\hat y$, orthogonality gives $9-3a=0$ and $5-n=0$. At $a=3,n=5$ the residuals are $(0.5,-1,0.5)$ and their squared sum is just 1.5. Why is this global? Any change in the line adds a combination of the constant and time columns to the predictions. This is perpendicular to the current residual, so its squared length adds to the error by Pythagoras.
+:::
+
 ## Lesson check
 
 
@@ -847,6 +898,34 @@ $2$. از تقارن و جمع ضرایب در دستگاه ریج به دست �
 وزن‌ها اهمیت خطاها را عوض می‌کنند. ریج جریمهٔ جداگانه بر ضرایب می‌گذارد و برای پارامتر مثبت یکتایی ایجاد می‌کند.
 :::
 
+## چرا با جریمه، خطای آموزش بیشتر می‌شود؟
+
+همان سه پاسخ $1,2,6$ را در زمان‌های $-1,0,1$ نگه دار. عرض از مبدأ ۳ است و فقط شیب جریمه می‌شود. این بار محور افقی خود شیب $b$ است. لغزندهٔ lam ضریب $\lambda$ را تعیین می‌کند. از صفر به ۲ و سپس ۸ برو. قبل از هر حرکت پیش‌بینی کن کمینه به کدام سمت می‌رود.
+
+```widget plot
+id: "fit-experiment-2"
+fns:
+  - {f: "1.5+2*(x-2.5)^2", label: "خطای آموزش"}
+  - {f: "1.5+2*(x-2.5)^2+lam*x^2", label: "خطا به‌علاوهٔ جریمه"}
+params:
+  lam: [0, 8, 1, 0]
+x: [0,3]
+y: [-1,24]
+points:
+  - ["5/(2+lam)", "14-25/(2+lam)", "R"]
+caption: "نقطهٔ R کمینهٔ تابع جریمه‌دار است. در صفر دو منحنی روی هم می‌افتند. قسمت‌های بالای قاب بریده می‌شوند."
+alt: "سهمی خطای آموزش در شیب ۲٫۵ کمینه است. با افزایش جریمه رأس سهمی دوم به سمت شیب صفر می‌رود."
+```
+
+- شیب منتخب: :out{e="5/(2+lam)" digits=3}
+- خطای آموزش در شیب منتخب: :out{e="1.5+2*(5/(2+lam)-2.5)^2" digits=3}
+- سهم جریمه: :out{e="lam*(5/(2+lam))^2" digits=3}
+- پیش‌بینی برای زمان مرکز‌شدهٔ ۱: :out{e="3+5/(2+lam)" digits=3}
+
+:::hint[بررسی استدلال]
+با بسط مربع‌ها داریم $J(b)=14-10b+(2+\lambda)b^2$. از $J'(b)=0$ شیب $5/(2+\lambda)$ به دست می‌آید. در $\lambda=2$ شیب ۱٫۲۵، خطای آموزش ۴٫۶۲۵ و جریمه ۳٫۱۲۵ است. مجموع ۷٫۷۵ را با هزینهٔ شیب قبلی در همین جریمه مقایسه کن. آن شیب هزینهٔ $1.5+2(2.5)^2=14$ دارد. پس افزایش خطای آموزش با کاهش هزینهٔ کل سازگار است. برای قضاوت دربارهٔ داده‌های تازه به ارزیابی جداگانه نیاز داریم.
+:::
+
 ## آزمون پایان درس
 
 
@@ -1080,6 +1159,28 @@ A zero gradient alone does not establish a minimum for an arbitrary objective. T
 
 :::summary
 Weights change the relative cost of residuals. A positive ridge penalty controls coefficient size and gives a unique minimizer.
+:::
+
+## Why does penalization raise training error?
+
+Keep responses $1,2,6$ at times $-1,0,1$. The intercept stays at 3 and only the slope is penalized. The horizontal axis now measures slope $b$. Slider lam sets $\lambda$. Try zero, 2 and 8. Predict which way the minimum will move before each change.
+
+```widget plot
+id: "fit-experiment-2"
+fns:
+  - {label: "Training error"}
+  - {label: "Error plus penalty"}
+caption: "R marks the penalized minimum. At zero the curves overlap. High values extend beyond the frame."
+alt: "Training error is minimized at slope 2.5. Increasing the penalty moves the second vertex toward zero slope."
+```
+
+- Selected slope: :out{e="5/(2+lam)" digits=3}
+- Training error at that slope: :out{e="1.5+2*(5/(2+lam)-2.5)^2" digits=3}
+- Penalty contribution: :out{e="lam*(5/(2+lam))^2" digits=3}
+- Prediction at centered time 1: :out{e="3+5/(2+lam)" digits=3}
+
+:::hint[Check your reasoning]
+Expand to get $J(b)=14-10b+(2+\lambda)b^2$. Setting $J'(b)=0$ gives slope $5/(2+\lambda)$. At $\lambda=2$ the slope is 1.25, training error is 4.625 and the penalty is 3.125. Compare their sum 7.75 with the old slope at the same penalty. That slope costs $1.5+2(2.5)^2=14$. Higher training error can therefore accompany lower total cost. Performance on fresh observations needs a separate evaluation.
 :::
 
 ## Lesson check
@@ -3674,6 +3775,33 @@ $90$. اندازهٔ محور نخست ۱۸ و کل ۲۰ در مقیاس گرا�
 مرکزسازی، طیف کوواریانس، امتیازها و خطای بازسازی چهار جزء محاسبهٔ PCA هستند.
 :::
 
+## چه زمانی محور اصلی عوض می‌شود؟
+
+چهار نمونهٔ مرکز‌شدهٔ $(3,0),(-3,0),(0,h),(0,-h)$ را روی کاغذ رسم کن. برای جهت یکهٔ $q$ بگذار $p=100q_1^2$. در نتیجه $p=0$ یعنی محور عمودی، ۵۰ یعنی راستای قطری و ۱۰۰ یعنی محور افقی. برای هر یک از ارتفاع‌های ۱، ۳ و ۵، با تغییر $p$ کمترین خطای بازسازی را پیدا کن.
+
+```widget plot
+id: "fit-experiment-6"
+fns:
+  - {f: "2*(9*x+h^2*(100-x))/100", label: "مجموع مربع تصویرها"}
+  - {f: "2*(9*(100-x)+h^2*x)/100", label: "مجموع مربع خطاهای بازسازی"}
+params:
+  h: [1, 5, 1, 1]
+  p: [0, 100, 5, 50]
+x: [0,100]
+y: [-2,52]
+trace: {fn: 0, var: p}
+caption: "محور افقی سهم درصدی مؤلفهٔ افقی در مربع طول بردار یکه است. این عدد را با درصد واریانس حفظ‌شده مقایسه کن."
+alt: "دو خط با شیب‌های مخالف در وسط به هم می‌رسند. در ارتفاع سه هر دو افقی و منطبق‌اند."
+```
+
+- درصد واریانس حفظ‌شده: :out{e="(9*p+h^2*(100-p))/(9+h^2)" digits=3}
+- مجموع مربع خطاها: :out{e="2*(9*(100-p)+h^2*p)/100" digits=3}
+- بیشترین درصد قابل حفظ با یک محور: :out{e="100*max(9,h^2)/(9+h^2)" digits=3}
+
+:::hint[بررسی استدلال]
+دو نقطهٔ افقی روی هم $18q_1^2$ و دو نقطهٔ عمودی $2h^2q_2^2$ انرژی روی محور دارند. چون $q_2^2=1-q_1^2$، مجموع آن‌ها $2h^2+2(9-h^2)q_1^2$ است. خطا از کم کردن این مقدار از انرژی کل $18+2h^2$ به دست می‌آید. برای $h=1$ محور افقی ۹۰ درصد را حفظ می‌کند. برای $h=3$ هر راستا دقیقاً نصف را نگه می‌دارد. برای $h=5$ محور عمودی با سهم $25/34$ برنده است. پس تغییر مقیاس یک ویژگی می‌تواند انتخاب محور را برگرداند. نقطهٔ برخورد دو نمودار فقط برابری دو سهم را نشان می‌دهد و لزوماً بهینه نیست.
+:::
+
 ## آزمون پایان درس
 
 
@@ -3928,6 +4056,27 @@ Either sign gives the same axis. A repeated eigenvalue determines its full eigen
 
 :::summary
 PCA uses centering, the covariance spectrum, scores and reconstruction to evaluate a lower-dimensional description.
+:::
+
+## When does the principal axis switch?
+
+Sketch the centered samples $(3,0),(-3,0),(0,h),(0,-h)$. For unit direction $q$ set $p=100q_1^2$. Thus 0 means vertical, 50 diagonal and 100 horizontal. For each height 1, 3 and 5 vary $p$ to minimize reconstruction error.
+
+```widget plot
+id: "fit-experiment-6"
+fns:
+  - {label: "Sum of squared projections"}
+  - {label: "Sum of squared reconstruction errors"}
+caption: "The horizontal axis measures the horizontal share of squared unit length in percent. Compare it with the percentage of variance retained."
+alt: "Two lines with opposite slopes meet halfway. At height three both are horizontal and coincide."
+```
+
+- Percentage of variance retained: :out{e="(9*p+h^2*(100-p))/(9+h^2)" digits=3}
+- Sum of squared errors: :out{e="2*(9*(100-p)+h^2*p)/100" digits=3}
+- Best percentage attainable on one axis: :out{e="100*max(9,h^2)/(9+h^2)" digits=3}
+
+:::hint[Check your reasoning]
+The horizontal pair contributes $18q_1^2$ projected energy and the vertical pair $2h^2q_2^2$. Since $q_2^2=1-q_1^2$, their sum is $2h^2+2(9-h^2)q_1^2$. Subtract this from total energy $18+2h^2$ to obtain the error. At $h=1$ the horizontal axis retains 90 percent. At $h=3$ every direction retains exactly half. At $h=5$ the vertical axis wins with fraction $25/34$. Rescaling one feature can reverse the choice. The intersection only marks equal shares and need not be optimal.
 :::
 
 ## Lesson check
