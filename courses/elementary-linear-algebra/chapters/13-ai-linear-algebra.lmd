@@ -83,6 +83,18 @@ alt: "سهم هر سطر در خروجی را پیش از افزودن بایا�
 :::
 ::::
 
+## بایاس به نمونه تعلق دارد یا به خروجی؟
+
+دو نمونه با سه ویژگی و دو خروجی داریم. سطرهای $X$ نمونه‌اند و هر ستون $W$ وزن‌های یک خروجی را نگه می‌دارد. پیش از ضرب، ابعاد را کنترل کن. حاصل ضرب ماتریس‌های $2\times3$ و $3\times2$ باید چهار عدد داشته باشد.
+
+$$X=\begin{bmatrix}1&2&0\\0&1&3\end{bmatrix},\quad W=\begin{bmatrix}1&0\\-1&2\\2&1\end{bmatrix},\quad b=(10,-1).$$
+
+برای نمونهٔ دوم و خروجی اول، ضرب داخلی $0-1+6=5$ است. به همهٔ مقادیر ستون اول ۱۰ اضافه و از همهٔ مقادیر ستون دوم یک واحد کم می‌کنیم.
+
+$$Y=XW+\begin{bmatrix}10&-1\\10&-1\end{bmatrix}=\begin{bmatrix}-1&4\\5&5\end{bmatrix}+\begin{bmatrix}10&-1\\10&-1\end{bmatrix}=\begin{bmatrix}9&3\\15&4\end{bmatrix}.$$
+
+دام امتحانی اینجاست که تعداد نمونه‌ها و خروجی‌ها برابر است. اگر بایاس را ستونی بنویسی، ممکن است برنامه بدون خطا به سطر اول ۱۰ اضافه کند. برای کنترل، نمونهٔ دوم را به‌تنهایی از لایه عبور بده. باز هم باید $(15,4)$ به دست بیاید.
+
 ## چرا نگاشت آفین همیشه خطی نیست؟
 
 در مثال بالا، :term[شکل آرایه]{id=array-shape} پس از ضرب از دو سطر و دو ستون به دو سطر و یک ستون تغییر کرد. برای یک سطر دلخواه، قاعده را بدون ماتریس بنویس. داریم $f(u,v)=2u-v+1$. اگر هر دو ویژگی صفر باشند، باز هم خروجی یک است. اما هر نگاشت خطی باید صفر را به صفر ببرد، چون $T(0)=T(0+0)=2T(0)$. پس بایاس غیرصفر برای رد خطی بودن کافی است.
@@ -228,6 +240,18 @@ Compute the output for $X=\begin{bmatrix}1&2\\3&4\end{bmatrix}$, $W=\begin{bmatr
 :::
 ::::
 
+## Does a bias belong to a sample or an output?
+
+Take two samples with three features and two outputs. Rows of $X$ hold samples and each column of $W$ holds weights for one output. Multiplying shapes $2\times3$ and $3\times2$ must produce four numbers.
+
+$$X=\begin{bmatrix}1&2&0\\0&1&3\end{bmatrix},\quad W=\begin{bmatrix}1&0\\-1&2\\2&1\end{bmatrix},\quad b=(10,-1).$$
+
+For sample two and output one the dot product is $0-1+6=5$. Add ten to every entry in column one and subtract one from every entry in column two.
+
+$$Y=XW+\begin{bmatrix}10&-1\\10&-1\end{bmatrix}=\begin{bmatrix}-1&4\\5&5\end{bmatrix}+\begin{bmatrix}10&-1\\10&-1\end{bmatrix}=\begin{bmatrix}9&3\\15&4\end{bmatrix}.$$
+
+Equal sample and output counts hide a bug. A column bias may silently add ten across the first row. Check by running the second sample alone through the same layer. Its output must still be $(15,4)$.
+
 ## Why can an affine map fail linearity?
 
 The :term[array shape]{id=array-shape} changed from two rows and two columns to two rows and one column. For a single row write $f(u,v)=2u-v+1$. Zero features still give one. Every linear map sends zero to zero because $T(0)=T(0+0)=2T(0)$. A nonzero bias therefore rules out linearity.
@@ -368,6 +392,18 @@ $J_{ij}=\partial F_i/\partial x_j$، پس شکل $J$ برابر $m\times d$ اس
 3. $\nabla_xL=M^T(8,4)^T=(16,12)^T$. برای یک نمونه، گرادیان وزن $\nabla_ML=(\nabla_zL)x^T=\begin{bmatrix}8&16\\4&8\end{bmatrix}$ است.
 :::
 ::::
+
+## کنترل گرادیان با تغییر یک وزن
+
+برای نمونهٔ ستونی $x=(1,2)^T$ و وزن‌های $w=(3,-1)^T$، پیش‌بینی $p=w^Tx=1$ و هدف ۴ است. زیان را $L=(p-4)^2/2$ بگیر. چرا مشتق نسبت به وزن دوم دو برابر مشتق نسبت به وزن اول است؟
+
+$$\frac{\partial L}{\partial p}=p-4=-3,\qquad \nabla_w L=(p-4)x=(-3,-6)^T.$$
+
+تغییر وزن دوم به اندازهٔ $h$، پیش‌بینی را به اندازهٔ $2h$ تغییر می‌دهد. برای کنترل مستقل از مشتق، زیان را در دو سوی وزن فعلی حساب کن.
+
+$$L(-1+h)=\tfrac12(-3+2h)^2,\qquad \frac{L(-0.99)-L(-1.01)}{0.02}=\frac{4.4402-4.5602}{0.02}=-6.$$
+
+اینجا وزن اول را ثابت گرفتیم. علامت منفی یعنی افزایش اندک وزن دوم زیان را کم می‌کند. اگر به‌جای وزن، مشتق نسبت به ورودی خواسته شود، عامل آخر $w$ است و جواب $(-9,3)^T$ می‌شود. یکسان بودن ابعاد برای تشخیص این اشتباه کافی نیست.
 
 ## چرا در مسیر برگشت جمع می‌زنیم؟
 
@@ -514,6 +550,18 @@ Take $x=(1,2)^T$, $M=\begin{bmatrix}2&1\\0&1\end{bmatrix}$, $z=Mx$, $a=z\odot z$
 :::
 ::::
 
+## Checking a gradient by changing one weight
+
+For column input $x=(1,2)^T$ and weights $w=(3,-1)^T$, the prediction is $p=w^Tx=1$ and the target is 4. Set $L=(p-4)^2/2$. Why is the second weight derivative twice the first?
+
+$$\frac{\partial L}{\partial p}=p-4=-3,\qquad \nabla_w L=(p-4)x=(-3,-6)^T.$$
+
+Changing the second weight by $h$ shifts the prediction by $2h$. Check the derivative independently by evaluating the loss on both sides of the current weight.
+
+$$L(-1+h)=\tfrac12(-3+2h)^2,\qquad \frac{L(-0.99)-L(-1.01)}{0.02}=\frac{4.4402-4.5602}{0.02}=-6.$$
+
+We held the first weight fixed. The negative sign predicts that a small increase in the second weight reduces loss. For the input gradient the last factor is $w$, giving $(-9,3)^T$. A shape check cannot catch this mix-up.
+
 ## Why do backward contributions add?
 
 Column two of the :term[Jacobian]{id=jacobian-matrix} is $(1,1)^T$. Raising only $x_2$ by $h$ raises both outputs by $h$. The new loss is $(4+h)^2+(2+h)^2=20+12h+2h^2$. Subtract the old loss and divide by $h\ne0$ to obtain $12+2h$. The limit is $12$, exactly the sum of the contributions $8$ and $4$ from the transpose product.
@@ -651,6 +699,18 @@ alt: "دو نتیجه نسبت به نقطهٔ میانگین قرینه‌ان�
 3. واریانس جهت $v=(1,-2)^T$ صفر است، چون $X_1-2X_2$ در هر دو حالت صفر است. تکین بودن کوواریانس در این مثال یک وابستگی دقیق را نشان می‌دهد.
 :::
 ::::
+
+## چرا تقسیم بر انحراف معیار همیشه کافی نیست؟
+
+فرض کن بردار مرکز‌شده‌ای با کوواریانس زیر داریم. تقسیم مؤلفه‌ها بر انحراف معیارهای ۲ و ۱، واریانس‌ها را یک می‌کند. برای بررسی رابطهٔ دو مؤلفه باید درایهٔ خارج قطر را هم حساب کنیم.
+
+$$\Sigma=\begin{bmatrix}4&1\\1&1\end{bmatrix},\quad D=\operatorname{diag}(1/2,1),\quad D\Sigma D^T=\begin{bmatrix}1&1/2\\1/2&1\end{bmatrix}.$$
+
+اگر $Z=DX$ باشد، واریانس مجموع و تفاضل به‌ترتیب $1+1+2(1/2)=3$ و $1+1-2(1/2)=1$ است. کوواریانس مجموع و تفاضل هم صفر است چون دو واریانس برابرند و جمله‌های متقاطع حذف می‌شوند.
+
+$$Y=\left((Z_1+Z_2)/\sqrt3,\ Z_1-Z_2\right)^T,\qquad \operatorname{Cov}(Y)=I.$$
+
+این بار هر دو واریانس یک و کوواریانس صفر است. این همان سفیدسازی است. از این محاسبه به‌تنهایی نمی‌توان استقلال آماری دو خروجی را نتیجه گرفت.
 
 ## واریانس صفر چه چیزی را پنهان می‌کند؟
 
@@ -797,6 +857,18 @@ With equal probabilities, $X=(0,0)^T$ or $X=(4,2)^T$.
 :::
 ::::
 
+## Why can standardization leave correlations?
+
+Consider a centered vector with the covariance below. Dividing by standard deviations 2 and 1 sets both variances to one. Check the off-diagonal entry to see how the components still vary together.
+
+$$\Sigma=\begin{bmatrix}4&1\\1&1\end{bmatrix},\quad D=\operatorname{diag}(1/2,1),\quad D\Sigma D^T=\begin{bmatrix}1&1/2\\1/2&1\end{bmatrix}.$$
+
+For $Z=DX$, the sum and difference have variances $1+1+2(1/2)=3$ and $1+1-2(1/2)=1$. Their covariance vanishes because the two variances match and the cross terms cancel.
+
+$$Y=\left((Z_1+Z_2)/\sqrt3,\ Z_1-Z_2\right)^T,\qquad \operatorname{Cov}(Y)=I.$$
+
+Now both variances are one and covariance is zero. This is whitening. The calculation alone does not establish statistical independence.
+
 ## What does zero variance hide?
 
 Each coordinate of this :term[random vector]{id=random-vector} varies, yet $X_1-2X_2$ always vanishes. The sum $S=X_1+X_2$ takes values zero and six with mean three. Its variance is $((-3)^2+3^2)/2=9$. The covariance matrix gives $4+2+2+1=9$. Ignoring off-diagonal entries would give five.
@@ -937,6 +1009,16 @@ alt: "در این مثال با اغتشاش ۰٫۰۲، بریدن مقدار ت
 3. اگر $\tau\ge1$ باشد هیچ مؤلفه‌ای نمی‌ماند و $x_\tau=0$؛ در این مثال خطای بازسازی $\sqrt2$ است. کوچک‌تر شدن رتبه همیشه بهتر نیست.
 :::
 ::::
+
+## مرز دقیق سود و زیان حذف یک جهت
+
+در دستگاه قطری مثال، مؤلفهٔ واقعی دوم ۱ است. اندازه‌گیری دوم را از $0.03$ به $0.01+e$ تغییر بده. اگر جهت دوم را نگه داریم، تقسیم بر $0.01$ هم سیگنال و هم نویز را صد برابر می‌کند.
+
+$$\hat x_2=1+100e,\qquad E_{\rm keep}=\lvert100e\rvert,\qquad E_{\rm drop}=\lvert0-1\rvert=1.$$
+
+پس حذف جهت دوم فقط وقتی خطای بازسازی کمتری دارد که $\lvert e\rvert>0.01$ باشد. با $e=0.002$ خطای نگه‌داشتن جهت ۰٫۲ است. با $e=0.02$ به ۲ می‌رسد. روی مرز دو خطا برابرند.
+
+دو آستانه را اشتباه نگیر. شرط $\sigma_i>\tau$ تعیین می‌کند الگوریتم چه چیزی را نگه دارد. مقایسهٔ خطاها به مقدار واقعی مجهول وابسته است و در دادهٔ واقعی معمولاً به برآورد نویز یا دادهٔ اعتبارسنجی نیاز داریم.
 
 ## آزمایش تعاملی
 
@@ -1116,6 +1198,16 @@ Compare two cutoffs on the same measurement.
 :::
 ::::
 
+## When does dropping one direction pay off?
+
+The true second coordinate in the diagonal example is 1. Replace the second measurement $0.03$ by $0.01+e$. Keeping direction two divides by $0.01$, amplifying signal and noise alike by 100.
+
+$$\hat x_2=1+100e,\qquad E_{\rm keep}=\lvert100e\rvert,\qquad E_{\rm drop}=\lvert0-1\rvert=1.$$
+
+Dropping the second direction reduces reconstruction error exactly when $\lvert e\rvert>0.01$. At $e=0.002$ keeping it costs 0.2 in error. At $e=0.02$ the error rises to 2. At the boundary both errors agree.
+
+Separate the two thresholds. The rule $\sigma_i>\tau$ determines what the algorithm keeps. Comparing reconstruction errors depends on unknown ground truth, so in practice we often need a noise estimate or validation data.
+
 ## Interactive experiment
 
 Use **noise_m** for the perturbation $\eta$ in $b_2=0.01+\eta$, and **cutoff_m** for the cutoff $\tau$. One slider unit is 0.001, so 20 means 0.02. You can also drag the point on the colored curve to change the perturbation.
@@ -1279,6 +1371,18 @@ alt: "وزن‌های مثال برای یک پرس‌وجو جمعشان ۱ ا�
 :::
 ::::
 
+## چرا صفر کردن امتیاز برای پنهان کردن یک توکن کافی نیست؟
+
+برای یک پرس‌وجو، امتیازهای مقیاس‌شدهٔ $(\log 2,0,0)$ و مقدارهای $(3,6,90)$ را بگیر. فرض کن توکن سوم در آینده است. قبل از اعمال محدودیت، نمایی‌ها $2,1,1$ و مجموعشان ۴ است.
+
+$$y=\frac{2(3)+6+90}{4}=25.5.$$
+
+امتیاز سوم از ابتدا صفر بود، اما چون $e^0=1$ سهم آن یک‌چهارم شد. برای حذف این سهم، امتیاز سوم را پیش از سافت‌مکس در حد منفی بی‌نهایت قرار می‌دهیم. مخرج هم از ۴ به ۳ می‌رسد.
+
+$$\alpha=(2/3,1/3,0),\qquad y_{\rm masked}=(2/3)3+(1/3)6=4.$$
+
+اگر فقط وزن سوم را بعد از سافت‌مکس صفر کنی، مجموع وزن‌ها $3/4$ و خروجی ۳ می‌شود. برای اصلاح باید وزن‌های باقی‌مانده را بر $3/4$ تقسیم کنی. اگر دسترسی به همهٔ توکن‌ها ممنوع باشد، مخرج صفر می‌شود و باید رفتار این سطر را جداگانه تعریف کرد.
+
 ## چرا کم کردن بیشینه جواب را عوض نمی‌کند؟
 
 در :term[سافت‌مکس سطری]{id=row-softmax} امتیازهای $(\ln 3,0)$ پس از گرفتن نمایی به $(3,1)$ تبدیل می‌شوند. با تقسیم بر مجموع، وزن‌ها $(3/4,1/4)$ هستند. اگر پیش از گرفتن نمایی از هر دو امتیاز $\ln 3$ کم کنیم، به $(0,-\ln 3)$ و سپس $(1,1/3)$ می‌رسیم. تقسیم بر $4/3$ همان وزن‌ها را می‌دهد. علت این است که صورت و مخرج هر کسر در ضریب مشترک $1/3$ ضرب شده‌اند. این کار بزرگ‌ترین نمایی را به یک محدود می‌کند.
@@ -1425,6 +1529,18 @@ With $d_k=d_v=1$, take $Q=[\log 3]$, $K=(1,0)^T$, and $V=(4,0)^T$.
 3. The output is $3/4(4)+1/4(0)=3$.
 :::
 ::::
+
+## Why does a zero score fail to mask a token?
+
+For one query take scaled scores $(\log 2,0,0)$ and values $(3,6,90)$. The third token lies in the future. Before masking, the exponentials are $2,1,1$ with sum 4.
+
+$$y=\frac{2(3)+6+90}{4}=25.5.$$
+
+The third score was already zero, yet $e^0=1$ gave it a quarter of the weight. Send that score to negative infinity before softmax. The denominator changes from 4 to 3.
+
+$$\alpha=(2/3,1/3,0),\qquad y_{\rm masked}=(2/3)3+(1/3)6=4.$$
+
+Zeroing only the third weight after softmax leaves total weight $3/4$ and output 3. Divide the remaining weights by $3/4$ to recover 4. If no token is allowed, the denominator vanishes and that row needs an explicit handling rule.
 
 ## Why can we subtract the maximum?
 
