@@ -9,6 +9,7 @@ Build language with GFI and VFI, then apply it to the four skills tested in IELT
 | [GFI Grammar / گرامر GFI](chapters/01-grammar.lmd) | *Cambridge Grammar for IELTS*, all 25 units, 31 lessons and two reviews. / هر ۲۵ واحد در ۳۱ درس و دو مرور. | [GFI unit and topic maps / نقشهٔ واحدها و موضوع‌ها](GRAMMAR.md) |
 | [VFI Vocabulary / واژگان VFI](chapters/02-vocabulary.lmd) | *Cambridge Vocabulary for IELTS*, all 25 units, 28 lessons and five checkpoints, plus a supplement from the grammar examples. / هر ۲۵ واحد در ۲۸ درس و پنج مرور، به‌همراه درس مکمل واژگان مثال‌های گرامر. | [VFI unit and topic maps / نقشهٔ واحدها و موضوع‌ها](VOCABULARY.md) |
 | [IELTS Practice / تمرین آیلتس](chapters/03-ielts-practice.lmd) | Eight lessons covering a baseline, Reading, Listening, both Writing tasks, all three Speaking parts, mixed practice and a readiness check. / هشت درس شامل سنجش اولیه، چهار مهارت، تمرین ترکیبی و ارزیابی آمادگی. | [Go directly to test-practice topics / انتخاب از موضوع‌های تمرین](#practice-route--مسیر-تمرین) |
+| [Speaking Fundamentals / مبانی گفتار (Fundamental 2)](chapters/04-speaking-fundamentals.lmd) | Four lessons covering Past Simple vs. Present Perfect in speech, urban & extreme sports collocations, natural landscapes & tourism, and the R.E.E. speaking method with idioms. / چهار درس شامل گذشتهٔ ساده و حال کامل در گفتار، هم‌آیی‌های ورزش‌های شهری و هیجانی، توصیف طبیعت و گردشگری، و روش پاسخ‌گویی R.E.E. با اصطلاحات طبیعی. | [Speaking Fundamentals / مبانی گفتار](chapters/04-speaking-fundamentals.lmd) |
 
 ## Practice route / مسیر تمرین
 
