@@ -5,6 +5,27 @@ import yaml
 ROOT=Path(__file__).resolve().parents[1]
 C=ROOT/"courses/discrete-mathematics"
 class DiscreteDraftTests(unittest.TestCase):
+    def test_localized_term_links_resolve_to_glossary(self):
+        manifest = json.loads((C / "course.json").read_text(encoding="utf-8"))
+        glossary = (C / "glossary.lmd").read_text(encoding="utf-8")
+        terms = yaml.safe_load(glossary.split("@@@ glossary\n", 1)[1].split("\n@@@", 1)[0])["terms"]
+        entries = {term["slug"]: term for term in terms}
+        for path in manifest["files"]:
+            if not path.startswith("chapters/"):
+                continue
+            text = (C / path).read_text(encoding="utf-8")
+            for locale, body in re.findall(r"^@@@ (fa|en)\n(.*?)(?=^@@@ (?:fa|en|lesson|chapter)\n|\Z)", text, re.M | re.S):
+                directives = re.findall(r":term\[[^\]\n]+\]\{([^}\n]+)\}", body)
+                self.assertEqual(len(directives), body.count(":term["), path)
+                for attrs in directives:
+                    with self.subTest(path=path, locale=locale, attrs=attrs):
+                        match = re.fullmatch(r"id=([a-z0-9]+(?:-[a-z0-9]+)*)", attrs)
+                        self.assertIsNotNone(match)
+                        slug = match.group(1)
+                        self.assertIn(slug, entries)
+                        self.assertTrue(entries[slug][locale].strip())
+                        self.assertTrue(entries[slug][f"def_{locale}"].strip())
+
     def test_inventory_and_answers(self):
         manifest=json.loads((C/"course.json").read_text(encoding="utf-8"))
         plan=json.loads((C/"curriculum.json").read_text(encoding="utf-8"))
