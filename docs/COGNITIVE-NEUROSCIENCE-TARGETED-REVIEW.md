@@ -21,3 +21,17 @@ Baseline: 7910fc8738bad30ace983b0642060c253e3422b5. Targeted review of stimulus-
 - [Recommendations for neural frequency-domain analyses](https://doi.org/10.1111/psyp.14052) — time window and spectral analysis.
 
 Remaining: full chapter-by-chapter review of neuroimaging, stimulation, sensory pathways, ERP and artifact handling; live rendering and independent subject-matter review. Clinical decisions require qualified assessment. All numerical examples are educational; no diagnosis is implied.
+
+## نقشهٔ توسعه پس از مرور ۲۰ درس اولیه
+
+در چهار فصل اولیه، روش‌های پژوهش، حس، ادراک و تحلیل EEG محور آموزش بودند. در این ارزیابی، داشتن هدف آموزشی، مثال و تمرین مستقل ملاک پوشش یک مبحث است. اشارهٔ گذرا در درس دیگر کافی نیست. این فهرست اولویت توسعه است و جایگزین برنامهٔ رسمی دانشگاه نیست.
+
+| اولویت | وضعیت و دلیل | معیار یادگیری |
+|---|---|---|
+| پیام عصبی | دو درس تازه در [فصل اول](../courses/cognitive-neuroscience/chapters/01-ch1.lmd) پیش از حواس | مقایسهٔ نرخ شلیک و پیش‌بینی جمع زمانی و مکانی |
+| توجه و کنترل اجرایی | در تفسیر رفتار مطرح شده، نیازمند درس مستقل | تفکیک اثر نشانه از سرعت پاسخ و تحلیل خطاهای تکلیف تداخل |
+| حافظه و یادگیری | مثال تمرین حافظه داریم، سازوکار یادگیری نیازمند بسط است | تفکیک حافظهٔ کاری، رمزگذاری، تثبیت و بازیابی و ارتباط محتاطانه با انعطاف‌پذیری سیناپسی |
+| زبان، حرکت و جهت‌یابی | مثال‌های قشری و دیداری مقدماتی‌اند | مقایسهٔ شواهد رفتاری و شبکه‌ای در تولید گفتار، هدایت عمل و مسیریابی |
+| ارتباط با هوش مصنوعی | مقایسهٔ نورون و جمع وزن‌دار آغاز شده است | نشان دادن محدودیت مدل بدون حافظه با دو ورودی دارای زمان‌بندی متفاوت |
+
+برای مقایسهٔ دامنه از [برنامهٔ علوم اعصاب شناختی MIT](https://ocw.mit.edu/courses/9-10-cognitive-neuroscience-spring-2006/pages/syllabus/) استفاده شد. منابع دو درس جدید عبارت‌اند از [سلول‌های دستگاه عصبی](https://openstax.org/books/psychology-2e/pages/3-2-cells-of-the-nervous-system)، [انتقال سیناپسی](https://www.ncbi.nlm.nih.gov/books/NBK11089/) و [جمع پتانسیل‌ها](https://www.ncbi.nlm.nih.gov/books/NBK11104/). پارامترهای تمرین‌ها آموزشی‌اند.
