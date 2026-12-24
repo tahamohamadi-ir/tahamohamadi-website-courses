@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استروپ | آزمایش توجه</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f4;color:#163449;font:17px/1.9 Tahoma,sans-serif}main{width:min(94%,680px);margin:4vh auto;background:white;padding:clamp(14px,4vw,36px);border-radius:22px;box-shadow:0 10px 40px #14384312}
+header,nav{display:flex;justify-content:space-between;gap:8px;align-items:center}header,small{color:#38666a}h1{font-size:1.5rem}button{font:inherit;font-weight:bold;background:#145953;color:white;padding:10px;border:0;border-radius:12px;cursor:pointer;flex:1;touch-action:manipulation}
+button:focus-visible{outline:3px solid #e6a100}#reset{background:white;color:#385164;flex:none;font-size:14px}#word{display:grid;place-items:center;height:150px;font:bold 44px Tahoma,sans-serif}
+progress{width:100%;accent-color:#145953}table{width:100%;text-align:center;font-size:15px;border-collapse:collapse}td,th{border-bottom:1px solid #dae6e6;padding:6px 2px}#start{width:100%}p{margin:12px 0}#note{min-height:36px}
+</style>
+<main>
+<header><strong>علوم اعصاب شناختی · ۰۵</strong><button id="reset">از ابتدا ↻</button></header>
+<h1>رنگ جوهر را انتخاب کن</h1>
+<section id="intro">
+<p>اگر <b style="color:#1559ba">قرمز</b> را دیدی، آبی را بزن. برای علامت‌های × هم رنگ را انتخاب کن. اگر سه رنگ را به‌راحتی از هم تشخیص نمی‌دهی، نتیجه را تفسیر نکن.</p>
+<p>۳ تمرین با بازخورد و سپس ۲۷ کوشش اصلی داری. هنگام نمایش + منتظر بمان. با لمس دکمه‌ها یا کلیدهای ۱، ۲ و ۳ پاسخ بده. در طول آزمایش از یک روش استفاده کن.</p>
+<small>اجرای محلی بدون ارسال داده. تأخیر نمایشگر و دستگاه روی زمان‌ها اثر دارد. این تمرین کاربرد تشخیصی ندارد.</small>
+</section>
+<section id="game" hidden>
+<div id="phase"></div><progress id="bar" max="27" value="0"></progress>
+<div id="word"></div>
+<nav><button style="background:#b42437">۱ قرمز</button><button style="background:#1559ba">۲ آبی</button><button style="background:#087649">۳ سبز</button></nav>
+<div id="note" role="status"></div>
+</section>
+<section id="report" hidden></section>
+<button id="start">شروع تمرین</button>
+</main>
+<script>
+const el=id=>document.getElementById(id), word=el('word'), buttons=[...document.querySelectorAll('nav button')];
+const names=['قرمز','آبی','سبز'], kinds=['همخوان','خنثی','ناهمخوان'];
+let deck=[],rows=[],index=0,onset=null,timer,frame,practice=true;
+function cancel(){clearTimeout(timer);cancelAnimationFrame(frame);onset=null}
+function begin(){
+ cancel();rows=[];index=0;practice=true;
+ deck=[];
+ for(let r=0;r<3;r++)for(let ink=0;ink<3;ink++)for(let kind=0;kind<3;kind++)
+   deck.push({ink,kind,label:kind===1?'×××':names[kind===0?ink:(ink+1+((r+ink)%2))%3]});
+ for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ deck.unshift({ink:0,kind:0,label:names[0]},{ink:2,kind:1,label:'×××'},{ink:1,kind:2,label:names[2]});
+ el('intro').hidden=el('report').hidden=el('start').hidden=true;el('game').hidden=false;next();
+}
+function next(){
+ cancel();el('note').textContent='';
+ if(index===deck.length)return finish();
+ practice=index<3;
+ el('phase').textContent=practice?'تمرین '+(index+1)+' از ۳':'کوشش '+(index-2)+' از ۲۷';
+ el('bar').value=rows.length;word.style.color='#385164';word.textContent='+';
+ timer=setTimeout(()=>{frame=requestAnimationFrame(()=>{
+  word.style.color=buttons[deck[index].ink].style.backgroundColor;
+  word.textContent=deck[index].label;onset=performance.now();
+ })},500);
+}
+function answer(choice){
+ if(onset===null)return;
+ const rt=performance.now()-onset,trial=deck[index],ok=choice===trial.ink;
+ onset=null;word.textContent='';
+ if(practice)el('note').textContent=ok?'درست بود':'رنگ درست '+names[trial.ink]+' بود';
+ else rows.push({kind:trial.kind,ok,rt});
+ index++;timer=setTimeout(next,practice?950:180)
+}
+function median(a){
+ a.sort((a,b)=>a-b);const n=a.length;
+ return n?(a[Math.floor((n-1)/2)]+a[Math.floor(n/2)])/2:null
+}
+function finish(){
+ el('game').hidden=true;
+ let med=[],out='<h2>نتیجهٔ همین دور</h2><table><tr><th>وضعیت</th><th>درست از ۹</th><th>میانه (ms)</th></tr>';
+ kinds.forEach((name,k)=>{
+  const good=rows.filter(r=>r.kind===k&&r.ok);med[k]=median(good.map(r=>r.rt));
+  out+='<tr><td>'+name+'</td><td>'+good.length+'</td><td>'+(med[k]===null?'—':Math.round(med[k]))+'</td></tr>';
+ });
+ out+='</table><p>فقط پاسخ‌های درست وارد میانه شده‌اند.</p>';
+ if(med.includes(null))out+='<p>در دست‌کم یک وضعیت پاسخ درست نداشتی. محاسبهٔ همهٔ اختلاف‌ها ممکن نیست.</p>';
+ else out+='<p>تداخل (ناهمخوان منهای خنثی) <b>'+Math.round(med[2]-med[1])+'</b> میلی‌ثانیه<br>تسهیل (خنثی منهای همخوان) <b>'+Math.round(med[1]-med[0])+'</b> میلی‌ثانیه</p>';
+ el('report').innerHTML=out+'<small>اختلاف‌ها پیش از گرد کردن محاسبه می‌شوند. نتیجهٔ منفی یعنی جهت اختلاف در این دور معکوس بوده است. با ۹ کوشش در هر وضعیت، خطا یا حواس‌پرتی می‌تواند نتیجه را تغییر دهد.</small>';
+ el('report').hidden=el('start').hidden=false;el('start').textContent='دور تازه';
+}
+buttons.forEach((b,i)=>b.onclick=()=>answer(i));
+document.addEventListener('keydown',e=>{if(!e.repeat&&/^[123]$/.test(e.key))answer(Number(e.key)-1)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!el('game').hidden){cancel();location.reload()}});
+el('start').onclick=begin;el('reset').onclick=()=>location.reload();
+</script></html>
