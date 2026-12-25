@@ -237,3 +237,237 @@ Multiply current error by one minus the fractional rate. Check the prediction ag
   q: "How do we predict the next error with fixed rotation?"
   a: "Multiply current error by one minus the fractional rate. Check the prediction against the next observation."
 ```
+@@@ lesson
+slug: attention-readout
+chapter: ch8
+minutes: 15
+source_ref: "Vaswani et al. 2017, section 3.2.1, arXiv:1706.03762"
+concepts: [attention-readout]
+requires: [spatial-cueing]
+@@@
+@@@ fa
+title: از سرنخ مکانی تا توجه در شبکهٔ عصبی
+summary: اثر وزن هر ورودی را روی خروجی یک واحد توجه حساب کن.
+objectives:
+- بین وزن توجه، مقدار ورودی و سهم آن در خروجی فرق بگذاری.
+@@@
+## توجه چه چیزی را تغییر می‌دهد؟
+
+در تمرین سرنخ مکانی، با دیدن یک پیکان انتظار داشتی هدف در سمت خاصی ظاهر شود. برای سنجش اثر سرنخ، زمان و دقت پاسخ را مقایسه کردی. در شبکهٔ عصبی می‌توانیم سؤال محدودتری بپرسیم. اگر دو منبع اطلاعات داشته باشیم، از هر کدام چه مقدار وارد خروجی شود؟
+
+فرض کن می‌خواهی دمای کنار پنجره را تخمین بزنی. «پرس‌وجو» مشخص می‌کند دنبال چه هستی، «کلید» هر حسگر موقعیت آن را معرفی می‌کند و «مقدار» عددی است که حسگر خوانده است. در این مثال ساده، حسگر کنار پنجره ۱۰ و حسگر وسط اتاق ۳۰ درجه نشان می‌دهد.
+
+در توجه نقطه‌ای مقیاس‌شده، ابتدا امتیاز شباهت پرس‌وجو به هر کلید را با ضرب داخلی و مقیاس‌بندی می‌سازیم. سافت‌مکس نماییِ هر امتیاز را بر مجموع نمایی‌ها تقسیم می‌کند. پس وزن‌ها جمعاً یک می‌شوند. اینجا از مرحلهٔ بعد شروع می‌کنیم و وزن‌ها را مستقیم تغییر می‌دهیم.
+
+## اول حدس بزن، بعد امتحان کن
+
+اگر سهم وزنی پنجره :num[75]{#windowpct min=0 max=100 step=5} درصد باشد، سهم وزنی وسط اتاق :out{e="100-windowpct" digits=0} درصد و دمای ترکیبی :out{e="30-20*windowpct/100" digits=1} درجه است.
+
+با وزن ۷۵ درصد، سهم عددی پنجره ۰٫۷۵ ضرب‌در ۱۰ یعنی ۷٫۵ و سهم مرکز ۰٫۲۵ ضرب‌در ۳۰ یعنی باز هم ۷٫۵ است. جمع آن‌ها ۱۵ می‌شود. وزن پنجره سه برابر است ولی سهم عددی دو حسگر برابر است. حالا پیش از حرکت دادن کنترل، وزنی پیدا کن که خروجی ۱۸ شود.
+
+از ۳۰ باید ۱۲ درجه به سمت ۱۰ برویم. کل فاصله ۲۰ است، پس ۱۲ تقسیم بر ۲۰ یعنی ۶۰ درصد. صفر و صد در این ابزار حالت‌های مرزی‌اند. سافت‌مکس معمولی با دو امتیاز متناهی در حساب دقیق به این مرزها نمی‌رسد.
+
+دام تفسیر این است که وزن ۷۵ درصد را احتمال درست بودن حسگر یا درصد توجه ذهنی انسان بدانیم. در این محاسبه وزن فقط ضریب ترکیب است. برای مقایسه با رفتار انسان باید جداگانه پیش‌بینی کنیم تغییر سرنخ چه اثری بر پاسخ قابل مشاهده دارد.
+
+## خودآزمایی
+
+```quiz
+id: ch8-l03-q1
+type: tf
+answer: false
+tags: [attention-readout]
+prompt: "وزن بیشتر همیشه سهم عددی بزرگ‌تری می‌سازد."
+explain: "سهم برابر حاصل‌ضرب وزن و مقدار است."
+```
+
+```quiz
+id: ch8-l03-q2
+type: tf
+answer: true
+tags: [attention-readout]
+prompt: "با دو وزن برابر خروجی ۲۰ است."
+explain: "نصف ۱۰ به‌علاوهٔ نصف ۳۰ برابر ۲۰ است."
+```
+
+## جمع‌بندی
+
+:::summary[جمع‌بندی]
+هر مقدار را در وزن خودش ضرب کن و حاصل‌ها را جمع کن.
+:::
+
+```cards
+- id: ch8-l03-c1
+  kind: why
+  q: "خروجی توجه در این مثال چطور ساخته می‌شود؟"
+  a: "هر مقدار را در وزن خودش ضرب کن و حاصل‌ها را جمع کن."
+```
+@@@ en
+title: From spatial cues to neural network attention
+summary: Calculate how each input weight affects an attention output.
+objectives:
+- Distinguish an attention weight from a value and its contribution.
+@@@
+## What does attention change?
+
+In spatial cueing an arrow led you to expect a target on one side. Response time and accuracy measured the cue’s effect. In a neural network we can ask a narrower question. Given two sources, how much does each contribute to the output?
+
+Suppose you want the temperature near a window. A query describes what you seek, each sensor’s key describes its location, and its value is the reading. The window sensor reads 10 degrees and the central sensor reads 30.
+
+Scaled dot-product attention scores each key with a scaled dot product against the query. Softmax divides each exponentiated score by the sum of all exponentiated scores. The weights therefore sum to one. Here we start after that step and vary the weights directly.
+
+## Predict before trying
+
+With :num[75]{#windowpct min=0 max=100 step=5} percent weight on the window, the centre gets :out{e="100-windowpct" digits=0} percent and the combined temperature is :out{e="30-20*windowpct/100" digits=1} degrees.
+
+At 75 percent, the window contributes 0.75 times 10 or 7.5. The centre contributes 0.25 times 30, also 7.5. Their sum is 15. Triple the weight gives equal contributions here. Before moving the control, find the weight that gives 18.
+
+Move 12 degrees from 30 toward 10 across a span of 20. That gives 12 divided by 20, or 60 percent. Zero and 100 are limiting cases in this tool. Ordinary softmax with two finite scores never reaches those endpoints in exact arithmetic.
+
+A 75 percent weight gives neither sensor reliability nor a percentage of human mental attention. It is a mixing coefficient. A behavioural comparison needs a separate prediction about how changing a cue affects an observable response.
+
+## Check
+
+```quiz
+id: ch8-l03-q1
+prompt: "A larger weight always produces a larger contribution."
+explain: "Contribution is weight times value."
+```
+
+```quiz
+id: ch8-l03-q2
+prompt: "Equal weights give 20."
+explain: "Half of 10 plus half of 30 is 20."
+```
+
+## Summary
+
+:::summary[Summary]
+Multiply each value by its weight and sum the products.
+:::
+
+```cards
+- id: ch8-l03-c1
+  q: "How is the attention output formed here?"
+  a: "Multiply each value by its weight and sum the products."
+```
+@@@ lesson
+slug: state-and-learning
+chapter: ch8
+minutes: 15
+source_ref: "working-memory"
+concepts: [state-and-learning]
+requires: [working-memory, error-update]
+@@@
+@@@ fa
+title: چه چیزی در حافظه می‌ماند و چه چیزی یاد گرفته می‌شود؟
+summary: رد یک ورودی را در یک شبکهٔ بازگشتی ساده دنبال کن.
+objectives:
+- تغییر حالت موقت را از تغییر پارامتر مدل تشخیص بدهی.
+@@@
+## یک عدد و سه مکث
+
+در تمرین حافظهٔ کاری، باید اطلاعات را تا لحظهٔ پاسخ در دسترس نگه می‌داشتی. این بار یک سؤال محاسباتی داریم. اگر ورودی قطع شود، آیا خروجی فعلی هنوز می‌تواند به ورودی قبلی وابسته باشد؟
+
+یک شبکهٔ بازگشتی با یک عدد به عنوان حالت در نظر بگیر. حالت بعدی برابر است با ورودی تازه به‌علاوهٔ حالت قبلی ضرب‌در ضریب نگهداری. بازگشتی یعنی خروجی این گام دوباره وارد محاسبهٔ گام بعد می‌شود. حالت اولیه صفر است. ورودی‌ها به ترتیب ۸، صفر، صفر و صفر هستند.
+
+با ضریب نیم، پس از دریافت ۸ حالت برابر ۸ است. در اولین مکث، صفر به نصف ۸ اضافه می‌شود و ۴ می‌ماند. دو مکث بعدی آن را به ۲ و سپس ۱ می‌رسانند. چهار ورودی داشتیم ولی فقط سه بار اثر عدد ۸ کاهش یافت.
+
+## کدام تنظیم اثر ورودی را بیشتر نگه می‌دارد؟
+
+با نگهداری :num[50]{#retainpct min=0 max=100 step=5} درصد در هر گام، پس از یک مکث :out{e="8*retainpct/100" digits=3} و پس از سه مکث :out{e="8*(retainpct/100)*(retainpct/100)*(retainpct/100)" digits=3} باقی می‌ماند.
+
+اگر دست‌کم ۴ واحد لازم باشد، آیا نگهداری ۷۵ درصد کافی است؟ سه بار ضرب در ۰٫۷۵ مقدار ۳٫۳۷۵ می‌دهد. در ۸۰ درصد به ۴٫۰۹۶ می‌رسیم. بنابراین اولین تنظیم کافی روی این کنترل ۸۰ درصد است. نگهداری نیمی از ورودی پس از سه گام با نگهداری نصف در هر گام فرق دارد.
+
+## آزمایش بازنشانی
+
+دو نسخه با ضریب نیم بساز. به اولی ۸ و به دومی ۴ بده. پس از یک مکث حالت‌ها ۴ و ۲ هستند. حالا هر دو حالت را صفر کن و به هر دو ۸ و سپس صفر بده. هر دو به ۴ می‌رسند. تفاوت قبلی در حالت بود و با بازنشانی پاک شد.
+
+حالا فرض کن پاسخ هدف پس از یک مکث ۶ است. با ضریب نیم خروجی ۴ و خطا منفی ۲ است. برای ورودی ۸، ضریب لازم از تقسیم ۶ بر ۸ به دست می‌آید. اگر با استفاده از این نمونه ضریب را به ۰٫۷۵ تغییر دهیم، حتی پس از بازنشانی حالت، همان ورودی پاسخ ۶ می‌دهد. این یک نمونهٔ برازش پارامتر است. برای آزمون تعمیم با ورودی ۴، مدل ۳ را پیش‌بینی می‌کند و باید آن را با هدف تازه بسنجیم.
+
+این مدل فقط نگهداری یک عدد را نشان می‌دهد. مثلاً با ضریب یک، توالی‌های ۲ سپس ۳ و ۳ سپس ۲ هر دو به ۵ می‌رسند. از روی ۵ نمی‌توان ترتیب را بازسازی کرد. پس حفظ بزرگی سیگنال به‌تنهایی برای توضیح یادآوری ترتیب ارقام انسان کافی نیست.
+
+## خودآزمایی
+
+```quiz
+id: ch8-l04-q1
+type: tf
+answer: false
+tags: [state-and-learning]
+prompt: "تغییر حالت از ۸ به ۴ ثابت می‌کند ضریب تغییر کرده است."
+explain: "ضریب ثابت نیم همین تغییر را با ورودی صفر ایجاد می‌کند."
+```
+
+```quiz
+id: ch8-l04-q2
+type: tf
+answer: true
+tags: [state-and-learning]
+prompt: "وقتی ضریب ۰٫۷۵ است، ورودی ۴ و سپس صفر حالت ۳ می‌دهد."
+explain: "سه‌چهارم ۴ برابر ۳ است."
+```
+
+## جمع‌بندی
+
+:::summary[جمع‌بندی]
+اثر ورودی‌های قبلی پاک می‌شود و ضریب برازش‌شده باقی می‌ماند.
+:::
+
+```cards
+- id: ch8-l04-c1
+  kind: why
+  q: "بازنشانی حالت در این مدل چه چیزی را پاک می‌کند؟"
+  a: "اثر ورودی‌های قبلی پاک می‌شود و ضریب برازش‌شده باقی می‌ماند."
+```
+@@@ en
+title: What is retained and what is learned?
+summary: Trace one input through a simple recurrent network.
+objectives:
+- Distinguish a state update from a parameter update.
+@@@
+## One number and three pauses
+
+In the working memory exercise you kept information available until responding. Here is a computational question. When input stops, can the current output still depend on an earlier input?
+
+Consider a recurrent network with a single number as state. The next state equals the new input plus the previous state times a retention coefficient. Recurrence feeds this step’s output back into the next calculation. Start at zero and feed in 8, 0, 0 and 0.
+
+With coefficient one half, the first state is 8. During the first pause we add zero to half of 8, leaving 4. Two more pauses leave 2 and then 1. Four inputs give only three decay steps for the original 8.
+
+## Which setting retains more of the input?
+
+Retain :num[50]{#retainpct min=0 max=100 step=5} percent per step. After one pause :out{e="8*retainpct/100" digits=3} remains and after three pauses :out{e="8*(retainpct/100)*(retainpct/100)*(retainpct/100)" digits=3} remains.
+
+If at least 4 units must remain, is 75 percent enough? Multiplying by 0.75 three times leaves 3.375. At 80 percent we get 4.096. So 80 percent is the first sufficient setting on this control. Retaining half after three steps differs from retaining half at every step.
+
+## The reset test
+
+Take two copies with coefficient one half. Give them 8 and 4 respectively. After one pause the states are 4 and 2. Reset both states to zero and feed both 8 then zero. Both reach 4. The earlier difference lived in the state and disappeared on reset.
+
+Suppose the target after one pause is 6. At one half the output is 4 and the error is −2. For input 8 the required coefficient is 6 divided by 8. Fitting it to 0.75 makes the same sequence produce 6 even after a state reset. Test generalisation with input 4. The model predicts 3, which must be compared with a new target.
+
+This model retains a scalar. With coefficient one, sequences 2 then 3 and 3 then 2 both end at 5. The final state cannot recover order. Preserving signal magnitude alone cannot explain human serial recall.
+
+## Check
+
+```quiz
+id: ch8-l04-q1
+prompt: "A state change from 8 to 4 proves the coefficient changed."
+explain: "A fixed half coefficient gives this change with zero input."
+```
+
+```quiz
+id: ch8-l04-q2
+prompt: "With coefficient 0.75, input 4 then zero from reset gives 3."
+explain: "Three quarters of 4 is 3."
+```
+
+## Summary
+
+:::summary[Summary]
+It clears prior input effects and preserves the fitted coefficient.
+:::
+
+```cards
+- id: ch8-l04-c1
+  q: "What does a state reset clear in this model?"
+  a: "It clears prior input effects and preserves the fitted coefficient."
+```
