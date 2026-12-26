@@ -44,7 +44,7 @@ explain: "ضرب راست تعداد سطرهای نمونه را عوض نمی�
 ```
 
 :::reveal
-ضرب راست تعداد سطرهای نمونه را عوض نمی‌کند.
+برای هر نمونه یک ضرب داخلی با هر ستون وزن انجام می‌دهیم. بنابراین تعداد نمونه‌ها ثابت می‌ماند و تعداد ستون‌های وزن، تعداد خروجی‌ها را تعیین می‌کند.
 :::
 ::::
 
@@ -60,7 +60,7 @@ id: "ai-la-1-s1"
 a: [[1, 2], [3, 4]]
 b: [[2], [-1]]
 fill: true
-caption: "سهم هر سطر در خروجی را پیش از افزودن بایاس حساب کن."
+caption: "هر سطر یک نمونه است. افزودن بایاس را روی هر دو سطر جداگانه امتحان کن."
 alt: "سهم هر سطر در خروجی را پیش از افزودن بایاس حساب کن."
 ```
 :::
@@ -82,6 +82,28 @@ alt: "سهم هر سطر در خروجی را پیش از افزودن بایا�
 3. بایاس به **هر سطر** اضافه می‌شود: خروجی ستونی $(1,3)^T$ است.
 :::
 ::::
+
+## بایاس به نمونه تعلق دارد یا به خروجی؟
+
+دو نمونه با سه ویژگی و دو خروجی داریم. سطرهای $X$ نمونه‌اند و هر ستون $W$ وزن‌های یک خروجی را نگه می‌دارد. پیش از ضرب، ابعاد را کنترل کن. حاصل ضرب ماتریس‌های $2\times3$ و $3\times2$ باید چهار عدد داشته باشد.
+
+$$X=\begin{bmatrix}1&2&0\\0&1&3\end{bmatrix},\quad W=\begin{bmatrix}1&0\\-1&2\\2&1\end{bmatrix},\quad b=(10,-1).$$
+
+برای نمونهٔ دوم و خروجی اول، ضرب داخلی $0-1+6=5$ است. به همهٔ مقادیر ستون اول ۱۰ اضافه و از همهٔ مقادیر ستون دوم یک واحد کم می‌کنیم.
+
+$$Y=XW+\begin{bmatrix}10&-1\\10&-1\end{bmatrix}=\begin{bmatrix}-1&4\\5&5\end{bmatrix}+\begin{bmatrix}10&-1\\10&-1\end{bmatrix}=\begin{bmatrix}9&3\\15&4\end{bmatrix}.$$
+
+دام امتحانی اینجاست که تعداد نمونه‌ها و خروجی‌ها برابر است. اگر بایاس را ستونی بنویسی، ممکن است برنامه بدون خطا به سطر اول ۱۰ اضافه کند. برای کنترل، نمونهٔ دوم را به‌تنهایی از لایه عبور بده. باز هم باید $(15,4)$ به دست بیاید.
+
+## چرا نگاشت آفین همیشه خطی نیست؟
+
+در مثال بالا، :term[شکل آرایه]{id=array-shape} پس از ضرب از دو سطر و دو ستون به دو سطر و یک ستون تغییر کرد. برای یک سطر دلخواه، قاعده را بدون ماتریس بنویس. داریم $f(u,v)=2u-v+1$. اگر هر دو ویژگی صفر باشند، باز هم خروجی یک است. اما هر نگاشت خطی باید صفر را به صفر ببرد، چون $T(0)=T(0+0)=2T(0)$. پس بایاس غیرصفر برای رد خطی بودن کافی است.
+
+**اگر به هر دو ویژگی نمونهٔ اول یک واحد اضافه کنی، خروجی چقدر تغییر می‌کند؟**
+
+:::solution
+تفاضل $f(2,3)-f(1,2)=2-1=1$ است. بایاس در تفاضل حذف می‌شود. بنابراین تغییر خروجی را فقط با وزن‌ها هم می‌توان حساب کرد.
+:::
 
 ## دام رایج
 
@@ -132,6 +154,18 @@ choices: ["(۳، ۵، ۴)","(۳، ۵، ۲)","(۵، ۳، ۲)"]
 
 ## جمع‌بندی
 
+**خودآزمایی تشریحی**
+
+برای سه نمونه با دو ویژگی و پنج خروجی چند پارامتر آفین داریم؟
+
+:::solution
+ماتریس وزن ده درایه و بایاس پنج درایه دارد. جمع پانزده است.
+:::
+
+:::pitfall
+تعداد نمونه‌ها پارامترهای مشترک را چند برابر نمی‌کند.
+:::
+
 :::summary
 - در قرارداد ماتریس داده، سطر.
 - روی محور نمونه و زمان، نه بین ویژگی‌های خروجی.
@@ -170,7 +204,7 @@ explain: "Multiplication on the right preserves the row count."
 ```
 
 :::reveal
-Multiplication on the right preserves the row count.
+Each sample takes one dot product per weight column. This preserves sample count and sets output width to the number of weight columns.
 :::
 ::::
 
@@ -183,7 +217,7 @@ A batch of $B$ examples is $X\in\mathbb R^{B\times d}$: row $i$ is example $i$ a
 :::stage
 ```widget matmul
 id: "ai-la-1-s1"
-caption: "Compute each row contribution before adding bias."
+caption: "Each row is a sample. Apply the bias to each row separately."
 alt: "Compute each row contribution before adding bias."
 ```
 :::
@@ -205,6 +239,28 @@ Compute the output for $X=\begin{bmatrix}1&2\\3&4\end{bmatrix}$, $W=\begin{bmatr
 3. Add the bias to **every row** to get $(1,3)^T$.
 :::
 ::::
+
+## Does a bias belong to a sample or an output?
+
+Take two samples with three features and two outputs. Rows of $X$ hold samples and each column of $W$ holds weights for one output. Multiplying shapes $2\times3$ and $3\times2$ must produce four numbers.
+
+$$X=\begin{bmatrix}1&2&0\\0&1&3\end{bmatrix},\quad W=\begin{bmatrix}1&0\\-1&2\\2&1\end{bmatrix},\quad b=(10,-1).$$
+
+For sample two and output one the dot product is $0-1+6=5$. Add ten to every entry in column one and subtract one from every entry in column two.
+
+$$Y=XW+\begin{bmatrix}10&-1\\10&-1\end{bmatrix}=\begin{bmatrix}-1&4\\5&5\end{bmatrix}+\begin{bmatrix}10&-1\\10&-1\end{bmatrix}=\begin{bmatrix}9&3\\15&4\end{bmatrix}.$$
+
+Equal sample and output counts hide a bug. A column bias may silently add ten across the first row. Check by running the second sample alone through the same layer. Its output must still be $(15,4)$.
+
+## Why can an affine map fail linearity?
+
+The :term[array shape]{id=array-shape} changed from two rows and two columns to two rows and one column. For a single row write $f(u,v)=2u-v+1$. Zero features still give one. Every linear map sends zero to zero because $T(0)=T(0+0)=2T(0)$. A nonzero bias therefore rules out linearity.
+
+**What changes if both features of the first sample increase by one?**
+
+:::solution
+The difference $f(2,3)-f(1,2)=2-1=1$ cancels the bias. The weights alone predict this change.
+:::
 
 ## Common pitfall
 
@@ -297,7 +353,7 @@ explain: "هر سطر متعلق به یک تابع خروجی است."
 ```
 
 :::reveal
-هر سطر متعلق به یک تابع خروجی است.
+برای سه خروجی و دو ورودی، هر خروجی دو مشتق دارد. کنار هم گذاشتن این سه ردیف یک ماتریس سه در دو می‌سازد.
 :::
 ::::
 
@@ -314,7 +370,7 @@ lab: {"kind": "backprop", "range": [-2, 3, 0.25, 1], "x2": 2, "matrix": [2, 1, 0
 a: [[2, 0], [1, 1]]
 b: [[8], [4]]
 fill: true
-caption: "ژاکوبینِ ترانهاده گرادیان را به ورودی برمی‌گرداند."
+caption: "دو مسیر اثرگذاری ورودی دوم بر هزینه را دنبال کن."
 alt: "ژاکوبینِ ترانهاده گرادیان را به ورودی برمی‌گرداند."
 ```
 :::
@@ -337,10 +393,59 @@ $J_{ij}=\partial F_i/\partial x_j$، پس شکل $J$ برابر $m\times d$ اس
 :::
 ::::
 
+## کنترل گرادیان با تغییر یک وزن
+
+برای نمونهٔ ستونی $x=(1,2)^T$ و وزن‌های $w=(3,-1)^T$، پیش‌بینی $p=w^Tx=1$ و هدف ۴ است. زیان را $L=(p-4)^2/2$ بگیر. چرا مشتق نسبت به وزن دوم دو برابر مشتق نسبت به وزن اول است؟
+
+$$\frac{\partial L}{\partial p}=p-4=-3,\qquad \nabla_w L=(p-4)x=(-3,-6)^T.$$
+
+تغییر وزن دوم به اندازهٔ $h$، پیش‌بینی را به اندازهٔ $2h$ تغییر می‌دهد. برای کنترل مستقل از مشتق، زیان را در دو سوی وزن فعلی حساب کن.
+
+$$L(-1+h)=\tfrac12(-3+2h)^2,\qquad \frac{L(-0.99)-L(-1.01)}{0.02}=\frac{4.4402-4.5602}{0.02}=-6.$$
+
+اینجا وزن اول را ثابت گرفتیم. علامت منفی یعنی افزایش اندک وزن دوم زیان را کم می‌کند. اگر به‌جای وزن، مشتق نسبت به ورودی خواسته شود، عامل آخر $w$ است و جواب $(-9,3)^T$ می‌شود. یکسان بودن ابعاد برای تشخیص این اشتباه کافی نیست.
+
+## چرا در مسیر برگشت جمع می‌زنیم؟
+
+ستون دوم :term[ژاکوبین]{id=jacobian-matrix} برابر $(1,1)^T$ است. اگر فقط $x_2$ را به اندازهٔ $h$ زیاد کنیم، هر دو خروجی به همین اندازه زیاد می‌شوند. هزینهٔ تازه $(4+h)^2+(2+h)^2=20+12h+2h^2$ است. با کم کردن هزینهٔ قبلی و تقسیم بر $h\ne0$ به $12+2h$ می‌رسیم. در حد، مشتق $12$ است. این همان مجموع دو سهم $8$ و $4$ است که با ضرب در ترانهاده گرفتیم.
+
+**اگر فقط $x_1$ تغییر کند، کدام مسیر باقی می‌ماند؟**
+
+:::solution
+ستون اول $(2,0)^T$ است. خروجی دوم ثابت می‌ماند. هزینهٔ تازه $(4+2h)^2+4=20+16h+4h^2$ است، پس مشتق نسبت به ورودی اول $16$ می‌شود.
+:::
+
 ## دام رایج
 
 :::pitfall
 در این مثال $M$ شکل «خروجی × ورودی» دارد و همان $W^T$ در قرارداد درس دسته‌هاست. ابتدا قرارداد را روشن کن و در یک محاسبه تغییرش نده. اگر $L$ میانگین هزینهٔ دسته است، میانگین گرادیان نمونه‌ها را بگیر، نه جمع.
+:::
+
+## آیا یک گام خلاف گرادیان همیشه مفید است؟
+
+در مثال کنترل گرادیان، وزن اول را روی ۳ ثابت نگه دار. وزن دوم $w$ از منفی ۱ شروع می‌شود و زیان $L(w)=(2w-1)^2/2$ است. هر واحد لغزنده برابر ۰٫۱ نرخ یادگیری است. پیش‌بینی کن در گام‌های ۲، ۳، ۵ و ۶ کدام حرکت زیان را بیشتر می‌کند.
+
+```widget plot
+id: "signal-ai-lab-13-2"
+fns:
+  - {f: "(2*x-1)^2/2", label: "زیان"}
+params:
+  step: [0, 6, 1, 1]
+x: [-1.5,4]
+y: [-1,25]
+points:
+  - [-1, 4.5, "A"]
+  - ["-1+0.6*step", "(1.2*step-3)^2/2", "B"]
+caption: "محور افقی وزن است. هر آزمایش از A شروع می‌شود و B نتیجهٔ یک به‌روزرسانی است. گام‌ها روی هم جمع نمی‌شوند."
+alt: "سهمی با کمینه در نیم. نقطهٔ متحرک از سمت چپ کمینه به سمت راست می‌رود و دوباره بالا می‌رود."
+```
+
+- نرخ یادگیری: :out{e="step/10" digits=3}
+- وزن جدید: :out{e="-1+0.6*step" digits=3}
+- زیان جدید: :out{e="(1.2*step-3)^2/2" digits=3}
+
+:::hint[بررسی استدلال]
+چون $L'(-1)=-6$، وزن تازه $-1+6\eta$ است. نسبت فاصلهٔ جدید از کمینهٔ $0.5$ به فاصلهٔ اولیه $\lvert1-4\eta\rvert$ است. در نرخ‌های ۰٫۲ و ۰٫۳ دو سوی کمینه را با زیان برابر ۰٫۱۸ می‌بینی. در ۰٫۵ به ارتفاع آغازین ۴٫۵ برمی‌گردی و در ۰٫۶ زیان ۸٫۸۲ است. نرخ دقیق رسیدن به کمینه ۰٫۲۵ است که بین دو گام لغزنده قرار دارد.
 :::
 
 ## بررسی
@@ -361,13 +466,13 @@ prompt: "برای دو ورودی و سه خروجی، ژاکوبین چند س�
 ## تمرین مستقل
 
 ::::exercise
-حالا همان مدل را در $x=(0,1)^T$ بگیرید. گرادیان ورودی چیست؟
+مدل $L=(2x_1+x_2)^2+x_2^2$ را در $x=(0,1)^T$ بگیرید. گرادیان ورودی چیست؟
 
 ```quiz
 id: "ai-la-2-q2"
 type: "vector"
 answer: [4, 4]
-prompt: "حالا همان مدل را در $x=(0,1)^T$ بگیرید. گرادیان ورودی چیست؟"
+prompt: "مدل $L=(2x_1+x_2)^2+x_2^2$ را در $x=(0,1)^T$ بگیرید. گرادیان ورودی چیست؟"
 ```
 
 :::hint
@@ -384,6 +489,18 @@ $z=(1,1)^T$ و $\nabla_zL=(2,2)^T$، پس $\nabla_xL=(4,4)^T$.
 ::::
 
 ## جمع‌بندی
+
+**خودآزمایی تشریحی**
+
+برای $z=x^2$ و $L=(z-1)^2$ مشتق در $x=2$ چیست؟
+
+:::solution
+ابتدا $z=4$، سپس مشتق بیرونی شش و مشتق درونی چهار است. حاصل ضرب بیست‌وچهار است.
+:::
+
+:::pitfall
+مشتق تابع بیرونی را در خروجی تابع درونی بسنج.
+:::
 
 :::summary
 - تعداد خروجی × تعداد ورودی.
@@ -423,7 +540,7 @@ explain: "Each row belongs to one output function."
 ```
 
 :::reveal
-Each row belongs to one output function.
+With three outputs and two inputs each output has two derivatives. Stacking the three rows gives a three-by-two matrix.
 :::
 ::::
 
@@ -437,7 +554,7 @@ If $F:\mathbb R^d\to\mathbb R^m$ is differentiable, $J_F(x)\,\Delta x$ approxima
 ```widget matmul
 id: "ai-la-2-s1"
 lab: {"kind": "backprop", "range": [-2, 3, 0.25, 1], "x2": 2, "matrix": [2, 1, 0, 1]}
-caption: "The transposed Jacobian carries the gradient back to the input."
+caption: "Follow both paths from the second input to the loss."
 alt: "The transposed Jacobian carries the gradient back to the input."
 ```
 :::
@@ -460,10 +577,52 @@ Take $x=(1,2)^T$, $M=\begin{bmatrix}2&1\\0&1\end{bmatrix}$, $z=Mx$, $a=z\odot z$
 :::
 ::::
 
+## Checking a gradient by changing one weight
+
+For column input $x=(1,2)^T$ and weights $w=(3,-1)^T$, the prediction is $p=w^Tx=1$ and the target is 4. Set $L=(p-4)^2/2$. Why is the second weight derivative twice the first?
+
+$$\frac{\partial L}{\partial p}=p-4=-3,\qquad \nabla_w L=(p-4)x=(-3,-6)^T.$$
+
+Changing the second weight by $h$ shifts the prediction by $2h$. Check the derivative independently by evaluating the loss on both sides of the current weight.
+
+$$L(-1+h)=\tfrac12(-3+2h)^2,\qquad \frac{L(-0.99)-L(-1.01)}{0.02}=\frac{4.4402-4.5602}{0.02}=-6.$$
+
+We held the first weight fixed. The negative sign predicts that a small increase in the second weight reduces loss. For the input gradient the last factor is $w$, giving $(-9,3)^T$. A shape check cannot catch this mix-up.
+
+## Why do backward contributions add?
+
+Column two of the :term[Jacobian]{id=jacobian-matrix} is $(1,1)^T$. Raising only $x_2$ by $h$ raises both outputs by $h$. The new loss is $(4+h)^2+(2+h)^2=20+12h+2h^2$. Subtract the old loss and divide by $h\ne0$ to obtain $12+2h$. The limit is $12$, exactly the sum of the contributions $8$ and $4$ from the transpose product.
+
+**Which path survives if only $x_1$ changes?**
+
+:::solution
+Column one is $(2,0)^T$. The second output stays fixed. The new loss is $(4+2h)^2+4=20+16h+4h^2$, giving derivative $16$.
+:::
+
 ## Common pitfall
 
 :::pitfall
 Here M is output by input: it is the transpose of the batch lesson’s W. State the convention first and keep it throughout a calculation. Average the individual gradients when the batch loss is an average.
+:::
+
+## Does stepping against the gradient always help?
+
+In the gradient check hold the first weight at 3. The second weight $w$ starts at minus 1 with loss $L(w)=(2w-1)^2/2$. Each slider unit adds 0.1 to the learning rate. Predict which settings among 2, 3, 5 and 6 increase loss.
+
+```widget plot
+id: "signal-ai-lab-13-2"
+fns:
+  - {label: "Loss"}
+caption: "The horizontal axis shows weight. Each trial starts at A and B shows one update. Trials do not accumulate."
+alt: "A parabola with minimum at one half. The moving point crosses the minimum from the left and rises again."
+```
+
+- Learning rate: :out{e="step/10" digits=3}
+- Updated weight: :out{e="-1+0.6*step" digits=3}
+- Updated loss: :out{e="(1.2*step-3)^2/2" digits=3}
+
+:::hint[Check your reasoning]
+Since $L'(-1)=-6$, the new weight is $-1+6\eta$. Its distance from the minimizer $0.5$ is the initial distance times $\lvert1-4\eta\rvert$. Rates 0.2 and 0.3 land on opposite sides with equal loss 0.18. At 0.5 the loss returns to 4.5 and at 0.6 it reaches 8.82. The exact minimizing rate 0.25 lies between slider steps.
 :::
 
 ## Check
@@ -482,11 +641,11 @@ The Jacobian is $J=\begin{bmatrix}1&2\\1&-1\end{bmatrix}$, and the gradient with
 ## Independent exercise
 
 ::::exercise
-Use the same model at $x=(0,1)^T$. What is the input gradient?
+Evaluate $L=(2x_1+x_2)^2+x_2^2$ at $x=(0,1)^T$. What is the input gradient?
 
 ```quiz
 id: "ai-la-2-q2"
-prompt: "Use the same model at $x=(0,1)^T$. What is the input gradient?"
+prompt: "Evaluate $L=(2x_1+x_2)^2+x_2^2$ at $x=(0,1)^T$. What is the input gradient?"
 ```
 
 :::hint
@@ -550,7 +709,7 @@ explain: "بردار ثابت با کم کردن میانگین حذف می‌ش
 ```
 
 :::reveal
-بردار ثابت با کم کردن میانگین حذف می‌شود.
+با انتقال هر نتیجه به اندازهٔ یک بردار ثابت، میانگین هم به همان اندازه جابه‌جا می‌شود. بنابراین فاصلهٔ برداری هر نتیجه تا میانگین ثابت است.
 :::
 ::::
 
@@ -565,7 +724,7 @@ explain: "بردار ثابت با کم کردن میانگین حذف می‌ش
 id: "ai-la-3-s1"
 view: [-2, 5, -2, 3]
 items: [{grid: 1}, {axis: true}, {point: [0, 0], label: 'x₁'}, {point: [4, 2], label: 'x₂'}, {point: [2, 1], label: 'μ', color: 3}]
-caption: "دو نتیجه نسبت به نقطهٔ میانگین قرینه‌اند."
+caption: "از هر نقطه، مختصات میانگین را کم کن و جهت دو پیکان حاصل را مقایسه کن."
 alt: "دو نتیجه نسبت به نقطهٔ میانگین قرینه‌اند."
 ```
 :::
@@ -587,6 +746,28 @@ alt: "دو نتیجه نسبت به نقطهٔ میانگین قرینه‌ان�
 3. واریانس جهت $v=(1,-2)^T$ صفر است، چون $X_1-2X_2$ در هر دو حالت صفر است. تکین بودن کوواریانس در این مثال یک وابستگی دقیق را نشان می‌دهد.
 :::
 ::::
+
+## چرا تقسیم بر انحراف معیار همیشه کافی نیست؟
+
+فرض کن بردار مرکز‌شده‌ای با کوواریانس زیر داریم. تقسیم مؤلفه‌ها بر انحراف معیارهای ۲ و ۱، واریانس‌ها را یک می‌کند. برای بررسی رابطهٔ دو مؤلفه باید درایهٔ خارج قطر را هم حساب کنیم.
+
+$$\Sigma=\begin{bmatrix}4&1\\1&1\end{bmatrix},\quad D=\operatorname{diag}(1/2,1),\quad D\Sigma D^T=\begin{bmatrix}1&1/2\\1/2&1\end{bmatrix}.$$
+
+اگر $Z=DX$ باشد، واریانس مجموع و تفاضل به‌ترتیب $1+1+2(1/2)=3$ و $1+1-2(1/2)=1$ است. کوواریانس مجموع و تفاضل هم صفر است چون دو واریانس برابرند و جمله‌های متقاطع حذف می‌شوند.
+
+$$Y=\left((Z_1+Z_2)/\sqrt3,\ Z_1-Z_2\right)^T,\qquad \operatorname{Cov}(Y)=I.$$
+
+این بار هر دو واریانس یک و کوواریانس صفر است. این همان سفیدسازی است. از این محاسبه به‌تنهایی نمی‌توان استقلال آماری دو خروجی را نتیجه گرفت.
+
+## واریانس صفر چه چیزی را پنهان می‌کند؟
+
+برای :term[بردار تصادفی]{id=random-vector} مثال، هر مختصه به‌تنهایی تغییر می‌کند. با این حال، تفاضل $X_1-2X_2$ همیشه صفر است. حالا جمع $S=X_1+X_2$ را در نظر بگیر. دو مقدار ممکن آن صفر و شش و میانگینش سه است. بنابراین واریانس برابر $((-3)^2+3^2)/2=9$ است. از روی ماتریس نیز $4+2+2+1=9$ می‌گیریم. حذف دو درایهٔ خارج قطر جواب اشتباه پنج را می‌دهد.
+
+**آیا واریانس تصویر روی جهت یکهٔ موازی با $(1,1)^T$ نیز نه است؟**
+
+:::solution
+خیر. برای طول یک باید جمع را بر $\sqrt2$ تقسیم کنیم. واریانس با مربع ضریب تغییر می‌کند، پس جواب $9/2$ است.
+:::
 
 ## دام رایج
 
@@ -636,6 +817,18 @@ prompt: "دو نتیجهٔ هم‌احتمال $X=(-1,0)^T$ و $X=(1,2)^T$ دا�
 
 ## جمع‌بندی
 
+**خودآزمایی تشریحی**
+
+اگر $Y=3X+5$ باشد، کوواریانس چه تغییری می‌کند؟
+
+:::solution
+برای بردار تصادفی و انتقال ثابت در هر مختصه، پس از مرکزسازی فقط ضریب سه می‌ماند. در ضرب خارجی دو بار ظاهر می‌شود، پس کوواریانس نه برابر است.
+:::
+
+:::pitfall
+میانگین برخلاف کوواریانس به انتقال حساس است.
+:::
+
 :::summary
 - از امید یا وزن‌های احتمال، نه از ضریب n−1.
 - نه؛ هنگام مرکز کردن حذف می‌شود.
@@ -674,7 +867,7 @@ explain: "Subtracting the mean cancels the shift."
 ```
 
 :::reveal
-Subtracting the mean cancels the shift.
+A fixed shift moves the mean by the same vector as each outcome, leaving all centered vectors unchanged.
 :::
 ::::
 
@@ -688,7 +881,7 @@ Observed data form a table; a random vector $X$ can have several possible outcom
 ```diagram
 id: "ai-la-3-s1"
 items: [{}, {}, {label: 'x₁'}, {label: 'x₂'}, {label: 'μ'}]
-caption: "The two outcomes are symmetric about the mean."
+caption: "Subtract the mean from each point and compare the two resulting arrows."
 alt: "The two outcomes are symmetric about the mean."
 ```
 :::
@@ -710,6 +903,28 @@ With equal probabilities, $X=(0,0)^T$ or $X=(4,2)^T$.
 3. Variance along $v=(1,-2)^T$ is zero because $X_1-2X_2$ is always zero. Singularity here reflects an exact dependency.
 :::
 ::::
+
+## Why can standardization leave correlations?
+
+Consider a centered vector with the covariance below. Dividing by standard deviations 2 and 1 sets both variances to one. Check the off-diagonal entry to see how the components still vary together.
+
+$$\Sigma=\begin{bmatrix}4&1\\1&1\end{bmatrix},\quad D=\operatorname{diag}(1/2,1),\quad D\Sigma D^T=\begin{bmatrix}1&1/2\\1/2&1\end{bmatrix}.$$
+
+For $Z=DX$, the sum and difference have variances $1+1+2(1/2)=3$ and $1+1-2(1/2)=1$. Their covariance vanishes because the two variances match and the cross terms cancel.
+
+$$Y=\left((Z_1+Z_2)/\sqrt3,\ Z_1-Z_2\right)^T,\qquad \operatorname{Cov}(Y)=I.$$
+
+Now both variances are one and covariance is zero. This is whitening. The calculation alone does not establish statistical independence.
+
+## What does zero variance hide?
+
+Each coordinate of this :term[random vector]{id=random-vector} varies, yet $X_1-2X_2$ always vanishes. The sum $S=X_1+X_2$ takes values zero and six with mean three. Its variance is $((-3)^2+3^2)/2=9$. The covariance matrix gives $4+2+2+1=9$. Ignoring off-diagonal entries would give five.
+
+**Is the variance along the unit direction parallel to $(1,1)^T$ also nine?**
+
+:::solution
+No. Divide the sum by $\sqrt2$ to normalize. Variance scales by the squared factor, giving $9/2$.
+:::
 
 ## Common pitfall
 
@@ -802,7 +1017,7 @@ explain: "حل دقیق می‌تواند دادهٔ نویزی را هم دقی
 ```
 
 :::reveal
-حل دقیق می‌تواند دادهٔ نویزی را هم دقیق برازش کند.
+باقیمانده، سازگاری با مشاهده را می‌سنجد. وقتی خود مشاهده آلوده است، بازتولید آن می‌تواند نویز را هم به جواب منتقل کند.
 :::
 ::::
 
@@ -819,7 +1034,7 @@ lab: {"kind": "tsvd", "sigma": [1, 0.01], "truth": [1, 1], "noise": 0.02, "range
 kind: bar
 x: ['τ = 0', 'τ = 0.05']
 series: [{name: باقی‌مانده, values: [0, 0.03]}, {name: خطای بازسازی, values: [2, 1]}]
-caption: "در این مثال با اغتشاش ۰٫۰۲، بریدن مقدار تکین خطای بازسازی را کم و باقیمانده را زیاد می‌کند."
+caption: "خطای مجهول را با خطای بازسازی داده مقایسه کن. کدام‌یک در حل کامل صفر است؟"
 alt: "در این مثال با اغتشاش ۰٫۰۲، بریدن مقدار تکین خطای بازسازی را کم و باقیمانده را زیاد می‌کند."
 ```
 :::
@@ -841,6 +1056,16 @@ alt: "در این مثال با اغتشاش ۰٫۰۲، بریدن مقدار ت
 3. اگر $\tau\ge1$ باشد هیچ مؤلفه‌ای نمی‌ماند و $x_\tau=0$؛ در این مثال خطای بازسازی $\sqrt2$ است. کوچک‌تر شدن رتبه همیشه بهتر نیست.
 :::
 ::::
+
+## مرز دقیق سود و زیان حذف یک جهت
+
+در دستگاه قطری مثال، مؤلفهٔ واقعی دوم ۱ است. اندازه‌گیری دوم را از $0.03$ به $0.01+e$ تغییر بده. اگر جهت دوم را نگه داریم، تقسیم بر $0.01$ هم سیگنال و هم نویز را صد برابر می‌کند.
+
+$$\hat x_2=1+100e,\qquad E_{\rm keep}=\lvert100e\rvert,\qquad E_{\rm drop}=\lvert0-1\rvert=1.$$
+
+پس حذف جهت دوم فقط وقتی خطای بازسازی کمتری دارد که $\lvert e\rvert>0.01$ باشد. با $e=0.002$ خطای نگه‌داشتن جهت ۰٫۲ است. با $e=0.02$ به ۲ می‌رسد. روی مرز دو خطا برابرند.
+
+دو آستانه را اشتباه نگیر. شرط $\sigma_i>\tau$ تعیین می‌کند الگوریتم چه چیزی را نگه دارد. مقایسهٔ خطاها به مقدار واقعی مجهول وابسته است و در دادهٔ واقعی معمولاً به برآورد نویز یا دادهٔ اعتبارسنجی نیاز داریم.
 
 ## آزمایش تعاملی
 
@@ -871,6 +1096,16 @@ alt: "دو منحنی خطای بازسازی در برابر اغتشاش بر 
 1. با $\eta=0.02$ (لغزندهٔ ۲۰)، آستانهٔ $0$ و $0.01$ (لغزندهٔ ۰ و ۱۰) را مقایسه کن. درست روی $0.01$، جهت دوم حذف می‌شود، چون قاعده نگه‌داشتن $\sigma_i>\tau$ است.
 2. با $\eta=-0.005$ (لغزندهٔ منفی ۵) همان دو آستانه را امتحان کن. این بار کدام جواب به $x_\star$ نزدیک‌تر است؟
 3. آستانه را به $1$ (لغزندهٔ ۱۰۰۰) برسان. توضیح بده چرا هر دو جهت حذف می‌شوند. اگر لغزنده‌ها فعال نیستند، سه حالت را با فرمول و مثال همین درس حساب کن.
+:::
+
+## از کجا بفهمیم حذف جهت دوم مفید است؟
+
+در این آزمایش مؤلفهٔ واقعی دوم یک است و دادهٔ بدون نویز آن $0.01$ است. اگر نویز را $\delta$ بنامیم، حل کامل $(0.01+\delta)/0.01=1+100\delta$ می‌دهد. پس خطای این مؤلفه $100|\delta|$ است. در حل بریده آن را صفر می‌گذاریم و خطا همیشه یک است. در نتیجه حذف جهت دوم فقط وقتی خطای کمتری دارد که $|\delta|>0.01$. در مرز دو روش مساوی‌اند. این مقایسه به دانستن جواب واقعی آزمایش وابسته است.
+
+**اگر نویز به $0.002$ کاهش پیدا کند، کدام حل به جواب واقعی نزدیک‌تر است؟**
+
+:::solution
+حل کامل مقدار $1.2$ می‌دهد و خطایش $0.2$ است. خطای جواب بریده یک است. بنابراین یک آستانهٔ ثابت در همهٔ سطح‌های نویز بهترین انتخاب نیست.
 :::
 
 ## دام رایج
@@ -921,6 +1156,18 @@ prompt: "فقط خطای بازسازی حل کامل را وارد کن؛ مق�
 
 ## جمع‌بندی
 
+**خودآزمایی تشریحی**
+
+اگر مقدار تکین $0.001$ باشد، نویز $0.002$ در همان جهت چه اثری دارد؟
+
+:::solution
+حل کامل نویز را بر مقدار تکین تقسیم می‌کند. خطای ضریب دو واحد است.
+:::
+
+:::pitfall
+بریدن جهت می‌تواند بخشی از سیگنال واقعی را هم حذف کند.
+:::
+
 :::summary
 - مدل می‌تواند نویز داده را هم کاملاً برازش کند.
 - جهت راستِ متناظر با مقدار تکین کمتر از یا مساوی آستانه.
@@ -959,7 +1206,7 @@ explain: "An exact solve can also fit noisy data exactly."
 ```
 
 :::reveal
-An exact solve can also fit noisy data exactly.
+Residual measures agreement with observations. Reproducing a corrupted observation can transfer its noise into the solution.
 :::
 ::::
 
@@ -975,7 +1222,7 @@ id: "ai-la-4-s1"
 lab: {"kind": "tsvd", "sigma": [1, 0.01], "truth": [1, 1], "noise": 0.02, "range": [0, 1, 0.005, 0], "cutoff": 0.05}
 x: ['τ = 0', 'τ = 0.05']
 series: [{name: Residual}, {name: Reconstruction error}]
-caption: "For this perturbation of 0.02, truncation lowers reconstruction error and increases residual."
+caption: "Compare error in the unknown with error in reproducing the data. Which vanishes for the full solve?"
 alt: "For this perturbation of 0.02, truncation lowers reconstruction error and increases residual."
 ```
 :::
@@ -998,6 +1245,16 @@ Compare two cutoffs on the same measurement.
 :::
 ::::
 
+## When does dropping one direction pay off?
+
+The true second coordinate in the diagonal example is 1. Replace the second measurement $0.03$ by $0.01+e$. Keeping direction two divides by $0.01$, amplifying signal and noise alike by 100.
+
+$$\hat x_2=1+100e,\qquad E_{\rm keep}=\lvert100e\rvert,\qquad E_{\rm drop}=\lvert0-1\rvert=1.$$
+
+Dropping the second direction reduces reconstruction error exactly when $\lvert e\rvert>0.01$. At $e=0.002$ keeping it costs 0.2 in error. At $e=0.02$ the error rises to 2. At the boundary both errors agree.
+
+Separate the two thresholds. The rule $\sigma_i>\tau$ determines what the algorithm keeps. Comparing reconstruction errors depends on unknown ground truth, so in practice we often need a noise estimate or validation data.
+
 ## Interactive experiment
 
 Use **noise_m** for the perturbation $\eta$ in $b_2=0.01+\eta$, and **cutoff_m** for the cutoff $\tau$. One slider unit is 0.001, so 20 means 0.02. You can also drag the point on the colored curve to change the perturbation.
@@ -1019,6 +1276,16 @@ alt: "Two reconstruction-error curves against perturbation in thousandths, for t
 1. With $\eta=0.02$ (slider 20), compare cutoffs $0$ and $0.01$ (sliders 0 and 10). At exactly $0.01$, the second direction is dropped because the rule keeps only $\sigma_i>\tau$.
 2. Repeat those two cutoffs with $\eta=-0.005$ (slider −5). Which solution is closer to $x_\star$ now?
 3. Set the cutoff to $1$ (slider 1000). Explain why both directions are dropped. If the sliders are unavailable, reproduce these cases from this lesson’s formula and example.
+:::
+
+## When does dropping the second direction help?
+
+The true second coordinate is one and its noiseless measurement is $0.01$. With noise $\delta$, the full solve returns $(0.01+\delta)/0.01=1+100\delta$. Its absolute error is $100|\delta|$. Truncation sets this coordinate to zero and always incurs error one. Dropping it improves recovery only when $|\delta|>0.01$. At equality the methods tie. This comparison uses the known ground truth of the experiment.
+
+**Which solution is closer when noise falls to $0.002$?**
+
+:::solution
+The full solve returns $1.2$ with error $0.2$. Truncation has error one. A fixed cutoff need not win at every noise level.
 :::
 
 ## Common pitfall
@@ -1111,7 +1378,7 @@ explain: "هر پرس‌وجو برای هر کلید یک وزن دارد."
 ```
 
 :::reveal
-هر پرس‌وجو برای هر کلید یک وزن دارد.
+هر سطر به یک پرس‌وجو مربوط است. چون هر کلید یک امتیاز تولید می‌کند، تعداد ستون‌ها برابر تعداد کلیدهاست.
 :::
 ::::
 
@@ -1128,7 +1395,7 @@ lab: {"kind": "attention", "range": [-3, 3, 0.01, 1.0986122886681098], "keys": [
 kind: bar
 x: ['k₁', 'k₂']
 series: [{name: وزن, values: [0.75, 0.25]}]
-caption: "وزن‌های مثال برای یک پرس‌وجو جمعشان ۱ است."
+caption: "نسبت دو وزن را با نسبت نمایی امتیازها مقایسه کن."
 alt: "وزن‌های مثال برای یک پرس‌وجو جمعشان ۱ است."
 ```
 :::
@@ -1151,10 +1418,59 @@ alt: "وزن‌های مثال برای یک پرس‌وجو جمعشان ۱ ا�
 :::
 ::::
 
+## چرا صفر کردن امتیاز برای پنهان کردن یک توکن کافی نیست؟
+
+برای یک پرس‌وجو، امتیازهای مقیاس‌شدهٔ $(\log 2,0,0)$ و مقدارهای $(3,6,90)$ را بگیر. فرض کن توکن سوم در آینده است. قبل از اعمال محدودیت، نمایی‌ها $2,1,1$ و مجموعشان ۴ است.
+
+$$y=\frac{2(3)+6+90}{4}=25.5.$$
+
+امتیاز سوم از ابتدا صفر بود، اما چون $e^0=1$ سهم آن یک‌چهارم شد. برای حذف این سهم، امتیاز سوم را پیش از سافت‌مکس در حد منفی بی‌نهایت قرار می‌دهیم. مخرج هم از ۴ به ۳ می‌رسد.
+
+$$\alpha=(2/3,1/3,0),\qquad y_{\rm masked}=(2/3)3+(1/3)6=4.$$
+
+اگر فقط وزن سوم را بعد از سافت‌مکس صفر کنی، مجموع وزن‌ها $3/4$ و خروجی ۳ می‌شود. برای اصلاح باید وزن‌های باقی‌مانده را بر $3/4$ تقسیم کنی. اگر دسترسی به همهٔ توکن‌ها ممنوع باشد، مخرج صفر می‌شود و باید رفتار این سطر را جداگانه تعریف کرد.
+
+## چرا کم کردن بیشینه جواب را عوض نمی‌کند؟
+
+در :term[سافت‌مکس سطری]{id=row-softmax} امتیازهای $(\ln 3,0)$ پس از گرفتن نمایی به $(3,1)$ تبدیل می‌شوند. با تقسیم بر مجموع، وزن‌ها $(3/4,1/4)$ هستند. اگر پیش از گرفتن نمایی از هر دو امتیاز $\ln 3$ کم کنیم، به $(0,-\ln 3)$ و سپس $(1,1/3)$ می‌رسیم. تقسیم بر $4/3$ همان وزن‌ها را می‌دهد. علت این است که صورت و مخرج هر کسر در ضریب مشترک $1/3$ ضرب شده‌اند. این کار بزرگ‌ترین نمایی را به یک محدود می‌کند.
+
+**اگر فقط مقدارها را از $(4,0)$ به $(0,4)$ عوض کنیم، خروجی چند است؟**
+
+:::solution
+پرس‌وجو و کلیدها ثابت‌اند، پس وزن‌ها تغییر نمی‌کنند. خروجی $0(3/4)+4(1/4)=1$ است. ترتیب مقدارها نسبت به کلیدها اهمیت دارد.
+:::
+
 ## دام رایج
 
 :::pitfall
 سافت‌مکس را برای هر پرس‌وجو روی محور کلیدها بگیر. اگر کل ماتریس یا محور پرس‌وجو را نرمال کنی، خروجی از نظر شکل درست به‌نظر می‌رسد اما میانگین وزن‌دار هر پرس‌وجو نیست. شباهت ضرب‌داخلی بدون نرمال کردن طول بردارها برابر شباهت کسینوسی نیست.
+:::
+
+## چه چیزی وزن توجه را عوض می‌کند؟
+
+برای یک پرس‌وجو امتیازهای $(q\ln 3,0)$ و مقدارهای $(4,v)$ را بگیر. با $q=1$ و $v=0$ شروع کن. تنها $v$ را به ۸ برسان. حالا $v$ را ثابت بگذار و $q$ را از ۱ به صفر و سپس منفی ۱ تغییر بده. کدام لغزنده وزن‌ها را تغییر می‌دهد؟
+
+```widget plot
+id: "signal-ai-lab-13-5"
+fns:
+  - {f: "3^x/(1+3^x)", label: "وزن اول"}
+  - {f: "1/(1+3^x)", label: "وزن دوم"}
+params:
+  q: [-4, 4, 1, 1]
+  v: [0, 8, 1, 0]
+x: [-4,4]
+y: [-0.1,1.1]
+trace: {fn: 0, var: q}
+caption: "محور افقی ضریب q است. نمودار وزن‌ها را نشان می‌دهد. خروجی ترکیب را زیر آن بخوان."
+alt: "دو منحنی در صفر با ارتفاع نیم به هم می‌رسند. با افزایش q وزن اول بیشتر و وزن دوم کمتر می‌شود."
+```
+
+- وزن اول: :out{e="3^q/(1+3^q)" digits=3}
+- وزن دوم: :out{e="1/(1+3^q)" digits=3}
+- خروجی توجه: :out{e="(4*3^q+v)/(1+3^q)" digits=3}
+
+:::hint[بررسی استدلال]
+چون $e^{q\ln3}=3^q$، وزن اول $3^q/(1+3^q)$ است. در $q=1$ وزن‌ها سه‌چهارم و یک‌چهارم‌اند. با تغییر مقدار دوم از صفر به ۸ خروجی از ۳ به ۵ می‌رسد، ولی امتیازها ثابت‌اند. در $v=8$ با صفر و منفی ۱ شدن $q$ خروجی به‌ترتیب ۶ و ۷ است. حالا $v=4$ را امتحان کن. هر دو مقدار برابرند، پس هر ترکیب با مجموع وزن یک خروجی ۴ می‌دهد حتی وقتی وزن‌ها تغییر می‌کنند.
 :::
 
 ## بررسی
@@ -1175,13 +1491,13 @@ prompt: "با شش پرس‌وجو و چهار مقدار (یک مقدار به�
 ## تمرین مستقل
 
 ::::exercise
-با همان کلیدها و مقادیر، $Q=[0]$ باشد. خروجی چند است؟
+با $K=(1,0)^T$ و $V=(4,0)^T$، $Q=[0]$ باشد. خروجی چند است؟
 
 ```quiz
 id: "ai-la-5-q2"
 type: "numeric"
 answer: 2
-prompt: "با همان کلیدها و مقادیر، $Q=[0]$ باشد. خروجی چند است؟"
+prompt: "با $K=(1,0)^T$ و $V=(4,0)^T$، $Q=[0]$ باشد. خروجی چند است؟"
 ```
 
 :::hint
@@ -1198,6 +1514,18 @@ prompt: "با همان کلیدها و مقادیر، $Q=[0]$ باشد. خروج
 ::::
 
 ## جمع‌بندی
+
+**خودآزمایی تشریحی**
+
+اگر سه کلید امتیاز یکسان بگیرند و مقدارها دو، پنج و هشت باشند خروجی چیست؟
+
+:::solution
+سه نمایی برابر پس از تقسیم بر مجموع وزن یک‌سوم می‌گیرند. میانگین پنج است.
+:::
+
+:::pitfall
+جمع وزن‌ها را در هر سطر مستقل کنترل کن.
+:::
 
 :::summary
 - برای ضرب هر پرس‌وجو در تک‌تک کلیدها.
@@ -1237,7 +1565,7 @@ explain: "Each query assigns one weight to each key."
 ```
 
 :::reveal
-Each query assigns one weight to each key.
+Each row corresponds to a query. Each key supplies one score, so the column count equals the number of keys.
 :::
 ::::
 
@@ -1253,7 +1581,7 @@ id: "ai-la-5-s1"
 lab: {"kind": "attention", "range": [-3, 3, 0.01, 1.0986122886681098], "keys": [1, 0], "values": [4, 0]}
 x: ['k₁', 'k₂']
 series: [{name: Weight}]
-caption: "The example weights for one query sum to one."
+caption: "Compare the weight ratio with the ratio of exponentiated scores."
 alt: "The example weights for one query sum to one."
 ```
 :::
@@ -1276,10 +1604,53 @@ With $d_k=d_v=1$, take $Q=[\log 3]$, $K=(1,0)^T$, and $V=(4,0)^T$.
 :::
 ::::
 
+## Why does a zero score fail to mask a token?
+
+For one query take scaled scores $(\log 2,0,0)$ and values $(3,6,90)$. The third token lies in the future. Before masking, the exponentials are $2,1,1$ with sum 4.
+
+$$y=\frac{2(3)+6+90}{4}=25.5.$$
+
+The third score was already zero, yet $e^0=1$ gave it a quarter of the weight. Send that score to negative infinity before softmax. The denominator changes from 4 to 3.
+
+$$\alpha=(2/3,1/3,0),\qquad y_{\rm masked}=(2/3)3+(1/3)6=4.$$
+
+Zeroing only the third weight after softmax leaves total weight $3/4$ and output 3. Divide the remaining weights by $3/4$ to recover 4. If no token is allowed, the denominator vanishes and that row needs an explicit handling rule.
+
+## Why can we subtract the maximum?
+
+In :term[row softmax]{id=row-softmax}, scores $(\ln 3,0)$ exponentiate to $(3,1)$, giving weights $(3/4,1/4)$. Subtract $\ln 3$ from both scores before exponentiation to get $(0,-\ln 3)$ and then $(1,1/3)$. Dividing by $4/3$ recovers the same weights. Both numerator and denominator were multiplied by $1/3$. This keeps the largest exponential at one.
+
+**What happens if only the values change from $(4,0)$ to $(0,4)$?**
+
+:::solution
+The query and keys are unchanged, so the weights stay fixed. The output becomes $0(3/4)+4(1/4)=1$. Value order relative to keys matters.
+:::
+
 ## Common pitfall
 
 :::pitfall
 Apply softmax across keys for each query. Normalizing the whole matrix or across queries can yield the same shape but does not produce a weighted average for each query. An unnormalized dot product is not cosine similarity.
+:::
+
+## What changes an attention weight?
+
+For one query take scores $(q\ln 3,0)$ and values $(4,v)$. Start at $q=1$ and $v=0$. Move only $v$ to 8. Hold it there and change $q$ from 1 to zero and then minus 1. Which slider changes the weights?
+
+```widget plot
+id: "signal-ai-lab-13-5"
+fns:
+  - {label: "First weight"}
+  - {label: "Second weight"}
+caption: "The horizontal axis is the multiplier q. The curves show weights. Read the mixed output below."
+alt: "Two curves meet at height one half at zero. Increasing q raises the first weight and lowers the second."
+```
+
+- First weight: :out{e="3^q/(1+3^q)" digits=3}
+- Second weight: :out{e="1/(1+3^q)" digits=3}
+- Attention output: :out{e="(4*3^q+v)/(1+3^q)" digits=3}
+
+:::hint[Check your reasoning]
+Since $e^{q\ln3}=3^q$, the first weight is $3^q/(1+3^q)$. At $q=1$ the weights are three quarters and one quarter. Raising the second value from zero to 8 moves the output from 3 to 5 with fixed scores. At $v=8$, setting $q$ to zero and then minus 1 produces 6 and 7 respectively. Try $v=4$. Both values coincide, so any mixture whose weights sum to one gives 4 even as weights change.
 :::
 
 ## Check
@@ -1298,11 +1669,11 @@ Softmax assigns weights $(1/2,1/2)$. The weighted sum of values is $(1,2)$. Pick
 ## Independent exercise
 
 ::::exercise
-Keep the keys and values but set $Q=[0]$. What is the output?
+Given $K=(1,0)^T$ and $V=(4,0)^T$, set $Q=[0]$. What is the output?
 
 ```quiz
 id: "ai-la-5-q2"
-prompt: "Keep the keys and values but set $Q=[0]$. What is the output?"
+prompt: "Given $K=(1,0)^T$ and $V=(4,0)^T$, set $Q=[0]$. What is the output?"
 ```
 
 :::hint
