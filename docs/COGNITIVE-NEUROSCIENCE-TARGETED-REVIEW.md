@@ -21,3 +21,32 @@ Baseline: 7910fc8738bad30ace983b0642060c253e3422b5. Targeted review of stimulus-
 - [Recommendations for neural frequency-domain analyses](https://doi.org/10.1111/psyp.14052) — time window and spectral analysis.
 
 Remaining: full chapter-by-chapter review of neuroimaging, stimulation, sensory pathways, ERP and artifact handling; live rendering and independent subject-matter review. Clinical decisions require qualified assessment. All numerical examples are educational; no diagnosis is implied.
+
+## نقشهٔ توسعه پس از مرور ۲۰ درس اولیه
+
+در چهار فصل اولیه، روش‌های پژوهش، حس، ادراک و تحلیل EEG محور آموزش بودند. در این ارزیابی، داشتن هدف آموزشی، مثال و تمرین مستقل ملاک پوشش یک مبحث است. اشارهٔ گذرا در درس دیگر کافی نیست. این فهرست اولویت توسعه است و جایگزین برنامهٔ رسمی دانشگاه نیست.
+
+| اولویت | وضعیت و دلیل | معیار یادگیری |
+|---|---|---|
+| پیام عصبی | دو درس تازه در [فصل اول](../courses/cognitive-neuroscience/chapters/01-ch1.lmd) پیش از حواس | مقایسهٔ نرخ شلیک و پیش‌بینی جمع زمانی و مکانی |
+| توجه و کنترل اجرایی | دو درس در فصل پنجم و آزمایش مستقل استروپ | تفکیک اثر نشانه از سرعت پاسخ و تحلیل خطاهای تکلیف تداخل |
+| حافظه و یادگیری | سه درس فصل ششم و تمرین یادآوری مستقیم و معکوس | تفکیک حافظهٔ کاری، رمزگذاری، تثبیت و بازیابی و ارتباط محتاطانه با انعطاف‌پذیری سیناپسی |
+| زبان، حرکت و جهت‌یابی | سه درس و تمرین عددی در فصل هفتم | مقایسهٔ شواهد رفتاری و شبکه‌ای در تولید گفتار، هدایت عمل و مسیریابی |
+| ارتباط با هوش مصنوعی | مقایسهٔ نورون و جمع وزن‌دار آغاز شده است | نشان دادن محدودیت مدل بدون حافظه با دو ورودی دارای زمان‌بندی متفاوت |
+
+برای مقایسهٔ دامنه از [برنامهٔ علوم اعصاب شناختی MIT](https://ocw.mit.edu/courses/9-10-cognitive-neuroscience-spring-2006/pages/syllabus/) استفاده شد. منابع دو درس جدید عبارت‌اند از [سلول‌های دستگاه عصبی](https://openstax.org/books/psychology-2e/pages/3-2-cells-of-the-nervous-system)، [انتقال سیناپسی](https://www.ncbi.nlm.nih.gov/books/NBK11089/) و [جمع پتانسیل‌ها](https://www.ncbi.nlm.nih.gov/books/NBK11104/). پارامترهای تمرین‌ها آموزشی‌اند.
+
+## فصل پنجم
+
+[درس‌های توجه و کنترل اجرایی](../courses/cognitive-neuroscience/chapters/05-ch5.lmd) و [آزمایش فارسی استروپ](stroop-fa.html). فایل HTML را ذخیره و در مرورگر باز کن. عوض کردن زبانه هنگام آزمایش دور را از نو شروع می‌کند. زمان‌ها از تغییر نمایش محرک تا پاسخ در مرورگر اندازه‌گیری می‌شوند و با ابزار آزمایشگاهی کالیبره نشده‌اند.
+
+## فصل ششم
+
+[حافظه و یادگیری](../courses/cognitive-neuroscience/chapters/06-ch6.lmd) و [تمرین یادآوری](memory-span-fa.html). برای اجرا، فایل HTML را ذخیره و در مرورگر باز کن. دو تمرین نخست در نمره حساب نمی‌شوند. هر حالت برای هر یک از طول‌های ۳ تا ۶ یک بار اجرا می‌شود. جمع جایگاه‌ها در هر حالت ۱۸ است. این تمرین کوتاه آزمون استاندارد دامنهٔ حافظه نیست.
+
+منابع این فصل شامل [مرور حافظه در OpenStax](https://openstax.org/books/psychology-2e/pages/8-summary)، [سیناپس و ذخیرهٔ حافظه](https://pmc.ncbi.nlm.nih.gov/articles/PMC3367555/) و [تقویت و تضعیف بلندمدت](https://pmc.ncbi.nlm.nih.gov/articles/PMC3118435/) هستند.
+
+
+## فصل هفتم
+
+[زبان، حرکت و جهت‌یابی](../courses/cognitive-neuroscience/chapters/07-ch7.lmd) شامل سه درس دوزبانه، سه تمرین تعاملی، شش پرسش و سه فلش‌کارت است.

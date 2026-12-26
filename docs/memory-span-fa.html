@@ -1,0 +1,76 @@
+<!doctype html>
+<html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حافظهٔ کاری | یادآوری رقم‌ها</title>
+<style>
+*{box-sizing:border-box}body{background:#eaf1f2;color:#12334a;font:17px/1.9 Tahoma,sans-serif;margin:0}
+main{max-width:640px;margin:5vh auto;background:white;padding:clamp(16px,5vw,36px);border-radius:20px}
+header{display:flex;align-items:center;justify-content:space-between;color:#17645e}button,input{font:inherit;border-radius:10px;padding:9px 16px}button{background:#11615b;color:white;border:none;cursor:pointer}header button{background:#eef5f4;color:#164640;font-size:14px}
+h1{font-size:1.5rem}#digit{font:bold 68px/1.7 Tahoma;text-align:center;color:#144896}input{width:100%;border:2px solid #568080;text-align:center;letter-spacing:6px;font-size:24px;margin-bottom:12px}#action,form button{width:100%}progress{width:100%;accent-color:#11615b}small{color:#456275}table{width:100%;text-align:center;border-collapse:collapse}td,th{padding:6px 2px;border-bottom:1px solid #cedada}bdi{font-family:monospace;letter-spacing:3px}
+</style>
+<main>
+<header>علوم اعصاب شناختی · ۰۶<button id="reset">از ابتدا</button></header>
+<h1>یادآوری رقم‌ها</h1>
+<progress id="bar" max="8" value="0" aria-label="توالی‌های اصلی تکمیل‌شده"></progress>
+<section id="message" aria-live="polite"></section><div id="digit"></div>
+<form hidden><label for="entry">پاسخت را به ترتیب خواسته‌شده از چپ به راست وارد کن.</label>
+<input id="entry" dir="ltr" type="text" inputmode="numeric" autocomplete="off" required>
+<button>ثبت پاسخ</button></form>
+<button id="action">آماده‌ام</button>
+<small>تمرین آموزشی است و ظرفیت حافظه را تشخیص نمی‌دهد. پاسخ‌ها فقط در همین صفحه نگه داشته می‌شوند. ترک صفحه حین نمایش، توالی را عوض می‌کند.</small>
+</main>
+<script>
+const by=id=>document.getElementById(id), msg=by('message'),digit=by('digit'),entry=by('entry'),action=by('action'),form=document.querySelector('form');
+let trials=[],i=0,seq='',timer,results=[],phase;
+function init(){
+ clearTimeout(timer);i=0;results=[];trials=[];digit.textContent='';form.hidden=true;by('bar').value=0;
+ for(let size of [3,3,4,5,6]){
+  const first=Math.random()<0.5;
+  for(let rev of [first,!first])trials.push({size,rev});
+ }
+ phase='intro';msg.innerHTML='<p>۲ تمرین و ۸ کوشش اصلی داری. هر بار رقم‌ها یکی‌یکی ظاهر می‌شوند. در حالت مستقیم همان ترتیب و در حالت معکوس از آخر به اول بنویس.</p><p>مثلاً برای <bdi>۷۲۹</bdi> پاسخ مستقیم <bdi>۷۲۹</bdi> و معکوس <bdi>۹۲۷</bdi> است. از یادداشت کردن خودداری کن.</p>';
+ action.hidden=false;action.textContent='دیدن دستور دور اول';
+}
+function ready(){
+ if(i===trials.length)return report();
+ const t=trials[i];phase='ready';msg.textContent=(i<2?'تمرین '+(i+1):'کوشش '+(i-1)+' از ۸')+' · '+(t.rev?'معکوس، از آخر به اول':'مستقیم، به ترتیب نمایش')+' · '+t.size+' رقم';
+ action.hidden=false;action.textContent='نمایش رقم‌ها';
+}
+function show(){
+ phase='show';action.hidden=true;seq='';let pool='123456789'.split('');
+ while(seq.length<trials[i].size)seq+=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+ let j=0;
+ function step(){
+  if(j===seq.length){phase='answer';entry.value='';entry.maxLength=seq.length;entry.setCustomValidity('');form.hidden=false;entry.focus();return}
+  digit.textContent=seq[j++];
+  timer=setTimeout(()=>{digit.textContent='';timer=setTimeout(step,220)},720);
+ }
+ step()
+}
+function normalize(s){return s.replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)&15)).trim()}
+function score(seq,rev,response){
+ const target=rev?[...seq].reverse().join(''):seq;
+ return {rev,target,exact:Number(target===response),correct:[...target].filter((d,k)=>response[k]===d).length}
+}
+entry.oninput=()=>entry.setCustomValidity('');
+form.onsubmit=e=>{
+ e.preventDefault();if(phase!=='answer')return;
+ let response=normalize(entry.value);
+ if(!/^[0-9]+$/.test(response)||response.length!==seq.length){entry.setCustomValidity('دقیقاً '+seq.length+' رقم بدون فاصله وارد کن.');entry.reportValidity();return}
+ let r=score(seq,trials[i].rev,response);
+ if(i>=2)results.push(r);by('bar').value=results.length;
+ form.hidden=true;phase='feedback';i++;
+ msg.innerHTML='<p>پاسخ تو <bdi>'+response+'</bdi> · پاسخ درست <bdi>'+r.target+'</bdi></p><p>'+r.correct+' رقم از '+seq.length+' در جای درست بود.</p>';
+ action.hidden=false;action.textContent=i===10?'نتیجهٔ نهایی':'دستور بعدی'
+};
+function report(){
+ phase='done';let html='<h2>نتیجهٔ ۸ کوشش اصلی</h2><table><tr><th>ترتیب</th><th>کامل از ۴</th><th>جایگاه از ۱۸</th></tr>';
+ for(let rev of [false,true]){
+  const rows=results.filter(r=>r.rev===rev),total=k=>rows.reduce((s,r)=>s+r[k],0);
+  html+='<tr><td>'+(rev?'معکوس':'مستقیم')+'</td><td>'+total('exact')+'</td><td>'+total('correct')+'</td></tr>'
+ }
+ msg.innerHTML=html+'</table><p>آیا دو شیوهٔ نمره‌دهی به یک نتیجه رسیدند؟ هر طول فقط یک بار در هر حالت آزموده شد. ترتیب اجرا و دشواری توالی‌ها می‌تواند اختلاف ایجاد کند.</p>';action.textContent='شروع دوباره'
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='show'){clearTimeout(timer);digit.textContent='';ready()}});
+action.onclick=()=>{if(phase==='done')init();else if(phase==='ready')show();else ready()};
+by('reset').onclick=init;init();
+</script></html>
