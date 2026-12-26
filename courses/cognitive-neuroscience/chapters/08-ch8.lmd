@@ -701,3 +701,97 @@ Discount weights future value in the target. Learning rate sets the fraction of 
   q: "How do discount and learning rate differ?"
   a: "Discount weights future value in the target. Learning rate sets the fraction of the gap closed."
 ```
+@@@ lesson
+slug: explore-exploit
+chapter: ch8
+minutes: 15
+source_ref: "Sutton and Barto, Reinforcement Learning, 2nd ed., section 2.2"
+concepts: [explore-exploit]
+requires: [temporal-difference]
+@@@
+@@@ fa
+title: گزینهٔ آشنا یا تجربهٔ تازه؟
+summary: انتخاب بین دو دکمه را از تخمین ارزش آن‌ها جدا کن.
+objectives:
+- احتمال انتخاب هر گزینه را در روش اپسیلون‌حریصانه حساب کنی.
+@@@
+## وقتی فرصت محدود است
+
+در درس قبل مسیر ثابت بود. حالا در هر دور یکی از دو دکمه را می‌زنی و فقط امتیاز همان دکمه را می‌بینی. دکمهٔ الف در ده بار مجموعاً ۶۰ امتیاز داده و ب در یک بار ۴ امتیاز. اگر فقط یک فرصت بماند و معیار تصمیم میانگین‌های فعلی باشد، الف با میانگین ۶ انتخاب می‌شود. اما آیا یک مشاهده برای شناخت ب کافی است؟
+
+انتخاب بهترین گزینه بر اساس دادهٔ فعلی را بهره‌برداری می‌نامیم. امتحان کردن گزینه‌ها برای کسب اطلاعات، اکتشاف است. اگر دورهای زیادی مانده باشد، اطلاعات تازه می‌تواند تصمیم‌های بعدی را بهتر کند. البته تضمینی نیست که ب بهتر باشد.
+
+## یک سکه برای انتخاب روش
+
+فرض کن در ۲۰ درصد دورها تصادفی بین هر دو دکمه انتخاب می‌کنی و در بقیه بهترین میانگین فعلی را برمی‌گزینی. این ۲۰ درصد همان اپسیلون است. پیش‌بینی کن در چند درصد دورها ب انتخاب می‌شود.
+
+با اکتشاف :num[20]{#epspct min=0 max=100 step=5} درصد، احتمال انتخاب الف :out{e="100-epspct/2" digits=1} درصد و احتمال ب :out{e="epspct/2" digits=1} درصد است. این محاسبه تا وقتی الف برتر است اعتبار دارد.
+
+در مثال اولیه از هر صد تصمیم با همین برآوردها، به‌طور میانگین ۸۰ انتخاب مستقیم الف و ۲۰ انتخاب تصادفی داریم. از آن ۲۰ مورد هم به‌طور میانگین ۱۰ مورد الف است. پس احتمال الف ۹۰ درصد است. حتی در اکتشاف کامل هم ب فقط نیمی از شانس را دارد. با دیدن انتخاب الف به‌تنهایی نمی‌توان گفت فرد از چه روشی استفاده کرده است.
+
+## نتیجه را وارد محاسبه کن
+
+فرض کن ب را امتحان کردی و ۱۰ گرفتی. میانگین جدید ب برابر مجموع ۴ و ۱۰ تقسیم بر دو، یعنی ۷ است. از این لحظه در همان تنظیم ۲۰ درصد، ب با احتمال ۹۰ درصد انتخاب می‌شود. برای پیش‌بینی رفتار بعدی باید هم برآوردها و هم قاعدهٔ انتخاب را بدانی.
+
+تمرین معکوس: اگر به‌جای ۱۰ امتیاز، ۸ می‌گرفتی چه می‌شد؟ میانگین ب به ۶ می‌رسید. با تساوی دو میانگین، اگر بین گزینه‌های مساوی هم قرعهٔ منصفانه بکشیم، شانس هر دو ۵۰ درصد است.
+
+```quiz
+id: ch8-l07-q1
+type: tf
+answer: false
+tags: [explore-exploit]
+prompt: "با اکتشاف ۳۰ درصد و برتری الف، احتمال ب ۳۰ درصد است."
+explain: "انتخاب تصادفی بین هر دو گزینه است، پس سهم ب ۱۵ درصد است."
+```
+
+:::summary[جمع‌بندی]
+میانگین‌ها را پس از مشاهده به‌روز کن و سپس قاعدهٔ انتخاب را روی رتبه‌بندی تازه اجرا کن.
+:::
+
+```cards
+- id: ch8-l07-c1
+  kind: why
+  q: "چرا انتخاب گزینهٔ برتر لزوماً نشان‌دهندهٔ بهره‌برداری نیست؟"
+  a: "انتخاب تصادفی هم ممکن است به همان گزینه برسد."
+```
+@@@ en
+title: A familiar option or a new experience?
+summary: Separate estimating two button values from deciding which to press.
+objectives:
+- Compute choice probabilities under an epsilon-greedy policy.
+@@@
+## Limited opportunities
+
+Previously the route was fixed. Now press one button per round and observe only its reward. A earned 60 points in ten trials and B earned 4 in one trial. With one turn left and a decision based on current averages, A wins with 6. How much does one observation tell us about B?
+
+Exploitation picks the current best estimate. Exploration samples options to learn about them. With many rounds left, information could improve later decisions, though B may turn out worse.
+
+## Randomise the method first
+
+In 20 percent of rounds pick uniformly between both buttons. Otherwise choose the highest current mean. The random fraction is epsilon. Predict how often B wins.
+
+At :num[20]{#epspct min=0 max=100 step=5} percent exploration, A has :out{e="100-epspct/2" digits=1} percent probability and B has :out{e="epspct/2" digits=1} percent while A leads.
+
+For 100 decisions with estimates held fixed, expect 80 direct A choices and 20 random choices. On average 10 random choices also select A, bringing its probability to 90 percent. Even full exploration gives B only half the probability. Seeing A alone cannot identify which method generated it.
+
+## Incorporate feedback
+
+Try B and earn 10. Its mean becomes (4 + 10) divided by two, or 7. At the same 20 percent setting B now has 90 percent probability. Predicting behaviour requires both estimates and a choice rule.
+
+What if B earned 8 instead? Its mean would be 6. With fair tie breaking each option has a 50 percent chance.
+
+```quiz
+id: ch8-l07-q1
+prompt: "With 30 percent exploration and A leading, B has 30 percent probability."
+explain: "Random choices include both buttons, giving B 15 percent."
+```
+
+:::summary[Summary]
+Update means after feedback and apply the choice rule to the new ranking.
+:::
+
+```cards
+- id: ch8-l07-c1
+  q: "Why does picking the leading option fail to prove exploitation?"
+  a: "A random choice could also select it."
+```
