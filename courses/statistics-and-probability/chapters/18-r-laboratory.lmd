@@ -98,6 +98,25 @@ after_cc  <- after[ok]
 :::
 ::::
 
+## وقتی دو ستون هم‌طول‌اند اما جفت‌ها اشتباه‌اند
+
+در نسخه‌ای از داده‌های قبل و بعد، نمرهٔ اولیهٔ نفر دوم و نمرهٔ نهایی نفر سوم را پنهان کن. اگر مقدارهای گمشده را از هر ستون جدا حذف کنیم، در هر دو ستون سه عدد باقی می‌ماند. پیش از اجرا حدس بزن در تفریق دوم نمره‌های کدام دو نفر با هم مقایسه می‌شوند.
+
+```r
+visits <- data.frame(id=1:4, pre=c(10, NA, 8, 12),
+                     post=c(13, 19, NA, 16))
+wrong <- as.numeric(na.omit(visits$post)) - as.numeric(na.omit(visits$pre))
+pairs_ok <- visits[complete.cases(visits[c("pre","post")]), ]
+change <- pairs_ok$post - pairs_ok$pre
+print(wrong)
+print(data.frame(id=pairs_ok$id, change=change))
+stopifnot(identical(pairs_ok$id, c(1L,4L)), mean(change)==3.5)
+```
+
+بردار اشتباه [۳، ۱۱، ۴] است. عدد ۱۱ از تفریق نمرهٔ اولیهٔ نفر سوم، یعنی ۸، از نمرهٔ نهایی نفر دوم، یعنی ۱۹، ساخته شده است. چنین تغییری برای هیچ‌کس ثبت نشده است. تابع `complete.cases` برای هر سطر بررسی می‌کند که هر دو نمره حاضر باشند. فقط شناسه‌های ۱ و ۴ می‌مانند و میانگین تغییرشان ۳٫۵ است. دستور `stopifnot` هم شناسه‌ها و هم میانگین را کنترل می‌کند و در صورت مغایرت اجرا را متوقف می‌کند.
+
+این میانگین را برای دو جفت کامل گزارش کن. اگر احتمال غیبت به میزان پیشرفت فرد وابسته باشد، حذف سطرهای ناقص می‌تواند نتیجه را برای کل گروه منحرف کند.
+
 ## دام رایج
 
 :::pitfall[مقایسهٔ خام `quantile()` و حذف جداگانهٔ `NA` در داده‌های زوجی]
@@ -239,6 +258,25 @@ Inspect the shared 20-score vector `x` in `core_lab.R`, compute its center and s
 4. **Reproduce quartiles and log the environment:** sort first (`xs <- sort(x)`) so unsorted inputs never corrupt the split, then take `median(xs[1:10]) = 11` and `median(xs[11:20]) = 15.5` ($\text{IQR} = 4.5$). Cross-check against the reference values and record `R.version.string`.
 :::
 ::::
+
+## Equal lengths can hide broken pairs
+
+In a copy of the before-and-after data, hide the second person’s baseline and the third person’s final score. Removing missing values separately leaves three numbers in each column. Before running the code, predict whose scores enter the second subtraction.
+
+```r
+visits <- data.frame(id=1:4, pre=c(10, NA, 8, 12),
+                     post=c(13, 19, NA, 16))
+wrong <- as.numeric(na.omit(visits$post)) - as.numeric(na.omit(visits$pre))
+pairs_ok <- visits[complete.cases(visits[c("pre","post")]), ]
+change <- pairs_ok$post - pairs_ok$pre
+print(wrong)
+print(data.frame(id=pairs_ok$id, change=change))
+stopifnot(identical(pairs_ok$id, c(1L,4L)), mean(change)==3.5)
+```
+
+The incorrect vector is [3, 11, 4]. The 11 comes from subtracting person 3’s baseline of 8 from person 2’s final score of 19. Nobody recorded that change. The function `complete.cases` checks both scores in each row. Only IDs 1 and 4 remain, with mean change 3.5. The `stopifnot` check halts execution if either the IDs or the mean differ from the expected result.
+
+Report the mean for the two complete pairs. If absence depends on individual improvement, excluding incomplete rows can bias a conclusion about the full group.
 
 ## Pitfall
 
@@ -389,6 +427,26 @@ $$\nu = \frac{(s_1^2/n_1 + s_2^2/n_2)^2}{\dfrac{(s_1^2/n_1)^2}{n_1 - 1} + \dfrac
 :::
 ::::
 
+## چرا آزمون یکسان است اما درصدها فرق دارند؟
+
+در جدول حسگرها می‌خواهیم بدانیم چند درصد حسگرهای مدل A خراب‌اند. سپس سؤال را عوض می‌کنیم و می‌پرسیم چند درصد حسگرهای خراب از مدل A هستند. پیش از اجرا مخرج هر کسر را روی کاغذ بنویس. در هر دو جدول، `margin=1` هر خانه را بر مجموع سطر خودش تقسیم می‌کند.
+
+```r
+tab <- matrix(c(30,10,20,40), nrow=2, byrow=TRUE,
+              dimnames=list(sensor=c("A","B"), status=c("fault","ok")))
+rates <- prop.table(tab, margin=1)
+sources <- prop.table(t(tab), margin=1)
+test_stat <- function(m) unname(chisq.test(m, correct=FALSE)$statistic)
+print(round(rates, 3))
+print(round(sources, 3))
+stopifnot(isTRUE(all.equal(test_stat(tab), test_stat(t(tab)))),
+          rates["A","fault"]==0.75, sources["fault","A"]==0.6)
+```
+
+در جدول اول سطر A شامل ۳۰ حسگر خراب و ۱۰ حسگر سالم است. پس نرخ خرابی در این مدل ۳۰ از ۴۰ یعنی ۷۵ درصد است. تابع `t` جای سطر و ستون را عوض می‌کند. حالا سطر خرابی شامل ۳۰ حسگر A و ۲۰ حسگر B است. سهم A از خرابی‌ها ۳۰ از ۵۰ یعنی ۶۰ درصد است.
+
+با جابه‌جایی سطر و ستون، شمارش مشاهده‌شده و مورد انتظار هر خانه با هم جابه‌جا می‌شوند. جمع سهم خانه‌ها در آمارهٔ پیرسون همچنان حدود ۱۶٫۶۷ است. پس برای کنترل جهت جدول، یک درصد با مخرج معلوم را هم کنار آماره بررسی کن.
+
 ## دام رایج
 
 :::pitfall[استفاده از فرمول گروه مستقل برای دادهٔ زوجی و نادیده گرفتن جهت تفریق]
@@ -537,6 +595,26 @@ Run the Welch, paired, and $2 \times 2$ contingency examples in `core_lab.R` and
 3. **Sensor-by-fault contingency table:** `chi$expected` gives expected counts $(20, 20)$ in row 1 and $(30, 30)$ in row 2 (all well above 5). With `correct = FALSE`, the statistic is $\chi^2 = \dfrac{50}{3} \approx 16.6667$ ($\text{df} = 1$); switching to `correct = TRUE` drops it to $15.0417$.
 :::
 ::::
+
+## Why does the test agree when the percentages differ?
+
+First ask what fraction of model A sensors are faulty. Then ask what fraction of faulty sensors are model A. Write down each denominator before running the code. In both tables `margin=1` divides each cell by its row total.
+
+```r
+tab <- matrix(c(30,10,20,40), nrow=2, byrow=TRUE,
+              dimnames=list(sensor=c("A","B"), status=c("fault","ok")))
+rates <- prop.table(tab, margin=1)
+sources <- prop.table(t(tab), margin=1)
+test_stat <- function(m) unname(chisq.test(m, correct=FALSE)$statistic)
+print(round(rates, 3))
+print(round(sources, 3))
+stopifnot(isTRUE(all.equal(test_stat(tab), test_stat(t(tab)))),
+          rates["A","fault"]==0.75, sources["fault","A"]==0.6)
+```
+
+In the first table row A contains 30 faulty and 10 healthy sensors. The fault rate for A is 30 out of 40, or 75%. The function `t` exchanges rows and columns. The fault row now contains 30 A and 20 B sensors. A accounts for 30 out of 50 faults, or 60%.
+
+Transposing moves each observed count together with its expected count. The cell contributions still sum to a Pearson statistic of about 16.67. Check table orientation with a percentage whose denominator you know alongside the statistic.
 
 ## Pitfall
 
@@ -747,6 +825,30 @@ output: |
   held: model_MAE=1.0, model_RMSE=1.0, base_MAE=1.6667, base_RMSE=1.9149
 ```
 
+## اگر پاسخ‌های آزمون عوض شوند، پیش‌بینی چه می‌شود؟
+
+در این آزمایش، ویژگی‌های آزمون و داده‌های آموزش را ثابت نگه دار و فقط به پاسخ واقعی هر سطر آزمون ۱۰ واحد اضافه کن. تابع در هر اجرا مدل را از روی جدول آموزش می‌سازد. در مرحلهٔ پیش‌بینی فقط ستون x را می‌فرستیم. پاسخ واقعی اولین بار هنگام محاسبهٔ خطا لازم می‌شود.
+
+```r
+train <- data.frame(x=1:5, y=c(4,4,7,8,12))
+held <- data.frame(x=c(2,4,5), y=c(6,8,10))
+score <- function(tr, te) {
+  model <- lm(y ~ x, data=tr)
+  pred <- predict(model, newdata=te["x"])
+  c(pred, MAE=mean(abs(te$y-pred)))
+}
+original <- score(train, held)
+shifted <- score(train, transform(held, y=y+10))
+print(round(rbind(original, shifted), 3))
+stopifnot(isTRUE(all.equal(original[1:3], shifted[1:3])),
+          abs(original["MAE"]-1)<1e-9,
+          abs(shifted["MAE"]-29/3)<1e-9)
+```
+
+در هر دو سطر خروجی، سه پیش‌بینی ۵، ۹ و ۱۱ هستند. خطاهای اولیه با قرارداد مقدار واقعی منهای پیش‌بینی، ۱، منفی ۱ و منفی ۱ بودند. پس از تغییر پاسخ‌ها، خطاها به ۱۱، ۹ و ۹ می‌رسند و میانگین قدر مطلق خطا از ۱ به ۲۹ تقسیم بر ۳ یعنی حدود ۹٫۶۶۷ می‌رسد.
+
+اگر در این روند قطعی تغییر پاسخ‌های آزمون پیش‌بینی‌ها را هم تغییر داد، بررسی کن که آیا آن پاسخ‌ها در برازش یا ساخت ویژگی‌ها استفاده شده‌اند. ثابت ماندن پیش‌بینی‌ها فقط همین مسیر را بررسی می‌کند. مثلاً اگر پیش از تقسیم داده‌ها یک فرد را در هر دو مجموعه تکرار کرده باشی، این آزمایش لزوماً آن را آشکار نمی‌کند.
+
 ## دام رایج
 
 :::pitfall[گزارش $R^2$ درون‌نمونه‌ای به‌جای خطای روی دادهٔ آزمون]
@@ -918,6 +1020,30 @@ id: "st18-l03-py1"
 title: "Numerical cross-check of core_lab.R outputs in standard-library Python"
 caption: "Independently verifies descriptives, Welch and paired t tests, uncorrected Pearson chi-square, one-way ANOVA, and held-out OLS metrics on the shared dataset."
 ```
+
+## What happens to predictions when test outcomes change?
+
+Keep the training data and test features fixed. Add 10 only to each observed test outcome. Each call fits the model from the training table and sends just column x to the prediction step. The observed test outcome first enters the calculation when scoring the errors.
+
+```r
+train <- data.frame(x=1:5, y=c(4,4,7,8,12))
+held <- data.frame(x=c(2,4,5), y=c(6,8,10))
+score <- function(tr, te) {
+  model <- lm(y ~ x, data=tr)
+  pred <- predict(model, newdata=te["x"])
+  c(pred, MAE=mean(abs(te$y-pred)))
+}
+original <- score(train, held)
+shifted <- score(train, transform(held, y=y+10))
+print(round(rbind(original, shifted), 3))
+stopifnot(isTRUE(all.equal(original[1:3], shifted[1:3])),
+          abs(original["MAE"]-1)<1e-9,
+          abs(shifted["MAE"]-29/3)<1e-9)
+```
+
+Both output rows start with predictions 5, 9 and 11. The original observed-minus-predicted errors were 1, −1 and −1. After shifting the outcomes the errors become 11, 9 and 9. Mean absolute error rises from 1 to 29 divided by 3, about 9.667.
+
+If changing the test outcomes also changes predictions in this deterministic workflow, check whether those outcomes entered fitting or feature construction. Stable predictions check only this particular pathway. For example, the exercise may miss a participant duplicated across the training and test sets.
 
 ## Pitfall
 
