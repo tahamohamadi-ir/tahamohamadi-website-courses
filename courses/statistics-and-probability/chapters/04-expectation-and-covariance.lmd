@@ -134,6 +134,8 @@ steps:
 
 هزینهٔ عبور پیام ناخواسته را یک و هزینهٔ هشدار اشتباه را :num[3]{#alertcost min=0 max=5 step=0.1} واحد بگیر. برای یک پیام تصادفی از این مجموعه، هزینهٔ مورد انتظار الف :out{e="(10+45*alertcost)/1000" digits=4} و ب :out{e="(40+20*alertcost)/1000" digits=4} واحد است. تصمیم درست هزینه‌ای ندارد.
 
+در تنظیم اولیه هزینهٔ کل الف ۱۰ به‌علاوهٔ ۱۳۵ یعنی ۱۴۵ است. برای ب به ۴۰ به‌علاوهٔ ۶۰ یعنی ۱۰۰ می‌رسیم. با تقسیم بر هزار، میانگین زیان هر پیام را به دست می‌آوریم. چرا در هزینهٔ ۱٫۲ دو مدل برابرند؟ الف ۳۰ عبور کمتر اما ۲۵ هشدار اشتباه بیشتر دارد. این ۲۵ هشدار با هزینهٔ ۱٫۲ دقیقاً مزیت ۳۰ واحدی را خنثی می‌کنند. برای تعمیم این مقایسه، مدل‌ها را روی دادهٔ ارزیابی نمایندهٔ پیام‌های آینده بسنج.
+
 ## دام رایج
 
 :::pitfall[پیش‌بینی قطعی دانستن امید و تعمیم خطی بودن به توابع غیرخطی]
@@ -316,11 +318,13 @@ A sensor's error count $X$ takes values $0$, $1$, and $2$ with probabilities $0.
 :::
 ::::
 
-## در تنظیم اولیه هزینهٔ کل الف ۱۰ به‌علاوهٔ ۱۳۵ یعنی ۱۴۵ است. برای ب به ۴۰ به‌علاوهٔ ۶۰ یعنی ۱۰۰ می‌رسیم. با تقسیم بر هزار، میانگین زیان هر پیام را به دست می‌آوریم. چرا در هزینهٔ ۱٫۲ دو مدل برابرند؟ الف ۳۰ عبور کمتر اما ۲۵ هشدار اشتباه بیشتر دارد. این ۲۵ هشدار با هزینهٔ ۱٫۲ دقیقاً مزیت ۳۰ واحدی را خنثی می‌کنند. برای تعمیم این مقایسه، مدل‌ها را روی دادهٔ ارزیابی نمایندهٔ پیام‌های آینده بسنج.
-
-Which filter costs less?
+## Which filter costs less?
 
 On the 1,000 messages from the previous chapter, A missed 10 spam messages and raised 45 false alerts. B made 40 misses and 20 false alerts. A has fewer errors, 55 versus 60. Would you still choose A with unequal costs?
+
+Set the cost of a miss to one and of a false alarm to :num[3]{#alertcost min=0 max=5 step=0.1}. Correct decisions cost zero. Per message, A costs :out{e="(10+45*alertcost)/1000" digits=4} and B costs :out{e="(40+20*alertcost)/1000" digits=4} on average.
+
+At the default setting, totals are 10 + 135 = 145 for A and 40 + 60 = 100 for B. Divide each by 1,000. At cost 1.2 the 25 extra false alarms exactly cancel A’s advantage of 30 fewer misses. Use evaluation data representative of future messages before generalizing.
 
 ## Pitfall
 
@@ -508,6 +512,22 @@ steps:
 
 برای محاسبهٔ میانگین مربع هزینه، سهم ۴۵ هشدار برابر ۴۵ ضرب‌در ۹ است. با افزودن ۱۰ و تقسیم بر هزار، ۰٫۴۱۵ به دست می‌آید. مربع میانگین فقط ۰٫۰۲۱۰۲۵ است. تفاضل این دو، واریانس توزیع تجربی یعنی ۰٫۳۹۳۹۷۵ است. انحراف معیار حدود ۰٫۶۲۸ واحد هزینه است.
 
+ارتباط با یادگیری ماشین را با یک پیش‌بینی ثابت ببین. اگر برای همهٔ پیام‌ها هزینهٔ صفر پیش‌بینی کنیم، میانگین مربع خطا ۰٫۴۱۵ می‌شود. با پیش‌بینی ثابت ۰٫۱۴۵، همین معیار به واریانس کاهش می‌یابد. برای هر پیش‌بینی ثابت دیگر، مربع فاصلهٔ آن تا میانگین به این حداقل اضافه می‌شود. این نتیجه مخصوص زیان مربعی است.
+
+## اثبات امتحانی انتخاب بهترین پیش‌بینی ثابت
+
+فرض کن $E[X^2]$ متناهی، $\mu=E[X]$ و $c$ عددی ثابت است. چرا با کم کردن میانگین، مجموع خطاهای مربعی تا حد ممکن کوچک می‌شود؟
+
+۱. میانگین را یک بار کم و یک بار اضافه کن. عبارت $X-c=(X-\mu)+(\mu-c)$ خطا را به نوسان تصادفی و جابه‌جایی ثابت تقسیم می‌کند.
+
+۲. مربع را باز کن و از هر سه جمله امید بگیر.
+
+$$E[(X-c)^2]=E[(X-\mu)^2]+2(\mu-c)E[X-\mu]+(\mu-c)^2.$$
+
+۳. جملهٔ وسط صفر است چون $E[X-\mu]=\mu-\mu=0$. اینجا به استقلال نیاز نداریم. پس خطا برابر واریانس به‌علاوهٔ $(\mu-c)^2$ است. مربع دوم تنها وقتی صفر می‌شود که $c=\mu$.
+
+**خودت بررسی کن.** برای هزینهٔ فیلتر الف اگر همیشه ۰٫۲ پیش‌بینی کنیم، خطا چقدر است؟ مربع فاصلهٔ ۰٫۰۵۵ برابر ۰٫۰۰۳۰۲۵ است. با افزودن آن به ۰٫۳۹۳۹۷۵ به ۰٫۳۹۷ می‌رسیم. همین عدد را می‌توان از میانگین وزنی مربع خطاها برای سه هزینهٔ صفر، یک و سه به دست آورد.
+
 ## دام رایج
 
 :::pitfall[فراموش کردن مربع ضریب مقیاس و اشتباه گرفتن انتقال با کاهش پراکندگی]
@@ -687,11 +707,27 @@ Return to the sensor error count $X$ taking values $0$, $1$, and $2$ with probab
 :::
 ::::
 
-## ارتباط با یادگیری ماشین را با یک پیش‌بینی ثابت ببین. اگر برای همهٔ پیام‌ها هزینهٔ صفر پیش‌بینی کنیم، میانگین مربع خطا ۰٫۴۱۵ می‌شود. با پیش‌بینی ثابت ۰٫۱۴۵، همین معیار به واریانس کاهش می‌یابد. برای هر پیش‌بینی ثابت دیگر، مربع فاصلهٔ آن تا میانگین به این حداقل اضافه می‌شود. این نتیجه مخصوص زیان مربعی است.
-
-Why square before averaging?
+## Why square before averaging?
 
 With a false alert cost of three, A has 945 zeros, 10 ones and 45 threes. The mean is 0.145. Adding signed deviations lets above-average and below-average costs cancel.
+
+The 45 false alerts contribute 45 times 9 to the sum of squared costs. Add 10 and divide by 1,000 to obtain 0.415. Subtract the squared mean 0.021025 for empirical variance 0.393975 and standard deviation about 0.628.
+
+A constant prediction of zero has mean squared error 0.415. Predicting 0.145 reduces it to the variance. Any other constant adds its squared distance from the mean. This property depends on squared loss.
+
+## Proof of the best constant prediction
+
+Assume a finite second moment, $\mu=E[X]$ and a fixed number $c$. Why does predicting the mean minimize expected squared error?
+
+1. Add and subtract the mean. The identity $X-c=(X-\mu)+(\mu-c)$ separates random fluctuation from a fixed offset.
+
+2. Square and take expectations term by term.
+
+$$E[(X-c)^2]=E[(X-\mu)^2]+2(\mu-c)E[X-\mu]+(\mu-c)^2.$$
+
+3. The middle term vanishes because $E[X-\mu]=\mu-\mu=0$. No independence assumption is needed. The loss is the variance plus $(\mu-c)^2$, whose second term vanishes only at $c=\mu$.
+
+**Check.** For filter A, a prediction of 0.2 adds the square of 0.055, or 0.003025, to 0.393975. The result is 0.397. Verify it by weighting squared errors at costs zero, one and three.
 
 ## Pitfall
 
@@ -875,6 +911,8 @@ steps:
 
 فرض کن هر دو روی :num[20]{#sharedmiss min=0 max=30 step=1} پیام اشتباه کرده‌اند. فقط الف روی :out{e="55-sharedmiss" digits=0} پیام و فقط ب روی :out{e="60-sharedmiss" digits=0} پیام خطا دارد. هر دو روی :out{e="885+sharedmiss" digits=0} پیام درست عمل کرده‌اند. این کنترل فقط دو تعداد کل خطا را ثابت می‌گیرد و تفکیک نوع خطا را کنار می‌گذارد.
 
+در تنظیم اولیه چهار خانه ۲۰، ۳۵، ۴۰ و ۹۰۵ هستند. اگر بدانیم الف خطا کرده، فقط ۵۵ پیام می‌ماند. در ۲۰ مورد ب هم اشتباه کرده است، یعنی حدود ۳۶٫۳۶ درصد. در کل مجموعه ب فقط ۶ درصد خطا دارد. تفاوت این دو احتمال نشان می‌دهد خطاها در این جدول مستقل نیستند.
+
 ## دام رایج
 
 :::pitfall[تقسیم کردن بر کل جدول به‌جای حاشیهٔ شرط]
@@ -1051,11 +1089,13 @@ Find the marginals $P(X=1)$ and $P(Y=1)$, the conditional probability $P(X=1 \mi
 :::
 ::::
 
-## در تنظیم اولیه چهار خانه ۲۰، ۳۵، ۴۰ و ۹۰۵ هستند. اگر بدانیم الف خطا کرده، فقط ۵۵ پیام می‌ماند. در ۲۰ مورد ب هم اشتباه کرده است، یعنی حدود ۳۶٫۳۶ درصد. در کل مجموعه ب فقط ۶ درصد خطا دارد. تفاوت این دو احتمال نشان می‌دهد خطاها در این جدول مستقل نیستند.
-
-Do both models fail on the same messages?
+## Do both models fail on the same messages?
 
 Code each model’s error as one and a correct decision as zero. A has 55 errors and B has 60. These marginal counts do not tell us how often both fail.
+
+Suppose the models share :num[20]{#sharedmiss min=0 max=30 step=1} errors. A alone misses :out{e="55-sharedmiss" digits=0}, B alone misses :out{e="60-sharedmiss" digits=0}, and both are correct on :out{e="885+sharedmiss" digits=0}. This control keeps the marginal error counts fixed and ignores error types.
+
+Initially the cells contain 20, 35, 40 and 905. Among A’s 55 mistakes, B fails on 20, or 36.36%. B’s overall error rate is only 6%, so the two error indicators are dependent in this table.
 
 ## Pitfall
 
@@ -1247,6 +1287,20 @@ steps:
 
 برای دیدن نقش کوواریانس در تحلیل مؤلفه‌های اصلی، یک مثال ساده‌تر بساز. دو ویژگی مرکزدهی‌شده با واریانس‌های یک و کوواریانس ۰٫۸ داریم. محور اول را در جهت جمع و محور دوم را در جهت تفاضل بگیر. هر دو را بر ریشهٔ دوم دو تقسیم کن تا طول بردارهای جهت یک باشد. بدون این کار، صرفاً بزرگ کردن ضرایب می‌تواند واریانس را بیشتر نشان دهد.
 
+واریانس روی محور جمع برابر مجموع ۱ و ۱ و دو برابر ۰٫۸، تقسیم بر دو است، یعنی ۱٫۸. در محور تفاضل علامت جملهٔ مشترک برعکس می‌شود و ۰٫۲ می‌ماند. این دو محور عمودند و کوواریانس خروجی‌هایشان، نصف اختلاف دو واریانس اولیه، صفر است. پس در این مثال محور جمع مؤلفهٔ اول است و ۱٫۸ از مجموع ۲ یعنی ۹۰ درصد واریانس را نگه می‌دارد. اگر کوواریانس منفی ۰٫۸ شود، جای دو محور عوض می‌شود.
+
+## چرا قدر مطلق همبستگی از یک بیشتر نمی‌شود؟
+
+۱. برای دو متغیر با واریانس مثبت و متناهی، $U=(X-\mu_X)/\sigma_X$ و $V=(Y-\mu_Y)/\sigma_Y$ را بساز. هر دو میانگین صفر و واریانس یک دارند. پس $E[UV]=\rho$.
+
+۲. دو مربع نامنفی را جداگانه بسط بده. چون $E[U^2]=E[V^2]=1$، داریم
+
+$$0\le E[(U-V)^2]=2-2\rho,\qquad 0\le E[(U+V)^2]=2+2\rho.$$
+
+۳. اولی می‌گوید $\rho\le1$ و دومی $\rho\ge-1$. برای برابری در کران بالا باید $U=V$ و برای کران پایین باید $U=-V$ با احتمال یک برقرار باشد. دلیلش این است که متغیر نامنفی با امید صفر، تقریباً حتماً صفر است.
+
+**دام امتحانی.** اگر $Y=7-3X$ و واریانس X مثبت و متناهی باشد، مرکزدهی عدد ۷ را حذف می‌کند و انحراف معیار Y سه برابر می‌شود. در نتیجه $V=-U$ و همبستگی منفی یک است. اگر ضریب ۳ را صفر کنی، Y ثابت و همبستگی تعریف‌نشده می‌شود.
+
 ## دام رایج
 
 :::pitfall[خلط همبستگی با علیت، فراموشی تعریف‌نشدن برای ثابت و نادیده گرفتن نویز مشترک]
@@ -1431,11 +1485,25 @@ In the binary sensor table from the previous lesson, $E[X] = 0.4$, $E[Y] = 0.5$,
 :::
 ::::
 
-## واریانس روی محور جمع برابر مجموع ۱ و ۱ و دو برابر ۰٫۸، تقسیم بر دو است، یعنی ۱٫۸. در محور تفاضل علامت جملهٔ مشترک برعکس می‌شود و ۰٫۲ می‌ماند. این دو محور عمودند و کوواریانس خروجی‌هایشان، نصف اختلاف دو واریانس اولیه، صفر است. پس در این مثال محور جمع مؤلفهٔ اول است و ۱٫۸ از مجموع ۲ یعنی ۹۰ درصد واریانس را نگه می‌دارد. اگر کوواریانس منفی ۰٫۸ شود، جای دو محور عوض می‌شود.
-
-From shared errors to a principal direction
+## From shared errors to a principal direction
 
 With 20 shared errors the indicator product is one only on those 20 messages. Its mean is 0.020. The product of means is 0.055 times 0.060 or 0.0033. Subtracting gives empirical covariance 0.0167.
+
+For a simpler PCA example, use two centered features with unit variances and covariance 0.8. Divide their sum and difference by the square root of two to give both directions unit length. Otherwise rescaling alone could inflate variance.
+
+The sum direction has variance (1 + 1 + 2 × 0.8)/2 = 1.8. The difference direction gives 0.2. Their covariance is half the difference of the original variances, hence zero. The first direction retains 90% of the total variance of 2. Changing covariance to −0.8 swaps the two roles.
+
+## Why is absolute correlation at most one?
+
+1. For finite positive variances define $U=(X-\mu_X)/\sigma_X$ and $V=(Y-\mu_Y)/\sigma_Y$. Both have zero mean and unit variance, so $E[UV]=\rho$.
+
+2. Expand two nonnegative squares. Since $E[U^2]=E[V^2]=1$,
+
+$$0\le E[(U-V)^2]=2-2\rho,\qquad 0\le E[(U+V)^2]=2+2\rho.$$
+
+3. The first gives $\rho\le1$ and the second $\rho\ge-1$. Equality at the upper end means $U=V$ almost surely. At the lower end $U=-V$ almost surely. A nonnegative variable with zero expectation must vanish almost surely.
+
+**Exam check.** If $Y=7-3X$ with finite positive variance for X, centering removes 7 and the standard deviation triples. Thus $V=-U$ and correlation is −1. Replacing the coefficient by zero makes Y constant and correlation undefined.
 
 ## Pitfall
 
@@ -1629,6 +1697,8 @@ steps:
 
 قانون اعداد بزرگ دربارهٔ نزدیک شدن نسبت مشاهده‌شده به احتمال واقعی است. تضمین نمی‌کند بعد از هر پیام فاصله کمتر شود. اگر از ۱۰۰ پیام دقیقاً ۶ خطا دیده باشی و پیام بعد هم خطا باشد، نسبت از ۶ درصد به حدود ۶٫۹۳ درصد می‌رسد و موقتاً دورتر می‌شود.
 
+قضیهٔ حد مرکزی سؤال دیگری را پاسخ می‌دهد. اگر بارها نمونه‌های بزرگ هم‌اندازه بگیریم، نسبت‌های خطا پس از مرکزدهی و تقسیم بر خطای استاندارد تقریباً چه شکلی دارند؟ تقریب نرمال برای این نسبت‌های استانداردشده است. نتیجهٔ تک‌پیام همچنان صفر یا یک است. در نمونهٔ ده‌تایی انتظار فقط ۰٫۵۵ خطا داریم، پس برای احتمال صفر خطا مستقیماً ۰٫۹۴۵ را به توان ده برسان که حدود ۰٫۵۶۸ است.
+
 ## دام رایج
 
 :::pitfall[پشت‌گرمی به CLT برای جبران سوگیری نمونه‌گیری و تفسیر اشتباه چبیشف]
@@ -1813,11 +1883,13 @@ Count successes across $n = 100$ independent :term[Bernoulli]{id=bernoulli} tria
 :::
 ::::
 
-## قضیهٔ حد مرکزی سؤال دیگری را پاسخ می‌دهد. اگر بارها نمونه‌های بزرگ هم‌اندازه بگیریم، نسبت‌های خطا پس از مرکزدهی و تقسیم بر خطای استاندارد تقریباً چه شکلی دارند؟ تقریب نرمال برای این نسبت‌های استانداردشده است. نتیجهٔ تک‌پیام همچنان صفر یا یک است. در نمونهٔ ده‌تایی انتظار فقط ۰٫۵۵ خطا داریم، پس برای احتمال صفر خطا مستقیماً ۰٫۹۴۵ را به توان ده برسان که حدود ۰٫۵۶۸ است.
-
-Why does the average settle while errors persist?
+## Why does the average settle while errors persist?
 
 Assume independent messages with constant error probability 0.055. Expect 5.5 errors per 100 and 550 per 10,000. Counts grow while the proportion concentrates around 5.5 percent.
+
+The law of large numbers does not require the estimate to improve after every observation. If six of 100 were errors and the next is also wrong, the proportion moves from 6% to about 6.93%, farther from 5.5%.
+
+The central limit theorem describes the approximately normal shape of centered and standardized proportions across large independent samples. Each individual indicator stays binary. With ten observations the expected count is only 0.55. Compute the probability of zero errors directly as $0.945^{10}\approx0.568$.
 
 ## Pitfall
 
@@ -2031,6 +2103,8 @@ output: |
 
 برای محاسبهٔ ذهنی، اندازهٔ نمونه را مربع یک عدد انتخاب کن. اگر ریشهٔ اندازهٔ نمونه :num[10]{#rootcount min=5 max=100 step=5} باشد، تعداد پیام‌ها :out{e="rootcount*rootcount" digits=0} و خطای استاندارد تقریباً :out{e="22.79802623/rootcount" digits=3} واحد درصد است. ضریب صورت از صد برابر جذر واریانس نشانگر به دست می‌آید.
 
+از ۱۰ به ۲۰ برو. تعداد پیام‌ها از ۱۰۰ به ۴۰۰ می‌رسد و خطای استاندارد از حدود ۲٫۲۸ به ۱٫۱۴ واحد درصد کاهش می‌یابد. اگر همان ۱۰۰ پیام را چهار بار در فایل تکرار کنیم، نسبت در هر نمونه عیناً ثابت می‌ماند. بنابراین پراکندگی نسبت‌ها هم تغییر نمی‌کند. این کاهش به ۴۰۰ مشاهدهٔ مستقل نیاز دارد.
+
 ## دام رایج
 
 :::pitfall[یکسان گرفتن SE کوچک با دادهٔ کم‌پراکندگی یا نبودِ سوگیری، و دام شبه‌تکرار]
@@ -2226,11 +2300,13 @@ title: "Verify finite-population correction, standard error scaling, and CLT in 
 caption: "First enumerates all without-replacement samples to verify exact FPC variance, then simulates skewed iid draws to check SE halving and CLT coverage."
 ```
 
-## از ۱۰ به ۲۰ برو. تعداد پیام‌ها از ۱۰۰ به ۴۰۰ می‌رسد و خطای استاندارد از حدود ۲٫۲۸ به ۱٫۱۴ واحد درصد کاهش می‌یابد. اگر همان ۱۰۰ پیام را چهار بار در فایل تکرار کنیم، نسبت در هر نمونه عیناً ثابت می‌ماند. بنابراین پراکندگی نسبت‌ها هم تغییر نمی‌کند. این کاهش به ۴۰۰ مشاهدهٔ مستقل نیاز دارد.
-
-Why does copying rows fail to improve precision?
+## Why does copying rows fail to improve precision?
 
 With error probability 0.055 a single indicator has variance 0.055 times 0.945 or 0.051975. Divide by the independent sample size and take the square root to obtain the standard deviation of error rates across repeated samples.
+
+Choose the square root of sample size as :num[10]{#rootcount min=5 max=100 step=5}. With :out{e="rootcount*rootcount" digits=0} messages the standard error is :out{e="22.79802623/rootcount" digits=3} percentage points. The numerator is 100 times the indicator standard deviation.
+
+Moving from 10 to 20 changes sample size from 100 to 400 and cuts the standard error from about 2.28 to 1.14 percentage points. Copying the same 100 rows four times preserves every sample proportion and its sampling variability. The reduction requires independent observations.
 
 ## Pitfall
 
