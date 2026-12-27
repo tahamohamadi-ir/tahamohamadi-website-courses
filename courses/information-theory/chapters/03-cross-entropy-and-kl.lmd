@@ -1,0 +1,192 @@
+@@@ bundle
+version: 2
+course: information-theory
+@@@
+@@@ chapter
+slug: cross-entropy-and-kl
+position: 3
+source_ref: "Dive into Deep Learning 1.0.3, 22.11 Information Theory"
+@@@
+@@@ fa
+title: "آنتروپی متقاطع و واگرایی KL"
+summary: "چگونه احتمال‌های یک مدل را با فراوانی واقعی بسنجیم؟ چه مقدار از زیان به انتخاب توزیع مدل برمی‌گردد؟"
+@@@
+@@@ en
+title: "Cross entropy and KL divergence"
+summary: "How do we score a model against observed frequencies? How much loss comes from choosing the model distribution?"
+@@@
+@@@ lesson
+slug: cross-entropy
+chapter: cross-entropy-and-kl
+minutes: 20
+source_ref: "Dive into Deep Learning 1.0.3, 22.11 Information Theory"
+concepts: [cross-entropy]
+requires: ["conditional-entropy"]
+@@@
+@@@ fa
+title: "آنتروپی متقاطع و هزینهٔ پیش‌بینی"
+summary: "چگونه احتمال‌های یک مدل را با فراوانی واقعی بسنجیم؟"
+objectives:
+  - "وزن واقعی را از احتمال پیش‌بینی‌شده جدا کن."
+  - "نتیجه را با تغییر داده‌ها تفسیر کن."
+@@@
+## شهود و فرمول
+
+در چهار نمونه سه برچسب مثبت و یک برچسب منفی داریم. مدل برای هر نمونه احتمال مثبت ۰٫۵ می‌دهد. هر برچسب واقعی با احتمال نیم پیش‌بینی شده و هزینه‌اش یک بیت است. در نمادگذاری زیر P فراوانی نسبی و Q توزیع مدل است. روی رویدادهایی میانگین می‌گیریم که واقعاً دیده شده‌اند.
+
+$$H(P,Q)=-\sum_{i:p_i>0}p_i\log_2 q_i$$
+
+## مثال حل‌شده
+
+::::example[چگونه احتمال‌های یک مدل را با فراوانی واقعی بسنجیم؟]
+:::solution
+اگر مدل احتمال مثبت را ۰٫۷۵ بدهد، برای هر مثبت حدود ۰٫۴۱۵ و برای منفی ۲ بیت می‌پردازد. سه بار ۰٫۴۱۵ به‌علاوهٔ ۲، تقسیم بر ۴، حدود ۰٫۸۱۱۳ است. مدل دوم برای نمونهٔ منفی بدتر عمل کرده، اما زیان میانگین کمتر شده است.
+:::
+::::
+
+## کنترل نتیجه
+
+اگر مدل برای منفی احتمال صفر بدهد، مشاهدهٔ همان یک منفی زیان نامتناهی ایجاد می‌کند. اینجا وزن واقعی یک‌چهارم است و نمی‌توان جمله را مانند رویداد ناممکن در آنتروپی حذف کرد.
+
+## خودآزمایی
+
+```quiz
+{"id": "it-3-1-check", "type": "mcq", "prompt": "اگر مدل به برچسب درست احتمال یک‌هشتم بدهد، زیان همان مشاهده چند بیت است؟", "choices": ["0.125", "3", "8"], "answer": 1, "explain": "سه بار نصف کردن یک به یک‌هشتم می‌رسد. منفی لگاریتم پایهٔ دو برابر ۳ است."}
+```
+
+@@@ en
+title: "Cross-entropy and prediction cost"
+summary: "How do we score a model against observed frequencies?"
+objectives:
+  - "Separate observation weights from predicted probabilities."
+  - "Interpret the effect of changing the inputs."
+@@@
+## Intuition and formula
+
+Three of four labels are positive. A constant model assigns positive probability 0.5. Each observed label receives probability one half and costs one bit. Below, P is the empirical distribution and Q the model distribution. We average over observations.
+
+$$H(P,Q)=-\sum_{i:p_i>0}p_i\log_2 q_i$$
+
+## Worked example
+
+::::example[How do we score a model against observed frequencies?]
+:::solution
+At 0.75 the model pays about 0.415 bits per positive and 2 for the negative. Dividing three times 0.415 plus 2 by 4 gives about 0.8113. The negative example costs more but the mean cost falls.
+:::
+::::
+
+## Check the reasoning
+
+Giving the negative class zero probability makes its one observed example infinitely costly. Its empirical weight is one quarter, so the zero-weight convention for entropy does not apply.
+
+## Self-check
+
+```quiz
+{"id": "it-3-1-check", "type": "mcq", "prompt": "What is the loss in bits if the correct label receives probability 1/8?", "choices": ["0.125", "3", "8"], "answer": 1, "explain": "Three halvings take one to one eighth. The negative base-two logarithm is 3."}
+```
+
+@@@ lesson
+slug: relative-entropy
+chapter: cross-entropy-and-kl
+minutes: 25
+source_ref: "Dive into Deep Learning 1.0.3, 22.11 Information Theory"
+concepts: [relative-entropy]
+requires: ["cross-entropy"]
+@@@
+@@@ fa
+title: "واگرایی KL و هزینهٔ اضافی مدل"
+summary: "چه مقدار از زیان به انتخاب توزیع مدل برمی‌گردد؟"
+objectives:
+  - "هزینهٔ اضافی را محاسبه و جهت مقایسه را تعیین کن."
+  - "نتیجه را با تغییر داده‌ها تفسیر کن."
+@@@
+## شهود و فرمول
+
+در مثال قبلی حتی مدلی که فراوانی واقعی را بازسازی می‌کند ۰٫۸۱۱۳ بیت هزینه دارد. اگر از زیان مدل یکنواخت یعنی یک بیت، این مقدار را کم کنیم، حدود ۰٫۱۸۸۷ بیت باقی می‌ماند. این اختلاف در این مسئله هزینهٔ استفاده از Q به جای P است.
+
+$$D_{\mathrm{KL}}(P\Vert Q)=\sum_{i:p_i>0}p_i\log_2\frac{p_i}{q_i}=H(P,Q)-H(P)$$
+
+## مثال حل‌شده
+
+::::example[چه مقدار از زیان به انتخاب توزیع مدل برمی‌گردد؟]
+:::solution
+برای دیدن نامنفی بودن، از $\ln u\le u-1$ برای $u=q_i/p_i$ استفاده کن. پس $p_i\ln(p_i/q_i)\ge p_i-q_i$. جمع سمت راست روی تکیه‌گاه P دست‌کم صفر است چون جرم P یک و جرم Q در این بخش حداکثر یک است. تقسیم بر لگاریتم طبیعی ۲ علامت را تغییر نمی‌دهد. برابری فقط برای توزیع‌های یکسان رخ می‌دهد.
+:::
+::::
+
+## کنترل نتیجه
+
+اگر Q روی رویداد ممکن صفر باشد، واگرایی بی‌نهایت است. برای بررسی جهت، P را قطعی روی A و Q را یکنواخت روی A و B بگیر. در جهت اول تنها A وزن دارد و هزینه یک بیت است. در جهت عکس، B زیر مدل قطعی ناممکن می‌شود.
+
+## بیشترین آنتروپی برای چند خروجی ثابت
+
+اگر مدل مرجع را روی $m$ حالت یکنواخت بگیری، هزینهٔ هر مشاهده دقیقاً $\log_2 m$ بیت می‌شود. با جایگذاری در رابطهٔ واگرایی داریم $D(P\Vert U)=\log_2 m-H(P)$. چون سمت چپ منفی نیست، $H(P)\le\log_2 m$. فقط توزیع یکنواخت به این سقف می‌رسد. برای چهار حالت، سقف دو بیت است. منبعی که همیشه همان حالت را می‌دهد، با وجود چهار گزینهٔ اسمی آنتروپی صفر دارد.
+
+## آزمایش با پایتون
+
+```pylab
+id: "it-3-lab"
+title: "واگرایی KL و هزینهٔ اضافی مدل"
+caption: "هزینهٔ اضافی را محاسبه و جهت مقایسه را تعیین کن."
+timeout: 5
+code: |
+  from math import log2, inf
+  def ce(p,q):
+      return sum(-x*log2(y) if y else inf for x,y in zip(p,q) if x)
+  p=[.75,.25]
+  for q in (p,[.5,.5],[1,0]):
+      print(q, round(ce(p,q),4),round(ce(p,q)-ce(p,p),4))
+output: |
+  [0.75, 0.25] 0.8113 0.0
+  [0.5, 0.5] 1.0 0.1887
+  [1, 0] inf inf
+```
+
+## خودآزمایی
+
+```quiz
+{"id": "it-3-2-check", "type": "mcq", "prompt": "برای دو توزیع یکسان با آنتروپی ۲ بیت، واگرایی چند بیت است؟", "choices": ["2", "4", "0"], "answer": 2, "explain": "آنتروپی متقاطع و آنتروپی هر دو ۲ هستند. اختلاف صفر است، هرچند خود منبع عدم قطعیت دارد."}
+```
+
+@@@ en
+title: "KL divergence as excess loss"
+summary: "How much loss comes from choosing the model distribution?"
+objectives:
+  - "Compute excess loss and track its direction."
+  - "Interpret the effect of changing the inputs."
+@@@
+## Intuition and formula
+
+Even the model matching the observed proportions costs 0.8113 bits. Subtract this from the uniform model’s one bit to get about 0.1887 bits. This is the cost of using Q in place of P here.
+
+$$D_{\mathrm{KL}}(P\Vert Q)=\sum_{i:p_i>0}p_i\log_2\frac{p_i}{q_i}=H(P,Q)-H(P)$$
+
+## Worked example
+
+::::example[How much loss comes from choosing the model distribution?]
+:::solution
+Apply $\ln u\le u-1$ to $u=q_i/p_i$. Then $p_i\ln(p_i/q_i)\ge p_i-q_i$. Summing over the support of P gives a nonnegative lower bound because P sums to one there and Q sums to at most one. Dividing by the natural log of 2 preserves the sign. Equality requires identical distributions.
+:::
+::::
+
+## Check the reasoning
+
+If Q vanishes on a possible event, divergence is infinite. Take P concentrated on A and Q uniform over A and B. Only A has weight in the forward direction and costs one bit. In reverse, B becomes impossible under the deterministic model.
+
+## Maximum entropy on a fixed alphabet
+
+For a uniform reference over $m$ possibilities every outcome costs $\log_2 m$ bits. Substitution gives $D(P\Vert U)=\log_2 m-H(P)$. Nonnegativity implies $H(P)\le\log_2 m$, with equality only for a uniform source. Four states allow at most two bits. A source that always picks one of those states has zero entropy.
+
+## Python experiment
+
+```pylab
+id: "it-3-lab"
+title: "KL divergence as excess loss"
+caption: "Compute excess loss and track its direction."
+```
+
+## Self-check
+
+```quiz
+{"id": "it-3-2-check", "type": "mcq", "prompt": "Two identical distributions each have entropy 2 bits. What is their divergence in bits?", "choices": ["2", "4", "0"], "answer": 2, "explain": "Cross-entropy and entropy are both 2. Their difference vanishes even though the source is uncertain."}
+```

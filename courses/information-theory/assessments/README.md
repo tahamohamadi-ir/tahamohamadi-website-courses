@@ -1,3 +1,3 @@
 # assessments
 
-Reserved for original reviewed assessments. No placeholder LMD or publication manifest. Follow the canonical course plan.
+[آزمون فصل پنجم](ch05-exam-fa.md) · [English exam](ch05-exam-en.md) · [Worked key](ch05-exam-key.md)

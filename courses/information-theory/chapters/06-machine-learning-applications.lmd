@@ -1,0 +1,207 @@
+@@@ bundle
+version: 2
+course: information-theory
+@@@
+@@@ chapter
+slug: machine-learning-applications
+position: 6
+source_ref: "Dive into Deep Learning 1.0.3, 22.11 Information Theory and 4.1 Softmax Regression"
+@@@
+@@@ fa
+title: "کاربرد در یادگیری ماشین"
+summary: "چرا دو مدل با دقت برابر می‌توانند زیان متفاوتی داشته باشند؟ چگونه از نمرهٔ خام مدل به زیان برسیم، حتی وقتی نمایی سرریز می‌کند؟"
+@@@
+@@@ en
+title: "Applications in machine learning"
+summary: "Why can equally accurate classifiers have different losses? How can we score raw model outputs without exponential overflow?"
+@@@
+@@@ lesson
+slug: log-loss-likelihood
+chapter: machine-learning-applications
+minutes: 20
+source_ref: "Dive into Deep Learning 1.0.3, 22.11 Information Theory and 4.1 Softmax Regression"
+concepts: [log-loss-likelihood]
+requires: ["relative-entropy", "data-processing"]
+@@@
+@@@ fa
+title: "از درست‌نمایی تا زیان طبقه‌بندی"
+summary: "چرا دو مدل با دقت برابر می‌توانند زیان متفاوتی داشته باشند؟"
+objectives:
+  - "احتمال کلاس درست را برای هر سطر پیدا کن."
+  - "نتیجه را با تغییر داده‌ها تفسیر کن."
+@@@
+## شهود و فرمول
+
+مدل برای هر ورودی احتمال مثبت بودن را پیش‌بینی می‌کند. اگر برچسب صفر باشد، احتمال درست برابر یک منهای خروجی است. با فرض استقلال شرطی نمونه‌ها و ثابت بودن پارامترها، درست‌نمایی حاصل‌ضرب احتمال‌های کلاس درست است. لگاریتم آن‌ها را جمع می‌کند و علامت منفی، بیشینه‌سازی را به کمینه‌سازی تبدیل می‌کند.
+
+$$L=-\frac1n\sum_i [y_i\ln q_i+(1-y_i)\ln(1-q_i)]$$
+
+## مثال حل‌شده
+
+::::example[چرا دو مدل با دقت برابر می‌توانند زیان متفاوتی داشته باشند؟]
+:::solution
+برچسب‌های ۱، ۱، ۰ و آستانهٔ ۰٫۵ را در نظر بگیر. مدل A برای هر سه ورودی احتمال مثبت ۰٫۶ می‌دهد. حاصل‌ضرب احتمال‌های درست ۰٫۶ ضرب در ۰٫۶ ضرب در ۰٫۴ یعنی ۰٫۱۴۴ است. زیان متوسط حدود ۰٫۶۴۶ نَت می‌شود. مدل B همیشه ۰٫۹۹ می‌دهد. حاصل‌ضرب به ۰٫۰۰۹۸۰۱ و زیان متوسط به حدود ۱٫۵۴۲ نَت می‌رسد.
+:::
+::::
+
+## کنترل نتیجه
+
+هر دو مدل دو پاسخ درست دارند، ولی دومی در تنها اشتباهش بسیار مطمئن است. اینجا از لگاریتم طبیعی استفاده کردیم. برای تبدیل نَت به بیت، عدد را بر $\ln 2$ تقسیم کن. برای احتمال مرزی فقط جملهٔ مربوط به برچسب واقعی را حساب کن تا صفر در لگاریتم صفر ضرب نشود.
+
+## خودآزمایی
+
+```quiz
+{"id": "it-6-1-check", "type": "mcq", "prompt": "اگر برچسب صفر و احتمال مثبت ۰٫۸ باشد، زیان تقریبی به نَت چقدر است؟", "choices": ["0.223", "0.8", "1.609"], "answer": 2, "explain": "احتمال کلاس واقعی ۰٫۲ است. منفی لگاریتم طبیعی یک‌پنجم همان لگاریتم طبیعی ۵ است."}
+```
+
+@@@ en
+title: "From likelihood to classification loss"
+summary: "Why can equally accurate classifiers have different losses?"
+objectives:
+  - "Identify the probability of the observed class in each row."
+  - "Interpret the effect of changing the inputs."
+@@@
+## Intuition and formula
+
+A model predicts a positive-class probability per input. For a zero label the correct probability is one minus that prediction. Under conditional independence at fixed parameters, likelihood multiplies correct-class probabilities. Taking logs adds them and negation turns maximization into minimization.
+
+$$L=-\frac1n\sum_i [y_i\ln q_i+(1-y_i)\ln(1-q_i)]$$
+
+## Worked example
+
+::::example[Why can equally accurate classifiers have different losses?]
+:::solution
+Take labels 1, 1, 0 and threshold 0.5. Model A always predicts 0.6. The product of correct probabilities is 0.6 times 0.6 times 0.4, or 0.144. Mean loss is about 0.646 nats. Model B always predicts 0.99. The product drops to 0.009801 and mean loss rises to about 1.542 nats.
+:::
+::::
+
+## Check the reasoning
+
+Both get two answers right, but B is very confident in its only error. Natural logs give nats. Divide by $\ln 2$ to convert to bits. At boundary probabilities evaluate only the observed class term to avoid multiplying zero by the log of zero.
+
+## Self-check
+
+```quiz
+{"id": "it-6-1-check", "type": "mcq", "prompt": "For label zero and positive probability 0.8, what is the approximate loss in nats?", "choices": ["0.223", "0.8", "1.609"], "answer": 2, "explain": "The observed class has probability 0.2. The negative log of one fifth equals the natural log of five."}
+```
+
+@@@ lesson
+slug: stable-logits-lab
+chapter: machine-learning-applications
+minutes: 25
+source_ref: "Dive into Deep Learning 1.0.3, 22.11 Information Theory and 4.1 Softmax Regression"
+concepts: [stable-logits-lab]
+requires: ["log-loss-likelihood"]
+@@@
+@@@ fa
+title: "آزمایشگاه زیان پایدار و گرادیان"
+summary: "چگونه از نمرهٔ خام مدل به زیان برسیم، حتی وقتی نمایی سرریز می‌کند؟"
+objectives:
+  - "زیان را پایدار محاسبه و مشتق آن را با تفاضل مرکزی کنترل کن."
+  - "نتیجه را با تغییر داده‌ها تفسیر کن."
+@@@
+## شهود و فرمول
+
+لاجیت z لگاریتم طبیعی نسبت احتمال مثبت به منفی است. با حل این رابطه به $q=1/(1+e^{-z})$ می‌رسی. جایگذاری در زیان یک مشاهده، $\ln(1+e^z)-yz$ را می‌دهد. برای z بزرگ محاسبهٔ مستقیم نمایی ممکن است از محدودهٔ رایانه بیرون بزند.
+
+$$L(z,y)=\max(z,0)-yz+\ln(1+e^{-|z|}),\qquad \frac{\partial L}{\partial z}=q-y$$
+
+## مثال حل‌شده
+
+::::example[چگونه از نمرهٔ خام مدل به زیان برسیم، حتی وقتی نمایی سرریز می‌کند؟]
+:::solution
+برای z مثبت، از داخل لگاریتم عامل نمایی z را بیرون بکش. سهم آن z است و نمای باقی‌مانده منفی می‌شود. برای z منفی همان فرمول اولیه امن است. تابع پایتون log1p لگاریتم یک به‌علاوهٔ ورودی را برای اعداد کوچک دقیق‌تر حساب می‌کند. برای لاجیت ۱۰۰۰ و برچسب صفر، زیان تقریباً ۱۰۰۰ است. برای برچسب یک، دو جملهٔ اول حذف می‌شوند و مقدار بسیار کوچکی می‌ماند.
+:::
+::::
+
+## کنترل نتیجه
+
+مشتق لگاریتم در فرمول اولیه برابر $e^z/(1+e^z)$ است. در صفر، برای برچسب یک، گرادیان منفی نیم می‌شود. پس یک گام نزول گرادیان با نرخ ۰٫۲ لاجیت را به ۰٫۱ می‌رساند و احتمال مثبت بالا می‌رود. در کد، شیب را با اختلاف دو زیان در دو سوی نقطه تقسیم بر فاصلهٔ آن‌ها بسنج.
+
+## از دو کلاس به سه کلاس
+
+برای نمره‌های خام $z=(1000,1001,999)$ و کلاس درست دوم، محاسبهٔ مستقیم نمایی‌ها سرریز می‌کند. از همهٔ نمره‌ها بیشینه، یعنی ۱۰۰۱، را کم کن. نسبت‌ها تغییر نمی‌کنند چون صورت و مخرج سافت‌مکس هر دو در یک ضریب مشترک ضرب شده‌اند. نمره‌ها اکنون $(-1,0,-2)$ هستند.
+
+$$L=\ln\left(\sum_j e^{z_j-m}\right)-(z_y-m),\qquad m=\max_j z_j.$$
+
+مخرج جدید حدود ۱٫۵۰۳۲ است. احتمال کلاس دوم حدود ۰٫۶۶۵۲ و زیان آن حدود ۰٫۴۰۷۶ نَت است. اگر کلاس درست سوم باشد، جملهٔ آخر به جای صفر، منفی دو است که از لگاریتم کم می‌شود. پس زیان به ۲٫۴۰۷۶ می‌رسد. این اختلاف دو واحدی دقیقاً اختلاف نمره‌های دو کلاس است. برای بررسی، به همهٔ نمره‌ها ۵۰ واحد اضافه کن و محاسبه را تکرار کن.
+
+## آزمایش با پایتون
+
+```pylab
+id: "it-6-lab"
+title: "آزمایشگاه زیان پایدار و گرادیان"
+caption: "زیان را پایدار محاسبه و مشتق آن را با تفاضل مرکزی کنترل کن."
+timeout: 5
+code: |
+  from math import exp, log1p
+  def loss(z,y):
+      return max(z,0)-y*z+log1p(exp(-abs(z)))
+  h=1e-5
+  for z in (-1000,0,1000):
+      for y in (0,1):
+          g=(loss(z+h,y)-loss(z-h,y))/(2*h)
+          q=1/(1+exp(-z)) if z>=0 else exp(z)/(1+exp(z))
+          assert abs(g-(q-y))<1e-6
+          print(z,y,round(loss(z,y),4),round(g,4))
+output: |
+  -1000 0 0.0 0.0
+  -1000 1 1000.0 -1.0
+  0 0 0.6931 0.5
+  0 1 0.6931 -0.5
+  1000 0 1000.0 1.0
+  1000 1 0.0 0.0
+```
+
+## خودآزمایی
+
+```quiz
+{"id": "it-6-2-check", "type": "mcq", "prompt": "در لاجیت صفر و برچسب صفر، مشتق زیان نسبت به لاجیت چقدر است؟", "choices": ["-0.5", "0.5", "0"], "answer": 1, "explain": "احتمال مثبت نیم است. با کم کردن برچسب صفر، گرادیان مثبت نیم به دست می‌آید. گام نزولی لاجیت را کم می‌کند."}
+```
+
+@@@ en
+title: "Stable loss and gradient laboratory"
+summary: "How can we score raw model outputs without exponential overflow?"
+objectives:
+  - "Compute stable loss and check its derivative by central differences."
+  - "Interpret the effect of changing the inputs."
+@@@
+## Intuition and formula
+
+A logit z is the natural log of positive odds. Solving yields $q=1/(1+e^{-z})$. Substitution into single-example loss gives $\ln(1+e^z)-yz$. Large positive z can overflow a direct exponential.
+
+$$L(z,y)=\max(z,0)-yz+\ln(1+e^{-|z|}),\qquad \frac{\partial L}{\partial z}=q-y$$
+
+## Worked example
+
+::::example[How can we score raw model outputs without exponential overflow?]
+:::solution
+For positive z factor out its exponential inside the log. That contributes z and leaves a negative exponent. For negative z the original form is safe. Python’s log1p accurately computes the log of one plus a small argument. At logit 1000 the zero-label loss is about 1000. For label one the leading terms cancel and the loss is tiny.
+:::
+::::
+
+## Check the reasoning
+
+The original logarithm has derivative $e^z/(1+e^z)$. At zero with label one, the gradient is −0.5. A descent step of size 0.2 moves the logit to 0.1, increasing positive probability. Check the slope numerically by dividing the difference in losses on either side by the gap between points.
+
+## From two classes to three
+
+For logits $z=(1000,1001,999)$ and the second class as target, direct exponentiation overflows. Subtract the maximum 1001 from every logit. This multiplies numerator and denominator of softmax by the same factor, preserving the ratios. The shifted scores are $(-1,0,-2)$.
+
+$$L=\ln\left(\sum_j e^{z_j-m}\right)-(z_y-m),\qquad m=\max_j z_j.$$
+
+The denominator is about 1.5032, giving the second class probability 0.6652 and loss 0.4076 nats. For class three, subtracting its shifted score of −2 increases loss to 2.4076. The difference equals the two-point logit gap. Check by adding 50 to all three logits and recomputing.
+
+## Python experiment
+
+```pylab
+id: "it-6-lab"
+title: "Stable loss and gradient laboratory"
+caption: "Compute stable loss and check its derivative by central differences."
+```
+
+## Self-check
+
+```quiz
+{"id": "it-6-2-check", "type": "mcq", "prompt": "At zero logit and label zero, what is the derivative with respect to the logit?", "choices": ["-0.5", "0.5", "0"], "answer": 1, "explain": "Positive probability is one half. Subtracting label zero leaves +0.5, so descent decreases the logit."}
+```

@@ -1,3 +1,3 @@
 # labs
 
-Reserved for original reviewed labs. No placeholder LMD or publication manifest. Follow the canonical course plan.
+Run the nine Python scripts directly using Python 3. The integrated source and noisy channel experiment is in [noisy_pipeline.py](noisy_pipeline.py).
