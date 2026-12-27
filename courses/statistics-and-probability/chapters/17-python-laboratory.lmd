@@ -88,6 +88,30 @@ output: |
   Q1=11.0, Q3=15.5, IQR=4.5
 ```
 
+## وقتی آخرین نمره ثبت نشده است
+
+در یک نسخهٔ آزمایشی از داده‌ها، نمرهٔ ۲۴ را پنهان کن. پیش از اجرا حدس بزن اگر خانهٔ خالی را صفر بگذاری، کدام بخش محاسبهٔ میانگین تغییر می‌کند. کد زیر فرض می‌کند فقط `None` نشانهٔ مقدار گمشده است.
+
+```pylab
+id: "st17-l01-py2"
+title: "مقایسهٔ دو روش برخورد با یک نمرهٔ گمشده"
+caption: "وقتی آخرین نمره ثبت نشده است"
+timeout: 5
+code: |
+  from statistics import mean
+  scores = [8,9,10,10,11,11,12,12,12,13,13,14,14,15,15,16,16,17,18,24]
+  scores[-1] = None
+  valid = [x for x in scores if x is not None]
+  filled = [0 if x is None else x for x in scores]
+  print(len(scores), len(valid), len(scores) - len(valid))
+  print(f"observed={mean(valid):.3f}, zero={mean(filled):.3f}")
+output: |
+  20 19 1
+  observed=12.947, zero=12.300
+```
+
+در هر دو حالت جمع ۲۴۶ است. میانگین نمره‌های ثبت‌شده با مخرج ۱۹ حدود ۱۲٫۹۴۷ می‌شود. با جایگذاری صفر، مخرج به ۲۰ می‌رسد و میانگین به ۱۲٫۳ می‌افتد. اینجا مقدار اصلی را می‌دانیم و می‌توانیم هر دو جواب را با ۱۳٫۵ مقایسه کنیم. در دادهٔ واقعی، اگر نمره‌های بالا بیشتر گم شوند، میانگین موارد ثبت‌شده هم ممکن است کمتر از میانگین واقعی باشد. شرط صریح `is not None` صفرهای واقعی را حفظ می‌کند.
+
 ## دام رایج
 
 :::pitfall[فیلتر جداگانهٔ مقادیر مفقود در داده‌های زوجی]
@@ -202,6 +226,18 @@ id: "st17-l01-py1"
 title: "Reproduce 20-observation descriptives and compare ddof=1 vs ddof=0"
 caption: "Compares sample variance (denominator 19) against population variance (denominator 20) and checks median-of-halves quartiles."
 ```
+
+## When the last score goes missing
+
+Hide the score of 24 in a copy of the data. Before running the code, predict which part of the mean calculation changes when you fill the gap with zero. Here only `None` denotes a missing value.
+
+```pylab
+id: "st17-l01-py2"
+title: "Compare two treatments of one missing score"
+caption: "When the last score goes missing"
+```
+
+Both sums are 246. Dividing by 19 gives an observed mean near 12.947. Filling with zero raises the denominator to 20 and lowers the mean to 12.3. Here we know the original mean of 13.5. In real data, if high scores go missing more often, even the observed mean may underestimate the full mean. The explicit `is not None` check preserves genuine zeros.
 
 ## Pitfall
 
@@ -343,6 +379,34 @@ output: |
   Pearson chi2 (no Yates)=16.6667
 ```
 
+## چطور ممکن است میانگین درست باشد ولی آزمون اشتباه شود؟
+
+فرض کن هنگام انتقال داده‌ها فقط ستون سکوت از آخر به اول مرتب شده است. در دور اول حلقه هر نفر با خودش مقایسه می‌شود. در دور دوم، نمرهٔ بازخورد نفر اول کنار نمرهٔ سکوت نفر پنجم قرار می‌گیرد. این بار اختلاف اول به‌جای ۴ برابر ۱ است.
+
+```pylab
+id: "st17-l02-py2"
+title: "اثر به‌هم‌خوردن جفت‌ها بر خطای استاندارد"
+caption: "چطور ممکن است میانگین درست باشد ولی آزمون اشتباه شود؟"
+timeout: 5
+code: |
+  from statistics import mean, stdev
+  from math import sqrt
+  feedback = [14,13,14,11,18]
+  silent = [10,12,11,9,13]
+  for controls in (silent, silent[::-1]):
+      d = [a-b for a,b in zip(feedback, controls)]
+      se = stdev(d) / sqrt(len(d))
+      print(d)
+      print(f"mean={mean(d):.1f}, SE={se:.3f}, t={mean(d)/se:.3f}")
+output: |
+  [4, 1, 3, 2, 5]
+  mean=3.0, SE=0.707, t=4.243
+  [1, 4, 3, -1, 8]
+  mean=3.0, SE=1.517, t=1.978
+```
+
+جمع هر ستون ثابت مانده است، پس میانگین اختلاف‌ها در هر دو اجرا ۳ می‌شود. اما در اجرای دوم اختلاف‌ها از منفی ۱ تا ۸ پخش شده‌اند. خطای استاندارد بزرگ‌تر می‌شود و با ثابت ماندن صورت کسر، آمارهٔ t پایین می‌آید. اجرای دوم فقط برای نشان دادن خطاست. پیش از آزمون، رکوردهای دو وضعیت را با شناسهٔ فرد به هم وصل کن و بررسی کن هر شناسه دقیقاً یک بار در هر وضعیت آمده باشد. یکسان بودن طول دو فهرست برای تأیید جفت‌ها کافی نیست.
+
 ## دام رایج
 
 :::pitfall[فراموش کردن `equal_var=False` در SciPy]
@@ -455,6 +519,18 @@ id: "st17-l02-py1"
 title: "Verify Welch t, paired t, and uncorrected Pearson chi-square in Python"
 caption: "Reproduces Welch t and df, paired t, and $2\\times 2$ Pearson chi-square on the shared lab datasets."
 ```
+
+## How can the mean be right while the test is wrong?
+
+Suppose only the silence column was reversed during transfer. The first pass compares each person with themselves. The second pairs the first feedback score with the fifth silence score. The first difference becomes 1 instead of 4.
+
+```pylab
+id: "st17-l02-py2"
+title: "How broken pairs affect the standard error"
+caption: "How can the mean be right while the test is wrong?"
+```
+
+Both column totals stay fixed, so the mean difference remains 3. In the second pass the differences range from −1 to 8. The standard error grows and the t statistic falls because its numerator stays fixed. The second pass deliberately illustrates an error. Before testing, join conditions by participant ID and verify that each ID occurs exactly once per condition. Equal list lengths alone cannot verify pairing.
 
 ## Pitfall
 
@@ -606,6 +682,31 @@ output: |
   Baseline: MAE=2.333, RMSE=3.000
 ```
 
+## چرا برای یک مدل دو درصد بهبود می‌بینیم؟
+
+مدل آموزش‌دیده را ثابت نگه دار. مجموع مربع خطاهای سه پیش‌بینی برابر ۳ است. حالا یک بار آن را با پیش‌بینی ثابت ۷، یعنی میانگین آموزش، و بار دیگر با مقدار ثابت ۸، یعنی میانگین پاسخ‌های آزمون، مقایسه کن. در هر دور سهم کاهش خطا را از تقسیم مقدار کاهش بر خطای مرجع به دست می‌آوریم.
+
+```pylab
+id: "st17-l03-py2"
+title: "تغییر مرجع مقایسه با پیش‌بینی‌های ثابت"
+caption: "چرا برای یک مدل دو درصد بهبود می‌بینیم؟"
+timeout: 5
+code: |
+  from statistics import mean
+  train_y = [4,4,7,8,12]
+  test = [(2,6),(4,8),(5,10)]
+  y = [target for x,target in test]
+  sse = sum((target-(1+2*x))**2 for x,target in test)
+  for center in (mean(train_y), mean(y)):
+      ref = sum((target-center)**2 for target in y)
+      print(f"center={center:.0f}, SSE={sse}, ref={ref:.0f}, gain={1-sse/ref:.3f}")
+output: |
+  center=7, SSE=3, ref=11, gain=0.727
+  center=8, SSE=3, ref=8, gain=0.625
+```
+
+برای مرجع ۷ مجموع مربع خطاها ۱۱ است. کاهش از ۱۱ به ۳ یعنی حدود ۷۲٫۷ درصد بهبود نسبت به پیش‌بینی ثابتی که پیش از دیدن پاسخ‌های آزمون در دسترس بود. برای مرجع ۸ مجموع مربع خطاها ۸ است و کاهش به ۳ یعنی ۶۲٫۵ درصد. عدد دوم همان ضریب تعیین معمول روی مجموعهٔ آزمون است. استفاده از میانگین آزمون در تعریف این معیار مجاز است، اما برای پیش‌بینی درخواست تازه نمی‌توان میانگین پاسخ‌های هنوز مشاهده‌نشده را در اختیار مدل گذاشت.
+
 ## دام رایج
 
 :::pitfall[اتکا به خطای آموزش به‌عنوان دلیلِ عملکرد بیرون از نمونه]
@@ -742,6 +843,18 @@ id: "st17-l03-py1"
 title: "Reproduce one-way ANOVA and held-out OLS evaluation in Python"
 caption: "Computes the three-group F-statistic and compares OLS test MAE/RMSE against the training-mean baseline."
 ```
+
+## Why can one model show two different percentage gains?
+
+Keep the fitted model fixed. Its three predictions have a squared error sum of 3. Compare that with a constant prediction of 7, the training mean, and then 8, the test outcome mean. Each gain divides the reduction in squared error by the reference error.
+
+```pylab
+id: "st17-l03-py2"
+title: "Change the reference while holding predictions fixed"
+caption: "Why can one model show two different percentage gains?"
+```
+
+The reference of 7 gives a squared error sum of 11. Going from 11 to 3 improves by about 72.7% over a constant available before seeing test outcomes. The reference of 8 gives a squared error sum of 8, so reducing it to 3 improves by 62.5%. This second value is the usual test-set R². The test mean belongs in the definition of that metric, but future outcomes are unavailable when making a new prediction.
 
 ## Pitfall
 
