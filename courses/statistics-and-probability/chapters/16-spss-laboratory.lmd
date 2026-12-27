@@ -102,6 +102,20 @@ alt: "هیستوگرام چهار بازه‌ای روی بازه‌های [5,10
 :::
 ::::
 
+## اگر نمرهٔ ۲۴ را کنار بگذاریم چه چیزی تغییر می‌کند؟
+
+در بخش اول فایل `core_lab.sps`، بلافاصله پس از اولین دستور `FREQUENCIES` و پیش از بارگذاری متغیر `side`، این سه خط را با هم اجرا کن. دستور اول انتخاب را موقت می‌کند تا فقط جدول بعدی بدون نمرهٔ ۲۴ ساخته شود. برای بررسی بازگشت به نمونهٔ کامل، دستور آخر را یک بار دیگر به‌تنهایی اجرا کن.
+
+```spss
+TEMPORARY.
+SELECT IF (score NE 24).
+FREQUENCIES VARIABLES=score /STATISTICS=MEAN MEDIAN STDDEV VARIANCE.
+```
+
+در جدول موقت باید ۱۹ نمرهٔ معتبر ببینی. جمع نمره‌ها از ۲۷۰ به ۲۴۶ می‌رسد و میانگین جدید ۲۴۶ تقسیم بر ۱۹ یعنی حدود ۱۲٫۹۵ است. نمرهٔ دهم هنوز ۱۳ است، پس میانه ثابت می‌ماند. در اجرای آخر تعداد باید دوباره ۲۰ و میانگین ۱۳٫۵ باشد. اگر تعداد همچنان ۱۹ است، پیش از ادامه بررسی کن که هر سه خط را با هم اجرا کرده باشی.
+
+این مقایسه نشان می‌دهد میانگین چقدر به بزرگ‌ترین مشاهده حساس است. برای تصمیم دربارهٔ نگه داشتن ۲۴، دامنهٔ مجاز نمره و رکورد اصلی را بررسی کن. تغییر میانگین به‌تنهایی دلیل حذف مشاهده نیست.
+
 ## دام رایج
 
 :::pitfall[رفتار کمی با کدهای گروه و جا ماندن فیلتر یا وزن]
@@ -247,6 +261,20 @@ In a fresh SPSS session with no unsaved dataset open, run the first section of `
 4. Record :term[data provenance]{id=data-provenance} (synthetic), variable name, measurement unit, missing count, active filter/weight state, and SPSS version alongside the table. If `Valid` ever disagrees with your raw row count, check missing declarations, `FILTER`, and `WEIGHT`.
 :::
 ::::
+
+## What changes if we set aside the score of 24?
+
+In the first section of `core_lab.sps`, run these three lines together immediately after the first `FREQUENCIES` and before loading `side`. The temporary selection excludes 24 for the next table only. Run the last command once more on its own to check that the full sample returns.
+
+```spss
+TEMPORARY.
+SELECT IF (score NE 24).
+FREQUENCIES VARIABLES=score /STATISTICS=MEAN MEDIAN STDDEV VARIANCE.
+```
+
+The temporary table should show 19 valid scores. Their sum drops from 270 to 246, so the new mean is 246 divided by 19, about 12.95. The tenth score is still 13, leaving the median unchanged. The final run should restore 20 observations and a mean of 13.5. If the count stays at 19, check that you ran all three lines together before proceeding.
+
+This comparison measures the sensitivity of the mean to the largest observation. Check the allowed score range and the original record before deciding whether to retain 24. A change in the mean alone does not justify excluding it.
 
 ## Pitfall
 
@@ -419,6 +447,18 @@ alt: "دو منحنی صعودی خطای استاندارد ولچ و خطای 
 
 در مثال مستقل، فاصلهٔ اطمینان ۹۵٪ سطر ولچ ($[-12.03, 0.03]$) صفر را در بر می‌گیرد و در سطح $\alpha = 0.05$ فرض برابری رد نمی‌شود؛ با این حال عرض بازه همچنان با اختلاف‌های عملیِ مهم سازگار است. مقدار $p$، فاصله و `df` را همیشه از همان سطر واحد بردار. [آزمایشگاه نرم‌افزاری](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) داده و دستور `t_output_lab.sps` را برای بازتولید هر دو مثال در اختیار تو می‌گذارد.
 
+## چرا علامت آمارهٔ آزمون عوض شد؟
+
+در پایان فایل `t_output_lab.sps`، وقتی هر سطر هنوز داده‌های یک نفر را دارد، دستور زیر را اجرا کن. قبل از نگاه کردن به خروجی، اختلاف نفر اول را حساب کن. با ترتیب تازه، سکوت منهای بازخورد برابر ۱۰ منهای ۱۴ یعنی منفی ۴ است.
+
+```spss
+T-TEST PAIRS=silent WITH feedback (PAIRED) /CRITERIA=CI(.95).
+```
+
+هر پنج اختلاف قرینه می‌شوند. پس میانگین به منفی ۳ می‌رسد، ولی فاصلهٔ هر اختلاف از میانگین از نظر قدر مطلق ثابت می‌ماند. در جدول `Paired Samples Test` انتظار داریم خطای استاندارد همچنان حدود ۰٫۷۰۷ و آمارهٔ t حدود منفی ۴٫۲۴۳ باشد. فاصلهٔ اطمینان از منفی ۴٫۹۶ تا منفی ۱٫۰۴ است. هنگام تغییر علامت، جای کران پایین و بالا هم عوض می‌شود.
+
+مقدار p دوطرفه همچنان حدود ۰٫۰۱۳۲ است، چون قدر مطلق آماره تغییر نکرده است. در هر دو گزارش، میانگین تعداد پاسخ‌های درست با بازخورد صوتی سه واحد بیشتر بود. برای کنترل نتیجه، ردیف آزمون تک‌نمونه‌ای متغیر `change` را هم بخوان. این متغیر با ترتیب اولیه ساخته شده، پس آمارهٔ آن مثبت می‌ماند.
+
 ## دام رایج
 
 :::pitfall[خلط جدول همبستگی با جدول آزمون زوجی و انتخاب جهت پس از دیدن داده]
@@ -585,6 +625,18 @@ In a synthetic example from `t_output_lab.sps`, five participants are measured u
 | 95% CI | $[-12.03, 0.03]$ | $[1.04, 4.96]$ |
 
 In the independent example, the matched Welch $95\%$ interval ($[-12.03, 0.03]$) includes zero, so at $\alpha = 0.05$ we fail to reject equality—yet the interval still accommodates substantial negative differences. Keep `p`, `df`, and the CI aligned to the same row. The [software lab](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) provides both datasets and `t_output_lab.sps` to reproduce every number.
+
+## Why did the test statistic change sign?
+
+At the end of `t_output_lab.sps`, while each row still represents one participant, run the command below. Predict the first difference before reading the output. Silence minus feedback gives 10 minus 14, or −4.
+
+```spss
+T-TEST PAIRS=silent WITH feedback (PAIRED) /CRITERIA=CI(.95).
+```
+
+All five differences reverse sign. The mean becomes −3, while the absolute distance of each difference from its mean stays fixed. In `Paired Samples Test`, expect a standard error near 0.707 and a t statistic near −4.243. The confidence interval runs from −4.96 to −1.04. Negating the endpoints also reverses their order.
+
+The two-sided p-value stays near 0.0132 because the absolute statistic is unchanged. Both reports show three more correct responses on average with audio feedback. Cross-check the one-sample test of `change`. That variable still uses the original subtraction order, so its statistic stays positive.
 
 ## Pitfall
 
@@ -792,6 +844,18 @@ output: |
   Baseline: Base_MAE=1.6667, Base_RMSE=1.9149
 ```
 
+## کدام ردیف آزمون برتری مدل را رقم زد؟
+
+پس از آخرین دستور `DESCRIPTIVES` در `core_lab.sps`، سه سطر آزمون را کنار هم ببین. در این فایل `se` مربع خطای پیش‌بینی هر سطر است. برای تشخیص معنای نام متغیر، به عبارت `COMPUTE se=err**2` برگرد.
+
+```spss
+LIST VARIABLES=x y err baseerr ae baseae se basese.
+```
+
+برای ورودی‌های ۲، ۴ و ۵، پیش‌بینی‌های مدل ۵، ۹ و ۱۱ هستند. با کم کردن پیش‌بینی از مقدار واقعی به خطاهای ۱، منفی ۱ و منفی ۱ می‌رسی. پیش‌بینی ثابت ۷ که از داده‌های آموزش آمده، خطاهای منفی ۱، ۱ و ۳ می‌دهد. در دو سطر اول قدر مطلق خطاها برابر است. تمام برتری مدل در این نمونه از سطر سوم می‌آید.
+
+میانگین ستون `se` برابر ۱ و میانگین `basese` برابر ۱۱ تقسیم بر ۳ است. با گرفتن ریشه پس از میانگین‌گیری، مقادیر RMSE به‌ترتیب ۱ و حدود ۱٫۹۱ می‌شوند. اگر ابتدا از مربع خطای هر سطر ریشه بگیری و بعد میانگین بگیری، به MAE می‌رسی که برای پیش‌بینی ثابت حدود ۱٫۶۷ است. در گزارش بنویس که مقایسه فقط روی سه مشاهده انجام شده و به عملکرد مدل در یک سطر حساس است.
+
 ## دام رایج
 
 :::pitfall[اشتباه گرفتن Continuity Correction با پیرسون، و فراموش کردن WEIGHT OFF]
@@ -950,6 +1014,18 @@ id: "st16-l03-py1"
 title: "Cross-check all Chapter 16 SPSS lab numbers in standard-library Python"
 caption: "Reproduces the 20-observation descriptives, Welch and paired t-tests, Pearson chi-square, one-way ANOVA, training OLS fit, and held-out test metrics using Python's standard library."
 ```
+
+## Which test row accounts for the model’s advantage?
+
+After the final `DESCRIPTIVES` in `core_lab.sps`, inspect the three test rows together. In this file `se` means the squared prediction error for one row. Check the definition `COMPUTE se=err**2` to interpret the variable name.
+
+```spss
+LIST VARIABLES=x y err baseerr ae baseae se basese.
+```
+
+For inputs 2, 4 and 5 the model predicts 5, 9 and 11. Subtracting predictions from observations gives errors of 1, −1 and −1. The fixed training mean of 7 gives errors of −1, 1 and 3. Absolute errors match on the first two rows. The entire advantage on this sample comes from row three.
+
+The mean of `se` is 1 and the mean of `basese` is 11 divided by 3. Taking square roots after averaging gives RMSE values of 1 and about 1.91 respectively. Taking each square root first and then averaging yields MAE, about 1.67 for the baseline. Report that the comparison uses only three observations and depends on performance on a single row.
 
 ## Pitfall
 
