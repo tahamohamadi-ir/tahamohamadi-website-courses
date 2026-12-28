@@ -12,6 +12,34 @@
 
 5. When is x²+4xy+ay² positive definite? Check the boundary.
 
+## Final B
+
+60 minutes, 20 points. Each question earns 2 for method and 2 for justified conclusions. Work over the reals.
+
+1. Prove U={(x,y,z):x+2y−z=0} is a subspace and give a basis.
+
+2. Solve 2x+y=5 and x−y=1 by elimination and Cramer’s rule.
+
+3. For T(x,y)=(y,x), find its matrix in ordered basis B=((1,1),(1,−1)) and explain its 101st power.
+
+4. Orthonormalize (1,1,0) and (1,0,1) in order by Gram–Schmidt.
+
+5. Prove that real eigenvectors of a real symmetric A for distinct real eigenvalues are orthogonal.
+
+## Final C
+
+60 minutes, 20 points. Each question earns 2 for method and 2 for justified conclusions. Work over the reals.
+
+1. Find rank and nullity for the matrix with rows (1,2,3) and (2,4,a) as functions of a.
+
+2. Prove that if A²=A every vector decomposes uniquely into an image vector and a kernel vector.
+
+3. When is the matrix with rows (2,a) and (0,2) diagonalizable?
+
+4. Fit y=b+mx by least squares to (−1,1), (0,2), (1,6) and verify residual orthogonality.
+
+5. Find the minimum and maximum of q=2x²−2xy+2y² on the unit circle and their directions.
+
 ## Lesson review from course quizzes, ungraded
 
 ### 1 · `number-fields-q1`

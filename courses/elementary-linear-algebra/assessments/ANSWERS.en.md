@@ -10,6 +10,34 @@
 
 5. Complete the square to obtain (x+2y)²+(a−4)y². For a>4 only the origin gives zero. At (−2,1) the value is a−4, so equality gives positive semidefiniteness and below 4 the positive value at (1,0) establishes indefiniteness.
 
+## Final B
+
+60 minutes, 20 points. Each question earns 2 for method and 2 for justified conclusions. Work over the reals.
+
+1. For the linear map f=x+2y−z, zero maps to zero and linear combinations of kernel elements map to zero. Thus U is its kernel and a subspace. Since z=x+2y, (1,0,1) and (0,1,2) span U. The first two coordinates determine the coefficients uniquely.
+
+2. Adding yields 3x=6, hence x=2 and y=1. The determinant is −3. Replacing the first or second column by the right side gives −6 or −3 respectively. Division by −3 confirms both values.
+
+3. The first vector is fixed and the second negated. Coordinate columns are (1,0) and (0,−1). Squaring gives identity, so power 101 returns this same diagonal matrix.
+
+4. Divide the first by √2. Subtract half the original first vector from the second to get (1,−1,2)/2 of length √6/2. Normalizing gives (1,−1,2)/√6. Its first two entries sum to zero, verifying orthogonality.
+
+5. Let Au=λu and Av=μv. Then λuᵀv=(Au)ᵀv=uᵀAᵀv. Symmetry turns this into uᵀAv=μuᵀv. Thus (λ−μ)uᵀv=0. The first factor is nonzero, forcing the inner product to vanish.
+
+## Final C
+
+60 minutes, 20 points. Each question earns 2 for method and 2 for justified conclusions. Work over the reals.
+
+1. Subtract twice row one from row two to obtain (0,0,a−6). At a=6 there is one pivot and two free variables. Otherwise there are two pivots and one free variable. Rank plus nullity is three in both cases.
+
+2. Write x=Ax+(x−Ax). The first term lies in the image and A(x−Ax)=0. If w=Av lies in the kernel then w=A²v=Aw=0. The difference of image terms in two decompositions belongs to this intersection, so both decompositions agree.
+
+3. The characteristic polynomial is (λ−2)². Eigenvectors satisfy ay=0. Nonzero a leaves only one independent direction. At zero the matrix is 2I and every basis is an eigenbasis.
+
+4. The x values sum to zero, giving normal equations 3b=9 and 2m=5. Predictions are (0.5,3,5.5), leaving (0.5,−1,0.5). Both the residual sum and the x-weighted residual sum vanish.
+
+5. On the circle q=2−2xy. Nonnegativity of both squares (x±y)² gives −1≤2xy≤1. The minimum 1 occurs along (1,1) and maximum 3 along (1,−1). Divide each by √2 and take both signs.
+
 ## Lesson review from course quizzes, ungraded
 
 ### 1 · `number-fields-q1`
