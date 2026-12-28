@@ -334,7 +334,7 @@ class StatisticsDraftTests(unittest.TestCase):
                     quiz_ids.add(qid)
         self.assertEqual(len(slugs),93)
         self.assertEqual({q["lesson"] for q in questions}, slugs)
-        self.assertEqual(len(quiz_ids),332)
+        self.assertEqual(len(quiz_ids),333)
         for q in questions:
             self.assertIn(q["lesson"],slugs)
             self.assertTrue(q["prompt"]["fa"] and q["prompt"]["en"])

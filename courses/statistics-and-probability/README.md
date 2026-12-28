@@ -1,6 +1,6 @@
 # Statistics and probability / آمار و احتمال
 
-The 93 bilingual lessons span seven core chapters, eight supplements and three software labs, with 332 quizzes, 279 review cards, 40 plots, 26 charts and 224 glossary entries. The descriptive lab pairs a synthetic worked example with a field exercise using 20 observations collected by the reader.
+The 93 bilingual lessons span seven core chapters, eight supplements and three software labs, with 333 quizzes, 279 review cards, 40 plots, 26 charts and 224 glossary entries. The descriptive lab pairs a synthetic worked example with a field exercise using 20 observations collected by the reader.
 
 See the [editorial review record](review/AUDIT-02.md) and [release checklist](RELEASE-CHECKLIST.md). Run `python scripts/lmdkit.py check courses/statistics-and-probability` to validate the source.
 
