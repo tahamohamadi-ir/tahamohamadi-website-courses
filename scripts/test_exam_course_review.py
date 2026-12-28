@@ -380,6 +380,9 @@ class CourseReview(unittest.TestCase):
                                 self.assertAlmostEqual(q["answer"], REFERENCES[key],
                                                        delta=1e-6, msg=key)
                         with self.subTest(course=course, quiz=key):
+                            for locale, block in (("fa", q), ("en", other)):
+                                self.assertTrue(str(block.get("explain") or "").strip(),
+                                                f"{key}: missing {locale} explanation")
                             self.assertEqual(other.get("type", kind), kind)
                             self.assertEqual(other.get("answer", q["answer"]), q["answer"])
                             for data in (q, {**q, **other}):
