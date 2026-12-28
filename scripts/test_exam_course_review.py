@@ -351,6 +351,23 @@ REFERENCES = {
 
 
 class CourseReview(unittest.TestCase):
+    def test_three_level_practice(self):
+        labels = (("ساده", "متوسط", "دشوار"), ("Basic", "Intermediate", "Challenge"))
+        for course, expected in ((LA, 73), (ST, 93)):
+            count = 0
+            for path in (COURSES / course / "chapters").glob("*.lmd"):
+                for lesson in path.read_text(encoding="utf-8").split("@@@ lesson\n")[1:]:
+                    count += 1
+                    parts = lesson.split("@@@ fa\n", 1)[1].split("@@@ en\n", 1)
+                    for body, levels in zip(parts, labels, strict=True):
+                        with self.subTest(lesson=lesson.splitlines()[0], levels=levels):
+                            lines = iter(body.splitlines())
+                            for level in levels:
+                                prefix = f"**{level}.**"
+                                line = next((s for s in lines if s.startswith(prefix)), "")
+                                self.assertTrue(line[len(prefix):].strip(), level)
+            self.assertEqual(count, expected)
+
     def test_linear_algebra_array_answers(self):
         def mv(matrix, vector):
             return [sum(x*y for x, y in zip(row, vector, strict=True)) for row in matrix]

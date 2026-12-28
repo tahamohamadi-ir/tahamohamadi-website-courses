@@ -123,6 +123,14 @@ stopifnot(identical(pairs_ok$id, c(1L,4L)), mean(change)==3.5)
 دو خطای تکراری در کار با R پایه: نخست آنکه خروجی پیش‌فرض `quantile(x)` را بدون ذکر شمارهٔ الگوریتم (`type`) با کتاب درسی یا نرم‌افزار دیگری مقایسه کنی و اختلاف کوچک چارک سوم ($15.25$ در برابر $15.5$) را اشتباهاً خطای کد بدانی؛ دوم آنکه برای داده‌های زوجی روی هر ستون جداگانه `na.omit()` بزنی و ترتیب جفت‌ها را به هم بریزی.
 :::
 
+## سه تمرین با پاسخ تشریحی
+
+**ساده.** در R برای `x <- c(0, 2, NA, 6)` طول بردار چهار است ولی `sum(!is.na(x))` عدد سه می‌دهد. صفر یک مقدار معتبر است.
+
+**متوسط.** دستور `mean(x, na.rm=TRUE)` مقدار $8/3$ می‌دهد. اگر ابتدا مقدار گمشده را صفر کنی، میانگین $8/4=2$ می‌شود. تفاوت از مخرج می‌آید.
+
+**دشوار.** برای `y <- c(3, NA, 5, 9)` دستور `complete.cases(x,y)` فقط ردیف‌های اول و چهارم را نگه می‌دارد. میانگین اختلاف $y-x$ برابر $(3+3)/2=3$ است. حذف جداگانهٔ مقادیر گمشده ردیف‌های متفاوت را به اشتباه جفت می‌کند.
+
 ## سنجش و تمرین
 
 ```quiz
@@ -283,6 +291,14 @@ Report the mean for the two complete pairs. If absence depends on individual imp
 :::pitfall[Comparing raw `quantile()` outputs or dropping `NA` per column]
 Two recurring mistakes derail base R descriptive checks: comparing default `quantile(x)` output against a textbook or another package without matching quartile definitions (mistaking $15.25$ vs $15.5$ for a coding bug), and running `na.omit()` separately on two paired columns, which silently breaks unit alignment.
 :::
+
+## Three exercises with worked answers
+
+**Basic.** In R, `x <- c(0, 2, NA, 6)` has length four but `sum(!is.na(x))` gives three. Zero is a valid observation.
+
+**Intermediate.** The command `mean(x, na.rm=TRUE)` gives $8/3$. Replacing the missing value by zero first gives $8/4=2$. The denominator explains the difference.
+
+**Challenge.** For `y <- c(3, NA, 5, 9)`, `complete.cases(x,y)` selects only rows one and four. The mean of $y-x$ is $(3+3)/2=3$. Separate missing-value deletion would pair unrelated rows.
 
 ## Check and practice
 
@@ -453,6 +469,14 @@ stopifnot(isTRUE(all.equal(test_stat(tab), test_stat(t(tab)))),
 اگر دو ستون زوجی را بدون `paired = TRUE` به `t.test()` بدهی، وابستگی درون‌واحدی نادیده گرفته می‌شود و خطای استاندارد و درجهٔ آزادی غلط به‌دست می‌آیند. همچنین پیش از تفسیر علامت آمارهٔ $t$ و بازهٔ اطمینان، همیشه جهت تفریق (`after - before` در برابر `before - after`) و وجود `NA` را ثبت کن.
 :::
 
+## سه تمرین با پاسخ تشریحی
+
+**ساده.** برای دو بردار هم‌تراز `a <- c(4,6,9)` و `b <- c(3,4,6)` در `t.test(a,b,paired=TRUE)` اختلاف‌ها $1,2,3$ هستند. میانگین گزارش‌شده باید ۲ باشد.
+
+**متوسط.** برای بررسی بیشتر بودن میانگین $a$ از $b$، در همین ترتیب گزینهٔ `alternative="greater"` را انتخاب کن. اگر بردارها را جابه‌جا کنی، برای همان فرض علمی باید `"less"` بگذاری. علامت آماره نیز برعکس می‌شود.
+
+**دشوار.** در جدولی مستقل با سطرهای $(1,4)$ و $(4,1)$ انتظار هر خانه ۲٫۵ است. برای کنترل `fisher.test(tab)` با حاشیه‌های ثابت، شمار حالت‌ها $\binom{10}{5}=252$ است. چهار مقدار ۰، ۱، ۴ و ۵ برای خانهٔ نخست احتمال‌هایی حداکثر برابر حالت مشاهده‌شده دارند. مقدار احتمال دوطرفه $(1+25+25+1)/252\approx0.2063$ است.
+
 ## سنجش و تمرین
 
 ```quiz
@@ -621,6 +645,14 @@ Transposing moves each observed count together with its expected count. The cell
 :::pitfall[Treating paired columns as independent groups or forgetting subtraction order]
 Calling `t.test()` on two repeated-measures columns without `paired = TRUE` ignores within-unit correlation and produces the wrong standard error and degrees of freedom. Always log missingness, alignment, and subtraction order (`after - before` vs `before - after`) before interpreting the sign of $t$ or its confidence interval.
 :::
+
+## Three exercises with worked answers
+
+**Basic.** For aligned vectors `a <- c(4,6,9)` and `b <- c(3,4,6)`, `t.test(a,b,paired=TRUE)` uses differences $1,2,3$. The reported mean should be two.
+
+**Intermediate.** To test whether mean $a$ exceeds mean $b$, specify `alternative="greater"` in this order. Reversing the vectors requires `"less"` for the same scientific question. The statistic changes sign too.
+
+**Challenge.** In an independent table with rows $(1,4)$ and $(4,1)$ every expectation is 2.5. To check `fisher.test(tab)` with fixed margins, the count is $\binom{10}{5}=252$. First-cell counts 0, 1, 4 and 5 have probabilities no larger than the observed table. The two-sided p-value is $(1+25+25+1)/252\approx0.2063$.
 
 ## Check and practice
 
@@ -855,6 +887,14 @@ stopifnot(isTRUE(all.equal(original[1:3], shifted[1:3])),
 مقدار `summary(fit)$r.squared` ($10/11 \approx 0.9091$) تنها میزان تبیین پراکندگی را روی همان سطرهای `train` می‌سنجد که ضرایب روی آن‌ها برازش شده‌اند. هرگز این عدد را به‌عنوان کیفیت پیش‌بینی روی داده‌های تازه گزارش نکن؛ معیار ارزیابی پیش‌بینی، خطای مدل تثبیت‌شده روی `held` در کنار مقایسه با مدل مبنا است.
 :::
 
+## سه تمرین با پاسخ تشریحی
+
+**ساده.** برای گروه الف با نمره‌های ۲ و ۴ و گروه ب با نمره‌های ۵ و ۷، میانگین‌ها ۳ و ۶ هستند. در `lm(y ~ group)` با کدگذاری مرجع و الف به‌عنوان مرجع، عرض از مبدأ ۳ و ضریب گروه ب $6-3=3$ است.
+
+**متوسط.** در `anova(fit)` برای همین مدل، مجموع مربعات درون گروه‌ها ۴ و درجهٔ آزادی آن ۲ است. مجموع مربعات بین گروه‌ها $2(1.5^2)+2(1.5^2)=9$ و درجهٔ آزادی آن یک است. پس $F=9/(4/2)=4.5$.
+
+**دشوار.** با تغییر مرجع به ب و برازش دوباره، عرض از مبدأ ۶ و ضریب الف منفی ۳ می‌شود. برای الف $6-3=3$ و برای ب $6+0=6$ به دست می‌آید. پس پیش‌بینی‌ها و مانده‌ها ثابت‌اند و تغییر علامت ضریب، آزمون کلی مدل را عوض نمی‌کند.
+
 ## سنجش و تمرین
 
 ```quiz
@@ -1050,6 +1090,14 @@ If changing the test outcomes also changes predictions in this deterministic wor
 :::pitfall[Reporting in-sample $R^2$ as held-out predictive accuracy]
 The $R^2$ printed by `summary(fit)` ($10/11 \approx 0.9091$) measures goodness of fit strictly on the training rows that generated the slope and intercept. Never report training $R^2$ as out-of-sample performance; score the frozen model on `held` and compare its MAE and RMSE against a clear baseline.
 :::
+
+## Three exercises with worked answers
+
+**Basic.** Group A scores two and four and group B scores five and seven. Their means are three and six. With treatment coding and A as reference, `lm(y ~ group)` gives intercept three and group B coefficient $6-3=3$.
+
+**Intermediate.** For this model in `anova(fit)` the within-group sum of squares is four on two degrees of freedom. Between-group sum of squares is $2(1.5^2)+2(1.5^2)=9$ on one degree of freedom. Thus $F=9/(4/2)=4.5$.
+
+**Challenge.** Refitting with B as reference gives intercept six and A coefficient negative three. Fitted means are $6-3=3$ for A and $6+0=6$ for B. Predictions and residuals stay fixed, so the coefficient sign reversal leaves the overall model test unchanged.
 
 ## Check and practice
 
