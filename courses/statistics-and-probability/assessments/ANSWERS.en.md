@@ -193,3 +193,103 @@ Conceptual: 2 conclusion, 2 reasoning; numeric: 1 method, 1 answer. Reasonable r
 8. **(4+0+4)/2.** · `multiple-imputation-and-sensitivity` · Result `4`
 
 9. **Vary justified assumptions about unobserved values (e.g. δ shifts), compare results and report range; mechanism is not proved.** · `missing-data-mechanisms`
+
+## core-review — 36 minutes — 36 points
+
+1. **Selection adapts to test errors and biases performance upward. Tune on validation data.** · `statistics-ds-ml`
+
+2. **Ordinal. Order is known but spacing is unspecified.** · `variables-and-measurement`
+
+3. **Average entries 10 and 11 because both are central.** · `twenty-observations-lab`
+
+4. **Binomial with parameters 10 and p, as the sum of ten independent Bernoulli variables.** · `distribution-selection`
+
+5. **No. Variance plus squared bias can decrease if a small bias buys a large variance reduction.** · `estimators`
+
+6. **The cutoff rises and rejection probability under a fixed alternative cannot increase.** · `type-errors-and-power`
+
+7. **It omits effect magnitude and precision. Include an estimate and confidence interval.** · `assumptions-and-reporting`
+
+8. **No. For X uniform on an interval centered at zero and Y=X², symmetry gives zero third moment and covariance.** · `scatter-and-correlation`
+
+9. **Case difficulty is held fixed and errors can be compared in pairs.** · `statistics-capstone`
+
+## chapter-11 — 16 minutes — 16 points
+
+1. **The likelihood p^s(1−p)^(n−s) depends on data only through the sum s. Apply factorization.** · `moments-and-sufficiency`
+
+2. **Scores add and are independent with mean zero, so their summed variance is n times the individual variance.** · `fisher-information-and-efficiency`
+
+3. **Rank by decreasing alternative-to-null likelihood ratio and reject up to the size limit. Boundary randomization may be needed.** · `neyman-pearson-and-likelihood-ratio`
+
+4. **The linear term vanishes, giving zero first-order variance. Examine the quadratic term.** · `delta-method-and-wald`
+
+## chapter-12 — 24 minutes — 24 points
+
+1. **Have each operator measure every part repeatedly in randomized order to separate within- and between-operator variation.** · `measurement-system-analysis`
+
+2. **Mean limits rely on estimated dispersion, so unstable spread undermines them.** · `variables-control-charts`
+
+3. **Use a p chart with size-specific limits since the fraction variance depends on n.** · `attribute-control-charts`
+
+4. **Off-centering makes the nearer specification distance smaller than half the width.** · `process-capability`
+
+5. **Multiply by A. Since A²=I, A aliases BC.** · `fractional-factorial-design`
+
+6. **We know only that lifetime exceeds t, giving survival factor S(t).** · `reliability-weibull-and-censoring`
+
+## chapter-13 — 16 minutes — 16 points
+
+1. **Isolating variance in the pivot denominator takes reciprocals, reversing positive bounds.** · `variance-intervals-and-tests`
+
+2. **No. Both one-sided tests must reject differences at or beyond the prespecified margins.** · `equivalence-with-tost`
+
+3. **It covers at least a specified population fraction with stated confidence.** · `statistical-tolerance-limits`
+
+4. **Treat the index as descriptive. Investigate special causes and reassess after stabilization.** · `engineering-statistics-capstone`
+
+## chapter-14 — 16 minutes — 16 points
+
+1. **Use paired t on differences assuming independent participants, since each person is their own control.** · `cognitive-study-test-selection`
+
+2. **Spearman, because it computes Pearson correlation on ranks.** · `rank-and-binary-associations`
+
+3. **Remove linear control effects from X alone and correlate the residual with original Y.** · `partial-and-semipartial-correlation`
+
+4. **With main effects retained, expected counts factor into row and column terms, implying independence.** · `categorical-designs-and-loglinear`
+
+## chapter-15 — 20 minutes — 20 points
+
+1. **Subtract group two’s change from group one’s change. This tests the time by group interaction.** · `mixed-factorial-anova-contrasts`
+
+2. **The difference depends on the covariate. Model interaction and compare within common support.** · `ancova-adjusted-comparisons`
+
+3. **Evidence argues against equal mean vectors. Identifying outcomes requires multiplicity-controlled follow-ups.** · `manova-and-mancova`
+
+4. **Components summarize total variance while factor models separate common and unique variance.** · `exploratory-factor-analysis-and-pca`
+
+5. **No. Many correlated items can increase alpha. Examine factor structure.** · `psychometric-reliability`
+
+## chapter-16 — 12 minutes — 12 points
+
+1. **Define it under Missing and check valid N to exclude 99 from the mean.** · `spss-data-and-descriptives`
+
+2. **Read Equal variances not assumed because it avoids a pooled variance estimate.** · `reading-spss-t-output`
+
+3. **Sparse expected cells can undermine chi-square approximation. Consider an exact method if needed.** · `spss-crosstabs-anova-and-regression`
+
+## chapter-17 — 12 minutes — 12 points
+
+1. **Duplicate keys can multiply rows. For a one-to-one merge use validate='one_to_one'.** · `python-statistical-data-checks`
+
+2. **Pass equal_var=False to ttest_ind to estimate variances separately.** · `python-t-tests-and-categorical-inference`
+
+3. **It treats groups as categories and avoids imposing a linear trend on arbitrary codes.** · `python-anova-and-regression-lab`
+
+## chapter-18 — 12 minutes — 12 points
+
+1. **na.rm=TRUE changes the denominator. Record exclusions with sum(is.na(x)).** · `r-statistical-data-checks`
+
+2. **Align pairs by ID and then run t.test(x,y,paired=TRUE) on matched values to test differences.** · `r-t-tests-and-categorical-inference`
+
+3. **Use interval="prediction" because it includes individual noise as well as mean uncertainty.** · `r-anova-and-regression-lab`

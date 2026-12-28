@@ -85,3 +85,40 @@
 | 10 | linear-mixed-effects | statsmodels Linear Mixed Effects Models; JCI 2023 171058 |
 | 10 | missing-data-mechanisms | Columbia Mailman Missing Data and Multiple Imputation; PMC8499698 |
 | 10 | multiple-imputation-and-sensitivity | PMC8499698; Columbia Mailman Missing Data and Multiple Imputation |
+
+## Chapters 11–18 · metadata pointers pending independent verification
+
+| Chapter | Lesson | Reference |
+|---|---|---|
+| 11 | moments-and-sufficiency | STAT 415 Lesson 3 |
+| 11 | fisher-information-and-efficiency | STAT 415 Lessons 7–8; Stanford STATS 200, Fisher information |
+| 11 | neyman-pearson-and-likelihood-ratio | Penn State STAT 415 §26.1; likelihood-ratio tests |
+| 11 | delta-method-and-wald | STAT 415 Lesson 8 |
+| 12 | measurement-system-analysis | NIST e-Handbook §2.4 |
+| 12 | variables-control-charts | NIST e-Handbook §§6.3.2.1–6.3.2.2 |
+| 12 | attribute-control-charts | NIST e-Handbook §6.3.3 |
+| 12 | process-capability | NIST e-Handbook §6.1.6 |
+| 12 | fractional-factorial-design | NIST e-Handbook §5.3.3.4 |
+| 12 | reliability-weibull-and-censoring | NIST e-Handbook §§8.1.3, 8.1.6.2, 8.4.1.2 |
+| 13 | variance-intervals-and-tests | NIST e-Handbook §1.3.5.8 |
+| 13 | equivalence-with-tost | Lakens et al. 2018, doi:10.1177/2515245918770963 |
+| 13 | statistical-tolerance-limits | NIST e-Handbook §§7.2.6.1, 7.2.6.4 |
+| 13 | engineering-statistics-capstone | NIST e-Handbook Chapters 2, 6, 7 |
+| 14 | cognitive-study-test-selection | Mayers Ch. 5 |
+| 14 | rank-and-binary-associations | Mayers Ch. 6; Penn State STAT 504 |
+| 14 | partial-and-semipartial-correlation | Mayers Ch. 6; regression residualization |
+| 14 | categorical-designs-and-loglinear | Mayers Ch. 19; Penn State STAT 504 log-linear models |
+| 15 | mixed-factorial-anova-contrasts | Mayers Chs. 11–13 |
+| 15 | ancova-adjusted-comparisons | Mayers Ch. 15; Penn State STAT 502 |
+| 15 | manova-and-mancova | Mayers Chs. 14–15; Penn State STAT 505 |
+| 15 | exploratory-factor-analysis-and-pca | Mayers Ch. 20 as coverage reference; Penn State STAT 505 PCA and factor analysis |
+| 15 | psychometric-reliability | Mayers Ch. 21; Sijtsma and Pfadt on coefficient alpha |
+| 16 | spss-data-and-descriptives | IBM SPSS FREQUENCIES and EXAMINE |
+| 16 | reading-spss-t-output | IBM SPSS Statistics T-TEST overview and PAIRS; Mayers Chs. 7–8 |
+| 16 | spss-crosstabs-anova-and-regression | IBM SPSS CROSSTABS, ONEWAY and REGRESSION |
+| 17 | python-statistical-data-checks | NumPy mean, median and var documentation |
+| 17 | python-t-tests-and-categorical-inference | SciPy ttest_ind, ttest_rel and chi2_contingency |
+| 17 | python-anova-and-regression-lab | SciPy f_oneway; statsmodels OLS |
+| 18 | r-statistical-data-checks | Base R descriptive functions; stats::var |
+| 18 | r-t-tests-and-categorical-inference | R stats t.test and chisq.test |
+| 18 | r-anova-and-regression-lab | R stats aov, lm and predict.lm |

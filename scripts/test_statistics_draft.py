@@ -313,10 +313,10 @@ class StatisticsDraftTests(unittest.TestCase):
         import json
         from statistics import NormalDist
         data=json.loads((DRAFT/"assessments/question-bank.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(data["exams"]),13)
+        self.assertEqual(len(data["exams"]),22)
         questions=[q for e in data["exams"] for q in e["questions"]]
-        self.assertEqual(len(questions),77)
-        self.assertEqual(len({q["id"] for q in questions}),77)
+        self.assertEqual(len(questions),118)
+        self.assertEqual(len({q["id"] for q in questions}),118)
         manifest=json.loads((DRAFT/"course.json").read_text(encoding="utf-8"))
         import re
         slugs=set()
@@ -333,6 +333,7 @@ class StatisticsDraftTests(unittest.TestCase):
                     self.assertNotIn(qid,quiz_ids)
                     quiz_ids.add(qid)
         self.assertEqual(len(slugs),93)
+        self.assertEqual({q["lesson"] for q in questions}, slugs)
         self.assertEqual(len(quiz_ids),332)
         for q in questions:
             self.assertIn(q["lesson"],slugs)

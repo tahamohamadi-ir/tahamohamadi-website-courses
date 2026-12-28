@@ -233,3 +233,51 @@ Known parameters, simple Gaussian model.
 $$T=\bar U+(1+1/m)B,\quad SE=\sqrt T$$
 
 Scalar Rubin rules; proper imputation and compatible model.
+
+## 11
+
+$$I_n(\theta)=nI_1(\theta)$$
+
+Fisher information for regular iid samples
+
+## 12
+
+$$C_p=(USL-LSL)/(6\sigma)$$
+
+Stable process capability using within-process SD, ignoring centering
+
+## 13
+
+$$(n-1)S^2/\sigma^2 \sim \chi^2_{n-1}$$
+
+Normal iid sample with divisor n−1 for sample variance
+
+## 14
+
+$$r_s=\mathrm{cor}(R_X,R_Y)$$
+
+Spearman with average tied ranks and nonconstant rankings
+
+## 15
+
+$$D=(\mu_{A,2}-\mu_{A,1})-(\mu_{B,2}-\mu_{B,1})$$
+
+Two-group two-time interaction on the additive scale
+
+## 16
+
+$$t=(\bar d-\delta_0)/(s_d/\sqrt n)$$
+
+SPSS paired test with n complete pairs and iid normal differences of positive variance
+
+## 17
+
+$$t=(\bar x-\bar y)/\sqrt{s_x^2/n_x+s_y^2/n_y}$$
+
+Python Welch statistic for independent samples under equal null means and positive standard error
+
+## 18
+
+$$\hat y_0=\hat\beta_0+\hat\beta_1 x_0$$
+
+R simple regression point prediction with intercept within observed support

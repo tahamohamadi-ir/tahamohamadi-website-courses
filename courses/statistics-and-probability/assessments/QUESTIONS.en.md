@@ -1,6 +1,6 @@
 # Statistics review and cumulative assessments
 
-Separate answer key. Core assessments cover chapters 1–7; supplement assessments cover 8–10.
+Separate answer key. Core assessments cover chapters 1–7; supplement assessments cover 8–18.
 
 ## chapter-1 — 25 minutes — 10 points
 
@@ -181,3 +181,103 @@ Separate answer key. Core assessments cover chapters 1–7; supplement assessmen
 8. Q=[1,3,5]; B? (2)
 
 9. For missingness driven by unobserved signal intensity, describe a sensitivity analysis. (4)
+
+## core-review — 36 minutes — 36 points
+
+1. Why avoid tuning on test data? (4)
+
+2. What scale is low, medium, high satisfaction? (4)
+
+3. How do you find the median of 20 sorted numbers? (4)
+
+4. Which law counts successes in ten independent trials with common p? (4)
+
+5. Does unbiasedness guarantee minimum MSE? (4)
+
+6. How does lowering alpha affect power in a fixed-size sample right-tail test? (4)
+
+7. Why is reporting only p inadequate? (4)
+
+8. Does zero correlation rule out a U-shaped relation? (4)
+
+9. Why compare model and baseline errors on the same test set? (4)
+
+## chapter-11 — 16 minutes — 16 points
+
+1. Why is the sum sufficient in an iid Bernoulli sample? (4)
+
+2. Why does Fisher information scale by n in a regular iid sample? (4)
+
+3. Where does Neyman–Pearson reject for two simple hypotheses? (4)
+
+4. Why may first-order delta fail at a zero derivative? (4)
+
+## chapter-12 — 24 minutes — 24 points
+
+1. How can operator and part effects be separated? (4)
+
+2. Why inspect the range chart before interpreting the mean chart? (4)
+
+3. Which chart tracks a defective fraction with varying subgroup sizes? (4)
+
+4. Why might Cpk fall below Cp? (4)
+
+5. If I=ABC, what aliases A in a two-level fraction? (4)
+
+6. What lifetime likelihood contribution follows independent right censoring at t? (4)
+
+## chapter-13 — 16 minutes — 16 points
+
+1. Why reverse chi-square quantiles in a normal variance interval? (4)
+
+2. Does failure to reject equality establish equivalence? (4)
+
+3. What does a tolerance interval cover? (4)
+
+4. How should high capability under instability be reported? (4)
+
+## chapter-14 — 16 minutes — 16 points
+
+1. Which test compares pre/post reaction times in the same people with near-normal differences? (4)
+
+2. Which coefficient suits two monotonically related rankings? (4)
+
+3. For semipartial correlation measuring added X contribution, what is residualized? (4)
+
+4. What does dropping interaction imply in a two-variable loglinear model? (4)
+
+## chapter-15 — 20 minutes — 20 points
+
+1. Which contrast compares pre-to-post change across two groups? (4)
+
+2. Why is one adjusted difference inadequate with unequal slopes? (4)
+
+3. What does omnibus MANOVA rejection indicate? (4)
+
+4. Why is a principal component not necessarily a latent factor? (4)
+
+5. Does high alpha prove unidimensionality? (4)
+
+## chapter-16 — 12 minutes — 12 points
+
+1. If 99 codes missingness in SPSS, what precedes computing the mean? (4)
+
+2. Which SPSS independent t row reports Welch results? (4)
+
+3. Why display expected counts in SPSS crosstabs? (4)
+
+## chapter-17 — 12 minutes — 12 points
+
+1. Why check keys before merging two Python tables? (4)
+
+2. How do you request independent Welch testing in SciPy? (4)
+
+3. Why use C(group) for numeric group codes in a statsmodels formula? (4)
+
+## chapter-18 — 12 minutes — 12 points
+
+1. Why count missing values when removing them from an R mean? (4)
+
+2. How do you compare matched scores by t test in R? (4)
+
+3. Which predict.lm interval suits a single new observation? (4)
