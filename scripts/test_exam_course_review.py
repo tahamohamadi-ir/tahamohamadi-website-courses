@@ -351,6 +351,57 @@ REFERENCES = {
 
 
 class CourseReview(unittest.TestCase):
+    def test_linear_algebra_array_answers(self):
+        def mv(matrix, vector):
+            return [sum(x*y for x, y in zip(row, vector, strict=True)) for row in matrix]
+
+        def mm(a, b):
+            columns = [mv(a, col) for col in zip(*b, strict=True)]
+            return [list(row) for row in zip(*columns, strict=True)]
+
+        systems = {
+            "ch1-l01-q2": ([[2, 1], [1, -1]], [5, 1]),
+            "ch1-l02-q2": ([[1, 1, 1], [0, 1, -1], [0, 0, 2]], [6, -1, 6]),
+            "ch1-l02-q3": ([[1, 1, 1], [2, 1, -1], [1, -1, 2]], [2, 2, 5]),
+            "ch1-l03-q4": ([[1, 2], [3, -1]], [5, 1]),
+            "ch2-l03-q3": ([[3, 2], [4, 3]], [7, 10]),
+            "ch4-l03-q1": ([[2, -1], [1, 2]], [0, 5]),
+        }
+        inverses = {"ch2-l03-q1": [[3, 2], [4, 3]], "ch2-l04-q2": [[1, 0], [5, 1]]}
+        identity = [[1, 0], [0, 1]]
+        # Central differences with unit step are exact for this quadratic.
+        def loss(x, y):
+            return (2*x + y)**2 + y**2
+
+        expected = {
+            "ch2-l01-q1": mm([[2, 1], [0, 3]], [[1, -1], [2, 0]]),
+            "ch2-l01-q3": mv([[1, 2], [3, -1]], [2, 1]),
+            "ch2-l02-q2": [list(r) for r in zip([1, 0, -2], [3, 4, 5])],
+            "ch2-l04-q1": identity[::-1],
+            "ch2-l04-q3": mm([[1, 0], [-6/2, 1]], [[2, 1], [6, 5]]),
+            "ch4-l01-q1": [u + 2*v for u, v in zip([2, 0, -1], [1, 3, 2])],
+            "ch4-l01-q4": [(b-a)/3 for a, b in zip([1, -1, 2], [7, 2, -4])],
+            "ai-la-2-q2": [(loss(1, 1)-loss(-1, 1))/2, (loss(0, 2)-loss(0, 0))/2],
+        }
+        seen = set()
+        for path in (COURSES / LA / "chapters").glob("*.lmd"):
+            for lesson in path.read_text(encoding="utf-8").split("@@@ lesson\n")[1:]:
+                for q in quizzes(lesson.split("@@@ en\n", 1)[0]):
+                    if q["type"] not in ("matrix", "vector"):
+                        continue
+                    key, answer = q["id"], q["answer"]
+                    seen.add(key)
+                    with self.subTest(quiz=key):
+                        if key in systems:
+                            matrix, target = systems[key]
+                            self.assertEqual(mv(matrix, answer), target)
+                        elif key in inverses:
+                            self.assertEqual(mm(inverses[key], answer), identity)
+                            self.assertEqual(mm(answer, inverses[key]), identity)
+                        else:
+                            self.assertEqual(answer, expected[key])
+        self.assertEqual(seen, systems.keys() | inverses.keys() | expected.keys())
+
     def test_bilingual_quizzes_and_prerequisites(self):
         covered = set()
         for course, counts in [(LA, (73, 219)), (ST, (93, 152))]:
