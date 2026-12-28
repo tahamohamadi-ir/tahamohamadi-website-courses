@@ -5,8 +5,8 @@ The authoring draft contains 93 lessons across 18 chapters in Persian and Englis
 | Gate | State |
 |---|---|
 | Editorial review | Targeted corrections recorded in [Audit 02](review/AUDIT-02.md). [Source inventory](review/SOURCE-MAP.md) covers every lesson. |
-| Structure and bilingual parity | Local course and curriculum checks pass. Django validation of the full 18-chapter bundle remains pending. |
-| Examples and assessments | Numerical checks and 22 statistics and exam tests pass. Both worked-key sheets agree with the 118-item canonical bank. Python and R software labs have a dedicated CI workflow. Licensed SPSS execution remains pending. |
+| Structure and bilingual parity | Local course and curriculum checks pass. Backend check_bundle validated all 18 chapters and 93 lessons without errors or warnings. |
+| Examples and assessments | Numerical checks and 25 statistics and exam tests pass. Both worked-key sheets agree with the 118-item canonical bank. Python and R software labs have a dedicated CI workflow. Licensed SPSS execution remains pending. |
 | Local CMS rehearsal | Earlier 10-chapter snapshot only. No-write preview and actual draft import pass against an isolated in-memory database. 61 lessons and 10 chapters per locale. Repeat preview reports no changes. |
 | Independent subject review | Pending. The completed review was editorial. |
 | Course registration and production preview | Pending. Register the course record in the CMS before merging the promotion branch. The pull request sync workflow needs the registered record to preview the bundle. |
