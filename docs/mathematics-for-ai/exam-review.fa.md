@@ -46,59 +46,59 @@
 | 06 | paired-independent-tests | 4 | 3 | باز | آمارهٔ ولچ ۱٫۹۶۴ و درجهٔ آزادی ۹٫۳۶۲ بازحساب شد. |
 | 06 | effect-size-and-multiplicity | 4 | 3 | باز | تمایز اهمیت عملی و آماری و مثال هولم بررسی شد. |
 | 06 | assumptions-and-reporting | 4 | 3 | باز | شرط جایگشت معتبر و واحد مستقل در داده‌های تکراری بررسی شد. |
-| 07 | scatter-and-correlation | 4 | 3 | باز | — |
-| 07 | simple-linear-regression | 4 | 3 | باز | — |
-| 07 | least-squares-and-residuals | 4 | 3 | باز | — |
-| 07 | regression-diagnostics | 4 | 3 | باز | — |
-| 07 | prediction-vs-inference | 4 | 3 | باز | — |
-| 07 | statistics-capstone | 4 | 3 | باز | — |
-| 08 | chi-square-goodness-of-fit | 4 | 3 | باز | — |
-| 08 | chi-square-independence | 4 | 3 | باز | — |
-| 08 | one-way-anova | 4 | 3 | باز | — |
-| 08 | rank-based-tests | 4 | 3 | باز | — |
-| 08 | multiple-linear-regression | 4 | 3 | باز | — |
-| 08 | experimental-design-and-planning | 4 | 3 | باز | — |
-| 09 | geometric-and-hypergeometric | 4 | 3 | باز | — |
-| 09 | exponential-gamma-chi-square | 4 | 3 | باز | — |
-| 09 | beta-and-bayesian-inference | 4 | 3 | باز | — |
-| 09 | binary-logistic-regression | 4 | 3 | باز | — |
-| 09 | factorial-anova-and-interactions | 4 | 3 | باز | — |
-| 10 | repeated-measures-and-dependence | 4 | 3 | باز | — |
-| 10 | linear-mixed-effects | 4 | 3 | باز | — |
-| 10 | missing-data-mechanisms | 4 | 3 | باز | — |
-| 10 | multiple-imputation-and-sensitivity | 4 | 3 | باز | — |
-| 11 | moments-and-sufficiency | 3 | 3 | باز | — |
-| 11 | fisher-information-and-efficiency | 3 | 3 | باز | — |
-| 11 | neyman-pearson-and-likelihood-ratio | 3 | 3 | باز | — |
-| 11 | delta-method-and-wald | 3 | 3 | باز | — |
-| 12 | measurement-system-analysis | 3 | 3 | باز | — |
-| 12 | variables-control-charts | 3 | 3 | باز | — |
-| 12 | attribute-control-charts | 3 | 3 | باز | — |
-| 12 | process-capability | 3 | 3 | باز | — |
-| 12 | fractional-factorial-design | 3 | 3 | باز | — |
+| 07 | scatter-and-correlation | 4 | 3 | باز | پرسش‌های همبستگی صفر و ثابت بودن متغیر بررسی شد. |
+| 07 | simple-linear-regression | 4 | 3 | باز | تفسیر عرض از مبدأ و عبور خط از نقطهٔ میانگین‌ها بررسی شد. |
+| 07 | least-squares-and-residuals | 4 | 3 | باز | صفر بودن مجموع باقیمانده‌ها با صفر بودن مجموع مربعات تفکیک شد. |
+| 07 | regression-diagnostics | 4 | 3 | باز | تفاوت اهرم بالا و اثرگذاری در پرسش بررسی شد. |
+| 07 | prediction-vs-inference | 4 | 3 | باز | شرط یکسان بودن سطح و مثبت بودن خطای استاندارد باقیمانده اضافه شد. |
+| 07 | statistics-capstone | 4 | 3 | باز | محدودیت تعمیم از سه مشاهدهٔ ساختگی بررسی شد. |
+| 08 | chi-square-goodness-of-fit | 4 | 3 | باز | احتمال دنباله برای آمارهٔ ۰٫۴ با دو درجه آزادی بررسی شد. |
+| 08 | chi-square-independence | 4 | 3 | باز | پرسش استقلال و استنتاج علّی بررسی شد. |
+| 08 | one-way-anova | 4 | 3 | باز | آزمون کلی در برابر مقایسه‌های زوجی و آمارهٔ ۱۲ بررسی شد. |
+| 08 | rank-based-tests | 4 | 3 | باز | محدودیت تفسیر من–ویتنی به عنوان آزمون میانه‌ها بررسی شد. |
+| 08 | multiple-linear-regression | 4 | 3 | باز | اثبات کاهش نیافتن ضریب تعیین و یکتایی برازش در حالت هم‌خطی اضافه شد. |
+| 08 | experimental-design-and-planning | 4 | 3 | باز | تمایز تکرار فنی و واحد آزمایش بررسی شد. |
+| 09 | geometric-and-hypergeometric | 4 | 3 | باز | فرض استقلال در نمونه‌گیری بدون جایگذاری بررسی شد. |
+| 09 | exponential-gamma-chi-square | 4 | 3 | باز | تفکیک نرخ و مقیاس در پرسش بررسی شد. |
+| 09 | beta-and-bayesian-inference | 4 | 3 | باز | تمایز اعتبار پسین و پوشش فراوانی‌گرا بررسی شد. |
+| 09 | binary-logistic-regression | 4 | 3 | باز | مدل ساده در صورت سؤال نسبت شانس تصریح شد. |
+| 09 | factorial-anova-and-interactions | 4 | 3 | باز | ضرورت بررسی تعامل به جای دو آزمون جدا بررسی شد. |
+| 10 | repeated-measures-and-dependence | 4 | 3 | باز | تعریف کرویت و تعداد واحدهای مستقل بررسی شد. |
+| 10 | linear-mixed-effects | 4 | 3 | باز | نقش شیب تصادفی در کوواریانس بررسی شد. |
+| 10 | missing-data-mechanisms | 4 | 3 | باز | محدودیت شناسایی سازوکار فقدان از دادهٔ مشاهده‌شده بررسی شد. |
+| 10 | multiple-imputation-and-sensitivity | 4 | 3 | باز | امکان صفر بودن واریانس بین جایگذاری‌ها بررسی شد. |
+| 11 | moments-and-sufficiency | 3 | 3 | باز | اثر جایگشت بر درست‌نمایی برنولی با پارامتر مشترک بررسی شد. |
+| 11 | fisher-information-and-efficiency | 3 | 3 | باز | شرط اطلاعات مثبت و متناهی به سؤال اضافه شد. |
+| 11 | neyman-pearson-and-likelihood-ratio | 3 | 3 | باز | مثبت و متناهی بودن مخرج نسبت و سوپریمم دو فضا تصریح شد. |
+| 11 | delta-method-and-wald | 3 | 3 | باز | در نقطهٔ صفر مشتق توان دوم صفر است و تقریب مرتبهٔ اول تباهیده می‌شود. |
+| 12 | measurement-system-analysis | 3 | 3 | باز | پرسش جمع انحراف معیارها در برابر جمع مؤلفه‌های واریانس بررسی شد. |
+| 12 | variables-control-charts | 3 | 3 | باز | تمایز حدود مشخصات و حدود کنترل بررسی شد. |
+| 12 | attribute-control-charts | 3 | 3 | باز | اثر چهار برابر شدن حجم زیرگروه بر نصف شدن فاصلهٔ حد برش‌نخورده بررسی شد. |
+| 12 | process-capability | 3 | 3 | باز | استقلال شاخص قابلیت بالقوه از مکان میانگین بررسی شد. |
+| 12 | fractional-factorial-design | 3 | 3 | باز | بررسی شد که تکرار اجراها به تنهایی اختلاط اثرها را رفع نمی‌کند. |
 | 12 | reliability-weibull-and-censoring | 3 | 3 | باز | بیشینهٔ یکتا برای تعداد خرابی مثبت و حالت بدون خرابی تفکیک شد. |
-| 13 | variance-intervals-and-tests | 3 | 3 | باز | — |
-| 13 | equivalence-with-tost | 3 | 3 | باز | — |
-| 13 | statistical-tolerance-limits | 3 | 3 | باز | — |
-| 13 | engineering-statistics-capstone | 3 | 3 | باز | — |
-| 14 | cognitive-study-test-selection | 3 | 3 | باز | — |
-| 14 | rank-and-binary-associations | 3 | 3 | باز | — |
-| 14 | partial-and-semipartial-correlation | 3 | 3 | باز | — |
-| 14 | categorical-designs-and-loglinear | 3 | 3 | باز | — |
-| 15 | mixed-factorial-anova-contrasts | 3 | 3 | باز | — |
-| 15 | ancova-adjusted-comparisons | 3 | 3 | باز | — |
-| 15 | manova-and-mancova | 3 | 3 | باز | — |
-| 15 | exploratory-factor-analysis-and-pca | 3 | 3 | باز | — |
-| 15 | psychometric-reliability | 3 | 3 | باز | — |
-| 16 | spss-data-and-descriptives | 2 | 3 | باز | — |
-| 16 | reading-spss-t-output | 3 | 3 | باز | — |
-| 16 | spss-crosstabs-anova-and-regression | 3 | 3 | باز | — |
-| 17 | python-statistical-data-checks | 2 | 3 | باز | — |
-| 17 | python-t-tests-and-categorical-inference | 2 | 3 | باز | — |
-| 17 | python-anova-and-regression-lab | 2 | 3 | باز | — |
-| 18 | r-statistical-data-checks | 2 | 3 | باز | — |
-| 18 | r-t-tests-and-categorical-inference | 2 | 3 | باز | — |
-| 18 | r-anova-and-regression-lab | 2 | 3 | باز | — |
+| 13 | variance-intervals-and-tests | 3 | 3 | باز | ترتیب چندک‌ها هنگام تقسیم صورت مثبت بررسی شد. |
+| 13 | equivalence-with-tost | 3 | 3 | باز | تفاوت عدم رد و اثبات هم‌ارزی بررسی شد. |
+| 13 | statistical-tolerance-limits | 3 | 3 | باز | تفاوت سهم جامعه و اطمینان در فرمول یک‌طرفه بررسی شد. |
+| 13 | engineering-statistics-capstone | 3 | 3 | باز | تمایز هم‌ارزی میانگین و پایداری فرایند بررسی شد. |
+| 14 | cognitive-study-test-selection | 3 | 3 | باز | تفاوت زوجی بودن طرح و همبستگی ناصفر تصریح شد. |
+| 14 | rank-and-binary-associations | 3 | 3 | باز | تغییر علامت ضریب با وارونگی کد متغیر بررسی شد. |
+| 14 | partial-and-semipartial-correlation | 3 | 3 | باز | محدودیت استنتاج علّی از تعدیل آماری بررسی شد. |
+| 14 | categorical-designs-and-loglinear | 3 | 3 | باز | امکان وجود همهٔ ارتباط‌های دوتایی بدون تعامل سه‌طرفه بررسی شد. |
+| 15 | mixed-factorial-anova-contrasts | 3 | 3 | باز | تفاوت آزمون تعامل و معناداری یک اثر ساده بررسی شد. |
+| 15 | ancova-adjusted-comparisons | 3 | 3 | باز | ثبات کنتراست در مدل شیب مشترک بررسی شد. |
+| 15 | manova-and-mancova | 3 | 3 | باز | محدودیت تفسیر معناداری آزمون کلی بررسی شد. |
+| 15 | exploratory-factor-analysis-and-pca | 3 | 3 | باز | مجاز بودن همبستگی عوامل در چرخش مایل بررسی شد. |
+| 15 | psychometric-reliability | 3 | 3 | باز | ناتوانی آلفا در اثبات تک‌بعدی بودن بررسی شد. |
+| 16 | spss-data-and-descriptives | 2 | 3 | باز | گزینهٔ ساختار دادهٔ زوجی تطبیق داده شد. |
+| 16 | reading-spss-t-output | 3 | 3 | باز | تفسیر آزمون لوین و اختلاف‌های درون‌فردی بررسی شد. |
+| 16 | spss-crosstabs-anova-and-regression | 3 | 3 | باز | گزینهٔ کای‌دوی پیرسون و ماندگاری وزن‌دهی بررسی شد. |
+| 17 | python-statistical-data-checks | 2 | 3 | باز | گزینهٔ مخرج واریانس نمونه و مقدار ۱۹ بررسی شد. |
+| 17 | python-t-tests-and-categorical-inference | 2 | 3 | باز | گزینهٔ ولچ در دو زبان تطبیق داده شد. |
+| 17 | python-anova-and-regression-lab | 2 | 3 | باز | گزینهٔ افزودن ستون ثابت تطبیق داده شد. |
+| 18 | r-statistical-data-checks | 2 | 3 | باز | گزینهٔ انتخاب مشترک سطرهای کامل تطبیق داده شد. |
+| 18 | r-t-tests-and-categorical-inference | 2 | 3 | باز | گزینهٔ تحلیل زوجی تطبیق داده شد. |
+| 18 | r-anova-and-regression-lab | 2 | 3 | باز | گزینهٔ تبدیل کد گروه به عامل تطبیق داده شد. |
 
 ## elementary-linear-algebra
 
