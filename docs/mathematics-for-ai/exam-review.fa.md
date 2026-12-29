@@ -104,9 +104,9 @@
 
 | فصل | شناسهٔ درس | پرسش | کارت | بررسی کامل | یادداشت |
 |---|---|---:|---:|---|---|
-| 00 | number-fields | 5 | 3 | باز | — |
-| 00 | bounds-sup-inf | 5 | 3 | باز | — |
-| 00 | functions-and-completeness | 5 | 3 | باز | — |
+| 00 | number-fields | 5 | 3 | باز | نبود وارون ضربی برای ۲ در اعداد صحیح بررسی شد. |
+| 00 | bounds-sup-inf | 5 | 3 | باز | تمایز بیشینه و سوپریمم بررسی شد. |
+| 00 | functions-and-completeness | 5 | 3 | باز | خطی بودن ارزیابی تابع در صفر بررسی شد. |
 | 01 | linear-systems | 5 | 3 | باز | گزینه‌های خطی بودن و سه حالت سازگاری و پاسخ (۲،۱) بررسی شد. |
 | 01 | elimination | 4 | 3 | باز | برگشت‌پذیری عملیات و جواب‌های (۱،۲،۳) و (۲،−۱،۱) بررسی شد. |
 | 01 | gauss-jordan | 5 | 3 | باز | شرط محور یک در هر دو زبان تصریح شد. حالت ناسازگار و متغیر آزاد بررسی شد. |
@@ -131,49 +131,49 @@
 | 04 | linear-maps-and-rank | 6 | 3 | باز | شرط ثابت بودن ماتریس و کران‌های انتگرال و مثال نقض حفظ صفر روشن شد. |
 | 04 | wronskian-and-function-bases | 5 | 3 | باز | استدلال کافی بودن ناصفر بودن ورونسکیان در یک نقطه بررسی شد. |
 | 04 | subspace-sums-and-intersections | 5 | 3 | باز | اثبات فرمول بعد با گسترش پایهٔ اشتراک و یکتایی تجزیه بررسی شد. |
-| 05 | inner-product-axioms | 5 | 3 | باز | — |
-| 05 | inner-product-on-functions | 5 | 3 | باز | — |
-| 05 | gram-matrix | 5 | 3 | باز | — |
-| 05 | orthogonality-and-orthogonal-bases | 5 | 3 | باز | — |
+| 05 | inner-product-axioms | 5 | 3 | باز | مزدوج شدن ضریب در مؤلفهٔ دوم بررسی شد. |
+| 05 | inner-product-on-functions | 5 | 3 | باز | بازهٔ غیرتباهیده و شرط کافی مثبت بودن وزن تصریح شد. |
+| 05 | gram-matrix | 5 | 3 | باز | رابطهٔ فرم گرام و مربع نرم در دو زبان تطبیق داده شد. |
+| 05 | orthogonality-and-orthogonal-bases | 5 | 3 | باز | ماتریس گرام پایهٔ یکه‌متعامد بررسی شد. |
 | 05 | trigonometric-basis | 5 | 3 | باز | بازهٔ متقارن و شرط فرکانس‌های صحیح مثبت در اثبات تعامد بررسی شد. |
-| 05 | positive-definite-inner-products | 5 | 3 | باز | — |
-| 05 | norm-cauchy-angle | 5 | 3 | باز | — |
-| 05 | orthogonal-coordinates | 6 | 3 | باز | — |
+| 05 | positive-definite-inner-products | 5 | 3 | باز | تبدیل ماتریس ضرب داخلی به پایهٔ جدید بررسی شد. |
+| 05 | norm-cauchy-angle | 5 | 3 | باز | شرط ناصفر بودن دو بردار در تعریف زاویه تصریح شد. |
+| 05 | orthogonal-coordinates | 6 | 3 | باز | مخرج ضریب مختصات در پایهٔ متعامد بررسی شد. |
 | 06 | projection-onto-line | 6 | 3 | باز | دو کارت ضریب تصویر و مربع فاصله اصلاح و با آزمون خودکار محافظت شدند. |
-| 06 | gram-schmidt | 6 | 3 | باز | — |
-| 06 | orthogonal-complements | 6 | 3 | باز | — |
-| 06 | projection-onto-subspace | 6 | 3 | باز | — |
-| 07 | radians-period-frequency | 5 | 3 | باز | — |
-| 07 | calculus-quadratic-prerequisites | 5 | 3 | باز | — |
-| 07 | covariance-centering-whitening | 5 | 3 | باز | — |
-| 07 | complex-polar-exponentials | 5 | 3 | باز | — |
-| 08 | network-and-input-output-models | 5 | 3 | باز | — |
-| 08 | stochastic-matrices-and-markov | 5 | 3 | باز | — |
-| 08 | four-fundamental-subspaces | 5 | 3 | باز | — |
-| 08 | transition-and-affine-transformations | 5 | 3 | باز | — |
-| 08 | cumulative-algebra-checkpoint | 6 | 6 | باز | — |
-| 08 | test-a-matrix-visualizer | 0 | 0 | باز | — |
-| 09 | eigenvalues-eigenvectors | 5 | 3 | باز | — |
-| 09 | diagonalization-and-dynamics | 5 | 3 | باز | — |
-| 09 | hermitian-spectral-theorem | 5 | 3 | باز | — |
-| 09 | positive-definiteness-sylvester | 5 | 3 | باز | — |
-| 09 | cholesky-factorization | 5 | 3 | باز | — |
-| 09 | mahalanobis-and-metric-learning | 5 | 3 | باز | — |
-| 10 | least-squares-with-qr | 5 | 3 | باز | — |
-| 10 | functionals-and-ridge | 5 | 3 | باز | — |
-| 10 | singular-value-decomposition | 5 | 3 | باز | — |
-| 10 | polynomial-approximation-by-projection | 5 | 3 | باز | — |
-| 10 | moore-penrose-pseudoinverse | 5 | 3 | باز | — |
-| 10 | principal-component-analysis | 5 | 3 | باز | — |
-| 10 | nonnegative-matrix-factorization | 5 | 3 | باز | — |
-| 11 | fourier-series-coefficients | 5 | 3 | باز | — |
-| 11 | dft-sampling-eeg | 5 | 3 | باز | — |
-| 12 | linear-programming-geometry | 5 | 3 | باز | — |
-| 12 | simplex-slack-dual | 5 | 3 | باز | — |
-| 12 | pivoting-and-iterative-solvers | 5 | 3 | باز | — |
-| 12 | power-method | 5 | 3 | باز | — |
-| 13 | ai-array-shapes | 3 | 3 | باز | — |
-| 13 | ai-jacobians-backprop | 3 | 3 | باز | — |
-| 13 | ai-random-vectors | 3 | 3 | باز | — |
-| 13 | svd-stability-lab | 3 | 3 | باز | — |
-| 13 | ai-scaled-dot-product-attention | 3 | 3 | باز | — |
+| 06 | gram-schmidt | 6 | 3 | باز | تفسیر باقیماندهٔ صفر در محاسبهٔ دقیق بررسی شد. |
+| 06 | orthogonal-complements | 6 | 3 | باز | کفایت آزمون روی بردارهای پایه تطبیق داده شد. |
+| 06 | projection-onto-subspace | 6 | 3 | باز | فرمول تصویر با ستون‌های یکه‌متعامد بررسی شد. |
+| 07 | radians-period-frequency | 5 | 3 | باز | انتگرال تابع فرد روی بازهٔ متقارن بررسی شد. |
+| 07 | calculus-quadratic-prerequisites | 5 | 3 | باز | شرط هسین مثبت‌معین برای تابع درجه‌دو بررسی شد. |
+| 07 | covariance-centering-whitening | 5 | 3 | باز | فرض وارون‌پذیری کوواریانس در سفیدسازی بررسی شد. |
+| 07 | complex-polar-exponentials | 5 | 3 | باز | اثر مزدوج بر زاویه بررسی شد. |
+| 08 | network-and-input-output-models | 5 | 3 | باز | حذف یال‌های داخلی در جمع معادلات گره‌ها بررسی شد. |
+| 08 | stochastic-matrices-and-markov | 5 | 3 | باز | تفاوت پایایی و همگرایی در زنجیرهٔ تعویض بررسی شد. |
+| 08 | four-fundamental-subspaces | 5 | 3 | باز | انتخاب ستون‌های محوری از ماتریس اولیه بررسی شد. |
+| 08 | transition-and-affine-transformations | 5 | 3 | باز | ترتیب ضرب در ترکیب تبدیل‌ها بررسی شد. |
+| 08 | cumulative-algebra-checkpoint | 6 | 6 | باز | تعامد باقیمانده با ستون‌ها در کمترین مربعات بررسی شد. |
+| 08 | test-a-matrix-visualizer | 0 | 0 | باز | آزمون جمع‌پذیری نمایشگر برای رد خطی بودن بررسی شد. |
+| 09 | eigenvalues-eigenvectors | 5 | 3 | باز | تعریف چندگانگی هندسی تطبیق داده شد. |
+| 09 | diagonalization-and-dynamics | 5 | 3 | باز | شرط پایهٔ ویژه و تفاوت ضریب یک گام و چند گام بررسی شد. |
+| 09 | hermitian-spectral-theorem | 5 | 3 | باز | وارون ماتریس واحدی و استقرای قضیهٔ طیفی بررسی شد. |
+| 09 | positive-definiteness-sylvester | 5 | 3 | باز | هرمیتی بودن در صورت سؤال معیار طیفی تصریح شد. |
+| 09 | cholesky-factorization | 5 | 3 | باز | ترتیب دو حل مثلثی بررسی شد. |
+| 09 | mahalanobis-and-metric-learning | 5 | 3 | باز | امکان فاصلهٔ صفر برای نقاط متمایز در حالت تکین بررسی شد. |
+| 10 | least-squares-with-qr | 5 | 3 | باز | تعامد باقیمانده با فضای ستونی بررسی شد. |
+| 10 | functionals-and-ridge | 5 | 3 | باز | جریمهٔ مثبت روی تمام ضرایب در سؤال هسین تصریح شد. |
+| 10 | singular-value-decomposition | 5 | 3 | باز | تعداد مؤلفه‌های بردار تکین راست در گزینه‌ها تطبیق داده شد. |
+| 10 | polynomial-approximation-by-projection | 5 | 3 | باز | شرط تعامد خطا با فضای مدل بررسی شد. |
+| 10 | moore-penrose-pseudoinverse | 5 | 3 | باز | فضای تصویر حاصل‌ضرب ماتریس در شبه‌وارون بررسی شد. |
+| 10 | principal-component-analysis | 5 | 3 | باز | انتخاب دادهٔ آموزش برای تعیین محورهای اصلی بررسی شد. |
+| 10 | nonnegative-matrix-factorization | 5 | 3 | باز | اثر مقیاس متقابل ستون و سطر عامل‌ها بررسی شد. |
+| 11 | fourier-series-coefficients | 5 | 3 | باز | صفر بودن ضرایب سینوسی تابع زوج بررسی شد. |
+| 11 | dft-sampling-eeg | 5 | 3 | باز | پدیدهٔ علیاسینگ برای بسامد بالاتر از نایکوئیست بررسی شد. |
+| 12 | linear-programming-geometry | 5 | 3 | باز | ترجمهٔ مختصات گزینهٔ انتخابی تطبیق داده شد. |
+| 12 | simplex-slack-dual | 5 | 3 | باز | کفایت تساوی دو هدف شدنی برای بهینگی بررسی شد. |
+| 12 | pivoting-and-iterative-solvers | 5 | 3 | باز | استفاده از مقدار تازه در گاوس–سایدل بررسی شد. |
+| 12 | power-method | 5 | 3 | باز | ماتریس و بردار اولیه در سؤال روش توانی تصریح شد. |
+| 13 | ai-array-shapes | 3 | 3 | باز | ابعاد خروجی ضرب دسته‌ای در گزینه‌ها تطبیق داده شد. |
+| 13 | ai-jacobians-backprop | 3 | 3 | باز | تعداد سطرهای ژاکوبین در گزینه‌ها تطبیق داده شد. |
+| 13 | ai-random-vectors | 3 | 3 | باز | ناوردایی کوواریانس نسبت به انتقال ثابت بررسی شد. |
+| 13 | svd-stability-lab | 3 | 3 | باز | تفاوت حل دقیق دادهٔ نویزی و بازیابی جواب واقعی روشن شد. |
+| 13 | ai-scaled-dot-product-attention | 3 | 3 | باز | تعداد وزن‌ها در هر سطر با تعداد کلیدها تطبیق داده شد. |
