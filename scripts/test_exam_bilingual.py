@@ -35,3 +35,22 @@ class BilingualReview(unittest.TestCase):
                                 self.assertIn("فاصله", a["q"])
                                 self.assertIn("$27$", a["a"])
             self.assertEqual(len(seen), expected)
+
+    def test_derivation_steps(self):
+        for course, minimum in (("elementary-linear-algebra", 4), ("statistics-and-probability", 149)):
+            chapters = Path(__file__).resolve().parents[1] / "courses" / course / "chapters"
+            count = 0
+            for path in chapters.glob("*.lmd"):
+                for lesson in path.read_text(encoding="utf8").split("@@@ lesson\n")[1:]:
+                    fa, en = lesson.split("@@@ en\n", 1)
+                    def derivations(body):
+                        blocks = re.findall(r"```derive\n(.*?)\n```", body, re.S)
+                        return [yaml.safe_load(block) for block in blocks]
+                    for left, right in zip(derivations(fa), derivations(en), strict=True):
+                        self.assertEqual(left["id"], right["id"])
+                        for step, translation in zip(left["steps"], right["steps"], strict=True):
+                            self.assertEqual(step["tex"], translation["tex"], left["id"])
+                            for part in (step, translation):
+                                self.assertTrue(part["note"].strip(), left["id"])
+                            count += 1
+            self.assertGreaterEqual(count, minimum)

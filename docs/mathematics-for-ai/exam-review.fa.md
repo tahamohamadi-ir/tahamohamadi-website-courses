@@ -33,19 +33,19 @@
 | 04 | covariance-and-correlation | 4 | 3 | باز | واریانس میانگین دو خطا برابر ۳ و تعریف نشدن همبستگی با انحراف معیار صفر بررسی شد. |
 | 04 | lln-and-clt | 4 | 3 | باز | اثبات قانون ضعیف با چبیشف بررسی و تفاوت کران و تقریب حدی تصریح شد. |
 | 04 | sampling-distributions | 4 | 3 | باز | اثبات تصحیح جامعهٔ محدود و حالت واریانس صفر تکمیل شد. |
-| 05 | estimators | 4 | 3 | باز | — |
-| 05 | bias-and-consistency | 4 | 3 | باز | — |
-| 05 | likelihood | 4 | 3 | باز | — |
-| 05 | confidence-intervals | 4 | 3 | باز | — |
-| 05 | mean-and-proportion-ci | 4 | 3 | باز | — |
-| 05 | bootstrap-intro | 4 | 3 | باز | — |
-| 06 | null-and-alternative | 4 | 3 | باز | — |
-| 06 | p-value-and-alpha | 4 | 3 | باز | — |
-| 06 | type-errors-and-power | 4 | 3 | باز | — |
-| 06 | one-sample-tests | 4 | 3 | باز | — |
-| 06 | paired-independent-tests | 4 | 3 | باز | — |
-| 06 | effect-size-and-multiplicity | 4 | 3 | باز | — |
-| 06 | assumptions-and-reporting | 4 | 3 | باز | — |
+| 05 | estimators | 4 | 3 | باز | تفاوت تابع برآوردگر و برآورد عددی در گزینه‌ها بررسی شد. |
+| 05 | bias-and-consistency | 4 | 3 | باز | ناسازگاری گزارش نخستین مشاهده با تعریف همگرایی در احتمال اثبات شد. |
+| 05 | likelihood | 4 | 3 | باز | دامنهٔ لگاریتم و بررسی مرزهای پارامتر برنولی روشن شد. |
+| 05 | confidence-intervals | 4 | 3 | باز | تفسیر پوشش در نمونه‌گیری تکراری در گزینه‌ها بررسی شد. |
+| 05 | mean-and-proportion-ci | 4 | 3 | باز | رفتار والد در صفر موفقیت و انتخاب ویلسون بررسی شد. |
+| 05 | bootstrap-intro | 4 | 3 | باز | نمونه‌گیری با جایگذاری و تفاوت تعداد تکرارها با تعداد افراد بررسی شد. |
+| 06 | null-and-alternative | 4 | 3 | باز | جهت فرض مقابل و فرض صفر مرکب در پرسش‌ها بررسی شد. |
+| 06 | p-value-and-alpha | 4 | 3 | باز | جمع احتمال دوجمله‌ای تا ۱۱ برای ۲۰۰ آزمون با احتمال ۰٫۰۸ برابر ۰٫۱۱۶۸۲۳ است. |
+| 06 | type-errors-and-power | 4 | 3 | باز | شرط مجاز بودن توان دو در استنتاج حجم نمونه اضافه شد. |
+| 06 | one-sample-tests | 4 | 3 | باز | خطای معیار و توزیع دقیق دوجمله‌ای در مثال پنج کوشش بررسی شد. |
+| 06 | paired-independent-tests | 4 | 3 | باز | آمارهٔ ولچ ۱٫۹۶۴ و درجهٔ آزادی ۹٫۳۶۲ بازحساب شد. |
+| 06 | effect-size-and-multiplicity | 4 | 3 | باز | تمایز اهمیت عملی و آماری و مثال هولم بررسی شد. |
+| 06 | assumptions-and-reporting | 4 | 3 | باز | شرط جایگشت معتبر و واحد مستقل در داده‌های تکراری بررسی شد. |
 | 07 | scatter-and-correlation | 4 | 3 | باز | — |
 | 07 | simple-linear-regression | 4 | 3 | باز | — |
 | 07 | least-squares-and-residuals | 4 | 3 | باز | — |
@@ -76,7 +76,7 @@
 | 12 | attribute-control-charts | 3 | 3 | باز | — |
 | 12 | process-capability | 3 | 3 | باز | — |
 | 12 | fractional-factorial-design | 3 | 3 | باز | — |
-| 12 | reliability-weibull-and-censoring | 3 | 3 | باز | — |
+| 12 | reliability-weibull-and-censoring | 3 | 3 | باز | بیشینهٔ یکتا برای تعداد خرابی مثبت و حالت بدون خرابی تفکیک شد. |
 | 13 | variance-intervals-and-tests | 3 | 3 | باز | — |
 | 13 | equivalence-with-tost | 3 | 3 | باز | — |
 | 13 | statistical-tolerance-limits | 3 | 3 | باز | — |
@@ -121,16 +121,16 @@
 | 03 | det-applications | 4 | 3 | باز | مساحت دو مثلث و جواب کرامر و هم‌خطی بررسی شد. |
 | 03 | determinant-theory | 5 | 3 | باز | تفاوت داشتن جواب صفر و یکتا بودن آن در ترجمهٔ انگلیسی روشن شد. |
 | 03 | determinant-review | 3 | 3 | باز | حجم ۳، شرط سازگاری و دترمینان ماتریس گرام ۴ بررسی شد. |
-| 04 | vectors-in-rn | 5 | 3 | باز | — |
-| 04 | vector-spaces | 5 | 3 | باز | — |
-| 04 | linear-combinations | 4 | 3 | باز | — |
-| 04 | subspaces | 5 | 3 | باز | — |
-| 04 | span-and-generators | 5 | 3 | باز | — |
-| 04 | linear-independence | 5 | 3 | باز | — |
-| 04 | bases-coordinates-dimension | 5 | 3 | باز | — |
-| 04 | linear-maps-and-rank | 6 | 3 | باز | — |
-| 04 | wronskian-and-function-bases | 5 | 3 | باز | — |
-| 04 | subspace-sums-and-intersections | 5 | 3 | باز | — |
+| 04 | vectors-in-rn | 5 | 3 | باز | تعریف ترتیب مختصات بررسی شد. |
+| 04 | vector-spaces | 5 | 3 | باز | میدان اسکالر و دامنهٔ اعمال در تعریف بررسی شد. |
+| 04 | linear-combinations | 4 | 3 | باز | تعریف ترکیب خطی و نقش ضرایب بررسی شد. |
+| 04 | subspaces | 5 | 3 | باز | کفایت ناتهی بودن و بسته بودن تحت ترکیب خطی بررسی شد. |
+| 04 | span-and-generators | 5 | 3 | باز | استدلال بسته بودن پوش تحت ترکیب‌های متناهی بررسی شد. |
+| 04 | linear-independence | 5 | 3 | باز | استدلال حل رابطه برای ضریب ناصفر بررسی شد. |
+| 04 | bases-coordinates-dimension | 5 | 3 | باز | استدلال یکتایی مختصات با تفریق دو نمایش بررسی شد. |
+| 04 | linear-maps-and-rank | 6 | 3 | باز | شرط ثابت بودن ماتریس و کران‌های انتگرال و مثال نقض حفظ صفر روشن شد. |
+| 04 | wronskian-and-function-bases | 5 | 3 | باز | استدلال کافی بودن ناصفر بودن ورونسکیان در یک نقطه بررسی شد. |
+| 04 | subspace-sums-and-intersections | 5 | 3 | باز | اثبات فرمول بعد با گسترش پایهٔ اشتراک و یکتایی تجزیه بررسی شد. |
 | 05 | inner-product-axioms | 5 | 3 | باز | — |
 | 05 | inner-product-on-functions | 5 | 3 | باز | — |
 | 05 | gram-matrix | 5 | 3 | باز | — |
