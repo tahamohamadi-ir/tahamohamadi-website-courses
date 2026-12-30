@@ -38,7 +38,7 @@ objectives:
 در فایل `core_lab.py`، مشاهدات به‌شکل آرایه‌های :en[NumPy] ذخیره می‌شوند. پیش از هر محاسبه، سه بررسی را به عادت همیشگی تبدیل کن:
 
 1. **شکل، تعداد و :term[مقیاس اندازه‌گیری]{id=measurement-scale}:** مطمئن شو آرایه تک‌بعدی و نوع آن عددی معتبر است و شناسه‌های اسمی وارد محاسبهٔ میانگین نشده‌اند.
-2. **مقادیر مفقود یا نامتناهی:** وجود `NaN` یا `inf` را پیش از فیلتر کردن ثبت کن و هرگز مقدار مفقود را با صفر جایگزین نکن.
+2. **مقادیر مفقود یا نامتناهی:** وجود `NaN` یا `inf` را پیش از فیلتر کردن ثبت کن و بدون توجیه مقدار مفقود را صفر فرض نکن.
 3. **قرارداد :term[واریانس نمونه]{id=sample-variance}:** در :en[NumPy] مقدار پیش‌فرض `np.var(x)` با مخرج $N$ (`ddof=0`) حساب می‌شود؛ برای واریانس نمونه با مخرج $n - 1$ باید صریح بنویسی `np.var(x, ddof=1)` (در حالی که در کتابخانهٔ استاندارد `statistics.variance(x)` به‌طور پیش‌فرض $n - 1$ است).
 :::
 
@@ -46,10 +46,10 @@ objectives:
 
 ::::depth
 :::level[شهودی]
-چرا `ddof=1` این‌قدر مهم است؟ چون اگر فراموشش کنی، پایتون هیچ خطایی نمی‌دهد—فقط عددی اندکی کوچک‌تر تحویل می‌دهد و همه‌چیز در ظاهر سالم به نظر می‌رسد! بررسی قرارداد مخرج اولین گام ممیزی هر کد آماری است.
+برای $n\ge 2$ دادهٔ معتبر، مجموع مربعات انحراف را $S$ بنام. با `ddof=1` واریانس نمونه $s^2=S/(n-1)$ است. با تنظیم پیش‌فرض، $S/n=((n-1)/n)s^2$ می‌گیری. برای دو دادهٔ ۲ و ۶، میانگین ۴ و $S=8$ است. پس به جای ۸، عدد ۴ را می‌بینی. برای داده‌های یکسان هر دو جواب صفرند. با کمتر از دو مشاهده، واریانس نمونه تعریف نمی‌شود.
 :::
 :::level[دقیق]
-در داده‌های زوجی (قبل و بعد)، اگر روی هر ستون جداگانه `dropna()` یا فیلتر `~np.isnan(...)` بزنی، دو بردار هم‌ترازی سطری خود را از دست می‌دهند. همیشه یک ماسک بولی مشترک `mask = np.isfinite(before) & np.isfinite(after)` بساز و هر دو ستون را هم‌زمان با آن برش بزن.
+ابتدا سطرهای قبل و بعد را بر اساس شناسه کنار هم بگذار. اگر دو ستون به‌ترتیب `[2, NaN, 6]` و `[NaN, 5, 9]` باشند، حذف جداگانه دو آرایهٔ هم‌اندازه می‌دهد، اما ۲ و ۵ متعلق به دو نفر متفاوت‌اند. با `mask = np.isfinite(before) & np.isfinite(after)` فقط سطر سوم باقی می‌ماند. اختلاف بعد منهای قبل $9-6=3$ است.
 :::
 ::::
 
@@ -200,18 +200,18 @@ objectives:
 In `core_lab.py`, observations live in NumPy arrays. Build three habits before computing any summary:
 
 1. **Shape, count, and :term[measurement scale]{id=measurement-scale}:** confirm the array is 1D and numeric, and keep nominal IDs out of numeric means.
-2. **Missing and nonfinite entries:** check for `NaN` or `inf` before filtering, and never substitute zero for a missing reading.
-3. **:term[Sample variance]{id=sample-variance} convention:** `np.var(x)` defaults to population denominator $N$ (`ddof=0`); pass `np.var(x, ddof=1)` explicitly for sample variance $n - 1$ (whereas Python's standard library `statistics.variance(x)` defaults to $n - 1$).
+2. **Missing and nonfinite entries:** check for `NaN` or `inf` before filtering, and do not replace missing readings with zero without justification.
+3. **:term[Sample variance]{id=sample-variance} convention:** `np.var(x)` defaults to population denominator $N$ (`ddof=0`); pass `np.var(x, ddof=1)` explicitly for sample variance with denominator $n - 1$ (whereas Python's standard library `statistics.variance(x)` defaults to $n - 1$).
 :::
 
 For the full NumPy/SciPy script, open the [Python lab guide](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) and run `core_lab.py`.
 
 ::::depth
 :::level[Intuitive]
-Why does `ddof=1` deserve a habit? Because forgetting it raises no error—NumPy silently returns a slightly smaller number that looks plausible until you compare it against a hand check.
+For $n\ge 2$ valid observations, let $S$ be the sum of squared deviations from the mean. With `ddof=1`, sample variance is $s^2=S/(n-1)$. The default gives $S/n=((n-1)/n)s^2$. For 2 and 6, the mean is 4 and $S=8$, so the default gives 4 instead of 8. For identical observations both results are zero. With fewer than two observations sample variance is undefined.
 :::
 :::level[Rigorous]
-In paired data (before vs after), filtering `NaN` independently in each column breaks row alignment. Always build one shared boolean mask `mask = np.isfinite(before) & np.isfinite(after)` and slice both columns with it.
+First align the before and after rows by ID. For columns `[2, NaN, 6]` and `[NaN, 5, 9]`, separate filtering leaves equal lengths but pairs 2 and 5 from different people. Applying `mask = np.isfinite(before) & np.isfinite(after)` to both arrays keeps only row three. The after-minus-before difference is $9-6=3$.
 :::
 ::::
 
