@@ -326,14 +326,14 @@ summary: "تنظیم صریح `equal_var=False` برای آزمون ولچ، ث�
 objectives:
   - "تفاوت تنظیم پیش‌فرض واریانس مشترک با آزمون ولچ (`equal_var=False`) را در SciPy پیاده‌سازی کنی."
   - "آزمون t زوجی را با جهت تفریق مشخص و فاصلهٔ اطمینان هم‌جهت اجرا و تفسیر کنی."
-  - "آزمون کای‌دوی پیرسون روی جدول $2\\times 2$ را بدون اصلاح ییتس (`correction=False`) بازتولید کنی."
+  - "آزمون کای‌دوی پیرسون روی جدول $2\\times 2$ را بدون اصلاح ییتس (`correction=False`) بازتولید و فراوانی‌های مورد انتظار را بررسی کنی."
 @@@
 ## روش
 
 :::definition[تنظیمات کلیدی SciPy برای آزمون t و کای‌دو]
-- **:term[آزمون t ولچ]{id=welch-t} (گروه‌های مستقل):** تابع `stats.ttest_ind(a, b, equal_var=False)` را با `equal_var=False` صدا بزن تا واریانس جداگانه و درجهٔ آزادی کسری ولچ–ساترویت محاسبه شود.
+- **:term[آزمون t ولچ]{id=welch-t} (گروه‌های مستقل):** تابع `stats.ttest_ind(a, b, equal_var=False)` را با `equal_var=False` صدا بزن تا واریانس جداگانه و درجهٔ آزادی تقریبی ولچ–ساترویت محاسبه شود.
 - **:term[آزمون t زوجی]{id=paired-t}:** از `stats.ttest_rel(after, before)` استفاده کن و همیشه جهت تفریق (`after - before`) را ثبت کن؛ متد `confidence_interval()` نیز کران‌های ۹۵٪ را در همین جهت برمی‌گرداند.
-- **:term[آمارهٔ کای‌دو]{id=chi-square-statistic} روی جدول $2 \times 2$:** تابع `stats.chi2_contingency(table, correction=False)` به‌طور پیش‌فرض اصلاح پیوستگی ییتس را اعمال می‌کند؛ برای بازتولید سطر کای‌دوی کلاسیک پیرسون باید `correction=False` را صریح بنویسی و `expected_freq` را چک کنی.
+- **:term[آمارهٔ کای‌دو]{id=chi-square-statistic} روی جدول $2 \times 2$:** با فراخوانی `stats.chi2_contingency(table, correction=False)` اصلاح پیوستگی ییتس را غیرفعال می‌کنی تا آمارهٔ پیرسون بدون اصلاح به دست آید. فراوانی‌های مورد انتظار را در `expected_freq` بررسی کن.
 :::
 
 برای اجرای نسخهٔ SciPy، [راهنمای آزمایشگاه Python](https://github.com/tahamohamadi-ir/tahamohamadi-website-courses/tree/main/courses/statistics-and-probability/labs/software) را باز کن و سراغ فایل `core_lab.py` برو.
@@ -359,7 +359,13 @@ objectives:
 :::
 ::::
 
-این محاسبات را مستقیم در مرورگر با کتابخانهٔ استاندارد پایتون راستی‌آزمایی کن:
+فرض کن مشاهدات دو گروه مستقل‌اند و در هر گروه توزیع تقریباً نرمال است. برای ولچ، سهم دو گروه در واریانس برآوردی اختلاف میانگین‌ها $2.5/5=0.5$ و $42/7=6$ است. پس $t=-6/\sqrt{6.5}$. چون $p>0.05$، در سطح پنج درصد فرض برابری میانگین‌ها را رد نمی‌کنیم. این نتیجه برابری را ثابت نمی‌کند.
+
+در آزمون زوجی، استقلال بین افراد و نرمال بودن اختلاف‌ها را فرض کن. خطای استاندارد $\sqrt{2.5/5}$ است. فاصلهٔ $3\pm 2.776\sqrt{2.5/5}$ کاملاً مثبت است، پس شواهد به نفع مثبت بودن میانگین اختلاف «بازخورد منهای سکوت» است. اگر جهت را عوض کنی، بازه به $[-4.96,-1.04]$ تبدیل می‌شود.
+
+برای جدول، هر فرد مستقل فقط در یک خانه شمارش می‌شود. تحت فرض استقلال دو متغیر، انتظار خانهٔ اول $40(50)/100=20$ است. جمع سهم چهار خانه $2(100/20)+2(100/30)=50/3$ می‌شود.
+
+کد زیر آماره‌ها و درجات آزادی دو آزمون t را محاسبه می‌کند. برای محاسبهٔ مقدار احتمال ولچ و فاصلهٔ اطمینان زوجی از SciPy استفاده کن.
 
 ```pylab
 id: "st17-l02-py1"
@@ -445,7 +451,7 @@ type: "mcq"
 answer: 1
 tags: ["welch-t","paired-t","chi-square-statistic"]
 prompt: "برای بازتولید سطر آزمون t ولچ (واریانس‌های جداگانه) در SciPy کدام گزینه درست است؟"
-explain: "تنظیم `equal_var=False` آزمون t ولچ را با درجهٔ آزادی کسری فعال می‌کند."
+explain: "تنظیم `equal_var=False` آزمون t ولچ را با درجهٔ آزادی تقریبی ولچ–ساترویت فعال می‌کند."
 choices: ["equal_var=True", "equal_var=False"]
 ```
 
@@ -502,7 +508,7 @@ title: "t-tests and contingency tables in Python"
 summary: "Set `equal_var=False` explicitly for Welch's t-test, record paired subtraction order, and use `correction=False` for $2\\times 2$ Pearson chi-square."
 objectives:
   - "Contrast SciPy's default pooled-variance setting with Welch's t-test (`equal_var=False`)."
-  - "Run a paired t-test with documented subtraction order and matching confidence interval."
+  - "Run and interpret a paired t-test with documented subtraction order and matching confidence interval."
   - "Reproduce uncorrected $2\\times 2$ Pearson chi-square with `correction=False` and inspect expected counts."
 @@@
 ## Method
@@ -536,7 +542,13 @@ Reproduce the two t-test examples and the $2 \times 2$ contingency table shared 
 :::
 ::::
 
-Verify every statistic right in the browser with Python's standard library:
+Assume independent observations across and within groups and approximately normal populations. For Welch's test, the two contributions to the estimated variance of the mean difference are $2.5/5=0.5$ and $42/7=6$. Thus $t=-6/\sqrt{6.5}$. Since $p>0.05$, we fail to reject equal means at the five percent level. This does not establish equality.
+
+For the paired test assume independent participants and normally distributed differences. The standard error is $\sqrt{2.5/5}$. The interval $3\pm 2.776\sqrt{2.5/5}$ lies above zero, supporting a positive mean difference for feedback minus silence. Reversing the order gives $[-4.96,-1.04]$.
+
+Each independent participant contributes to one cell. Under independence of the two variables, the first expected count is $40(50)/100=20$. The four contributions sum to $2(100/20)+2(100/30)=50/3$.
+
+The code below computes the test statistics and both t degrees of freedom. Use SciPy for the Welch p-value and paired confidence interval.
 
 ```pylab
 id: "st17-l02-py1"
@@ -575,7 +587,7 @@ Leaving out `equal_var` makes `stats.ttest_ind` assume equal population variance
 ```quiz
 id: "st17-l02-q1"
 prompt: "Which SciPy option runs Welch's separate-variance independent t-test?"
-explain: "`equal_var=False` requests Welch's t-test with fractional degrees of freedom."
+explain: "`equal_var=False` requests Welch's t-test with approximate Welch–Satterthwaite degrees of freedom."
 choices: ["equal_var=True", "equal_var=False"]
 ```
 
