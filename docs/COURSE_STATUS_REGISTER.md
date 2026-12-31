@@ -92,3 +92,81 @@ Canonical [catalog](../curriculum/course-catalog.json). Current planned status i
 - Automated checks: prior observed CI, no new local execution; independent review and public acceptance pending.
 - Priority P0: publication reconciliation and scientific errors/keys; P1: targeted expert review of the recent statistics extension, VFI/practice and neuroscience; P2: missing meaningful visual interactions, assessment and accessibility improvements; P3: planned courses and track integration.
 - Decisions: no CMS changes, no modifications to workflows, schema, auth, infrastructure, lesson slugs or main; no production publication during this read-only audit. Use explicit dated evidence and do not conflate import with publish.
+
+## Continuation update — 2026-12-07 (Mathematics for AI)
+
+Base main `f8dba1a49d523a24fb21d4b041ee6cdd32b3ed95`. The canonical route now includes discrete mathematics in this proposed branch; the old pending PR state is superseded. The planned course `mathematical-prerequisites` has 5 authored draft lessons in chapter 1 (10 locale bodies, 5 plot widgets/locale, 20 quiz items/locale, 15 cards/locale). It stays outside `courses/` and is not counted in the 399-course baseline above. Chapters 2–6 remain; next proposed ID `integer-and-rational-powers` after source verification. CI, independent review, promotion, CMS and public verification pending at commit creation. [Draft](../curriculum/drafts/mathematical-prerequisites/README.md) · [Track](../curriculum/tracks/mathematics-for-ai/README.md).
+
+## Continuation update — 2026-12-07 (Mathematics for AI, chapter 2)
+
+Parent PR #45 commit `373fdf675b3189b563c01fc737649a3ddd484da0`. Seven new draft lessons in mathematical-prerequisites ch2, cumulative 12 lessons in 2 of 6 planned chapters, 24 locale bodies. New batch: 7 plot widgets, 28 quiz items, 21 review cards per locale, 18 new glossary terms. Optional standalone Python lab. Next: ch3 `function-domain-range-and-notation`. No CMS/import/publish; no change to authored main course counts. Independent review and browser QA remain open. See [CH02 review](../curriculum/drafts/mathematical-prerequisites/review/CH02.md); CI evidence after commit will be recorded in PR.
+
+## Continuation update — 2026-12-07 (Mathematics for AI, chapter 3)
+
+Parent PR #45 commit `fc26c0098d4db5bacc634c91564ff0be2ba0feba`. Seven new draft lessons; cumulative 19 in 3/6 planned chapters, 38 locale bodies, 76 quizzes and 57 cards per locale, 19 plots per locale, 53 glossary terms. Chapter 3 has an optional standalone Python lab. Next: ch4 `angles-radians-and-unit-circle`. Existing Calculus review lessons retained. CI evidence follows in PR, browser/expert review and CMS release remain pending. [CH03 review](../curriculum/drafts/mathematical-prerequisites/review/CH03.md).
+
+## Continuation update — 2026-12-07 (Mathematics for AI, chapter 4)
+
+Parent PR #45 commit `f6641dc607b5939c89bd9e1c289e4a8105557b9f`. Seven new draft lessons; cumulative 26 in 4/6 planned chapters, 52 locale bodies, 104 quiz items and 78 cards per locale, 26 plots per locale, 77 glossary terms. Optional standalone Python lab. Next: ch5 `complex-numbers-and-arithmetic`. Existing course content unchanged. CI evidence follows in PR, browser/expert review and CMS release remain pending. [CH04 review](../curriculum/drafts/mathematical-prerequisites/review/CH04.md).
+
+## Continuation update — 2026-12-07 (Mathematics for AI, chapter 5)
+
+Parent PR #45 commit `9adcebb1d9604ac4c19422f32d01174a30b9d4d1`. Eight new draft lessons; cumulative 34 in 5/6 chapters, 68 locale bodies, 136 quiz items and 102 cards per locale, 34 plots per locale, 108 glossary terms. Standalone executable Python lab and guide. Next: ch6 `readiness-diagnostic-and-remediation`. CI for chapter 4 was not listed at this audit; do not inherit green status from chapter 3. Browser/expert review and CMS release remain pending. [CH05 review](../curriculum/drafts/mathematical-prerequisites/review/CH05.md).
+
+## Continuation update — 2026-12-07 (Mathematics for AI, chapter 6)
+
+Parent PR #45 commit `1e47d2b23c385c9b501403852b43cd362e686cb6`. Four new bilingual assessment lessons; cumulative 38 lessons in all six chapters, 76 locale bodies. 15 diagnostic + 15 exam questions, five targeted review and five capstone checks, plus two prediction checks per locale. Assessment map and project rubric; standalone capstone Python file. All authored draft; prior latest CI startup_failure (47900361938), new head verification required. No merge or CMS change. Next full-draft QA, then numerical methods. [CH06 review](../curriculum/drafts/mathematical-prerequisites/review/CH06.md).
+
+## Continuation — Numerical methods chapter 1 (2026-12-07)
+Parent 5d0f61de0e05c6aeeca2503e29815018bf48efd0; 6 bilingual draft lessons, 24 quizzes, 18 cards, 6 plots per locale, 20 glossary terms, standalone lab. Bridge structural audit: 38 lessons, 108 terms, no missing prerequisites/concepts/duplicate slugs. Release gates remain open. No promotion or CMS changes. Next numerical-methods chapter 2.
+
+## Continuation — Numerical methods chapter 2 (2026-12-07)
+Parent 7bc5aab7fc74c809aaeb2c392659e2b632c8905f. Six new bilingual lessons, cumulative 12 in 2/7 chapters; 24 quizzes, 18 cards, six plots per locale, 14 new terms, standalone lab. Next ch3. No publication or settings changes. Independent review and browser QA pending.
+
+## Continuation — Numerical methods chapter 3 (2026-12-07)
+Parent cb279267e8f6aaac667f175efbf826efcd7bd486. Eight new bilingual lessons, cumulative 20 in 3/7 chapters; 32 quizzes, 24 cards, seven widgets per locale, 23 new terms, standalone tested Python lab with pinned NumPy/SciPy. Next ch4. No publication or settings changes. Independent review and browser QA pending.
+
+## Continuation — Numerical methods chapter 4 (2026-12-07)
+Parent f524b2e5154f1cd1817c0268d8684f8305f2ac6b. Eight new bilingual lessons, cumulative 28 in 4/7 chapters; 32 quizzes, 24 cards, seven widgets per locale, 18 new terms, standalone tested Python lab with pinned NumPy/SciPy. Next ch5. No publication or settings changes. Independent review and browser QA pending.
+
+## Continuation — Numerical methods chapter 5 (2026-12-07)
+Parent 38e908695cc4e8f26c03351a04d6a674cb9c98de. Eight new bilingual lessons, cumulative 36 in 5/7 chapters; 32 quizzes, 24 cards, seven widgets per locale, 21 new terms, standalone tested Python lab with pinned NumPy/SciPy. Next ch6. No publication or settings changes. Independent review and browser QA pending.
+
+## Continuation — Numerical methods chapter 6 (2026-12-08)
+Parent 5ff65cdce4d5261bcf027079e6eec5bd266a37bb. Eight new bilingual lessons, cumulative 44 in 6/7 chapters; 32 quizzes, 24 cards, seven widgets per locale, 24 new terms, standalone tested Python lab with pinned NumPy/SciPy. Next ch7. No publication or settings changes. Independent review and browser QA pending.
+
+## Continuation — Numerical methods final chapter (2026-12-08)
+Parent 719ed1c4d3745995a56b33fc77d2d3ee98499481. Nine new bilingual lessons including capstone and cumulative exam; all seven chapters, 53 lessons, 2805 minutes, 222 quizzes, 47 widgets, 156 cards per locale, 146 terms. Full structural inventory checked. Standalone CPU lab tested; independent review, browser QA, native lab registration and release pending. Next Mathematical Optimization ch1. No operational change.
+
+## Continuation — Mathematical Optimization ch1 (2026-12-09)
+Parent 276c83c07bf54667565283daf858e8fadb80be2a. Seven original bilingual lessons (375 minutes), 28 quizzes, 6 plots, 21 cards per locale, 27 terms; independent CPU solver lab executed. Canonical prerequisites unchanged. Planned catalog status retained. Next ch2. No promotion or settings changes.
+
+## Continuation — Mathematical Optimization ch2 (2026-12-09)
+Parent ae4664813829f0a158e1e791cdc826eb3234c50d. Eight original bilingual lessons (450 minutes), 32 quizzes, 7 plots, 24 cards per locale, 27 glossary additions. 15 total lessons in two chapters. Lab executed on CPU. Advanced separation/conjugacy deferred to ch4; next ch3. No publication or operational changes.
+
+## Continuation — Mathematical Optimization ch3 (2026-12-09)
+Parent 36db76cc7199c3c7c597e093e6d3ba41930c6681. Eight bilingual lessons (460 min); 23 cumulative in 3/6 chapters, 32 new quizzes, seven plots and 24 cards per locale, 27 terms; standalone lab executed. Next ch4. No promotion or settings changes.
+
+## Continuation — Optimization ch3 acceleration supplement (2026-12-09)
+Parent 002c3fc1ba9b9f6892d6a583c8662204364f6516. One bilingual supplement, 60 min, 4 quizzes, 1 widget, 3 cards per locale, 3 new terms. Chapter 3 now 9 lessons, 520 min; course 24 lessons in 3/6 chapters. Supplemental CPU lab executed. Existing chapter and lab retained. No promotion or settings changes.
+
+## Continuation — Mathematical Optimization ch4 (2026-12-09)
+Parent 66228eabe5138a442f3f707d2b09a50af88798be. Nine original bilingual lessons (535 minutes), 36 quizzes, 8 plots, 27 cards per locale, 27 glossary additions. 33 total lessons in 4/6 chapters. CPU lab executed, KKT residuals checked. Next ch5. No publication or operational changes.
+
+## Continuation — Mathematical Optimization ch5 (2026-12-09)
+Parent 8af0a54488ef9c62a6076d788274175fc6bb3d4e. Ten original bilingual lessons (580 minutes), 40 quizzes, 9 plots, 30 cards per locale, 28 glossary additions. 43 total lessons in 5/6 chapters. CPU multiseed lab executed. Next ch6. No promotion or settings changes.
+
+## Continuation — Mathematical Optimization ch6 (2026-12-09)
+Parent 9b1adf85c3fc1ef8966ad07afae6a99259e14835. Nine original bilingual lessons (565 minutes), 50 quizzes, 6 plots, 24 cards per locale, 23 glossary additions. All six chapters draft-authored: 52 lessons, 3025 minutes, 222 quizzes, 44 plots, 153 cards per locale, 162 terms. CPU capstone executed; assessment map and structural audit recorded. Next Information Theory. No promotion or settings changes.
+
+## Continuation — Information Theory ch1 (2026-12-09)
+Parent 4d1e19e4fa39b132ccfb86ec17a080c0d4afe051. Six original bilingual lessons (325 minutes), 24 quizzes, 5 plots, 18 cards per locale, 16 glossary terms. Standard-library lab executed; statistical prerequisite headers checked. 1/6 chapters draft-authored. Next ch2. No promotion or settings changes.
+
+## Continuation — Information Theory ch2 (2026-12-09)
+Parent beb5dcf427338a45dab6cdd55c7d356702e53fa3. Seven original bilingual lessons (375 minutes), 28 quizzes, 6 plots, 21 cards per locale, 16 glossary additions. 13 total lessons in 2/6 chapters. CPU lab executed; next ch3. No promotion or settings changes.
+
+## Continuation — Information Theory ch3 (2026-12-09)
+Parent 9aa72a175eb260ee01269d5f62885664e452898e. Eight original bilingual lessons (455 minutes), 32 quizzes, 7 plots, 24 cards per locale, 23 glossary additions. 21 total lessons in 3/6 chapters. CPU lab executed; next ch4. No promotion or settings changes.
+
+## Continuation — Information Theory ch4 (2026-12-09)
+Parent 61cdc5fe960b5f6061de7e738eb9ae4712eef104. Eight original bilingual lessons (465 minutes), 32 quizzes, 7 plots, 24 cards per locale, 18 glossary additions. 29 total lessons in 4/6 chapters. CPU lab executed; next ch5. No promotion or settings changes.
